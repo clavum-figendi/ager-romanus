@@ -2891,6 +2891,87 @@ var constitutions_default = {
       url: "https://atlas.perseus.tufts.edu/library/passage/urn:cts:latinLit:phi0474.phi010.perseus-eng2:136-140/text",
       read: "extract",
       edition: "Perseus Digital Library, translation by Yonge"
+    },
+    "livy-luna": {
+      cite: "Livy 40.38, 40.41, 41.13.4\u20135, 41.19, 45.13",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+41.13",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "livy-copia": {
+      cite: "Livy 34.53.1\u20132, 35.9.7\u20138",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+35.9",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "strabo-thurii": {
+      cite: "Strabo 6.1.13",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Strab.+6.1.13",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "appian-spartacus": {
+      cite: "Appian, Civil Wars 1.117",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=App.+BC+1.14.117",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "pliny-turris": {
+      cite: "Pliny, Natural History 3.85",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.85",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "appian-sardinia": {
+      cite: "Appian, Civil Wars 5.24, 5.56, 5.66\u201367, 5.72, 5.78\u201380",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=App.+BC+5.7.66",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "cicero-buthrotum": {
+      cite: "Cicero, Letters to Atticus 15.29, 16.1, 16.4, 16.16A\u2013F",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Att.+16.16A",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "pliny-corsica": {
+      cite: "Pliny, Natural History 3.80",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.80",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "livy-corsica": {
+      cite: "Livy 40.34, 42.1, 42.7, 42.21",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+42.7",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "livy-philippus": {
+      cite: "Livy, Periochae 86",
+      url: "https://www.livius.org/sources/content/livy/livy-periochae-86-90/",
+      read: "extract"
+    },
+    "appian-sulla": {
+      cite: "Appian, Civil Wars 1.100, 1.103\u2013104",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=App.+BC+1.11.100",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "diodorus-corsica": {
+      cite: "Diodorus Siculus 5.13\u201314",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Diod.+5.13",
+      read: "opened",
+      edition: "Perseus Digital Library, Greek"
+    },
+    "princeton-aleria": {
+      cite: "Princeton Encyclopedia of Classical Sites (1976), Aleria",
+      url: "https://www.gtp.gr/destinations/alalia",
+      read: "extract"
+    },
+    "coins-buthrotum": {
+      cite: "Roman Provincial Coinage I, Buthrotum",
+      url: "https://rpc.ashmus.ox.ac.uk/",
+      read: "extract"
     }
   },
   constitutions: [
@@ -40695,6 +40776,6340 @@ var constitutions_default = {
       ]
     },
     {
+      id: "luna-177",
+      scenario: "luna-177",
+      startBCE: 177,
+      status: "roman-colony",
+      summary: "Two thousand citizens on land the consuls emptied, with the last owners still in the hills.",
+      offices: {
+        "chief-magistrate": {
+          title: {
+            text: null,
+            generic: "Chief magistrate",
+            candidates: [
+              "duovir",
+              "praetor"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "quaestor"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-agr",
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "the colonies of citizens",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "Cicero gives duoviri as the usual title in colonies."
+            }
+          }
+        },
+        quaestor: {
+          title: {
+            text: null,
+            generic: "Junior magistrate",
+            candidates: [
+              "quaestor",
+              "aedile"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "A first step below the chief magistrates."
+            }
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 1,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "council"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonies kept public priests; only the bare office is borrowed."
+            }
+          }
+        },
+        founders: {
+          title: {
+            text: null,
+            generic: "Commissioner from Rome",
+            candidates: [
+              "triumvir coloniae deducendae"
+            ]
+          },
+          seats: 3,
+          term: {
+            kind: "task",
+            maxYears: 3
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-luna"
+            ],
+            note: "Publius Aelius, Marcus Aemilius Lepidus and Gnaeus Sicinius."
+          }
+        }
+      },
+      bodies: {
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-9"
+            ],
+            from: {
+              basis: "general",
+              town: "Antium",
+              status: "roman-colony",
+              yearBCE: 317,
+              why: "The senate named men to give the Roman colonists at Antium their laws."
+            }
+          }
+        },
+        "roman-magistrates": {
+          name: "The magistrates at Rome",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "polybius-6"
+            ]
+          }
+        },
+        council: {
+          name: "The council",
+          kind: "council",
+          size: 30,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonists elect their magistrates."
+            }
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        },
+        works: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          limit: "By contract: drawing, price, sureties, half in advance, sworn inspection.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Public land is leased, for five years at most."
+            }
+          }
+        },
+        market: {
+          propose: [
+            "quaestor"
+          ],
+          decide: [
+            "quaestor"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "The junior magistrates see to streets and market."
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "assembly"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "A levy needs the council."
+            }
+          }
+        },
+        coin: {
+          propose: [],
+          decide: [],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No coinage of the town is known for these years."
+          }
+        },
+        levy: {
+          propose: [
+            "roman-magistrates"
+          ],
+          decide: [
+            "roman-magistrates"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "Citizens serve in the legions by the consuls\u2019 levy."
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonists are armed by decree of the council."
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "War and treaties belong to the senate and people."
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus",
+              "keytoumbria"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 120
+            },
+            note: "Festus lists Puteoli among towns that were sent judges from Rome. From when is debated.",
+            disputed: true
+          }
+        },
+        capital: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "roman-magistrates"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "A citizen\u2019s life is judged by the people at Rome."
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        },
+        census: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          limit: "Citizens are counted by the Roman censors; the council roll is local.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "The magistrates keep the roll."
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-luna"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 194
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "priest",
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "priest",
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Festival days are fixed by the council."
+            }
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The founding",
+          offices: [
+            "founders"
+          ],
+          bodies: [
+            "roman-senate",
+            "roman-magistrates",
+            "council"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            works: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Ditch, stakes and streets first.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Plots are drawn by lot.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            market: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers without a harvest are not taxed."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Nobody strikes coin in a colony being founded."
+              }
+            },
+            levy: {
+              propose: [
+                "roman-magistrates"
+              ],
+              decide: [
+                "roman-magistrates"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "New settlers are left at home at first."
+              }
+            },
+            alarm: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Boundary quarrels above all.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The founders name the first magistrates.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            census: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "They draw up the first roll and the first council.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The furrow, the auspices and the first sacrifices.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-luna"
+            ],
+            note: "Publius Aelius, Marcus Aemilius Lepidus and Gnaeus Sicinius."
+          }
+        },
+        settled: {
+          name: "The colony",
+          offices: [
+            "chief-magistrate",
+            "quaestor",
+            "priest"
+          ],
+          bodies: [
+            "roman-senate",
+            "roman-magistrates",
+            "council",
+            "assembly"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 2
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "When the first magistrates took over is not recorded."
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "Soldiers for the legions",
+          owedTo: "roman-magistrates",
+          terms: "Citizens answer the levy at Rome or before the magistrate sent to hold it.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "The common duty of citizens."
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A leading settler",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented, and so is its place among the settlers."
+        }
+      },
+      people: [
+        {
+          name: "Settlers in the camp",
+          count: 520,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Settlers on the land",
+          count: 1480,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-luna"
+            ],
+            attests: "Two thousand Roman citizens were settled.",
+            note: "How many lived on the land is a guess, and families are not counted."
+          }
+        },
+        {
+          name: "Etruscan and Pisan farms",
+          count: 500,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Ligurians who came down",
+          count: 200,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        }
+      ]
+    },
+    {
+      id: "copia-193",
+      scenario: "copia-193",
+      startBCE: 193,
+      status: "latin-colony",
+      summary: "A colony too small for its city, with a third of its land kept back for settlers who may never come.",
+      offices: {
+        "chief-magistrate": {
+          title: {
+            text: null,
+            generic: "Chief magistrate",
+            candidates: [
+              "praetor",
+              "duovir",
+              "consul"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "quaestor"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott",
+              "latin-magistrates"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "A yearly head of the town, reached through the quaestorship."
+            },
+            note: "Older Latin colonies show praetors, consuls and duoviri side by side, so the title is left open."
+          }
+        },
+        quaestor: {
+          title: {
+            text: "Quaestor",
+            generic: "Quaestor",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "firmum"
+            ],
+            from: {
+              basis: "sister",
+              town: "Firmum",
+              status: "latin-colony",
+              yearBCE: 200
+            },
+            note: "Firmum seems to have had five. Two is a guess for a smaller town."
+          }
+        },
+        censor: {
+          title: {
+            text: "Censor",
+            generic: "Censor",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "every",
+            years: 5
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "quaestor",
+            "chief-magistrate"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-29"
+            ],
+            from: {
+              basis: "sister",
+              town: "the twelve colonies of 204",
+              status: "latin-colony",
+              yearBCE: 204
+            },
+            note: "Livy says their own censors brought the lists to Rome."
+          }
+        },
+        "contingent-commander": {
+          title: {
+            text: null,
+            generic: "Commander of the contingent",
+            candidates: [
+              "praefectus"
+            ]
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "chief-magistrate"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the Italian allies",
+              status: "allied-town",
+              yearBCE: 160,
+              why: "Each allied town sends a commander and a paymaster."
+            }
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 1,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "council"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonies kept public priests; only the bare office is borrowed."
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "quaestor",
+            "board-of-four"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-23"
+            ],
+            from: {
+              basis: "general",
+              town: "Praeneste",
+              status: "allied-town",
+              yearBCE: 216,
+              why: "Livy 23.19 mentions a former clerk who became praetor there."
+            }
+          }
+        },
+        "board-of-four": {
+          title: {
+            text: "Quattuorvir",
+            generic: "Quattuorvir",
+            candidates: []
+          },
+          seats: 4,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "Cicero and Caesar name quattuorviri as the heads of Italian municipia."
+            }
+          }
+        },
+        commissioners: {
+          title: {
+            text: null,
+            generic: "Commissioner from Rome",
+            candidates: [
+              "triumvir coloniae deducendae"
+            ]
+          },
+          seats: 3,
+          term: {
+            kind: "task",
+            maxYears: 3
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-copia"
+            ],
+            note: "Aulus Manlius Vulso, Quintus Aelius Tubero and Lucius Apustius Fullo, given command for three years."
+          }
+        }
+      },
+      bodies: {
+        council: {
+          name: "The council",
+          kind: "council",
+          size: 30,
+          filledBy: "censors",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27",
+              "livy-29",
+              "annius"
+            ],
+            from: {
+              basis: "sister",
+              town: "the twelve colonies of 209",
+              status: "latin-colony",
+              yearBCE: 209
+            },
+            note: "Their envoys speak of their own senate, and Rome calls up magistrates and ten leading men. The number 30 is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cosa-survey"
+            ],
+            from: {
+              basis: "general",
+              town: "Cosa",
+              status: "latin-colony",
+              yearBCE: 200,
+              why: "Taken over from the record of Cosa, a colony of the same status."
+            }
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-27"
+            ]
+          }
+        },
+        consul: {
+          name: "A Roman consul",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-27"
+            ]
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "chief-magistrate",
+            "quaestor"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 200,
+              why: "Polybius: quaestors may pay out nothing without a decree of the senate."
+            }
+          }
+        },
+        works: {
+          propose: [
+            "chief-magistrate",
+            "censor"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate",
+            "censor"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          limit: "By contract with sureties. Private building needs no vote unless it takes public land.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "A contract let by magistrates under a council; the form is a century later."
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "quaestor"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Public land is leased, not sold."
+            }
+          }
+        },
+        market: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No market officer is known. The duty is given to existing offices."
+          }
+        },
+        tax: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "assembly"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27",
+              "livy-29"
+            ],
+            from: {
+              basis: "sister",
+              town: "the twelve colonies of 209",
+              status: "latin-colony",
+              yearBCE: 209
+            },
+            note: "Colonies raised the money for their soldiers\u2019 pay. How they voted it is not recorded."
+          }
+        },
+        coin: {
+          propose: [],
+          decide: [],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No coinage of the town is known for these years, so the affair is idle."
+          }
+        },
+        levy: {
+          propose: [
+            "consul"
+          ],
+          decide: [
+            "consul"
+          ],
+          carryOut: [
+            "chief-magistrate",
+            "contingent-commander"
+          ],
+          block: [],
+          limit: "Rome sets the number, day and place. The town chooses and pays the men.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27"
+            ],
+            from: {
+              basis: "sister",
+              town: "the thirty Latin colonies of 209",
+              status: "latin-colony",
+              yearBCE: 209
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate",
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonists are armed by decree of the council."
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-29",
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the Italian allies",
+              status: "allied-town",
+              yearBCE: 200,
+              why: "The senate settles the disputes and duties of the allies."
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "Its law is thought to follow the Latin colony of Venusia."
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "council"
+          ],
+          limit: "Fines may not pass half the offender\u2019s property.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "Charge announced four times, then thirty days before judgement."
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "An assembly may be forbidden on oath, with a council majority."
+            }
+          }
+        },
+        census: {
+          propose: [
+            "censor"
+          ],
+          decide: [
+            "censor"
+          ],
+          carryOut: [
+            "censor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-29"
+            ],
+            from: {
+              basis: "sister",
+              town: "the twelve colonies of 204",
+              status: "latin-colony",
+              yearBCE: 204
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-33",
+              "livy-32"
+            ],
+            from: {
+              basis: "general",
+              town: "Cosa",
+              status: "latin-colony",
+              yearBCE: 200,
+              why: "Taken over from the record of Cosa, a colony of the same status."
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "priest",
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "priest",
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Festival days are fixed by the council."
+            }
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The founding",
+          offices: [
+            "commissioners"
+          ],
+          bodies: [
+            "council",
+            "roman-senate",
+            "consul"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            works: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "Ditch, stakes and streets first.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "Plots are drawn by lot.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            market: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers without a harvest are not taxed."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Nobody strikes coin in a colony being founded."
+              }
+            },
+            levy: {
+              propose: [
+                "consul"
+              ],
+              decide: [
+                "consul"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "Boundary quarrels above all.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "The founders name the first magistrates.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            census: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "They draw up the first roll and the first council.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "The furrow, the auspices and the first sacrifices.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-copia"
+            ],
+            note: "Aulus Manlius Vulso, Quintus Aelius Tubero and Lucius Apustius Fullo, given command for three years."
+          }
+        },
+        settled: {
+          name: "The colony",
+          offices: [
+            "chief-magistrate",
+            "quaestor",
+            "censor",
+            "contingent-commander",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "council",
+            "assembly",
+            "roman-senate",
+            "consul"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "Its law is thought to follow the Latin colony of Venusia."
+            }
+          }
+        },
+        municipium: {
+          name: "The municipium",
+          offices: [
+            "board-of-four",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "council",
+            "assembly",
+            "roman-senate",
+            "consul"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            works: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            market: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "board-of-four"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            tax: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council",
+                "assembly"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            levy: {
+              propose: [
+                "consul"
+              ],
+              decide: [
+                "consul"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "board-of-four"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [
+                "board-of-four"
+              ],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "assembly"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            census: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "board-of-four"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "council"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "priest"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "priest",
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "Quattuorviri head the municipia in Cicero and Caesar."
+            }
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 3
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "How long the commissioners stayed is unknown. Livy gives commissioners a three-year command."
+          }
+        },
+        {
+          from: "settled",
+          to: "municipium",
+          when: [
+            {
+              kind: "year",
+              yearBCE: 90
+            },
+            {
+              kind: "fact",
+              fact: "accepted-citizenship",
+              atLeast: 1
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: 90,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-balbo"
+            ],
+            from: {
+              basis: "general",
+              town: "the Latin colonies of Italy",
+              status: "latin-colony",
+              yearBCE: 90,
+              why: "The Julian law gave citizenship to the allies and Latins, if their people accepted it."
+            }
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "Soldiers for Rome",
+          owedTo: "consul",
+          terms: "The number is set by Rome each year. The town pays its men; Rome feeds them.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the Italian allies",
+              status: "allied-town",
+              yearBCE: 160,
+              why: "Polybius describes the common rule."
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A settler of the horsemen\u2019s class",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented, and so is its place among the settlers."
+        }
+      },
+      people: [
+        {
+          name: "Settlers in the old city",
+          count: 480,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Greeks of Thurii",
+          count: 260,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "attested",
+            sources: [
+              "strabo-thurii"
+            ],
+            attests: "Colonists were sent to make up the numbers of the Thurians.",
+            note: "How many Greeks were left is a guess."
+          }
+        },
+        {
+          name: "Settlers on the land",
+          count: 2820,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-copia"
+            ],
+            attests: "Three thousand foot soldiers and three hundred horsemen.",
+            note: "How many lived on the land is a guess."
+          }
+        },
+        {
+          name: "Bruttian and Lucanian farms",
+          count: 1100,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        }
+      ]
+    },
+    {
+      id: "copia-72",
+      scenario: "copia-193",
+      startBCE: 72,
+      status: "municipium",
+      summary: "The army of the enslaved is coming south, and the town must decide what it will do before it arrives.",
+      offices: {
+        "board-of-four": {
+          title: {
+            text: "Quattuorvir",
+            generic: "Quattuorvir",
+            candidates: []
+          },
+          seats: 4,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "Cicero and Caesar name quattuorviri as the heads of Italian municipia."
+            }
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 1,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "council"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonies kept public priests; only the bare office is borrowed."
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "board-of-four"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-23"
+            ],
+            from: {
+              basis: "general",
+              town: "Praeneste",
+              status: "allied-town",
+              yearBCE: 216,
+              why: "Livy 23.19 mentions a former clerk who became praetor there."
+            }
+          }
+        }
+      },
+      bodies: {
+        council: {
+          name: "The council",
+          kind: "council",
+          size: 30,
+          filledBy: "censors",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27",
+              "livy-29",
+              "annius"
+            ],
+            from: {
+              basis: "general",
+              town: "the twelve colonies of 209",
+              status: "latin-colony",
+              yearBCE: 209,
+              why: "A Latin colony, but more than fifty years away; only the shape is borrowed."
+            },
+            note: "Their envoys speak of their own senate, and Rome calls up magistrates and ten leading men. The number 30 is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cosa-survey"
+            ],
+            from: {
+              basis: "general",
+              town: "Cosa",
+              status: "latin-colony",
+              yearBCE: 200,
+              why: "Taken over from the record of Cosa, a colony of the same status."
+            }
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-27"
+            ]
+          }
+        },
+        consul: {
+          name: "A Roman consul",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-27"
+            ]
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        works: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        market: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "board-of-four"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council",
+            "assembly"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        coin: {
+          propose: [],
+          decide: [],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No town of citizens in Italy but Paestum strikes coin in these years."
+          }
+        },
+        levy: {
+          propose: [
+            "consul"
+          ],
+          decide: [
+            "consul"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-29",
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the Italian allies",
+              status: "allied-town",
+              yearBCE: 200,
+              why: "The senate settles the disputes and duties of the allies."
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "board-of-four"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [
+            "board-of-four"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        census: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "board-of-four"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "priest"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "priest",
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        }
+      },
+      phases: {
+        settled: {
+          name: "The municipium",
+          offices: [
+            "board-of-four",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "council",
+            "assembly",
+            "roman-senate",
+            "consul"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "Quattuorviri head the municipia in Cicero and Caesar."
+            }
+          }
+        }
+      },
+      firstPhase: "settled",
+      transitions: [],
+      duties: [
+        {
+          name: "Soldiers for the legions",
+          owedTo: "consul",
+          terms: "Citizens answer the levy at Rome or before the magistrate sent to hold it.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "The common duty of citizens."
+            }
+          }
+        }
+      ],
+      player: {
+        office: "board-of-four",
+        role: "One of the board of four",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented. The board is inferred."
+        }
+      },
+      people: [
+        {
+          name: "Citizens in town",
+          count: 640,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "appian-spartacus"
+            ],
+            attests: "Spartacus took the city itself and the hills round it.",
+            note: "How many lived in it is a guess."
+          }
+        },
+        {
+          name: "Enslaved people in town",
+          count: 420,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Citizens on farms",
+          count: 3100,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Enslaved herdsmen and field hands",
+          count: 2600,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives. Large herds and estates worked by the enslaved are what drew the rising south."
+          }
+        }
+      ]
+    },
+    {
+      id: "turris-41",
+      scenario: "turris-41",
+      startBCE: 41,
+      status: "roman-colony",
+      summary: "A governor\u2019s colony on an island three men want, settled with people nobody at Rome would miss.",
+      offices: {
+        duovir: {
+          title: {
+            text: "Duovir",
+            generic: "Duovir",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "aedile"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        aedile: {
+          title: {
+            text: "Aedile",
+            generic: "Aedile",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        prefect: {
+          title: {
+            text: "Prefect",
+            generic: "Prefect",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "duovir"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "A duovir who leaves town names a prefect to judge in his place."
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "decurions"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "duovir",
+            "aedile"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "Urso gives a duovir eleven attendants and an aedile eight."
+          }
+        },
+        founders: {
+          title: {
+            text: "Governor\u2019s founder",
+            generic: "Founder of the colony",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 2
+          },
+          filledBy: "founder",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "pliny-turris",
+              "appian-sardinia"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Turris Libisonis",
+              status: "roman-colony",
+              yearBCE: 27
+            },
+            note: "Marcus Lurius governed Sardinia for the young Caesar. That he settled the colony is a modern view; others date it to Caesar in 46.",
+            disputed: true
+          }
+        }
+      },
+      bodies: {
+        decurions: {
+          name: "The decurions",
+          kind: "council",
+          size: 40,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "The number is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        governor: {
+          name: "The governor of Sardinia",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "appian-sardinia"
+            ]
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "appian-sardinia"
+            ],
+            from: {
+              basis: "general",
+              town: "the provinces under the Three",
+              status: "rome",
+              yearBCE: 41,
+              why: "The senate still sits, but the island is assigned to the young Caesar."
+            }
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        works: {
+          propose: [
+            "duovir",
+            "aedile"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          limit: "Five days\u2019 labour a year from each man and three from each yoke.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Leases run five years at most. Public land is not sold.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        market: {
+          propose: [
+            "aedile"
+          ],
+          decide: [
+            "aedile"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions",
+            "assembly"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        coin: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        levy: {
+          propose: [
+            "governor"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "By decree of the decurions, for the defence of the colony\u2019s land.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "decurions"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          limit: "Envoys and patrons need a decree.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Whoever feasts voters pays five thousand sesterces.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        census: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "duovir",
+            "priest"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "priest",
+            "aedile"
+          ],
+          block: [],
+          limit: "The magistrates lay the year\u2019s feasts before the decurions within ten days.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The founding",
+          offices: [
+            "founders"
+          ],
+          bodies: [
+            "decurions",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            works: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Ditch, stakes and streets first.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Plots are drawn by lot.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            market: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers without a harvest are not taxed."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Nobody strikes coin in a colony being founded."
+              }
+            },
+            levy: {
+              propose: [
+                "roman-senate"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Boundary quarrels above all.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The founders name the first magistrates.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            census: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "They draw up the first roll and the first council.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The furrow, the auspices and the first sacrifices.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "inferred",
+            sources: [
+              "pliny-turris",
+              "appian-sardinia"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Turris Libisonis",
+              status: "roman-colony",
+              yearBCE: 27
+            },
+            note: "Marcus Lurius governed Sardinia for the young Caesar. That he settled the colony is a modern view; others date it to Caesar in 46.",
+            disputed: true
+          }
+        },
+        settled: {
+          name: "The colony",
+          offices: [
+            "duovir",
+            "aedile",
+            "prefect",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "decurions",
+            "assembly",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 1
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "When the first duoviri took office is not recorded."
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "What the governor asks",
+          owedTo: "governor",
+          terms: "Lodging, carts and men when he passes with an army.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A freedman\u2019s son among the settlers",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented, and so is its place among the settlers."
+        }
+      },
+      people: [
+        {
+          name: "Freed settlers in town",
+          count: 260,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "Freed people are conspicuous in the town\u2019s later inscriptions. The number is a guess."
+          }
+        },
+        {
+          name: "Traders from Ostia",
+          count: 60,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Settlers on the land",
+          count: 620,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Sardinian farms",
+          count: 1500,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        }
+      ]
+    },
+    {
+      id: "buthrotum-43",
+      scenario: "buthrotum-43",
+      startBCE: 43,
+      status: "roman-colony",
+      summary: "The settlers have magistrates and no welcome, the townspeople a consuls\u2019 ruling and nobody to carry it out.",
+      offices: {
+        duovir: {
+          title: {
+            text: "Duovir",
+            generic: "Duovir",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "aedile"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "coins-buthrotum"
+            ],
+            note: "Publius Dastidius and Lucius Cornelius sign the first coins of the colony."
+          }
+        },
+        aedile: {
+          title: {
+            text: "Aedile",
+            generic: "Aedile",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "No aedile of these years is known by name."
+          }
+        },
+        prefect: {
+          title: {
+            text: "Prefect",
+            generic: "Prefect",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "duovir"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "A duovir who leaves town names a prefect to judge in his place."
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "decurions"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "duovir",
+            "aedile"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "Urso gives a duovir eleven attendants and an aedile eight."
+          }
+        }
+      },
+      bodies: {
+        decurions: {
+          name: "The decurions",
+          kind: "council",
+          size: 40,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "The number is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        governor: {
+          name: "The governor in Macedonia",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-buthrotum"
+            ],
+            from: {
+              basis: "general",
+              town: "Epirus",
+              status: "provincial-city",
+              yearBCE: 43,
+              why: "Epirus was looked after from Macedonia, which Marcus Brutus holds this year."
+            }
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "cicero-buthrotum"
+            ],
+            attests: "The consuls of 44 heard the case of Buthrotum and ruled on it."
+          }
+        },
+        "greek-council": {
+          name: "The council of the Greek city",
+          kind: "council",
+          size: 30,
+          filledBy: "own-custom",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-buthrotum"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Buthrotum",
+              status: "provincial-city",
+              yearBCE: 44
+            },
+            note: "Cicero writes of the state of the Buthrotians and of its cause before the consuls. Its council beside the colony is inferred."
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        works: {
+          propose: [
+            "duovir",
+            "aedile"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          limit: "Five days\u2019 labour a year from each man and three from each yoke.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Leases run five years at most. Public land is not sold.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        market: {
+          propose: [
+            "aedile"
+          ],
+          decide: [
+            "aedile"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions",
+            "assembly"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        coin: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        levy: {
+          propose: [
+            "governor"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "By decree of the decurions, for the defence of the colony\u2019s land.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "decurions"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          limit: "Envoys and patrons need a decree.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Whoever feasts voters pays five thousand sesterces.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        census: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "duovir",
+            "priest"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "priest",
+            "aedile"
+          ],
+          block: [],
+          limit: "The magistrates lay the year\u2019s feasts before the decurions within ten days.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      phases: {
+        settled: {
+          name: "The colony",
+          offices: [
+            "duovir",
+            "aedile",
+            "prefect",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "decurions",
+            "assembly",
+            "governor",
+            "roman-senate",
+            "greek-council"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      firstPhase: "settled",
+      transitions: [],
+      duties: [
+        {
+          name: "What the governor asks",
+          owedTo: "governor",
+          terms: "Lodging, carts and men when he passes with an army.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      ],
+      player: {
+        office: "aedile",
+        role: "An aedile of an unwanted colony",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented. The office comes from Urso."
+        }
+      },
+      people: [
+        {
+          name: "Settlers in town",
+          count: 320,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Greek citizens in town",
+          count: 460,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Settlers across the channel",
+          count: 900,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Greek farms and herds",
+          count: 1900,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        }
+      ]
+    },
+    {
+      id: "aleria-81",
+      scenario: "aleria-81",
+      startBCE: 81,
+      status: "roman-colony",
+      summary: "Sulla\u2019s soldiers on an island where Marius had already settled his.",
+      offices: {
+        duovir: {
+          title: {
+            text: "Duovir",
+            generic: "Duovir",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "aedile"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        aedile: {
+          title: {
+            text: "Aedile",
+            generic: "Aedile",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        prefect: {
+          title: {
+            text: "Prefect",
+            generic: "Prefect",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "duovir"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "A duovir who leaves town names a prefect to judge in his place."
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "decurions"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "duovir",
+            "aedile"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "Urso gives a duovir eleven attendants and an aedile eight."
+          }
+        },
+        founders: {
+          title: {
+            text: "Founder for the dictator",
+            generic: "Founder of the colony",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 2
+          },
+          filledBy: "founder",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "pliny-corsica"
+            ],
+            note: "Pliny names Sulla, as dictator. Who led the settlers out for him is not recorded."
+          }
+        }
+      },
+      bodies: {
+        decurions: {
+          name: "The decurions",
+          kind: "council",
+          size: 40,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "The number is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        governor: {
+          name: "The governor of Sardinia",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-corsica",
+              "livy-philippus"
+            ],
+            attests: "Governors of Sardinia had fought and made peace in Corsica, and Sulla\u2019s man killed the last one his enemies sent.",
+            note: "Who governed in 81 is not recorded."
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "appian-sulla"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 81,
+              why: "Sulla filled up the senate and gave it back the last word."
+            }
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        works: {
+          propose: [
+            "duovir",
+            "aedile"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          limit: "Five days\u2019 labour a year from each man and three from each yoke.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Leases run five years at most. Public land is not sold.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        market: {
+          propose: [
+            "aedile"
+          ],
+          decide: [
+            "aedile"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions",
+            "assembly"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        coin: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        levy: {
+          propose: [
+            "governor"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "By decree of the decurions, for the defence of the colony\u2019s land.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "decurions"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          limit: "Envoys and patrons need a decree.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Whoever feasts voters pays five thousand sesterces.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        census: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "duovir",
+            "priest"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "priest",
+            "aedile"
+          ],
+          block: [],
+          limit: "The magistrates lay the year\u2019s feasts before the decurions within ten days.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The founding",
+          offices: [
+            "founders"
+          ],
+          bodies: [
+            "decurions",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            works: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Ditch, stakes and streets first.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Plots are drawn by lot.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            market: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers without a harvest are not taxed."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Nobody strikes coin in a colony being founded."
+              }
+            },
+            levy: {
+              propose: [
+                "roman-senate"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Boundary quarrels above all.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The founders name the first magistrates.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            census: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "They draw up the first roll and the first council.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The furrow, the auspices and the first sacrifices.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "attested",
+            sources: [
+              "pliny-corsica"
+            ],
+            note: "Pliny names Sulla, as dictator. Who led the settlers out for him is not recorded."
+          }
+        },
+        settled: {
+          name: "The colony",
+          offices: [
+            "duovir",
+            "aedile",
+            "prefect",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "decurions",
+            "assembly",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 1
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "When the first duoviri took office is not recorded."
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "What the governor asks",
+          owedTo: "governor",
+          terms: "Lodging, carts and men when he passes with an army.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A centurion\u2019s son among the settlers",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented, and so is its place among the settlers."
+        }
+      },
+      people: [
+        {
+          name: "Settlers in town",
+          count: 360,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Old Alerians in town",
+          count: 260,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "attested",
+            sources: [
+              "princeton-aleria"
+            ],
+            attests: "The digs show no break in the life of the town.",
+            note: "How many of the old townspeople were left is a guess."
+          }
+        },
+        {
+          name: "Settlers on the land",
+          count: 1100,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Corsican farms and herds",
+          count: 1700,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "attested",
+            sources: [
+              "diodorus-corsica"
+            ],
+            attests: "More than thirty thousand people lived on the whole island.",
+            note: "How many of them lived near Aleria is a guess."
+          }
+        }
+      ]
+    },
+    {
       id: "generated-citizen",
       scenario: "generated-colony",
       startBCE: 194,
@@ -48628,6 +55043,372 @@ var TOWNS = deepFreeze({
     icon: "route",
     folk: "Segusiavi and Romans from Vienna",
     peoples: [{ name: "Allobroges", from: 1, strength: 45, stance: "truce" }, { name: "Segusiavi", from: 3, strength: 20, stance: "tributary", subject: true, note: "The people in whose country the colony stands (Strabo 4.3.2)." }, { name: "Aedui", from: 0, strength: 50, stance: "ally" }, { name: "Helvetii", from: 2, strength: 30, stance: "friendly" }]
+  },
+  "luna-177": {
+    hazards: ["flood", "tempest"],
+    harbour: { at: [10, 44.05], via: ["ligurian", "corsica"] },
+    town: "Luna",
+    place: "luna",
+    atlas: "luna-harbour",
+    founded: 177,
+    start: 177,
+    innerWater: "Harbour basin",
+    // The rival houses: the Titinii are a leading family of Luna under Nero (CIL XI 1331); the others are invented.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    // No native house: the Apuans had been deported to Samnium three years before (Livy 40.38, 40.41).
+    houses: [["Lucius Titinius", "wine", "colonist"], ["Gaius Marcilius", "wool", "colonist"], ["Quintus Avillius", "grain", "colonist"], ["Publius Turpilius", "salt", "colonist"], ["Marcus Saufeius", "iron", "colonist"], ["Sextus Tettius", "fish", "colonist"]],
+    name: "Luna \xB7 Two thousand citizens on the Macra",
+    geography: "Luna at the mouth of the Macra \xB7 the Ligurian march",
+    office: "duumvir",
+    officeName: null,
+    profile: "citizen-colony",
+    italy: true,
+    coastal: true,
+    navigation: "coastal",
+    romeDays: 14,
+    fever: 1,
+    herds: [60, 45, 160],
+    neighbors: ["Pisae", "Luca", "Mutina", "Genua"],
+    climate: "wet",
+    initial: { treasury: 2800, grain: 3200, timber: 500, stone: 240 },
+    routes: [["road", 600, 3], ["road", 460, 3], ["road", 380, 6], ["sea", 1100, 2]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+41.13",
+    authority: "Livy 41.13.4\u20135",
+    interpretation: "Two thousand Roman citizens were settled at Luna in 177 BCE, on land taken from the Ligurians that had been Etruscan before them. The harbour had served Rome\u2019s fleets for a generation. Three years earlier some forty-seven thousand Apuans had been moved from here to Samnium, by Livy\u2019s count. Others were still in the hills.",
+    map: { town: [32, 28], ops: [
+      ["sea", "s", 47, 1.5, 9, 0.1],
+      ["river", "y", 14, 0.02, 1.5, 9, 2],
+      ["rect", "hill", 0, 8, 8, 52, 0.5],
+      ["blob", "water", 22, 43, 4, 3, 0],
+      ["blob", "water", 51, 45, 6, 2, 0],
+      ["blob", "hill", 58, 8, 11, 9, 1],
+      ["blob", "hill", 62, 24, 5, 9, 1],
+      ["blob", "forest", 47, 4, 8, 4, 1],
+      ["blob", "forest", 60, 34, 4, 5, 1],
+      ["blob", "forest", 4, 12, 4, 6, 1],
+      ["rect", "field", 18, 3, 40, 15, 0.9],
+      ["rect", "field", 46, 17, 55, 40, 0.9],
+      ["rect", "field", 18, 18, 20, 36, 0.8],
+      ["grid", [[20, 28], [44, 28], [32, 17], [32, 38]], [5, 3, 4, 4]],
+      ["core", [1, 0], [-1, -4], [-1, 0], [1, 4], [3, 0]],
+      ["lane", 44, 28, 63, 34],
+      ["lane", 32, 17, 26, 0],
+      ["lane", 20, 28, 17, 28],
+      ["lane", 24, 34, 24, 39],
+      ["put", 24, 40, "landing"],
+      ["put", 45, 20, "tower"],
+      ["put", 19, 20, "tower"],
+      ["farms", 22, 5, 6, 5],
+      ["estates", 16, 2, 56, 42]
+    ] },
+    title: {
+      region: "Liguria \xB7 mouth of the Macra",
+      at: [10.017, 44.064],
+      icon: "mountain",
+      label: "above",
+      tags: [["shield", "Ligurian march"], ["landing", "A harbour for fleets"], ["people", "Roman citizens"]],
+      blurb: "Two thousand Roman citizens on the edge of Liguria. Behind them stand pale mountains full of raiders; before them lies a harbour big enough for a war fleet."
+    },
+    briefing: [["shield", "Hold the march", "Rome has moved the Apuans to Samnium, all but the ones it did not find. They are up there still, and they remember whose land this was. Towers and a drill ground come before temples."], ["landing", "Use the great harbour", "Cato\u2019s warships gathered here for Spain eighteen years ago. In a year of war the consuls billet their allies on you; in a quiet one the quays can earn."], ["groma", "Keep the boundary stones", "Three commissioners drew the lots, and the Pisans already say the lots are theirs. Keep the survey safe: one day the senate will ask to see it."]],
+    landscape: { scenery: ["harbour", "camp"], name: "Luna \xB7 below the pale mountains", landform: "Coastal plain \xB7 river mouth", waterLabel: "Portus Lunae", sanctuary: "Temple of Luna", clusters: ["Macra farms", "Coast-road farms", "Lagoon farms", "Foothill pastures"], palette: { land: "#93a673", roof: "#ac684a", water: "#4f8a9c" }, caption: "Luna on its low shelf between the mouth of the Macra and the lagoon, the Apuan mountains rising straight from the plain behind." },
+    region: { bounds: [8.8, 43.5, 11.1, 44.85], rivers: [[[9.88, 44.38], [9.93, 44.27], [9.95, 44.17], [9.98, 44.08], [9.985, 44.045]], [[9.62, 44.32], [9.75, 44.24], [9.86, 44.19], [9.94, 44.16]], [[10.4, 44.1], [10.5, 43.95], [10.45, 43.86], [10.38, 43.73]], [[11.1, 43.72], [10.7, 43.68], [10.4, 43.71], [10.28, 43.69]]], riverNames: [["Macra", 9.84, 44.33], ["Auser", 10.52, 43.98], ["Arnus", 10.8, 43.66]], seas: [["Mare Ligusticum", 9.55, 43.85]], peaks: [["Anidus", 10.2, 44.1, 2], ["Ballista", 10.55, 44.42, 2]] },
+    lessons: { years: 4, goals: [["residents", 640], ["fed", 85], ["works", ["tower", "harbor"]], ["reserve", 2600]] },
+    patron: "Marcus Aemilius Lepidus",
+    icon: "mountain",
+    folk: "Ligurians and Etruscans",
+    peoples: [{ name: "Apuan Ligurians", from: 2, strength: 45, stance: "hostile", note: "Those who were left. Two Roman armies moved some forty-seven thousand of their people to Samnium in 180 (Livy 40.38, 40.41)." }, { name: "Friniate Ligurians", from: 2, strength: 35, stance: "hostile", note: "Ligurians took the citizen colony of Mutina in the year Luna was founded; Livy does not say which (41.14)." }, { name: "Pisans", from: 0, strength: 25, stance: "friendly", note: "Allies of Rome, and claimants to part of the colony\u2019s land (Livy 45.13)." }]
+  },
+  "copia-193": {
+    hazards: ["flood", "quake"],
+    eras: [{ start: 72, name: "The gladiator\u2019s winter", blurb: "Spartacus has beaten both consuls and turned back from the road to Rome. He is coming south, no city has joined him, and Thurii lies on his way (Appian, Civil Wars 1.117).", peoples: [["friendly", 20], ["friendly", 20], ["ally", 10]] }],
+    harbour: { at: [16.52, 39.71], via: ["tarentine"] },
+    town: "Copia",
+    place: "copia",
+    atlas: "copia-plain",
+    founded: 193,
+    start: 193,
+    // The rival houses: invented, with Latin and Oscan names. The Greeks of Thurii stand among the peoples below.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [["Gaius Marcius", "grain", "colonist"], ["Lucius Apronius", "wine", "colonist"], ["Publius Gavius", "amphorae", "colonist"], ["Titus Decius", "cloth", "colonist"], ["Minatus Paccius", "wool", "native"], ["Numerius Trebius", "oil", "native"]],
+    name: "Copia \xB7 Latins in the streets of Thurii",
+    geography: "Copia between the Crathis and the Sybaris \xB7 the gulf of Tarentum",
+    office: "copia-magistracy",
+    officeName: latin,
+    profile: "latin-colony",
+    italy: true,
+    coastal: true,
+    navigation: "coastal",
+    romeDays: 17,
+    fever: 1,
+    herds: [45, 40, 170],
+    neighbors: ["Heraclea", "Consentia", "Petelia", "Tarentum"],
+    climate: "dry",
+    initial: { treasury: 2900, grain: 4300, timber: 250, stone: 420 },
+    routes: [["road", 560, 4], ["road", 500, 3], ["road", 480, 5], ["sea", 1200, 2]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+35.9",
+    authority: "Livy 34.53.1\u20132, 35.9.7\u20138",
+    interpretation: "Three thousand foot and three hundred horse were settled in the territory of Thurii in 193 BCE. The colony used part of the old Greek city, the third to stand there after Sybaris and Thurii, and its coins give it a new name: Copia, plenty.",
+    map: { town: [32, 31], ops: [
+      ["sea", "e", 56, 1.5, 9, 0],
+      ["river", "x", 47, 0.06, 2, 10, 2, 0, 58],
+      ["river", "x", 13, 0.03, 1.5, 9, 2, 0, 58],
+      ["blob", "hill", 6, 4, 10, 6, 1],
+      ["blob", "hill", 2, 34, 4, 8, 1],
+      ["rect", "hill", 18, 61, 42, 63, 0.4],
+      ["blob", "forest", 18, 3, 8, 3, 1],
+      ["blob", "forest", 6, 56, 7, 4, 1],
+      ["rect", "field", 8, 18, 20, 44, 0.9],
+      ["rect", "field", 44, 18, 53, 44, 0.8],
+      ["rect", "field", 22, 3, 50, 11, 0.8],
+      ["rect", "field", 14, 53, 50, 59, 0.8],
+      ["grid", [[20, 31], [44, 31], [32, 20], [32, 42]], [6, 3, 3, 5]],
+      ["core", [1, 0], [-1, -4], [-1, 0], [1, 5], [4, 0]],
+      ["lane", 20, 31, 0, 40],
+      ["lane", 32, 20, 32, 0],
+      ["lane", 32, 42, 34, 63],
+      ["lane", 44, 31, 54, 31],
+      ["put", 54, 32, "landing"],
+      ["farms", 10, 24, 5, 8],
+      ["estates", 6, 3, 53, 59]
+    ] },
+    title: {
+      region: "Bruttium \xB7 the gulf of Tarentum",
+      at: [16.494, 39.717],
+      icon: "grain",
+      label: "below",
+      tags: [["forum", "Greek streets"], ["grain", "Hundredfold wheat"], ["people", "Latins and Thurians"]],
+      blurb: "Latin colonists in the broad streets of a Greek city that Hannibal emptied. The land bears more than any in Italy, and a third of it is still waiting for owners."
+    },
+    briefing: [["forum", "Fill a city too big for you", "Thurii was laid out with four great avenues one way and three the other. The colony needs a quarter of it. Choose what to keep, and what to quarry for stone."], ["grain", "Work the famous plain", "Two rivers made this ground and two rivers flood it. Keep the ditches open and the wheat will pay for everything else."], ["people", "Settle the empty third", "The commissioners held back a third of the land for settlers who may come later. Until they do, the neighbours will graze it."]],
+    landscape: { scenery: ["harbour"], name: "Copia \xB7 the plain of the Crathis", landform: "River plain \xB7 gulf shore", waterLabel: "Sinus Tarentinus", sanctuary: "Temple on the old agora", clusters: ["Crathis farms", "Sybaris farms", "Shore farms", "Reserved lots"], palette: { land: "#b3a86c", roof: "#b3704c", water: "#4a90a8" }, caption: "Copia inside the old street plan of Thurii, on the flat ground between its two rivers, with the mountains of Lucania to the north." },
+    region: { bounds: [15.9, 39.1, 17.45, 40.6], rivers: [[[16.28, 39.2], [16.25, 39.4], [16.27, 39.58], [16.4, 39.69], [16.5, 39.708], [16.54, 39.712]], [[16.1, 39.86], [16.2, 39.79], [16.33, 39.73], [16.45, 39.735], [16.53, 39.735]], [[16.2, 40.1], [16.45, 40.14], [16.69, 40.15]], [[16.1, 40.33], [16.45, 40.24], [16.73, 40.22]]], riverNames: [["Crathis", 16.18, 39.5], ["Sybaris", 16.2, 39.84], ["Siris", 16.42, 40.1], ["Aciris", 16.4, 40.29]], seas: [["Sinus Tarentinus", 17, 39.85]], peaks: [["Apenninus", 16.19, 39.91, 3], ["Sila", 16.55, 39.4, 2]] },
+    lessons: { years: 4, goals: [["residents", 640], ["fed", 90], ["works", ["harbor", "granary"]], ["reserve", 3e3]] },
+    patron: "Lucius Apustius Fullo",
+    icon: "grain",
+    folk: "Greeks of Thurii, Bruttians and Lucanians",
+    peoples: [{ name: "Lucanians", from: 0, strength: 30, stance: "truce", note: "They held Thurii before the war, and went over to Hannibal with it." }, { name: "Bruttians", from: 1, strength: 35, stance: "truce", note: "Hannibal\u2019s last allies in Italy. Rome disarmed them and used them as couriers and attendants (Gellius 10.3.19)." }, { name: "Greeks of Thurii", from: 2, strength: 15, stance: "tributary", subject: true, note: "The old citizens who stayed; Strabo says the colonists were sent to make up their numbers (6.1.13)." }]
+  },
+  "turris-41": {
+    hazards: ["tempest", "locusts"],
+    harbour: { at: [8.39, 40.85], via: ["taphros", "lion", "sardoum"] },
+    town: "Turris Libisonis",
+    place: "turris",
+    atlas: "turris-gulf",
+    founded: 41,
+    start: 41,
+    innerWater: "Lagoon",
+    // The rival houses: a Gaius Cuspius Felix is priest of Bubastis here in 35 CE and an Allius is augur later; the Egrilii are
+    // an Ostian family of freedman stock, and the colony had close ties with Ostia. The others are invented.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [["Quintus Allius", "grain", "colonist"], ["Gaius Cuspius", "oil", "freedman"], ["Aulus Egrilius", "amphorae", "freedman"], ["Sextus Pontilius", "fish", "freedman"], ["Marcus Rutilius", "iron", "colonist"], ["Publius Vergilius", "salt", "freedman"]],
+    name: "Turris Libisonis \xB7 Settlers among the towers",
+    geography: "Colonia Iulia Turris Libisonis \xB7 the gulf of north-west Sardinia",
+    office: "duumvir",
+    officeName: null,
+    profile: "citizen-colony",
+    italy: false,
+    coastal: true,
+    navigation: "coastal",
+    romeDays: 9,
+    fever: 2,
+    herds: [35, 70, 140],
+    neighbors: ["Carales", "Olbia", "Bosa", "Tibula"],
+    climate: "dry",
+    initial: { treasury: 2600, grain: 3e3, timber: 250, stone: 300 },
+    routes: [["road", 340, 8], ["road", 380, 5], ["sea", 700, 2], ["sea", 640, 2]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.85",
+    authority: "Pliny, Natural History 3.85",
+    interpretation: "Pliny knew one Roman colony in Sardinia, \u201Cthe one called At the Tower of Libiso\u201D. Its other name, Iulia, dates it to Caesar or his heir. The game follows the view that settlers came after Philippi, under Octavian\u2019s governor Marcus Lurius; others prefer Caesar in 46. No ancient text gives the year.",
+    map: { town: [30, 26], ops: [
+      ["sea", "n", 12, 1.5, 10, 0],
+      ["river", "y", 20, 0.06, 1.5, 9, 2, 10, 63],
+      ["blob", "water", 52, 15, 8, 1, 0],
+      ["blob", "hill", 56, 56, 10, 8, 1],
+      ["blob", "hill", 4, 50, 5, 12, 1],
+      ["blob", "hill", 40, 38, 3, 2, 1],
+      ["blob", "hill", 10, 30, 3, 2, 1],
+      ["blob", "forest", 42, 58, 7, 5, 1],
+      ["blob", "forest", 12, 56, 5, 6, 1],
+      ["rect", "field", 26, 36, 38, 52, 0.8],
+      ["rect", "field", 44, 20, 60, 34, 0.7],
+      ["rect", "field", 4, 18, 16, 28, 0.7],
+      ["rect", "field", 44, 40, 60, 46, 0.6],
+      ["grid", [[22, 26], [38, 26], [30, 16], [30, 34]], [3, 2, 4, 4]],
+      ["core", [1, -1], [-1, -2], [-1, 1], [3, 1], [3, -1]],
+      ["lane", 30, 34, 42, 63],
+      ["lane", 38, 26, 63, 22],
+      ["lane", 19, 26, 0, 30],
+      ["lane", 24, 20, 24, 17],
+      ["put", 24, 16, "landing"],
+      ["put", 36, 20, "tower"],
+      ["farms", 28, 40, 4, 7],
+      ["estates", 2, 17, 61, 54]
+    ] },
+    title: {
+      region: "Sardinia \xB7 the north-west gulf",
+      at: [8.396, 40.837],
+      icon: "tower",
+      label: "left",
+      tags: [["tower", "Land of towers"], ["people", "Freedmen settlers"], ["trireme", "A sea in dispute"]],
+      blurb: "Five hundred settlers, many of them freedmen, on a coast crowded with stone towers older than Rome. Sardinia\u2019s grain feeds Octavian, and Sextus Pompeius wants it."
+    },
+    briefing: [["tower", "Build beside the old towers", "Nobody can tell you who raised them. Shepherds fold their goats in them, and your masons want the stone."], ["health", "Outlast the summer", "The river is slow and the lagoon stands. Everyone who can leaves the low ground when the fevers come."], ["trireme", "Watch the sea", "Pompeius\u2019 captains hold Sicily and look this way. Whoever holds the island will want its grain, and will ask you for it by a different name."]],
+    landscape: { scenery: ["harbour"], name: "Turris Libisonis \xB7 the gulf shore", landform: "Low limestone coast \xB7 river mouth", waterLabel: "The gulf", sanctuary: "Temple above the landing", clusters: ["River farms", "Tower farms", "Lagoon farms", "Inland pastures"], palette: { land: "#b0a672", roof: "#b06c4a", water: "#3f93ab" }, caption: "The new colony on its low shelf at the river mouth, nuraghi standing in the fields round it and the island of Hercules across the gulf." },
+    region: { bounds: [7.9, 39, 9.9, 41.5], rivers: [[[8.55, 40.62], [8.46, 40.71], [8.42, 40.78], [8.385, 40.84]], [[8.75, 40.33], [8.6, 40.29], [8.48, 40.28]], [[8.98, 40.62], [8.92, 40.78], [8.83, 40.94]], [[9, 39.95], [8.75, 39.95], [8.53, 39.88]]], riverNames: [["Temus", 8.72, 40.38], ["Thyrsus", 8.85, 40]], seas: [["Mare Sardoum", 8.1, 40.35], ["Taphros", 9.3, 41.36]], peaks: [["Gorditanum", 8.2, 40.965, 1]] },
+    lessons: { years: 4, goals: [["residents", 600], ["fed", 85], ["works", ["harbor", "clinic"]], ["reserve", 2400]] },
+    patron: "Gaius Julius Caesar Octavianus",
+    icon: "tower",
+    folk: "Sardinians and Corsi",
+    peoples: [{ name: "Balari", from: 1, strength: 30, stance: "hostile", note: "Hill people who live by plunder and dress in hides (Strabo 5.2.7); with the Ilienses and Corsi the best known in the island (Pliny 3.85)." }, { name: "Corsi", from: 3, strength: 20, stance: "truce" }, { name: "Captains of Sextus Pompeius", from: "sea", strength: 40, stance: "hostile", note: "His freedman Menodorus took the island in 40 and gave it up in 38 (Appian, Civil Wars 5.56, 66, 78\u201380)." }]
+  },
+  "buthrotum-43": {
+    hazards: ["quake", "flood"],
+    harbour: { at: [20, 39.74], via: ["otranto", "iapygia", "ionian"] },
+    town: "Buthrotum",
+    place: "buthrotum",
+    atlas: "buthrotum-lake",
+    founded: 44,
+    start: 43,
+    innerWater: "Lake Pelodes",
+    // The rival houses: Dastidius and Cornelius are the first pair of duoviri named on the colony’s coins, Naevius, Hirtuleius and
+    // Pullienus later ones. The Pomponii are Greeks to whom Atticus’ name had passed with the citizenship; this house is invented.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [["Publius Dastidius", "fish", "colonist"], ["Lucius Cornelius", "cloth", "colonist"], ["Quintus Naevius", "oil", "colonist"], ["Aulus Hirtuleius", "amphorae", "colonist"], ["Marcus Pullienus", "grain", "colonist"], ["Titus Pomponius", "wool", "native"]],
+    name: "Buthrotum \xB7 A colony nobody wanted",
+    geography: "Colonia Iulia Buthrotum \xB7 Chaonia in Epirus",
+    office: "duumvir",
+    officeName: null,
+    profile: "citizen-colony",
+    italy: false,
+    coastal: true,
+    navigation: "coastal",
+    romeDays: 20,
+    fever: 1,
+    herds: [40, 60, 150],
+    neighbors: ["Phoenice", "Corcyra", "Ambracia", "Apollonia"],
+    climate: "wet",
+    initial: { treasury: 3400, grain: 2400, timber: 300, stone: 360 },
+    routes: [["road", 520, 1], ["sea", 1200, 1], ["road", 460, 4], ["sea", 900, 3]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Att.+16.16A",
+    authority: "Cicero, Letters to Atticus 16.16A\u2013F; Strabo 7.7.5",
+    interpretation: "Caesar declared the land of Buthrotum forfeit for unpaid money and enrolled settlers for it. Cicero\u2019s friend Atticus, who had estates there, paid the debt, and Caesar promised in secret to send the settlers elsewhere once they had crossed. He was killed first. In the summer of 44 Lucius Plancus landed with them all the same, and the two consuls\u2019 ruling for the townspeople was never carried out.",
+    map: { town: [26, 30], ops: [
+      ["sea", "w", 6, 1.5, 9, 0],
+      ["blob", "water", 42, 14, 12, 17, 0.4],
+      ["river", "x", 40, 0.02, 1.2, 9, 2, 0, 42],
+      ["blob", "water", 40, 34, 4, 8, 0],
+      ["rect", "hill", 12, 0, 16, 18, 0.5],
+      ["blob", "hill", 60, 12, 5, 12, 1],
+      ["blob", "hill", 60, 40, 5, 9, 1],
+      ["rect", "hill", 8, 61, 34, 63, 0.5],
+      ["blob", "forest", 22, 6, 4, 6, 1],
+      ["blob", "forest", 58, 26, 5, 5, 1],
+      ["rect", "field", 8, 45, 30, 57, 0.9],
+      ["rect", "field", 34, 45, 54, 60, 0.9],
+      ["rect", "field", 18, 8, 24, 18, 0.7],
+      ["hilltown", 7, 2, [[15, 29], [26, 38]], [3, 3, 3, 3], 1.15],
+      ["core", [1, 2], [-1, -3], [-1, 2], [2, 2], [1, -1]],
+      ["lane", 15, 29, 11, 24],
+      ["lane", 11, 24, 11, 0],
+      ["lane", 26, 38, 26, 40],
+      ["lane", 26, 43, 34, 63],
+      ["put", 27, 40, "landing"],
+      ["put", 12, 40, "fishery"],
+      ["put", 26, 22, "tower"],
+      ["farms", 12, 47, 7, 6],
+      ["estates", 7, 6, 55, 60]
+    ] },
+    title: {
+      region: "Epirus \xB7 opposite Corcyra",
+      at: [20.021, 39.746],
+      icon: "fish",
+      label: "below",
+      tags: [["council", "A disputed charter"], ["fish", "Lake and channel"], ["theatre", "A living Greek city"]],
+      blurb: "Caesar\u2019s settlers have wintered in a Greek city that paid to be rid of them. Two consuls ruled for the townspeople, and Cicero and Atticus still mean to see it done."
+    },
+    briefing: [["council", "Prove you belong", "Two consuls have ruled for the townspeople and nobody has carried it out. Until somebody does, every deed, lot and lease is open to challenge."], ["fish", "Live from the channel", "The tide turns in the strait below the walls and the lake fish run with it. The weirs were somebody\u2019s before you came."], ["people", "Share a city", "The Greeks have a theatre, a healing god and a good memory. You have a charter. The town will need both."]],
+    landscape: { scenery: ["harbour", "temples"], name: "Buthrotum \xB7 hill, lake and channel", landform: "Wooded hill in a lake \xB7 tidal channel", waterLabel: "Pelodes", sanctuary: "Sanctuary of Asclepius", clusters: ["Farms across the channel", "Peninsula terraces", "Lakeside meadows", "Hill pastures"], palette: { land: "#94a46e", roof: "#ad6a4a", water: "#4a8c98" }, caption: "Buthrotum on its wooded hill, water on three sides, with Corcyra lying along the western sky." },
+    region: { bounds: [19.2, 38.9, 21.2, 40.85], rivers: [[[20.55, 39.75], [20.4, 39.61], [20.25, 39.57], [20.16, 39.55]], [[20.75, 39.35], [20.6, 39.28], [20.48, 39.24]], [[20.2, 40.1], [19.95, 40.3], [19.65, 40.5], [19.35, 40.62]]], riverNames: [["Thyamis", 20.45, 39.68], ["Acheron", 20.68, 39.36], ["Aous", 19.8, 40.44]], seas: [["Mare Ionium", 19.5, 39.35]], lakes: [["Pelodes", 20.03, 39.785, 0.02, 0.045]], peaks: [["Montes Cerauni", 19.8, 40.1, 3], ["Istone", 19.87, 39.75, 2]] },
+    lessons: { years: 4, goals: [["residents", 620], ["fed", 85], ["works", ["fishery", "harbor"]], ["reserve", 3200]] },
+    patron: "Lucius Plotius Plancus",
+    icon: "fish",
+    folk: "Greeks of Buthrotum and Chaonians",
+    peoples: [{ name: "Greeks of Buthrotum", from: 0, strength: 25, stance: "truce", subject: true, note: "The citizens whose land was forfeit. In July 44 it was rumoured at Rome that they had driven Plancus and the settlers out (Cicero, Att. 15.29, 16.1, 16.4)." }, { name: "Chaonians", from: 0, strength: 25, stance: "friendly" }, { name: "Thesprotians", from: 2, strength: 20, stance: "friendly" }, { name: "Corcyraeans", from: 1, strength: 25, stance: "friendly" }]
+  },
+  "aleria-81": {
+    hazards: ["flood", "tempest"],
+    harbour: { at: [9.56, 42.1], via: ["corsica", "tyrrhenian"] },
+    town: "Aleria",
+    place: "aleria",
+    atlas: "aleria-plateau",
+    founded: 81,
+    start: 81,
+    innerWater: "Portus Dianae",
+    // The rival houses: all invented. Sulla gave his own name to ten thousand people he had freed (Appian, Civil Wars 1.100), and one of
+    // these Cornelii has come here. The Spurinnae have an Etruscan name and stand for the townspeople who were here before.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [["Marcus Satrius", "grain", "colonist"], ["Gaius Mescinius", "iron", "colonist"], ["Publius Cusinius", "wine", "colonist"], ["Lucius Cornelius", "fish", "freedman"], ["Quintus Tillius", "salt", "colonist"], ["Aulus Spurinna", "wool", "native"]],
+    name: "Aleria \xB7 Sulla\u2019s soldiers in Corsica",
+    geography: "Aleria on the Rhotanus \xB7 the eastern plain of Corsica",
+    office: "duumvir",
+    officeName: null,
+    profile: "citizen-colony",
+    italy: false,
+    coastal: true,
+    navigation: "fluvial",
+    romeDays: 6,
+    fever: 2,
+    herds: [60, 110, 120],
+    neighbors: ["Mariana", "Venicium", "Populonium", "Olbia"],
+    climate: "dry",
+    initial: { treasury: 3e3, grain: 2800, timber: 480, stone: 260 },
+    routes: [["road", 420, 2], ["road", 240, 2], ["sea", 900, 2], ["sea", 640, 3]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.80",
+    authority: "Pliny, Natural History 3.80",
+    interpretation: "Pliny gives Corsica two Roman colonies: Mariana, settled by Gaius Marius, and Aleria, settled by Sulla as dictator. That puts Aleria between the end of 82 and 79 BCE. The game takes 81, the year most handbooks give. How many settlers came is nowhere recorded; that they were old soldiers is inferred from Sulla\u2019s other colonies.",
+    map: { town: [28, 32], ops: [
+      ["sea", "e", 57, 1.2, 9, 0],
+      ["blob", "water", 50, 10, 4, 7, 1],
+      ["river", "x", 15, 0.12, 1.6, 10, 2, 0, 58],
+      ["river", "x", 62, -0.22, 1.5, 9, 2, 10, 58],
+      ["blob", "water", 51, 43, 3, 3, 1],
+      ["rect", "hill", 0, 0, 4, 63, 1],
+      ["blob", "hill", 24, 47, 5, 4, 1],
+      ["blob", "hill", 15, 34, 3, 7, 1],
+      ["blob", "forest", 11, 7, 5, 5, 1],
+      ["blob", "forest", 9, 50, 4, 6, 1],
+      ["blob", "forest", 54, 34, 2, 7, 1],
+      ["rect", "field", 39, 25, 51, 39, 0.9],
+      ["rect", "field", 20, 3, 44, 13, 0.8],
+      ["rect", "field", 31, 46, 48, 52, 0.8],
+      ["rect", "field", 6, 22, 14, 28, 0.7],
+      ["grid", [[20, 32], [36, 32], [28, 21], [28, 42]], [4, 3, 4, 4]],
+      ["core", [1, -1], [-1, -3], [-1, 1], [3, 1], [3, -1]],
+      ["lane", 28, 21, 26, 0],
+      ["lane", 28, 42, 34, 63],
+      ["lane", 20, 32, 0, 24],
+      ["lane", 36, 32, 40, 21],
+      ["put", 41, 21, "landing"],
+      ["put", 52, 25, "tower"],
+      ["farms", 40, 28, 5, 7],
+      ["estates", 6, 3, 52, 53]
+    ] },
+    title: {
+      region: "Corsica \xB7 the eastern plain",
+      at: [9.51, 42.102],
+      icon: "shield",
+      label: "left",
+      tags: [["military", "Sulla\u2019s old soldiers"], ["sheep", "Wax, wool and honey"], ["landing", "A port in a river bend"]],
+      blurb: "Sulla has settled his soldiers on a hill that Greeks and Etruscans held before Rome took it. Marius\u2019 own colony is two days up the road."
+    },
+    briefing: [["military", "Turn soldiers into farmers", "They can dig a ditch round a camp in an afternoon. A ditch that drains a wheat field takes a winter, and nobody pays them for it."], ["road", "Live beside Marius\u2019 colony", "His old soldiers have farmed at Mariana for about twenty years. Yours fought his side only last year, and there is one road."], ["sheep", "Learn whose herds are whose", "The Corsi call their flocks by the horn, and each flock knows its own. They winter on the plain that your surveyors are measuring."]],
+    landscape: { scenery: ["harbour", "snow"], name: "Aleria \xB7 plateau, river and lagoon", landform: "Low plateau in a river bend \xB7 coastal plain", waterLabel: "Rhotanus", sanctuary: "Temple on the plateau", clusters: ["Riverside farms", "Lagoon farms", "Farms on the plain", "Foothill pastures"], palette: { land: "#a2a36c", roof: "#b0694a", water: "#48889a" }, caption: "Aleria on its low plateau in the bend of the Rhotanus, the lagoon and the sea before it and the high mountains of Corsica behind." },
+    region: { bounds: [8.4, 40.75, 10.95, 43.15], rivers: [[[8.94, 42.26], [9.05, 42.29], [9.15, 42.305], [9.21, 42.25], [9.3, 42.2], [9.4, 42.15], [9.5, 42.112], [9.556, 42.104]], [[8.9, 42.35], [9.02, 42.34], [9.2, 42.46], [9.3, 42.5], [9.42, 42.52], [9.54, 42.53]], [[9.2, 42.09], [9.3, 42.06], [9.38, 42.03], [9.48, 42.02]]], riverNames: [["Rhotanus", 9.27, 42.17], ["Guola", 9.12, 42.45], ["Hieros", 9.32, 41.99]], seas: [["Mare Tyrrhenum", 10.25, 41.7], ["Taphros", 9.2, 41.32]], lakes: [["Portus Dianae", 9.535, 42.132, 0.016, 0.022]], peaks: [["Mons Aureus", 8.945, 42.38, 3], ["Ilva", 10.2, 42.78, 2]] },
+    lessons: { years: 4, goals: [["residents", 620], ["fed", 85], ["works", ["warehouse", "clinic"]], ["reserve", 2800]] },
+    patron: "Lucius Cornelius Sulla",
+    icon: "shield",
+    folk: "Corsi and old Alerians",
+    peoples: [{ name: "Old Alerians", from: 1, strength: 15, stance: "tributary", subject: true, note: "The townspeople whom the settlers found here. No ancient text mentions them; the digs show that the town was lived in without a break." }, { name: "Syrbi", from: 1, strength: 35, stance: "hostile", note: "One of the peoples whom Ptolemy later lists in the interior (3.2). Strabo says that the mountain people lived by plunder (5.2.7)." }, { name: "Macrini", from: 0, strength: 20, stance: "truce", note: "A people between Aleria and Mariana in Ptolemy\u2019s list (3.2)." }, { name: "Pirates", from: "sea", strength: 35, stance: "hostile", note: "In 67 Pompey gave these waters to Publius Atilius and Lentulus Marcellinus to clear (Appian, Mithridatic Wars 95)." }]
   }
 });
 var eraOf = (options2) => options2.era && townOf(options2.scenario)?.eras?.[options2.era - 1] || null;
@@ -49791,6 +56572,27 @@ var PLACE_COORDINATES = Object.freeze({
   Matisco: [4.83, 46.31],
   Genava: [6.14, 46.2],
   Bibracte: [4.04, 46.92],
+  Luna: [10.017, 44.064],
+  Pisae: [10.4, 43.719],
+  Luca: [10.507, 43.842],
+  Genua: [8.932, 44.406],
+  Copia: [16.494, 39.717],
+  Heraclea: [16.67, 40.22],
+  Consentia: [16.254, 39.295],
+  Petelia: [17.051, 39.266],
+  "Turris Libisonis": [8.396, 40.837],
+  Carales: [9.11, 39.215],
+  Olbia: [9.5, 40.923],
+  Bosa: [8.498, 40.299],
+  Tibula: [9.189, 41.241],
+  Buthrotum: [20.021, 39.746],
+  Phoenice: [20.059, 39.913],
+  Corcyra: [19.907, 39.608],
+  Ambracia: [20.985, 39.161],
+  Aleria: [9.51, 42.102],
+  Mariana: [9.496, 42.539],
+  Venicium: [9.175, 42.237],
+  Populonium: [10.49, 42.99],
   Sinope: [35.15, 42.03],
   Amisus: [36.33, 41.29],
   Amastris: [32.38, 41.75],
@@ -51214,7 +58016,12 @@ var climates = {
   carthage: place("Gulf of Tunis", [18, 2, 21, 30], 3, 7, "Most rain falls between autumn and spring. Summer sun quickly dries the soil behind the gulf."),
   palma: place("Bay of Palma", [16, 4, 24, 20], 3, 4, "The mountains shelter the bay from the northwest. The first autumn rains break the long summer dry spell."),
   sinope: place("Pontic coast", [29, 19, 33, 38], 1, 0, "The Black Sea moderates the seasons. Rain remains possible through summer and increases towards winter."),
-  lugdunum: place("Rh\xF4ne and Sa\xF4ne", [32, 24, 31, 26], 1, 0, "The river corridors channel winds from north and south. Summer showers reach the hills above the confluence.")
+  lugdunum: place("Rh\xF4ne and Sa\xF4ne", [32, 24, 31, 26], 1, 0, "The river corridors channel winds from north and south. Summer showers reach the hills above the confluence."),
+  luna: place("Lower Macra", [34, 12, 40, 38], 2, 5, "Clouds off the sea break on the Apuan mountains. The coast below is among the wettest in Italy, and the rivers rise fast."),
+  copia: place("Plain of the Crathis", [15, 4, 22, 28], 3, 3, "The mountains to the west take most of the rain. Summers are long and dry, and the rivers bring down in winter what the plain missed."),
+  turris: place("Gulf of north-west Sardinia", [15, 2, 22, 26], 3, 7, "The north-west wind blows here in every season. Rain comes from autumn to spring, and the summer is nearly dry."),
+  buthrotum: place("Coast of Chaonia", [22, 5, 34, 42], 2, 5, "The mountains behind the coast wring heavy rain from the south-west wind in winter. From June to August there is hardly any."),
+  aleria: place("Plain of Aleria", [18, 5, 28, 23], 2, 3, "Autumn storms come in from the south-east and break on the mountains behind, and both rivers rise in a night. From June to September the plain is hot and still.")
 };
 var fallback = place("Local countryside", [22, 10, 25, 28], 2, 6, "Low ground retains rain longer than exposed ridges.");
 var profile = (w2) => climates[w2?.geography?.placeId] ?? localSurvey(w2)?.climate ?? fallback;
@@ -51263,7 +58070,11 @@ var holders_default = {
   "narbo-118": { founding: { founders: ["Lucius Licinius Crassus"] } },
   "carthage-122": { founding: { founders: ["Gaius Sempronius Gracchus", "Marcus Fulvius Flaccus", "Gaius Papirius Carbo"] } },
   "corinth-44": { settled: { duovir: ["Lucius Aeficius Certus", "Gaius Iulius"] } },
-  "lugdunum-43": { founding: { founders: ["Lucius Munatius Plancus", "Marcus Aemilius Lepidus"] } }
+  "lugdunum-43": { founding: { founders: ["Lucius Munatius Plancus", "Marcus Aemilius Lepidus"] } },
+  "luna-177": { founding: { founders: ["Publius Aelius", "Marcus Aemilius Lepidus", "Gnaeus Sicinius"] } },
+  "copia-193": { founding: { commissioners: ["Aulus Manlius Vulso", "Quintus Aelius Tubero", "Lucius Apustius Fullo"] } },
+  "turris-41": { founding: { founders: ["Marcus Lurius"] } },
+  "buthrotum-43": { settled: { duovir: ["Publius Dastidius", "Lucius Cornelius"] } }
 };
 
 // src/polity/state.js
@@ -51448,7 +58259,9 @@ var WAYPOINTS = Object.freeze({
   phoenicia: [35, 33.4],
   hellespont: [26.1, 40],
   bosporus: [29.1, 41.25],
-  euxine: [33.4, 42.25]
+  euxine: [33.4, 42.25],
+  taphros: [9.2, 41.3],
+  sardoum: [7.9, 39.8]
 });
 var LANES = Object.freeze([
   ["gades", "pillars"],
@@ -51503,7 +58316,10 @@ var LANES = Object.freeze([
   ["pharos", "phoenicia"],
   ["icaria", "hellespont"],
   ["hellespont", "bosporus"],
-  ["bosporus", "euxine"]
+  ["bosporus", "euxine"],
+  ["taphros", "corsica"],
+  ["taphros", "tyrrhenian"],
+  ["sardoum", "sardinia"]
 ]);
 var RAD = Math.PI / 180;
 function kilometres([lon1, lat1], [lon2, lat2]) {
@@ -51542,7 +58358,7 @@ function seaCourse(from, to) {
 
 // src/seaways.js
 var OSTIA = Object.freeze({ at: [12.29, 41.75], via: ["tyrrhenian"] });
-var WATERS = Object.freeze({ gades: "the Ocean beyond the Pillars", pillars: "the Strait", alboran: "the coast of Baetica", palos: "the cape of New Carthage", iberus: "the Balearic sea", lion: "the Gulf of Massalia", ligurian: "the Ligurian coast", corsica: "the Corsican channel", tyrrhenian: "the Tyrrhenian sea", campania: "the Campanian coast", lipari: "the Lipari islands", messina: "the strait of Messana", lilybaeum: "the west of Sicily", sardinia: "the Sardinian sea", africa: "the African coast", syrtis: "the Syrtis", pachynus: "Cape Pachynus", tarentine: "the gulf of Tarentum", iapygia: "the Iapygian cape", otranto: "the crossing to Illyria", adriatic: "the Adriatic", histria: "the head of the Adriatic", ionian: "the Ionian sea", gulf: "the Corinthian gulf", taenarum: "Cape Taenarum", malea: "Cape Malea", saronic: "the Saronic gulf", cyclades: "the Cyclades", icaria: "the Icarian sea", carpathian: "the Carpathian sea", crete: "the south of Crete", libyan: "the Libyan sea", pharos: "the coast of Egypt", cyprus: "the Cilician sea", phoenicia: "the Phoenician coast", hellespont: "the Hellespont", bosporus: "the Bosporus", euxine: "the Euxine" });
+var WATERS = Object.freeze({ gades: "the Ocean beyond the Pillars", pillars: "the Strait", alboran: "the coast of Baetica", palos: "the cape of New Carthage", iberus: "the Balearic sea", lion: "the Gulf of Massalia", ligurian: "the Ligurian coast", corsica: "the Corsican channel", tyrrhenian: "the Tyrrhenian sea", campania: "the Campanian coast", lipari: "the Lipari islands", messina: "the strait of Messana", lilybaeum: "the west of Sicily", sardinia: "the Sardinian sea", africa: "the African coast", syrtis: "the Syrtis", pachynus: "Cape Pachynus", tarentine: "the gulf of Tarentum", iapygia: "the Iapygian cape", otranto: "the crossing to Illyria", adriatic: "the Adriatic", histria: "the head of the Adriatic", ionian: "the Ionian sea", gulf: "the Corinthian gulf", taenarum: "Cape Taenarum", malea: "Cape Malea", saronic: "the Saronic gulf", cyclades: "the Cyclades", icaria: "the Icarian sea", carpathian: "the Carpathian sea", crete: "the south of Crete", libyan: "the Libyan sea", pharos: "the coast of Egypt", cyprus: "the Cilician sea", phoenicia: "the Phoenician coast", hellespont: "the Hellespont", bosporus: "the Bosporus", euxine: "the Euxine", taphros: "the strait of Taphros", sardoum: "the outer Sardinian sea" });
 var WEATHER_RISK = Object.freeze([26, 12, 7, 4, 4, 4, 6, 14, 34, 48, 50, 40]);
 var SEASON_DAYS = Object.freeze([130, 115, 105, 100, 100, 100, 105, 120, 150, 170, 170, 155]);
 var spans = (names2, list4) => names2.map((n2) => [n2, list4]);
@@ -51561,8 +58377,10 @@ var PIRATES = Object.freeze(Object.fromEntries([
   // the Balearic charge against the islanders (Strabo 3.5.1)
   ...spans(["cyprus", "phoenicia", "carpathian", "crete", "cyclades", "icaria"], [[139, 67, 55]]),
   // Cilicians and Cretans (Strabo 14.5.2; Appian, Mithridatic Wars 92–93)
-  ...spans(["tyrrhenian", "campania", "messina", "lipari", "pachynus", "lilybaeum"], [[74, 67, 40], [42, 36, 50]])
+  ...spans(["tyrrhenian", "campania", "messina", "lipari", "pachynus", "lilybaeum"], [[74, 67, 40], [42, 36, 50]]),
   // the raid on Ostia (Cicero, On the Manilian Law 33); Sextus Pompey
+  ...spans(["taphros", "sardoum"], [[41, 38, 50]])
+  // his captains round Sardinia (Appian, Civil Wars 5.56, 5.67, 5.80)
 ]));
 var COMMON = 5;
 var NEAR = 140;
@@ -51641,9 +58459,9 @@ var INSTEAD = Object.freeze({
   "alba-fucens": { Roma: "Amiternum" }
   // the Sabine town beyond the pass
 });
-var OVERSEA = Object.freeze({ palma: ["Ebusus", "Tarraco"], carteia: ["Tingis"], brundisium: ["Apollonia"] });
+var OVERSEA = Object.freeze({ buthrotum: ["Corcyra"], aleria: ["Populonium", "Olbia"], palma: ["Ebusus", "Tarraco"], carteia: ["Tingis"], brundisium: ["Apollonia"] });
 var SIZE2 = Object.freeze({ city: 3600, town: 1600, small: 700, village: 180 });
-var RANK = Object.freeze({ Tarentum: "city", Capua: "city", Neapolis: "city", Massalia: "city", Gades: "city", Athens: "city", Syracuse: "city", Utica: "city", Patavium: "city", Tarraco: "town", Argos: "town", Patrae: "town", Malaca: "town", Corduba: "town", Tingis: "town", Apollonia: "town", Ariminum: "town", Cremona: "town", Nuceria: "town", Cumae: "town", Catina: "town", Henna: "town", Tolosa: "town", Vienna: "town", Bibracte: "town", Amisus: "town", "Heraclea Pontica": "town", Amaseia: "town", Emporiae: "town", Vulci: "town", "Hippo Diarrhytus": "town", Rusellae: "small", Clastidium: "village", Ficana: "village", Telamon: "village", Laurentum: "village", Fregenae: "small", Lavinium: "small", Bocchoris: "small", "Vicus Superior": "village", "Pagus Silvanus": "village" });
+var RANK = Object.freeze({ Tarentum: "city", Capua: "city", Neapolis: "city", Massalia: "city", Gades: "city", Athens: "city", Syracuse: "city", Utica: "city", Patavium: "city", Tarraco: "town", Argos: "town", Patrae: "town", Malaca: "town", Corduba: "town", Tingis: "town", Apollonia: "town", Ariminum: "town", Cremona: "town", Nuceria: "town", Cumae: "town", Catina: "town", Henna: "town", Tolosa: "town", Vienna: "town", Bibracte: "town", Amisus: "town", "Heraclea Pontica": "town", Amaseia: "town", Emporiae: "town", Pisae: "town", Mutina: "town", Heraclea: "town", Consentia: "town", Carales: "town", Olbia: "town", Mariana: "town", Venicium: "village", Corcyra: "city", Ambracia: "town", Vulci: "town", "Hippo Diarrhytus": "town", Rusellae: "small", Clastidium: "village", Ficana: "village", Telamon: "village", Laurentum: "village", Fregenae: "small", Lavinium: "small", Bocchoris: "small", "Vicus Superior": "village", "Pagus Silvanus": "village" });
 function renameNeighbours(w2) {
   const swap = INSTEAD[w2.geography?.placeId];
   if (swap) {
@@ -51677,6 +58495,9 @@ var WAY = Object.freeze({
   carthage: { sea: TOWNS["carthage-122"].harbour, after: 1 },
   sinope: { sea: TOWNS["sinope-45"].harbour, after: 1 },
   corinth: { sea: TOWNS["corinth-44"].harbour, after: 1 },
+  turris: { sea: TOWNS["turris-41"].harbour, after: 1 },
+  buthrotum: { sea: TOWNS["buthrotum-43"].harbour, after: 1 },
+  aleria: { sea: TOWNS["aleria-81"].harbour, after: 1 },
   tarraco: { sea: TOWNS["tarraco-218"].harbour, after: 1, overland: TOWNS["tarraco-218"].romeDays },
   carteia: { sea: TOWNS["carteia-171"].harbour, after: 1, overland: TOWNS["carteia-171"].romeDays },
   narbo: { sea: TOWNS["narbo-118"].harbour, after: 1, overland: TOWNS["narbo-118"].romeDays },
@@ -51709,8 +58530,8 @@ function leanSeason(w2) {
 }
 
 // src/polity/register.js
-var ENSLAVED = Object.freeze({ "latin-colony": 6, "roman-colony": 8, "command-post": 6, "provincial-city": 18, "cosa-197": 5, "cosa-218": 6, "alba-303": 2, "placentia-218": 2, "placentia-190": 4, "aquileia-181": 3, "narbo-118": 5, "palma-123": 4, "carthage-122": 3, "puteoli-194": 5, "puteoli-105": 21, "corinth-44": 13, "sinope-45": 15, "narbo-45": 16, "carthage-44": 12, "lugdunum-43": 8, "alba-91": 14, "fregellae-177": 11, "ostia-240": 6, "ostia-218": 9 });
-var FREED = Object.freeze({ "corinth-44": 30, "puteoli-105": 12, "narbo-45": 8, "carthage-44": 8, "latin-colony": 3, default: 4 });
+var ENSLAVED = Object.freeze({ "latin-colony": 6, "roman-colony": 8, "command-post": 6, "provincial-city": 18, "cosa-197": 5, "cosa-218": 6, "alba-303": 2, "placentia-218": 2, "placentia-190": 4, "aquileia-181": 3, "narbo-118": 5, "palma-123": 4, "carthage-122": 3, "puteoli-194": 5, "puteoli-105": 21, "corinth-44": 13, "sinope-45": 15, "narbo-45": 16, "carthage-44": 12, "lugdunum-43": 8, "luna-177": 5, "copia-193": 5, "copia-72": 22, "turris-41": 8, "buthrotum-43": 10, "aleria-81": 9, "alba-91": 14, "fregellae-177": 11, "ostia-240": 6, "ostia-218": 9 });
+var FREED = Object.freeze({ "corinth-44": 30, "turris-41": 26, "puteoli-105": 12, "narbo-45": 8, "carthage-44": 8, "latin-colony": 3, default: 4 });
 function registerOf(w2) {
   const rec2 = w2.options.constitutionRevision && recordFor(w2.options, w2.startYearBCE), [a, , c3, d] = w2.cohorts.map((x) => x.count), all2 = w2.population;
   if (!rec2) {
@@ -51859,6 +58680,8 @@ var CHRONICLE_SOURCES = freeze2({
   dio: { title: "Cassius Dio, Roman History", date: "Early third century CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/home.html", limitations: "A senator writing two and a half centuries later from earlier histories; motives and speeches are his own." },
   sallust: { title: "Sallust, The War with Jugurtha", date: "c. 41\u201340 BCE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Sallust/home.html", limitations: "A monograph with a moral and political argument, written seventy years after the war; chronology is loose." },
   velleius: { title: "Velleius Paterculus, Roman History", date: "30 CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Velleius_Paterculus/home.html", limitations: "A brief history by an officer of Tiberius; valuable for its list of colonies, partisan on the civil wars." },
+  suetonius: { title: "Suetonius, Lives of the Caesars", date: "Early second century CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/home.html", limitations: "A biographer with access to letters and archives, and a taste for gossip; he reports slanders as slanders." },
+  nepos: { title: "Cornelius Nepos, Atticus", date: "c. 35\u201330 BCE", url: "https://www.perseus.tufts.edu/hopper/text?doc=Nep.+Att.+1", limitations: "A friend\u2019s portrait, written partly in the man\u2019s lifetime; it says nothing against him." },
   rrc: { title: "M. H. Crawford, Roman Republican Coinage (1974), chronology of the denarius", date: "Modern numismatic reconstruction", url: "https://numismatics.org/crro/", limitations: "The conventional c. 211 BCE introduction relies on archaeological and numismatic interpretation, including Morgantina; exact chronology remains scholarly reconstruction. CRRO is a type catalogue; the excavation report is the primary record." }
 });
 var anchors = {
@@ -52019,6 +58842,42 @@ var anchors = {
   "agrippa-rhine": ["dio", "48.49", "Gaul and the Rhine", "Dio dates the crossing to 38 BCE; the road system Strabo credits to Agrippa (4.6.11) may belong to this or his later governorship."],
   "corinth-refounded": ["plutarch", "Caesar 57", "Corinth", "The colony\u2019s first settlers and exact date in 44 BCE are debated; support changes are invented."],
   "corinth-graves": ["strabo", "8.6.23", "Corinth", "Strabo\u2019s anecdote; the trade\u2019s scale is unknown."],
+  "luna-founded": ["livy", "41.13.4\u20135", "Luna, Liguria", "The name is an accepted correction of a damaged text. Livy\u2019s fifty-one and a half iugera a man is widely thought a slip for six and a half."],
+  "mutina-taken": ["livy", "41.14; 41.16", "Mutina", "Livy tells it from Rome; the local effect is invented."],
+  "mutina-retaken": ["livy", "41.16", "Mutina", "Eight thousand dead is Livy\u2019s figure; the local effect is invented."],
+  "petilius-letum": ["livy", "41.18", "Liguria", "The pun on letum, death, is Livy\u2019s ornament or that of his source."],
+  "luna-ravaged": ["livy", "41.19", "Luna and Pisae", "The text of Livy is broken here. How long the roads were shut is invented."],
+  "luna-billets": ["livy", "43.9", "Luna and Pisae", "Livy gives the winter quarters; what they cost the town is invented."],
+  "luna-pisans": ["livy", "45.13", "Pisae and Luna", "Livy names the five commissioners but not their finding."],
+  "via-scauri": ["strabo", "5.1.11", "Etruria and Liguria", "Strabo gives the road and its maker but no year; the censorship of Scaurus is that of 109 BCE."],
+  "copia-founded": ["livy", "34.53; 35.9", "Thurii", "Livy calls the spot Castrum Frentinum, a name found nowhere else. That the colony took over Thurii, and its new name, rest on Strabo and the coins."],
+  "copia-herdsmen": ["livy", "39.29", "Apulia and the Tarentine", "Livy sets the rising in Apulia; that it reached the roads of Thurii is inferred."],
+  "copia-bacchus": ["livy", "39.41", "Apulia and the Tarentine", "The bronze of Tiriolo is CIL I\xB2 581; the hunt at Thurii itself is inferred."],
+  "spartacus-thurii": ["appian", "Civil Wars 1.117", "Thurii", "Appian gives neither month nor length of stay."],
+  "spartacus-iron": ["appian", "Civil Wars 1.117", "Thurii", "The ban on gold and silver is also in Pliny (33.49); the local effect is invented."],
+  "crassus-ditch": ["plutarch", "Crassus 10", "Bruttium", "Modern estimates of the line differ; Plutarch\u2019s three hundred stades would cross the whole neck."],
+  thurinus: ["suetonius", "Augustus 3, 7", "Thurii", "The surname was later thrown at Augustus as an insult; Suetonius says that he owned a bronze inscribed with it."],
+  "caelius-killed": ["caesar", "Civil War 3.21\u201322", "Thurii", "Caesar writes against Caelius, who had been his man."],
+  "sextus-thurii": ["appian", "Civil Wars 5.56, 5.58", "Thurii and Consentia", "Appian compresses the summer of 40; the local effect is invented."],
+  "turris-founded": ["pliny", "3.85", "Turris Libisonis, Sardinia", "Pliny calls it the one colony of the island. Its year is disputed between 46 and 27 BCE, and 41 is this game\u2019s choice."],
+  "sardinia-spared": ["appian", "Civil Wars 5.24", "Sardinia", "The demand on the island is a game device."],
+  "menodorus-lands": ["dio", "48.30", "Sardinia", "Dio calls the freedman Menas, Appian Menodorus; they differ on the order of events."],
+  "helenus-returns": ["appian", "Civil Wars 5.66", "Sardinia", "Appian compresses the year; the days are invented."],
+  misenum: ["appian", "Civil Wars 5.72", "Misenum and the islands", "Appian and Dio (48.36) give the terms with small differences."],
+  "menodorus-turns": ["appian", "Civil Wars 5.78\u201380", "Sardinia and Corsica", "The ring and the knight\u2019s place are in Dio 48.45."],
+  "three-cohorts": ["plutarch", "Brutus 26", "Apollonia and Buthrotum", "Plutarch names Buthrotum as the goal of the march, not as the place of the fight."],
+  "cicero-killed": ["plutarch", "Cicero 47\u201348", "Formiae", "The day is from other ancient notices; the local effect is invented."],
+  "plotius-betrayed": ["pliny", "13.25", "Salernum", "Pliny tells it as a warning against scent; that this Plancus led out the colony rests on Cicero\u2019s letters."],
+  "scodra-line": ["appian", "Civil Wars 5.65", "Scodra, Illyria", "Appian names Scodra as the boundary; what it meant for Buthrotum is inferred."],
+  "attica-agrippa": ["nepos", "Atticus 12", "Rome", "Nepos gives the match without a year; 37 BCE is the usual date."],
+  "atticus-dies": ["nepos", "Atticus 22", "Rome", "Nepos gives the day; who inherited the Epirote estates is inferred."],
+  "aleria-founded": ["pliny", "3.80", "Aleria, Corsica", "Pliny calls Sulla dictator, which means late 82 to 79 BCE; 81 is the conventional year. Neither he nor anybody else counts the settlers."],
+  "populonium-siege": ["strabo", "5.2.6", "Volaterrae and Populonium, Etruria", "Strabo gives the siege of Volaterrae two years and no date. That the crossing to Corsica stopped is inferred."],
+  "sulla-lays-down": ["appian", "Civil Wars 1.103\u2013104", "Rome", "Appian speaks of soldiers settled throughout Italy. That those at Aleria were counted among them is inferred."],
+  "lepidus-sardinia": ["appian", "Civil Wars 1.107", "Sardinia", "Appian names Sardinia only, and gives no month. What reached Corsica is invented."],
+  "atilius-squadron": ["plutarch", "Pompey 26", "Western Mediterranean", "Plutarch gives the thirteen commands; the names are in Appian\u2019s Mithridatic Wars (95). Florus (1.41) puts Atilius in the gulf of Liguria."],
+  "cotta-expelled": ["caesar", "Civil War 1.30", "Carales, Sardinia", "Caesar does not mention Corsica, which went with Sardinia as one province."],
+  "corsica-held": ["appian", "Civil Wars 5.67", "Sardinia and Corsica", "Appian names Corsica once, in passing. The month is inferred and the local effect invented."],
   "no-tributum": ["plutarch", "Aemilius 38; compare Pliny NH 33.56", "Roman citizen tributum", "The citizen tributum was suspended; provincial taxes went on."]
 };
 freeze2(anchors);
@@ -52352,7 +59211,12 @@ var cases = Object.freeze({
   "carthage-122": ["Lots on contested ground", "Pay surveyors to mark plots", "Feed the colonists", "A boundary stone has vanished", "The colonists ask for guarantees", -200],
   "palma-123": ["Winter on the island", "Guarantee a grain freight", "Feed the harbour households", "A skipper asks for insurance", "The islanders demand open weights", -220],
   "sinope-45": ["The Pontic grain buyers", "Supply the coastal markets", "Feed the harbour quarter", "The buyers ask for preference", "The fish sellers request a hearing", 260],
-  "lugdunum-43": ["The ferry at the confluence", "Hire a ferryman", "Feed the boat crews", "The ferryman asks for a monopoly", "The crews ask for a public landing", -170]
+  "lugdunum-43": ["The ferry at the confluence", "Hire a ferryman", "Feed the boat crews", "The ferryman asks for a monopoly", "The crews ask for a public landing", -170],
+  "luna-177": ["Families from the hills", "Send guides up the Macra", "Feed the families who came down", "The guides want to be paid in land", "The families ask to keep a hill pasture", -170],
+  "copia-193": ["The land held back", "Pay for a survey of the reserve", "Feed the herdsmen who use it", "The surveyors find an older boundary", "The herdsmen claim a custom", -160],
+  "turris-41": ["A corn ship with two masters", "Load the ship at the town\u2019s cost", "Feed the dock hands", "The skipper brings a second letter", "The dock hands ask who pays in spring", 240],
+  "buthrotum-43": ["The weirs in the channel", "Pay the old holders for the season", "Feed the weir crews", "The old holders ask for it in writing", "The crews ask for a share of the catch", -170],
+  "aleria-81": ["Two colonies, one road", "Send a gang to the Mariana road", "Feed the men of Mariana who mend it", "The gang finds that the other side stopped halfway", "The men of Mariana ask for a day\u2019s pay as well", -170]
 });
 
 // src/aims.js
@@ -52390,6 +59254,12 @@ var AIMS = Object.freeze({
   "palma-123": ["An island that lives by ships", aim("Lay in what the sea brings", "received", 1800, "grain", 3500), aim("Pay for the crossings", "sold", 250, "coins", 4500)],
   "sinope-45": ["Half of an old city", aim("Live beside the Greeks", "people", 65, "council", 65), aim("Fish, timber and red earth", "sold", 350, "coins", 5e3)],
   "lugdunum-43": ["A city where two rivers meet", aim("Settle the height", "homes", 4, "works", 12), aim("Trade on both rivers", "sold", 300, "received", 1500)],
+  "luna-177": ["A harbour at the edge of a war", aim("Hold the plain", "homes", 4, "grain", 4500), aim("A harbour that pays", "works", 12, "received", 1200)],
+  "copia-193": ["A city too big for its people", aim("Put the old ground to use", "grain", 5e3, "works", 12), aim("Bring people in", "population", 640, "fed", 93)],
+  "copia-72": ["A winter with Spartacus", aim("Keep the town fed", "grain", 4500, "fed", 93), aim("Keep the town together", "people", 65, "council", 65)],
+  "turris-41": ["A port between three masters", aim("Corn for whoever comes", "received", 1200, "grain", 4e3), aim("A town of its own", "homes", 4, "works", 12)],
+  "buthrotum-43": ["A colony nobody wanted", aim("Live with the townspeople", "people", 65, "council", 65), aim("Fish, cattle and the crossing", "sold", 300, "coins", 4500)],
+  "aleria-81": ["Old soldiers, new farms", aim("Make farmers of them", "homes", 4, "grain", 4500), aim("A river port that pays", "sold", 300, "works", 12)],
   "agyrium-73": ["After the tithe collectors", aim("Keep something back", "grain", 4500, "coins", 5e3), aim("Let nobody leave his farm", "distributed", 1e3, "people", 65)]
 });
 var ANY_TOWN = Object.freeze(["A town that is still being drawn", aim("Bring in families", "homes", 4, "fed", 93), aim("Build what will last", "works", 10, "grain", 3e3)]);
@@ -52703,7 +59573,7 @@ var TIE_PRICE = 180;
 var PRAENOMINA2 = Object.freeze(["Marcus", "Lucius", "Gaius", "Quintus", "Publius", "Titus", "Gnaeus", "Aulus", "Sextus", "Decimus"]);
 var NOMINA = Object.freeze(["Vibius", "Pacuvius", "Herennius", "Cluvius", "Seius", "Lollius", "Mamilius", "Salvius", "Trebius", "Veturius", "Allius", "Numisius"]);
 var GREEK = Object.freeze(["Philinus", "Eros", "Hilarus", "Antiochus", "Diodotus", "Pamphilus", "Hermes", "Philargyrus"]);
-var SEAPORTS = Object.freeze(["corinth-44", "puteoli-194", "brundisium-244", "aquileia-181", "narbo-118", "carteia-171"]);
+var SEAPORTS = Object.freeze(["corinth-44", "puteoli-194", "brundisium-244", "aquileia-181", "narbo-118", "carteia-171", "turris-41"]);
 var STOCK = { grain: (w2) => w2.grain, iron: (w2) => w2.iron };
 var ageOf = (w2, born) => Math.floor((w2.day - born) / YEAR2);
 var nomen = (name6) => name6.split(" ")[1];
@@ -52958,7 +59828,7 @@ var SINGLE = {
   venetic: [["Voltiomnos", "Kants", "Ostiala", "Enno", "Lessa"], ["Frema", "Fougonta", "Nerka"]],
   oscan: [["Pakis", "Statis", "Trebis", "Numis", "Maras"], ["Vibia", "Statia", "Ovia"]]
 };
-var NATIVE = Object.freeze({ cosa: "etruscan", ostia: "oscan", fregellae: "oscan", "alba-fucens": "oscan", paestum: "greek", brundisium: "greek", placentia: "gallic", aquileia: "venetic", tarraco: "iberian", carteia: "punic", puteoli: "oscan", narbo: "gallic", carthage: "punic", corinth: "greek", sinope: "greek", lugdunum: "gallic", palma: "iberian", agyrium: "greek" });
+var NATIVE = Object.freeze({ cosa: "etruscan", ostia: "oscan", fregellae: "oscan", "alba-fucens": "oscan", paestum: "greek", brundisium: "greek", placentia: "gallic", aquileia: "venetic", tarraco: "iberian", carteia: "punic", puteoli: "oscan", narbo: "gallic", carthage: "punic", corinth: "greek", sinope: "greek", lugdunum: "gallic", palma: "iberian", agyrium: "greek", luna: "etruscan", copia: "greek", turris: "punic", buthrotum: "greek", aleria: "etruscan" });
 function localName(w2, tongue, key2) {
   const r = (k, n2) => roll(w2, `${key2}-${k}`, 0, n2);
   if (tongue === "latin") return `${LATIN.first[r("first", LATIN.first.length)]} ${LATIN.family[r("family", LATIN.family.length)]}`;
@@ -53536,15 +60406,15 @@ function advanceGovernance(w2, ctx) {
   const year3 = consularYearOn(w2, w2.day);
   if (year3 === null) return;
   const recorded = consuls(w2, year3);
-  const choice4 = keyedRandom(w2.seed, "consular-administration", year3) % 2;
+  const choice5 = keyedRandom(w2.seed, "consular-administration", year3) % 2;
   const names2 = recorded ? [...recorded] : [];
   const kind3 = recorded ? "recorded-result" : w2.historyMode === "counterfactual" ? "counterfactual-play" : "grounded-play";
   const influence2 = g.comitia?.election === w2.day ? g.comitia.influence : 0;
-  g.romeDemandBp = (choice4 ? 12e3 : 1e4) - (influence2 >= comitiaFavour(w2) ? 1e3 : 0);
+  g.romeDemandBp = (choice5 ? 12e3 : 1e4) - (influence2 >= comitiaFavour(w2) ? 1e3 : 0);
   g.lastRomeYear = year3;
   g.rome.push({ year: year3, day: w2.day, kind: kind3, names: names2, demandBp: g.romeDemandBp, influence: influence2 });
   if (g.rome.length > 40) g.rome.shift();
-  ctx.report("politics", "New consuls at Rome", `${names2.length ? `${names2.join(" and ")} take${names2.length > 1 ? "" : "s"} office` : "The new consuls take office"}${choice4 ? " and press the towns hard for men" : ""}. The town's recruitment assessment stands at ${g.romeDemandBp / 100}% of its base.`, "significant");
+  ctx.report("politics", "New consuls at Rome", `${names2.length ? `${names2.join(" and ")} take${names2.length > 1 ? "" : "s"} office` : "The new consuls take office"}${choice5 ? " and press the towns hard for men" : ""}. The town's recruitment assessment stands at ${g.romeDemandBp / 100}% of its base.`, "significant");
 }
 function governanceSyntax(c3, w2) {
   const keys3 = Object.keys(c3 ?? {}).length;
@@ -53628,9 +60498,9 @@ function validateGovernance(w2, check5) {
     check5(["recorded-result", "grounded-play", "counterfactual-play"].includes(r.kind) && Array.isArray(r.names) && r.names.length <= 2 && r.names.every((n2) => typeof n2 === "string" && n2.length < 120) && integer7(r.influence), "consular record");
     const recorded = consuls(w2, r.year);
     check5(r.kind === (recorded ? "recorded-result" : w2.historyMode === "counterfactual" ? "counterfactual-play" : "grounded-play"), "consular evidence mode");
-    const choice4 = keyedRandom(w2.seed, "consular-administration", r.year) % 2;
+    const choice5 = keyedRandom(w2.seed, "consular-administration", r.year) % 2;
     const expected = recorded || [];
-    check5(JSON.stringify(r.names) === JSON.stringify(expected) && r.demandBp === (choice4 ? 12e3 : 1e4) - (r.influence >= comitiaFavour(w2) ? 1e3 : 0), "consular names and modeled demand");
+    check5(JSON.stringify(r.names) === JSON.stringify(expected) && r.demandBp === (choice5 ? 12e3 : 1e4) - (r.influence >= comitiaFavour(w2) ? 1e3 : 0), "consular names and modeled demand");
   }
   const c3 = g.comitia;
   if (c3 !== null) {
@@ -53970,9 +60840,9 @@ function advanceCredit(w2, day, ctx, remember2) {
     }
   }
 }
-function resolveDebt(w2, dispute2, choice4, remember2) {
+function resolveDebt(w2, dispute2, choice5, remember2) {
   const loan = w2.society.loans.find((l) => l.id === dispute2.loan), debtor = group(w2, loan.borrower), t = w2.society.tenures.find((t2) => t2.estate === loan.estate);
-  if (choice4 === "mediate") {
+  if (choice5 === "mediate") {
     const forgiven = Math.floor(loan.principal / 4);
     loan.principal -= forgiven;
     debtor.debt -= forgiven;
@@ -53989,7 +60859,7 @@ function resolveDebt(w2, dispute2, choice4, remember2) {
     loan.status = loan.principal ? "unsecured" : "paid";
     dispute2.status = "foreclosed";
   }
-  remember2(w2, "institutionConflict", "Debt remedy " + choice4 + " changes private claims and land concentration.", [loan.lender, loan.borrower]);
+  remember2(w2, "institutionConflict", "Debt remedy " + choice5 + " changes private claims and land concentration.", [loan.lender, loan.borrower]);
 }
 
 // src/society-validation.js
@@ -54447,7 +61317,7 @@ var mandateHolder = (w2, affair) => {
 
 // src/polity/fields.js
 var PLANTED = Object.freeze({ vines: 3, olives: 7 });
-var HARVEST = Object.freeze({ carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, sinope: 130, lugdunum: 134, "alba-fucens": 142 });
+var HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, sinope: 130, lugdunum: 134, "alba-fucens": 142 });
 var harvestDay = (w2) => HARVEST[w2.geography?.placeId] ?? 115;
 var PLANS = Object.freeze({
   careful: { name: "Sow two parts, rest the third", text: "What a careful steward does by himself.", now: 0, soil: 0, drain: 0, coins: 0 },
@@ -54760,6 +61630,11 @@ var LOCAL_ART = deepFreeze3({
   aquileia: { ground: "alpine", trees: { fir: 0.32, beech: 0.22 } },
   "alba-fucens": { ground: "alpine", trees: { fir: 0.22, beech: 0.36 } },
   fregellae: { trees: { fir: 0.1, beech: 0.3 } },
+  luna: { ground: "alpine", trees: { fir: 0.08, beech: 0.24 } },
+  copia: { culture: "hellenic", ground: "anatolia" },
+  turris: { villageCulture: "iberian", trees: { palm: 0.1 } },
+  buthrotum: { culture: "hellenic", ground: "anatolia", trees: { beech: 0.06 } },
+  aleria: { villageCulture: "iberian", trees: { fir: 0.05 } },
   placentia: { villageCulture: "gallic" }
 });
 var LANDS = deepFreeze3({
@@ -54972,9 +61847,105 @@ var LANDS = deepFreeze3({
     leaf: [0.88, 1.03, 0.88],
     trees: { pine: 0.25, cypress: 0, oak: 0.55, olive: 0.2 },
     ranges: [{ side: "s", from: 0, to: 1, height: 11, dist: 16, kind: "range", tone: [0.28, 0.4, 0.28], peaks: 6 }, { side: "s", from: 0, to: 1, height: 14, dist: 40, kind: "range", tone: BLUE, snow: 11.5, peaks: 5 }]
+  }),
+  // Under the Apuan mountains: rain-green ground, oak and pine, and summits as pale as snow in August, which is bare marble. No quarry scars.
+  luna: look({
+    relief: { lift: 1.9, wood: 1, roll: 0.12, ramps: [["n", 2.6, 0.18], ["e", 3.4, 0.2]] },
+    land: [0.88, 1.07, 0.86],
+    earth: [0.53, 0.47, 0.37],
+    rock: [0.86, 0.86, 0.85],
+    altRock: [1.6, 2.8],
+    sea: [0.82, 0.98, 1.08],
+    fresh: [0.95, 1.12, 1.06],
+    silt: [0.1, 0.11, 0.085, 0.4],
+    leaf: [0.91, 1.04, 0.9],
+    trees: { pine: 0.35, cypress: 0, oak: 0.65, olive: 0 },
+    scrubOlive: false,
+    tints: { plaster: [0.97, 0.95, 0.9] },
+    ranges: [{ side: "e", from: 0, to: 0.62, height: 16, dist: 10, kind: "range", tone: [0.72, 0.73, 0.72], snow: 11.5, peaks: 6 }, { side: "n", from: 0.3, to: 1, height: 13, dist: 14, kind: "range", tone: [0.62, 0.65, 0.62], snow: 11.8, peaks: 5 }, { side: "w", from: 0.1, to: 0.75, height: 5, dist: 10, kind: "range", tone: WOODED, peaks: 3 }]
+  }),
+  // The plain of Sybaris: wheat land as flat as water, a warm Ionian sea, Pollino white to the north and the dark Sila to the south.
+  copia: look({
+    relief: { lift: 0.8, wood: 0.4, roll: 0.05, ramps: [["n", 1.8, 0.12]] },
+    land: [1.07, 1.03, 0.8],
+    earth: [0.6, 0.51, 0.36],
+    rock: [0.82, 0.78, 0.7],
+    arid: 0.22,
+    altRock: [1.4, 2.6],
+    sea: [0.74, 0.98, 1.2],
+    fresh: [1.25, 1.25, 0.8],
+    silt: [0.17, 0.15, 0.075, 0.6],
+    leaf: [1, 1, 0.9],
+    trees: { pine: 0.2, cypress: 0.1, oak: 0.35, olive: 0.35 },
+    ranges: [{ side: "n", from: 0, to: 0.8, height: 14, dist: 22, kind: "range", tone: GREY, snow: 10.5, peaks: 4 }, { side: "w", from: 0, to: 1, height: 6, dist: 30, kind: "range", tone: DRY, peaks: 5 }, { side: "s", from: 0, to: 0.8, height: 8, dist: 24, kind: "range", tone: WOODED, peaks: 4 }]
+  }),
+  // The gulf of north-west Sardinia: low pale limestone, wind-bent scrub and wild olive, a very clear sea, the long back of Hercules’ island.
+  turris: look({
+    relief: { lift: 0.9, wood: 0.3, roll: 0.2, ramps: [["s", 1.4, 0.18]] },
+    land: [1.04, 1, 0.8],
+    earth: [0.64, 0.53, 0.38],
+    rock: [0.87, 0.83, 0.72],
+    arid: 0.4,
+    altRock: [1.1, 2],
+    sea: [0.7, 1.14, 1.16],
+    fresh: [1.05, 1.15, 0.9],
+    silt: [0.1, 0.1, 0.06, 0.35],
+    leaf: [0.97, 0.98, 0.86],
+    trees: { pine: 0.15, cypress: 0, oak: 0.4, olive: 0.45 },
+    ranges: [{ side: "n", from: 0, to: 0.32, height: 4, dist: 26, kind: "range", tone: BLUE, peaks: 3 }, { side: "s", from: 0.3, to: 1, height: 4.5, dist: 30, kind: "range", tone: DRY, peaks: 3 }]
+  }),
+  // A wooded hill in a lake: oak and cypress over grey limestone, green brackish water, Corcyra along the west, Epirus standing up behind.
+  buthrotum: look({
+    relief: { lift: 1.6, wood: 1, roll: 0.15, ramps: [["e", 2.8, 0.16]] },
+    land: [0.93, 1.05, 0.84],
+    earth: [0.58, 0.45, 0.33],
+    rock: [0.78, 0.77, 0.73],
+    altRock: [1.7, 3],
+    sea: [0.76, 1.02, 1.06],
+    fresh: [0.85, 1.08, 0.92],
+    silt: [0.08, 0.11, 0.08, 0.35],
+    leaf: [0.92, 1.03, 0.88],
+    trees: { pine: 0.1, cypress: 0.2, oak: 0.5, olive: 0.2 },
+    ranges: [{ side: "w", from: 0, to: 0.7, height: 8, dist: 18, kind: "range", tone: [0.5, 0.56, 0.55], peaks: 3 }, { side: "e", from: 0, to: 1, height: 13, dist: 20, kind: "range", tone: GREY, snow: 11, peaks: 6 }, { side: "n", from: 0.4, to: 1, height: 9, dist: 40, kind: "range", tone: BLUE, peaks: 4 }]
+  }),
+  // The eastern plain of Corsica: a low flat-topped hill, holm oak and arbutus scrub, brown pebbly earth, and the whole west shut by granite mountains that keep their snow into May. Oglasa lies like a cone on the sea.
+  aleria: look({
+    relief: { lift: 1.35, wood: 0.5, roll: 0.1, ramps: [["w", 2.6, 0.2]] },
+    land: [0.99, 1.03, 0.83],
+    earth: [0.6, 0.47, 0.35],
+    rock: [0.74, 0.69, 0.65],
+    arid: 0.16,
+    altRock: [1.9, 3.1],
+    sea: [0.74, 0.97, 1.15],
+    fresh: [0.95, 1.14, 1],
+    silt: [0.1, 0.115, 0.075, 0.35],
+    leaf: [0.93, 1.01, 0.87],
+    trees: { pine: 0.25, cypress: 0, oak: 0.65, olive: 0.1 },
+    ranges: [{ side: "w", from: 0, to: 1, height: 15, dist: 18, kind: "range", tone: [0.55, 0.55, 0.55], snow: 10.8, peaks: 7 }, { side: "n", from: 0, to: 0.5, height: 7, dist: 26, kind: "range", tone: WOODED, peaks: 4 }, { side: "e", from: 0.16, to: 0.24, height: 3.4, dist: 62, kind: "cone", tone: BLUE }]
   })
 });
-var QUARRIES = { ostia: [[0.95, 0.86, 0.72], [1, 0.96, 0.92]], cosa: [[1, 0.99, 0.94], [1, 1, 1]], fregellae: [[0.93, 0.88, 0.78], [0.98, 0.94, 0.9]], agyrium: [[1.05, 0.96, 0.78], [1.12, 1.02, 0.82]], paestum: [[1.05, 0.96, 0.76], [1.1, 1, 0.84]], brundisium: [[1.08, 1, 0.82], [1.1, 1.04, 0.86]], placentia: [[0.96, 0.92, 0.86], [1.02, 0.92, 0.84]], aquileia: [[1, 0.98, 0.95], [1, 0.93, 0.86]], carteia: [[1.05, 0.94, 0.74], [1.08, 0.98, 0.8]], narbo: [[1, 0.96, 0.86], [1.02, 0.97, 0.85]], palma: [[1.1, 0.98, 0.74], [1.05, 0.97, 0.82]], lugdunum: [[0.86, 0.87, 0.88], [0.92, 0.88, 0.86]], sinope: [[0.8, 0.8, 0.8], [1.04, 0.82, 0.74]], tarraco: [[1.1, 0.97, 0.74], [1.05, 0.96, 0.8]], carthage: [[1.08, 0.97, 0.78], [1.06, 0.95, 0.78]] };
+var QUARRIES = {
+  ostia: [[0.95, 0.86, 0.72], [1, 0.96, 0.92]],
+  cosa: [[1, 0.99, 0.94], [1, 1, 1]],
+  fregellae: [[0.93, 0.88, 0.78], [0.98, 0.94, 0.9]],
+  agyrium: [[1.05, 0.96, 0.78], [1.12, 1.02, 0.82]],
+  paestum: [[1.05, 0.96, 0.76], [1.1, 1, 0.84]],
+  brundisium: [[1.08, 1, 0.82], [1.1, 1.04, 0.86]],
+  placentia: [[0.96, 0.92, 0.86], [1.02, 0.92, 0.84]],
+  aquileia: [[1, 0.98, 0.95], [1, 0.93, 0.86]],
+  carteia: [[1.05, 0.94, 0.74], [1.08, 0.98, 0.8]],
+  narbo: [[1, 0.96, 0.86], [1.02, 0.97, 0.85]],
+  palma: [[1.1, 0.98, 0.74], [1.05, 0.97, 0.82]],
+  lugdunum: [[0.86, 0.87, 0.88], [0.92, 0.88, 0.86]],
+  sinope: [[0.8, 0.8, 0.8], [1.04, 0.82, 0.74]],
+  tarraco: [[1.1, 0.97, 0.74], [1.05, 0.96, 0.8]],
+  carthage: [[1.08, 0.97, 0.78], [1.06, 0.95, 0.78]],
+  luna: [[0.93, 0.94, 0.93], [1.01, 0.93, 0.87]],
+  copia: [[1.02, 0.96, 0.82], [1.1, 1, 0.84]],
+  turris: [[1.08, 1, 0.82], [1.05, 0.95, 0.82]],
+  buthrotum: [[0.94, 0.94, 0.9], [1.09, 1.01, 0.87]],
+  aleria: [[0.95, 0.89, 0.8], [1.04, 0.92, 0.83]]
+};
 var PLACE_LOOK = Object.freeze(Object.fromEntries(Object.entries(LANDS).map(([id2, l]) => [id2, QUARRIES[id2] ? deepFreeze3({ ...l, tints: { ...l.tints, stone: QUARRIES[id2][0], roof: QUARRIES[id2][1] } }) : l])));
 
 // src/landscape-engine.js
@@ -55572,7 +62543,7 @@ function hillCircuit(map, place5, points2) {
   };
   return [...arc(rim), ...arc(rim.reverse())];
 }
-var UNWALLED = /* @__PURE__ */ new Set(["carthage"]);
+var UNWALLED = /* @__PURE__ */ new Set(["carthage", "turris"]);
 var townWalls = (map, place5) => UNWALLED.has(place5) ? [] : once(map, `walls ${place5}`, () => traced(map, place5));
 function traced(map, place5) {
   const { width: W2, height: H, tiles: tiles2 } = map, mask = enceinte(map), out = /* @__PURE__ */ new Map(), into = /* @__PURE__ */ new Map(), key2 = (x, y) => y * (W2 + 1) + x;
@@ -56022,15 +62993,15 @@ var contingent = (w2) => {
   const k = w2.settlement.world.arrears ? 2 : 1;
   return { grain: w2.constitution ? 0 : Math.ceil(w2.population / 4) * k, coins: Math.ceil(w2.population / 3) * k };
 };
-function worldDecisionIssue(w2, d, choice4) {
-  const x = WORLD_PETITIONS[d.kind].choices.find((o2) => o2.id === choice4), cost5 = x.cost ?? {};
+function worldDecisionIssue(w2, d, choice5) {
+  const x = WORLD_PETITIONS[d.kind].choices.find((o2) => o2.id === choice5), cost5 = x.cost ?? {};
   const coins = (cost5.coins ?? 0) + (x.tribute ? tributeOf(threat(w2)) : 0) + (x.contingent ? contingent(w2).coins : 0), grain3 = (cost5.grain ?? 0) + (x.contingent ? contingent(w2).grain : 0);
   if (coins && (!w2.authority.spend || w2.treasury < coins)) return { ok: false, code: "RESOURCES", message: `This needs ${coins} coins and spending authority.` };
   if (grain3 && w2.grain < grain3) return { ok: false, code: "GRAIN", message: `This needs ${grain3} grain in the public reserve.` };
   return x.issue?.(w2) ?? null;
 }
-function resolveWorldDecision(w2, d, choice4, ctx) {
-  const x = WORLD_PETITIONS[d.kind].choices.find((o2) => o2.id === choice4), cost5 = x.cost ?? {};
+function resolveWorldDecision(w2, d, choice5, ctx) {
+  const x = WORLD_PETITIONS[d.kind].choices.find((o2) => o2.id === choice5), cost5 = x.cost ?? {};
   if (cost5.coins) w2.treasury -= cost5.coins;
   if (cost5.grain) {
     w2.grain -= cost5.grain;
@@ -56107,10 +63078,10 @@ var watched = (w2, days2) => {
   return !!last7 && w2.day - last7.arrives < days2;
 };
 function raiseThreat(w2, ctx) {
-  const s = w2.settlement.world, war = w2.living.war, year3 = yearOf(w2);
-  if (watched(w2, war ? AT_WAR : AWAKE)) return;
+  const s = w2.settlement.world, war2 = w2.living.war, year3 = yearOf(w2);
+  if (watched(w2, war2 ? AT_WAR : AWAKE)) return;
   if (roll(w2, "world-deterred", w2.day, 100) < Math.floor(s.repute * 3 / 5)) return;
-  const kinds2 = ["brigands", ...war ? ["foragers"] : [], ...coastalRisk(w2) && (year3 > 67 || year3 <= 42 && year3 >= 36) ? ["pirates"] : []];
+  const kinds2 = ["brigands", ...war2 ? ["foragers"] : [], ...coastalRisk(w2) && (year3 > 67 || year3 <= 42 && year3 >= 36) ? ["pirates"] : []];
   const kind3 = kinds2[roll(w2, "world-threat-kind", w2.day, kinds2.length)];
   const angry = s.relations.reduce((a, b) => b.resentment > a.resentment ? b : a);
   const from = kind3 === "pirates" ? "sea" : angry.resentment >= 50 ? angry.neighbor : roll(w2, "world-threat-from", w2.day, w2.neighbors.length);
@@ -56466,6 +63437,10 @@ function initializeSettlement(w2) {
   if (w2.day !== 0) throw new Error("Towns & trades starts with a new campaign");
   for (const id2 of Object.keys(worksAt(settlementLevel(w2)))) if (!Object.hasOwn(w2.content.buildings, id2)) throw new Error("Towns & trades needs its catalogue");
   if (settlementLevel(w2) >= 2) {
+    for (const t of w2.map.tiles) {
+      const d = w2.content.buildings[t.building?.type];
+      if (d) placeAnnexes(w2, d, t);
+    }
     prepareGround(w2);
     placeRoads(w2);
   }
@@ -58954,13 +65929,13 @@ function tell(w2, matters, open9, busy, datedOnly = matters) {
     else (town2 ??= []).push([kind3, s]);
   }
   if (!dated && !back && !town2 && !callers2) return;
-  const choice4 = economy.scene(due, due ? roll(w2, "teller", w2.day, 5) : 0, !!dated, back?.length ?? 0, town2?.length ?? 0, callers2?.length ?? 0);
-  if (!choice4) return;
-  if (choice4 === 1) {
+  const choice5 = economy.scene(due, due ? roll(w2, "teller", w2.day, 5) : 0, !!dated, back?.length ?? 0, town2?.length ?? 0, callers2?.length ?? 0);
+  if (!choice5) return;
+  if (choice5 === 1) {
     open9(...dated);
     return;
   }
-  const list4 = choice4 === 2 ? back : choice4 === 3 ? town2 : callers2;
+  const list4 = choice5 === 2 ? back : choice5 === 3 ? town2 : callers2;
   open9(...list4[roll(w2, "tale", w2.day, list4.length)]);
 }
 function validateTales(w2, must, record7, int10) {
@@ -60245,6 +67220,21 @@ var SAID = Object.freeze({
   "petition/open-sinope/share": "The Greek treasurer counts his half, looks up, and moves his chair a little nearer.",
   "petition/open-sinope/colony": "They sign it in two languages, and it means nearly the same in both.",
   "petition/open-sinope/conquest": "\u201CWe have been taken before,\u201D their spokesman says. \u201CWe are still here.\u201D",
+  "petition/open-luna/winter": "They come down at the first frost. They have been counting too, and they make it fewer of you than you do.",
+  "petition/open-luna/watch": "The watchmen report fog, a deer, and fog.",
+  "petition/open-luna/sons": "The youngest asks whether the sea is always there.",
+  "petition/open-copia/keep": "An old man touches the corner of his house as he goes in. He has been doing it for sixty years.",
+  "petition/open-copia/exchange": "She counts the money twice, and takes the door with her.",
+  "petition/open-copia/claim": "In the morning seven houses are open and swept, and there is nobody in them.",
+  "petition/open-turris/caesar": "The answer comes by return of ship. It has your name in it, spelt almost right.",
+  "petition/open-turris/both": "The skipper weighs the two letters in his hand. \u201CSame length,\u201D he says.",
+  "petition/open-turris/corn": "The corn goes. Months later a baker sends his thanks. He is the only one who does.",
+  "petition/open-buthrotum/read": "He reads it in Latin and again in Greek. Somebody\u2019s child has learnt it by heart and corrects him.",
+  "petition/open-buthrotum/charter": "Theirs is the older, and has the better lettering. Yours is longer.",
+  "petition/open-buthrotum/seize": "The carpenter who took it down is asked to make the next one. He charges the usual price.",
+  "petition/open-aleria/graze": "The horn goes, one long and two short. Four hundred heads come up. Not one of yours does.",
+  "petition/open-aleria/wax": "It smells of box, and the honey left in it is bitter. The clerk has tried some.",
+  "petition/open-aleria/drive": "Your men have found a horn as well. The sheep look up, think about it, and go on eating.",
   "petition/open-lugdunum/accept": "A man of Vienna sells you back your own cooking pot. You both pretend not to know it.",
   "petition/open-lugdunum/compensation": "The cattle come across the bridge, each with a number on its flank.",
   "petition/open-lugdunum/plancus": "They bow lower when they hear the name. One of them asks where he is just now.",
@@ -62235,7 +69225,7 @@ var personHeir = (w2) => {
   return h ? personOf(w2, `h${h.id}`) : null;
 };
 var greek = (w2) => recordOf(w2).status === "provincial-city";
-var ITALY2 = (w2) => !abroad(w2) && !greek(w2) && !["tarraco", "palma", "carteia", "carthage", "corinth", "sinope", "narbo", "lugdunum"].includes(w2.geography?.placeId);
+var ITALY2 = (w2) => !abroad(w2) && !greek(w2) && !["tarraco", "palma", "carteia", "carthage", "corinth", "sinope", "narbo", "lugdunum", "turris", "buthrotum", "aleria"].includes(w2.geography?.placeId);
 var RISINGS = Object.freeze([
   { bce: 214, day: 120, title: "Caps of white wool", text: "At Beneventum an army of slaves, bought by the state after Cannae, has beaten Hanno. Their general has freed them all on the field, and they ate their dinner in the street with their heads covered in white.", source: "Livy 24.14\u201316." },
   { bce: 198, day: 95, title: "Chains of ten pounds", text: "At Setia the captives from Africa meant to rise during the games. Now Praeneste too. The praetor has written to all the Latin towns: hostages are to be kept indoors, captives held in the public prison, in irons of ten pounds at least.", source: "Livy 32.26." },
@@ -63057,7 +70047,7 @@ function layDown(w2, office, h) {
 }
 var TALK = 30;
 var PRIOR = 14;
-var FREED3 = Object.freeze({ "corinth-44": () => true, "palma-123": () => true, "carthage-44": (office) => ["aedile", "prefect"].includes(office) });
+var FREED3 = Object.freeze({ "corinth-44": () => true, "turris-41": () => true, "palma-123": () => true, "carthage-44": (office) => ["aedile", "prefect"].includes(office) });
 function eligible(w2, p2, office) {
   const def2 = officeDef(w2, office), done = (r) => p2.past.includes(r) || holds(w2, p2.id, r);
   if (p2.sex !== "m" || p2.condition === "enslaved" || p2.roles.includes("roman") || ageOf2(w2, p2) < 25 || holdersOf(w2, office).some((h) => h.holder === p2.id && h.until === null)) return false;
@@ -64216,13 +71206,18 @@ var mandates = {
   "carthage-122": ["A lasting foundation", ["Plant a community", "homes", 4, "fed", 95], ["Secure the treasury", "coins", 7e3, "grain", 4e3]],
   "palma-123": ["An island dependent on ships", ["Stockpile imports", "received", 2200, "grain", 3500], ["Pay for the crossings", "sold", 300, "coins", 5e3]],
   "sinope-45": ["The Black Sea trade", ["Supply the coast", "sold", 350, "grain", 4200], ["Feed the harbour", "distributed", 900, "health", 70]],
-  "lugdunum-43": ["A city at the confluence", ["Settle both banks", "homes", 4, "works", 15], ["Broker river trade", "sold", 300, "received", 1800]]
+  "lugdunum-43": ["A city at the confluence", ["Settle both banks", "homes", 4, "works", 15], ["Broker river trade", "sold", 300, "received", 1800]],
+  "luna-177": ["The plain under the hills", ["Settle the lots", "homes", 4, "grain", 4500], ["Open the harbour", "works", 14, "received", 1200]],
+  "copia-193": ["A third of the land lies empty", ["Bring people in", "population", 640, "fed", 93], ["Bring it under the plough", "grain", 5e3, "sold", 300]],
+  "turris-41": ["Whose corn is it?", ["Fill the barns", "grain", 4500, "fed", 92], ["Load the ships", "sold", 300, "received", 1200]],
+  "buthrotum-43": ["Two peoples, one channel", ["Share the town", "people", 65, "council", 60], ["Work the water", "sold", 300, "works", 14]],
+  "aleria-81": ["Soldiers with ploughs", ["Settle the lots", "homes", 4, "grain", 4500], ["Open the river port", "sold", 300, "works", 14]]
 };
 var mandateOf = (w2) => w2.constitution && !w2.promise?.pledge ? aimsOf(recordOf(w2).id) : mandates[w2.options.scenario];
-function pledgeStatus(w2, choice4) {
-  const values = w2.promise?.pledge === choice4 ? w2.promise.values : null;
-  const path2 = mandateOf(w2)?.[choice4];
-  if (!path2 || ![1, 2].includes(choice4)) return null;
+function pledgeStatus(w2, choice5) {
+  const values = w2.promise?.pledge === choice5 ? w2.promise.values : null;
+  const path2 = mandateOf(w2)?.[choice5];
+  if (!path2 || ![1, 2].includes(choice5)) return null;
   const [name6, a, x, b, y] = path2;
   const targets = [[a, x], [b, y]].map(([key2, target], i) => {
     const [label, read] = metrics[key2];
@@ -64566,10 +71561,10 @@ function hearing2(w2) {
   const stage = first === null ? 1 : 2, [open9, due] = dates[stage - 1];
   if (w2.day < open9 || w2.day >= due || second2 !== null) return null;
   const [title2, contract, relief, backers, workers2, fee] = entry2;
-  const choice4 = (name6, coins, aid, food, people3, council) => ({ name: name6, coins, aid, food, people: people3, council });
-  const choices = stage === 1 ? [choice4(contract, Math.max(0, -fee), Math.max(0, fee), 0, -3, 6), choice4(relief, 0, 0, 160, 6, -3)] : [
-    choice4(first === 1 ? "Pay for public oversight" : first === 2 ? "Fund a public hearing" : "Reopen the records", first === 1 ? 150 : 230, 0, 0, first === 1 ? 6 : 4, first === 1 ? -2 : 2),
-    choice4("Leave the settlement to the landowners", 0, 0, 0, first === 2 ? -8 : -4, 5)
+  const choice5 = (name6, coins, aid, food, people3, council) => ({ name: name6, coins, aid, food, people: people3, council });
+  const choices = stage === 1 ? [choice5(contract, Math.max(0, -fee), Math.max(0, fee), 0, -3, 6), choice5(relief, 0, 0, 160, 6, -3)] : [
+    choice5(first === 1 ? "Pay for public oversight" : first === 2 ? "Fund a public hearing" : "Reopen the records", first === 1 ? 150 : 230, 0, 0, first === 1 ? 6 : 4, first === 1 ? -2 : 2),
+    choice5("Leave the settlement to the landowners", 0, 0, 0, first === 2 ? -8 : -4, 5)
   ];
   return { stage, due, title: stage === 1 ? title2 : first === 1 ? backers : first === 2 ? workers2 : "An unanswered case \xB7 " + title2, choices };
 }
@@ -64830,7 +71825,7 @@ var latin2 = [["Aelia", "Livia", "Tertia", "Quarta", "Vibia", "Fausta", "Prima",
 var greek2 = [["Thais", "Daphne", "Myrto", "Philista", "Niko", "Kleio"], ["Dion", "Agathon", "Menon", "Hermon", "Glaukon", "Damon"]];
 var sicilian2 = [["Philista", "Nymphodora", "Kleio", "Aristoboule", "Timo", "Damarete", "Lysis", "Archippe", "Zopyra", "Megallis", "Artemisia"], ["Apollodoros", "Sosippos", "Philinos", "Nymphodoros", "Sostratos", "Eubulidas", "Artemidoros", "Diokles", "Herakleios", "Philon", "Dexon", "Andron", "Zosippos"]];
 function identity(w2, [id2, since, born]) {
-  const bank = w2.constitution && institutionalProfile(w2) === "provincial-city" ? sicilian2 : /corinth|sinope|agyr|paestum/.test(w2.options.scenario) && id2 % 3 ? greek2 : latin2;
+  const bank = w2.constitution && institutionalProfile(w2) === "provincial-city" ? sicilian2 : /corinth|sinope|agyr|paestum|copia|buthrotum/.test(w2.options.scenario) && id2 % 3 ? greek2 : latin2;
   const female = id2 % 2 === 0;
   const names2 = bank[+!female], name6 = names2[(id2 * 37 + (w2.seed >>> 0)) % names2.length];
   return { id: id2, since, female, born: !!born, name: name6 + " \xB7 " + id2 };
@@ -64880,13 +71875,13 @@ function testimony(w2, d) {
   return p2.name.replace(/ · \d+$/, "") + " of house " + p2.home + " speaks for the " + w2.factions[p2.faction].name[0].toLowerCase() + w2.factions[p2.faction].name.slice(1) + ". " + (l ? "Last time you recorded \u201C" + l.answer + "\u201D. " : "") + "The delegation recalls your reply for " + (recalls(w2, d.kind).length > 1 ? "two years" : "a year") + "." + (["harvest", "woodland"].includes(d.kind) ? " Rescinding the policy before review costs 1 support instead." : "");
 }
 function rememberHearing(w2, kind3, title2, option3) {
-  const choice4 = option3 ? { id: 1, label: option3.name } : null;
-  remember(w2, { kind: kind3, title: title2, choices: choice4 ? [choice4] : [] }, choice4?.id, option3 ? Math.sign(option3.people) : void 0);
+  const choice5 = option3 ? { id: 1, label: option3.name } : null;
+  remember(w2, { kind: kind3, title: title2, choices: choice5 ? [choice5] : [] }, choice5?.id, option3 ? Math.sign(option3.people) : void 0);
 }
-function remember(w2, d, choice4, stance) {
+function remember(w2, d, choice5, stance) {
   const p2 = spokesman(w2, d);
   if (!p2) return;
-  const option3 = d.choices.find((c3) => c3.id === choice4);
+  const option3 = d.choices.find((c3) => c3.id === choice5);
   const mood2 = stance || (!option3 ? -2 : option3 === d.choices[0] ? 1 : -1);
   w2.civic.roll.pleas.push({ kind: d.kind, title: d.title, name: p2.name, home: p2.home, faction: p2.faction, answer: option3?.label ?? "No reply", day: w2.day, mood: mood2 });
 }
@@ -65129,7 +72124,7 @@ var CHRONICLE = Object.freeze([
 var CHRONICLE_REVISION = "local-v1";
 var OSTIA2 = ["colony", "harbor", "wartime-218"];
 var LOYAL_EIGHTEEN = ["cosa-218", "fregellae-209", "paestum-273", "brundisium-244", "placentia-218"];
-var TOWNS3 = ["cosa-218", "fregellae-209", "alba-fucens-303", "paestum-273", "placentia-218", "brundisium-244", "aquileia-181", "tarraco-218", "puteoli-194", "carteia-171", "narbo-118", "corinth-44", "carthage-122", "palma-123", "sinope-45", "lugdunum-43"];
+var TOWNS3 = ["cosa-218", "fregellae-209", "alba-fucens-303", "paestum-273", "placentia-218", "brundisium-244", "aquileia-181", "tarraco-218", "puteoli-194", "carteia-171", "narbo-118", "corinth-44", "carthage-122", "palma-123", "sinope-45", "lugdunum-43", "luna-177", "copia-193", "turris-41", "buthrotum-43", "aleria-81"];
 var era = (id2, yearBCE2, at4, kind3, title2, text6, extra = {}) => ({ id: id2, places: TOWNS3, yearBCE: yearBCE2, at: at4, kind: kind3, title: title2, text: text6, ...extra });
 var ERA = [
   era("lex-ogulnia", 300, 90, "politics", "Plebeians enter the priesthoods", "The Ogulnian law adds plebeian seats to the colleges of pontifices and augurs (Livy 10.6\u20139)."),
@@ -65254,6 +72249,42 @@ var LOCAL_CHRONICLE = Object.freeze([
   { id: "sextus", places: ["sicily-agyrium"], yearBCE: 42, at: 120, kind: "war", war: "War with Sextus Pompeius", title: "Sextus Pompeius holds Sicily", text: "Pompey\u2019s son seizes the island, gathers ships and men and beats Octavian\u2019s admiral off Scyllaeum (Appian, Civil Wars 4.84\u201385). In the years that follow his fleet brings famine on Italy (5.143).", effects: { closeRoutes: 90, support: [-2, -3, 0] } },
   { id: "naulochus", places: ["sicily-agyrium"], yearBCE: 36, at: 210, kind: "peace", war: null, title: "Agrippa wins at Naulochus", text: "Octavian\u2019s admiral destroys Sextus\u2019 fleet off the Sicilian coast (Appian, Civil Wars 5.118\u2013122)." },
   { id: "sicily-fined", places: ["sicily-agyrium"], yearBCE: 36, at: 240, kind: "politics", title: "Sicily pays for its loyalty", text: "Octavian imposes a heavy indemnity on the island\u2019s towns (Appian, Civil Wars 5.129).", effects: { support: [-4, -4, -1] }, petition: "frumentum" },
+  { id: "luna-founded", places: ["luna-177"], yearBCE: 177, at: 30, kind: "politics", title: "Two thousand citizens for Luna", text: "Publius Aelius, Marcus Aemilius Lepidus and Gnaeus Sicinius settle two thousand Roman citizens at Luna, on land taken from the Ligurians and Etruscan before them (Livy 41.13).", effects: { support: [2, 2, 1] } },
+  { id: "mutina-taken", places: ["luna-177"], yearBCE: 177, at: 270, kind: "war", title: "Ligurians take Mutina", text: "With the consul\u2019s army gone home, the Ligurians come down and storm Mutina, a colony of citizens like yours and six years old (Livy 41.14, 41.16).", effects: { closeRoutes: 40, support: [-4, -3, -2] } },
+  { id: "mutina-retaken", places: ["luna-177"], yearBCE: 176, at: 100, kind: "war", title: "Mutina won back", text: "Gaius Claudius retakes Mutina after three days and gives it back to its colonists. Eight thousand Ligurians are said to have died inside the walls (Livy 41.16).", effects: { support: [3, 2, 1] } },
+  { id: "petilius-letum", places: ["luna-177"], yearBCE: 176, at: 150, kind: "war", title: "The consul takes Letum", text: "The consul Quintus Petilius promises his men that he will take Letum that day. Letum is a mountain; it is also a word for death. He is killed on its slope (Livy 41.18).", effects: { support: [-2, -2, -2] } },
+  { id: "luna-ravaged", places: ["luna-177"], yearBCE: 175, at: 60, kind: "war", title: "Raiders in the fields", text: "Ligurian tribes from both sides of the Apennines ravage the land of Luna and Pisae. The consul Publius Mucius beats them and takes away their arms (Livy 41.19).", effects: { closeRoutes: 40, support: [-3, -2, 0] } },
+  { id: "luna-billets", places: ["luna-177"], yearBCE: 170, at: 90, kind: "politics", title: "An army with nothing to do", text: "Liguria is quiet, and the consul sends his Latin allies into winter quarters early, at Luna and Pisae (Livy 43.9). They will be here till spring, and they eat.", petition: "requisition" },
+  { id: "luna-pisans", places: ["luna-177"], yearBCE: 168, at: 280, kind: "politics", title: "Five men to look at the boundary", text: "Envoys from Pisae tell the senate that the settlers of Luna have driven them off their land. Yours answer that the three commissioners gave it to them. Five men are sent to find the truth and fix the line (Livy 45.13).", effects: { support: [-1, -2, 0] } },
+  { id: "via-scauri", places: ["luna-177"], yearBCE: 109, at: 120, kind: "politics", title: "Scaurus\u2019 road", text: "The censor Marcus Aemilius Scaurus carries a road through Pisae and Luna as far as Sabatia, and from there over the hills to Dertona (Strabo 5.1.11).", effects: { roads: true } },
+  { id: "copia-founded", places: ["copia-193"], yearBCE: 193, at: 30, kind: "politics", title: "A Latin colony at Thurii", text: "Three thousand foot and three hundred horse are settled at Thurii, twenty iugera to a foot soldier and forty to a horseman. On Lucius Apustius\u2019 advice a third of the land is kept back for settlers still to come (Livy 35.9).", effects: { support: [2, 2, 1] } },
+  { id: "copia-herdsmen", places: ["copia-193"], yearBCE: 185, at: 120, kind: "war", title: "Herdsmen on the roads", text: "Enslaved herdsmen make the roads and public pastures unsafe all through the country behind Tarentum. The praetor Lucius Postumius condemns some seven thousand of them (Livy 39.29).", effects: { closeRoutes: 30, support: [-2, -1, 0] } },
+  { id: "copia-bacchus", places: ["copia-193"], yearBCE: 184, at: 90, kind: "religion", title: "The hunt comes south", text: "Lucius Postumius looks into what is left of the affair of the Bacchanalia, and seizes people hiding in this part of Italy (Livy 39.41). The one bronze copy of the senate\u2019s decree that survives was found at Tiriolo, a few days\u2019 walk from here (CIL I\xB2 581).", effects: { support: [-2, 1, -2] } },
+  { id: "spartacus-thurii", places: ["copia-193"], yearBCE: 72, at: 210, kind: "war", title: "Spartacus takes the town", text: "He has beaten both consuls and turned back from the road to Rome. His people hold the hills round Thurii, and then the town itself (Appian, Civil Wars 1.117).", effects: { closeRoutes: 60, support: [-4, -6, -2] } },
+  { id: "spartacus-iron", places: ["copia-193"], yearBCE: 72, at: 240, kind: "politics", title: "No gold and no silver", text: "Spartacus forbids merchants to bring in gold or silver, and his own people to own any. For iron and bronze he pays well, and lets the dealers come and go (Appian, Civil Wars 1.117).", effects: { support: [1, -2, 0] } },
+  { id: "crassus-ditch", places: ["copia-193"], yearBCE: 72, at: 300, kind: "war", title: "A ditch from sea to sea", text: "Crassus shuts the army of the enslaved in the toe of Italy behind a ditch and a wall three hundred stades long. On a night of snow a third of them get across (Plutarch, Crassus 10).", effects: { closeRoutes: 40, support: [-1, 1, 0] } },
+  { id: "thurinus", places: ["copia-193"], yearBCE: 60, at: 60, kind: "politics", title: "The last men of Spartacus", text: "On his way to govern Macedonia Gaius Octavius destroys a band in the hills of Thurii, the last of those who followed Spartacus and Catiline. His small son is called Thurinus for it (Suetonius, Augustus 3, 7).", effects: { support: [1, 2, 0] } },
+  { id: "caelius-killed", places: ["copia-193"], yearBCE: 48, at: 10, kind: "politics", title: "Marcus Caelius is killed here", text: "Marcus Caelius, who tried to raise the debtors of Italy, comes to Thurii and offers money to Caesar\u2019s Gallic and Spanish horsemen in the garrison. They kill him (Caesar, Civil War 3.21\u201322).", effects: { support: [-1, 1, 0] } },
+  { id: "sextus-thurii", places: ["copia-193"], yearBCE: 40, at: 150, kind: "war", title: "Sextus Pompeius before the walls", text: "Sextus Pompeius, called in by Antony, besieges Thurii and Consentia. He is beaten off from Thurii (Appian, Civil Wars 5.56, 5.58).", effects: { closeRoutes: 40, support: [-2, -2, -1] } },
+  { id: "turris-founded", places: ["turris-41"], yearBCE: 41, at: 30, kind: "politics", title: "Settlers under the old towers", text: "Settlers land at the river\u2019s mouth, among towers that were old before Rome was. Who sent them, and in which year, no ancient writer says; the colony\u2019s name is Iulia (Pliny, Natural History 3.85).", effects: { support: [2, 1, 1] } },
+  { id: "sardinia-spared", places: ["turris-41"], yearBCE: 41, at: 200, kind: "politics", title: "The one quiet province", text: "War runs through every province the young Caesar holds except Sardinia, and he is borrowing from the temples of Italy to pay for it (Appian, Civil Wars 5.24). He will want the island\u2019s grain.", petition: "requisition" },
+  { id: "menodorus-lands", places: ["turris-41"], yearBCE: 40, at: 130, kind: "war", war: "War with Sextus Pompeius", title: "Menodorus takes the island", text: "Sextus Pompeius\u2019 freedman Menodorus lands with a fleet and four legions. The governor Marcus Lurius routs him, follows too fast, and is beaten in his turn (Appian, Civil Wars 5.56; Cassius Dio 48.30).", effects: { closeRoutes: 60, support: [-3, -3, -1] } },
+  { id: "helenus-returns", places: ["turris-41"], yearBCE: 40, at: 230, kind: "war", title: "Taken back, and taken again", text: "Helenus, the young Caesar\u2019s man, wins the island back by a sudden landing, and Menodorus drives him out of it (Appian, Civil Wars 5.66).", effects: { support: [-2, -2, 0] } },
+  { id: "misenum", places: ["turris-41", "aleria-81"], yearBCE: 39, at: 150, kind: "peace", war: null, title: "The islands signed away", text: "The three men make peace with Sextus Pompeius on the bay of Puteoli. He is to keep Sardinia, Sicily and Corsica, and to send Rome the grain they owe (Appian, Civil Wars 5.72).", effects: { seas: true, support: [2, 2, 1] } },
+  { id: "menodorus-turns", places: ["turris-41", "aleria-81"], yearBCE: 38, at: 30, kind: "politics", title: "Menodorus changes sides", text: "Distrusted by his master, Menodorus hands Sardinia, Corsica and three legions to the young Caesar, who gives the freedman a gold ring and a knight\u2019s place (Appian, Civil Wars 5.78\u201380; Cassius Dio 48.45).", effects: { support: [1, 1, 0] } },
+  { id: "three-cohorts", places: ["buthrotum-43"], yearBCE: 43, at: 5, kind: "war", title: "Three cohorts cut to pieces", text: "Gaius Antonius, Mark Antony\u2019s brother, gives up Apollonia and marches for Buthrotum. Marcus Brutus destroys three of his cohorts on the road, and before long the rest hand him their general (Plutarch, Brutus 26).", effects: { closeRoutes: 40, support: [-2, -1, -1] } },
+  { id: "cicero-killed", places: ["buthrotum-43"], yearBCE: 43, at: 276, kind: "politics", title: "Cicero is dead", text: "The three have posted their lists, and Cicero is killed on 7 December. The townspeople have lost the man who won their case. Atticus, who has a friend on every side, is let alone (Plutarch, Cicero 47\u201348; Nepos, Atticus 10).", effects: { support: [1, 1, -1] } },
+  { id: "plotius-betrayed", places: ["buthrotum-43"], yearBCE: 43, at: 290, kind: "politics", title: "The founder on the list", text: "Lucius Plotius Plancus, who led you out, is among the proscribed, though his brother is to be consul. He hides near Salernum, and the scent of his ointment gives him away (Pliny, Natural History 13.25).", effects: { support: [-1, -1, -1] } },
+  { id: "scodra-line", places: ["buthrotum-43"], yearBCE: 40, at: 215, kind: "politics", title: "On Antony\u2019s side of the line", text: "The world is divided at Scodra. Everything east of it is Antony\u2019s, and that includes you (Appian, Civil Wars 5.65).", effects: { support: [0, 0, 0] } },
+  { id: "attica-agrippa", places: ["buthrotum-43"], yearBCE: 37, at: 90, kind: "politics", title: "Atticus\u2019 daughter marries", text: "Marcus Agrippa, who might have had any match in Rome, marries the daughter of Titus Pomponius Atticus, a knight (Nepos, Atticus 12). The family that fought the colony is now kin to the man who commands the fleets.", effects: { support: [1, 1, 0] } },
+  { id: "atticus-dies", places: ["buthrotum-43"], yearBCE: 32, at: 30, kind: "politics", title: "Atticus is dead", text: "Titus Pomponius Atticus dies at Rome on the last day of March, after more than fifty years of being everybody\u2019s friend (Nepos, Atticus 22). The estates across the water pass to his daughter and Marcus Agrippa.", effects: { support: [0, 1, 0] } },
+  { id: "aleria-founded", places: ["aleria-81"], yearBCE: 81, at: 30, kind: "politics", title: "Sulla\u2019s settlers at Aleria", text: "Settlers sent by the dictator Sulla take over Aleria, a town that was Greek nearly five hundred years ago. About twenty years earlier Gaius Marius put a colony of his own up the coast, at Mariana (Pliny, Natural History 3.80; Herodotus 1.165).", effects: { support: [2, 2, 1] } },
+  { id: "populonium-siege", places: ["aleria-81"], yearBCE: 81, at: 170, kind: "war", title: "No iron from Populonium", text: "Men on Sulla\u2019s lists have shut themselves up in Volaterrae, and Populonium is besieged as well. That is the port across from you, where the iron of Ilva is worked (Strabo 5.2.6).", effects: { closeRoutes: 40, support: [-1, -1, 0] } },
+  { id: "sulla-lays-down", places: ["aleria-81"], yearBCE: 79, at: 60, kind: "politics", title: "The dictator goes home", text: "Sulla lays down his power and walks back from the forum like anybody else. A hundred and twenty thousand old soldiers have land and money from him, and would not like to see it questioned (Appian, Civil Wars 1.103\u2013104).", effects: { support: [0, 1, 0] } },
+  { id: "lepidus-sardinia", places: ["aleria-81"], yearBCE: 77, at: 200, kind: "war", title: "A beaten army on the next island", text: "Marcus Lepidus promised to give back the land that Sulla had taken. Driven from Rome, he has sailed to Sardinia with what is left of his army, and died there. Perperna is taking most of the men to Sertorius in Spain (Appian, Civil Wars 1.107).", effects: { closeRoutes: 30, support: [-3, -2, -1] } },
+  { id: "atilius-squadron", places: ["aleria-81"], yearBCE: 67, at: 100, kind: "politics", title: "The sea is shared out", text: "Pompey cuts the sea into thirteen parts and gives each its ships and its commander. Publius Atilius and Lentulus Marcellinus have Sardinia, Corsica and the African shore (Plutarch, Pompey 26; Appian, Mithridatic Wars 95).", effects: { support: [1, 1, 0] } },
+  { id: "cotta-expelled", places: ["aleria-81"], yearBCE: 49, at: 70, kind: "politics", title: "The governor is thrown out", text: "Caesar sends his legate Valerius to Sardinia with one legion. The people of Carales hear of it and throw the senate\u2019s governor, Marcus Cotta, out of the town before Valerius has left Italy (Caesar, Civil War 1.30).", effects: { support: [1, -1, 0] } },
+  { id: "corsica-held", places: ["aleria-81"], yearBCE: 40, at: 260, kind: "war", war: "War with Sextus Pompeius", title: "His captains hold the island", text: "Sextus Pompeius\u2019 captains hold Corsica as well as Sardinia, and merchants from the west no longer dare to sail past. At Rome there is hardly any bread (Appian, Civil Wars 5.67).", effects: { closeRoutes: 60, support: [-3, -2, -1] } },
   ...ERA
   // Each town reads its entries in order of date; a later entry must not stand in front of an earlier one.
 ].sort((a, b) => b.yearBCE - a.yearBCE || a.at - b.at));
@@ -65542,22 +72573,22 @@ var taxed = (w2) => {
   return recordOf(w2).status === "roman-colony" && (year3 > 167 || year3 <= 43);
 };
 function offer(w2, ctx, kind3) {
-  const { choice: choice4 } = ctx;
+  const { choice: choice5 } = ctx;
   if (kind3 === "requisition") ctx.addDecision("requisition", "The legions need grain", `Commissaries ask the town for grain${w2.living.war ? ` for the ${w2.living.war}` : ""}. Supply is not compulsory, but loyalty is remembered in Rome.`, [
-    choice4("supply", "Send grain \xB7 300", "The public reserve ships 300 grain to the army. Landed families and Rome approve."),
-    choice4("plead", "Plead poverty", "Keep the grain. Landed families think the town shirks its duty.")
+    choice5("supply", "Send grain \xB7 300", "The public reserve ships 300 grain to the army. Landed families and Rome approve."),
+    choice5("plead", "Plead poverty", "Keep the grain. Landed families think the town shirks its duty.")
   ], 60);
   else if (kind3 === "tributum" && w2.living.tributum && taxed(w2)) ctx.addDecision("tributum", "The tributum is due", "Rome levies its war tax on citizens according to their census rating.", [
-    choice4("collect", "Collect from households", "Each household group pays a twentieth of its wealth. Common households resent it."),
-    choice4("treasury", "Pay from the treasury \xB7 250", "The town pays on its citizens\u2019 behalf. Popular, but expensive.")
+    choice5("collect", "Collect from households", "Each household group pays a twentieth of its wealth. Common households resent it."),
+    choice5("treasury", "Pay from the treasury \xB7 250", "The town pays on its citizens\u2019 behalf. Popular, but expensive.")
   ], 60);
   else if (kind3 === "frumentum") ctx.addDecision("frumentum", "The governor orders grain", "The praetor buys grain from the town at the official price, below what the market pays.", [
-    choice4("deliver", "Deliver 250 grain", "The reserve ships 250 grain to Syracuse and the town receives 150 coins. Landholders and Rome approve."),
-    choice4("appeal", "Appeal to patrons in Rome", "Keep the grain and seek protection. Landholders fear the governor; common households approve.")
+    choice5("deliver", "Deliver 250 grain", "The reserve ships 250 grain to Syracuse and the town receives 150 coins. Landholders and Rome approve."),
+    choice5("appeal", "Appeal to patrons in Rome", "Keep the grain and seek protection. Landholders fear the governor; common households approve.")
   ], 60);
   else if (kind3 === "colonists") ctx.addDecision("colonists", "Settlers ask for a place", "Families with a land grant and a little money ask to join the town.", [
-    choice4("welcome", "Welcome forty settlers", "Needs room for them in the town\u2019s housing. More hands, more mouths."),
-    choice4("decline", "Send them on", "No change.")
+    choice5("welcome", "Welcome forty settlers", "Needs room for them in the town\u2019s housing. More hands, more mouths."),
+    choice5("decline", "Send them on", "No change.")
   ], 60);
 }
 function livingDecisionIssue(w2, d, c3) {
@@ -65762,6 +72793,15 @@ var HEIRS = {
   // Caesar ordered both colonies and was killed on the Ides of March 44; his heir took up his clients and colonies.
   // He was named Augustus in January 27 and outlived the Republic; the line is not carried past him.
   "corinth-44": [[44, "Gaius Julius Caesar Octavianus", MURDER, IDES], AUGUSTUS],
+  "turris-41": [AUGUSTUS],
+  // L. Apustius fell before Patara in 190 (Livy 37.16.12). M. Lepidus, chief priest and six times first of the senate, died in 152 (Livy, Periochae 48).
+  "copia-193": [[190, null, "Lucius Apustius Fullo has fallen in Lycia, in a skirmish outside the gates of Patara."]],
+  "luna-177": [[152, null, "Marcus Aemilius Lepidus, the chief priest, has died at Rome. He asked for a plain funeral."]],
+  // Plotius was proscribed at the end of 43 (Pliny 13.25).
+  "buthrotum-43": [[43, null, "Lucius Plotius Plancus was on the lists. He was found near Salernum and killed.", 290]],
+  // Sulla died in 78 (Appian, Civil Wars 1.105; Plutarch, Sulla 37). Faustus, still a child then, was killed after Thapsus in 46 (Suetonius, Caesar 75).
+  // New settlers came under Caesar, as the colony’s later title Iulia shows; that he took over its patronage is inferred.
+  "aleria-81": [[78, "Faustus Cornelius Sulla", "Lucius Cornelius Sulla has died at his house by Cumae. His colonies pass to his son Faustus, who is still a boy."], [46, "Gaius Julius Caesar", "Faustus Sulla fought on the losing side in Africa and has been killed. The colony looks to Caesar now, like everybody else."], [44, "Gaius Julius Caesar Octavianus", MURDER, IDES], AUGUSTUS],
   "carthage-122": [[44, "Gaius Julius Caesar", "Caesar has ordered Carthage founded again. The colony is his."], [44, "Gaius Julius Caesar Octavianus", MURDER, IDES], AUGUSTUS]
 };
 var PRAENOMINA4 = ["Gaius", "Lucius", "Marcus", "Publius", "Quintus", "Gnaeus", "Titus", "Aulus"];
@@ -66029,8 +73069,8 @@ var TOLD_THERE = /* @__PURE__ */ new Set(["apronius", "cicero", "verdict", "lati
 var dueDay = (w2, s) => s.day ?? (w2.startYearBCE - s.yearBCE) * YEAR7 + s.at;
 var arcsFor = (w2) => ARCS.filter((a) => a.places.includes(w2.options.scenario) && (a.id !== "foundation" || charterOf(w2.options)?.founds !== false));
 var arcDef = (id2) => ARCS.find((a) => a.id === id2);
-function picked(w2, id2, choice4) {
-  return w2.settlement.story.arcs.find((a) => a.id === id2)?.picks.includes(choice4) ?? false;
+function picked(w2, id2, choice5) {
+  return w2.settlement.story.arcs.find((a) => a.id === id2)?.picks.includes(choice5) ?? false;
 }
 var OUTCOMES = {
   verdict(w2, ctx) {
@@ -66132,14 +73172,14 @@ function payable2(w2, cost5 = {}) {
   if (cost5.timber && w2.timber < cost5.timber) return `This needs ${cost5.timber} timber.`;
   return cost5.stone && w2.stone < cost5.stone ? `This needs ${cost5.stone} stone.` : null;
 }
-function storyDecisionIssue(w2, d, choice4) {
-  const x = PETITIONS[d.kind].choices.find((o2) => o2.id === choice4), issue2 = payable2(w2, x.cost);
+function storyDecisionIssue(w2, d, choice5) {
+  const x = PETITIONS[d.kind].choices.find((o2) => o2.id === choice5), issue2 = payable2(w2, x.cost);
   if (issue2) return { ok: false, code: "RESOURCES", message: issue2 };
-  if (d.kind === "merchant-offer" && choice4 === "buy" && !cargoPlan(w2, w2.settlement.story.offer)) return { ok: false, code: "ROUTE", message: "No open road can bring the cargo, or the treasury cannot pay for it and the freight." };
+  if (d.kind === "merchant-offer" && choice5 === "buy" && !cargoPlan(w2, w2.settlement.story.offer)) return { ok: false, code: "ROUTE", message: "No open road can bring the cargo, or the treasury cannot pay for it and the freight." };
   return null;
 }
-function apply(w2, kind3, choice4, ctx) {
-  const x = PETITIONS[kind3].choices.find((o2) => o2.id === choice4), cost5 = x.cost ?? {};
+function apply(w2, kind3, choice5, ctx) {
+  const x = PETITIONS[kind3].choices.find((o2) => o2.id === choice5), cost5 = x.cost ?? {};
   if (cost5.coins) w2.treasury -= cost5.coins;
   if (cost5.grain) {
     const key2 = cost5.ledger ?? "aid";
@@ -66161,13 +73201,13 @@ function apply(w2, kind3, choice4, ctx) {
   x.effect?.(w2, ctx);
   const arc = w2.settlement.story.arcs.find((a) => a.pending && arcDef(a.id).stages[a.stage].kind === kind3);
   if (arc) {
-    arc.picks.push(choice4);
+    arc.picks.push(choice5);
     arc.pending = false;
     arc.stage++;
   }
   if (kind3 === "merchant-offer") w2.settlement.story.offer = null;
 }
-var resolveStoryDecision = (w2, d, choice4, ctx) => apply(w2, d.kind, choice4, ctx);
+var resolveStoryDecision = (w2, d, choice5, ctx) => apply(w2, d.kind, choice5, ctx);
 function addPetition2(w2, kind3, ctx) {
   const p2 = PETITIONS[kind3];
   ctx.addDecision(kind3, p2.title(w2), p2.text(w2), p2.choices.map(({ id: id2, label, description }) => ({ id: id2, label, description })), 60);
@@ -66581,6 +73621,11 @@ var TENANT_FAMILIES = Object.freeze({
   lugdunum: ["The family of Togirix", "The household of Sextus", "Litugena\u2019s family"],
   sinope: ["The household of Pharnakes", "Kleopatra\u2019s family", "The family of Diogenes"],
   corinth: ["The household of Philinos", "Eutychia\u2019s family", "The family of Babbius"],
+  luna: ["The family of Moco", "The household of Larth", "Secunda\u2019s family"],
+  copia: ["The family of Pakis", "Philinna\u2019s family", "The household of Gaius"],
+  turris: ["The family of Torbenius", "The household of Epaphra", "Secunda\u2019s family"],
+  buthrotum: ["The household of Boiskos", "Phila\u2019s family", "The family of Lucius"],
+  aleria: ["The family of Arnth", "The household of Philo", "Tertulla\u2019s family"],
   placentia: ["The family of Banna", "The household of Gaius", "Secunda\u2019s family"]
 });
 var GOD_IDS = Object.freeze(Object.keys(GODS));
@@ -67413,6 +74458,31 @@ var REALM_PETITIONS = Object.freeze({
     ch("compensation", "Ask for cattle and corn for the exiles", "They pay something, and count it.", { grain: 200, strength: 2, support: [1, 1, 0] }),
     ch("plancus", "Refer them to Plancus and his legions \xB7 2 influence", "He has other uses for his legions this year, but the envoys do not know it.", { influence: -2, strength: -3, support: [0, 1, 0] })
   ] },
+  "open-luna": { town: "luna-177", day: 30, people: 0, title: "Smoke on the ridge", text: "Every night there are fires in the hills, where the consuls said that nobody lives any more. A herdsman offers to take a message up.", choices: [
+    ch("winter", "Offer them winter grazing on the plain", "They come down at the first frost and count your men as they pass.", { strength: -6, support: [0, -1, 1] }),
+    ch("watch", "Pay for watchmen on the ridge \xB7 80 coins", "They see a good deal of weather.", { coins: 80, strength: -2, support: [1, 1, 0] }),
+    ch("sons", "Ask for some of their sons as hostages", "They send four boys and no promises.", { strength: 5, support: [1, 0, -1] })
+  ] },
+  "open-copia": { town: "copia-193", day: 30, people: 2, title: "Streets with old names", text: "Thurii was laid out for ten thousand people, and you are three thousand three hundred. The Greeks who are left ask which of the old streets are still theirs.", choices: [
+    ch("keep", "Leave them the streets they live in", "They sweep them the same evening.", { strength: -6, support: [-1, 0, 2] }),
+    ch("exchange", "Move them, and pay for the houses \xB7 90 coins", "They take the money and go on calling the streets by their names.", { coins: 90, strength: -1, support: [1, 1, 0] }),
+    ch("claim", "Everything inside the new wall is the colony\u2019s", "Some go to kin at Heraclea. The rest go quiet.", { strength: 5, support: [2, 0, -2] })
+  ] },
+  "open-turris": { town: "turris-41", day: 30, title: "Two letters by one boat", text: "The consul Lucius Antonius has fallen out with the young Caesar over the soldiers\u2019 land. Each of them writes to remind the colony who its friends are.", choices: [
+    ch("caesar", "Write to the young Caesar \xB7 80 coins", "He remembers who answered first: influence +6.", { coins: 80, influence: 6 }),
+    ch("both", "Thank them both, warmly", "Nobody can say that you did not write.", { support: [0, 1, 0] }),
+    ch("corn", "Send corn to Rome and say nothing \xB7 150 grain", "Hungry people do not ask whose it is.", { grain: -150, influence: 4, support: [1, -1, 0] })
+  ] },
+  "open-buthrotum": { town: "buthrotum-43", day: 30, people: 0, title: "A copy of the ruling", text: "The townspeople have had the consuls\u2019 ruling copied out in large letters. It says that you should not be here. On market days they carry it past the council house.", choices: [
+    ch("read", "Ask them in and have it read out", "It takes an hour. Afterwards both sides are thirsty.", { strength: -6, support: [-1, 0, 2] }),
+    ch("charter", "Set up the colony\u2019s charter beside it \xB7 60 coins", "People stop to compare the lettering.", { coins: 60, strength: -1, support: [1, 1, 0] }),
+    ch("seize", "Have the board taken away", "There is another the next market day, with larger letters.", { strength: 6, support: [2, 0, -2] })
+  ] },
+  "open-aleria": { town: "aleria-81", day: 30, people: 1, title: "Sheep on the measured lots", text: "A horn sounds in the hills at dawn, and by noon four hundred sheep are standing on land that your surveyors marked out last week. They have come here every winter that anybody remembers. The herdsman waits, politely, a long way off.", choices: [
+    ch("graze", "Let them stay until the grass is done", "In May they are gone, and the ground is dunged.", { strength: -6, support: [0, -1, 1] }),
+    ch("wax", "Let them stay, and ask for wax \xB7 +60 coins", "He sends down eleven cakes. He seems to have expected to.", { coins: -60, strength: -1, support: [0, 1, -1] }),
+    ch("drive", "Have your men drive them off", "It takes two days, and the sheep know the way back.", { strength: 6, support: [2, 0, -1] })
+  ] },
   "open-corinth": { town: "corinth-44", day: 30, title: "The founder is dead", text: "Caesar planned the colony and was killed before its walls were up. The settlers, freedmen for the most part, ask who at Rome will answer for them now.", choices: [
     ch("antony", "Send envoys to Antony \xB7 80 coins", "He confirms Caesar\u2019s acts: influence +6.", { coins: 80, influence: 6 }),
     ch("games", "Hold funeral games for Caesar \xB7 60 coins", "The settlers were his men.", { coins: 60, support: [4, 0, 2] }),
@@ -67422,8 +74492,8 @@ var REALM_PETITIONS = Object.freeze({
 var REALM_PETITION_CHOICES = Object.freeze(Object.fromEntries(Object.entries(REALM_PETITIONS).map(([k, p2]) => [k, p2.choices.map((x) => x.id)])));
 var fill2 = (s, w2, e2) => s.replaceAll("{n}", e2.neighbor === null ? "" : w2.neighbors[e2.neighbor].name).replace("{g}", e2.good ?? "").replace("{p}", e2.people === null ? "" : peopleDef(w2, e2.people).name);
 var tributeOf2 = (w2, e2) => 100 + w2.settlement.realm.peoples[e2.people].strength * 2;
-function realmDecisionIssue(w2, d, choice4) {
-  const e2 = w2.settlement.realm.event, x = REALM_PETITIONS[d.kind].choices.find((o2) => o2.id === choice4);
+function realmDecisionIssue(w2, d, choice5) {
+  const e2 = w2.settlement.realm.event, x = REALM_PETITIONS[d.kind].choices.find((o2) => o2.id === choice5);
   if (!e2 || e2.kind !== d.kind) return fail6("DECISION", "This petition has lapsed.");
   const coins = Math.max(0, x.coins ?? 0) + (x.truce ? tributeOf2(w2, e2) : 0) + (x.buy ? Math.floor(x.buy * w2.logistics.market.prices[e2.good] * 4 / 5) : 0);
   if (coins && (!w2.authority.spend || w2.treasury < coins)) return fail6("FUNDS", `This needs ${coins} coins and spending authority.`);
@@ -67432,8 +74502,8 @@ function realmDecisionIssue(w2, d, choice4) {
   if (x.influence < 0 && w2.settlement.realm.rome.influence < -x.influence) return fail6("INFLUENCE", `This needs ${-x.influence} influence.`);
   return null;
 }
-function resolveRealmDecision(w2, d, choice4, ctx) {
-  const r = w2.settlement.realm, e2 = r.event, x = REALM_PETITIONS[d.kind].choices.find((o2) => o2.id === choice4), rel = e2.neighbor === null ? null : w2.settlement.world?.relations[e2.neighbor];
+function resolveRealmDecision(w2, d, choice5, ctx) {
+  const r = w2.settlement.realm, e2 = r.event, x = REALM_PETITIONS[d.kind].choices.find((o2) => o2.id === choice5), rel = e2.neighbor === null ? null : w2.settlement.world?.relations[e2.neighbor];
   if (x.coins) w2.treasury -= x.coins;
   if (x.grain) {
     w2.grain -= x.grain;
@@ -71576,6 +78646,364 @@ var PROVINCES = Object.freeze({
   ] })
 });
 
+// src/polity/matters-colonies.js
+var luna = at3("luna-177");
+var plain4 = at3("copia-193");
+var war = at3("copia-72");
+var gulf = at3("turris-41");
+var ford = at3("aleria-81");
+var lake = at3("buthrotum-43");
+var choice = (id2, label, result, support2, oppose) => o(id2, label, result, { leans: { [support2]: 8, [oppose]: -5 } });
+function scene(when2, place5, source2, title2, text6, options2, dated = false) {
+  return tale({
+    when: when2,
+    place: place5,
+    source: "Invented scene. " + source2,
+    once: true,
+    dated,
+    scenes: [{ title: title2, text: text6, options: options2 }]
+  });
+}
+var COLONIES = Object.freeze({
+  "luna-boundary": scene(
+    season2(luna, 21, 180),
+    "The Pisan boundary",
+    "Livy 45.13",
+    "Thirty paces",
+    "A Pisan walks thirty paces into the new lot and puts his hand on a stone. His father set it there. He asks the surveyor how old his cord is.",
+    [
+      choice("line", "Keep the survey", "The plough turns just short of his hand.", "new", "old"),
+      choice("walk", "Walk the line with elders from both sides", "By dusk they agree on the course of a ditch that has been dry for years.", "old", "new"),
+      choice("split", "Divide the strip", "Each man takes fifteen paces. They measure the paces too.", "smallholders", "landed")
+    ]
+  ),
+  "luna-apuan": scene(
+    season2(luna, 255, 350),
+    "The hill path",
+    "Livy 40.38, 40.41",
+    "The first snow",
+    "A family has brought its goats down from the hills. The children carry seed corn in the folds of their cloaks. They ask for a place to sow it.",
+    [
+      choice("stay", "Find them a vacant plot", "They put the goats under cover and go straight out to dig.", "labourers", "landed"),
+      choice("return", "Send them home with provisions", "At the bend the youngest turns to count the roofs.", "landed", "labourers")
+    ]
+  ),
+  "luna-fleet": scene(
+    season2(luna, 70, 210),
+    "The quay",
+    "Livy 34.8",
+    "Room for the fleet",
+    "A legate wants every merchant vessel off the quay. Asked when the fleet will sail again, he looks at the clouds.",
+    [
+      choice("clear", "Clear the whole quay", "The wine travels the last mile on shoulders.", "veterans", "traders"),
+      choice("share", "Keep a berth for cargo", "The last crew ashore must walk across three decks.", "traders", "veterans")
+    ]
+  ),
+  "luna-billets": scene(
+    during(luna, 170, 180, 355),
+    "The bakehouse",
+    "Livy 43.9",
+    "Bread until spring",
+    "The allies have billets for the winter. The baker asks which door to knock on for his money.",
+    [
+      choice("hosts", "Charge the hosts", "Two houses find that their spare rooms leak.", "traders", "landed"),
+      choice("army", "Ask the officers for payment", "The baker goes away with a tablet under his arm.", "landed", "veterans")
+    ],
+    true
+  ),
+  "luna-cheese": scene(
+    season2(luna, 90, 300),
+    "The cheese stalls",
+    "The moon stamp is a much later conceit from Martial 13.30.",
+    "Two moons",
+    "A dairyman stamps a crescent into each cheese. A second moon has risen across the street, three coins cheaper.",
+    [
+      choice("mark", "Reserve the mark for the first dairy", "By morning the other cheeses bear little suns.", "old", "new"),
+      choice("name", "Have both add their names", "A customer asks which of them owns the cow.", "new", "old")
+    ]
+  ),
+  "copi-third": scene(
+    season2(plain4, 21, 190),
+    "The reserved land",
+    "Livy 35.9",
+    "The third kept back",
+    "The graziers offer rent for the ground held for settlers still to come. They have brought witnesses to see you take it.",
+    [
+      choice("rent", "Take rent for a single season", "The receipt is put away very carefully.", "landed", "new"),
+      choice("move", "Move the sheep", "There is grass up to the knees and nobody to eat it.", "new", "landed")
+    ]
+  ),
+  "copi-streets": scene(
+    season2(plain4, 35, 220),
+    "Dionysias",
+    "Diodorus 12.10",
+    "The third avenue",
+    "The surveyor numbers the avenues. A woman who has sold oil on Dionysias for forty years asks him where he has put it.",
+    [
+      choice("names", "Keep the Greek names", "The surveyor hires her grandson to read them.", "old", "new"),
+      choice("both", "Put numbers beside the names", "The oil now comes from two addresses.", "traders", "old")
+    ]
+  ),
+  "copi-river": scene(
+    season2(plain4, 140, 350),
+    "The Crathis",
+    "Strabo 6.1.13",
+    "A breach in the bank",
+    "The river is running through the little plots. Close the gap and it will go through the vineyard opposite.",
+    [
+      choice("close", "Rebuild the bank", "The vines stand knee deep in brown water.", "smallholders", "landed"),
+      choice("leave", "Save the vines", "The families carry their tools uphill.", "landed", "smallholders")
+    ]
+  ),
+  "copi-hair": scene(
+    season2(plain4, 60, 260),
+    "The baths",
+    "Strabo 6.1.13 and Pliny 31.13",
+    "Gold by the jug",
+    "A bath keeper sells river water to turn dark hair gold. His daughter, who draws it every day, has hair as black as pitch.",
+    [
+      choice("trial", "Ask for a demonstration", "He says the treatment takes a year.", "labourers", "traders"),
+      choice("sell", "Let the buyers judge", "Empty jugs are worth twice as much by evening.", "traders", "labourers")
+    ]
+  ),
+  "copi-gates": scene(
+    season2(plain4, 200, 330),
+    "The old gate",
+    "Livy 25.15",
+    "The key in 212",
+    "An old man says he knows who opened the gate to Hannibal. His neighbour has just been allotted the better half of their orchard.",
+    [
+      choice("hear", "Hear the witnesses", "All remember the day. None remembers seeing a key.", "new", "old"),
+      choice("leave", "Leave the allotment standing", "The two men pick olives on different days.", "old", "new")
+    ]
+  ),
+  "copi-known": scene(
+    during(war, 72, 140, 210),
+    "The hill track",
+    "An imagined meeting during the war.",
+    "A familiar face",
+    "You know the man scouting the road. Last winter he kept your sheep. He used to come in by the kitchen.",
+    [
+      choice("call", "Call him by name", "He points out the road the wagons should avoid.", "labourers", "landed"),
+      choice("guard", "Tell the watch", "The watch finds his old crook against a tree.", "landed", "labourers")
+    ],
+    true
+  ),
+  "copi-doors": scene(
+    during(war, 72, 175, 245),
+    "The gate",
+    "Appian 1.117",
+    "Before the column arrives",
+    "The gate swings freely. The bar is under a pile of grain sacks. Outside, people are still coming in from the farms.",
+    [
+      choice("open", "Leave a passage for the families", "The last handcart comes in on one wheel.", "smallholders", "veterans"),
+      choice("bar", "Find the bar", "The porter takes the sacks home as wages.", "veterans", "smallholders")
+    ],
+    true
+  ),
+  "copi-iron": scene(
+    during(war, 72, 180, 260),
+    "The smithy",
+    "Appian 1.117",
+    "Iron for Spartacus",
+    "A dealer wants to load his iron in your street. The buyers from the hills have brought cattle in payment.",
+    [
+      choice("load", "Let him weigh it here", "A steer gets into the potter\u2019s yard.", "traders", "veterans"),
+      choice("refuse", "Send the carts away", "At night you hear wheels on the next street.", "veterans", "traders")
+    ],
+    true
+  ),
+  "copi-silver": scene(
+    during(war, 72, 150, 225),
+    "The sanctuary",
+    "An imagined precaution during the war.",
+    "Where to put the silver",
+    "The priest has packed the bowls in wool. He needs a house with a dry cellar and a discreet household.",
+    [
+      choice("hide", "Offer your cellar", "By evening everyone knows where the priest went.", "old", "new"),
+      choice("seal", "Seal the chest in public", "Six witnesses sleep beside it.", "new", "old")
+    ],
+    true
+  ),
+  "copi-list": scene(
+    during(war, 72, 260, 355),
+    "The market",
+    "Plutarch, Crassus 10\u201311. The list is invented.",
+    "The officer\u2019s list",
+    "An officer of Crassus wants the names of those who sold to the column. The clerk asks whether bread counts.",
+    [
+      choice("iron", "List the arms dealers alone", "The baker puts down his travelling bag.", "traders", "veterans"),
+      choice("all", "Copy the entire market roll", "The officer finds his own mule driver on it.", "veterans", "traders")
+    ],
+    true
+  ),
+  "turr-tower": scene(
+    season2(gulf, 21, 190),
+    "The old tower",
+    "The surviving nuraghi of Sardinia.",
+    "A wall already built",
+    "The mason wants the stone of the nuraghe. The shepherd in the doorway says his father kept goats here too.",
+    [
+      choice("leave", "Leave the tower standing", "The goats watch the masons go uphill for stone.", "old", "new"),
+      choice("fallen", "Take only fallen blocks", "The shepherd marks the lintel with chalk.", "new", "old")
+    ]
+  ),
+  "turr-names": scene(
+    season2(gulf, 40, 220),
+    "The roll of candidates",
+    "Freed people appear in local inscriptions. The candidacy is conjectural.",
+    "Whose leave?",
+    "A freedman stands for aedile. His former master\u2019s agent would like to know who gave him leave.",
+    [
+      choice("roll", "Read out his name from the roll", "The candidate answers to all three names.", "freed", "landed"),
+      choice("hear", "Hear the agent first", "He produces a letter about a debt for sandals.", "landed", "freed")
+    ]
+  ),
+  "turr-sails": scene(
+    season2(gulf, 80, 270),
+    "The gulf",
+    "Appian 5.56",
+    "Forty sails",
+    "The lookout has counted forty sails. Asked whose they are, he offers to count them again.",
+    [
+      choice("boat", "Send a boat to ask", "The pilot takes two cloaks of different colours.", "traders", "veterans"),
+      choice("bar", "Bar the storehouse", "The keys are on a ship in the gulf.", "veterans", "traders")
+    ]
+  ),
+  "turr-three": scene(
+    season2(gulf, 130, 300),
+    "The grain quay",
+    "Appian 5.66\u201372",
+    "Three receipts",
+    "A baker at Ostia, a captain of Sextus and Octavian\u2019s quaestor have each bought the same wheat. Only the baker has paid.",
+    [
+      choice("baker", "Honour the payment", "The baker sends a sample loaf. It is very hard.", "traders", "veterans"),
+      choice("hold", "Keep the wheat under guard", "All three customers send somebody to guard it.", "veterans", "traders")
+    ]
+  ),
+  "turr-fever": scene(
+    season2(gulf, 100, 260),
+    "The lagoon",
+    "Strabo 5.2.7",
+    "The richest ground",
+    "The black soil by the lagoon grows grain taller than a man. Nobody who works there wants to sleep beside it in summer.",
+    [
+      choice("lots", "Draw lots for the fields", "The winners go up the slope at sunset.", "new", "landed"),
+      choice("share", "Share the work by turns", "The first dispute concerns whose turn ends at dusk.", "labourers", "new")
+    ]
+  ),
+  "aler-honey": scene(
+    season2(ford, 21, 180),
+    "The hollow tree",
+    "Diodorus 5.14",
+    "Who found the bees?",
+    "The owner of the lot cut out a comb this morning. A herdsman shows you the mark he cut in the bark last spring when he found the swarm.",
+    [
+      choice("mark", "Honour the older mark", "The herdsman leaves a piece of comb on the sill.", "old", "new"),
+      choice("lot", "Give it to the owner of the tree", "By sunset every hive in the valley has a fence.", "new", "old")
+    ]
+  ),
+  "aler-horn": scene(
+    season2(ford, 50, 250),
+    "The sheepfold",
+    "Polybius 12.4",
+    "Eighty willing sheep",
+    "A man has learnt his neighbour\u2019s horn call. Eighty sheep followed him home. He says he never laid a hand on them.",
+    [
+      choice("return", "Have him drive them back", "They follow him home again.", "smallholders", "new"),
+      choice("call", "Let the two men call in turn", "The flock chooses the man with the salt.", "old", "smallholders")
+    ]
+  ),
+  "aler-lots": scene(
+    season2(ford, 30, 200),
+    "The old graves",
+    "The cemetery at Casabianda.",
+    "A stool on the line",
+    "The survey runs through a burial ground. An old woman has carried a stool there. She lifts her feet to let the cord pass.",
+    [
+      choice("bend", "Take the line round the graves", "Her grandson comes out to hold the corner.", "old", "new"),
+      choice("path", "Keep a path through the allotment", "She leaves the stool to mark the entrance.", "new", "old")
+    ]
+  ),
+  "aler-wax": scene(
+    season2(ford, 160, 320),
+    "The storehouse",
+    "Livy 40.34 and 42.7",
+    "A cart of wax",
+    "The driver from Venicium says the wax is paid. You have no order to collect any. He waits for a receipt.",
+    [
+      choice("paid", "Write that it was paid", "He reads the word twice and folds the tablet shut.", "old", "traders"),
+      choice("return", "Send the load back", "The bees have found the cart before it leaves.", "traders", "old")
+    ]
+  ),
+  "aler-masts": scene(
+    season2(ford, 95, 265),
+    "The pine wood",
+    "Theophrastus 5.8",
+    "Masts among the branches",
+    "A shipbuilder marks the tallest pines. A guide tells him about the fleet that came so close to shore that the branches broke its masts.",
+    [
+      choice("cut", "Let him cut the marked trees", "The first trunk takes two days to turn at the bend.", "traders", "old"),
+      choice("spare", "Keep the trees along the bank", "The guide offers to show him a better wood inland.", "old", "traders")
+    ]
+  ),
+  "buth-ruling": scene(
+    season2(lake, 21, 160),
+    "The council steps",
+    "Cicero, Atticus 16.16A and C",
+    "The consuls have decided",
+    "A townsman reads out the ruling that was to leave his land alone. He asks where you intend to plant your barley.",
+    [
+      choice("share", "Share the plain for one sowing", "Two ploughs set out side by side.", "old", "new"),
+      choice("copy", "Ask for a certified copy", "He sits down beside you to wait for the ship.", "new", "old")
+    ]
+  ),
+  "buth-letter": scene(
+    season2(lake, 60, 245),
+    "The archive",
+    "Cicero, Atticus 16.16A",
+    "Caesar\u2019s last word",
+    "One party says Caesar promised. The other says he changed his mind. Both ask the clerk for the same missing letter.",
+    [
+      choice("wait", "Hold the claims over", "The clerk looks under the lid of the chest again.", "old", "new"),
+      choice("survey", "Let the survey proceed", "A townsman follows the cord with a writing tablet.", "new", "old")
+    ]
+  ),
+  "buth-ferry": scene(
+    season2(lake, 40, 230),
+    "The channel",
+    "The crossing at Buthrotum.",
+    "One more crossing",
+    "The fields are across the water. The ferryman arrives when the tide turns. The settlers say the wheat keeps different hours.",
+    [
+      choice("turn", "Let him choose the hour", "The cart reaches the far bank without a wet wheel.", "old", "new"),
+      choice("pole", "Send two settlers to help pole", "Both are asleep by supper.", "new", "labourers")
+    ]
+  ),
+  "buth-weirs": scene(
+    season2(lake, 120, 320),
+    "The reed beds",
+    "The tidal channel at Buthrotum.",
+    "Two tides",
+    "A family has tended the weirs for generations. The newcomers ask for the fish that swim in the other direction.",
+    [
+      choice("family", "Keep the family\u2019s rights", "The eldest daughter shows you where the eels turn.", "old", "new"),
+      choice("ebb", "Give the settlers the ebb tide", "Everyone now owns a different water clock.", "new", "old")
+    ]
+  ),
+  "buth-freed": scene(
+    season2(lake, 90, 285),
+    "The theatre",
+    "The Greek manumission inscriptions at Buthrotum.",
+    "Room for a name",
+    "A woman asks to have her freedom cut into the stone beside the names of the others. The stonecutter says there is room if he writes small.",
+    [
+      choice("stone", "Find room beside the others", "She traces each Greek letter with a finger.", "freed", "landed"),
+      choice("roll", "Enter her name in the new register", "She asks the clerk to read the name back to her.", "new", "old")
+    ]
+  )
+});
+
 // src/polity/matters-town.js
 var COSA = at3("cosa-197", "cosa-218");
 var COSA_197 = at3("cosa-197");
@@ -72254,7 +79682,8 @@ var TOWN_MATTERS = Object.freeze({
     ] }
   ] }),
   ...ELSEWHERE2,
-  ...PROVINCES
+  ...PROVINCES,
+  ...COLONIES
 });
 
 // src/polity/matters.js
@@ -73647,11 +81076,11 @@ var worthGoing = (w2, c3) => !c3.seen && (unseen(w2, c3).length > 0 || (view(w2,
 var seenByYou = (w2, c3) => c3.facts.filter((f) => f.seenBy === you(w2) && f.id.startsWith(`${c3.step}.`));
 var openCases = (w2) => w2.desk.cases.filter((c3) => c3.state !== "settled" && (c3.kind !== "petition" || petitionOf(w2, c3)));
 var isYours = (w2, c3) => c3.owner === you(w2);
-function open5(w2, kind3, data, ctx, scene3 = null) {
+function open5(w2, kind3, data, ctx, scene4 = null) {
   const m = MATTERS[kind3], cause = `${kind3}:${w2.day}`;
   if (w2.desk.cases.some((c4) => c4.state !== "settled" && c4.kind === kind3)) return null;
-  const c3 = { id: `case-${gov5(w2).nextCase++}`, kind: kind3, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: "", place: m.place, opened: w2.day, due: w2.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: "", households: [], witnesses: [], facts: [], state: "open", outcome: null, step: 0, seen: false, word: null, data: { ...m.data?.(w2) ?? {}, ...data, ...scene3 } };
-  note(w2, kind3, scene3?.stage);
+  const c3 = { id: `case-${gov5(w2).nextCase++}`, kind: kind3, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: "", place: m.place, opened: w2.day, due: w2.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: "", households: [], witnesses: [], facts: [], state: "open", outcome: null, step: 0, seen: false, word: null, data: { ...m.data?.(w2) ?? {}, ...data, ...scene4 } };
+  note(w2, kind3, scene4?.stage);
   c3.petitioner = Object.values(c3.data).find((v2) => typeof v2 === "string" && personOf(w2, v2)) ?? null;
   c3.witnesses = Object.values(c3.data).filter((v2) => typeof v2 === "string" && personOf(w2, v2)).slice(0, 4);
   place4(w2, c3);
@@ -73738,7 +81167,7 @@ function wanting(w2, c3, ctx) {
   const coins = d.coins(w2);
   return w2.treasury - coins < reserve2(w2) && coins ? `The chest holds ${tally(w2.treasury, "coins")}, and ${coins} are asked` : optionIssue(w2, c3, d.meet, ctx) ? "There are not men enough of an age to go" : null;
 }
-function choice(w2, c3, ctx) {
+function choice2(w2, c3, ctx) {
   const plead3 = c3.kind === "petition" && !wanting(w2, c3, ctx) ? DEMANDS[c3.data.kind]?.plead : null, person2 = c3.owner, list4 = view(w2, c3).options.filter((o2) => o2.id !== plead3).filter((o2) => !o2.present && !o2.yours && !((o2.family ?? 0) > 0) && !optionIssue(w2, c3, o2.id, ctx));
   if (!list4.length) return null;
   return list4.map((o2) => ({ o: o2, v: weigh2(w2, c3, o2, person2, ctx) })).sort((a, b) => b.v - a.v || a.o.id.localeCompare(b.o.id))[0].o.id;
@@ -73865,7 +81294,7 @@ function deskDay(w2, ctx) {
       const title2 = petitionOf(w2, c3)?.title ?? stepOf(c3).title(w2, c3);
       because(w2, `\u201C${title2}\u201D was left lying`, () => lapse(w2, c3, affair, ctx));
     } else if (w2.day >= c3.due) {
-      const id2 = choice(w2, c3, ctx);
+      const id2 = choice2(w2, c3, ctx);
       if (id2) {
         const by = c3.owner;
         settleCase(w2, c3, id2, by, ctx);
@@ -73875,7 +81304,7 @@ function deskDay(w2, ctx) {
   }
   let busy = 0;
   for (const c3 of w2.desk.cases) if (c3.state !== "settled" && isYours(w2, c3)) busy++;
-  tell(w2, TALES2, (kind3, scene3) => open5(w2, kind3, {}, ctx, scene3), busy, DATED);
+  tell(w2, TALES2, (kind3, scene4) => open5(w2, kind3, {}, ctx, scene4), busy, DATED);
   for (const m of w2.desk.mandates) if (!personOf(w2, m.to) && m.successor && personOf(w2, m.successor)) {
     m.to = m.successor;
     m.successor = null;
@@ -73913,7 +81342,7 @@ function lapse(w2, c3, affair, ctx) {
   const p2 = personOf(w2, you(w2)), other = affair === "house" ? null : ownerOf(w2, affair, you(w2));
   if (other && other !== you(w2)) {
     c3.owner = other;
-    const id2 = choice(w2, c3, ctx);
+    const id2 = choice2(w2, c3, ctx);
     if (id2) {
       const { title: title2 } = view(w2, c3);
       settleCase(w2, c3, id2, other, ctx);
@@ -74218,6 +81647,12 @@ var OPENINGS = {
   "corinth-44": ["amphorae", "The Isthmus", "A sound jar", "\u201CLet other people dig for old pots among the ruins. I know a man in the eastern port who wants new ones.\u201D"],
   "sinope-45": ["fish", "The Pontic shore", "Across the market", "\u201CThey write up their business in Latin now. The people who salt the fish still bargain in Greek. I speak both.\u201D"],
   "lugdunum-43": ["wine", "Where the rivers meet", "Up the Arar", "\u201CA boatman will take the wine upriver for me. He remembers my people from before we were driven from Vienna.\u201D"],
+  "luna-177": ["timber", "The Macra mouth", "Wood with three owners", "\u201CIt floats down with nobody\u2019s mark on it. By the time it gets here three families have cut theirs in. Let\u2019s buy from all three.\u201D"],
+  "copia-193": ["wool", "Between the rivers", "Grass that nobody pays for", "\u201CThey\u2019re keeping a third of the land for people who haven\u2019t been born. The sheep don\u2019t know that. You should see the fleeces.\u201D"],
+  "copia-72": ["tools", "Between the rivers", "What he wants is iron", "\u201CHe won\u2019t have gold in the camp. Iron he can\u2019t get enough of. I\u2019m not saying we sell to him. I\u2019m saying buy now.\u201D"],
+  "turris-41": ["grain", "The river mouth", "Three buyers", "\u201COne Caesar, one Pompeius, one Antony, and every one of them eats bread. Buy now, and sell to whoever lands.\u201D"],
+  "buthrotum-43": ["fish", "The channel", "When the water turns", "\u201CIt runs in and then it thinks better of it. That\u2019s when you want to be standing there with a net. I know the man who is.\u201D"],
+  "aleria-81": ["timber", "The river mouth", "Masts", "\u201CRome sent twenty-five ships here once to found a city. They broke their masts on the trees and went home. That\u2019s in a book. So let\u2019s sell them the trees.\u201D"],
   "agyrium-73": ["grain", "The Sicilian uplands", "After the tenth", "\u201CThe collectors have had their tenth and more. Come to the agora. There\u2019s barley enough left for the hill farms.\u201D"],
   "generated-citizen-194": ["timber", "The new allotments", "The first door", "\u201CMy daughter wants to sleep behind a door again. Every other family here will want one too. Let us buy boards.\u201D"],
   "generated-citizen-184": ["tiles", "At the kiln", "A roof before the rain", "\u201CMy cousin has put his name down for Pisaurum. He can have my tent as soon as I have a roof. Will you go halves on these tiles?\u201D"],
@@ -74918,6 +82353,12 @@ var openings2 = {
   "corinth-44": ["surety", "Many of the new colonists came from families of freedmen. A trader beginning again at Corinth may have little security beyond a friend\u2019s word.", "Strabo 8.6.23 on the origins of the colonists."],
   "sinope-45": ["boundary", "At Sinope the Roman colonists held only part of the city and its territory. Ask who crossed this ground before it was divided.", "Strabo 12.3.11 on the division with the colonists."],
   "lugdunum-43": ["cart", "People driven from Vienna in Gaul took refuge where the Rh\xF4ne and Sa\xF4ne meet. A sound cart could be a family\u2019s livelihood.", "Cassius Dio 46.50 on the displaced settlers and the foundation."],
+  "luna-177": ["boundary", "Three commissioners cut the lots at Luna on land taken from the Ligurians. The Pisans remember an older line, and somebody on each side can walk it.", "Livy 41.13 on the settlement and 45.13 on the quarrel of 168."],
+  "copia-193": ["boundary", "A third of the land at Thurii was kept back for settlers who might come later. Somebody\u2019s cattle are on it already.", "Livy 35.9 on the land held in reserve."],
+  "copia-72": ["surety", "At Thurii the army of Spartacus let merchants come and go. A man who sold them iron may want a friend to answer for him afterwards.", "Appian, Civil Wars 1.117 on the dealings at Thurii."],
+  "turris-41": ["surety", "Freed people are prominent in the inscriptions of Turris. A freedman\u2019s word is good, and better with his old master\u2019s beside it.", "The inscriptions are later than the founding. Pliny, Natural History 3.85, on the colony."],
+  "buthrotum-43": ["boundary", "The land of Buthrotum was measured for settlers, and then its people were promised that no settlers would come. The lines and the promise are both still there.", "Cicero, Letters to Atticus 16.16A."],
+  "aleria-81": ["boundary", "Among the Corsi a honeycomb in a tree belongs to whoever found it first, and nobody disputes it. The surveyors have drawn a line past the tree.", "Diodorus 5.14 on the customs of the island."],
   "palma-123": ["measure", "Strabo tells of settlers brought across from Iberia. A familiar grain measure on one shore need not be familiar on the other.", "Strabo 3.5.1. The early settlement chronology remains uncertain."],
   "tarraco-218": ["cart", "Gnaeus Scipio landed at Emporion and wintered at Tarraco. After the army comes ashore the supplies still have to move inland.", "Livy 21.60\u201361 on the opening campaign and winter quarters."],
   "tarraco-197": ["measure", "Rome divided the Spanish commands between two praetors. At a supply base, small shortages can grow with every handover.", "Livy 32.28 on the commands in Spain."],
@@ -74961,6 +82402,12 @@ var second = {
   "corinth-44": "cargo",
   "sinope-45": "cargo",
   "lugdunum-43": "tiles",
+  "luna-177": "flock",
+  "copia-193": "offering",
+  "copia-72": "tiles",
+  "turris-41": "cargo",
+  "buthrotum-43": "water",
+  "aleria-81": "flock",
   "tarraco-218": "cloaks",
   "tarraco-197": "cargo",
   "palma-123": "cargo",
@@ -74973,8 +82420,8 @@ var second = {
   "generated-citizen": "water",
   "generated-latin": "flock"
 };
-var shipping = /^(brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
-var votives = /^(cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
+var shipping = /^(luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
+var votives = /^(luna|copia|buthrotum|aleria|cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
 var ORIGINAL_HEARINGS = ["boundary", "measure", "cart", "surety"];
 function hearingList(w2) {
   const id2 = w2.constitution.id, year3 = w2.startYearBCE;
@@ -75427,7 +82874,7 @@ function ending2(w2, c3, s) {
       return "No money changes hands. They part on better terms with your house.";
   }
 }
-function scene(w2, c3, s, stage) {
+function scene2(w2, c3, s, stage) {
   const i = truth(w2, c3), me3 = c3.parties[WITNESS.indexOf(c3.witness)];
   const decision = PLEA.indexOf(c3.plea);
   switch (stage) {
@@ -75479,7 +82926,7 @@ function answer2(w2, c3, act2, ctx) {
       lean(i, 12);
       lean(1 - i, -10);
     }
-    ctx.report("politics", s.title, scene(w2, c3, s, "wait")[2]);
+    ctx.report("politics", s.title, scene2(w2, c3, s, "wait")[2]);
   } else {
     c3.reply = act2;
     c3.closed = w2.day;
@@ -75530,7 +82977,7 @@ function hearingDay(w2, ctx) {
       mood(w2, c3.district, result * 4);
     }
     const s = HEARINGS[c3.kind];
-    ctx.report("politics", s.title, scene(w2, c3, s, "return")[2], "significant");
+    ctx.report("politics", s.title, scene2(w2, c3, s, "return")[2], "significant");
   }
   if (c3.reply && w2.day === c3.closed + HEARING_INTERVAL && w2.constitution.hearings.length < sequence(w2, c3.revision).length) {
     const next = current2(w2, c3.revision ?? 1);
@@ -75928,8 +83375,8 @@ function beginPolity(w2, options2, base2) {
   base2.report("politics", `${imagined(w2.options)?.title ?? getContent(w2).scenarios[w2.options.scenario].name.split(/ · |,/)[0]}, ${w2.startYearBCE} BCE`, `${rec2.summary} ${rec2.player.office ? `You are ${withArticle(titleIn(w2, rec2.player.office))}` : `You are ${rec2.player.role.replace(/^./, (x) => x.toLowerCase())}${/without office/.test(rec2.player.role) ? "" : ", and hold no office"}`}. On public money ${settles(w2, "spend")}, on lawsuits ${settles(w2, "justice")}, and on soldiers for Rome ${settles(w2, "levy")}.`, "significant");
 }
 var welcome = (w2, ctx) => {
-  const kind3 = "caller-boy", scene3 = MATTERS[kind3].ready(w2, kind3);
-  if (scene3) open5(w2, kind3, {}, ctx, scene3);
+  const kind3 = "caller-boy", scene4 = MATTERS[kind3].ready(w2, kind3);
+  if (scene4) open5(w2, kind3, {}, ctx, scene4);
 };
 function openingDecrees(w2) {
   for (const id2 of ["running", "rents", "measures"]) {
@@ -75960,7 +83407,7 @@ function scaleTown(w2, options2, content) {
     for (const k of ["wealth", "debt", "inventory"]) c3[k] = Math.floor(c3[k] * c3.count / Math.max(1, old));
   }
 }
-var SHARES = Object.freeze({ default: [52, 31, 11, 6], "latin-colony": [54, 28, 10, 8], "command-post": [58, 24, 14, 4], "provincial-city": [44, 32, 14, 10], "cosa-197": [50, 26, 10, 14], "cosa-218": [52, 28, 8, 12], "corinth-44": [36, 14, 44, 6], "puteoli-105": [34, 22, 36, 8], "narbo-118": [48, 24, 22, 6], "sinope-45": [42, 32, 18, 8], "ostia-240": [50, 26, 18, 6], "ostia-218": [46, 26, 22, 6], "ostia-240-harbour": [46, 24, 24, 6] });
+var SHARES = Object.freeze({ default: [52, 31, 11, 6], "latin-colony": [54, 28, 10, 8], "command-post": [58, 24, 14, 4], "provincial-city": [44, 32, 14, 10], "cosa-197": [50, 26, 10, 14], "cosa-218": [52, 28, 8, 12], "corinth-44": [36, 14, 44, 6], "turris-41": [40, 18, 36, 6], "puteoli-105": [34, 22, 36, 8], "narbo-118": [48, 24, 22, 6], "sinope-45": [42, 32, 18, 8], "ostia-240": [50, 26, 18, 6], "ostia-218": [46, 26, 22, 6], "ostia-240-harbour": [46, 24, 24, 6] });
 function wordKept(w2, kept3) {
   const p2 = personOf(w2, you(w2)), before2 = p2.standing;
   because(w2, kept3 ? "you kept what you had promised the town" : "you did not keep what you had promised the town", () => {
@@ -76444,6 +83891,11 @@ var ABSENT = Object.freeze({
   "carthage-122": [...CAMP, "tower"],
   "puteoli-194": ["emporium", "shipyard", "pottery", "compitum"],
   "lugdunum-43": CAMP.filter((x) => x !== "smithy"),
+  "luna-177": CAMP,
+  "copia-193": ["emporium", "shipyard", "dyeworks", "compitum"],
+  "turris-41": CAMP,
+  "buthrotum-43": ["emporium", "shipyard", "compitum"],
+  "aleria-81": ["emporium", "shipyard", "dyeworks", "barracks", "compitum"],
   "brundisium-244": ["emporium", "shipyard", "dyeworks", "harbor", "compitum"],
   "paestum-273": ["compitum"],
   "carteia-171": ["compitum"],
@@ -76471,6 +83923,9 @@ var STATES = Object.freeze({
   "narbo-45": { built: ["curia", "warehouse", "bakery", "tavern"] },
   "carthage-44": { ruins: 6 },
   "corinth-44": { ruins: 9 },
+  "copia-72": { built: ["comitium", "curia", "wall", "temple", "warehouse"] },
+  "buthrotum-43": { built: ["wall"] },
+  "aleria-81": { built: ["wall"] },
   "sinope-45": { built: ["harbor", "shipyard", "wall", "curia"] },
   "agyrium-73": { built: ["theatre", "curia", "temple"] },
   "carteia-171": { built: ["wall"] }
@@ -77276,67 +84731,67 @@ var interval = 8;
 var grace = 16;
 var opening3 = 90;
 var STORY_LIMIT = opening3 + 3 * (interval + grace);
-var choice2 = (name6, result, people3, council, terms2 = {}) => ({ name: name6, result, people: people3, council, coins: 0, wages: 0, food: 0, ...terms2 });
-var scene2 = (art, title2, text6, options2) => ({ art, title: title2, text: text6, options: options2 });
+var choice3 = (name6, result, people3, council, terms2 = {}) => ({ name: name6, result, people: people3, council, coins: 0, wages: 0, food: 0, ...terms2 });
+var scene3 = (art, title2, text6, options2) => ({ art, title: title2, text: text6, options: options2 });
 var river = {
   title: "Across the bar",
   goal: "Secure a share of the cargo for Ostia before the ship sails.",
   source: "Strabo, Geography 5.3.5",
   evidence: "Writing centuries after the 240 BCE opening, Strabo describes silt at the Tiber mouth and small craft unloading ships offshore. We borrow that problem for an earlier settlement. The barges, prices and cargo are invented. No imperial harbour or state grain fleet is assumed.",
   acts: [
-    () => scene2(
+    () => scene3(
       "aquileia-169",
       "A sail beyond the shallows",
       "The master sounds the river mouth twice. His hull draws too much water. He will sell us part of his wheat if we get the rest across the bar. On the bank, two boatmen are already fighting over the hire.",
       [
-        choice2("Hire local boatmen", "Local crews beach their shallow boats beside the landing. They know a second channel.", 5, -2, { wages: 135 }),
-        choice2("Give a merchant the tow", "The merchant supplies boats on credit. He keeps first claim on the wheat.", -3, 5),
-        choice2("Fit out public boats", "The carpenters insist on broad, shallow hulls. The town keeps the carrying rights.", 3, 3, { timber: 45, wages: 60, coins: 45 })
+        choice3("Hire local boatmen", "Local crews beach their shallow boats beside the landing. They know a second channel.", 5, -2, { wages: 135 }),
+        choice3("Give a merchant the tow", "The merchant supplies boats on credit. He keeps first claim on the wheat.", -3, 5),
+        choice3("Fit out public boats", "The carpenters insist on broad, shallow hulls. The town keeps the carrying rights.", 3, 3, { timber: 45, wages: 60, coins: 45 })
       ]
     ),
-    ([crew2], { wet }) => scene2(
+    ([crew2], { wet }) => scene3(
       "warehouse",
       "A place to dry the sacks",
       (crew2 === 2 ? "The merchant\u2019s men have put their seals on the first consignment. " : "The first boat noses in. ") + (wet ? "Rain drums on the sacks. A roof will cost extra today." : "The lower seams are dark with bilge water. A porter splits a sack to show you the damp."),
       [
-        choice2("Rent a raised floor", "Air passes below the planks. Even the bottom sacks dry out.", 2, 4, { coins: wet ? 165 : 95 }),
-        choice2("Pay crews to turn the grain", "The crews spread wheat thin on mats and keep watch in shifts.", 6, -2, { wages: wet ? 140 : 65 }),
-        choice2("Leave it on the bank", "The lowest layer starts to sprout. The master cuts the offer in half.", -4, -3)
+        choice3("Rent a raised floor", "Air passes below the planks. Even the bottom sacks dry out.", 2, 4, { coins: wet ? 165 : 95 }),
+        choice3("Pay crews to turn the grain", "The crews spread wheat thin on mats and keep watch in shifts.", 6, -2, { wages: wet ? 140 : 65 }),
+        choice3("Leave it on the bank", "The lowest layer starts to sprout. The master cuts the offer in half.", -4, -3)
       ]
     ),
-    ([crew2, store], { supply: supply2 }) => scene2(
+    ([crew2, store], { supply: supply2 }) => scene3(
       "market",
       "The measure on the quay",
       (store === 3 ? "The master points to green shoots in the open sacks. " : "The master rubs a dry kernel between his teeth. ") + "His measure is a thumb narrower than ours. The crowd wants the two set side by side.",
       [
-        choice2("Weigh the lot in public", "The buyer accepts the town measure. Both parties put a seal on it.", 5, 2, { coins: 60, blocked: supply2.market < 100 ? "Serve half the homes with a market." : "" }),
-        choice2("Settle in bread", "Bread goes out to the households. The crews stay to finish the job.", 6, -3, { food: 180 }),
-        choice2("Accept the master\u2019s measure", "Traders cheer a quick settlement. The crowd counts the missing scoops.", -6, 5)
+        choice3("Weigh the lot in public", "The buyer accepts the town measure. Both parties put a seal on it.", 5, 2, { coins: 60, blocked: supply2.market < 100 ? "Serve half the homes with a market." : "" }),
+        choice3("Settle in bread", "Bread goes out to the households. The crews stay to finish the job.", 6, -3, { food: 180 }),
+        choice3("Accept the master\u2019s measure", "Traders cheer a quick settlement. The crowd counts the missing scoops.", -6, 5)
       ]
     ),
     ([crew2, store, measure2], { supply: supply2, storm }) => {
       const load2 = (store === 3 ? 300 : 600) + (measure2 === 1 ? 120 : 0);
       const fee = (crew2 === 2 ? 270 : crew2 === 1 ? 155 : 100) + (measure2 === 3 ? 70 : 0);
-      return scene2(
+      return scene3(
         "ostia-wartime-218",
         "The last crossing",
         "The master holds out a wax tablet. His wheat is still offshore. " + (storm ? "A squall has stopped the boats. Wait for calmer water or let the ship go." : crew2 === 2 ? "Your creditor has added his fee to the price." : "The last boats are ready. Who takes the cargo?"),
         [
-          choice2(
+          choice3(
             "Buy the town\u2019s share",
             "The boatmen haul the wheat up the bank. Each sack passes under the public seal.",
             6,
             -2,
             { coins: fee, imports: load2, blocked: storm ? "Wait for the storm to clear." : !supply2.granaries ? "Finish a granary to receive the wheat." : "" }
           ),
-          choice2(
+          choice3(
             "Split the cargo with the crews",
             "The public store keeps half. Households receive the other half before dusk.",
             9,
             -5,
             { coins: Math.ceil(fee / 2), imports: load2, food: load2 / 2, blocked: storm ? "Wait for the storm to clear." : crew2 === 2 ? "The merchant holds first claim." : measure2 === 3 ? "The crews refused the smaller measure." : "" }
           ),
-          choice2("Sell the carrying rights", "The wheat goes upriver in private hands. The landing earns a fee and the town keeps no grain.", -5, 6, { income: crew2 === 2 ? 80 : 190 })
+          choice3("Sell the carrying rights", "The wheat goes upriver in private hands. The landing earns a fee and the town keeps no grain.", -5, 6, { income: crew2 === 2 ? 80 : 190 })
         ]
       );
     }
@@ -77348,50 +84803,50 @@ var levy = {
   source: "Livy, 27.9\u201310 and 29.15",
   evidence: "In 209 BCE twelve Latin colonies, including Alba Fucens, pleaded exhaustion. Marcus Sextilius of Fregellae spoke for the eighteen that promised help. In 204 Rome imposed heavier demands on the twelve. You control one imagined district. Its response can diverge from the colony\u2019s recorded position. The numbers, timetable and six-month absence use game rules.",
   acts: [
-    (_, { alba }) => scene2(
+    (_, { alba }) => scene3(
       alba ? "alba-fucens-209" : "fregellae-177",
       "The consuls ask again",
       "Another demand for men and money. " + (alba ? "At Alba a father lays three belts on the steps. He has no sons left at home to wear them." : "At the Liris crossing an ox cart waits. The driver has been called up twice. This time his daughter holds the reins."),
       [
-        choice2("Hear the families first", "They name the farms that will need hands. A clerk takes down each claim.", 6, -3, { coins: 45 }),
-        choice2("Use the landowners\u2019 lists", "The council vouches for its own lists. Smallholders doubt the exemptions.", -5, 6),
-        choice2("Pay for a fresh count", "Clerks go from door to door with wax tablets. Neither side can conceal a name.", 4, 3, { coins: 130 })
+        choice3("Hear the families first", "They name the farms that will need hands. A clerk takes down each claim.", 6, -3, { coins: 45 }),
+        choice3("Use the landowners\u2019 lists", "The council vouches for its own lists. Smallholders doubt the exemptions.", -5, 6),
+        choice3("Pay for a fresh count", "Clerks go from door to door with wax tablets. Neither side can conceal a name.", 4, 3, { coins: 130 })
       ]
     ),
-    ([roll2]) => scene2(
+    ([roll2]) => scene3(
       "tenant-harvest",
       "Whose hands will reap?",
       (roll2 === 2 ? "A large estate claims all its sons are indispensable. " : "The clerk reads out the claims. ") + "A woman steps forward with a sickle. \u201CMy brothers can go. Who will bind the sheaves?\u201D",
       [
-        choice2("Hire labourers now", "The smallest farms have a promise of help. There are still hands to march.", 6, -2, { wages: roll2 === 1 ? 100 : 160 }),
-        choice2("Feed the families at public cost", "Bread reaches the households, but the farms still lack hands.", 5, -1, { food: 260 }),
-        choice2("Leave it to the patrons", "The rich offer their own terms. The first tenants pledge part of the crop.", -6, 6)
+        choice3("Hire labourers now", "The smallest farms have a promise of help. There are still hands to march.", 6, -2, { wages: roll2 === 1 ? 100 : 160 }),
+        choice3("Feed the families at public cost", "Bread reaches the households, but the farms still lack hands.", 5, -1, { food: 260 }),
+        choice3("Leave it to the patrons", "The rich offer their own terms. The first tenants pledge part of the crop.", -6, 6)
       ]
     ),
-    ([roll2, fields2], { supply: supply2 }) => scene2(
+    ([roll2, fields2], { supply: supply2 }) => scene3(
       "road",
       "The baggage train",
       (fields2 === 1 ? "The hired hands have freed two carts. " : "A carter says his team is needed in the fields. ") + "The drivers want sound axles and a promise that they will be paid on return.",
       [
-        choice2("Repair the carts", "The carts are ready. The army can travel without a second levy on the farms.", 3, 3, { timber: 30, wages: 45, blocked: supply2.haul < 100 ? "Connect three farms to the forum." : "" }),
-        choice2("Hire an outside train", "A contractor takes a deposit and guarantees transport.", -2, 5, { coins: roll2 === 2 ? 100 : 165 }),
-        choice2("Hold back the teams", "The oxen stay on the farms. A contingent would have to carry its own stores.", 4, -4)
+        choice3("Repair the carts", "The carts are ready. The army can travel without a second levy on the farms.", 3, 3, { timber: 30, wages: 45, blocked: supply2.haul < 100 ? "Connect three farms to the forum." : "" }),
+        choice3("Hire an outside train", "A contractor takes a deposit and guarantees transport.", -2, 5, { coins: roll2 === 2 ? 100 : 165 }),
+        choice3("Hold back the teams", "The oxen stay on the farms. A contingent would have to carry its own stores.", 4, -4)
       ]
     ),
-    ([roll2, fields2, carts], { alba }) => scene2(
+    ([roll2, fields2, carts], { alba }) => scene3(
       "levy",
       "What shall the envoys say?",
       (alba ? "Alba\u2019s envoys plead exhaustion." : "Sextilius will speak for those who pledge help.") + " The district clerk leaves a space for your seal. The men standing outside can hear every word.",
       [
-        choice2("Send a contingent", "The names are read aloud. Men leave their tools by the door and shoulder their packs.", fields2 === 1 ? -2 : -8, 7, { service: true }),
-        choice2(
+        choice3("Send a contingent", "The names are read aloud. Men leave their tools by the door and shoulder their packs.", fields2 === 1 ? -2 : -8, 7, { service: true }),
+        choice3(
           "Send men and protect their homes",
           "A clerk records the bread allowance beside each absent name. The column marches out together.",
           5,
           4,
           { service: true, food: 240, blocked: roll2 === 2 ? "The estates\u2019 lists omit dependants." : carts === 3 ? "No baggage train is ready." : "" }
         ),
-        choice2("Plead exhaustion", "The district withholds its contingent. The men return to the fields and council elders brace for reprisals.", 7, -9)
+        choice3("Plead exhaustion", "The district withholds its contingent. The men return to the fields and council elders brace for reprisals.", 7, -9)
       ]
     )
   ]
@@ -77402,56 +84857,56 @@ var market = {
   source: "Cato, On Agriculture 2 and 5 \xB7 Varro, On Agriculture 1.57",
   evidence: "Cato describes checking an estate\u2019s stores, accounts and labour. Varro discusses keeping grain dry and safe from pests. Both write from the owners\u2019 side. These sources inspire an imagined dispute, not a documented municipal ration system. Practices varied across the Mediterranean.",
   acts: [
-    () => scene2(
+    () => scene3(
       "narbo-45",
       "A debt in grain",
       "A tenant brings a split tally stick. The other half is with his landlord, who says the rent was never paid. Grain meant for the stalls is under lock and key.",
       [
-        choice2("Pay for witnesses", "Two neighbours remember the delivery. The tenant agrees to show his bins.", 5, -2, { coins: 65 }),
-        choice2("Trust the estate accounts", "The landlord keeps his claim and insists on naming the buyer.", -5, 6),
-        choice2("Buy out the disputed rent", "Both parties surrender their tallies and accept a public sale.", 4, 4, { coins: 150 })
+        choice3("Pay for witnesses", "Two neighbours remember the delivery. The tenant agrees to show his bins.", 5, -2, { coins: 65 }),
+        choice3("Trust the estate accounts", "The landlord keeps his claim and insists on naming the buyer.", -5, 6),
+        choice3("Buy out the disputed rent", "Both parties surrender their tallies and accept a public sale.", 4, 4, { coins: 150 })
       ]
     ),
-    ([claim], { wet }) => scene2(
+    ([claim], { wet }) => scene3(
       "granary",
       "A hollow sound",
       (claim === 2 ? "The steward opens the doors reluctantly. " : "The tenant turns the key. ") + "A porter taps the grain bins. One rings hollow. A trail of husks leads into a gap under the floor.",
       [
-        choice2("Lift the floor on timbers", "The carpenters close the gap and lift the sacks off the earth.", 4, 2, { timber: 35, wages: 60 }),
-        choice2("Hire sorters", "The sound kernels are set aside. The damaged grain is lost.", 5, -2, { wages: wet ? 125 : 75 }),
-        choice2("Seal the bins again", "The weevils go on feeding. Less will reach the market.", -5, 3)
+        choice3("Lift the floor on timbers", "The carpenters close the gap and lift the sacks off the earth.", 4, 2, { timber: 35, wages: 60 }),
+        choice3("Hire sorters", "The sound kernels are set aside. The damaged grain is lost.", 5, -2, { wages: wet ? 125 : 75 }),
+        choice3("Seal the bins again", "The weevils go on feeding. Less will reach the market.", -5, 3)
       ]
     ),
-    ([claim, store], { supply: supply2, seller }) => scene2(
+    ([claim, store], { supply: supply2, seller }) => scene3(
       "housing",
       "A queue before dawn",
       (store === 3 ? "Word of spoilage has spread. " : "Flour dust hangs in the doorway. ") + "The dealer demands cash. \u201CIf they take meal on credit, what do I pay the carter?\u201D",
       [
-        choice2("Pay a day\u2019s wages in advance", "Working families have coin to take to the stalls.", 6, -2, { wages: 110 }),
-        choice2("Open the public bins", "The crowd melts away with grain to grind at home.", 5, 1, { food: 220, blocked: supply2.market < 100 ? "Serve half the homes with a market." : "" }),
-        choice2("Let the patrons lend", "The " + seller + " has his cash. A line of debtors forms outside the great house.", -5, 6)
+        choice3("Pay a day\u2019s wages in advance", "Working families have coin to take to the stalls.", 6, -2, { wages: 110 }),
+        choice3("Open the public bins", "The crowd melts away with grain to grind at home.", 5, 1, { food: 220, blocked: supply2.market < 100 ? "Serve half the homes with a market." : "" }),
+        choice3("Let the patrons lend", "The " + seller + " has his cash. A line of debtors forms outside the great house.", -5, 6)
       ]
     ),
-    ([claim, store, dealer], { supply: supply2 }) => scene2(
+    ([claim, store, dealer], { supply: supply2 }) => scene3(
       "market",
       "The first measure",
       (dealer === 3 ? "The patron sends his steward to collect the debts. " : "The first buyers arrive before the carts. ") + "The disputed sacks are at the gate. Who will set the terms of sale?",
       [
-        choice2(
+        choice3(
           "Fund a public distribution",
           "The sellers receive payment. Families take home a share from the public store.",
           8,
           -3,
           { food: store === 3 ? 360 : 180, coins: claim === 3 ? 50 : 115 }
         ),
-        choice2(
+        choice3(
           "Share the cost with the estates",
           "The steward signs in front of the crowd. The estates cover the milling and the town provides bread.",
           6,
           5,
           { food: 120, blocked: claim === 2 ? "The landlord holds the claim." : store === 3 ? "The grain was left to spoil." : dealer === 3 ? "Patrons hold the debts." : supply2.share < 100 ? "Restore the supply of grain to the market." : "" }
         ),
-        choice2("Lease the right to sell", "A dealer pays for the concession. Those without coin must wait outside.", -7, 6, { income: 125 })
+        choice3("Lease the right to sell", "A dealer pays for the concession. Those without coin must wait outside.", -7, 6, { income: 125 })
       ]
     )
   ]
@@ -77622,7 +85077,12 @@ var districts = {
   carthage: ["oil", "Gulf of Tunis", "Behind the peninsula, farms in the North African hinterland supply the coast. Oil jars fit easily into a mixed cargo."],
   palma: ["cloth", "Bay of Palma", "Beyond the broad bay, flocks graze the dry lowlands of Mallorca. Wool can be worked close to home."],
   sinope: ["fish", "Pontic headland", "The projecting headland shelters anchorages on the Black Sea. Crews follow shoals along the Pontic coast."],
-  lugdunum: ["wine", "Two rivers", "Merchants bring Mediterranean wine north up the Rh\xF4ne. Near the Sa\xF4ne, loads change boats for the journey inland."]
+  lugdunum: ["wine", "Two rivers", "Merchants bring Mediterranean wine north up the Rh\xF4ne. Near the Sa\xF4ne, loads change boats for the journey inland."],
+  luna: ["wine", "Lower Macra", "Pliny gave the wine of Luna the prize among those of Etruria. The first slopes behind the plain look south and drain well."],
+  copia: ["fish", "Gulf of Tarentum", "Pliny names Thurii among the places known for their fish brine. Boats land on an open beach, and salting begins the same day."],
+  turris: ["cloth", "North-west Sardinia", "Wool and skins come down from the tableland. Romans joked about the sheepskin coat of the Sardinians, the mastruca, and bought it."],
+  buthrotum: ["fish", "Lake and channel", "Fish run between the lake and the sea with the tide. Weirs across the channel take them on the way out."],
+  aleria: ["tools", "Foot of the hill", "Furnaces stood below this hill before any Roman came. Iron still crosses from Ilva, and the woods behind have charcoal to spare."]
 };
 var district = (w2) => districts[w2.geography?.placeId] ?? localSurvey(w2)?.district ?? ["tiles", "Local exchange", "Bulky roofing tiles are costly to haul. Look for a short road between kiln and market."];
 var lots2 = {
@@ -77743,7 +85203,7 @@ function finishFieldWork(w2, { estate, task }, report3) {
 }
 
 // src/map-plans.js
-var map_plans_default = { "ostia-harbour": { "rows": ["gggghhhhhhggggggtttttggggghgghgggggggggggggggggggggggggtggggggghhhhhhggggggttttt", "gggghhhhhhgggggggttggggggggggggggggggggggggggggggggggggttgggggghhhhhhhgggggttttt", "ggggghhhhhggggggggggggggggggggggggggggggggghhgghgggggtttttgggggghhhhhhggggggtttt", "ggggghhghhggggggggggggggggggggggggggggggggghhhhhgggggtttttgggggghhhhhhggggggtttt", "gggggghgggggggggggggggggggggggggtggtggggghhhhhhhhggggttttttggggghhhhhhgggggggttg", "ggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggg", "gggggggggggggggggggghhhhhhggggggtttttgggghhhhhhhhggggttttttgggggghhgghgggggggggg", "ggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhgggggtggtgggggggggggggggggggggg", "hggggggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhggg................................................................ttgggggg", "hhhhhggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................tttggggh", "hhhhgggg................................................................tttggggg", "hhhhgggg................................................................tttggggg", "gghhgggg................................................................tgtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ghgggggg................................................................gggggghg", "ghhggggg................................................................gggggghh", "hhhggggg................................................................gwwggggh", "hhhhgggg................................................................wwgwwwgh", "hhhhhhhg................................................................wttgggwg", "hhhhhhhg................................................................gtttgggw", "hhhhhhhh................................................................ttttgggg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttt", "ggghhhhh................................................................ggtttttt", "wggghhhh.....................................r..........................gggttttt", "gwggghhh.........................rrrrrrr.....r..........................ggggtttt", "tgwwghgg.......................rrr...........r..........................ggggtttt", "tgggwgww.................................r...r..........................gggggtgg", "gggggwwg.....................................r..........................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggwhggg................................................................gggggggg", "hhhwwggg................................................................tggggggg", "hhhhwhgg................................................................ttgtgggg", "hhhhhhgg................................................................tttttggg", "hhhhhhgg................................................................tttttggg", "ghhhhhgg....................................rrr.........................tttttggg", "ghhhhhgg................................................................tttttggg", "gghggggg................................................................gttggggg", "gggggggg................................................................ggtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hgggggtg................................................................ggggghgg", "hgggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................ggggghhh", "hhhggggg................................................................ttgggghh", "hhhhhggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhhg................................................................ttttgggg", "hhhhhhhg................................................................tttttggg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttg", "wwwhhhhw................................................................ggtttttt", "wwwwhgww................................................................gggttttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................gggggggt", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwtttgggghhhhhhhgggggttttttggggggghhgggggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwwtttttgggghhhhhhggggggttggtgggggggggggggggggggggggggggggggggttgggg", "wwwwwwwwwwwwwwttttttgggghhhhhhgggggggtggggggggggggggggggggggggghgghgggggtgtttggg", "wwwwwwwwwwwwwtttttggggggghhhhhgggggggggggggggggggggggggggggggghhhhhhggggttttttgg", "wwwwwwwwwwwwwttgttggggggghgggggggggggggggggggggggggttggtgggghhhhhhhhggggttttttgg", "wwwwwwwwwwwwwwggggggggggggggggggggggggggggghgggggggtttttgggghhhhhhhhggggttttttgg", "wwwwwwwwwwwwwwwwggggggggggggggggggggggghhhhhhggggggttttttgggghhhhhhhhggggtttttgg", "wwwwwwwwwwwwwwwwwwwwgggggggggggttgggggghhhhhhggggggttttttgggghhhhhhhhggggttgttgg"], "works": [[2525, "harbor"], [3566, "emporium"], [2599, "saltworks"], [2672, "shipyard"], [3477, "dyeworks"], [2671, "fishery"], [2833, "housing"], [2842, "housing"]] }, "ostia-levy": { "rows": ["gghhhhhhhgggggggttggggggggggggggggggggggggghggggggggtggtggggghhhhhhhggggttttttgg", "gghghhhhhgggggggggggggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggtttttgg", "ggggghhggggggggggggggggggggggggggggggggghhhhhgggggggtttttgggghhhhhhhhggggtttttgg", "ggggghhgggggggggggggggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhgggggtgttgg", "gggggggggggggggggggghgghgggggggtttgggggghhhhhhhgggggttttttgggghhhhhhhggggggggggg", "gggggggggggggggggggghhhhhggggtttttttgggghhhhhhhggggggtttttggggggghhggggggggggggg", "ggggggggggggtgggggghhhhhhggggttttttttgggghhhhhhggggggttggtgggggggggggggggggggggg", "hgggggggtttttggggghhhhhhhggggttttttgggggghhhhhhgggggggtggggggggggggggggggggggggg", "hhgggggg................................................................ggggghhh", "hhgggggg................................................................tgggghhh", "hhhggggg................................................................tgggghhh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................gtgggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggttg................................................................gggggggg", "gggggttg................................................................ggggghgg", "ggggggtt................................................................ggggghhg", "ggggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................gggggghh", "hhhhgggg................................................................wwwggghh", "hhhhgggg................................................................wttgwggh", "hhhhhggg................................................................tttgggwh", "hhhhhhhg................................................................ttttgggw", "hhhhhhhh................................................................tttttggg", "ghhhhhhh................................................................tttttggg", "ggghhhhh................................................................tttttttg", "gggghhhh................................................................gttttttt", "wggghhgh.....................................r..........................gggtttgt", "gwggghgg.....................................r..........................ggggttgg", "gwwwwgww.....................................r..........................gggggtgg", "ggwwwwwg.....................................r..........................gggggggg", "ggwwgggg......................rrrrrrrr..................................gggggggg", "ggwwgggg................................................................gggggggg", "wghwgggg.....................................r..........................gggggggg", "wwhwhggg.....................................r..........................gggggggg", "wwhwhggg................................................................tggggggg", "wwhhhggg................................................................ttgggggg", "hhhhhhgg.........................rr.....................................ttgggggg", "hhhhhhgg............................r...................................tttggggg", "hhhghggg............................r....r..............................tttggggg", "ghhggggg................................................................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "gggggttt................................................................gggghhgg", "gggggttt................................................................gggghhhh", "gggggttt................................................................gghhhhhh", "hgggggtt................................................................ggghhhhh", "hhggggtt................................................................gggghhhh", "hhhggggt................................................................ggggghhh", "hhhggggt................................................................ttgggghh", "hhhhgggg................................................................ttgggghh", "hhhhgggg................................................................tttggggh", "hhhhhggg................................................................ttttgggg", "hhhhhghg................................................................ttttgggg", "gghhhghg................................................................tttttggg", "ggghhgww................................................................tgtttggg", "wwwghwww................................................................gggttggg", "wwwwwwww................................................................ggggtggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwwgggghhhhhhhhggggtgtttggggggghgggggggggggggggggggggggggtggtggggg", "wwwwwwwwwwwwwwwttgggggghhhhhhgggggggtggggggggggggggggggggggggghhgggggggtttttgggg", "wwwwwwwwwwwwwttttggggggghhgghgggggggggggggggggggggggggggggghhhhhhggggggttttttggg", "wwwwwwwwwwwwwttttgggggggghgggggggggggggggggggggggggtggggggghhhhhhggggggttttttggg", "wwwwwwwwwwwwwtggggggggggggggggggggggggghggggggggggtttgggggghhhhhhhgggggttttttggg", "wwwwwwwwwwwwwwwwggggggggggggggggggggggghhhhhggggttttttgggggghhhhhhggggggtttttggg", "wwwwwwwwwwwwwwwwwwwwgggggggggggtggggghhhhhhhggggttttttgggggghhhhhhggggggtttggggg", "wwwwwwwwwwwwwwwwwwwwwgggggggttttggggghhhhhhhhggggtttttgggggghhhhhhgggggggggggggg"], "works": [[3640, "barracks"], [3716, "tower"], [3472, "smithy"], [2989, "granary"], [2917, "bakery"], [2679, "housing"], [2605, "housing"], [3010, "housing"], [3325, "housing"]] }, "ostia-castrum": { "rows": ["ghhhhhggggggggggggggggggggggggggggggggghhghhgggggtgtttgggggghhhhhhggggggtttttggg", "ghhghhggggggggggggggggggggggggggggggggghhhhhhggggtttttttgggghhhhhhhgggggttttttgg", "gghgghgggggggggggggggggggggggggtggggggghhhhhhggggttttttttgggghhhhhhggggggttgtggg", "ggggggggggggggggggghhgggggggtttttgggggghhhhhhggggttttttttgggghhhhhhggggggggggggg", "ggggggggggggggggghghhhggggggttttttgggghhhhhhhhggggtttttgtggggghhhhgggggggggggggg", "ggggggggtgggggggghhhhhhhggggttttttgggghhhhhhhhggggtggttggggggghggggggggggggggggg", "ggggggggttgtggggghhhhhhhgggggtttttgggggghhhhhhgggggggggggggggggggggggggggggggggh", "hgggggtttttttgggghhhhhhhgggggtttttggggggghhggggggggggggggggggggggggggggggggghhhh", "hgggggtt................................................................gggghhhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhgggggg................................................................ggggghhh", "gggggggg................................................................gggggghh", "gggggggg................................................................gggggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "ggtgtttg................................................................gghgghgg", "ggtttttt................................................................gghhhhhg", "gggttttt................................................................gghhhhhg", "ggggtttt................................................................gghhhhhh", "ggggggtt................................................................ggghhhhh", "hhggggtt...............................................................rrrrhhhhh", "hhhggggt........................................................rrrrrrrrwwrghhhh", "hhhhgggg................................................rrrrrrrrr.......wgrwgghh", "hhhhgggg........................................rrrrrrrrr...............ttrgwggh", "hhhhhggg...................................rrrrrr.......................ttrggwwh", "hhhhhggg................................................................ttrtgggw", "hhhhhhgg................................................................ttrtgggg", "ghhhhhgg................................................................ttrttggg", "ghgghhgg..............................................................rrrrrttggg", "gggggggg.........................rrrrrrr................................gtggtggg", "wgggggww................................................................gggggggg", "wwgwwwww................................................................gggggggg", "wwwwgggg................................................................gggggggg", "wwwwgggg...........................rrr..................................gggggggg", "wgwwgggg........................................r.......................gggggggh", "wwwhgggg........................................r.......................gggggggh", "hwhhgggg........................................r.......................tgggghhh", "wwhhgggg........................................r.......................tgggghhh", "wwhhgggg........................................r.......................tgggghhh", "hhhggggg........................................r.......................ttgggghh", "hhhggggg...........................r....................................ttgggghh", "ghgggggg................................rr..............................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggttgg................................................................gggghggg", "ggggtttg................................................................ghgghhgg", "ggtttttt................................................................ghhhhhgg", "ggtttttt................................................................ghhhhhhg", "gggttttt................................................................ghhhhhhh", "gggggttt................................................................gghhhhhh", "ggggggtt................................................................gghhhhhh", "hhggggtt................................................................ggghhhhh", "hhgggggt................................................................gggghhhh", "hhhggggg................................................................gggggghh", "hhhggggg................................................................tggggggh", "hhhhgggg................................................................tgtggggh", "hghhgggg................................................................tgtggggg", "hgghgggw................................................................tgttgggg", "gggggwww................................................................tggtgggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggh", "wwwwwwww................................................................gggggggh", "wwwwwwww................................................................gggggggh", "wwwwwwwwwwwwwwwwwwgghhhhhhgggggggtggggggggggggggggggggggggghgghgggggggtttgtggggh", "wwwwwwwwwwwwwwwtgwggghhhhhggggggggggggggggggggggggggggggggghhhhhggggttttttttgggg", "wwwwwwwwwwwwwwwgggggghgghggggggggggggggggggggggggggtggggggghhhhhggggttttttttgggg", "wwwwwwwwwwwwwtwwggwgggggggggggggggggggghggggggggtgttggggghhhhhhhhggggtttttttgggg", "wwwwwwwwwwwwwwwwwwwggggggggggggggggghghhhggggggttttttgggghhhhhhhhggggtttttgggggg", "wwwwwwwwwwwwwwwwwwwwgggggggtgggggggghhhhhhgggggttttttgggghhhhhhhhggggttgttgggggg", "wwwwwwwwwwwwwwwwwwwwgggggggttggggggghhhhhhggggggtttttggggghhhhhhhggggggggggggggg", "wwwwwwwwwwwwwwwwwwwwwggggtttttttgggghhhhhhggggggtttttggggghghhhggggggggggggggggg"], "works": [[2672, "saltworks"], [2994, "granary"], [2596, "emporium"], [2282, "shipyard"], [3004, "pottery"], [3167, "housing"], [3568, "housing"], [4124, "housing"], [3639, "housing"], [3635, "housing"]] }, "cosa-arx": { "rows": ["ghhghggggggggggggggggggggggggggggggghhhhhhggggggtttttggggghhhhhhhgggggtttttggggg", "ghhgggggggggggggggggggggggggtggggggghhhhhhhhggggttttttggggghhhhhhhggggggttgggggg", "ggggggggggggggggggghgggggggtttgtgggghhhhhhhhggggttttttgggggghhhhhhgggggggggggggg", "gggggggggggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghhgggggggggggggg", "ggggggggtggggggghhhhhggggggttttttgggghhhhhhhhggggtttttgggggggghggggggggggggggggg", "gggggtgttggggggghhhhhhggggtttttttgggghhhhhhgggggggtggggggggggggggggggggggggghggh", "gggggtttttgggggghhhhhhggggtgtttttggggghhhhhggggggggggggggggggggggggggggggggghhhh", "gggggtttttgggggghhhhhhgggggggttggggggghgggggggggggggggggggggggggggggtgggggghhhhh", "hggggttt................................................................gghhhhhh", "hggggttt................................................................gghhhhhh", "hgggggtt................................................................gghhhhhh", "ggggggtg................................................................ggghhhhh", "gggggggg................................................................ggghghhh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gttggggg................................................................ghgggggg", "gtttttgg................................................................ghhggggg", "gttttttg................................................................hhhggggg", "ggtttttg................................................................hhhhhhgg", "ggtttttt................................................................hhhhhhhg", "gggttttt................................................................ghhhhhhg", "gggttttt................................................................gghhhhhh", "ggggtttt................................................................gghhhhhh", "hgggggtt................................................................ggghhhhh", "hggggggt................................................................gggghhhh", "hhhggggg................................................................ggggghhh", "hhhhgggg................................................................tggggggh", "hhhhgggg................................................................tggggggg", "hhghhggg......................................r.........................ttgggggg", "hhgggggg................................................................ttgggggg", "gggggggg.........................................r......................ttgggggg", "gggggggg.........................................r......................gggggggg", "gggggggg.........................................r......................gggggggg", "gggggggg................................................................gggggggg", "gggggggt................................................................gggggggh", "gggggggt................................................................gggggggh", "hggggggt................................................................gggghhhh", "hggggggt................................................................gggghhhh", "hhgggggt................................................................gggghhhh", "hhgggggg................................................................gggghhhh", "hhgggggg................................................................tgggghhh", "hhgggggg.......................................rrrr.....................tgggghhh", "ghgggggg................................................................gggggghg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gtggrggg................................................................gggggggg", "rttttrgg................................................................hhgghgrr", "rtttttgg................................................................rhhhhggg", "gtwtttrg................................................................hhhhhhgw", "gtwwwttr................................................................wrhhhhrw", "ggwwwwtt................................................................whhhhhrw", "ggwwwwtt................................................................wwrhhhhw", "gggwwwwt................................................................wwwrhrrw", "gggwwwwt................................................................wwwhwwhw", "gggwwwww................................................................wwwwwwww", "gggwwwww................................................................wwwwwwww", "gggwwwww................................................................wwwwwwww", "gwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[3491, "fishery"], [3570, "garum"], [2366, "cistern"], [2849, "tower"], [2922, "housing"], [3239, "housing"], [3314, "housing"], [3068, "housing"], [2594, "housing"], [2273, "housing"]] }, "fregellae-plateau": { "rows": ["ghgggggggggggggggggggggggggtggggggghhhhhhggggttttwtwwgggghhhhhhhgggggttgttgggggg", "gggggggggggggggghgggggggttgttgggggghhhhhhhgggggttwwwwwggghhhhhhggggggggggggggggg", "ggggggggggggggghhhghggggttttttgggggghhhhhhggggggtwwwwwggwghwwwhggggggggggggggggg", "ggggggggggggghghhhhhgggggtttttgggggghhhhhhgggggggttgwwggwggwgwgggggggggggggggggg", "ggggttgttgggghhhhhhhhggggttttttggggghhhhhhgggggggttggwggwwgwgggggggggggggggghggg", "ggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggggggggwwgggggggggggggghghhhgh", "ggggtttttgggghhhhhhhhgggggtttttggggggghggggggggggggggggggwwgggggtgggggggghhhhhhh", "ggggttttttgggghhhhhhhgggggtggtgggggggggggggggggggggggggghwggggggttgttgggghhhhhhh", "ggggtttt................................................................ghhhhhhh", "gggggttt................................................................ghhhhhhh", "ggggggtg................................................................gghhhhhg", "gggggggg................................................................gghhghhg", "gggggggg................................................................ggghgggg", "gggggggg................................................................gggggggg", "grgrrggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ttgggggg................................................................gggggggg", "tttggggr................................................................hhgggggg", "ttttgggg................................................................hhhggggt", "ttttttgg................................................................hhhggggg", "ttttttgg................................................................hhhhgggg", "gttttttg................................................................hhhhhhgg", "ggtttttt................................................................hhhhhhhg", "gggttttt................................................................hhhhhhhg", "gggttttt.....................r..........................................hhhhhhhh", "ggggtgtt.....................r..........................................gghhhhhh", "gggggggt.....................r..........................................ggghhhhh", "hggggggg................................................................gggghhhh", "hggggggg................................................................ggggghgh", "hggggggg................................................................rrrrgggg", "hggggggg................................................................tgggrggg", "gggggggg....................................r...........................tggggggr", "gggggggg....................................r...........................ggggggrg", "gggggggg....................................r...........................gggggggg", "gggggggg................................................................gggggggg", "ggggggtt................................................................gggggghg", "ggggtgtt................................................................ggghhghh", "ggggtttt................................................................ggghhhhh", "ggggtttt................................................................ggghhhhh", "hggggttt................................r...............................fgghhhhh", "hggggttt................................................................fgghhhhh", "hggggttg................................................................fggghhhh", "hggggggg................................................................ffgghhhh", "gggggggg................................................................ffggghhg", "gggggggg................................................................ffgggggg", "gggffggg................................................................ffggffgf", "fffffggg................................................................gfggffff", "ttffffff................................................................hggggfff", "tttttfff................................................................hhgggfff", "tttttfff.....................................rr.........................hhgggfff", "ttttttff.....................................r..........................hhhgggff", "twwtttff....................................rr..........................hhhhhgff", "fwwwttff....................................r...........................hhhhhhff", "ftwwwttf................................................................hhhhhhgf", "fgwwwttf................................................................hhhhhhgf", "ggwtwgtf................................................................hhhhhhhg", "ggwgwwwg................................................................gghhhhhg", "ggwggwww................................................................ggghhghg", "wwwggwww................................................................ggghhggg", "wwwgggww................................................................fffggggg", "wggggggg................................................................fffggggg", "gggggggg................................................................ffffggfg", "gggggggg................................................................ffffggff", "gggggggg................................................................ffgfgggf", "gggggggg................................................................ffgggggf", "ggggggtg................................................................ffgggggg", "ggggggtt................................................................ffggghhg", "ggggggtt................................................................ffghghhh", "ggggggtt................................................................ffghhhhh", "ggggggtt................................................................ffghhhhh", "hggggggt................................................................fffhhhhh", "hggggggt................................................................fffghhhh", "hhggggggtttttggggggghhggggggggggggggggggggggwwgtffffggghhhhhhggfffttttttfffghhhh", "hhggggggttgggggggggggggggggggggggggggggggggwwgttffffggghhhhhhggfffftttttffffghhh", "hhggggggggggggggggggggggggggggggggghhghggggwtttttffffgghhhhhhgggfffttttttfffghhh", "hggggggggggggggggggggggggggggggghghhhhhhgggwttttttfffgghhhhhhhggffffttffffffgggg", "gggggggggggggggggggggggttgttgggghhhhhhhhgggwttttttfffggghhhhhhggffffftfffffffggg", "gggggggggggghghhgggggggtttttgggghhhhhhhhgggwttttttfffggghhhhhggfffffffffffggfggf", "ggggggggggghhhhhhggggggttttttgggghhhhhhhhggggtttttffffggghggggfffffffffggfgggfgf", "gggttgggggghhhhhhgggggtttttttgggghhhhhhgggggwttfffffffgggggfffffffffgffgggghgfgf"], "works": [[2519, "pottery"], [2841, "foundry"], [3240, "cistern"], [3886, "claypit"], [2991, "housing"], [2749, "housing"], [2347, "housing"], [1869, "housing"], [2195, "housing"], [2119, "housing"], [2444, "housing"]] }, "agyrium-height": { "rows": ["ggggggggggggggghgggggggtttttggggghhhhhhhhgggttttttgggggghhhhhhgggggggtgggggggggg", "gggggggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghhgggggggggggggggggg", "gggggggggggghhhhhhggggggtttttgggghhhhhhhhggggttgttgggggggghggggggggggggggggggggg", "gggttggggggghhhhhhggggggttttttgggghhhhhhhgggggtggtggggggggggggggggggggggggghgggg", "gtgtttgtgggghhhhhhhgggggttttttgggghghhhggggggggggggggggggggggggggggggggghhghhggg", "gtttttttgggghhhhhhhggggggtttttggggggghhgggggggggggggggggggggggggtggggggghhhhhhgg", "gtttttttggggghhhhhhggggggttggggggggggggggggggggggggghggggggggtgtttgggggghhhhhhgg", "ggtttttgggggghhhhhhggggggggggggggggggggggggggggggggghhghgggggtttttgggggghhhhhhgg", "ggtttttg................................................................hhhhhhhg", "ggtggttg................................................................ghhhhhhg", "gggggggg................................................................ghhhghgg", "gggggggg................................................................gghggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggghh................................................................gggggggg", "tggggghh................................................................gggggttg", "ttgggghh................................................................gggggttt", "tttggggh................................................................hgggggtt", "tttggggh................................................................hhggggtt", "ttttgggg................................................................hhhggggt", "ttttgggg................................................................hhhggggt", "ttttgggg................................................................hhhhgggg", "tttttggg................................................................hhhhgggg", "ggtttggg................................................................hhhhhggg", "gggttggg................................................................hhhhhghg", "ggggtggg................................r...............................hhhhhhhg", "gggggggg............................r...r...............................ggghhhgh", "gggggggg................................................................grrghhgh", "gggggggg................................................................gggrhgrg", "gggggggg................................................................gggggrgg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggttgtt..................r.............................................ggghgggg", "gggrtttt..................r.............................................gghhhghg", "gggttrtt..................r.............................................hghhhhhh", "grrtttrt................................................................hhhhhhhh", "grggtttr................................................................ghhhhhhh", "grggtttr................................................................ghhhhhhh", "gggggttg............................r...................................ghhhhhhh", "gggggtgg................................................................ghhhhhhg", "rggggggg................................................................gghgghhg", "ggffgggg................................................................gggggggg", "ffffgggg................................................................gggggggf", "fffffggg................................................................gfggffff", "tffffggg................................................................ggfgffff", "ttfffggg................................................................hgffffff", "ttffffgg................................................................hggffftt", "tttfffgg................................................................hhggfftt", "tttffffg................................................................hhgggftt", "tttffffg................................................................hhhggfft", "ttttfffg................................................................hhhgggff", "ftttffff................................................................hhhgggff", "fftfffff................................................................hhhhgggf", "fffgffff................................................................hhhhgggf", "fffgffff................................................................hghhgggf", "gffggfff................................................................ggghgfgf", "wgfgwfgf................................................................gggggfff", "wwwwwggg................................................................ggfggfff", "wfwwgwgw................................................................ggfggfgf", "gffgfgww................................................................gggfgfww", "ffffffgg................................................................wgggggww", "fftfffff................................................................wwgwggwf", "ffttftff................................................................gwhwwgwf", "fftttttf................................................................gwhhwhwf", "fftttttt................................................................ggwhwwwg", "fffttttt................................................................ggwhwwwg", "fffttttt................................................................gghhwwww", "gffftttt................................................................gghwwwww", "gffftttt................................................................ggghwhhw", "hgffftft................................................................fgghhhhh", "hgfffffftfffffgfggggggfffffffffggggggggffffttfttfffghhhhhhhhgfffttttttfffggghhhh", "hgffffffffffffgfgggfffffffffffgggghhgggfffftttttffffhhhhhhhhgfffttttttfffggghhhh", "ggfffffffffffgggfgffffffffffffghhhhhhgggfffttttttfffghhhhhhhhfffftttttffffggghgg", "gfffffffffggggggfffffffttffffgghhhhhhgggfffttttttfffghhhhhhhhgffftfftfffffgggggf", "ffffffffggghhghhgffftttttffffgghhhhhhhggfffttttttfffghhhhhhgggffffffffffffggfggf", "ffffffffggghhhhhgfffttttttfffggghhhhhhggfffftttttffffgggghggggfffffffffgggggffff", "tfftffffghhhhhhhgfffttttttfffggghhhhhhgggfffftfffffffggggggfffffffffggghggggffff", "tttttfffghhhhhhhhgffftttttffffggghhhhhgggffffffffffgfgggfffffffffffgggghhggggfff"], "works": [[3078, "granary"], [3235, "winepress"], [3070, "weaver"], [2666, "farm"], [2434, "housing"], [2115, "housing"], [1960, "housing"]] }, "alba-heights": { "rows": ["tgggggghhhhhhggggttttttttgggghhhhhhggggggttgggggggggggggggggggggggggggghgggggggt", "tgggggghhhhhhhgggggttttttgggghhhhhhggggggggggggggggggggggggggggggggghhhhgggggtgt", "ttgggggghhhhhhggggggtttttggggghgghggggggggggggggggggggggggggggggggghhhhhhggggttt", "ttgggggghhhhhhgggggggttggggggggggggggggggggggggggggggggggggttgggggghhhhhhgggggtt", "tttgggggghhhhhggggggggggggggggggggggggggggggggghhgggggggttttttggggghhhhhhhggggtt", "tttgggggghhgghggggggggggggggggggggggggggggggghhhhhghggggttttttggggghhhhhhhggggtg", "ttgggggggghgggggggggggggggggggggggggttggggggghhhhhhhgggggtttttgggggghhhhhhgggggg", "gggggggggggggggggggggggghhghhgggggggtttttgggghhhhhhhhggggtttttggggggghhhhhgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggghhgg................................................................gggggggg", "ghhhhhhg................................................................gggggggg", "ghhhhhhg................................................................gttgtggg", "ghhhhhhh................................................................gtttttgg", "gghhhhhh................................................................gtttttgg", "gghhhhhh................................................................gttttttg", "gghhhhhh................................................................gttttttg", "ggghhhhh................................................................ggtttttg", "gggghghh................................................................gggttttt", "gggggggh................................................................gggttgtt", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "rggggggg................................................................gggggggg", "grgggggr..................r.............................................gggggggg", "ggggghhr..................r.............................................gggggggg", "ggrggghh................................................................gggggggg", "gggrrgrh................................................................ggggggtg", "gggggghh................................................................ggggggrr", "gggggghh................................................................ggggggtt", "gggggggh..................rrr...........................................gggggrtt", "tgtggggh................................................................ggggggtt", "ttttgggg................................................................hggggggt", "ttttgggg................................................................hhgggggt", "tttttggg................................................................hhhgrggg", "tttttggg................................................................rhhhrggg", "tttttggg................................................................hrrhrggg", "gtgggggg................................................................hhhggggg", "gggggggg................................................................hhgggggg", "gggggggg................................................................ghgggggg", "gggggggh................................................................gggggggg", "gggghhgh................................................................gggggggg", "gggghhhh..........................rr....................................gggwwggw", "ggghhhhh................................................................ggwwwwww", "gghhhhhh................................................................gwwwwwww", "gghhhhhh................................................................gwwwwwww", "gggghhhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "gggggghg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "ghgghggg................................................................wwwwwwww", "ghhhhhgg................................................................wwwwwwww", "ghhhhhhg................................................................wwwwwwww", "gghhhhhh................................................................wwwwwwww", "gghhhhhh................................................................wwwwwwww", "ggghhhhh................................................................wwwwwwww", "gggghhhh................................................................wwwwwwww", "gggggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwtt", "tttggggh................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwg", "tttttggg................................................................wwwwwwww", "ttgttggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwgg", "gggggggg................................................................hwwwwggg", "ggggggggggggggggggttggggggghhhhhhgggggttttttgggghhhhhwwwwwwwwwwwwggggggggwggwggg", "ggggggghgghgggggtgtttgggggghhhhhhggggggttttttgggghhhhwwwwwwwwwwwgggggggggggggggg", "gggggghhhhhgggggtttttgggggghhhhhhggggggttttttgggghgghhwwwwwwwwwwwgwggggggggggggg", "gggghhhhhhhhggggttttttggggghhhhhhhggggggttggggggggggggwwwwwwwwwwwwwwggggggggggtt", "gggghhhhhhhhggggttttttgggggghhhhhggggggggtggggggggggwwwwwwwwwwwwwwwwwgggggggtttt", "gggghhhhhhhhggggttttttgggggghhhghggggggggggggggggggwwwwwwwwwwwwwwwwwwgggggggtttt", "tgggghhhhhhhgggggttgttggggggghgggggggggggggggggggggwwwwwwwwwwwwwwwwwwwhgggggtttt", "tgggghhhhhhggggggggggggggggggggggggggggggggghgghgggwwwwwwwwwwwwwwwwwwwhhwgggtttt"], "works": [[2438, "pasture"], [2682, "weaver"], [3080, "forester"], [3476, "wall"], [2992, "housing"], [2828, "housing"], [2505, "housing"], [1946, "housing"], [2194, "housing"], [2037, "housing"]] }, "paestum-plain": { "rows": ["wwwwwwwwwwwwwwwggtttttgggggghhhhhhgggrggggggggggggggggggggggggggggghhgggggggtttt", "wwwwwwwwwwwwwwwggtttttggggggghhgghgggggggggggggggggggggggggggggghhhhhhhhggggtttt", "wwwwwwwwwwwwwwwwggtgttggggggggggggggggggggggggggggggggggtggtggggghhhhhhhggggtttt", "wwwwwwwwwwwwwwwwggggggggggggggggggggrrgggggghgghhgggggggtttttgggghhhhhhhhggggttt", "wwwwwwwwwwwwwwwggggggggggggggggggggrgggggggghhhhhggggggttttttgggghhhhhhhhggggttt", "wwwwwwwwwwwwwwwggggggggggggggggggggrtggggggghhhhhhgggggttttttgggghhhhhhhhgggggtg", "wwwwwwwwwwwwwwwggggggggghggggggggtttttgggggghhhhhhggggggttttttgggghhhhhggggggggg", "wwwwwwwwwwwwwwwgggggghghhhhhgggggtttrtgggggghhhhhhggggggttttttgggghhghhggggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................ttgggggg", "wwwwwwww................................................................tttgtggg", "wwwwwwww................................................................tttttggg", "wwwwwwww................................................................ttttttgg", "wwwwwwww................................................................ttttttgg", "wwwwwwww................................................................ttttgggg", "wwwwwwww................................................................ggttgggg", "wwwwwwww................................................................gggtgggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................ggtggggg", "wwwwwwww................................................................ggttggtg", "wwwwwwww................................................................gggttttt", "wwwwwwww................................................................gggttttt", "wwwwwwww.....................................r..........................gggttttt", "wwwwwwww...........................r.........r..........................ggggtttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................hggggttt", "wwwwwwww................................................................hggggggt", "wwwwwwww................................................................hhgggggg", "wwwwwwww................................................................hhgggggg", "wwwwwwww................................................................hhgggggg", "wwwwwwww...................r............................................gggggggg", "wwwwwwww................................................................gggrggrg", "wwwwwwww................................................................ggrggrgg", "wwwwwwww................................................................gggtgggg", "wwwwwwww................................................................ttgtwggg", "wwwwwwww................................................................tttwtwgg", "wwwwwwww....................................r...........................ttwtttgg", "wwwwwwww....................................r...........................gwttttwg", "wwwwwwww................................................................gwttttgw", "wwwwwwww................................................................wwttgtgw", "wwwwwwww................................................................wwtggggw", "wwwwwwww................................................................wggggggw", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gtgggggg", "wwwwwwww................................................................gttggggg", "wwwwwwww................................................................gtttgggg", "wwwwwwww................................................................gtttttgg", "wwwwwwww................................................................gttttttg", "wwwwwwww................................................................ggtttttt", "wwwwwwww................................................................ggtttttt", "wwwwwwww................................................................gggttttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................ggggggtt", "wwwwwwww................................................................hggggggt", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwttttgggghhhhhhhhggggttttttgggggghhhhhggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwwtttttgggghhhhhhhhggggttttttgggggghhhhhggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwgttttttgggghhhhhhhhggggtgtttggggggghgggggggggggggggggggggggggttgtg", "wwwwwwwwwwwwwwgttttttgggghhhhhhhhggggggggggggggggggggggggggggggggghhgggggggttttt", "wwwwwwwwwwwwwwggtttttggggghghhggggggggggggggggggggggggggggggggghhhhhhggggggttttt", "wwwwwwwwwwwwwwggtttgtgggggggghgggggggggggggggggggggggggtggggggghhhhhhggggttttttt", "wwwwwwwwwwwwwwgggtggggggggggggggggggggggggghhgggggggtttttgggggghhhhhhggggttttttt", "wwwwwwwwwwwwwwgggggggggggggggggggggggggghhhhhhghggggttttttggggghhhhhhhggggtgtttg"], "works": [[3481, "temple"], [3637, "oilpress"], [3632, "pottery"], [3227, "pasture"], [2913, "housing"], [2594, "housing"], [2359, "housing"], [2445, "housing"], [3003, "housing"], [3325, "housing"], [3723, "housing"]] }, "placentia-padus": { "rows": ["gggghhhhhhggggggtttttggggggghhggggggggggggggggggggggggggggggggghhhhhhggggggttttt", "gggghhhhhhgggggggttgtggggggggggggggggggggggggggggggggggttggggggghhhhhhgggggttttt", "tgggghhhhhgggggggggggggggggggggggggggggggggghgghgggggtgtttgggggghhhhhhggggggtttt", "tgggghhhhhggggggggggggggggggggggggggggggggghhhhhgggggtttttgggggghhhhhhggggggtttt", "gggggghgggggggggggggggggggggggggtggtggggghhhhhhhhggggttttttggggghhhhhhgggggggttg", "ggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggg", "gggggggggggggggggggghhhhhhggggggtttttgggghhhhhhhhgggggtttttgggggghhhghgggggggggg", "ggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhhggggttgttggggggghggggggggggggg", "hggggggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhggg................................................................ttgggggg", "hhhhhhgg................................................................ttgggggh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................twwwgggh", "hhhhhhgg................................................................twtwwwgg", "hhhhgggw................................................................wwtgwwgg", "gghhgwww................................................................wwtgwwwg", "gwwgwwww................................................................wgggwwww", "wwwwwggg................................................................gggggwgw", "wggggggg................................................................gggggwgg", "gggggggg................................................................gggggwgg", "gggggggg................................................................ggggggwg", "ghgggggg................................................................gggggggg", "ghhggggg................................................................gggggggh", "hhhggggg................................................................gggggggh", "hhhhgggg................................................................gggggggh", "hhhhhhhg................................................................gttggggg", "hhhhhhhg...........................rrr..................................gtttgggg", "gghhhhhh................................................................tttttggg", "gghhhhhh................................................................tgtttttg", "ggghhhhh................................................................ggtttttt", "ggghhhhh................................................................gggtrttt", "gggghhhh................................................................gggttrrt", "tgggghhh.......................r........................................ggggttrt", "tgggghgh................................................................ggggtttt", "tggggggg................................................................ggggrtgt", "gggggggg................................................................hgggrggg", "gggggggg................................................................ggrgrggg", "gggggggg................................................................ggggrggg", "gggggggg................................................................gggggggg", "ggghhggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhhgg................................................................ttgtgggg", "hhhhhhgg................................................................tttttggg", "hhhhhhhg................................................................tttttggg", "ghhhhhhg................................................................tttttggg", "ghhhhhgg................................................................tttttggg", "gghhgggg................................................................gttggggg", "gggggggg................................................................ggtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggggggg................................................................ggggghgg", "hgggggtg................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhhggggg................................................................gggggghh", "hhhggggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................tttggggh", "hhhhhhhg................................................................ttttgggg", "hhhhhhhh................................................................ttttttgg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttt", "gggghghh................................................................gggttttt", "gggggggh................................................................ggggtttt", "gggggggg................................................................gggggggt", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggghgghg................................................................gggggggg", "ggghhhhhggggtttttttggwwwwhhhhhgggggtrrtttggggggghhgggggggggggggggggggggggggggggg", "gghhhhhhggggtttttttwwwwwwwhhhhggggggttgttgggggggghgggggggggggggggggggggggggtgggg", "gghhhhhhhgggttttwwwtwwwwwwwhhhgggggggtggggggggggggggggggggggggghgghgggggtgtttggg", "ghhhhhhhhggggttwttwtgwwwwhwhhhggggggrgggggggggggggggggggggggggghhhhhggggttttttgg", "ghhhhhhhhggggtttwwwwgwwwwwgggggggggggggrgggggggggggggggtgggghhhhhhhhggggttttttgg", "ghhhhhhhhggggggggwggwwgwggggggggggggggrgggghgggggggtttttgggghhhhhhhhggggttttttgg", "gghghhhggggggggggggggwgwgggggggggggggggghhrrhggggggttttttgggghhhhhhhhggggtttttgg", "ggggghgggggggggggggggggwgggggggttgggggghhhhhrggggggttttttgggghhhhhhhhggggttgttgg"], "works": [[3233, "foundry"], [2990, "forester"], [2670, "pasture"], [2194, "tower"], [2679, "housing"], [2842, "housing"], [3086, "housing"]] }, "brundisium-harbour": { "rows": ["ggggggggggghhhhhgggggtttttgtgggghhhhhhggggggtttttggggghghhhgggwwwwwwwwwwwwwwwwww", "gggtggggggghhhhhhggggtttttttgggghhhhhhhggggggttgtgggggggghggggwwwwwwwwwwwwwwwwww", "tggttgggggghhhhhhggggttttttttgggghhhhhhggggggttgggggggggggggggwwwwwwwwwwwwwwwwww", "tttttggggghhhhhhhggggttttttttgggghhhhhggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "ttttttgggghhhhhhhhggggtgtttggggggghgghggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "ttttttgggghhhhhhhhgggggggttgggggggggggggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "gtttttgggggghhhhhhggggggggggggggggggggggggggggggghghhgggggggwwwwwwwwwwwwwwwwwwww", "gtttttggggggghhgggggggggggggggggggggggggtggggggghhhhhhggggggtwwwwwwwwwwwwwwwwwww", "ggtggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "ggggghgg................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "tttggggh................................................................wwwwwwww", "tttggggg................................................................wwwwwwww", "ttttgggg................................................................wwwwwwww", "tgttgggg................................................................wwwwwwww", "tggtgggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg.......................rr.......................................wwwwwwww", "gggggggg........................r...r...................................wwwwwwww", "gggggggg........................r...r...................................wwwwwwww", "ggttgggg................................................................wwwwwwww", "ggrtgggg................................................................wwwwwwww", "rrtttggg................................................................wwwwwwww", "tttttttt................................................................wwwwwwww", "gtttttrt................................................................wwwwwwww", "gttttttr................................................................wwwwwwww", "gttttttt................................................................wwwwwwww", "ggggttgg................................................................wwwwwwww", "gggggtgg.....................................r..........................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggh................................................................wwwwwwww", "ggggghhh........................r...........r...........................wwwwwwww", "tgggghhh........................r...........r...........................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggggh................................................................wwwwwwww", "tttggggg................................................................wwwwwwww", "ggtggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggghg................................................................wwwwwwww", "gggggghh................................................................wwwwwwww", "gtgggggh................................................................wwwwwwww", "gttggggg................................................................wwwwwwww", "gttggggg................................................................wwwwwwww", "ttttgggg................................................................wwwwwwww", "tttttttg................................................................wwwwwwww", "gttttttg................................................................wwwwwwww", "ggtttttt................................................................wwwwwwww", "gggttttt................................................................wwwwwwww", "gggttttt................................................................wwwwwwww", "ggggtttt................................................................wwwwwwww", "ggggttgg................................................................wwwwwwww", "ggggggggggggggggggggggggggggggghhghgggggtgtttttgggghhhhhhhhgggwwwwwwwwwwwwwwwwww", "ggggggggggggggggggggggggggggggghhhhhggggttttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "ggggggggggggggggggggggttgggggghhhhhhggggttttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "ggggggggggghgggggggttttttgggghhhhhhhhggggtttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "gggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghgggggwwwwwwwwwwwwwwwwww", "tggggggghhhhhhggggggtttttgggghhhhhhhhgggggggttggggggggggggggggwwwwwwwwwwwwwwwwww", "ttgggggghhhhhhggggggtttttggggghhhhhhhgggggggggggggggggggggggggwwwwwwwwwwwwwwwwww", "ttttgggghhhhhhggggggtttttgggggggghgggggggggggggggggggggggggwwwwwwwwwwwwwwwwwwwww"], "works": [[3792, "shipyard"], [2350, "harbor"], [2511, "granary"], [2356, "dyeworks"], [2679, "emporium"], [2923, "housing"], [3246, "housing"], [3804, "housing"], [3557, "housing"]] }, "aquileia-lagoon": { "rows": ["ghhhhhhggggggggggggggggggggggggggrgggggghgghgggggggtttgtgggghhhhhhhgggggttttttgg", "ghhghhggggggggggggggggggggggggggrrggggghhhhhhgggwtttttttgggghhhhhhhhggggttttttgg", "gghgghgggggggggggggggggggggggggtgggggrghrhhhhgggwttttttttgggghhhhhhggggggttgttgg", "gggggggggggggggggggghgggggggtrrttggggrghrrhhhhggggtttttttgggghhhhhhgggggggtggggg", "ggggggggggggggggggghhhggggggttttttggggghrrhhhhggggtttttttggggghhhhhggggggggggggg", "ggggggggtgggggggghhhhhhhggggtrrtttggggghhhhhhhgggwggtttggggggghggggggggggggggggg", "ggggggggttgtggggghhhhhhhhggggttrttgggggghhhhhhgggwgggggggggggggggggggggggggggggg", "hggggggttttttgggghhhhhhhhggggtttttggggggghhhghggggwgggggggggggggggggggggggggghhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhgggggg................................................................ggggghhh", "ghgggggg................................................................gggggghh", "gggggggg................................................................gggggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "ggtggttg................................................................ggggghgg", "gggttttt................................................................gghhhhhg", "gggttttt................................................................gghhhhhg", "gggggttt................................................................gghhhhhh", "ggggggtt................................................................ggghhhhh", "hhggggtt................................................................ggghhhhh", "hhhggggt................................................................gggghhhh", "hhhhgggg................................................................gggggghh", "hhhhgggg................................................................ttrggggh", "hhhhhggg.....................r..........................................rttggggh", "hhhhhggg................................................................ttttgrrg", "hhhhhhgg................................................................tttttggr", "ghhhhhgg................................................................tttttggg", "gggghhgg................................................................tttttggg", "gggghhrg................................................................gtgttggg", "grrgrrgg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggggggg................................................................gggggggh", "hhhhgggg................................................................gggggggh", "hhhhgggg................................................................tggggggh", "hhhhgggg..................................r.............................tgggghhh", "hhhhhggg..................................r.............................ttgggghh", "hhhhhggg..................................r.............................ttgggghh", "hhhggggg..................................r.............................ttgggghh", "ghhggggg................................................................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggttgg................................................................gggghggg", "ggggtttg................................................................ghgghhgg", "ggtgwwtt................................................................ghhhhhgg", "ggwwwwtt................................................................ghhhhhhg", "ggwwwwwt................................................................ghhhhhhh", "ggwwwwww................................................................gghhhhhh", "gggwwwww................................................................gghhhhhh", "hhgwwwww................................................................wwghhhhh", "hhhwwwgw................................................................wwwgghhh", "hhhwwwgg................................................................gggwwghh", "hhhhwwgg................................................................ttggwwwh", "hwhwwggg................................................................ttwggggw", "wwwwwggg................................................................ttwwgggg", "wggwgggg................................................................twwwwggg", "ggggggww................................................................wwwwwwww", "ggwggwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2520, "amberworks"], [2684, "foundry"], [3169, "landing"], [3561, "granary"], [3157, "housing"], [3152, "housing"], [2828, "housing"], [2268, "housing"], [2355, "housing"]] }, "tarraco-base": { "rows": ["gghhhhhhhggggwwgttggggggggggggggggggggggggggggggggggtggtggggghhhhhhhhggggtttttgg", "gggghhhhhhggggwwgtggggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttg", "ggggghhghgggggwwwggggggggggggggggggggggghhhhhgggggggtttttgggghhhhhhhhggggttttttg", "ggggghhggggggggwgwgwwgggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhhggggtgttgg", "gggggggggggggggwggwwwwghgggggggtttgtgggghhhhhhhhggggttttttgggghhhhhhhhgggggggggg", "ggggggggggggggggggwwhwhhhggggtttttttggggghhhhhhggggggtttttggggggghhggggggggggggg", "ggggggggggggtgggggwwwwhhhggggttttttttgggghhhhhhggggggttggtgggggggghggggggggggggg", "hgggggggtttttgggggwwwhhhhhggggtttttttgggghhhhhhgggggggtggggggggggggggggggggggggg", "hhgggggg................................................................gggggggh", "hhgggggg................................................................tgggghhh", "hhhggggg................................................................tgggghhh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggggtg................................................................ggggghgg", "ggggggtt................................................................ggggghhg", "ggggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................gggggghh", "hhhhgggg................................................................gggggghh", "hhhhgggg................................................................tttggggh", "hhhhhhgg..................................r.............................tttggggg", "hhhhhhhg................................................................ttttgggg", "hhhhhhhh................................................................trtttrrg", "ghhhhhhh................................................................ttttttgg", "ggghhhhh................................................................rttttttt", "fggghhhh................................................................gttttttt", "fggghhhh................................................................gggttttt", "gfgfghgg................................................................ggggttgg", "ffgfgggg................................................................gggggtgg", "fggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggf................................................................gggggggg", "hgghgggf................................................................gggggggg", "hhhhhggf................................................................gggggggg", "hhhhhggf..........................r.....................................tggggggg", "hhhhhggf..........................r.....................................ttgggggg", "hhhhhhgf..........................r.....................................tttggggg", "hhhhhhgf................................................................tttggggg", "hhhhhhgf................................................................tttggggg", "ghhggggf................................................................tttggggg", "gggggggg................................................................gggggggg", "gggfffff................................................................gggggggg", "gfffwwff................................................................gggggggg", "gwwwwwww................................................................gggggggg", "gwwwwwww................................................................gggghhgg", "gwwwwwww................................................................gggghhhh", "hwwwwwww................................................................gggghhhh", "hhwwwwww................................................................gggghhhh", "hhwwwwww................................................................ggggghhh", "whwwwwww................................................................ggggghhh", "wwwwwwww................................................................twwggghh", "wwwwwwww................................................................wwwwgggh", "wwwwwwww................................................................wwwwwwgh", "wwwwwwww................................................................wwwwwwwg", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2517, "tower"], [2201, "barracks"], [2206, "smithy"], [2531, "granary"], [2925, "housing"], [3245, "housing"], [3481, "housing"], [3475, "housing"]] }, "puteoli-bay": { "rows": ["gggggggghhhhhhggggggtttttggggghhhhhhhggrggtgttgggggggghggggggggggggggggggggggggg", "tggtgggghhhhhhhhggggttttttggggghhhhhhhgrgggggtggggggggggggggggggggggggghgggggggg", "ttttgggghhhhhhhhggggttttttgggggghhhhhhgggggggggggggggggggggggggggggghgghhggggggg", "tttttgggghhhhhhhhggggtttttggggggghhggggggggggggggggggggggggggggggggghhhhhhgggggg", "tttttgggghhhhhhhhggggttggtggggggggggggrgggggggggggggggggggggttgggggghhhhhhhhgggg", "tttttggggghhhhhggggggggggggggggggggggggggggggggghhghhggggggtttttgggghhhhhhhhgggg", "tttttggggghhghhggggggggggggggggggggggrgggggggggghhhhhggggttttttttgggghhhhhhggggg", "gttggggggggggggggggggggggggggggggggggrgttggggghhhhhhhggggttttttttgggghhhhhhggggg", "gggggggg................................................................hhhggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggghhgg................................................................gggggggg", "gggghhhh................................................................ggggtggg", "gghhhhhh................................................................ggtgttgg", "gghhhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttt", "ggggghhh................................................................ggtttttt", "gggggghh................................................................gggttttt", "gggggggh................................................................ggggggtt", "gggggggh................................................................ggggggtt", "fgfggggg................................................................gggggggt", "gfffgggg................................................................hggggggg", "gfffgggg................................................................hggggggg", "fgfffggf................................................................hggggggg", "fffggggg................................................................hggggggg", "ffgggggg................................................................gggggggg", "fffgfggg................................................................gggggggg", "ffffffgh................................................................gggggggg", "ffffffgh................................................................gggggggg", "ffffffgh................................................................gggggggr", "fgtffffh................................................................ggggggrt", "trtrfffg................................................................ggggggrt", "ttttrfff................................................................hghggrrg", "tttttrgf................................................................hhhhgrgg", "tttttgrr................................................................hhhhgggg", "ttttttgg................................................................rhhhhggg", "ttttttgg................................................................hrhhhggg", "gtttttgg................................................................hhrhhggg", "gtgggggg................................................................hhhhrggg", "gggggggg................................................................hhhghggg", "gggggggg................................................................ghgggggg", "gggggggg................................................................gggggggg", "gggggggh................................................................gggggggg", "gggghhhh................................................................ggggtggt", "gggghhhh......................rrr...r.......r...........................ggggwwww", "ggggghhh............................r.......rrrr........................ggwwwwww", "tgggghhh............................r...................................ggwwwwww", "wgggghhh................................................................ggwwwwww", "wwgggghh................................................................gwwwwwww", "wwgggghh................................................................wwwwwwww", "wwwggggg................................................................wwwwwwww", "wwwggggg................................................................wwwwwwww", "wwwwggww................................................................wwwwwwww", "wwwwgwww................................................................wwwwwwww", "wwwwgwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2674, "beadworks"], [2519, "pottery"], [2603, "emporium"], [3728, "shipyard"], [3322, "housing"], [3559, "housing"], [3795, "housing"], [3629, "housing"], [3151, "housing"]] } };
+var map_plans_default = { "ostia-harbour": { "rows": ["gggghhhhhhggggggtttttggggghgghgggggggggggggggggggggggggtggggggghhhhhhggggggttttt", "gggghhhhhhgggggggttggggggggggggggggggggggggggggggggggggttgggggghhhhhhhgggggttttt", "ggggghhhhhggggggggggggggggggggggggggggggggghhgghgggggtttttgggggghhhhhhggggggtttt", "ggggghhghhggggggggggggggggggggggggggggggggghhhhhgggggtttttgggggghhhhhhggggggtttt", "gggggghgggggggggggggggggggggggggtggtggggghhhhhhhhggggttttttggggghhhhhhgggggggttg", "ggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggg", "gggggggggggggggggggghhhhhhggggggtttttgggghhhhhhhhggggttttttgggggghhgghgggggggggg", "ggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhgggggtggtgggggggggggggggggggggg", "hggggggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhggg................................................................ttgggggg", "hhhhhggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................tttggggh", "hhhhgggg................................................................tttggggg", "hhhhgggg................................................................tttggggg", "gghhgggg................................................................tgtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ghgggggg................................................................gggggghg", "ghhggggg................................................................gggggghh", "hhhggggg................................................................gwwggggh", "hhhhgggg................................................................wwgwwwgh", "hhhhhhhg................................................................wttgggwg", "hhhhhhhg................................................................gtttgggw", "hhhhhhhh................................................................ttttgggg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttt", "ggghhhhh................................................................ggtttttt", "wggghhhh.....................................r..........................gggttttt", "gwggghhh.........................rrrrrrr.....r..........................ggggtttt", "tgwwghgg.......................rrr...........r..........................ggggtttt", "tgggwgww.................................r...r..........................gggggtgg", "gggggwwg.....................................r..........................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggwhggg................................................................gggggggg", "hhhwwggg................................................................tggggggg", "hhhhwhgg................................................................ttgtgggg", "hhhhhhgg................................................................tttttggg", "hhhhhhgg................................................................tttttggg", "ghhhhhgg....................................rrr.........................tttttggg", "ghhhhhgg................................................................tttttggg", "gghggggg................................................................gttggggg", "gggggggg................................................................ggtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hgggggtg................................................................ggggghgg", "hgggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................ggggghhh", "hhhggggg................................................................ttgggghh", "hhhhhggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhhg................................................................ttttgggg", "hhhhhhhg................................................................tttttggg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttg", "wwwhhhhw................................................................ggtttttt", "wwwwhgww................................................................gggttttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................gggggggt", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwtttgggghhhhhhhgggggttttttggggggghhgggggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwwtttttgggghhhhhhggggggttggtgggggggggggggggggggggggggggggggggttgggg", "wwwwwwwwwwwwwwttttttgggghhhhhhgggggggtggggggggggggggggggggggggghgghgggggtgtttggg", "wwwwwwwwwwwwwtttttggggggghhhhhgggggggggggggggggggggggggggggggghhhhhhggggttttttgg", "wwwwwwwwwwwwwttgttggggggghgggggggggggggggggggggggggttggtgggghhhhhhhhggggttttttgg", "wwwwwwwwwwwwwwggggggggggggggggggggggggggggghgggggggtttttgggghhhhhhhhggggttttttgg", "wwwwwwwwwwwwwwwwggggggggggggggggggggggghhhhhhggggggttttttgggghhhhhhhhggggtttttgg", "wwwwwwwwwwwwwwwwwwwwgggggggggggttgggggghhhhhhggggggttttttgggghhhhhhhhggggttgttgg"], "works": [[2525, "harbor"], [3566, "emporium"], [2599, "saltworks"], [2672, "shipyard"], [3477, "dyeworks"], [2671, "fishery"], [2833, "housing"], [2842, "housing"]] }, "ostia-levy": { "rows": ["gghhhhhhhgggggggttggggggggggggggggggggggggghggggggggtggtggggghhhhhhhggggttttttgg", "gghghhhhhgggggggggggggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggtttttgg", "ggggghhggggggggggggggggggggggggggggggggghhhhhgggggggtttttgggghhhhhhhhggggtttttgg", "ggggghhgggggggggggggggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhgggggtgttgg", "gggggggggggggggggggghgghgggggggtttgggggghhhhhhhgggggttttttgggghhhhhhhggggggggggg", "gggggggggggggggggggghhhhhggggtttttttgggghhhhhhhggggggtttttggggggghhggggggggggggg", "ggggggggggggtgggggghhhhhhggggttttttttgggghhhhhhggggggttggtgggggggggggggggggggggg", "hgggggggtttttggggghhhhhhhggggttttttgggggghhhhhhgggggggtggggggggggggggggggggggggg", "hhgggggg................................................................ggggghhh", "hhgggggg................................................................tgggghhh", "hhhggggg................................................................tgggghhh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................gtgggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggttg................................................................gggggggg", "gggggttg................................................................ggggghgg", "ggggggtt................................................................ggggghhg", "ggggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................gggggghh", "hhhhgggg................................................................wwwggghh", "hhhhgggg................................................................wttgwggh", "hhhhhggg................................................................tttgggwh", "hhhhhhhg................................................................ttttgggw", "hhhhhhhh................................................................tttttggg", "ghhhhhhh................................................................tttttggg", "ggghhhhh................................................................tttttttg", "gggghhhh................................................................gttttttt", "wggghhgh.....................................r..........................gggtttgt", "gwggghgg.....................................r..........................ggggttgg", "gwwwwgww.....................................r..........................gggggtgg", "ggwwwwwg.....................................r..........................gggggggg", "ggwwgggg......................rrrrrrrr..................................gggggggg", "ggwwgggg................................................................gggggggg", "wghwgggg.....................................r..........................gggggggg", "wwhwhggg.....................................r..........................gggggggg", "wwhwhggg................................................................tggggggg", "wwhhhggg................................................................ttgggggg", "hhhhhhgg.........................rr.....................................ttgggggg", "hhhhhhgg............................r...................................tttggggg", "hhhghggg............................r....r..............................tttggggg", "ghhggggg................................................................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "gggggttt................................................................gggghhgg", "gggggttt................................................................gggghhhh", "gggggttt................................................................gghhhhhh", "hgggggtt................................................................ggghhhhh", "hhggggtt................................................................gggghhhh", "hhhggggt................................................................ggggghhh", "hhhggggt................................................................ttgggghh", "hhhhgggg................................................................ttgggghh", "hhhhgggg................................................................tttggggh", "hhhhhggg................................................................ttttgggg", "hhhhhghg................................................................ttttgggg", "gghhhghg................................................................tttttggg", "ggghhgww................................................................tgtttggg", "wwwghwww................................................................gggttggg", "wwwwwwww................................................................ggggtggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwwgggghhhhhhhhggggtgtttggggggghgggggggggggggggggggggggggtggtggggg", "wwwwwwwwwwwwwwwttgggggghhhhhhgggggggtggggggggggggggggggggggggghhgggggggtttttgggg", "wwwwwwwwwwwwwttttggggggghhgghgggggggggggggggggggggggggggggghhhhhhggggggttttttggg", "wwwwwwwwwwwwwttttgggggggghgggggggggggggggggggggggggtggggggghhhhhhggggggttttttggg", "wwwwwwwwwwwwwtggggggggggggggggggggggggghggggggggggtttgggggghhhhhhhgggggttttttggg", "wwwwwwwwwwwwwwwwggggggggggggggggggggggghhhhhggggttttttgggggghhhhhhggggggtttttggg", "wwwwwwwwwwwwwwwwwwwwgggggggggggtggggghhhhhhhggggttttttgggggghhhhhhggggggtttggggg", "wwwwwwwwwwwwwwwwwwwwwgggggggttttggggghhhhhhhhggggtttttgggggghhhhhhgggggggggggggg"], "works": [[3640, "barracks"], [3716, "tower"], [3472, "smithy"], [2989, "granary"], [2917, "bakery"], [2679, "housing"], [2605, "housing"], [3010, "housing"], [3325, "housing"]] }, "ostia-castrum": { "rows": ["ghhhhhggggggggggggggggggggggggggggggggghhghhgggggtgtttgggggghhhhhhggggggtttttggg", "ghhghhggggggggggggggggggggggggggggggggghhhhhhggggtttttttgggghhhhhhhgggggttttttgg", "gghgghgggggggggggggggggggggggggtggggggghhhhhhggggttttttttgggghhhhhhggggggttgtggg", "ggggggggggggggggggghhgggggggtttttgggggghhhhhhggggttttttttgggghhhhhhggggggggggggg", "ggggggggggggggggghghhhggggggttttttgggghhhhhhhhggggtttttgtggggghhhhgggggggggggggg", "ggggggggtgggggggghhhhhhhggggttttttgggghhhhhhhhggggtggttggggggghggggggggggggggggg", "ggggggggttgtggggghhhhhhhgggggtttttgggggghhhhhhgggggggggggggggggggggggggggggggggh", "hgggggtttttttgggghhhhhhhgggggtttttggggggghhggggggggggggggggggggggggggggggggghhhh", "hgggggtt................................................................gggghhhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhgggggg................................................................ggggghhh", "gggggggg................................................................gggggghh", "gggggggg................................................................gggggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "ggtgtttg................................................................gghgghgg", "ggtttttt................................................................gghhhhhg", "gggttttt................................................................gghhhhhg", "ggggtttt................................................................gghhhhhh", "ggggggtt................................................................ggghhhhh", "hhggggtt...............................................................rrrrhhhhh", "hhhggggt........................................................rrrrrrrrwwrghhhh", "hhhhgggg................................................rrrrrrrrr.......wgrwgghh", "hhhhgggg........................................rrrrrrrrr...............ttrgwggh", "hhhhhggg...................................rrrrrr.......................ttrggwwh", "hhhhhggg................................................................ttrtgggw", "hhhhhhgg................................................................ttrtgggg", "ghhhhhgg................................................................ttrttggg", "ghgghhgg..............................................................rrrrrttggg", "gggggggg.........................rrrrrrr................................gtggtggg", "wgggggww................................................................gggggggg", "wwgwwwww................................................................gggggggg", "wwwwgggg................................................................gggggggg", "wwwwgggg...........................rrr..................................gggggggg", "wgwwgggg........................................r.......................gggggggh", "wwwhgggg........................................r.......................gggggggh", "hwhhgggg........................................r.......................tgggghhh", "wwhhgggg........................................r.......................tgggghhh", "wwhhgggg........................................r.......................tgggghhh", "hhhggggg........................................r.......................ttgggghh", "hhhggggg...........................r....................................ttgggghh", "ghgggggg................................rr..............................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggttgg................................................................gggghggg", "ggggtttg................................................................ghgghhgg", "ggtttttt................................................................ghhhhhgg", "ggtttttt................................................................ghhhhhhg", "gggttttt................................................................ghhhhhhh", "gggggttt................................................................gghhhhhh", "ggggggtt................................................................gghhhhhh", "hhggggtt................................................................ggghhhhh", "hhgggggt................................................................gggghhhh", "hhhggggg................................................................gggggghh", "hhhggggg................................................................tggggggh", "hhhhgggg................................................................tgtggggh", "hghhgggg................................................................tgtggggg", "hgghgggw................................................................tgttgggg", "gggggwww................................................................tggtgggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggh", "wwwwwwww................................................................gggggggh", "wwwwwwww................................................................gggggggh", "wwwwwwwwwwwwwwwwwwgghhhhhhgggggggtggggggggggggggggggggggggghgghgggggggtttgtggggh", "wwwwwwwwwwwwwwwtgwggghhhhhggggggggggggggggggggggggggggggggghhhhhggggttttttttgggg", "wwwwwwwwwwwwwwwgggggghgghggggggggggggggggggggggggggtggggggghhhhhggggttttttttgggg", "wwwwwwwwwwwwwtwwggwgggggggggggggggggggghggggggggtgttggggghhhhhhhhggggtttttttgggg", "wwwwwwwwwwwwwwwwwwwggggggggggggggggghghhhggggggttttttgggghhhhhhhhggggtttttgggggg", "wwwwwwwwwwwwwwwwwwwwgggggggtgggggggghhhhhhgggggttttttgggghhhhhhhhggggttgttgggggg", "wwwwwwwwwwwwwwwwwwwwgggggggttggggggghhhhhhggggggtttttggggghhhhhhhggggggggggggggg", "wwwwwwwwwwwwwwwwwwwwwggggtttttttgggghhhhhhggggggtttttggggghghhhggggggggggggggggg"], "works": [[2672, "saltworks"], [2994, "granary"], [2596, "emporium"], [2282, "shipyard"], [3004, "pottery"], [3167, "housing"], [3568, "housing"], [4124, "housing"], [3639, "housing"], [3635, "housing"]] }, "cosa-arx": { "rows": ["ghhghggggggggggggggggggggggggggggggghhhhhhggggggtttttggggghhhhhhhgggggtttttggggg", "ghhgggggggggggggggggggggggggtggggggghhhhhhhhggggttttttggggghhhhhhhggggggttgggggg", "ggggggggggggggggggghgggggggtttgtgggghhhhhhhhggggttttttgggggghhhhhhgggggggggggggg", "gggggggggggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghhgggggggggggggg", "ggggggggtggggggghhhhhggggggttttttgggghhhhhhhhggggtttttgggggggghggggggggggggggggg", "gggggtgttggggggghhhhhhggggtttttttgggghhhhhhgggggggtggggggggggggggggggggggggghggh", "gggggtttttgggggghhhhhhggggtgtttttggggghhhhhggggggggggggggggggggggggggggggggghhhh", "gggggtttttgggggghhhhhhgggggggttggggggghgggggggggggggggggggggggggggggtgggggghhhhh", "hggggttt................................................................gghhhhhh", "hggggttt................................................................gghhhhhh", "hgggggtt................................................................gghhhhhh", "ggggggtg................................................................ggghhhhh", "gggggggg................................................................ggghghhh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gttggggg................................................................ghgggggg", "gtttttgg................................................................ghhggggg", "gttttttg................................................................hhhggggg", "ggtttttg................................................................hhhhhhgg", "ggtttttt................................................................hhhhhhhg", "gggttttt................................................................ghhhhhhg", "gggttttt................................................................gghhhhhh", "ggggtttt................................................................gghhhhhh", "hgggggtt................................................................ggghhhhh", "hggggggt................................................................gggghhhh", "hhhggggg................................................................ggggghhh", "hhhhgggg................................................................tggggggh", "hhhhgggg................................................................tggggggg", "hhghhggg......................................r.........................ttgggggg", "hhgggggg................................................................ttgggggg", "gggggggg.........................................r......................ttgggggg", "gggggggg.........................................r......................gggggggg", "gggggggg.........................................r......................gggggggg", "gggggggg................................................................gggggggg", "gggggggt................................................................gggggggh", "gggggggt................................................................gggggggh", "hggggggt................................................................gggghhhh", "hggggggt................................................................gggghhhh", "hhgggggt................................................................gggghhhh", "hhgggggg................................................................gggghhhh", "hhgggggg................................................................tgggghhh", "hhgggggg.......................................rrrr.....................tgggghhh", "ghgggggg................................................................gggggghg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gtggrggg................................................................gggggggg", "rttttrgg................................................................hhgghgrr", "rtttttgg................................................................rhhhhggg", "gtwtttrg................................................................hhhhhhgw", "gtwwwttr................................................................wrhhhhrw", "ggwwwwtt................................................................whhhhhrw", "ggwwwwtt................................................................wwrhhhhw", "gggwwwwt................................................................wwwrhrrw", "gggwwwwt................................................................wwwhwwhw", "gggwwwww................................................................wwwwwwww", "gggwwwww................................................................wwwwwwww", "gggwwwww................................................................wwwwwwww", "gwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[3491, "fishery"], [3570, "garum"], [2366, "cistern"], [2849, "tower"], [2922, "housing"], [3239, "housing"], [3314, "housing"], [3068, "housing"], [2594, "housing"], [2273, "housing"]] }, "fregellae-plateau": { "rows": ["ghgggggggggggggggggggggggggtggggggghhhhhhggggttttwtwwgggghhhhhhhgggggttgttgggggg", "gggggggggggggggghgggggggttgttgggggghhhhhhhgggggttwwwwwggghhhhhhggggggggggggggggg", "ggggggggggggggghhhghggggttttttgggggghhhhhhggggggtwwwwwggwghwwwhggggggggggggggggg", "ggggggggggggghghhhhhgggggtttttgggggghhhhhhgggggggttgwwggwggwgwgggggggggggggggggg", "ggggttgttgggghhhhhhhhggggttttttggggghhhhhhgggggggttggwggwwgwgggggggggggggggghggg", "ggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggggggggwwgggggggggggggghghhhgh", "ggggtttttgggghhhhhhhhgggggtttttggggggghggggggggggggggggggwwgggggtgggggggghhhhhhh", "ggggttttttgggghhhhhhhgggggtggtgggggggggggggggggggggggggghwggggggttgttgggghhhhhhh", "ggggtttt................................................................ghhhhhhh", "gggggttt................................................................ghhhhhhh", "ggggggtg................................................................gghhhhhg", "gggggggg................................................................gghhghhg", "gggggggg................................................................ggghgggg", "gggggggg................................................................gggggggg", "grgrrggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ttgggggg................................................................gggggggg", "tttggggr................................................................hhgggggg", "ttttgggg................................................................hhhggggt", "ttttttgg................................................................hhhggggg", "ttttttgg................................................................hhhhgggg", "gttttttg................................................................hhhhhhgg", "ggtttttt................................................................hhhhhhhg", "gggttttt................................................................hhhhhhhg", "gggttttt.....................r..........................................hhhhhhhh", "ggggtgtt.....................r..........................................gghhhhhh", "gggggggt.....................r..........................................ggghhhhh", "hggggggg................................................................gggghhhh", "hggggggg................................................................ggggghgh", "hggggggg................................................................rrrrgggg", "hggggggg................................................................tgggrggg", "gggggggg....................................r...........................tggggggr", "gggggggg....................................r...........................ggggggrg", "gggggggg....................................r...........................gggggggg", "gggggggg................................................................gggggggg", "ggggggtt................................................................gggggghg", "ggggtgtt................................................................ggghhghh", "ggggtttt................................................................ggghhhhh", "ggggtttt................................................................ggghhhhh", "hggggttt................................r...............................fgghhhhh", "hggggttt................................................................fgghhhhh", "hggggttg................................................................fggghhhh", "hggggggg................................................................ffgghhhh", "gggggggg................................................................ffggghhg", "gggggggg................................................................ffgggggg", "gggffggg................................................................ffggffgf", "fffffggg................................................................gfggffff", "ttffffff................................................................hggggfff", "tttttfff................................................................hhgggfff", "tttttfff.....................................rr.........................hhgggfff", "ttttttff.....................................r..........................hhhgggff", "twwtttff....................................rr..........................hhhhhgff", "fwwwttff....................................r...........................hhhhhhff", "ftwwwttf................................................................hhhhhhgf", "fgwwwttf................................................................hhhhhhgf", "ggwtwgtf................................................................hhhhhhhg", "ggwgwwwg................................................................gghhhhhg", "ggwggwww................................................................ggghhghg", "wwwggwww................................................................ggghhggg", "wwwgggww................................................................fffggggg", "wggggggg................................................................fffggggg", "gggggggg................................................................ffffggfg", "gggggggg................................................................ffffggff", "gggggggg................................................................ffgfgggf", "gggggggg................................................................ffgggggf", "ggggggtg................................................................ffgggggg", "ggggggtt................................................................ffggghhg", "ggggggtt................................................................ffghghhh", "ggggggtt................................................................ffghhhhh", "ggggggtt................................................................ffghhhhh", "hggggggt................................................................fffhhhhh", "hggggggt................................................................fffghhhh", "hhggggggtttttggggggghhggggggggggggggggggggggwwgtffffggghhhhhhggfffttttttfffghhhh", "hhggggggttgggggggggggggggggggggggggggggggggwwgttffffggghhhhhhggfffftttttffffghhh", "hhggggggggggggggggggggggggggggggggghhghggggwtttttffffgghhhhhhgggfffttttttfffghhh", "hggggggggggggggggggggggggggggggghghhhhhhgggwttttttfffgghhhhhhhggffffttffffffgggg", "gggggggggggggggggggggggttgttgggghhhhhhhhgggwttttttfffggghhhhhhggffffftfffffffggg", "gggggggggggghghhgggggggtttttgggghhhhhhhhgggwttttttfffggghhhhhggfffffffffffggfggf", "ggggggggggghhhhhhggggggttttttgggghhhhhhhhggggtttttffffggghggggfffffffffggfgggfgf", "gggttgggggghhhhhhgggggtttttttgggghhhhhhgggggwttfffffffgggggfffffffffgffgggghgfgf"], "works": [[2519, "pottery"], [2841, "foundry"], [3240, "cistern"], [3886, "claypit"], [2991, "housing"], [2749, "housing"], [2347, "housing"], [1869, "housing"], [2195, "housing"], [2119, "housing"], [2444, "housing"]] }, "agyrium-height": { "rows": ["ggggggggggggggghgggggggtttttggggghhhhhhhhgggttttttgggggghhhhhhgggggggtgggggggggg", "gggggggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghhgggggggggggggggggg", "gggggggggggghhhhhhggggggtttttgggghhhhhhhhggggttgttgggggggghggggggggggggggggggggg", "gggttggggggghhhhhhggggggttttttgggghhhhhhhgggggtggtggggggggggggggggggggggggghgggg", "gtgtttgtgggghhhhhhhgggggttttttgggghghhhggggggggggggggggggggggggggggggggghhghhggg", "gtttttttgggghhhhhhhggggggtttttggggggghhgggggggggggggggggggggggggtggggggghhhhhhgg", "gtttttttggggghhhhhhggggggttggggggggggggggggggggggggghggggggggtgtttgggggghhhhhhgg", "ggtttttgggggghhhhhhggggggggggggggggggggggggggggggggghhghgggggtttttgggggghhhhhhgg", "ggtttttg................................................................hhhhhhhg", "ggtggttg................................................................ghhhhhhg", "gggggggg................................................................ghhhghgg", "gggggggg................................................................gghggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggghh................................................................gggggggg", "tggggghh................................................................gggggttg", "ttgggghh................................................................gggggttt", "tttggggh................................................................hgggggtt", "tttggggh................................................................hhggggtt", "ttttgggg................................................................hhhggggt", "ttttgggg................................................................hhhggggt", "ttttgggg................................................................hhhhgggg", "tttttggg................................................................hhhhgggg", "ggtttggg................................................................hhhhhggg", "gggttggg................................................................hhhhhghg", "ggggtggg................................r...............................hhhhhhhg", "gggggggg............................r...r...............................ggghhhgh", "gggggggg................................................................grrghhgh", "gggggggg................................................................gggrhgrg", "gggggggg................................................................gggggrgg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggttgtt..................r.............................................ggghgggg", "gggrtttt..................r.............................................gghhhghg", "gggttrtt..................r.............................................hghhhhhh", "grrtttrt................................................................hhhhhhhh", "grggtttr................................................................ghhhhhhh", "grggtttr................................................................ghhhhhhh", "gggggttg............................r...................................ghhhhhhh", "gggggtgg................................................................ghhhhhhg", "rggggggg................................................................gghgghhg", "ggffgggg................................................................gggggggg", "ffffgggg................................................................gggggggf", "fffffggg................................................................gfggffff", "tffffggg................................................................ggfgffff", "ttfffggg................................................................hgffffff", "ttffffgg................................................................hggffftt", "tttfffgg................................................................hhggfftt", "tttffffg................................................................hhgggftt", "tttffffg................................................................hhhggfft", "ttttfffg................................................................hhhgggff", "ftttffff................................................................hhhgggff", "fftfffff................................................................hhhhgggf", "fffgffff................................................................hhhhgggf", "fffgffff................................................................hghhgggf", "gffggfff................................................................ggghgfgf", "wgfgwfgf................................................................gggggfff", "wwwwwggg................................................................ggfggfff", "wfwwgwgw................................................................ggfggfgf", "gffgfgww................................................................gggfgfww", "ffffffgg................................................................wgggggww", "fftfffff................................................................wwgwggwf", "ffttftff................................................................gwhwwgwf", "fftttttf................................................................gwhhwhwf", "fftttttt................................................................ggwhwwwg", "fffttttt................................................................ggwhwwwg", "fffttttt................................................................gghhwwww", "gffftttt................................................................gghwwwww", "gffftttt................................................................ggghwhhw", "hgffftft................................................................fgghhhhh", "hgfffffftfffffgfggggggfffffffffggggggggffffttfttfffghhhhhhhhgfffttttttfffggghhhh", "hgffffffffffffgfgggfffffffffffgggghhgggfffftttttffffhhhhhhhhgfffttttttfffggghhhh", "ggfffffffffffgggfgffffffffffffghhhhhhgggfffttttttfffghhhhhhhhfffftttttffffggghgg", "gfffffffffggggggfffffffttffffgghhhhhhgggfffttttttfffghhhhhhhhgffftfftfffffgggggf", "ffffffffggghhghhgffftttttffffgghhhhhhhggfffttttttfffghhhhhhgggffffffffffffggfggf", "ffffffffggghhhhhgfffttttttfffggghhhhhhggfffftttttffffgggghggggfffffffffgggggffff", "tfftffffghhhhhhhgfffttttttfffggghhhhhhgggfffftfffffffggggggfffffffffggghggggffff", "tttttfffghhhhhhhhgffftttttffffggghhhhhgggffffffffffgfgggfffffffffffgggghhggggfff"], "works": [[3078, "granary"], [3235, "winepress"], [3070, "weaver"], [2666, "farm"], [2434, "housing"], [2115, "housing"], [1960, "housing"]] }, "alba-heights": { "rows": ["tgggggghhhhhhggggttttttttgggghhhhhhggggggttgggggggggggggggggggggggggggghgggggggt", "tgggggghhhhhhhgggggttttttgggghhhhhhggggggggggggggggggggggggggggggggghhhhgggggtgt", "ttgggggghhhhhhggggggtttttggggghgghggggggggggggggggggggggggggggggggghhhhhhggggttt", "ttgggggghhhhhhgggggggttggggggggggggggggggggggggggggggggggggttgggggghhhhhhgggggtt", "tttgggggghhhhhggggggggggggggggggggggggggggggggghhgggggggttttttggggghhhhhhhggggtt", "tttgggggghhgghggggggggggggggggggggggggggggggghhhhhghggggttttttggggghhhhhhhggggtg", "ttgggggggghgggggggggggggggggggggggggttggggggghhhhhhhgggggtttttgggggghhhhhhgggggg", "gggggggggggggggggggggggghhghhgggggggtttttgggghhhhhhhhggggtttttggggggghhhhhgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggghhgg................................................................gggggggg", "ghhhhhhg................................................................gggggggg", "ghhhhhhg................................................................gttgtggg", "ghhhhhhh................................................................gtttttgg", "gghhhhhh................................................................gtttttgg", "gghhhhhh................................................................gttttttg", "gghhhhhh................................................................gttttttg", "ggghhhhh................................................................ggtttttg", "gggghghh................................................................gggttttt", "gggggggh................................................................gggttgtt", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "rggggggg................................................................gggggggg", "grgggggr..................r.............................................gggggggg", "ggggghhr..................r.............................................gggggggg", "ggrggghh................................................................gggggggg", "gggrrgrh................................................................ggggggtg", "gggggghh................................................................ggggggrr", "gggggghh................................................................ggggggtt", "gggggggh..................rrr...........................................gggggrtt", "tgtggggh................................................................ggggggtt", "ttttgggg................................................................hggggggt", "ttttgggg................................................................hhgggggt", "tttttggg................................................................hhhgrggg", "tttttggg................................................................rhhhrggg", "tttttggg................................................................hrrhrggg", "gtgggggg................................................................hhhggggg", "gggggggg................................................................hhgggggg", "gggggggg................................................................ghgggggg", "gggggggh................................................................gggggggg", "gggghhgh................................................................gggggggg", "gggghhhh..........................rr....................................gggwwggw", "ggghhhhh................................................................ggwwwwww", "gghhhhhh................................................................gwwwwwww", "gghhhhhh................................................................gwwwwwww", "gggghhhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "gggggghg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "ghgghggg................................................................wwwwwwww", "ghhhhhgg................................................................wwwwwwww", "ghhhhhhg................................................................wwwwwwww", "gghhhhhh................................................................wwwwwwww", "gghhhhhh................................................................wwwwwwww", "ggghhhhh................................................................wwwwwwww", "gggghhhh................................................................wwwwwwww", "gggggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwtt", "tttggggh................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwg", "tttttggg................................................................wwwwwwww", "ttgttggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwgg", "gggggggg................................................................hwwwwggg", "ggggggggggggggggggttggggggghhhhhhgggggttttttgggghhhhhwwwwwwwwwwwwggggggggwggwggg", "ggggggghgghgggggtgtttgggggghhhhhhggggggttttttgggghhhhwwwwwwwwwwwgggggggggggggggg", "gggggghhhhhgggggtttttgggggghhhhhhggggggttttttgggghgghhwwwwwwwwwwwgwggggggggggggg", "gggghhhhhhhhggggttttttggggghhhhhhhggggggttggggggggggggwwwwwwwwwwwwwwggggggggggtt", "gggghhhhhhhhggggttttttgggggghhhhhggggggggtggggggggggwwwwwwwwwwwwwwwwwgggggggtttt", "gggghhhhhhhhggggttttttgggggghhhghggggggggggggggggggwwwwwwwwwwwwwwwwwwgggggggtttt", "tgggghhhhhhhgggggttgttggggggghgggggggggggggggggggggwwwwwwwwwwwwwwwwwwwhgggggtttt", "tgggghhhhhhggggggggggggggggggggggggggggggggghgghgggwwwwwwwwwwwwwwwwwwwhhwgggtttt"], "works": [[2438, "pasture"], [2682, "weaver"], [3080, "forester"], [3476, "wall"], [2992, "housing"], [2828, "housing"], [2505, "housing"], [1946, "housing"], [2194, "housing"], [2037, "housing"]] }, "paestum-plain": { "rows": ["wwwwwwwwwwwwwwwggtttttgggggghhhhhhgggrggggggggggggggggggggggggggggghhgggggggtttt", "wwwwwwwwwwwwwwwggtttttggggggghhgghgggggggggggggggggggggggggggggghhhhhhhhggggtttt", "wwwwwwwwwwwwwwwwggtgttggggggggggggggggggggggggggggggggggtggtggggghhhhhhhggggtttt", "wwwwwwwwwwwwwwwwggggggggggggggggggggrrgggggghgghhgggggggtttttgggghhhhhhhhggggttt", "wwwwwwwwwwwwwwwggggggggggggggggggggrgggggggghhhhhggggggttttttgggghhhhhhhhggggttt", "wwwwwwwwwwwwwwwggggggggggggggggggggrtggggggghhhhhhgggggttttttgggghhhhhhhhgggggtg", "wwwwwwwwwwwwwwwggggggggghggggggggtttttgggggghhhhhhggggggttttttgggghhhhhggggggggg", "wwwwwwwwwwwwwwwgggggghghhhhhgggggtttrtgggggghhhhhhggggggttttttgggghhghhggggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................ttgggggg", "wwwwwwww................................................................tttgtggg", "wwwwwwww................................................................tttttggg", "wwwwwwww................................................................ttttttgg", "wwwwwwww................................................................ttttttgg", "wwwwwwww................................................................ttttgggg", "wwwwwwww................................................................ggttgggg", "wwwwwwww................................................................gggtgggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................ggtggggg", "wwwwwwww................................................................ggttggtg", "wwwwwwww................................................................gggttttt", "wwwwwwww................................................................gggttttt", "wwwwwwww.....................................r..........................gggttttt", "wwwwwwww...........................r.........r..........................ggggtttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................hggggttt", "wwwwwwww................................................................hggggggt", "wwwwwwww................................................................hhgggggg", "wwwwwwww................................................................hhgggggg", "wwwwwwww................................................................hhgggggg", "wwwwwwww...................r............................................gggggggg", "wwwwwwww................................................................gggrggrg", "wwwwwwww................................................................ggrggrgg", "wwwwwwww................................................................gggtgggg", "wwwwwwww................................................................ttgtwggg", "wwwwwwww................................................................tttwtwgg", "wwwwwwww....................................r...........................ttwtttgg", "wwwwwwww....................................r...........................gwttttwg", "wwwwwwww................................................................gwttttgw", "wwwwwwww................................................................wwttgtgw", "wwwwwwww................................................................wwtggggw", "wwwwwwww................................................................wggggggw", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gtgggggg", "wwwwwwww................................................................gttggggg", "wwwwwwww................................................................gtttgggg", "wwwwwwww................................................................gtttttgg", "wwwwwwww................................................................gttttttg", "wwwwwwww................................................................ggtttttt", "wwwwwwww................................................................ggtttttt", "wwwwwwww................................................................gggttttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................ggggggtt", "wwwwwwww................................................................hggggggt", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwttttgggghhhhhhhhggggttttttgggggghhhhhggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwwtttttgggghhhhhhhhggggttttttgggggghhhhhggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwgttttttgggghhhhhhhhggggtgtttggggggghgggggggggggggggggggggggggttgtg", "wwwwwwwwwwwwwwgttttttgggghhhhhhhhggggggggggggggggggggggggggggggggghhgggggggttttt", "wwwwwwwwwwwwwwggtttttggggghghhggggggggggggggggggggggggggggggggghhhhhhggggggttttt", "wwwwwwwwwwwwwwggtttgtgggggggghgggggggggggggggggggggggggtggggggghhhhhhggggttttttt", "wwwwwwwwwwwwwwgggtggggggggggggggggggggggggghhgggggggtttttgggggghhhhhhggggttttttt", "wwwwwwwwwwwwwwgggggggggggggggggggggggggghhhhhhghggggttttttggggghhhhhhhggggtgtttg"], "works": [[3481, "temple"], [3637, "oilpress"], [3632, "pottery"], [3227, "pasture"], [2913, "housing"], [2594, "housing"], [2359, "housing"], [2445, "housing"], [3003, "housing"], [3325, "housing"], [3723, "housing"]] }, "placentia-padus": { "rows": ["gggghhhhhhggggggtttttggggggghhggggggggggggggggggggggggggggggggghhhhhhggggggttttt", "gggghhhhhhgggggggttgtggggggggggggggggggggggggggggggggggttggggggghhhhhhgggggttttt", "tgggghhhhhgggggggggggggggggggggggggggggggggghgghgggggtgtttgggggghhhhhhggggggtttt", "tgggghhhhhggggggggggggggggggggggggggggggggghhhhhgggggtttttgggggghhhhhhggggggtttt", "gggggghgggggggggggggggggggggggggtggtggggghhhhhhhhggggttttttggggghhhhhhgggggggttg", "ggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggg", "gggggggggggggggggggghhhhhhggggggtttttgggghhhhhhhhgggggtttttgggggghhhghgggggggggg", "ggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhhggggttgttggggggghggggggggggggg", "hggggggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhggg................................................................ttgggggg", "hhhhhhgg................................................................ttgggggh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................twwwgggh", "hhhhhhgg................................................................twtwwwgg", "hhhhgggw................................................................wwtgwwgg", "gghhgwww................................................................wwtgwwwg", "gwwgwwww................................................................wgggwwww", "wwwwwggg................................................................gggggwgw", "wggggggg................................................................gggggwgg", "gggggggg................................................................gggggwgg", "gggggggg................................................................ggggggwg", "ghgggggg................................................................gggggggg", "ghhggggg................................................................gggggggh", "hhhggggg................................................................gggggggh", "hhhhgggg................................................................gggggggh", "hhhhhhhg................................................................gttggggg", "hhhhhhhg...........................rrr..................................gtttgggg", "gghhhhhh................................................................tttttggg", "gghhhhhh................................................................tgtttttg", "ggghhhhh................................................................ggtttttt", "ggghhhhh................................................................gggtrttt", "gggghhhh................................................................gggttrrt", "tgggghhh.......................r........................................ggggttrt", "tgggghgh................................................................ggggtttt", "tggggggg................................................................ggggrtgt", "gggggggg................................................................hgggrggg", "gggggggg................................................................ggrgrggg", "gggggggg................................................................ggggrggg", "gggggggg................................................................gggggggg", "ggghhggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhhgg................................................................ttgtgggg", "hhhhhhgg................................................................tttttggg", "hhhhhhhg................................................................tttttggg", "ghhhhhhg................................................................tttttggg", "ghhhhhgg................................................................tttttggg", "gghhgggg................................................................gttggggg", "gggggggg................................................................ggtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggggggg................................................................ggggghgg", "hgggggtg................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhhggggg................................................................gggggghh", "hhhggggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................tttggggh", "hhhhhhhg................................................................ttttgggg", "hhhhhhhh................................................................ttttttgg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttt", "gggghghh................................................................gggttttt", "gggggggh................................................................ggggtttt", "gggggggg................................................................gggggggt", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggghgghg................................................................gggggggg", "ggghhhhhggggtttttttggwwwwhhhhhgggggtrrtttggggggghhgggggggggggggggggggggggggggggg", "gghhhhhhggggtttttttwwwwwwwhhhhggggggttgttgggggggghgggggggggggggggggggggggggtgggg", "gghhhhhhhgggttttwwwtwwwwwwwhhhgggggggtggggggggggggggggggggggggghgghgggggtgtttggg", "ghhhhhhhhggggttwttwtgwwwwhwhhhggggggrgggggggggggggggggggggggggghhhhhggggttttttgg", "ghhhhhhhhggggtttwwwwgwwwwwgggggggggggggrgggggggggggggggtgggghhhhhhhhggggttttttgg", "ghhhhhhhhggggggggwggwwgwggggggggggggggrgggghgggggggtttttgggghhhhhhhhggggttttttgg", "gghghhhggggggggggggggwgwgggggggggggggggghhrrhggggggttttttgggghhhhhhhhggggtttttgg", "ggggghgggggggggggggggggwgggggggttgggggghhhhhrggggggttttttgggghhhhhhhhggggttgttgg"], "works": [[3233, "foundry"], [2990, "forester"], [2670, "pasture"], [2194, "tower"], [2679, "housing"], [2842, "housing"], [3086, "housing"]] }, "brundisium-harbour": { "rows": ["ggggggggggghhhhhgggggtttttgtgggghhhhhhggggggtttttggggghghhhgggwwwwwwwwwwwwwwwwww", "gggtggggggghhhhhhggggtttttttgggghhhhhhhggggggttgtgggggggghggggwwwwwwwwwwwwwwwwww", "tggttgggggghhhhhhggggttttttttgggghhhhhhggggggttgggggggggggggggwwwwwwwwwwwwwwwwww", "tttttggggghhhhhhhggggttttttttgggghhhhhggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "ttttttgggghhhhhhhhggggtgtttggggggghgghggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "ttttttgggghhhhhhhhgggggggttgggggggggggggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "gtttttgggggghhhhhhggggggggggggggggggggggggggggggghghhgggggggwwwwwwwwwwwwwwwwwwww", "gtttttggggggghhgggggggggggggggggggggggggtggggggghhhhhhggggggtwwwwwwwwwwwwwwwwwww", "ggtggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "ggggghgg................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "tttggggh................................................................wwwwwwww", "tttggggg................................................................wwwwwwww", "ttttgggg................................................................wwwwwwww", "tgttgggg................................................................wwwwwwww", "tggtgggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg.......................rr.......................................wwwwwwww", "gggggggg........................r...r...................................wwwwwwww", "gggggggg........................r...r...................................wwwwwwww", "ggttgggg................................................................wwwwwwww", "ggrtgggg................................................................wwwwwwww", "rrtttggg................................................................wwwwwwww", "tttttttt................................................................wwwwwwww", "gtttttrt................................................................wwwwwwww", "gttttttr................................................................wwwwwwww", "gttttttt................................................................wwwwwwww", "ggggttgg................................................................wwwwwwww", "gggggtgg.....................................r..........................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggh................................................................wwwwwwww", "ggggghhh........................r...........r...........................wwwwwwww", "tgggghhh........................r...........r...........................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggggh................................................................wwwwwwww", "tttggggg................................................................wwwwwwww", "ggtggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggghg................................................................wwwwwwww", "gggggghh................................................................wwwwwwww", "gtgggggh................................................................wwwwwwww", "gttggggg................................................................wwwwwwww", "gttggggg................................................................wwwwwwww", "ttttgggg................................................................wwwwwwww", "tttttttg................................................................wwwwwwww", "gttttttg................................................................wwwwwwww", "ggtttttt................................................................wwwwwwww", "gggttttt................................................................wwwwwwww", "gggttttt................................................................wwwwwwww", "ggggtttt................................................................wwwwwwww", "ggggttgg................................................................wwwwwwww", "ggggggggggggggggggggggggggggggghhghgggggtgtttttgggghhhhhhhhgggwwwwwwwwwwwwwwwwww", "ggggggggggggggggggggggggggggggghhhhhggggttttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "ggggggggggggggggggggggttgggggghhhhhhggggttttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "ggggggggggghgggggggttttttgggghhhhhhhhggggtttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "gggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghgggggwwwwwwwwwwwwwwwwww", "tggggggghhhhhhggggggtttttgggghhhhhhhhgggggggttggggggggggggggggwwwwwwwwwwwwwwwwww", "ttgggggghhhhhhggggggtttttggggghhhhhhhgggggggggggggggggggggggggwwwwwwwwwwwwwwwwww", "ttttgggghhhhhhggggggtttttgggggggghgggggggggggggggggggggggggwwwwwwwwwwwwwwwwwwwww"], "works": [[3792, "shipyard"], [2350, "harbor"], [2511, "granary"], [2356, "dyeworks"], [2679, "emporium"], [2923, "housing"], [3246, "housing"], [3804, "housing"], [3557, "housing"]] }, "aquileia-lagoon": { "rows": ["ghhhhhhggggggggggggggggggggggggggrgggggghgghgggggggtttgtgggghhhhhhhgggggttttttgg", "ghhghhggggggggggggggggggggggggggrrggggghhhhhhgggwtttttttgggghhhhhhhhggggttttttgg", "gghgghgggggggggggggggggggggggggtgggggrghrhhhhgggwttttttttgggghhhhhhggggggttgttgg", "gggggggggggggggggggghgggggggtrrttggggrghrrhhhhggggtttttttgggghhhhhhgggggggtggggg", "ggggggggggggggggggghhhggggggttttttggggghrrhhhhggggtttttttggggghhhhhggggggggggggg", "ggggggggtgggggggghhhhhhhggggtrrtttggggghhhhhhhgggwggtttggggggghggggggggggggggggg", "ggggggggttgtggggghhhhhhhhggggttrttgggggghhhhhhgggwgggggggggggggggggggggggggggggg", "hggggggttttttgggghhhhhhhhggggtttttggggggghhhghggggwgggggggggggggggggggggggggghhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhgggggg................................................................ggggghhh", "ghgggggg................................................................gggggghh", "gggggggg................................................................gggggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "ggtggttg................................................................ggggghgg", "gggttttt................................................................gghhhhhg", "gggttttt................................................................gghhhhhg", "gggggttt................................................................gghhhhhh", "ggggggtt................................................................ggghhhhh", "hhggggtt................................................................ggghhhhh", "hhhggggt................................................................gggghhhh", "hhhhgggg................................................................gggggghh", "hhhhgggg................................................................ttrggggh", "hhhhhggg.....................r..........................................rttggggh", "hhhhhggg................................................................ttttgrrg", "hhhhhhgg................................................................tttttggr", "ghhhhhgg................................................................tttttggg", "gggghhgg................................................................tttttggg", "gggghhrg................................................................gtgttggg", "grrgrrgg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggggggg................................................................gggggggh", "hhhhgggg................................................................gggggggh", "hhhhgggg................................................................tggggggh", "hhhhgggg..................................r.............................tgggghhh", "hhhhhggg..................................r.............................ttgggghh", "hhhhhggg..................................r.............................ttgggghh", "hhhggggg..................................r.............................ttgggghh", "ghhggggg................................................................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggttgg................................................................gggghggg", "ggggtttg................................................................ghgghhgg", "ggtgwwtt................................................................ghhhhhgg", "ggwwwwtt................................................................ghhhhhhg", "ggwwwwwt................................................................ghhhhhhh", "ggwwwwww................................................................gghhhhhh", "gggwwwww................................................................gghhhhhh", "hhgwwwww................................................................wwghhhhh", "hhhwwwgw................................................................wwwgghhh", "hhhwwwgg................................................................gggwwghh", "hhhhwwgg................................................................ttggwwwh", "hwhwwggg................................................................ttwggggw", "wwwwwggg................................................................ttwwgggg", "wggwgggg................................................................twwwwggg", "ggggggww................................................................wwwwwwww", "ggwggwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2520, "amberworks"], [2684, "foundry"], [3169, "landing"], [3561, "granary"], [3157, "housing"], [3152, "housing"], [2828, "housing"], [2268, "housing"], [2355, "housing"]] }, "tarraco-base": { "rows": ["gghhhhhhhggggwwgttggggggggggggggggggggggggggggggggggtggtggggghhhhhhhhggggtttttgg", "gggghhhhhhggggwwgtggggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttg", "ggggghhghgggggwwwggggggggggggggggggggggghhhhhgggggggtttttgggghhhhhhhhggggttttttg", "ggggghhggggggggwgwgwwgggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhhggggtgttgg", "gggggggggggggggwggwwwwghgggggggtttgtgggghhhhhhhhggggttttttgggghhhhhhhhgggggggggg", "ggggggggggggggggggwwhwhhhggggtttttttggggghhhhhhggggggtttttggggggghhggggggggggggg", "ggggggggggggtgggggwwwwhhhggggttttttttgggghhhhhhggggggttggtgggggggghggggggggggggg", "hgggggggtttttgggggwwwhhhhhggggtttttttgggghhhhhhgggggggtggggggggggggggggggggggggg", "hhgggggg................................................................gggggggh", "hhgggggg................................................................tgggghhh", "hhhggggg................................................................tgggghhh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggggtg................................................................ggggghgg", "ggggggtt................................................................ggggghhg", "ggggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................gggggghh", "hhhhgggg................................................................gggggghh", "hhhhgggg................................................................tttggggh", "hhhhhhgg..................................r.............................tttggggg", "hhhhhhhg................................................................ttttgggg", "hhhhhhhh................................................................trtttrrg", "ghhhhhhh................................................................ttttttgg", "ggghhhhh................................................................rttttttt", "fggghhhh................................................................gttttttt", "fggghhhh................................................................gggttttt", "gfgfghgg................................................................ggggttgg", "ffgfgggg................................................................gggggtgg", "fggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggf................................................................gggggggg", "hgghgggf................................................................gggggggg", "hhhhhggf................................................................gggggggg", "hhhhhggf..........................r.....................................tggggggg", "hhhhhggf..........................r.....................................ttgggggg", "hhhhhhgf..........................r.....................................tttggggg", "hhhhhhgf................................................................tttggggg", "hhhhhhgf................................................................tttggggg", "ghhggggf................................................................tttggggg", "gggggggg................................................................gggggggg", "gggfffff................................................................gggggggg", "gfffwwff................................................................gggggggg", "gwwwwwww................................................................gggggggg", "gwwwwwww................................................................gggghhgg", "gwwwwwww................................................................gggghhhh", "hwwwwwww................................................................gggghhhh", "hhwwwwww................................................................gggghhhh", "hhwwwwww................................................................ggggghhh", "whwwwwww................................................................ggggghhh", "wwwwwwww................................................................twwggghh", "wwwwwwww................................................................wwwwgggh", "wwwwwwww................................................................wwwwwwgh", "wwwwwwww................................................................wwwwwwwg", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2517, "tower"], [2201, "barracks"], [2206, "smithy"], [2531, "granary"], [2925, "housing"], [3245, "housing"], [3481, "housing"], [3475, "housing"]] }, "puteoli-bay": { "rows": ["gggggggghhhhhhggggggtttttggggghhhhhhhggrggtgttgggggggghggggggggggggggggggggggggg", "tggtgggghhhhhhhhggggttttttggggghhhhhhhgrgggggtggggggggggggggggggggggggghgggggggg", "ttttgggghhhhhhhhggggttttttgggggghhhhhhgggggggggggggggggggggggggggggghgghhggggggg", "tttttgggghhhhhhhhggggtttttggggggghhggggggggggggggggggggggggggggggggghhhhhhgggggg", "tttttgggghhhhhhhhggggttggtggggggggggggrgggggggggggggggggggggttgggggghhhhhhhhgggg", "tttttggggghhhhhggggggggggggggggggggggggggggggggghhghhggggggtttttgggghhhhhhhhgggg", "tttttggggghhghhggggggggggggggggggggggrgggggggggghhhhhggggttttttttgggghhhhhhggggg", "gttggggggggggggggggggggggggggggggggggrgttggggghhhhhhhggggttttttttgggghhhhhhggggg", "gggggggg................................................................hhhggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggghhgg................................................................gggggggg", "gggghhhh................................................................ggggtggg", "gghhhhhh................................................................ggtgttgg", "gghhhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttt", "ggggghhh................................................................ggtttttt", "gggggghh................................................................gggttttt", "gggggggh................................................................ggggggtt", "gggggggh................................................................ggggggtt", "fgfggggg................................................................gggggggt", "gfffgggg................................................................hggggggg", "gfffgggg................................................................hggggggg", "fgfffggf................................................................hggggggg", "fffggggg................................................................hggggggg", "ffgggggg................................................................gggggggg", "fffgfggg................................................................gggggggg", "ffffffgh................................................................gggggggg", "ffffffgh................................................................gggggggg", "ffffffgh................................................................gggggggr", "fgtffffh................................................................ggggggrt", "trtrfffg................................................................ggggggrt", "ttttrfff................................................................hghggrrg", "tttttrgf................................................................hhhhgrgg", "tttttgrr................................................................hhhhgggg", "ttttttgg................................................................rhhhhggg", "ttttttgg................................................................hrhhhggg", "gtttttgg................................................................hhrhhggg", "gtgggggg................................................................hhhhrggg", "gggggggg................................................................hhhghggg", "gggggggg................................................................ghgggggg", "gggggggg................................................................gggggggg", "gggggggh................................................................gggggggg", "gggghhhh................................................................ggggtggt", "gggghhhh......................rrr...r.......r...........................ggggwwww", "ggggghhh............................r.......rrrr........................ggwwwwww", "tgggghhh............................r...................................ggwwwwww", "wgggghhh................................................................ggwwwwww", "wwgggghh................................................................gwwwwwww", "wwgggghh................................................................wwwwwwww", "wwwggggg................................................................wwwwwwww", "wwwggggg................................................................wwwwwwww", "wwwwggww................................................................wwwwwwww", "wwwwgwww................................................................wwwwwwww", "wwwwgwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2674, "beadworks"], [2519, "pottery"], [2603, "emporium"], [3728, "shipyard"], [3322, "housing"], [3559, "housing"], [3795, "housing"], [3629, "housing"], [3151, "housing"]] }, "buthrotum-lake": { "rows": [], "works": [[3545, "theatre"]] } };
 
 // src/enlarge-map.js
 var land = { g: "grass", f: "field", h: "hill", t: "forest", w: "water", r: "grass" };
@@ -78257,7 +85717,7 @@ function marketNumber(w2, id2) {
 }
 var NAMED3 = Object.freeze({ "visit.go": ["to", journeyNumber], "realm.voyage": ["market", marketNumber] });
 function located(w2, c3) {
-  const plain4 = (key2) => c3 && typeof c3 === "object" ? Object.getOwnPropertyDescriptor(c3, key2)?.value : void 0, type2 = plain4("type"), rule = typeof type2 === "string" && Object.hasOwn(NAMED3, type2) ? NAMED3[type2] : null, id2 = rule && plain4(rule[0]);
+  const plain5 = (key2) => c3 && typeof c3 === "object" ? Object.getOwnPropertyDescriptor(c3, key2)?.value : void 0, type2 = plain5("type"), rule = typeof type2 === "string" && Object.hasOwn(NAMED3, type2) ? NAMED3[type2] : null, id2 = rule && plain5(rule[0]);
   if (typeof id2 !== "string") return c3;
   const n2 = rule[1](w2, id2);
   return n2 === null ? c3 : { ...c3, [rule[0]]: n2 };
@@ -79459,7 +86919,7 @@ function addDecision(w2, kind3, title2, text6, choices, days2 = 90) {
   schedule(w2, d.expires, 6, "decisionExpire", { id: d.id });
   report2(w2, "politics", title2, text6, "significant");
 }
-var choice3 = (id2, label, description) => ({ id: id2, label, description });
+var choice4 = (id2, label, description) => ({ id: id2, label, description });
 function expireDecision(w2, id2) {
   const d = w2.decisions.find((d2) => d2.id === id2);
   if (!d || d.expires > w2.day) return;
@@ -79489,12 +86949,12 @@ function petitions(w2) {
   const pressure = district2 ? w2.logistics?.deposits.some((d) => d.commodity === "timber" && d.capacity > 0 && d.remaining * 4 < d.capacity) : w2.deposits.timber < 1e3;
   for (const d of [...w2.decisions]) if (d.expires <= w2.day) expireDecision(w2, d.id);
   if (w2.cohorts[0].debt > 150) addDecision(w2, "debt", "A plea from indebted households", "Laboring families report rising debts. Their grain needs and ability to pay are not the same.", [
-    choice3("relief", "Fund debt relief \xB7 180 coins", "Pay creditors, reduce poor households\u2019 debt by up to 180 and restore common support; landed patrons resent intervention."),
-    choice3("defer", "Leave contracts untouched", "No public cost; common households lose support and debts continue.")
+    choice4("relief", "Fund debt relief \xB7 180 coins", "Pay creditors, reduce poor households\u2019 debt by up to 180 and restore common support; landed patrons resent intervention."),
+    choice4("defer", "Leave contracts untouched", "No public cost; common households lose support and debts continue.")
   ]);
   if ((!district2 || !w2.ration) && (settlementLevel(w2) >= 6 ? w2.weather === "dry" : w2.harvestForecast < 85)) addDecision(w2, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", [
-    choice3("ration", "Open the civic ration", "Monthly grain distributions use the actual public reserve."),
-    choice3("watch", "Watch the stores", "Keep the reserve intact; households must continue to purchase their own grain.")
+    choice4("ration", "Open the civic ration", "Monthly grain distributions use the actual public reserve."),
+    choice4("watch", "Watch the stores", "Keep the reserve intact; households must continue to purchase their own grain.")
   ]);
   if (feastDue && w2.day - w2.lastFestival >= 180 && complete2(w2, "temple")) addDecision(
     w2,
@@ -79502,17 +86962,17 @@ function petitions(w2) {
     district2 ? year3 % 2 ? "The last sheaf" : "A feast before reaping" : "A feast for the community",
     district2 ? year3 % 2 ? "With the sheaves in, the reapers ask to share a table with the families who hired them." : "The priests ask for bread and three days of games. Can the stores spare it before harvest?" : "The priesthood asks for a civic gathering with shared food and visiting neighbors.",
     [
-      choice3("fund", "Fund the feast \xB7 100 coins, 120 grain", "Three days away from work, food distributed and improved regional ties."),
-      choice3("postpone", "Postpone this season", "Preserve resources; the priesthood loses some confidence.")
+      choice4("fund", "Fund the feast \xB7 100 coins, 120 grain", "Three days away from work, food distributed and improved regional ties."),
+      choice4("postpone", "Postpone this season", "Preserve resources; the priesthood loses some confidence.")
     ]
   );
   if ((w2.pasture < 60 || pressure) && (!district2 || !w2.conserve)) addDecision(w2, "woodland", "Commons under pressure", "Woodcutters and herders are drawing down the same landscape.", [
-    choice3("protect", "Protect woodland and grazing", "Slower timber extraction, faster woodland and pasture recovery."),
-    choice3("work", "Keep existing access", "Protect current output, but do not arrest ecological depletion.")
+    choice4("protect", "Protect woodland and grazing", "Slower timber extraction, faster woodland and pasture recovery."),
+    choice4("work", "Keep existing access", "Protect current output, but do not arrest ecological depletion.")
   ]);
   if (w2.population > w2.housing * 95 / 100) addDecision(w2, "crowding", "Room for new households", "Households are crowded. Private builders need serviced land, materials and capital.", [
-    choice3("credit", "Offer a building credit \xB7 120 coins", "A public grant to prospective private builders; road access remains necessary."),
-    choice3("wait", "Let owners invest", "No public expenditure; building remains autonomous.")
+    choice4("credit", "Offer a building credit \xB7 120 coins", "A public grant to prospective private builders; road access remains necessary."),
+    choice4("wait", "Let owners invest", "No public expenditure; building remains autonomous.")
   ]);
 }
 function decisionIssue(w2, d, c3) {
@@ -79655,8 +87115,8 @@ function boundary(w2) {
     const title2 = recorded ? "Fregellae\u2019s recorded pledge, 209 BCE" : w2.constitution ? "Rome calls for men" : "A recruitment demand from Rome";
     const text6 = recorded ? "Livy 27.9\u201310 places Fregellae among the eighteen Latin colonies continuing support; Marcus Sextilius speaks for them. This campaign lets the community administer that obligation. The request\u2019s 90th game day, 200-grain contribution and 180-day service are authored; choosing exemption creates a local departure from the recorded pledge." : w2.constitution ? "The consuls have written how many men they want. They take 200 measures for the march and are away for half a year. Until the number is made up the " + w2.neighbors[id2].name + " road is kept for the army." : "Regional military preparations restrict the " + w2.neighbors[id2].name + " road. The town must supply men and grain or negotiate an expensive exemption.";
     addDecision(w2, "levy", title2, text6, [
-      choice3("accept", "Supply the dilectus \xB7 200 grain", republicanGovernance(w2) ? "Dispatch a registered eligible contingent; its local labor returns after 180 game days." : "Lose one fifth of the available labor force for 180 days."),
-      choice3("refuse", "Negotiate exemption \xB7 200 coins", "Avoid labor loss; council confidence and regional trust suffer.")
+      choice4("accept", "Supply the dilectus \xB7 200 grain", republicanGovernance(w2) ? "Dispatch a registered eligible contingent; its local labor returns after 180 game days." : "Lose one fifth of the available labor force for 180 days."),
+      choice4("refuse", "Negotiate exemption \xB7 200 coins", "Avoid labor loss; council confidence and regional trust suffer.")
     ], 45);
   }
   schedule(w2, w2.day + (w2.historyMode === "chronology" ? 720 : 660 + roll(w2, "boundary-interval", w2.day, 121)), 0, "boundary");
@@ -79738,7 +87198,7 @@ function month2(w2, regionalEconomy = true) {
   refresh(w2);
   privateInvestment(w2);
   petitions(w2);
-  if (w2.living) monthlyLiving(w2, { report: (...a) => report2(w2, ...a), refresh: () => refresh(w2), addDecision: (...a) => addDecision(w2, ...a), choice: choice3 });
+  if (w2.living) monthlyLiving(w2, { report: (...a) => report2(w2, ...a), refresh: () => refresh(w2), addDecision: (...a) => addDecision(w2, ...a), choice: choice4 });
   else if (w2.day % 90 === 0 && w2.cohorts[0].food >= 85 && w2.population + 3 < w2.housing && w2.health >= 70) {
     w2.cohorts[0].count += 2;
     w2.cohorts[2].count++;
@@ -79848,7 +87308,7 @@ function afterCivic(w2) {
   constructionReservations.delete(w2);
   inspectionDays.delete(w2);
   if (governed(w2)) {
-    if (w2.living) chronicle(w2, { report: (...a) => report2(w2, ...a), refresh: () => refresh(w2), addDecision: (...a) => addDecision(w2, ...a), choice: choice3 });
+    if (w2.living) chronicle(w2, { report: (...a) => report2(w2, ...a), refresh: () => refresh(w2), addDecision: (...a) => addDecision(w2, ...a), choice: choice4 });
     polityDay(w2, polityBase(w2));
     syncHomes(w2);
   }
@@ -79930,7 +87390,7 @@ function advance(w2, days2 = 1, options2 = {}) {
           inspectionDays.delete(w2);
           return (governed(w2) ? 1 : 0) | (w2.living ? 2 : 0);
         },
-        chronicle: () => chronicle(w2, { ...base2, addDecision: (...a) => addDecision(w2, ...a), choice: choice3 }),
+        chronicle: () => chronicle(w2, { ...base2, addDecision: (...a) => addDecision(w2, ...a), choice: choice4 }),
         polity: () => polityDay(w2, base2)
       });
     } else while (w2.day < target) {

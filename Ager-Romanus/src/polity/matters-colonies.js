@@ -1,0 +1,142 @@
+// One-scene decisions. Each source concerns the setting. The people and their choices are invented.
+import { o } from './kit.js';
+import { tale } from './tales.js';
+import { at, during, season } from './tale-kit.js';
+
+const luna = at('luna-177'), plain = at('copia-193'), war = at('copia-72');
+const gulf = at('turris-41'), ford = at('aleria-81'), lake = at('buthrotum-43');
+const choice = (id, label, result, support, oppose) =>
+  o(id, label, result, { leans: { [support]: 8, [oppose]: -5 } });
+function scene(when, place, source, title, text, options, dated = false) {
+  return tale({ when, place, source: 'Invented scene. ' + source, once: true, dated,
+    scenes: [{ title, text, options }] });
+}
+
+export const COLONIES = Object.freeze({
+  'luna-boundary': scene(season(luna, 21, 180), 'The Pisan boundary', 'Livy 45.13', 'Thirty paces',
+    'A Pisan walks thirty paces into the new lot and puts his hand on a stone. His father set it there. He asks the surveyor how old his cord is.', [
+      choice('line', 'Keep the survey', 'The plough turns just short of his hand.', 'new', 'old'),
+      choice('walk', 'Walk the line with elders from both sides', 'By dusk they agree on the course of a ditch that has been dry for years.', 'old', 'new'),
+      choice('split', 'Divide the strip', 'Each man takes fifteen paces. They measure the paces too.', 'smallholders', 'landed')]),
+  'luna-apuan': scene(season(luna, 255, 350), 'The hill path', 'Livy 40.38, 40.41', 'The first snow',
+    'A family has brought its goats down from the hills. The children carry seed corn in the folds of their cloaks. They ask for a place to sow it.', [
+      choice('stay', 'Find them a vacant plot', 'They put the goats under cover and go straight out to dig.', 'labourers', 'landed'),
+      choice('return', 'Send them home with provisions', 'At the bend the youngest turns to count the roofs.', 'landed', 'labourers')]),
+  'luna-fleet': scene(season(luna, 70, 210), 'The quay', 'Livy 34.8', 'Room for the fleet',
+    'A legate wants every merchant vessel off the quay. Asked when the fleet will sail again, he looks at the clouds.', [
+      choice('clear', 'Clear the whole quay', 'The wine travels the last mile on shoulders.', 'veterans', 'traders'),
+      choice('share', 'Keep a berth for cargo', 'The last crew ashore must walk across three decks.', 'traders', 'veterans')]),
+  'luna-billets': scene(during(luna, 170, 180, 355), 'The bakehouse', 'Livy 43.9', 'Bread until spring',
+    'The allies have billets for the winter. The baker asks which door to knock on for his money.', [
+      choice('hosts', 'Charge the hosts', 'Two houses find that their spare rooms leak.', 'traders', 'landed'),
+      choice('army', 'Ask the officers for payment', 'The baker goes away with a tablet under his arm.', 'landed', 'veterans')], true),
+  'luna-cheese': scene(season(luna, 90, 300), 'The cheese stalls', 'The moon stamp is a much later conceit from Martial 13.30.', 'Two moons',
+    'A dairyman stamps a crescent into each cheese. A second moon has risen across the street, three coins cheaper.', [
+      choice('mark', 'Reserve the mark for the first dairy', 'By morning the other cheeses bear little suns.', 'old', 'new'),
+      choice('name', 'Have both add their names', 'A customer asks which of them owns the cow.', 'new', 'old')]),
+
+  'copi-third': scene(season(plain, 21, 190), 'The reserved land', 'Livy 35.9', 'The third kept back',
+    'The graziers offer rent for the ground held for settlers still to come. They have brought witnesses to see you take it.', [
+      choice('rent', 'Take rent for a single season', 'The receipt is put away very carefully.', 'landed', 'new'),
+      choice('move', 'Move the sheep', 'There is grass up to the knees and nobody to eat it.', 'new', 'landed')]),
+  'copi-streets': scene(season(plain, 35, 220), 'Dionysias', 'Diodorus 12.10', 'The third avenue',
+    'The surveyor numbers the avenues. A woman who has sold oil on Dionysias for forty years asks him where he has put it.', [
+      choice('names', 'Keep the Greek names', 'The surveyor hires her grandson to read them.', 'old', 'new'),
+      choice('both', 'Put numbers beside the names', 'The oil now comes from two addresses.', 'traders', 'old')]),
+  'copi-river': scene(season(plain, 140, 350), 'The Crathis', 'Strabo 6.1.13', 'A breach in the bank',
+    'The river is running through the little plots. Close the gap and it will go through the vineyard opposite.', [
+      choice('close', 'Rebuild the bank', 'The vines stand knee deep in brown water.', 'smallholders', 'landed'),
+      choice('leave', 'Save the vines', 'The families carry their tools uphill.', 'landed', 'smallholders')]),
+  'copi-hair': scene(season(plain, 60, 260), 'The baths', 'Strabo 6.1.13 and Pliny 31.13', 'Gold by the jug',
+    'A bath keeper sells river water to turn dark hair gold. His daughter, who draws it every day, has hair as black as pitch.', [
+      choice('trial', 'Ask for a demonstration', 'He says the treatment takes a year.', 'labourers', 'traders'),
+      choice('sell', 'Let the buyers judge', 'Empty jugs are worth twice as much by evening.', 'traders', 'labourers')]),
+  'copi-gates': scene(season(plain, 200, 330), 'The old gate', 'Livy 25.15', 'The key in 212',
+    'An old man says he knows who opened the gate to Hannibal. His neighbour has just been allotted the better half of their orchard.', [
+      choice('hear', 'Hear the witnesses', 'All remember the day. None remembers seeing a key.', 'new', 'old'),
+      choice('leave', 'Leave the allotment standing', 'The two men pick olives on different days.', 'old', 'new')]),
+
+  'copi-known': scene(during(war, 72, 140, 210), 'The hill track', 'An imagined meeting during the war.', 'A familiar face',
+    'You know the man scouting the road. Last winter he kept your sheep. He used to come in by the kitchen.', [
+      choice('call', 'Call him by name', 'He points out the road the wagons should avoid.', 'labourers', 'landed'),
+      choice('guard', 'Tell the watch', 'The watch finds his old crook against a tree.', 'landed', 'labourers')], true),
+  'copi-doors': scene(during(war, 72, 175, 245), 'The gate', 'Appian 1.117', 'Before the column arrives',
+    'The gate swings freely. The bar is under a pile of grain sacks. Outside, people are still coming in from the farms.', [
+      choice('open', 'Leave a passage for the families', 'The last handcart comes in on one wheel.', 'smallholders', 'veterans'),
+      choice('bar', 'Find the bar', 'The porter takes the sacks home as wages.', 'veterans', 'smallholders')], true),
+  'copi-iron': scene(during(war, 72, 180, 260), 'The smithy', 'Appian 1.117', 'Iron for Spartacus',
+    'A dealer wants to load his iron in your street. The buyers from the hills have brought cattle in payment.', [
+      choice('load', 'Let him weigh it here', 'A steer gets into the potter’s yard.', 'traders', 'veterans'),
+      choice('refuse', 'Send the carts away', 'At night you hear wheels on the next street.', 'veterans', 'traders')], true),
+  'copi-silver': scene(during(war, 72, 150, 225), 'The sanctuary', 'An imagined precaution during the war.', 'Where to put the silver',
+    'The priest has packed the bowls in wool. He needs a house with a dry cellar and a discreet household.', [
+      choice('hide', 'Offer your cellar', 'By evening everyone knows where the priest went.', 'old', 'new'),
+      choice('seal', 'Seal the chest in public', 'Six witnesses sleep beside it.', 'new', 'old')], true),
+  'copi-list': scene(during(war, 72, 260, 355), 'The market', 'Plutarch, Crassus 10–11. The list is invented.', 'The officer’s list',
+    'An officer of Crassus wants the names of those who sold to the column. The clerk asks whether bread counts.', [
+      choice('iron', 'List the arms dealers alone', 'The baker puts down his travelling bag.', 'traders', 'veterans'),
+      choice('all', 'Copy the entire market roll', 'The officer finds his own mule driver on it.', 'veterans', 'traders')], true),
+
+  'turr-tower': scene(season(gulf, 21, 190), 'The old tower', 'The surviving nuraghi of Sardinia.', 'A wall already built',
+    'The mason wants the stone of the nuraghe. The shepherd in the doorway says his father kept goats here too.', [
+      choice('leave', 'Leave the tower standing', 'The goats watch the masons go uphill for stone.', 'old', 'new'),
+      choice('fallen', 'Take only fallen blocks', 'The shepherd marks the lintel with chalk.', 'new', 'old')]),
+  'turr-names': scene(season(gulf, 40, 220), 'The roll of candidates', 'Freed people appear in local inscriptions. The candidacy is conjectural.', 'Whose leave?',
+    'A freedman stands for aedile. His former master’s agent would like to know who gave him leave.', [
+      choice('roll', 'Read out his name from the roll', 'The candidate answers to all three names.', 'freed', 'landed'),
+      choice('hear', 'Hear the agent first', 'He produces a letter about a debt for sandals.', 'landed', 'freed')]),
+  'turr-sails': scene(season(gulf, 80, 270), 'The gulf', 'Appian 5.56', 'Forty sails',
+    'The lookout has counted forty sails. Asked whose they are, he offers to count them again.', [
+      choice('boat', 'Send a boat to ask', 'The pilot takes two cloaks of different colours.', 'traders', 'veterans'),
+      choice('bar', 'Bar the storehouse', 'The keys are on a ship in the gulf.', 'veterans', 'traders')]),
+  'turr-three': scene(season(gulf, 130, 300), 'The grain quay', 'Appian 5.66–72', 'Three receipts',
+    'A baker at Ostia, a captain of Sextus and Octavian’s quaestor have each bought the same wheat. Only the baker has paid.', [
+      choice('baker', 'Honour the payment', 'The baker sends a sample loaf. It is very hard.', 'traders', 'veterans'),
+      choice('hold', 'Keep the wheat under guard', 'All three customers send somebody to guard it.', 'veterans', 'traders')]),
+  'turr-fever': scene(season(gulf, 100, 260), 'The lagoon', 'Strabo 5.2.7', 'The richest ground',
+    'The black soil by the lagoon grows grain taller than a man. Nobody who works there wants to sleep beside it in summer.', [
+      choice('lots', 'Draw lots for the fields', 'The winners go up the slope at sunset.', 'new', 'landed'),
+      choice('share', 'Share the work by turns', 'The first dispute concerns whose turn ends at dusk.', 'labourers', 'new')]),
+
+  'aler-honey': scene(season(ford, 21, 180), 'The hollow tree', 'Diodorus 5.14', 'Who found the bees?',
+    'The owner of the lot cut out a comb this morning. A herdsman shows you the mark he cut in the bark last spring when he found the swarm.', [
+      choice('mark', 'Honour the older mark', 'The herdsman leaves a piece of comb on the sill.', 'old', 'new'),
+      choice('lot', 'Give it to the owner of the tree', 'By sunset every hive in the valley has a fence.', 'new', 'old')]),
+  'aler-horn': scene(season(ford, 50, 250), 'The sheepfold', 'Polybius 12.4', 'Eighty willing sheep',
+    'A man has learnt his neighbour’s horn call. Eighty sheep followed him home. He says he never laid a hand on them.', [
+      choice('return', 'Have him drive them back', 'They follow him home again.', 'smallholders', 'new'),
+      choice('call', 'Let the two men call in turn', 'The flock chooses the man with the salt.', 'old', 'smallholders')]),
+  'aler-lots': scene(season(ford, 30, 200), 'The old graves', 'The cemetery at Casabianda.', 'A stool on the line',
+    'The survey runs through a burial ground. An old woman has carried a stool there. She lifts her feet to let the cord pass.', [
+      choice('bend', 'Take the line round the graves', 'Her grandson comes out to hold the corner.', 'old', 'new'),
+      choice('path', 'Keep a path through the allotment', 'She leaves the stool to mark the entrance.', 'new', 'old')]),
+  'aler-wax': scene(season(ford, 160, 320), 'The storehouse', 'Livy 40.34 and 42.7', 'A cart of wax',
+    'The driver from Venicium says the wax is paid. You have no order to collect any. He waits for a receipt.', [
+      choice('paid', 'Write that it was paid', 'He reads the word twice and folds the tablet shut.', 'old', 'traders'),
+      choice('return', 'Send the load back', 'The bees have found the cart before it leaves.', 'traders', 'old')]),
+  'aler-masts': scene(season(ford, 95, 265), 'The pine wood', 'Theophrastus 5.8', 'Masts among the branches',
+    'A shipbuilder marks the tallest pines. A guide tells him about the fleet that came so close to shore that the branches broke its masts.', [
+      choice('cut', 'Let him cut the marked trees', 'The first trunk takes two days to turn at the bend.', 'traders', 'old'),
+      choice('spare', 'Keep the trees along the bank', 'The guide offers to show him a better wood inland.', 'old', 'traders')]),
+
+  'buth-ruling': scene(season(lake, 21, 160), 'The council steps', 'Cicero, Atticus 16.16A and C', 'The consuls have decided',
+    'A townsman reads out the ruling that was to leave his land alone. He asks where you intend to plant your barley.', [
+      choice('share', 'Share the plain for one sowing', 'Two ploughs set out side by side.', 'old', 'new'),
+      choice('copy', 'Ask for a certified copy', 'He sits down beside you to wait for the ship.', 'new', 'old')]),
+  'buth-letter': scene(season(lake, 60, 245), 'The archive', 'Cicero, Atticus 16.16A', 'Caesar’s last word',
+    'One party says Caesar promised. The other says he changed his mind. Both ask the clerk for the same missing letter.', [
+      choice('wait', 'Hold the claims over', 'The clerk looks under the lid of the chest again.', 'old', 'new'),
+      choice('survey', 'Let the survey proceed', 'A townsman follows the cord with a writing tablet.', 'new', 'old')]),
+  'buth-ferry': scene(season(lake, 40, 230), 'The channel', 'The crossing at Buthrotum.', 'One more crossing',
+    'The fields are across the water. The ferryman arrives when the tide turns. The settlers say the wheat keeps different hours.', [
+      choice('turn', 'Let him choose the hour', 'The cart reaches the far bank without a wet wheel.', 'old', 'new'),
+      choice('pole', 'Send two settlers to help pole', 'Both are asleep by supper.', 'new', 'labourers')]),
+  'buth-weirs': scene(season(lake, 120, 320), 'The reed beds', 'The tidal channel at Buthrotum.', 'Two tides',
+    'A family has tended the weirs for generations. The newcomers ask for the fish that swim in the other direction.', [
+      choice('family', 'Keep the family’s rights', 'The eldest daughter shows you where the eels turn.', 'old', 'new'),
+      choice('ebb', 'Give the settlers the ebb tide', 'Everyone now owns a different water clock.', 'new', 'old')]),
+  'buth-freed': scene(season(lake, 90, 285), 'The theatre', 'The Greek manumission inscriptions at Buthrotum.', 'Room for a name',
+    'A woman asks to have her freedom cut into the stone beside the names of the others. The stonecutter says there is room if he writes small.', [
+      choice('stone', 'Find room beside the others', 'She traces each Greek letter with a finger.', 'freed', 'landed'),
+      choice('roll', 'Enter her name in the new register', 'She asks the clerk to read the name back to her.', 'new', 'old')]),
+});
