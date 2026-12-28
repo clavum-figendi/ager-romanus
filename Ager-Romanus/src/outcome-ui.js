@@ -53,20 +53,23 @@ const crowd = g => sig(`group:${g.id}`, ico(GROUPS[g.id].icon, 18), `<span>${GRO
 const TURNS = Object.freeze({ owe: ['turn:owe', 'you owe', 'down'], owed: ['turn:owed', 'owes you', 'up'], quit: ['turn:owe', 'you are quits', 'up'], spent: ['turn:owed', 'he is quits', 'down'] });
 function happening(w, x) {
   if (x.turn) { const [ref, label, tone] = TURNS[x.turn]; return sig(ref, `${ico('clasp', 20)}${faceHTML(x.who, nameOf(w, x.who), 'tiny')}`, `<span>${label}</span>${odds(x.odds)}`, tone, `${nameOf(w, x.who)}: ${label}`); }
+  if (x.voice) return x.who === you(w) ? sig('order:polity.vote', ico(x.voice > 0 ? 'uti' : 'antiquo', 18), '<b>+1</b>', x.voice > 0 ? 'up' : 'down', x.voice > 0 ? 'for' : 'against') : sig(`person:${x.who}`, `${ico(x.voice > 0 ? 'uti' : 'antiquo', 18)}${faceHTML(x.who, nameOf(w, x.who), 'tiny')}`, `<span>${x.voice > 0 ? 'speaks for it' : 'speaks against it'}</span>${odds(x.odds)}`, x.voice > 0 ? 'up' : 'down', nameOf(w, x.who));
   if (x.word) return sig(`person:${x.who}`, `${ico('uti', 18)}${faceHTML(x.who, nameOf(w, x.who), 'tiny')}`, `<span>gives his word</span>${odds(x.odds)}`, 'up', nameOf(w, x.who));
   if (x.matter) return sig(`matter:${x.matter}`, ico('warning', 18), `<span>${e(x.title)}</span>${odds(x.odds)}`, 'down', x.title);
   return '';
 }
 /** Orders that put something before those who decide. */
-const PUTS = Object.freeze({ 'polity.propose': c => you, 'polity.ask': c => () => c.person, 'polity.patron': () => you, 'polity.overstep': () => you });
+const PUTS = Object.freeze({ 'polity.propose': () => you, 'polity.ask': c => () => c.person, 'polity.patron': () => you });
 /** The road of a proposal in one line: for and against, and the odds. */
-export function roadHTML(w, terms, by) {
-  const steps = road(w, terms, by), step = steps.find(s => s.kind === 'body') ?? steps.find(s => s.kind === 'one') ?? steps[0]; if (!step) return '';
+export function roadHTML(w, terms, by, put = null) {
+  const steps = road(w, terms, by, put), step = steps.find(s => s.kind === 'body') ?? steps.find(s => s.kind === 'one') ?? steps[0]; if (!step) return '';
   if (step.kind === 'own') return `<div class="road own">${link(`person:${by}`, `${faceHTML(by, nameOf(w, by), 'tiny')}<span>${by === you(w) ? 'You decide it' : 'He decides it himself'}</span>`)}</div>`;
   if (step.kind === 'far') return `<div class="road far">${ico('messenger', 20)}<span>${e(upper(theTitle(w, step.id)))}</span> <em>answers by letter</em></div>`;
   const all = Math.max(1, step.pro + step.con), voices = side => loudest(step, side).map(v => link(`person:${v.id}`, faceHTML(v.id, nameOf(w, v.id), 'tiny'), 'bare')).join('');
   return `<div class="road" role="img" aria-label="${e(`${step.pro} for, ${step.con} against`)}"><span class="road-side pro">${ico('uti', 18)}<b>${step.pro}</b>${voices(1)}</span><i class="road-bar" style="--pro:${Math.round(step.pro * 100 / all)}%"></i><span class="road-side con">${voices(-1)}<b>${step.con}</b>${ico('antiquo', 18)}</span><em class="${step.odds >= 60 ? 'good' : step.odds > 40 ? '' : 'bad'}">${chance(step.odds)}</em></div>`;
 }
+/** What a decree would cost, as signs. */
+export const costSigns = ({ budget = 0, limit = 0, fund = 'public' }) => `${budget ? sig(fund === 'family' ? 'res:purse' : 'res:chest', ico(fund === 'family' ? 'domus' : 'coin', 18), `<b>−${n(budget)}</b>`, 'cost', fund === 'family' ? 'Your family’s purse' : 'The chest') : ''}${limit ? sig('res:store', ico('grain', 18), `<b>−${n(limit)}</b>`, 'cost', 'The public store') : ''}`;
 /** What a decree would do and who minds it, as signs. */
 export function purposeSigns(w, id, here = new Set(w.people.map(p => p.interest))) {
   const p = PURPOSES[id], side = s => Object.entries(p.wanted).filter(([k, v]) => v * s >= 6 && here.has(k)).sort((a, b) => (b[1] - a[1]) * s).slice(0, 3).map(([k, v]) => crowd({ id: k, n: v / 2 })).join('');
@@ -83,8 +86,8 @@ export function stockHTML(w) {
 }
 /** The signs under a button, in one row: what it takes, whom it moves, what it changes. */
 export function signsHTML(w, c, o = outcome(w, c)) {
-  if (!o.ok && !o.locked) return ''; const s = sorted(w, o), put = PUTS[c.type] && PURPOSES[c.purpose];
-  const row = [time(w, o), ...s.price.map(figure), put && c.budget ? sig(c.fund === 'family' ? 'res:purse' : 'res:chest', ico(c.fund === 'family' ? 'domus' : 'coin', 18), `<b>−${n(c.budget)}</b>`, 'cost', c.fund === 'family' ? 'Your family’s purse' : 'The chest') : '', put && c.limit ? sig('res:store', ico('grain', 18), `<b>−${n(c.limit)}</b>`, 'cost', 'The public store') : '', ...s.gain.map(figure), ...s.people.map(m => face(w, m)), ...o.events.filter(x => !x.purpose).map(x => happening(w, x)), ...s.groups.map(crowd), ...s.figures.filter(m => m.odds > 20).map(figure), put ? purposeSigns(w, c.purpose) : ''].filter(Boolean);
+  if (!o.ok && !o.locked) return ''; const s = sorted(w, o), put = PUTS[c.type] && PURPOSES[c.purpose], alone = c.type === 'polity.overstep' && PURPOSES[c.purpose];
+  const row = [time(w, o), ...s.price.map(figure), put ? costSigns(c) : alone ? costSigns({ budget: alone.budget, limit: alone.grain }) : '', ...s.gain.map(figure), ...s.people.map(m => face(w, m)), ...o.events.filter(x => !x.purpose).map(x => happening(w, x)), ...s.groups.map(crowd), ...s.figures.filter(m => m.odds > 20).map(figure), put ? purposeSigns(w, c.purpose) : ''].filter(Boolean);
   const asked = c.type === 'polity.ask' ? o.events.find(x => x.purpose) : null;
   return `<span class="sig-row">${row.join('')}<button type="button" class="sig all" data-about="outcome" aria-label="All that comes of it">${ico('info', 16)}</button></span>${put ? roadHTML(w, c, PUTS[c.type](c)(w)) : ''}${c.type === 'polity.ask' && (asked?.odds ?? 0) < 95 ? `<span class="sig-note">${personTag(w, c.person)} <span>${asked ? `${asked.odds > 60 ? 'will probably agree to bring it' : 'may agree to bring it'}` : 'will hardly agree to bring it'}</span></span>` : ''}`;
 }
@@ -114,6 +117,7 @@ export function outcomeCard(w, c, label = '') {
   for (const m of [...s.price, ...s.gain]) list.push(row(ico(m.sign.icon, 20), `<span>${m.sign.name}</span> <b class="${m.n * m.sign.good > 0 ? 'up' : 'down'}">${signed(m.n)}</b>${before(w, m.key, m.n)}`, odds(m.odds)));
   for (const m of s.people) { const p = personOf(w, m.id), t = tie(p, HOUSE); list.push(row(faceHTML(m.id, p.name, 'tiny'), `${link(`person:${m.id}`, `<span translate="no">${e(p.name)}</span>`, 'bare')} ${arrows(weight({ good: 1, steps: [6, 14] }, m.n))} <small>${feeling(t)} → ${feeling(Math.max(-100, Math.min(100, t + m.n)))}</small>`, odds(m.odds))); }
   for (const x of o.events) if (x.turn) list.push(row(ico('clasp', 20), `${link(`person:${x.who}`, `<span translate="no">${e(nameOf(w, x.who))}</span>`, 'bare')} ${link(TURNS[x.turn][0], `<span>${{ owe: x.what === 'support' ? 'will have a good turn from you' : 'has your promise', owed: x.what === 'support' ? 'will owe you a good turn' : 'gives you his promise', quit: 'is owed nothing more', spent: 'owes you nothing more' }[x.turn]}</span>`, 'bare')}${['support'].includes(x.what) ? '' : ` <small>${e(KINDS[x.what] ?? x.what)}</small>`}${x.days ? ` <small>${tally(x.days, 'days')}</small>` : ''}`, odds(x.odds)));
+    else if (x.voice) list.push(row(ico(x.voice > 0 ? 'uti' : 'antiquo', 20), x.who === you(w) ? `<span>${x.voice > 0 ? 'You speak for it, and vote for it' : 'You speak against it, and vote against it'}</span>` : `${link(`person:${x.who}`, `<span translate="no">${e(nameOf(w, x.who))}</span>`, 'bare')} <span>${x.voice > 0 ? 'speaks for it' : 'speaks against it'}</span>`, odds(x.odds)));
     else if (x.matter) list.push(row(ico('warning', 20), `<span>${e(x.title)}</span>`, odds(x.odds))); else if (x.word) list.push(row(ico('uti', 20), `${link(`person:${x.who}`, `<span translate="no">${e(nameOf(w, x.who))}</span>`, 'bare')} <span>gives you his word for the vote</span>`, odds(x.odds)));
   for (const g of s.groups) list.push(row(ico(GROUPS[g.id].icon, 20), `${groupTag(g.id, 'bare')} ${arrows(weight({ good: 1, steps: [4, 9] }, g.n))}`));
   for (const m of [...s.figures, ...s.quiet.filter(m => /^[sk]:/.test(m.key))]) { const x = m.sign ?? signOf(w, m.key); list.push(row(ico(x.icon, 20), `${link(x.ref, `<span>${e(x.name)}</span>`, 'bare')} ${arrows(weight(x, m.n) * x.good)}${x.count || /^[sk]/.test(m.key) ? '' : before(w, m.key, m.n)}`, odds(m.odds))); }

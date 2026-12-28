@@ -44,10 +44,12 @@ export function overseer(w, affair) {
   const list = affairs(w)[affair].carryOut.filter(id => isOffice(w, id)).flatMap(id => holdersOf(w, id)).map(h => h.holder), id = list.find(p => p !== you(w)) ?? list[0];
   return list.includes(you(w)) ? mandateHolder(w, affair) ?? personOf(w, you(w)) : personOf(w, id);
 }
-const SKILL = Object.freeze({ lease: 'law', market: 'trade', justice: 'law', works: 'building', spend: 'law' });
+export const SKILL = Object.freeze({ lease: 'law', market: 'trade', justice: 'law', works: 'building', spend: 'law' });
 /** How much of what is due comes in through somebody's hands, in the hundred. A greedy man loses more of it than a slow one. */
-export function yieldOf(w, affair) {
-  const p = overseer(w, affair); if (!p) return 70;
+export const yieldOf = (w, affair) => yieldBy(overseer(w, affair), affair);
+/** The same for whoever might see to it. */
+export function yieldBy(p, affair) {
+  if (!p) return 70;
   return fit(72 + Math.floor(p.skills[SKILL[affair]] * 2 / 5) + (p.traits.includes('greedy') ? -22 : p.traits.includes('idle') ? -14 : p.traits.includes('honest') || p.traits.includes('careful') ? 6 : 0), 40, 115);
 }
 /** A decision heard about. A fair one is expected and earns little, unless somebody took the trouble to go and look; an unfair one travels. */

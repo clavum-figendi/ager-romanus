@@ -43,7 +43,9 @@ export function createCards({ world, paint, heard }) {
     (el.closest('dialog[open]') ?? el.closest('.stage') ?? document.body).append(box); if (sheet.matches) stack.at(-1)?.box.classList.add('under');
     box.setAttribute('aria-label', box.querySelector('strong')?.textContent ?? ''); box.showPopover?.(); paint(box); const card = { box, el, pinned }; stack.push(card); el.classList.add('explained'); place(card); heard?.(refOf(el)); return true;
   }
-  const mouse = ev => ev.pointerType !== 'touch' && !sheet.matches;
+  // The page may move beneath a mouse that lies still: nobody is pointing at anything then.
+  let x = -1, y = -1; document.addEventListener('pointermove', ev => { x = ev.clientX; y = ev.clientY; }, { capture: true, passive: true });
+  const mouse = ev => ev.pointerType !== 'touch' && !sheet.matches && (ev.clientX !== x || ev.clientY !== y);
   document.addEventListener('pointerover', ev => {
     if (!mouse(ev)) return; const el = ev.target.closest?.(MARKED), level = levelOf(ev.target); clearTimeout(opening); clearTimeout(closing);
     if (el && !stack.some(c => c.el === el)) opening = setTimeout(() => { if (el.isConnected && el.matches(':hover')) open(el, false); }, WAIT);

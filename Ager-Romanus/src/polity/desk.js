@@ -222,6 +222,8 @@ function settled(w, c, id, by, ctx) {
   c.state = 'settled'; answered(w, c.kind, id, c.data.man ?? c.petitioner); m?.close?.(w, c, ctx);
 }
 /** Whether one of your people looks after an affair. */
+/** What keeps one of your people from anything else today: a standing charge, or an errand. Null when he is free. */
+export const taken = (w, id) => w.desk.mandates.find(m => m.to === id)?.scope[0] ?? (w.agenda.some(a => a.person === id && a.day === w.day) ? 'errand' : null);
 const mandateFor = (w, affair) => w.desk.mandates.find(m => m.scope.includes(affair) && personOf(w, m.to)) ?? null;
 const presets = Object.freeze({ 'after': 'reports after', 'above-loss': 'asks you above the ceiling', ask: 'asks you first' });
 
@@ -307,7 +309,7 @@ export const orders = {
     issue(w, c, ctx) {
       const k = openCases(w).find(x => x.id === c.case); if (!k) return no('NOT_ASKED', 'That matter is closed.');
       if (c.way === 'go') return !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away from the town.') : k.seen ? no('BLOCKED', 'You have been there.') : !worthGoing(w, k) ? no('BLOCKED', 'There is nothing there that you have not been told.') : null;
-      if (c.way === 'send') return agents(w).some(p => p.id === c.person) ? k.facts.some(f => f.seenBy === c.person) ? no('BLOCKED', 'He has been there already.') : !c.option && !unseen(w, k).length ? no('BLOCKED', 'There is nothing more to find out.') : null : no('NOT_ASKED', 'You cannot send that person.');
+      if (c.way === 'send') return agents(w).some(p => p.id === c.person) ? taken(w, c.person) ? no('BLOCKED', `${nameOf(w, c.person)} has other work today.`) : k.facts.some(f => f.seenBy === c.person) ? no('BLOCKED', 'He has been there already.') : !c.option && !unseen(w, k).length ? no('BLOCKED', 'There is nothing more to find out.') : null : no('NOT_ASKED', 'You cannot send that person.');
       const o = view(w, k).options.find(x => x.id === c.option); if (!o) return no('MALFORMED', 'Nobody proposed that.');
       if (o.present && !k.seen) return no('NOT_PRESENT', 'That can only be done by somebody who is there. Go yourself.');
       if (c.way === 'decide') {
@@ -325,7 +327,7 @@ export const orders = {
         const news = unseen(w, k); k.seen = true; if (news.length) witness(news, you(w)); else for (const f of k.facts) if (f.seenBy && toSee(w, k).some(x => x.id === f.id)) Object.assign(f, { seenBy: you(w), day: w.day });
         const mine = seenByYou(w, k); ctx.report('politics', atHome(k) ? `You have him in: “${view(w, k).title}”`.replace('him in', k.data.man ? `${words(w, k.data.man).him} in` : 'them in') : `You go yourself: “${view(w, k).title}”`, `${k.place}. ${mine.map(f => f.claim).join(' ')}`); return;
       }
-      if (c.way === 'send') { const p = personOf(w, c.person), able = Math.max(p.skills.law, p.skills.trade, p.skills.speech); if (able >= 45 || roll(w, 'agent', w.day, 3)) { const news = unseen(w, k), found = news.length > 1 ? news.slice(0, -1) : news; witness(found, p.id); sentTo(w, view(w, k).title, p, found.map(f => f.claim)); } else { sentTo(w, view(w, k).title, p, []); k.facts.push({ id: `${k.step}.s`, claim: `${p.name} asked, and was told what everybody is told.`, heardFrom: null, seenBy: p.id, day: w.day }); } if (c.option && !isYours(w, k)) k.word = { option: c.option, force: 8 + Math.trunc(able / 8), day: w.day }; return; }
+      if (c.way === 'send') { const p = personOf(w, c.person); book(w, p.id, w.day, DAY, 'polity.case', k.id); const able = Math.max(p.skills.law, p.skills.trade, p.skills.speech); if (able >= 45 || roll(w, 'agent', w.day, 3)) { const news = unseen(w, k), found = news.length > 1 ? news.slice(0, -1) : news; witness(found, p.id); sentTo(w, view(w, k).title, p, found.map(f => f.claim)); } else { sentTo(w, view(w, k).title, p, []); k.facts.push({ id: `${k.step}.s`, claim: `${p.name} asked, and was told what everybody is told.`, heardFrom: null, seenBy: p.id, day: w.day }); } if (c.option && !isYours(w, k)) k.word = { option: c.option, force: 8 + Math.trunc(able / 8), day: w.day }; return; }
       if (c.way === 'write') { k.word = { option: c.option, force: k.seen ? 26 : inTown(w, you(w)) ? 12 : 6, day: w.day }; const v = view(w, k); wordTaken(w, k, v.title, `${k.seen ? 'You speak for' : 'You write for'}: ${v.options.find(x => x.id === c.option).label.split(' · ')[0]}`); return; }
       settleCase(w, k, c.option, you(w), ctx);
     },
@@ -366,7 +368,7 @@ export const orders = {
   'polity.revoke': { syntax: c => Object.keys(c).length === 2 && int(c.id, 0, 1e9), parts: () => 0, issue: (w, c) => w.desk.mandates.some(m => m.id === c.id) ? null : no('NOT_ASKED', 'That mandate has ended.'), run(w, c) { w.desk.mandates = w.desk.mandates.filter(m => m.id !== c.id); } },
   'polity.mandate': {
     syntax: c => Object.keys(c).length === 6 && text(c.to) && SCOPES.includes(c.scope) && int(c.ceiling, 0, 10000) && int(c.reserve, 0, 100000) && Object.hasOwn(presets, c.report), parts: () => 1,
-    issue: (w, c) => !agents(w).some(p => p.id === c.to) ? no('NOT_ASKED', 'You cannot leave anything to that person.') : !['estate', 'house'].includes(c.scope) && personOf(w, c.to).condition === 'enslaved' ? no('NOT_ASKED', `The town would not take orders from ${nameOf(w, c.to)}, who is not free. Choose somebody else for a public affair.`) : !['estate', 'house'].includes(c.scope) && !rights(w, you(w), c.scope).carry && !rights(w, you(w), c.scope).decides ? no('NO_OFFICE', 'That affair is not yours to leave to anybody.') : w.desk.mandates.length >= 32 ? no('BLOCKED', 'Too many people are acting for you.') : null,
+    issue: (w, c) => !agents(w).some(p => p.id === c.to) ? no('NOT_ASKED', 'You cannot leave anything to that person.') : !['estate', 'house'].includes(c.scope) && personOf(w, c.to).condition === 'enslaved' ? no('NOT_ASKED', `The town would not take orders from ${nameOf(w, c.to)}, who is not free. Choose somebody else for a public affair.`) : !['estate', 'house'].includes(c.scope) && !rights(w, you(w), c.scope).carry && !rights(w, you(w), c.scope).decides ? no('NO_OFFICE', 'That affair is not yours to leave to anybody.') : w.desk.mandates.some(m => m.to === c.to && !m.scope.includes(c.scope)) ? no('BLOCKED', `${nameOf(w, c.to)} has a charge already. Relieve him of it first.`) : w.desk.mandates.length >= 32 ? no('BLOCKED', 'Too many people are acting for you.') : null,
     run(w, c, ctx) {
       w.desk.mandates = w.desk.mandates.filter(m => !m.scope.includes(c.scope)); const p = personOf(w, c.to);
       w.desk.mandates.push({ id: gov(w).nextMandate++, by: you(w), to: c.to, scope: [c.scope], fund: ['estate', 'house'].includes(c.scope) ? 'family' : 'public', ceiling: c.ceiling, reserve: c.reserve, except: [], report: c.report, review: w.day + 90, successor: null, log: [] });
@@ -376,6 +378,7 @@ export const orders = {
 };
 const DUTY = Object.freeze({ spend: 'pay out what has been decreed, and sell from the open store on market days', works: 'see the works through', lease: 'see to the public land', market: 'see to stalls, measures and purchases', levy: 'call the roll', alarm: 'keep the watch', justice: 'hear small suits', rites: 'see that the feasts are kept', census: 'keep the rolls', estate: 'run the land', house: 'answer the door' });
 /** A mandate in one plain sentence. */
+export { DUTY };
 export const sentence = (w, m) => `Have ${nameOf(w, m.to)} ${m.scope.map(s => DUTY[s]).join(', and ')}. Spend up to ${tally(m.ceiling, 'coins')} at a time.${m.reserve ? ` Leave ${m.reserve} grain untouched.` : ''} ${{ after: 'Show me the account afterwards.', 'above-loss': 'Bring me anything grave, and anything dearer.', ask: 'Ask me first, while there is time.' }[m.report]}`;
 /** What a delegate would most likely do next, for the page that shows his instructions. Null when nothing of his is open. */
 export function likely(w, m, ctx) {

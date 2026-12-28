@@ -35,7 +35,7 @@ export function figures(w) {
 /** What moved between two states: `[key, change]`, what stayed as it was left out. */
 export const moves = (before, after) => { const out = []; for (const [k, v] of after) { const old = before.get(k); if (old !== undefined && old !== v) out.push([k, v - old]); } return out; };
 /** As much of a town as is needed to say afterwards what has moved in it. */
-export const snapshot = w => ({ figures: figures(w), obligations: w.obligations.map(({ id, settled }) => ({ id, settled })), desk: { cases: w.desk.cases.map(({ id }) => ({ id })) }, constitution: { motions: w.constitution.motions.map(({ id, decidedBy }) => ({ id, decidedBy })), decrees: w.constitution.decrees.map(({ id, decidedBy }) => ({ id, decidedBy })), agreements: { ...w.constitution.agreements } } });
+export const snapshot = w => ({ figures: figures(w), obligations: w.obligations.map(({ id, settled }) => ({ id, settled })), desk: { cases: w.desk.cases.map(({ id }) => ({ id })) }, constitution: { motions: w.constitution.motions.map(({ id, decidedBy, pledges }) => ({ id, decidedBy, pledges: { ...pledges } })), decrees: w.constitution.decrees.map(({ id, decidedBy }) => ({ id, decidedBy })), agreements: { ...w.constitution.agreements } } });
 /** What has moved since a snapshot, in the shape of `outcome`. */
 export const since = (w, was) => ({ ok: true, locked: false, parts: 0, day: w.day, moves: moves(was.figures, figures(w)).map(([key, n]) => ({ key, n, lo: n, hi: n, odds: 100 })), events: events(was, w).map(x => ({ ...x, odds: 100 })) });
 /** Good turns that were promised or paid back, and matters that began, between two states of one town. */
@@ -48,6 +48,7 @@ function events(a, b) {
   }
   const known = new Set(a.desk.cases.map(c => c.id)); for (const c of b.desk.cases) if (!known.has(c.id) && c.state !== 'settled') out.push({ key: `c:${c.kind}`, matter: c.kind, title: view(b, c)?.title ?? '' });
   const put = new Set([...a.constitution.motions, ...a.constitution.decrees].map(m => m.id + (m.decidedBy ? 'd' : 'm'))); for (const m of [...b.constitution.motions, ...b.constitution.decrees]) if (!put.has(m.id + (m.decidedBy ? 'd' : 'm'))) out.push({ key: `m:${m.terms.purpose}`, purpose: m.terms.purpose, decreed: !!m.decidedBy });
+  for (const m of b.constitution.motions) { const old = a.constitution.motions.find(x => x.id === m.id)?.pledges; if (old) for (const [id, side] of Object.entries(m.pledges)) if (Math.sign(old[id] ?? 0) !== Math.sign(side)) out.push({ key: `v:${m.id}:${id}`, voice: Math.sign(side), who: id }); }
   const said = Object.keys(b.constitution.agreements).filter(id => !a.constitution.agreements[id]); for (const id of said) out.push({ key: `w:${id}`, word: true, who: id });
   return out;
 }

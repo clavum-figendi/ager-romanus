@@ -1288,7 +1288,7 @@ const CIVIC_HUBS = {
 const TOWN_HUBS = {
   town: ['The day', [['day', 'Today', 'clepsydra'], ['position', 'Your position', 'laurel'], ['advisors', 'At a glance', 'advisors'], ['water', 'Water supply', 'water']]],
   council: ['The desk', [['desk', 'Matters', 'petition'], ['government', 'Who decides', 'council'], ['stage', 'Forum & games', 'rostra'], ['posts', 'Posts', 'shield'], ['realm:arms', 'Garrison & walls', 'military'], ['quarter', 'Night watch', 'firewatch'], ['signals', 'Signal fires', 'tower'], ['feasts', 'Feasts', 'festival'], ['realm:gods', 'Gods & vows', 'temple'], ['realm:rome', 'Rome', 'rome']]],
-  people: ['People', [['faces', 'Faces', 'people'], ['familia', 'Your household', 'domus'], ['realm:house', 'Your kin', 'laurel'], ['people', 'Households', 'people'], ['society', 'Civic registers', 'sella'], ['estate', 'Your estate', 'estate'], ['weather', 'Weather & soil', 'rain'], ['almanac', 'Farmer’s year', 'spring'], ['tenants', 'Land & tenants', 'people'], ['land', 'Land register', 'land']]],
+  people: ['People', [['faces', 'Faces', 'people'], ['groups', 'Groups', 'clasp'], ['charges', 'Your people', 'sella'], ['familia', 'Your household', 'domus'], ['realm:house', 'Your kin', 'laurel'], ['people', 'Households', 'people'], ['society', 'Civic registers', 'sella'], ['estate', 'Your estate', 'estate'], ['weather', 'Weather & soil', 'rain'], ['almanac', 'Farmer’s year', 'spring'], ['tenants', 'Land & tenants', 'people'], ['land', 'Land register', 'land']]],
   trade: ['Trade & neighbours', [['region', 'Neighbours & supply', 'region'], ['business', 'Your business', 'amphora'], ['realm:trade', 'Markets & carriers', 'ship'], ['fair', 'Market day', 'market'], ['realm:peoples', 'Border peoples', 'peoples'], ['journeys', 'Leave town', 'route']]],
   records: ['Books', [['books', 'Accounts & stores', 'coin'], ['country', 'The country', 'estate'], ['resources', 'Works & trades', 'resources'], ['annals', 'Annals', 'chronicle'], ['chronicle', 'Every report', 'petition'], ['timeline', 'Timeline', 'clepsydra'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
 };
@@ -2032,7 +2032,7 @@ function issue(cmd) {
   // Business at a distance goes by messenger and is done when he arrives.
   const carried = ERRANDS.includes(cmd.type) && world.options.settlementRevision === SETTLEMENT_REVISION;
   const decision = cmd.type === 'decide' ? world.decisions.find(d => d.id === cmd.id) : null;
-  const before = { ...moveSnapshot(world), event: world.events[0]?.id ?? -1 }, result = command(world, carried ? { type: 'errand', command: cmd } : cmd);
+  const before = { ...moveSnapshot(world), event: world.events[0]?.id ?? -1 }, was = told() ? snapshot(world) : null, result = command(world, carried ? { type: 'errand', command: cmd } : cmd);
   if (result.ok && carried) notify(`${errandName(world, cmd)} · ${errandsOf(world).find(x => x.sent === world.day && x.command.type === cmd.type).due - world.day} days`, false, 'route');
   renderer.feedback?.({ type: cmd.type, tile: cmd.tile, ok: result.ok });
   if (!result.ok) notify(result.message || result.code, true);
@@ -2061,7 +2061,7 @@ function issue(cmd) {
     if (told) result.said = `${told.title}. ${told.text}`;
     // The next leaf of a hearing carries its own account. A second answer card
     // under the native dialog would intercept the first click back in town.
-    if (!['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event)) showMoves(cmd, moves, result.said);
+    if (!['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event, was ? movedHTML(world, since(world, was)) : '')) showMoves(cmd, moves, result.said);
     // Whoever gave the order may say it better: only when nobody has spoken is it confirmed here.
     setTimeout(() => { if (spoken === heard && !$('#answer-card,.stage,dialog[open]') && !visit.at && !(cmd.way === 'go' && rounds.hearing === cmd.case)) notify(doneWords(world, cmd, label)); });
     if (panel && ['import','convoy'].includes(cmd.type) && news.trips.length) {
@@ -2089,8 +2089,8 @@ function showMoves(cmd, moves, said) {
 
 // ── What people say ──
 let answered = 0;
-/** Shows whatever has been said to you since the last time, over the page or the street you are in; `cmd` is the order that led to it, `event` the last report before it. */
-function answer(cmd = null, event = 0) {
+/** Shows whatever has been said to you since the last time, over the page or the street you are in; `cmd` is the order that led to it, `event` the last report before it, and `moved` what it changed, as signs. */
+function answer(cmd = null, event = 0, moved = '') {
   if (!ruled()) return false;
   // Whoever stands before you says it himself.
   if (coramLive()) { answered = world.constitution.nextAnswer; return true; }
@@ -2111,7 +2111,7 @@ function answer(cmd = null, event = 0) {
   if (!list.length && cmd?.type.startsWith('polity.')) { const ev = world.events[0]; if (ev && ev.id > event) list = [{ title: ev.title, did: '', said: ev.text, name: '', heard: '', price: '', vote: null }]; }
   if (!list.length) return false;
   const card = $('#answer-card') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'answer-card' }));
-  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What was said'); card.innerHTML = '<div data-business-clock></div>' + answersHTML(world, list.slice(-4).reverse()); updateBusinessClock(); paintFaces(card, world); paintIcons(card); card.querySelector('.cta').focus({ preventScroll: true }); return true;
+  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What was said'); card.innerHTML = '<div data-business-clock></div>' + answersHTML(world, list.slice(-4).reverse(), moved); updateBusinessClock(); paintPeople(card); card.querySelector('.cta').focus({ preventScroll: true }); return true;
 }
 function closeAnswer() {
   $('#answer-card')?.remove(); matters.check();
@@ -2483,8 +2483,8 @@ function paintPanel() {
   drawn(renderPanelBody);
   const body = $('#modal-body'), top = body.scrollTop;
   for (const part of [weighForms, sayOnce, renderHubTabs, renderOfficeNote, renderGuideStrip]) drawn(part);
+  $('#modal-clock').hidden = !livePanel();
   if (livePanel()) {
-    if (!body.querySelector('[data-business-clock]')) body.insertAdjacentHTML('afterbegin','<div data-business-clock></div>');
     updateBusinessClock();
     for (const button of body.querySelectorAll('[data-order]')) {
       const order = JSON.parse(button.dataset.order);
@@ -2710,8 +2710,14 @@ function renderPolity(body) {
 const told = () => started && ruled() ? world : null;
 /** Pictures, faces and the signs beside each answer. */
 function paintPeople(el) { paintIcons(el); paintFaces(el, world); fillSigns(el, told, box => paintFaces(box, world)); if (told()) queueMicrotask(() => linkWords(el, world)); }
-/** What you have, at the head of an open page. */
-function paintStock() { const el = $('#modal-stock'), html = told() ? stockHTML(world) : ''; el.hidden = !html; if (el.dataset.now !== html) { el.dataset.now = html; el.innerHTML = html; } }
+/** What you have, at the head of an open page. A figure that has moved since it was last shown says so. */
+let stockWas = null;
+function paintStock() {
+  const el = $('#modal-stock'), html = told() ? stockHTML(world) : ''; el.hidden = !html; if (el.dataset.now === html) return; el.dataset.now = html; el.innerHTML = html;
+  const now = html ? { of: world, day: world.day, ...Object.fromEntries([...el.querySelectorAll('[data-stock]')].map(b => [b.dataset.stock, Number(b.textContent.replace(/\D/g, ''))])) } : null;
+  if (now && stockWas?.of === world && stockWas.day === world.day) for (const b of el.querySelectorAll('[data-stock]')) { const by = now[b.dataset.stock] - stockWas[b.dataset.stock]; if (by) b.classList.add(by > 0 ? 'moved-up' : 'moved-down'); }
+  stockWas = now;
+}
 const cards = createCards({ world: told, paint: paintPeople });
 // What was folded away is worked out when it is unfolded.
 document.addEventListener('toggle', ev => { if (ev.target.open && ev.target.querySelector?.('.sigs')) fillSigns(ev.target, told, box => paintFaces(box, world)); }, true);
@@ -3920,11 +3926,19 @@ document.addEventListener('change', ev => { if (!ev.target.matches?.('[data-hub-
 document.addEventListener('submit', ev => {
   const form = ev.target.closest?.('[data-order-form],[data-face-find]'); if (!form) return;
   ev.preventDefault(); if (form.hasAttribute('data-face-find')) return;
-  const c = { type: form.dataset.orderForm, ...Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, form.elements[k].type === 'number' ? Math.trunc(Number(v)) : v])) };
+  routeCase(orderOf(form));
+});
+function orderOf(form) {
+  const number = el => el.type === 'number' || el.dataset?.number !== undefined, c = { type: form.dataset.orderForm, ...Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, number(form.elements[k]) ? Math.trunc(Number(v)) : v])) };
   for (const k of ['decree', 'contract']) if (form.dataset[k]) c[k] = Number(form.dataset[k]);
   if (form.dataset.place) c.place = JSON.parse(form.dataset.place);
   if (form.dataset.case) Object.assign(c, { case: form.dataset.case, way: form.dataset.way });
-  routeCase(c);
+  return c;
+}
+// What a form would order is told while it is filled in.
+document.addEventListener('input', ev => {
+  const form = ev.target.closest?.('form[data-order-form]'), button = form?.querySelector('[data-command]'); if (!button) return;
+  const command = JSON.stringify(orderOf(form)); if (button.dataset.command === command) return; button.dataset.command = command; const spot = button.parentElement.querySelector('.sigs'); spot.replaceChildren(); clearTimeout(spot.timer); spot.timer = setTimeout(() => fillSigns(form, told, box => paintFaces(box, world)), 160);
 });
 // A link to a part of the page that is folded away unfolds it first.
 document.addEventListener('click', ev => { const a = ev.target.closest?.('#modal-body a[href^="#"]'), to = a && document.getElementById(a.getAttribute('href').slice(1)); if (!to) return; ev.preventDefault(); for (let d = to; d; d = d.parentElement?.closest('details')) if (d.tagName === 'DETAILS') d.open = true; to.scrollIntoView({ block: 'start' }); });

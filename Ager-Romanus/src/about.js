@@ -21,7 +21,7 @@ import { GROUPS, KIND, PURPOSE_SIGNS, SIGNS, SKILLS } from './signs.js';
 
 // ── The pieces of a card ──
 /** A thing that can be opened: its sign and its short name. */
-export const link = (ref, html, more = '') => `<button type="button" class="tag ${more}" data-about="${e(ref)}">${html}</button>`;
+export const link = (ref, html, more = '') => `<button type="button" class="card-tag ${more}" data-about="${e(ref)}">${html}</button>`;
 export const groupTag = (id, more = '') => { const g = GROUPS[id]; return g ? link(`group:${id}`, `${ico(g.icon, 22)}<span>${g.short}</span>`, more) : ''; };
 export const purposeTag = (id, more = '') => link(`decree:${id}`, `${ico(PURPOSE_SIGNS[id]?.[0] ?? 'petition', 22)}<span>${e(PURPOSES[id].name)}</span>`, more);
 export const personTag = (w, id, more = '') => { const p = personOf(w, id); return p ? link(`person:${id}`, `${faceHTML(id, p.name, 'tiny')}<span translate="no">${e(p.name)}</span>`, more) : ''; };

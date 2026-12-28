@@ -48,7 +48,7 @@ export function faults(w, press = true) {
   for (const key of POLITY_PANELS) {
     const html = polityPanel(w, key, {});
     for (const [, ref] of html.matchAll(/data-why="([^"]*)"/g)) need(decode(ref));
-    for (const m of html.matchAll(/<meter/g)) if (!html.slice(Math.max(0, m.index - 420), m.index).includes('data-why')) out.add(`${key}: a bar without an explanation`);
+    for (const m of html.matchAll(/<meter/g)) if (!/data-(?:why|about|face)=|title=/.test(html.slice(Math.max(0, m.index - 700), m.index))) out.add(`${key}: a bar without an explanation`);
     for (const [, text, rest] of html.matchAll(ORDER)) {
       const c = JSON.parse(decode(text)), r = validateCommand(w, c), grey = rest.includes('aria-disabled="true"'); need(`order:${c.type}`);
       if (r.ok === grey) out.add(`${key}: ${c.type} is shown the wrong way round`);
