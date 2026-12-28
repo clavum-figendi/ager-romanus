@@ -12,6 +12,8 @@ const TREE: usize = 5;
 const SHORE: u32 = 1;
 const GRASS: u32 = 2;
 const CROP: u32 = 4;
+/// Lower than this over the water lie silt and gravel, on which nothing green stands (scene-art.js).
+const STRAND: f32 = 0.045;
 /// What the shader multiplies the packed sway and the packed green by.
 const SWAY: f32 = 0.0625;
 const GREEN: f32 = 2.5;
@@ -215,7 +217,7 @@ impl Flora {
                 (x0 + u, z0 + v)
             };
             let (y, h) = (self.ground(x, z), tall * (0.65 + chance(seed, 3) * 0.73));
-            if y < 0. {
+            if y < STRAND {
                 continue;
             }
             let first = (seed as f64 % std::f64::consts::TAU) as f32;
@@ -327,6 +329,16 @@ mod tests {
             let own = &f.points[bare..];
             assert!(own.len() > least, "{kind} {}", own.len());
             assert!(own.iter().all(|p| p[0] > 9.8 && p[0] < 11.2 && p[2] > 17.8 && p[2] < 19.2));
+        }
+    }
+    #[test]
+    fn nothing_is_sown_on_the_strand() {
+        for kind in [GRASS, CROP] {
+            let mut f = planted(0., kind as f32, 0.);
+            let bare = planted(0., 0., 0.).points.len();
+            f.input[HEAD..HEAD + 81].fill(0.04);
+            f.plant();
+            assert_eq!(f.points.len(), bare);
         }
     }
 }

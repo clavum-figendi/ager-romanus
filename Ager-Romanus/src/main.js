@@ -2462,9 +2462,10 @@ function weighForm(form) {
 const weighForms = () => { if (started && !remote.view) $$('#modal-body form:is([data-society-command], [data-logistics-command])').forEach(weighForm); };
 document.addEventListener('input', ev => { const form = ev.target.closest?.('#modal-body form:is([data-society-command], [data-logistics-command])'); if (form && started && !remote.view) weighForm(form); });
 function renderPanel() {
-  for (const part of [renderPanelBody, weighForms, sayOnce, renderHubTabs, renderOfficeNote, renderGuideStrip]) drawn(part);
+  drawn(renderPanelBody);
+  const body = $('#modal-body'), top = body.scrollTop;
+  for (const part of [weighForms, sayOnce, renderHubTabs, renderOfficeNote, renderGuideStrip]) drawn(part);
   if (livePanel()) {
-    const body = $('#modal-body');
     if (!body.querySelector('[data-business-clock]')) body.insertAdjacentHTML('afterbegin','<div data-business-clock></div>');
     updateBusinessClock();
     for (const button of body.querySelectorAll('[data-order]')) {
@@ -2481,6 +2482,8 @@ function renderPanel() {
       if (order.way !== 'go') button.append(parts ? ' · ' + parts + (parts === 1 ? ' part' : ' parts') : ' · Included in visit');
     }
   }
+  // What is written beneath the forms makes the page longer: it stays where it was open.
+  body.scrollTop = top;
 }
 /** While a page is open the guide speaks at the head of it, and not from behind it. */
 function renderGuideStrip() {

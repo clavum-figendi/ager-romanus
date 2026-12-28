@@ -74,7 +74,7 @@ ${shader.vertexShader.replace('#include <begin_vertex>', `
  float size=.017*(.55+.9*own)*(.7+.7*patchy)*keep*(1.-smoothstep(.62,1.,far))*step(.045,h)*(1.-snow)*(season>1.5?.75:1.);
  // Sown in autumn, green in spring, gold for the June harvest, stubble till the plough.
  float day=mod(yearDay+120.,360.),high=day<250.?smoothstep(20.,205.,day):.16,gold=smoothstep(190.,228.,day);
- if(corn>.5)size=(.012+.062*high)*(.8+.4*kin)*(1.-smoothstep(.62,1.,far))*(1.-snow)*step(.0,h)*step(18.,day)*(1.-smoothstep(.0,.03,-h));
+ if(corn>.5)size=(.012+.062*high)*(.8+.4*kin)*(1.-smoothstep(.62,1.,far))*(1.-snow)*step(.045,h)*step(18.,day);
  float turn=own*6.283,c=cos(turn),s=sin(turn);float slim=corn>.5?.34:1.;vec3 transformed=vec3((position.x*c-position.z*s)*slim,position.y*(.8+.7*kin),(position.x*s+position.z*c)*slim)*size;
  float sway=(sin(windTime*1.6+at.x*3.+at.y*2.)+.5*sin(windTime*3.1+at.x*11.))*.12*tip.x*tip.x*size;transformed.x+=sway;transformed.z+=sway*.6;
  transformed+=vec3(at.x,h,at.y);

@@ -14,6 +14,8 @@ const defs=getBuildings(w),standing=housingStanding(w.map,defs);
 const expected={};
 for(const tile of w.map.tiles){
  if(!tile.building||visualFor(tile.building.type,defs)!=='housing')continue;
+ // A house nobody has kept up is a heap of its own stones.
+ if(!tile.building.condition)continue;
  const rank=standing.get(tile.id),level=houseLevel(tile,rank);
  if((rank==='hut'&&level===1)||houseTradition(w.geography,tile,level))continue;
  // Some low houses are drawn as two wings round a work yard, without an imported model.
