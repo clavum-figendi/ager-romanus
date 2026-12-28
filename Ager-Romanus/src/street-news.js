@@ -4,6 +4,8 @@ import { answerOf, eventPlace, happenings } from './happenings.js';
 import { travellers } from './travellers.js';
 import { escapeHTML as e, prose } from './view.js';
 import { ico, ALIAS } from './icons.js';
+import { footed, overlaps, unchanged } from './map-chrome.js';
+import { PHONE } from './mobile-hud.js';
 
 const iconFor = t => t.kind === 'envoy' ? 'route' : t.kind === 'ship' ? 'landing' : t.kind === 'cargo' || t.kind === 'caravan' ? 'cart' : 'people';
 const badge = (icon, text) => ico(icon, 20) + '<span>' + e(text) + '</span>';
@@ -11,6 +13,8 @@ const eta = t => t.left > 0 ? t.left + ' d' : 'today';
 
 /** The marks of the scenes on the map (happenings.js); anything else is a matter of people. */
 const MARK = { pedlars: 'market', captain: 'landing', drover: 'cart', refuge: 'people', column: 'military', watchers: 'warning', ladders: 'warning', horizon: 'warning', circus: 'quadriga', play: 'festival', players: 'festival', feast: 'festival', sick: 'health', queue: 'grain', stores: 'grain', hail: 'farm', locusts: 'farm', harvest: 'farm', wolves: 'pasture', flood: 'warning', quake: 'warning', flight: 'warning', camp: 'tower', billet: 'tower', muster: 'tower', wreck: 'landing', ships: 'landing', caravan: 'cart', sacrifice: 'temple', shrine: 'temple', poll: 'council', assembly: 'council', roadworks: 'tools', survey: 'tools' };
+/** How far a mark may step aside from what stands in its place already, in pixels. */
+const ASIDE = [0, 40, -40];
 /** A council answer is headed by its own business, or every ruling in the record would carry the same name. */
 export function headline(ev) {
   const said = answerOf(ev); return said ? { ...ev, title: said.title, text: `${said.by}: ${said.choice}` } : ev;
@@ -22,6 +26,8 @@ export class StreetNews {
     this.layer = layer;
     this.button = button;
     this.pins = new Map();
+    /** The room of the marks that stay where they are, which the names of the country leave them. */
+    this.boxes = [];
   }
 
   reset(w) {
@@ -117,17 +123,20 @@ export class StreetNews {
       '<h3>Latest reports</h3>' + (rows.join('') || '<p>No reports yet.</p>') + (w.events.length > 10 ? '<p class="ledger-link"><button class="secondary" data-panel="chronicle">All reports in the Chronicle →</button></p>' : '');
   }
 
-  // Pin a single label to the lead figure of each party. Reuse nodes while the camera moves.
-  draw(w, renderer, defs, time, placing, stopped, reduced) {
-    const seen = new Set(), occupied = [], narrow = innerWidth < 700;
+  // Pin a single label to the lead figure of each party. Reuse nodes while the camera moves. Beside what is `taken` a mark
+  // steps to the right or the left; only a fire or a loss is shown whatever stands there.
+  draw(w, renderer, defs, time, placing, stopped, reduced, taken = []) {
+    const seen = new Set(), occupied = [], boxes = [], narrow = matchMedia(PHONE).matches;
     // Beside the rail of buttons and at the edge a label has no room for its words: its mark alone stands there.
     const rail = narrow ? 22 : 92, words = 120;
-    const pin = (key, p, text, icon, action, tone = '') => {
+    const pin = (key, spot, text, icon, action, tone = '') => {
+      const urgent = tone === 'lost' || tone === 'danger', aside = !spot || urgent ? 0 : ASIDE.find(dx => { const box = footed(spot.x + dx, spot.y - 12, 34, 36); return !taken.some(b => overlaps(b, box)); });
+      const p = spot && aside !== undefined ? { x: spot.x + aside, y: spot.y } : null;
       if (!p || !Number.isFinite(p.x + p.y) || p.x < rail || p.x > innerWidth - 22 || p.y < 105 || p.y > innerHeight - 45) return;
       if (seen.has(key) || occupied.length >= 14) return;
       const compact = tone === 'lost' || tone === 'scene' || narrow || p.x < rail + words || p.x > innerWidth - words || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40);
       if (tone !== 'lost' && occupied.some(q => Math.abs(q.x - p.x) < 31 && Math.abs(q.y - p.y) < 31)) return;
-      occupied.push(p); seen.add(key);
+      occupied.push(p); seen.add(key); if (tone !== 'in-transit') boxes.push(footed(p.x, p.y - 12, 36, 38));
       let node = this.pins.get(key);
       if (!node) {
         node = document.createElement(action ? 'button' : 'span');
@@ -188,5 +197,6 @@ export class StreetNews {
       }
     }
     for (const [key, node] of this.pins) if (!seen.has(key)) { node.remove(); this.pins.delete(key); }
+    this.boxes = unchanged(this.boxes, boxes);
   }
 }

@@ -13,11 +13,12 @@ import { sealView } from './polity/seal.js';
 import { inDays } from './polity-ui-kit.js';
 import { nextPoll, yourCandidate } from './polity/government.js';
 import { inTown, personOf, titleIn, you } from './polity/state.js';
+import { footed, overlaps, within } from './map-chrome.js';
 
 /** How many matters of the desk are shown at once, and how near a vote must be to walk the forum for it, in days. */
 const MOST = 9, CANVASS = 150;
-/** Half the width and the height of a face with its rim, and the width its words need beside it, in pixels. */
-const HALF = 26, TALL = 54, LINE = 360, NONE = [];
+/** The width and the height of a face with its rim, and the width its words need beside it, in pixels. */
+const WIDE = 52, TALL = 54, LINE = 360, NONE = [];
 
 /** All that waits for you in person: your matters, the few of others' in which you may have a word and that press, and what is no business of the desk. */
 export function onTheMap(w) {
@@ -36,7 +37,7 @@ export function onTheMap(w) {
 export class WorldMatters {
   /** `tools`: `renderer`, `world()`, `definitions()`, `paint(el)`, `hear(id)` to have a matter heard, and `say(open)` when the card opens or closes. */
   constructor(layer, tools) {
-    this.layer = layer; this.tools = tools; this.marks = []; this.boxes = NONE; this.key = ''; this.now = null; this.was = null;
+    this.layer = layer; this.tools = tools; this.marks = []; this.boxes = this.bars = NONE; this.key = ''; this.now = null; this.was = null;
     layer.addEventListener('click', ev => { const b = ev.target.closest('[data-matter]'); if (b) tools.hear(b.dataset.matter); });
   }
   /** Reads what waits anew; `revision` changes with every order that is given. */
@@ -55,17 +56,17 @@ export class WorldMatters {
     }
     for (const { el } of kept.values()) el.remove(); this.tools.paint(this.layer); this.seen = '';
   }
-  /** Keeps the faces over their places as the view moves. `boxes`: the room they take, which badges and names leave them. */
-  place(show, seen) {
-    const on = show && this.marks.length > 0; if (this.layer.hidden === on) this.layer.hidden = !on; if (!on) { this.boxes = NONE; this.seen = ''; return; } if (seen === this.seen) return; this.seen = seen;
+  /** Keeps the faces over their places as the view moves, and clear of the `bars` of the page. `boxes`: the room they take. */
+  place(show, seen, bars = NONE) {
+    const on = show && this.marks.length > 0; if (this.layer.hidden === on) this.layer.hidden = !on; if (!on) { this.boxes = NONE; this.seen = ''; return; } if (seen === this.seen && bars === this.bars) return; this.seen = seen; this.bars = bars;
     const r = this.tools.renderer, lift = Math.min(70, 260 / r.span), boxes = [];
     for (const m of this.marks) {
-      const p = r.screenForPoint(m.x, m.z), hide = !p || p.z > 1 || p.x < 20 || p.x > r.width - 20 || p.y < 96 || p.y > r.height - 60 || m.id === this.now; if (m.el.hidden !== hide) m.el.hidden = hide; if (hide) continue;
-      const y = p.y - lift; let x = p.x, before;
+      const p = r.screenForPoint(m.x, m.z); let box = p && footed(p.x, p.y - lift, WIDE, TALL), before;
       // Whoever would stand in front of another stands beside him.
-      while (before = boxes.find(b => x - HALF < b[2] && x + HALF > b[0] && y - TALL < b[3] && y > b[1])) x = before[2] + HALF;
-      boxes.push([x - HALF, y - TALL, x + HALF, y]); m.el.classList.toggle('leftward', x > r.width - LINE);
-      m.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+      if (box) while (before = boxes.find(b => overlaps(b, box))) box = footed(before[2] + WIDE / 2, box[3], WIDE, TALL);
+      const hide = !box || p.z > 1 || m.id === this.now || !within(box, r.width, r.height) || bars.some(b => overlaps(b, box)); if (m.el.hidden !== hide) m.el.hidden = hide; if (hide) continue;
+      const x = box[0] + WIDE / 2; boxes.push(box); m.el.classList.toggle('leftward', x > r.width - LINE);
+      m.el.style.transform = `translate(${x.toFixed(1)}px,${box[3].toFixed(1)}px) translate(-50%,-100%)`;
     }
     this.boxes = boxes;
   }

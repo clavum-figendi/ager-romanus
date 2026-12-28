@@ -17,6 +17,7 @@ import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
 import { stagePlan } from './stage-plan.js';
 import { POSTERS } from './stage-plates.js';
+import { PHONE } from './mobile-hud.js';
 
 const MARKED = { attested: 'Attested', inferred: 'Inferred', invented: 'Invented' };
 /** The rules, each with what it rests on. */
@@ -200,7 +201,7 @@ export async function playBoard({ game, level = 'normal', stones: number, rival,
   const name = q => game === 'latrunculi' ? `${'ABCDEFGH'[q % 8]}${8 - Math.floor(q / 8)}` : game === 'scripta' ? letter(q + 1) : ['Top left', 'Top', 'Top right', 'Left', 'Middle', 'Right', 'Bottom left', 'Bottom', 'Bottom right'][q];
   for (const [k, d] of [['left', [-1, 0]], ['right', [1, 0]], ['up', [0, -1]], ['down', [0, 1]]]) layer.onKey(k, () => card.hidden && walk(...d)); for (const k of ['enter', 'space']) layer.onKey(k, () => { if (!card.hidden) return; if (throwNow) throwNow(); else if (cursor !== null) touch(cursor); });
   layer.onKey('escape', () => { if (card.hidden) { if (chosen !== null) choose(null); else help('pause'); } else if (!over) help(false); }); layer.onKey('c', () => $('[data-do="view"]').click());
-  const fit = () => { const box = root.getBoundingClientRect(), top = $(root.clientWidth < 760 ? '.race-tools' : '.rival').getBoundingClientRect(), foot = $('.board-foot').getBoundingClientRect(), narrow = box.width < 760; scene.clear(narrow ? Math.min(.24, (top.bottom + 6) / box.height) : .05, Math.min(.36, (box.height - foot.top + 4) / box.height)); }; layer.onSize(fit); layer.onSlow(scene.ease);
+  const fit = () => { const box = root.getBoundingClientRect(), narrow = matchMedia(PHONE).matches, top = $(narrow ? '.race-tools' : '.rival').getBoundingClientRect(), foot = $('.board-foot').getBoundingClientRect(); scene.clear(narrow ? Math.min(.24, (top.bottom + 6) / box.height) : .05, Math.min(.36, (box.height - foot.top + 4) / box.height)); }; layer.onSize(fit); layer.onSlow(scene.ease);
   fit(); scene.start(); window.__AGER_BOARD__ = { scene, get state() { return state; }, get stones() { return stones; }, get busy() { return busy; }, get over() { return over; }, touch, finish, score };
   layer.run(dt => { scene.update(dt); scene.draw(); noise.crowd(.05); });
   scene.set(stones = heap(count)); state = rules.begin({ stones: count }); tell(); say(''); talk('greet', true); await Promise.race([scene.enter(), ended]); if (!left()) begin(0);

@@ -3,7 +3,7 @@
 import {ico} from './icons.js';
 // A phone held sideways and a tablet held upright have room for the bars, but not for the guide, the works and the small
 // map at once: there too the works and the guide wait behind a button. The same widths stand in styles.css.
-export const PHONE='(max-width:760px)',LYING='(min-width:761px) and (max-height:500px)',SHEETS=PHONE+','+LYING+',(min-width:761px) and (max-width:1000px)';
+export const PHONE='(max-width:599px),(max-width:760px) and (min-height:501px)',LYING='(min-width:600px) and (max-height:500px)',SHEETS=PHONE+','+LYING+',(min-width:761px) and (max-width:1000px)';
 export function installMobileHUD(){
  const phone=matchMedia(SHEETS),body=document.body;
  const clock=document.querySelector('.clock'),guide=document.querySelector('#guide');

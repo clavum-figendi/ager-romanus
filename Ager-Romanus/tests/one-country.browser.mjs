@@ -20,8 +20,8 @@ try {
     const span = () => page.evaluate(() => __RENDERER__.span), low = await span(), view = () => page.evaluate(() => __AGER__.view());
 
     // Up, and the names of the land; the plan of the farms can be reached; and down to where one stood.
-    await press(page, page.locator('.scales [data-view-level="hinterland"]')); await page.waitForTimeout(2800); assert.equal(await view(), 'hinterland'); assert.ok(await span() > 90);
-    assert.ok(await page.locator('.land-name:not([hidden])').count() >= 3, 'names on the land'); assert.ok(await page.evaluate(() => __RENDERER__.land.coastal));
+    await press(page, page.locator('.scales [data-view-level="hinterland"]')); await page.waitForFunction(() => __RENDERER__.span > 90); assert.equal(await view(), 'hinterland');
+    await page.waitForFunction(() => document.querySelectorAll('.land-name:not([hidden])').length >= 3); assert.ok(await page.evaluate(() => __RENDERER__.land.coastal));
     await press(page, page.locator('[data-action="farm-plan"]')); await page.locator('canvas#hinterland').waitFor(); await page.locator('.scales [data-view-level="world"]').first().click(); await page.locator('#atlas').waitFor();
     assert.equal(await page.locator('.land-name:visible, .matter:visible').count(), 0, 'no name or face of the town over another map'); await page.locator('.scales [data-view-level="city"]').click(); await page.waitForTimeout(2600);
     assert.equal(await view(), 'city'); assert.ok(Math.abs(await span() - low) < .05, 'back where one stood');

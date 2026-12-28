@@ -22,9 +22,10 @@ import {seaRoute} from './sea-lanes.js';
 import {townOf} from './towns.js';
 import {travellers} from './travellers.js';
 import {ANCIENT_SEA,ANCIENT_RIVERS,MARSHES,ancientSeaRing,ancientWater} from './ancient-coast.js';
-import {controlBoxes} from './map-chrome.js';
+import {controlBoxes,overlaps} from './map-chrome.js';
+import {LYING,PHONE} from './mobile-hud.js';
 import {POWER_STYLE,politicalEra} from './political-map.js';
-import {reliefImage,profileElevation,worldElevation,engraveCoast,engraveSea,agePaper,woodGlyph,mapName,compassRose,scaleBar,cartouche,fbm,WORLD_SEAS,WORLD_RIVERS} from './cartography.js';
+import {reliefImage,profileElevation,worldElevation,engraveCoast,engraveSea,agePaper,woodGlyph,mapName,compassRose,scaleBar,cartouche,cartoucheBox,fbm,WORLD_SEAS,WORLD_RIVERS} from './cartography.js';
 
 const reliefs=new Map();
 const relief=(key,make)=>{if(!reliefs.has(key))reliefs.set(key,make());return reliefs.get(key);};
@@ -35,8 +36,11 @@ const detail=ATLAS_GEOGRAPHY.latium.land.features[0].geometry.coordinates[0];
 const refine=coordinates=>typeof coordinates[0]?.[0]==='number'?refineCoastRing(coordinates,detail):coordinates.map(refine);
 const LAND=TERRITORY_LAND.map(f=>({...f,geometry:{...f.geometry,coordinates:refine(f.geometry.coordinates)}}));
 
+// The room that the bars of the page leave the furniture of the sheet: the height of the compass rose, the scale bar from the
+// left and from below, and the credits [from the left, from below, side, width].
+const DESK={rose:()=>205,scale:[172,58],credits:w=>[w-306,12,'right',w-420]},
+ UPRIGHT={rose:()=>205,scale:[96,154],credits:w=>[12,120,'left',w-24]},SIDEWAYS={rose:h=>h-122,scale:[102,58],credits:w=>[86,8,'left',w-452]};
 /** Observational Canvas map. Miniatures are symbols, never simulated city stock. */
-const overlaps=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 export function travelPoint(points,fraction){
  const legs=points.slice(1).map((p,i)=>Math.hypot(points[i].x-p.x,points[i].y-p.y));
  let left=fraction*legs.reduce((n,l)=>n+l,0);
@@ -430,9 +434,11 @@ export class RegionalView extends AtlasView{
   this.taken=[...this.routeLabels,...(this.landNames??[]),...this.towns.boxes.slice(2)];
   // Read the responsive HUD at draw time. At small widths the picker can
   // cover most of the north coast, even with all settlement names separated.
-  this.taken.push(...controlBoxes());
-  if(this.width>=560)this.taken.push([86,90,435,155]);
-  this.taken.push([this.width-97,170,this.width-30,240]);
+  const controls=controlBoxes(),plate=cartoucheBox(c,96,96,...this.sheetTitle());this.taken.push(...controls);
+  // Where the map switch or the place picker would lie over it, the sheet goes without its title: the picker names it already.
+  const clear=box=>!controls.some(b=>overlaps(b,box))&&!!this.taken.push(box);this.titled=clear(plate);
+  const media=q=>!!globalThis.matchMedia?.(q).matches;this.room=media(PHONE)?UPRIGHT:media(LYING)?SIDEWAYS:DESK;
+  const rose=this.room.rose(this.height);this.rose=clear([this.width-97,rose-44,this.width-30,rose+34])?rose:0;
   for(const m of this.markers)this.taken.push([m.x-m.hitWidth/2,m.y-m.hitHeight/2,m.x+m.hitWidth/2,m.y+m.hitHeight/2]);
   for(const m of [...this.markers].sort((a,b)=>score(b)-score(a))){
    c.font=`${score(m)?'bold ':''}${world?12:m.place.id==='roma'?19:15}px Ager Serif, Palatino, Georgia`;
@@ -560,8 +566,13 @@ export class RegionalView extends AtlasView{
    c.restore();this.name(c,label,x,y+24,{size:12,spacing:.3,color:'#3c2d1c',alpha:1});
   }
  }
+ /** What the sheet shows, and of what year. */
+ sheetTitle(){
+  const world=this.level==='world',year=(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360);
+  return [world?this.era().label:`Territory of ${placeForWorld(this.world)?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`];
+ }
  furniture(c){
-  const world=this.level==='world',home=placeForWorld(this.world),year=(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360);
+  const world=this.level==='world';
   const seas=world?WORLD_SEAS:this.profile?this.profile.seas.map(([name,lon,lat])=>[name,lon,lat,17,0]):[['Mare Tyrrhenum',11.96,41.59,17,0]];
   const z=world?Math.sqrt(this.camera.zoom/1.4):1;
   if(world)for(const r of this.era().realms){
@@ -571,11 +582,10 @@ export class RegionalView extends AtlasView{
   }
   for(const [name,lon,lat,size,angle] of seas){const p=this.project(lon,lat);if(p.x>90&&p.x<this.width-90&&p.y>80&&p.y<this.height-80)this.name(c,name,p.x,p.y,{size:Math.round(size*z),spacing:5*z,angle,color:'#e9f0e0',halo:'#2a4b5600',alpha:.72});}
   if(!world&&this.profile){for(const [name,lon,lat] of this.profile.riverNames){const p=this.project(lon,lat);this.name(c,name,p.x,p.y,{size:12,spacing:1.5,color:'#24566a',alpha:.95});}}
-  // On a phone the place picker lies where the cartouche would, and names the sheet already.
-  if(this.width>=560)cartouche(c,96,96,world?this.era().label:`Territory of ${home?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`);
-  compassRose(c,this.width-64,205,32);
-  const a=this.project(12,42),b=this.project(12,42+10/111.32);const phone=this.width<=760;scaleBar(c,phone?96:172,this.height-(phone?154:58),Math.abs(a.y-b.y)/10);
-  c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign=phone?'left':'right';c.fillText(world?'Pleiades · Natural Earth · NASA · Mapzen · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',phone?12:this.width-306,this.height-(phone?120:12));c.restore();
+  if(this.titled)cartouche(c,96,96,...this.sheetTitle());
+  if(this.rose)compassRose(c,this.width-64,this.rose,32);
+  const a=this.project(12,42),b=this.project(12,42+10/111.32),{scale,credits}=this.room,[x,up,align,wide]=credits(this.width);scaleBar(c,scale[0],this.height-scale[1],Math.abs(a.y-b.y)/10);
+  c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign=align;c.fillText(world?'Pleiades · Natural Earth · NASA · Mapzen · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',x,this.height-up,wide);c.restore();
  }
  destroy(){
   if(this.destroyed)return;for(const image of Object.values(this.images||{})){image.onload=null;image.onerror=null;}

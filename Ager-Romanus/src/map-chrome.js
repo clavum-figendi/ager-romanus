@@ -1,6 +1,15 @@
-// Where the bars and buttons lie over a map, so that no name is written under them.
-const BARS = '.hud, .rail, .scales, .atlas-finder, .rural-finder, .chart-room, .chart-tools, .clock, .overlay-legend, #guide, .zoom, [data-mobile-tray]';
-/** The boxes [left, top, right, bottom] of the controls now to be seen, in the pixels of the window, with `edge` pixels round each. */
+// What lies over a map: the bars and buttons of the page, and whatever is pinned to a place on it. Boxes are
+// [left, top, right, bottom] in pixels of the window; a name, a face or a mark keeps clear of those that were there before.
+export const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+/** The box of something `wide` and `tall` that stands with the middle of its foot at a point. */
+export const footed = (x, y, wide, tall) => [x - wide / 2, y - tall, x + wide / 2, y];
+export const within = (box, width, height) => box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height;
+/** The earlier list where the new one says the same, so that whoever holds it need only compare the two. */
+export const unchanged = (was, now) => was.length === now.length && was.every((box, i) => box.every((v, k) => Math.abs(v - now[i][k]) < .5)) ? was : now;
+
+/** Everything of the page that keeps still over a map; the layers of names, faces and marks move with it. */
+const BARS = '[data-ui]:not(#town-signals, #land-names, #matter-marks), .chart-tools, .zoom, #lens-list, [data-mobile-tray]';
+/** The boxes of the controls now to be seen, with `edge` pixels round each. */
 export function controlBoxes(edge = 3) {
   const boxes = [];
   for (const el of globalThis.document?.querySelectorAll?.(BARS) ?? []) { const r = el.getBoundingClientRect(); if (r.width && r.height && el.checkVisibility?.({ visibilityProperty: true }) !== false) boxes.push([r.left - edge, r.top - edge, r.right + edge, r.bottom + edge]); }

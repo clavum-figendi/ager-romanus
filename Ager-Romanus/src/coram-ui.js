@@ -16,6 +16,7 @@ import { plead } from './iudicium-ui.js';
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
 import { sceneArtURL } from './city-sprites.js';
+import { PHONE } from './mobile-hud.js';
 import { dateLabel, escapeHTML as e } from './view.js';
 
 /** Where nothing can be drawn in the round, a painting of the place stands behind the words. */
@@ -56,7 +57,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
     veil(false);
   }
   /** Leaves room for the words below the picture. */
-  const raise = () => scene?.lift(innerWidth < 760 ? .23 : innerHeight < 560 ? .1 : .13);
+  const raise = () => scene?.lift(matchMedia(PHONE).matches ? .23 : innerHeight < 560 ? .1 : .13);
   const shoot = (name, cut) => scene?.shoot(name, cut), act = name => scene?.act(name), later = (ms, fn) => { clearTimeout(wait); wait = setTimeout(() => { if (open) fn(); }, still() ? 0 : ms); };
 
   const crown = () => { const w = world(), rest = waiting(w).filter(x => x.id !== s.id).length; return `<header class="coram-top"><p><b>${e(s.place)}</b><span>${e(dateLabel(w.day, w.startYearBCE))}</span></p>${rest ? `<p class="coram-rest">${ico('petition', 18)}${tally(rest, 'others')} waiting</p>`.replace('1 others', 'One other') : ''}</header>`; };

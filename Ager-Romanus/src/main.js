@@ -38,7 +38,7 @@ import {openWatch,watchAvailable} from './watch-ui.js';
 import {openFields} from './field-office.js';
 import {mountDispatch,quickPurchase} from './dispatch.js';
 import { createInquest, inquestBanner } from './inquest.js';
-import { LYING, SHEETS, installMobileHUD } from './mobile-hud.js';
+import { LYING, PHONE, SHEETS, installMobileHUD } from './mobile-hud.js';
 import {appointed,hearing} from './civic-year.js';
 import {latitudeOf} from './scene-scale.js';
 import {DAY_SHARE,DAY_SECONDS,romanHour} from './roman-day.js';
@@ -118,6 +118,7 @@ import { answersSince } from './polity/answers.js';
 import { faceHTML, paintFaces, schedulePortraits } from './face-picture.js';
 import { createVisit } from './visit-ui.js';
 import { WorldMatters } from './world-matters.js';
+import { controlBoxes, footed, overlaps, unchanged, within } from './map-chrome.js';
 import { createWalkabout } from './walkabout-ui.js';
 import { createRounds } from './rounds-ui.js';
 import { coramLive, runCoram } from './coram-ui.js';
@@ -573,7 +574,7 @@ function setViewLevel(level) { patrolStart=null; clearance=null;
   // Measure the town view as soon as it is shown, not a frame later when the resize observer fires.
   if (city) renderer.resize?.();
   if (!city) {
-    clearTool(); category = null; renderBuildTray();
+    clearTool(); category = null; renderBuildTray(); if (!$('#lens-list').hidden) action('lenses');
     if (level === 'world') { try { atlas.setPainted(paintedMaps); } catch (error) { console.warn(error); } setAtlasLevel('region'); }
     else { if ((settings.relief ?? paintedMaps) && !rural.relief) try { rural.toggleRelief(); } catch (error) { console.warn(error); } }
   }
@@ -1535,8 +1536,8 @@ let yearShown = null;
 /** Where the enemy stands on the town map, or where the last fight was; null in peace. */
 function enemyPlace() { const field = renderer.military, band = field?.band; return band ? { x: band.from.x + (band.to.x - band.from.x) * band.progress, z: band.from.z + (band.to.z - band.from.z) * band.progress } : field?.aftermath?.to ?? null; }
 let alertTurn = 0, contactSeen = null;
-/** What stands over the picture and must keep still on it: the bars of the page, measured now and then and not in every picture. */
-let landmarkTiles = null, landmarkBars = [];
+/** The bars of the page, measured now and then and not in every picture, and the badges that stand over the picture between them. */
+let landmarkTiles = null, bars = [], badges = [];
 /** `quick`: only the view has moved. */
 function updateLandmarks(quick = false) {
   const nav = $('#city-landmarks');
@@ -1564,15 +1565,16 @@ function updateLandmarks(quick = false) {
   // It stands a parcel's height over its building, so from far off it does not hang over a neighbour and take his clicks.
   const across = tiles[0] && [0, 1].map(n => renderer.screenForTile(tiles[0].id + (tiles[0].x + 1 < world.map.width ? n : -n)));
   const rise = across?.[0] && across[1] ? Math.min(70, 14 + Math.hypot(across[1].x - across[0].x, across[1].y - across[0].y)) : 70;
-  if (!quick) landmarkBars = [$('.scales'), $('#overlay-legend'), $('.lenses'), $('#feed'), $('#dispatch'), $('#goals-card'), $('.rural-finder')].filter(Boolean).map(el => el.getBoundingClientRect()).filter(r => r.width && r.top < innerHeight / 2);
-  const placed = [], far = overCountry(), under = p => landmarkBars.some(bar => p.x > bar.left - 24 && p.x < bar.right + 24 && p.y - rise < bar.bottom + 24) || matters.boxes.some(([left, top, right, bottom]) => p.x > left - 18 && p.x < right + 18 && p.y - rise > top && p.y - rise - 42 < bottom);
+  if (!quick) bars = unchanged(bars, controlBoxes());
+  const placed = [...bars, ...matters.boxes], taken = placed.length, far = overCountry();
   for (const b of nav.children) {
-    const p = b === foe ? renderer.screenForPoint(at.x, at.z) : renderer.screenForTile(Number(b.dataset.landmark));
-    const other = b !== foe && BUILDINGS[world.map.tiles[Number(b.dataset.landmark)]?.building?.type]?.role !== 'forum';
-    b.hidden = !p || (far || !!tool) && other || b !== foe && under(p) || p.x < 90 || p.x > innerWidth - 24 || p.y < 110 || p.y > innerHeight - 170 || (b !== foe && placed.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 44));
-    if (p) b.style.translate = `${Math.round(p.x)}px ${Math.round(p.y - (b === foe ? 96 : rise))}px`;
-    if (!b.hidden && b !== foe) placed.push(p);
+    const enemy = b === foe, p = enemy ? renderer.screenForPoint(at.x, at.z) : renderer.screenForTile(Number(b.dataset.landmark)), box = p && footed(p.x, p.y - (enemy ? 96 : rise), 42, 42);
+    const forum = !enemy && BUILDINGS[world.map.tiles[Number(b.dataset.landmark)]?.building?.type]?.role === 'forum';
+    b.hidden = !box || (far || !!tool) && !enemy && !forum || !within(box, innerWidth, innerHeight) || (enemy ? bars : placed).some(q => overlaps(q, box));
+    if (box) b.style.translate = `${Math.round(p.x)}px ${Math.round(box[3])}px`;
+    if (!b.hidden && !enemy) placed.push(box);
   }
+  badges = unchanged(badges, placed.slice(taken));
   landmarkRise = rise;
 }
 /** Moves the badges that are shown along with the picture. Which are shown, and how high they stand, is settled by `updateLandmarks` now and then. */
@@ -1586,7 +1588,7 @@ function moveLandmarks() {
 /** Everything that is pinned to the town moves when the town does, in the same picture and no oftener. */
 function pinLabels() {
   if (news.layer.hidden || panel) return;
-  news.draw(world, renderer, BUILDINGS, performance.now(), !!tool, paused, settings.reducedMotion); moveLandmarks(); signalFrame = performance.now();
+  news.draw(world, renderer, BUILDINGS, performance.now(), !!tool, paused, settings.reducedMotion, [...bars, ...matters.boxes, ...badges]); moveLandmarks(); signalFrame = performance.now();
 }
 if (renderer.mode === 'webgl') { renderer.onPicture = pinLabels; $('.vignette').remove(); document.body.classList.add('gl'); } // the 3D town draws its own rim
 
@@ -2162,7 +2164,7 @@ function hear(id) {
 let knocked = '';
 function paintKnock() {
   const el = $('#knock'), list = started && ruled() && !remote.view && !coramLive() && !matters.talking ? callersWaiting(world) : [], s = list[0] && !matters.inSight(list[0].id) && coramScene(world, list[0]), key = s ? `${s.id}/${s.step}/${list.length}/${s.due - world.day}` : '';
-  el.hidden = !s; if (key === knocked) return; knocked = key; if (!s) { el.replaceChildren(); return; }
+  if (el.hidden === !!s) { el.hidden = !s; atlas.dirty = true; } if (key === knocked) return; knocked = key; if (!s) { el.replaceChildren(); return; }
   const left = s.due - world.day; el.dataset.case = s.id; el.classList.toggle('pressing', left <= 3 || s.grave); el.innerHTML = `${faceHTML(s.speaker.id, s.plate.name, 'small')}<span><b>${e(s.title)}</b><small>${e(s.place)} · ${left <= 0 ? 'today' : left === 1 ? 'until tomorrow' : `${left} days`}${list.length > 1 ? ` · ${list.length - 1} more` : ''}</small></span>`; paintFaces(el, world);
 }
 
@@ -4013,7 +4015,11 @@ document.addEventListener('click', ev => {
     }
     else if (b.dataset.landmark !== undefined) { clearTool(); selectTile(Number(b.dataset.landmark)); }
     else if (b.dataset.tile !== undefined) { clearTool(); if (panel) closePanel(); setViewLevel('city'); renderer.focusTile?.(Number(b.dataset.tile)); selectTile(Number(b.dataset.tile)); }
-    else if (b.dataset.overlay) { clearTool(); if (panel) closePanel(); setOverlay(b.dataset.overlay); }
+    else if (b.dataset.overlay) {
+      clearTool(); if (panel) closePanel(); setOverlay(b.dataset.overlay);
+      // On a phone the list lies over half the town that the lens is to show.
+      if (matchMedia(`${PHONE},${LYING}`).matches && !$('#lens-list').hidden) action('lenses');
+    }
     else if (b.dataset.networkAccept) remote.request('/trade/accept', { id: b.dataset.networkAccept }).then(() => refreshRemote()).catch(err => notify(err.message, true));
     else if (b.dataset.networkCancel) remote.request('/trade/cancel', { id: b.dataset.networkCancel }).then(() => refreshRemote()).catch(err => notify(err.message, true));
   } catch (err) { notify(err.message, true); }
@@ -4386,13 +4392,13 @@ function frame(time) {
     updateLandmarks();
   } else if (vista && started && !panel && !$('dialog[open]')) vista.update();
   updateHour(); updateWalk(); placePins();
-  if (started && viewLevel === 'city' && !document.hidden) {
-    // Whatever is written over the country moves with it, in the same picture: first the faces, then the badges and names that leave them room.
-    const one = oneWorld(), { rig, camera } = renderer, plain = !panel && !tool && !document.body.classList.contains('photo');
+  if (started && !document.hidden) {
+    // Whatever is written over the country moves with it, in the same picture: first the faces, then the badges and the names that leave them room.
+    const town = viewLevel === 'city', one = oneWorld(), { rig, camera } = renderer, plain = town && !panel && !tool && !document.body.classList.contains('photo');
     const at = `${one ? `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}` : `${camera.x.toFixed(1)}/${camera.y.toFixed(1)}/${camera.zoom.toFixed(3)}`}/${renderer.width}/${renderer.height}`;
-    matters.place(plain && !walking() && !visit.at && !walkabout.active, at);
-    if (at !== viewSeen) { viewSeen = at; updateLandmarks(true); if (overCountry() !== document.body.classList.contains('over-country')) markScale(); }
-    if (one) { landNames.setWorld(world); landNames.place({ show: plain && !indoors() && (!walking() || !!renderer.walkInfo?.()?.raised), bars: landmarkBars, faces: matters.boxes }); }
+    matters.place(plain && !walking() && !visit.at && !walkabout.active, at, bars);
+    if (town && at !== viewSeen) { viewSeen = at; updateLandmarks(true); if (overCountry() !== document.body.classList.contains('over-country')) markScale(); }
+    if (one) { landNames.setWorld(world); landNames.place(plain && !indoors() && (!walking() || !!renderer.walkInfo?.()?.raised), [bars, matters.boxes, badges, news.boxes]); }
   }
   // In the 3D town rain falls in the picture itself; over the drawn town, on a sheet of its own.
   weatherVeil($('#precipitation'), world, time, settings.reducedMotion || paused, renderer.mode !== 'webgl' && started && canTend(world) && viewLevel === 'city' && !document.hidden);
