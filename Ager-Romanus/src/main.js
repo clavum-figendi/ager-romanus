@@ -3070,7 +3070,7 @@ function updateHouse(inside) {
   // narrow screen, open on a wide one, and after that as the player last left it.
   houseFolded ??= innerWidth <= 560; card.classList.toggle('folded', houseFolded);
   card.innerHTML = `<header><button type="button" class="walk-fold" data-action="house-fold" aria-expanded="${!houseFolded}" aria-label="${houseFolded ? 'Show' : 'Hide'} the account of this house"><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></button></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
-  if (ruled() && !remote.view && !guided()) card.querySelector('header').insertAdjacentHTML('afterend', rounds.interiorLinks(inside));
+  if (ruled() && !remote.view && !guided()) card.querySelector('header').insertAdjacentHTML('afterend', rounds.interiorLinks(inside, now.people.map(p => p.matter)));
   if (now.type === 'horreum') card.insertAdjacentHTML('beforeend', inquestBanner);
   card.hidden = false;
 }

@@ -9,6 +9,8 @@ import { temple, life } from '../building-ways.js';
 import { workShape, spar } from '../works.js';
 import { CLOTHS } from '../local-life.js';
 import { noise as draw } from '../scene-model.js';
+import { eraOf } from '../interior-plan.js';
+import { WALLS, rng, sheet } from '../painted-walls.js';
 
 const { PI } = Math, HALF = PI / 2;
 const lit = (base, more) => Object.freeze({ ...base, ...more });
@@ -24,8 +26,10 @@ const LIGHT = Object.freeze({
 });
 
 // ── Within doors ──
+/** The clear height of a passage through a wall. */
+const PASSAGE = 2.7;
 /** Walls round a floor from (-w, z0) to (w, z1), seen from inside. `left`, `right` and `far` are their holes; the far wall is open between -gap and gap. */
-function shell(b, { w, z0, z1, h, left = [], right = [], far = [], gap = 0, over = 2.7, paint = 'cream', dado = 'oxblood', foot = 1.25 }) {
+function shell(b, { w, z0, z1, h, left = [], right = [], far = [], gap = 0, over = PASSAGE, paint = 'cream', dado = 'oxblood', foot = 1.25 }) {
   const long = z1 - z0, style = { paint, dado, foot };
   b.within(-w, 0, z1, HALF, x => x.wall(long, h, { ...style, gaps: left })); b.within(w, 0, z0, -HALF, x => x.wall(long, h, { ...style, gaps: right })); b.within(-w, 0, z0, 0, x => x.wall(w * 2, h, style));
   if (!gap) { b.within(w, 0, z1, PI, x => x.wall(w * 2, h, { ...style, gaps: far })); return; }
@@ -33,11 +37,27 @@ function shell(b, { w, z0, z1, h, left = [], right = [], far = [], gap = 0, over
   b.within(gap, over, z1, PI, x => x.wall(gap * 2, h - over, { paint, dado: null })); b.box(0, over - .18, z1 + .04, gap * 2 + .5, .2, .34, 'wood', 'deep', { grain: 1, under: true });
   for (const e of [-1, 1]) b.box(e * (gap + .1), 0, z1 + .02, .2, over, .3, 'hewn', 'tufa');
 }
-const HOLE = [1.45, 4.5, 7.7], HOUSE_WALL = Object.freeze({ w: 4.5, z0: -2.6, z1: 11, h: 4.3 }), ROOF = 5.35;
+const HOLE = [1.45, 4.5, 7.7], HOUSE_WALL = Object.freeze({ w: 4.5, z0: -2.6, z1: 11, h: 4.3, gap: .85, left: [[1.2, .02, 1.05, 2.25, 'door'], [4.4, .02, 1.05, 2.25, 'plank'], [8, .02, 1.05, 2.25, 'door']], right: [[4.3, .02, 1.05, 2.25, 'door'], [7.7, .02, 1.05, 2.25, 'plank'], [10.9, .02, 1.05, 2.25, 'door']] }), ROOF = 5.35;
+/**
+ * From about 200 BCE a house of means has painted walls, the First Style and later the Second: a sheet before each wall, cut
+ * out round the frames of its doors. They are the sheets of the rooms that you walk through.
+ */
+function paintedWalls(stage, style, seed) {
+  const { w, z0, z1, gap, left, right } = HOUSE_WALL, r = rng(seed * 2654435761 + 97), map = sheet(1024, 1536, (g, W, H) => WALLS[style](g, W, H, r)), stuff = new THREE.MeshStandardMaterial({ map, roughness: .82 }), hung = new THREE.Group(); map.anisotropy = 8;
+  /** `along` is where on the wall this piece begins, so that the courses run through; `foot` how high it hangs. */
+  const hang = (x, z, turn, long, { doors = [], along = 0, foot = 0 } = {}) => {
+    const face = new THREE.Shape([[0, foot], [long, foot], [long, ROOF], [0, ROOF]].map(p => new THREE.Vector2(...p)));
+    for (const [dx, , dw, dh] of doors) face.holes.push(new THREE.Path([[dx - .2, .001], [dx - .2, dh + .3], [dx + dw + .2, dh + .3], [dx + dw + .2, .001]].map(p => new THREE.Vector2(...p))));
+    const g = new THREE.ShapeGeometry(face), { position: p, uv } = g.attributes; for (let i = 0; i < p.count; i++) uv.setXY(i, (along + p.getX(i)) / 4, p.getY(i) / 6);
+    const wall = new THREE.Mesh(g, stuff); wall.position.set(x, 0, z).addScaledVector(new THREE.Vector3(Math.sin(turn), 0, Math.cos(turn)), .016); wall.rotation.y = turn; wall.receiveShadow = true; hung.add(wall);
+  };
+  const post = gap + .2; hang(-w, z1, HALF, z1 - z0, { doors: left }); hang(w, z0, -HALF, z1 - z0, { doors: right }); hang(-w, z0, 0, w * 2);
+  hang(w, z1, PI, w - post); hang(post, z1, PI, post * 2, { along: w - post, foot: PASSAGE + .02 }); hang(-post, z1, PI, w - post, { along: w + post }); stage.scene.add(hung);
+}
 /** The atrium of a house of means: the roof falls to an opening over the basin, doors on both sides, the passage to the street ahead. */
 function atrium(b) {
   const { w, z0, z1, h } = HOUSE_WALL, [x, n, f] = HOLE, open = h - .1, top = ROOF, X = w + .15;
-  b.box(0, -.2, (z0 + z1) / 2, w * 2, .2, z1 - z0, 'signinum', '#b4c0ba'); shell(b, { ...HOUSE_WALL, h: ROOF, gap: .85, left: [[1.2, .02, 1.05, 2.25, 'door'], [4.4, .02, 1.05, 2.25, 'plank'], [8, .02, 1.05, 2.25, 'door']], right: [[4.3, .02, 1.05, 2.25, 'door'], [7.7, .02, 1.05, 2.25, 'plank'], [10.9, .02, 1.05, 2.25, 'door']] });
+  b.box(0, -.2, (z0 + z1) / 2, w * 2, .2, z1 - z0, 'signinum', '#b4c0ba'); shell(b, { ...HOUSE_WALL, h: ROOF });
   b.tiles([x, open, f], [-x, open, f], [-X, top, z1], [X, top, z1]); b.tiles([-x, open, n], [x, open, n], [X, top, z0], [-X, top, z0]); b.tiles([x, open, n], [x, open, f], [X, top, z1], [X, top, z0]); b.tiles([-x, open, f], [-x, open, n], [-X, top, z0], [-X, top, z1]);
   // Two great beams carry the roof, and two lesser ones between them: no columns (Vitruvius 6.3.1, the Tuscan kind).
   for (const z of [n, f]) b.box(0, h - .42, z, w * 2, .34, .28, 'wood', 'deep', { grain: 1, under: true }); for (const e of [-1, 1]) b.box(e * x, h - .36, (n + f) / 2, .24, .28, f - n, 'wood', 'deep', { under: true });
@@ -115,7 +135,7 @@ function water(stage, x, z, w, d, y = -1.1) {
 /** What each place puts up, and what else it keeps alive while it is seen: `tick(t)`. */
 const SETS = {
   atrium(stage, s) {
-    stage.make(atrium); stage.make(table, -1.65, 0, .75, .5); stage.make(seat(s.office), 0, 0, -.05); stage.make(lampstand, -2.7, 0, .15); stage.make(lampstand, 3.1, 0, 3.2); stage.make(brazier, 1.95, 0, 1.25);
+    stage.make(atrium); if (s.walls !== 'plain') paintedWalls(stage, s.walls, s.seed); stage.make(table, -1.65, 0, .75, .5); stage.make(seat(s.office), 0, 0, -.05); stage.make(lampstand, -2.7, 0, .15); stage.make(lampstand, 3.1, 0, 3.2); stage.make(brazier, 1.95, 0, 1.25);
     stage.houses([[-4, 24, PI, 2], [7, 24.5, PI, 1], [-14, 25, PI, 2]]); const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 32).rotateX(-HALF).translate(0, -.22, 0), new THREE.MeshStandardMaterial({ color: '#8f7a58', roughness: 1 })); ground.receiveShadow = true; stage.scene.add(ground);
     const flames = [[-2.7, 1.44, .15, .5], [3.1, 1.44, 3.2, .5], [1.95, .62, 1.25, 1.5], [4.2, 1.2, 1.55, .4]].map(f => flame(stage, ...f));
     const shaft = beam(stage, { x0: -HOLE[0] + .15, x1: HOLE[0] - .15, z0: HOLE[1] + .15, z1: HOLE[2] - .15, y: HOUSE_WALL.h - .1 });
@@ -212,7 +232,7 @@ export function createCoramScene(canvas, { world = null, seed = 240, set = 'atri
   if (indoors) { scene.fog.near = 60; stage.sun.shadow.normalBias = .02; stage.cover(16); } else stage.cover(26);
   // What the bright ground throws back on faces that are turned from the sun.
   if (!indoors) glow(stage, '#ffe8cf', 8, [-.7, 1.9, .5], 5);
-  const tick = SETS[set](stage, { seed, place, season, office }), figures = createFigures(scene, world?.seed ?? seed, world, quality > 0), seated = indoors;
+  const tick = SETS[set](stage, { seed, place, season, office, walls: world ? eraOf(world).walls : 'plain' }), figures = createFigures(scene, world?.seed ?? seed, world, quality > 0), seated = indoors;
   const you = { ...cast.you, id: cast.you.id, pose: seated ? 'sit' : 'stand', act: 'idle', x: 0, z: 0, turn: 0, label: '', text: '' }, busy = [];
   let speaker = null, people = [];
   function enter(next) {

@@ -1,73 +1,66 @@
 # Ager Romanus · Changelog
 
-## 5.0.0 · One country
+## 5.0.0 · One country, face to face
 
-**The land**
+Eight lines of work become one game: the measured country, scenes with people, a day in town, private bargains, board games, life in the street, a new way to choose a life, and six more languages.
 
-* Each of the eighteen towns lies in its measured country, out to the horizon. Hills, coasts, islands and lakes are the real ones, at their true bearing. A parcel stands for 26 to 110 metres of country, whichever lets the real coast meet the coast of the town’s own map; farther off the land is drawn closer together, so that what is seen from the walls on a clear day stands on the horizon. Heights are drawn 1.75 times what they are. Towns that never existed borrow the country of a like one.
-* Beyond the map lie the plots of the surveyors, vineyards, olive groves, woods, farms, roads that go on from your own streets, and the neighbouring towns.
-* **One view from the doorstep to the province.** "Country" at the top now only takes you higher. The old sheet of the farms is under **Plan** there.
-* **It is alive.** Merchantmen pass under sail from 10 March to 10 November, few at either end of the season and none in a storm. Fishing boats keep near the shore. On the roads people, mules and ox carts come and go; on market days most of them come. At night the roads are empty.
-* Names of peaks, seas, rivers, farms and towns stand on the land, each in its true direction. The nearer towns can be pressed.
-* Snow lies on mountains as high as they are and as the month allows. Fields, meadows and woods beyond the map keep the same year as yours.
-* Marsh is painted into the meadow, with its reeds and standing water. Rock comes through where the slope is steep, not one stone to each parcel.
+**The land and the view**
 
-**The view**
+* Each of the eighteen towns lies in its measured country, out to the horizon, with its real hills, coasts, islands and lakes at their true bearing. Near the town a parcel stands for 26 to 110 metres; farther off the land is drawn closer together, so that what is seen from the walls on a clear day stands on the horizon. Heights are 1.75 times natural.
+* Beyond the map lie surveyed fields, vineyards, olive groves, woods, farms, your own roads going on, and the neighbouring towns. Names stand on the land, each in its true direction and with its miles.
+* **One view from the doorstep to the province.** “Country” only takes you higher; the old sheet of the farms is under **Plan**. The wheel zooms towards the pointer, a thrown map glides to rest, two fingers turn and tilt.
+* The country is alive: merchantmen under sail from 10 March to 10 November, fishing boats, mules and ox carts, most of them on market days.
+* One air for map and street: clouds with shadows, haze, mist in low ground, reflections, rain and snow, stars and moon in their places, lamplight. The hour follows the parts of the day that you have used.
 
-* A true perspective, the same for the map, the street and every scene. The wheel zooms towards the pointer, a thrown map glides to rest, two fingers turn and tilt.
-* New air: clouds with shadows, haze that grows with distance, mist in low ground at dawn, reflections in water, stars and the moon in their places, lamplight at night.
-* The hour follows the parts of the day you have used, also while the clock stands.
+**People stand before you**
 
-**What there is to do**
-
-* **Matters stand in the world.** A face over the place where somebody waits. Press it: the view goes there, he says what he wants, and you can answer, go and see for yourself, or let him wait.
-* **The round of the forum.** Within 150 days of a vote for an office you may stand for, you may go down and take people by the hand. Your nomenclator tells you six names and what is on their minds. You have eleven seconds for each. The right name, and the right question, win people; a wrong name is talked of in the baths. You may look at your slave twice, but it is seen. (Cicero, *For Murena* 77; *Handbook on Electioneering* 41–42.)
-* The plan of a building stands at the side of a wide screen, so that the town stays in sight while you choose a place.
-
-**Smaller**
-
-* On weak chips stones, bushes and tufts are no longer flat discs.
-* The download has hardly grown: the land round a town is some 60 KB and is fetched when the town is opened.
-* "Town" leads back to where you stood before you went up over the country.
-
-## 5.0.0 · Face to face
-
-* **Whoever has something to ask stands before you.** Every matter is played as a scene: in your atrium with the sun falling through the roof, in the council's hall, the forum, before a temple, at the landing, at the gate or in the fields, in the dress and houses of the place. He says his piece, you look closer, you answer, and you see how he takes it. Then the next one is called.
-* **Somebody knocks.** The first of those who wait is shown on the map with his face. When the last has gone, the days run on by themselves.
-* **Act on your own word.** An officeholder can spend public money that nobody voted. A colleague may forbid it, the council remembers it, and somebody may bring you before judges for it.
+* Every matter can be a scene in one of seven places: hear it, look closer, answer, and see how it is taken. Then the next is called. Settings → “People come to you” turns the scenes off.
+* Whoever waits stands on the map where the matter is, with his face. Press it to hear him, go there, or let him wait. Calls, hearings, bargains and votes all come to you in this one way.
+* The same person has the same face, hair and dress in the street, in a room, in a scene and on a page.
+* **Act on your own word:** spend public money that nobody voted. A colleague may forbid it, the council remembers it, and somebody may bring you before judges.
 * **A trial that is played.** Strike two names from the bench, plead three times to nine men of different temper, and watch the tablets fall. No dice decide it.
-* A charge against you could not be answered in towns where an assembly judges: it lay there and vanished. It is yours to answer now.
-* People seen from close by have hands with fingers, and shoulders that fit their heads. A headband no longer floats over a painted head.
-* The town has clearer shade and warmer sun.
-* Settings → "People come to you" turns the scenes off; the page of the desk works as before.
+* **The round of the forum** before a vote. Your nomenclator tells you six names and what is on their minds. You have eleven seconds for each. (Cicero, *For Murena* 77.)
 
-## 4.11.0 · A day in town
+**A day in town**
 
-* Choose a campaign and its survey begins in a worker. The city builds in small steps and the arrival page, desk and private hearings can be used before the first 3D picture finishes. An interactive town plan follows your first steps while the streets come into view. Town, shadow and lighting passes prepare for the actual render targets. Portraits wait for the GPU and use asynchronous encoding.
-* A common clock connects the day, the desk, a visit, a walk, an audience, the grain investigation and the hearing. Orders advance the light and use the same agenda. One button passes a day. Ordinary business no longer takes over the calendar. Guided teaching, urgent changes of government and explicitly requested waits still have stopping points.
-* The 3D walker follows the streets to a meeting or doorway. Faster walking follows the same path. Interruption and cancellation preserve the walker's actual position. A paid visit includes the answer at the desk or in person.
-* Eight new disputes cover wine, sheep, tiles, water, jettisoned cargo, army clothing, grain dues and a sanctuary offering. Local conditions determine the selection. Each adds an agreement that depends on evidence. Earlier orders retain their recorded rules.
-* The four short-measure files now belong to campaign households. Each new clue and verdict takes one part of the day. Evidence, standing and results survive saving and replay.
+* One clock for the day, the desk, a visit, a walk, an audience and a hearing. It slows while you read, stops for what is urgent, and one button passes a day.
+* **Twelve private disputes,** 8 to 11 of them for each opening: a disputed track, a short measure, sour wine, jettisoned cargo, a tithe. Evidence can open a fourth settlement. The parties come back in 3 to 12 days, and the household keeps the record.
+* **The short measure** is four consignments of the households’ grain to weigh and judge, and takes its share of the day.
+* **Make the rounds:** walk to whoever waits, take over at any bend, or let a letter spare you the way.
+* **Under your seal:** a neighbour puts up a deal every eighth day. Look into it, name a condition, weigh the bronze on a working balance, or walk away. The reckoning comes at dawn.
 
-## 4.10.0 · Three board games
+**Three board games**
 
-* **Little soldiers** (*ludus latrunculorum*): two armies on a board of squares, no dice. An enemy between two of yours is tied, and may still get out before he is taken.
-* **Twelve points** (*ludus duodecim scriptorum*): a race round three rows of twelve with two dice from a cup. Five stones for a short game, fifteen for a whole evening.
-* **Three pebbles** (*terni lapilli*): three stones each on a scratched tile, two rounds to win.
-* You sit at a table in a court, with somebody opposite who thinks, reaches out and has something to say. Three strengths of opponent, a mouse, a finger or the keys. “Take back” in the two games without dice.
-* **Every rule says what it rests on:** attested, inferred or invented, with the passage. The first two follow Ulrich Schädler’s reconstructions.
-* **At a friend’s:** whoever is well disposed to your house has “Go round for a game” on his page under People, Faces. It takes one part of the day and earns two points of friendship if you win, one if you do not. He plays again after thirty days, and as well as his talents let him. In a town that you visit, your host has a board too.
-* **One button on the title page,** “Games & pastimes”, holds the chariot race and the three boards.
-* The Compendium has a page on them, “Games at a table”.
+* Little soldiers, twelve points and three pebbles, at a table in a court against somebody who thinks, on the title page and at the houses of friends and hosts. Every rule says whether it is attested, inferred or invented. The first two follow Ulrich Schädler’s reconstructions.
 
-## 4.10.0 · First Light
+**In the street**
 
-* Browse historical offices and imagined towns by year. Draw lots within any search. The painted arrival page opens straight into a hearing, a walk, the guide, or free play.
-* Four private disputes concern a disputed track, a short measure, a broken axle and a guarantor. Evidence varies with the seed. Family money, standing, neighbourhood goodwill, promises and personal ties carry forward. Settled matters stay in the household record.
-* The first dispute has a local introduction for each of the 40 governments. The historical notes separate the ancient evidence from invented people and circumstances.
-* In the 3D town, make the rounds of actual callers and public business. Visit on foot or go straight to the speaker. Town politics still follows the local offices and procedures.
-* The steward, The day and The desk give direct access to this work. The clock stops at the return of both households. A pressing matter may interrupt you sooner.
-* Faster first interaction and lower initial graphics work on software renderers. Click-to-walk now recognises ground drawn on the static layer.
+* Faces, hands, folds and hair hold up at arm’s length. Stalls have goods, emblems and awnings, walls have stains and plaster, carts creak and doves answer. Burnt and fallen houses leave ragged walls and ash.
+
+**Choosing a life**
+
+* Look for a town by name, office or year, draw lots within what you found, and begin with a painted arrival that leads to a hearing, a walk, the guide or free play. An imagined town also has its site to choose: three regions, five sites.
+
+**Languages**
+
+* English, French, Spanish, Italian, German, Latin and Modern Greek, changed at any time and without touching a save. Some long stories are still in English in Latin and Greek.
+
+**Quicker and lighter**
+
+* The rules exist once, in Rust. So do routes, battles, households, the ground, trees and corn, houses, bodies, heads and animals. Their JavaScript twins and the switch between them are gone.
+* Against 4.10, with a software renderer on two cores: the first picture of a town after 1.7 seconds instead of 9.2, the page held up for 1.2 seconds in all instead of 6.2, and three times as many days in the same time at top speed.
+* A town that changes is built beside the one that is shown, in turns of 8 ms, and takes its place when it is ready. Pictures are decoded off the page. Town walls are surveyed once.
+* The page holds a dictionary only when its language is chosen.
+
+**Mended**
+
+* A charge in towns where an assembly judges lay unanswered and vanished. It is yours to answer.
+* The caller’s face no longer hangs twice over the town.
+* Weather, shade and light are the same on the map and in the street; the town no longer jumps between two looks when you go down into it.
+
+**Gone**
+
+* The old rules core in Rust, its command line and the comparison tools; campaigns saved before 3.3 open in the release that made them.
 
 ## 4.10.0 · Chromium and Brave
 
@@ -82,15 +75,6 @@
 * If a browser draws without the graphics chip, the game says so once, and under Settings, with what to do about it.
 * Ships in the country view keep to the water.
 * A right click puts the tool away on its card too, which can come to lie under the pointer.
-## 4.10.0 · Under your seal
-
-* Browse by town, role, period or year. Draw lots within any selection and carry an imagined town’s charter and year into its founding. The title now gives the player’s actual role, including lives without office.
-* Hear a different opening offer in all 53 openings. A neighbour puts up a deal every eighth day. Investigate with your own time, negotiate a condition, walk away or win support by making good a lost deposit. Profits and losses reach your family and your partner at dawn.
-* Use both pans of a working balance to weigh the bronze. A good weighing earns a share on a profitable sale. Your book keeps the last twelve dealings and a returning partner remembers the last one.
-* Choose the land of an imagined town. Three regions and five sites set its staple trade, sunlight and weather. Towns already saved keep their old market slots and climate.
-* Find public commissions by their samples in the square or on foot. On market day buyers come to the counters. Gardens, regional awnings, cloud shadows, drifting rain and snow change the view from the street.
-* Open the offline game with fewer pictures to decompress up front. Road plans and other previews reuse the frozen catalogue. The renderer avoids an unnecessary second scene at the start and responds sooner after a slow first frame.
-* Rebuild both server entry points during staging and include the original sound assets and hashes in the appropriate source packages.
 
 ## 4.9.0 · Weak graphics chips, and Firefox
 

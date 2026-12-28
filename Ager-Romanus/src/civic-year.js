@@ -115,7 +115,7 @@ function recordLegacy(w,ctx){
   ctx.report('politics',localCase(w)[0],epilogue(w),'significant');
 }
 
-// Live state and presentation effects for the Rust clock. Read the roll after
+// Live state and presentation effects for the engine’s clock. Read the roll after
 // the day's events: births, deaths and orders can change it during a batch.
 export function civicBindings(w,ctx){
  const plea=i=>w.civic.roll.pleas[i],note=i=>w.civic.roll.notes[i];

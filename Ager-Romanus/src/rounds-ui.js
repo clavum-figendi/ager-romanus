@@ -78,10 +78,11 @@ export function createRounds({ renderer, world, definitions, reduced, notify, cu
   }
   // The door and the desk open the same case. Show only meetings that
   // belong to this house or public building and are still actionable.
-  function interiorLinks(indoors) {
+  // Whoever stands in the room speaks for himself.
+  function interiorLinks(indoors, present = []) {
     const w = world();
     if (!w.constitution) return '';
-    return roundStops(w).filter(s => (s.private || s.id.startsWith('case-')) &&
+    return roundStops(w).filter(s => (s.private || s.id.startsWith('case-')) && !present.includes(s.id) &&
       atVenue(w, definitions(), s.id, { indoors })).map(s =>
       `<p class="walk-quiet"><button type="button" class="secondary" data-action="${s.private ? 'private-hearing' : 'on-site'}" data-case="${e(s.id)}">${s.private ? 'Private hearing' : 'Open case'} · ${e(s.title)}</button></p>`).join('');
   }
