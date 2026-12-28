@@ -57,7 +57,7 @@ export class Soundscape {
   this.voices=new Set();this.beds=new Set();this.place=null;this.buffers=new Map();this.beat=0;this.nextBeat=0;this.destroyed=false;this.score=null;
   const bank={load:key=>this.clip(key),drop:key=>this.clips.delete(key)};
   this.town=new TownBed({...bank,random:()=>this.random()});this.situations=new SituationScore(bank);
-  this.inTown=false;this.fighting=false;this.roofed=false;this.closeLook=new CloseLook();this.detail=null;this.detailAfter=0;this.lastStreetTurn=-Infinity;
+  this.inTown=false;this.fighting=false;this.roofed=false;this.closeLook=new CloseLook();this.nearby=[];this.detail=null;this.detailAfter=0;this.lastStreetTurn=-Infinity;
  }
  setMix(values){
   if(!values||typeof values!=='object'||Array.isArray(values))throw new Error('Invalid audio mix');
@@ -109,7 +109,7 @@ export class Soundscape {
   if(!Object.hasOwn(SCORES,view)||view===this.view)return;
   if(view==='title'||this.view==='title'){this.stopSamples();this.stopRain();}
   else {this.stopAudition();this.stopAmbience();}
-  this.district=[];this.nextStreet=0;this.view=view;this.closeLook.clear();
+  this.district=[];this.nearby=[];this.nextStreet=0;this.view=view;this.closeLook.clear();
   if(view==='title')this.situations.forget();
   if(this.ctx){this.beat=0;this.nextBeat=this.ctx.currentTime+.2;this.score?.select(view);}
  }
@@ -219,7 +219,7 @@ export class Soundscape {
   g.connect(panner);panner.connect(this[bus]);this.voices.add(source);this.samples.add(source);
   if(preview)preview.source=source;
   else if(bus==='ambience')this.ambientVoices.set(source,g.gain);
-  if(detail){detail.source=source;detail.gain=g.gain;}
+  if(detail){detail.source=source;detail.gain=g.gain;detail.pan=panner.pan;}
   source.onended=()=>{
    source.disconnect();filter?.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);
    this.ambientVoices.delete(source);
@@ -290,14 +290,23 @@ export class Soundscape {
   return true;
  }
  /** The town as it is heard: whether time runs, the weather, and the buildings near the camera as [{clip,pan,near}] (near 0..1). */
- setAmbience({paused=this.paused,weather=this.weather,district=this.district,hour=this.hour,inTown=this.inTown,fighting=this.fighting,roofed=this.roofed,camera=null,works=[]}={}){
+ setAmbience({paused=this.paused,weather=this.weather,district=this.district,hour=this.hour,inTown=this.inTown,fighting=this.fighting,roofed=this.roofed,camera=null,works=[],nearby=[]}={}){
   if(paused&&!this.paused)this.stopAmbience();
   // The hour of the town's light, when it turns: {night 0..1, dawn, warm}. Null under the fixed afternoon.
   this.hour=hour&&Number.isFinite(hour.night)?{night:hour.night,dawn:!!hour.dawn,warm:!!hour.warm}:null;
   this.paused=!!paused;this.weather=typeof weather==='string'?weather:'fair';this.district=Array.isArray(district)?district.filter(d=>d&&Object.hasOwn(CLIPS,d.clip)&&Number.isFinite(d.pan)&&Number.isFinite(d.near)).slice(0,8):[];
   // `inTown`: the town governed is before the player, not a neighbour's. A fight is heard though the calendar stands.
   this.inTown=!!inTown;this.fighting=!!fighting;this.roofed=!!roofed;
-  if(this.ctx){this.closeLook.look(this.ctx.currentTime,this.view==='city'&&!this.paused?camera:null,works);if(this.detail&&this.detail.tile!==this.closeLook.at?.tile)this.dropDetail();}
+  this.nearby=camera?.afoot&&!this.paused&&!this.night&&!roofed&&!fighting&&this.weather!=='storm'?nearby:[];
+  if(this.ctx){
+   const now=this.ctx.currentTime;
+   this.closeLook.look(now,this.view==='city'&&!this.paused?camera:null,works);
+   if(this.detail?.street){
+    const at=this.nearby.find(d=>d.id===this.detail.street.id&&d.clip===this.detail.street.clip);
+    if(!at||at.near<.08)this.dropDetail();
+    else this.detail.pan?.setTargetAtTime(at.pan,now,.13);
+   }else if(this.detail&&this.detail.tile!==this.closeLook.at?.tile)this.dropDetail();
+  }
   this.syncRain();this.syncTown();
  }
  get night(){return (this.hour?.night??0)>.6;}
@@ -339,6 +348,20 @@ export class Soundscape {
  }
  stopRain(){const rain=this.rain;if(!rain)return;this.rain=null;clearTimeout(rain.ending);try{rain.source?.stop();}catch{}rain.source?.disconnect();rain.level.disconnect();}
  /** Now and then a sound of the street nearest the camera, and thunder in a storm. Silent while time stands still. */
+ // A passing wagon has a short window. Leave room for it between calls
+ // without playing over a close-up, a warning, or a full sound scene.
+ listenOnFoot(now){
+  if(!this.nearby.length||this.view!=='city'||this.detail||now<this.detailAfter||this.situations.inScene||now<this.lastStreetTurn+5)return false;
+  const eligible=d=>d.near>.21&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-28;
+  const at=this.nearby.find(d=>d.clip==='street-cart'&&eligible(d))??this.nearby.find(eligible);
+  if(!at)return false;
+  const detail=this.detail={street:at,source:null}, near=at.near;
+  this.lastStreetTurn=now;this.lastStreet=at.clip;this.lastCue.set('street:'+at.clip,now);
+  this.nextStreet=now+9+this.random()*7;
+  const level=(.1+.32*near*near)*(this.weather==='rain'?.52:1);
+  this.sample(at.clip,{bus:'ambience',level,near,pan:at.pan,detail}).then(ok=>{if(!ok&&this.detail===detail)this.detail=null;});
+  return true;
+ }
  street(now){
   if(this.paused||this.view==='title'||this.mix.ambience<=0)return;
   if(this.weather==='storm'){
@@ -349,7 +372,7 @@ export class Soundscape {
    return;
   }
   this.nextThunder=0;
-  if(this.lookClosely(now))return;
+  if(this.listenOnFoot(now)||this.lookClosely(now))return;
   if(now<this.nextStreet||!['city','hinterland'].includes(this.view)||!this.district.length)return;
   this.nextStreet=now+(this.view==='hinterland'?13:9)+this.random()*12;this.lastStreetTurn=now;
   // Let the rain fill the distance. Leave space between calls from a solitary source.

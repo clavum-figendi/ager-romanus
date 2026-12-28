@@ -70,7 +70,7 @@ import { buildingPreview } from './building-previews.js';
 import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
 import { SOUNDS, MUSIC, eventCue, districtClip, countryClip, ruralSounds } from './city-sounds.js';
-import { earshot } from './sound-routing.js';
+import { earshot, streetSources } from './sound-routing.js';
 import { situationsOf } from './situations.js';
 import { nextPoll } from './polity/government.js';
 import { skyOf, pavedStreets } from './scene-model.js';
@@ -3802,7 +3802,8 @@ function frame(time) {
     const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, scale = scaleNow(), inCity = scale === 'city', { district, works } = inCity ? districtSounds(context) : { district: overCountry() ? countryHeard() : scale === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);
     updateLandmarks(); matters.refresh(!!visit.at || walkabout.active || viewLevel !== 'city'); matters.check();
-    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
+    const nearby = inCity && !indoors() && !remote.view ? streetSources(world.map, context, renderer.activity?.actors) : [];
+    sound.setAmbience({ nearby, paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
     sound.setSituations(soundSituations());
     lastDistrict = time;
   }

@@ -14,7 +14,7 @@ import {tmpdir} from 'node:os';
 import {deflateRawSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
-export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|plates|colony-relief|landforms)\.js$/;
+export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|street-media|plates|colony-relief|landforms)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
  'audio/ogg':{mime:'audio/ogg',ext:'ogg',args:['-c:a','libvorbis','-q:a','1'],settings:'ffmpeg libvorbis -q:a 1'},
  'image/png':{mime:'image/webp',ext:'webp',args:['-c:v','libwebp','-quality','90','-compression_level','6'],settings:'ffmpeg libwebp -quality 90'}
@@ -49,9 +49,9 @@ export function mediaBlocks(media,compact=false,apart=new Map()){
   return `<script type="application/octet-stream" id="ager-media-${m.id}"${size} data-mime="${m.mime}">${body}</script>`;
  }).join('\n')+`<script type="application/json" id="ager-media-manifest">${JSON.stringify([...manifest,...beside])}</script>`;
 }
-/** The background script (src/background.js), complete in itself. */
-export async function backgroundScript(root){
- const result=await build({entryPoints:[resolve(root,'src/background.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'none'});
+/** A self-contained worker for either build. */
+export async function backgroundScript(root, entry='background'){
+ const result=await build({entryPoints:[resolve(root,'src',entry+'.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'none'});
  return Buffer.from(result.outputFiles[0].contents);
 }
 /** Takes the numbers of the 3D models out of their module: one binary file, compressed here because no server is sure to do it. */

@@ -58,3 +58,11 @@ test('the asked-for quality is kept to, and the chip is left time for the page',
   assert.equal(pace.rest(true, true), 15, 'a hand on the map waits for nothing else'); const late = new Pace({ gpu: INTEL, level: 4 }); feed(late, 5000, 5); assert.equal(late.rest(true), 160);
   assert.equal(pace.lag, 2500); towns(pace, 200, 4); assert.equal(Math.round(pace.lag), 6000); const slowest = new Pace({ gpu: INTEL, level: 4 }); towns(slowest, 9000, 4); assert.equal(slowest.lag, 30000);
 });
+
+test('a moving street can use the next refresh after the fence clears', () => {
+  const pace = new Pace();
+  pace.done(29, true);
+  assert.equal(pace.rest(true, true), 0);
+  assert.equal(pace.rest(true), 29 * 1.25);
+  assert.equal(pace.rest(false), 29 * 1.25);
+});

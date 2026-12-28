@@ -118,7 +118,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   if(colored&&shape==='cylinder')shape='solid';
   if(colored&&shape==='tunic')shape='robe';
   const surface=colored?(shape==='robe'?'cloth':'figure'):m;
-  const key=`${shape}/${surface}`;if(!parts.has(key))parts.set(key,[]);const list=parts.get(key),p={x,y,z,sx,sy,sz,rx,ry,rz,limb,carried:shape==='pot'};list.push({a,p,m});a.parts.push(p);return p;
+  const key=`${shape}/${surface}`;if(!parts.has(key))parts.set(key,[]);const list=parts.get(key),p={x,y,z,sx,sy,sz,rx,ry,rz,limb};list.push({a,p,m});a.parts.push(p);return p;
  };
  // Townsfolk: tunic and belt, long stola and palla for women, togas for a few
  // citizens on business, children, hair and hats; some carry amphorae or baskets.
@@ -129,7 +129,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  // Townspeople and drivers are also listed by dress and place, for the bodies shown near a walker (street-company.js).
  const person=(a,color,role=null)=>{
   const from=a.parts.length,v=figure(a,color,role);
-  for(const p of a.parts.slice(from))p.body=!p.carried;
+  // The replacement has its own loads tied to its skeleton. Retire the map figure's jar as well.
+  for(const p of a.parts.slice(from))p.body=true;
   (a.bodies??=[]).push({v,color,from,x:0,y:0,z:0});
  };
  const figure=(a,color,role)=>{
@@ -260,7 +261,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   for(const side of [-1,1])part(a,'sphere',face,side*.046*s,(mule?.33:.245)*s,.17*s,(mule?.012:.028)*s,(mule?.035:.01)*s,.017*s,0,0,side*.25);
   part(a,'sphere',cow?'leather':'dark',0,(mule?.25:.205)*s,.213*s,.035*s,.024*s,.031*s);part(a,'sphere',cow?'hairBrown':mule?'hair':'wool',0,.155*s,-.151*s,.02*s,.036*s,.021*s);
   if(cow)for(const sign of [-1,1])part(a,'cone','linen',sign*.05*s,.28*s,.17*s,.013,.07,.013,0,0,-sign*.7);
-  for(const p of a.parts.slice(from)){p.x+=ox;p.z+=oz;}
+  for(const p of a.parts.slice(from)){p.x+=ox;p.z+=oz;p.body=true;}
  };
  const hungLeg=(a,x,y,z,r,len,side)=>{part(a,'capsule','door',x,y,z,r,len,r,0,0,0,side).joint=len/2;};
  const cart=a=>{

@@ -96,6 +96,29 @@ function texture(kind,size=512){
 }
 /** What each material is made of, where that differs from the picture the simpler renderer paints on it. */
 const FORGED={rock:'karst',crag:'karst',wheat:'tilth',door:'wood',trunk:'bark',marble:'marble',pot:'clay',bank:'earth',sand:'earth',marsh:'grass',wool:'linen',crop:null,reed:null,water:null,sea:null};
+// A wheel-thrown vessel unrolls onto one strip. The bands go round the
+// belly without floating free of its curve. The last rows darken the throat.
+function slipware(){
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
+ const c=canvas.getContext('2d');
+ c.fillStyle='#be774e';c.fillRect(0,0,512,256);
+ for(const [y,h,ink]of [[0,18,'#623a2a'],[25,3,'#e1a563'],[102,4,'#653222'],[111,43,'#542c22'],[160,3,'#733525'],[177,5,'#693823'],[190,9,'#562e21'],[207,49,'#38241c']]){
+  c.fillStyle=ink;c.fillRect(0,y,512,h);
+ }
+ c.fillStyle=c.strokeStyle='#e2b275';c.lineWidth=3;
+ c.beginPath();
+ for(let i=0;i<16;i++){
+  const x=i*32;
+  c.moveTo(x,143);c.lineTo(x+16,121);c.lineTo(x+32,143);
+  c.fillRect(x+14,136,4,4);
+ }
+ c.stroke();
+ for(let i=0;i<4200;i++){
+  c.fillStyle=i%2?'rgba(75,35,16,.09)':'rgba(255,217,161,.08)';
+  c.fillRect(noise(i,1)*512,noise(i,2)*256,noise(i,3)*18,1);
+ }
+ const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+}
 export function createMaterials(quality,renderer=null){
  const maps={},materials={},time={value:0};
  // Small touch screens hold half the detail in a quarter of the memory.
@@ -167,6 +190,8 @@ export function createMaterials(quality,renderer=null){
  make('ivy','#4f6b34');make('dark','#343b30');
  make('leaf','#5b7638');make('leafLight','#86a05a');make('cypress','#2f4d34');make('olive','#8e9d72');make('shrub','#55703a');make('flowerR','#c8553f');make('flowerY','#e3c457');make('flowerW','#efe9d8');make('trunk','#756047','wood');make('crop','#dbc47c');make('reed','#7f8c4b');
  make('linen','#f4e7c4','linen');make('red','#a9553c','linen');make('purple','#765170','linen');make('sage','#6c8b7b','linen');make('skin','#bb9069');make('hair','#2b2018');make('hairBrown','#5d3d24');make('hairGrey','#9b958a');make('toga','#f3eee0','linen');make('tunicBlue','#557693','linen');make('leather','#5c3b22');make('bronze','#b08544',null,{roughness:.45,metalness:.55});make('marble','#efe9dc','plaster');make('gold','#d9b25a',null,{roughness:.35,metalness:.7});make('wool','#eee3c9');make('cattle','#81593b');make('pot','#bd7953');make('iron','#53605a',null,{roughness:.7});
+ maps.slipware=slipware();
+ materials.slipware=new THREE.MeshStandardMaterial({map:maps.slipware,roughness:.72});
  const water=make('water','#5faeb0','water',{roughness:.18,metalness:.3,transparent:true,opacity:.93});
  const sea=make('sea','#3f879c','water',{roughness:.18,metalness:.3,transparent:true,opacity:.95});
  if(quality!=='economy')water.onBeforeCompile=shader=>{
@@ -265,12 +290,23 @@ function fieldstone(){
  const reach=(x,y,z)=>{let k=1;for(const [a,b,c,d] of planes)k=Math.min(k,d/Math.max(.01,x*a+y*b+z*c));
   const bed=(y+.22*x+.1*wave(x,y,z))*6.5,ledge=Math.abs(bed-Math.floor(bed)-.5);return k*(1+.07*wave(x,y,z)+.03*wave(x*2.7,y*2.7,z*2.7)+.014*wave(x*7.1,y*7.1,z*7.1))-.05*Math.max(0,1-ledge*7);};
  const cut=detail=>{const stone=new THREE.IcosahedronGeometry(1,detail),p=stone.attributes.position,n=stone.attributes.normal,v=new THREE.Vector3(),s=new THREE.Vector3(),t=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),e=detail>2?.03:.2;
+  // IcosahedronGeometry repeats each corner. Share identical corners,
+  // including their UVs so the texture seam stays split. Cut each once.
+  const seen=new Map(),index=[],uv=stone.attributes.uv;
   for(let i=0;i<p.count;i++){
+   const key=[p.getX(i),p.getY(i),p.getZ(i),uv.getX(i),uv.getY(i)].join('/');
+   if(seen.has(key)){index.push(seen.get(key));continue;}
+   const j=seen.size;
+   seen.set(key,j);index.push(j);uv.copyAt(j,uv,i);
    v.fromBufferAttribute(p,i).normalize();s.set(...(Math.abs(v.y)>.999?[1,0,0]:[-v.z,0,v.x])).normalize();t.crossVectors(v,s);const at=(q,u,w)=>{q.copy(v).addScaledVector(s,u).addScaledVector(t,w).normalize();return q.multiplyScalar(reach(q.x,q.y,q.z));};
    // The slope is read from the shape itself, so beds and arrises stay crisp however few the faces.
    at(a,e,0).sub(at(b,-e,0));const along=a.clone();at(a,0,e).sub(at(b,0,-e));along.cross(a).normalize();if(along.dot(v)<0)along.negate();
-   n.setXYZ(i,along.x,along.y,along.z);v.multiplyScalar(reach(v.x,v.y,v.z));p.setXYZ(i,v.x,v.y,v.z);
+   n.setXYZ(j,along.x,along.y,along.z);v.multiplyScalar(reach(v.x,v.y,v.z));p.setXYZ(j,v.x,v.y,v.z);
   }
+  for(const [name,attr] of Object.entries(stone.attributes)){
+   stone.setAttribute(name,new THREE.BufferAttribute(attr.array.slice(0,seen.size*attr.itemSize),attr.itemSize));
+  }
+  stone.setIndex(index);
   return stone;};
  const stone=cut(8);stone.userData.plain=cut(1);return stone;
 }
@@ -284,6 +320,9 @@ export function createGeometries(detail='economy'){
    ? [[.02,0],[.07,.035],[.09,.12],[.065,.18],[.035,.2],[.035,.24]]
    : [[.02,0],[.09,.12],[.035,.24]];
  const pot=new THREE.LatheGeometry(scatter.map(([r,y])=>new THREE.Vector2(r,y)),hi?24:4);
+ // One intermediate silhouette for the foreground on software. Reserve
+ // the fine lathe for individual vessels or the high-detail path.
+ const fieldJar=new THREE.LatheGeometry([[.049,0],[.088,.135],[.045,.198],[.046,.24]].map(([r,y])=>new THREE.Vector2(r,y)),8);
  // The same jar turned finer, for scenes with the imported art, where the walker passes close to it.
  const jar=new THREE.LatheGeometry((hi?[[.0,.004],[.02,0],[.026,.008],[.05,.03],[.074,.062],[.087,.1],[.088,.13],[.078,.158],[.054,.183],[.036,.198],[.033,.216],[.037,.23],[.046,.236],[.046,.243],[.036,.243],[.03,.226],[.03,.2]]:[[.02,0],[.074,.055],[.088,.13],[.034,.2],[.045,.24]]).map(([r,y])=>new THREE.Vector2(r,y)),hi?26:10);
  const profilePot = hi
@@ -320,6 +359,14 @@ export function createGeometries(detail='economy'){
  const profile=[[.009,0],[.012,.014],[.029,.061],[.03,.074],[.026,.084],
   [.011,.094],[.011,.108],[.014,.11],[.014,.114],[.008,.114],[.008,.091],[0,.089]];
  const amphora=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),hi?32:16);
+ // One UV scale for both vessel profiles, including the recessed lip.
+ for(const [shape,points,height] of [[forumPot,profilePot,.24],[amphora,profile,.114]]){
+  const {uv}=shape.attributes;
+  for(let i=0;i<uv.count;i++){
+   const j=i%points.length;
+   uv.setY(i,j>=points.length-3?.81+(j-points.length+3)*.094:.79*points[j][1]/height);
+  }
+ }
  const handle=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
   new THREE.Vector3(.009,.105,0),new THREE.Vector3(.022,.103,0),
   new THREE.Vector3(.025,.095,0),new THREE.Vector3(.021,.083,0)
@@ -346,7 +393,7 @@ export function createGeometries(detail='economy'){
   // Beyond a street's length the plain twins stand in for the turned and leafy shapes (tiers.js).
   sphere.userData.plain=new THREE.IcosahedronGeometry(1,1);column.userData.plain=new THREE.CylinderGeometry(1,1,1,8,1,false);jar.userData.plain=new THREE.LatheGeometry([[.02,0],[.074,.055],[.088,.13],[.034,.2],[.045,.24]].map(([r,y])=>new THREE.Vector2(r,y)),7);
  }
- return {...heads,bush:hi?leafyBush(foliage):foliage,boulder:hi?fieldstone():sphere,tuft:tussock(tussock(null,4),13),forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:squared(new THREE.BoxGeometry(1,1,1)),drum:new THREE.CylinderGeometry(1,1,1,hi?28:8),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+ return {...heads,fieldJar,bush:hi?leafyBush(foliage):foliage,boulder:hi?fieldstone():sphere,tuft:tussock(tussock(null,4),13),forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:squared(new THREE.BoxGeometry(1,1,1)),drum:new THREE.CylinderGeometry(1,1,1,hi?28:8),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 /** The shapes of figures seen from high up, where a man is a dozen dots tall: rounded still, with a fifth of the faces. */
 export function farGeometries(){

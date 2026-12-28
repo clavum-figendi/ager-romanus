@@ -148,15 +148,23 @@ export class Renderer{
    const gliding=!this.walk&&!!this.world&&this.rig.update(Math.min(.3,passed));if(gliding)this.updateCamera();
    // On foot the walker moves on the wall clock, whether or not the calendar is running.
    const afoot=!!this.walk?.update(dt);if(afoot)this._dirty=true;
+   // Hysteresis keeps rapid key taps and drags from reallocating every frame.
+   if(this.walk&&(afoot||this.pointer?.dragged))this.lastStride=t;
+   const moving=!!this.walk&&!this.photoMode&&t-this.lastStride<240;
+   if(this.streetBusy&&!moving)this._dirty=true;
    // Stepping back over a threshold returns the walker to the street.
    if(this.indoor?.left){this.leaveInterior();this.onIndoor?.(null);}
    if(this.stale&&(this.paused||t>=this.restUntil))this.setWorld(this.world);
    if(this.lightPhase()!==null)this.applyLight();
    if(this.feedbackUntil){const f=(t-this.feedbackStart)/900;if(f>=1){this.feedbackMesh.visible=false;this.feedbackUntil=false;}else{this.feedbackMesh.scale.setScalar(1+f*.9);this.feedbackMaterial.opacity=(1-f)*.65;}this.touch();}
-   // At most thirty pictures a second, and never so many that the page has no share of the chip. A still scene is drawn only when dirty.
+   // Keep the map cadence when idle and indoors. Never submit two frames together.
    const free=this.gpuReady();// asked at every turn, or the wait below would be counted as the chip's own time
-   if(free&&this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>this.pace.rest(active||afoot,gliding||this.pointer?.dragged||this.fingers.size>1))&&!this.compiling){if(this.activity){this.activity.night=this.hourLight?.night??0;this.activity.afoot=this.company?this.companyRound():null;this.activity.crafts=!!this.art?.house;this.activity.sight=this.walk&&!this.indoor?this.walk.sight(this.pace.at.sight):null;}this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.life?.update(this.animationTime,this.world,this.hourLight?.night);this.meet();this.battlefield?.update(dt*(this.battlefield.live?1:active?1:0),this.walk?this.walk.camera.position:this.target,this.walk?0:this.span);this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
-   if(active||afoot||gliding||this.feedbackUntil||this.dirty)this.scheduleFrame();
+   const delay=this.pace.rest(active||afoot,gliding||moving&&!this.indoor||this.pointer?.dragged||this.fingers.size>1);
+   if(free&&this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>delay)&&!this.compiling){
+    if(moving!==!!this.streetBusy&&this.software&&this.resolution!=='ultra'&&this.quality!=='low'){this.streetBusy=moving;this.resize();}
+    this.life?.update(this.animationTime,this.world,this.hourLight?.night);
+    this.meet();this.battlefield?.update(dt*(this.battlefield.live?1:active?1:0),this.walk?this.walk.camera.position:this.target,this.walk?0:this.span);this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
+   if(active||afoot||gliding||this.streetBusy||this.feedbackUntil||this.dirty)this.scheduleFrame();
   };
   Object.defineProperty(this,'dirty',{configurable:true,get:()=>this._dirty,set:value=>{this._dirty=!!value;if(value){this.change=2;this.scheduleFrame();}}});this.dirty=true;
  }
@@ -181,7 +189,8 @@ export class Renderer{
  scheduleFrame(){if(this.frame&&!this.raf&&!this.destroyed&&this.visible&&!document.hidden&&!this.contextLost)this.raf=requestAnimationFrame(this.frame);}
  resize(){if(this.destroyed||this.canvas.hidden)return;const r=this.canvas.getBoundingClientRect();this.width=Math.max(1,r.width);this.height=Math.max(1,r.height);// The canvas backing store is CSS size × pixel ratio; compare like with like or every call reallocates it.
   const ratio=pixelDensity(this.width,this.height,window.devicePixelRatio,this.resolution??this.pace.at[this.walk?'road':'density'],this.webgl.capabilities.maxTextureSize);
-  const w=Math.floor(this.width*ratio),h=Math.floor(this.height*ratio);
+  const scale=this.walk&&this.streetBusy&&!this.photoMode?Math.min(ratio,.77,Math.sqrt(440000/(this.width*this.height))):ratio;
+  const w=Math.max(1,Math.floor(this.width*scale)),h=Math.max(1,Math.floor(this.height*scale));
   if(this.canvas.width!==w||this.canvas.height!==h)this.webgl.setSize(w,h,false);
   this.walk?.resize();this.updateCamera();}
  get span(){return this.rig.span;}set span(v){this.rig.span=v;}
@@ -320,10 +329,10 @@ export class Renderer{
  /** Where, and how far round, people are shown as bodies and not as figures: about the walker, or about the middle of a close view. */
  companyRound(){
   if(this.quality==='low'||this.indoor)return null;
-  if(this.walk)return{x:this.walk.camera.position.x,z:this.walk.camera.position.z,reach:Math.min(COMPANY_REACH,this.pace.at.street)};
+  if(this.walk)return{x:this.walk.camera.position.x,z:this.walk.camera.position.z,reach:Math.min(this.budget==='economy'?4:COMPANY_REACH,this.pace.at.street)};
   return this.budget==='high'&&this.span<this.pace.at.bodies?{x:this.target.x,z:this.target.z,reach:2+this.span*Math.max(1,.62*this.width/this.height)}:null;
  }
- closeFigures(){return this.quality!=='low'&&(!!this.walk||this.span<this.pace.at.figures);}
+ closeFigures(){return this.quality!=='low'&&(this.walk?this.budget!=='economy':this.span<this.pace.at.figures);}
  rebuildActivity(){this.smokes=this.world?.map?happenings(this.world,this.definitions).find(h=>h.scene==='horizon')?.ways:null;const resume=this.tracking&&this.unit?.journey?.grain;this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures,this.art,this.held??null);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);if(resume)this.trackGrain();}
  /** While a scene is played in the town, nothing else of its size goes on at that parcel. */
  hold(tile){if(this.held===tile)return;this.held=tile;if(this.world?.map)this.rebuildActivity();}
@@ -378,19 +387,35 @@ export class Renderer{
   * Steps down into the town at eye level (scene-walk.js). `at` may name a parcel point {x,z,heading}; without one the
   * walker is set down in the street by the forum. Returns false where there is no town to stand in.
   */
- enterWalk(at=null){if(this.destroyed||!this.world?.map)return false;this.walker??=createWalk(this);if(!this.walker.enter(at))return false;this.walk=this.walker;this.walkSeen=null;this.selectUnit(null);this.updateMarkers();this.canvas.style.cursor='crosshair';this.lastFrame=null;this.resize();this.dirty=true;return true;}
+ enterWalk(at=null){if(this.destroyed||!this.world?.map)return false;this.walker??=createWalk(this);if(!this.walker.enter(at))return false;this.walk=this.walker;this.lastStride=-Infinity;this.walkSeen=null;this.selectUnit(null);this.updateMarkers();this.canvas.style.cursor='crosshair';this.lastFrame=null;this.resize();this.dirty=true;return true;}
  /** Returns to the map, looking down on the place the walker stood. */
  /** Bodies for the people near the eye, made the first time anybody is seen from close by. */
  meet(){
+  if(this.activity&&this.closeFigures()!==this.detailedFigures){
+   // The population and its order are independent of mesh detail. Retain
+   // the selected actor across the switch without dispatching a deselection.
+   const index=this.activity.actors.indexOf(this.unit);
+   this.unit=null;
+   this.rebuildActivity();
+   this.unit=this.activity.actors[index]??null;
+   this.followUnit();
+  }
   const round=this.companyRound();
+  if(this.activity){
+   this.activity.night=this.hourLight?.night??0;
+   this.activity.afoot=round;
+   this.activity.sight=this.walk&&!this.indoor?this.walk.sight(this.pace.at.sight):null;
+   this.activity.crafts=!!this.art?.house;
+   this.activity.update(this.animationTime,this.walk?this.walk.survey:this.camera);
+  }
   if(!round){if(this.company)this.company.group.visible=false;return;}
   const home=this.world?.geography?.placeId;if(this.company&&(this.companyArt!==this.art||this.companyHome!==home)){this.company.dispose();this.company=null;}
-  if(!this.company){this.companyArt=this.art;this.companyHome=home;this.company=createCompany(this.scene,this.budget!=='economy',120,{world:this.world,art:this.art});this.touch();return;}
+  if(!this.company){this.companyArt=this.art;this.companyHome=home;this.company=createCompany(this.scene,this.budget!=='economy',120,{world:this.world,art:this.art,redraw:()=>{if(!this.destroyed)this.touch();}});}
   this.company.group.visible=true;
   // From the map a face is made out only when the view is brought right down to the street.
-  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime);
+  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime,this.walk?.camera);
  }
- leaveWalk(){if(!this.walk)return;this.leaveInterior();const at=this.walk.info();if(this.unit)this.selectUnit(null);this.walk.leave();this.walk=null;this.resize();this.landscape?.updateView?.(this.camera,null,this.pace.at);this.rig.set({x:at.x,z:at.z});this.updateCamera();this.updateMarkers();this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
+ leaveWalk(){if(!this.walk)return;this.leaveInterior();const at=this.walk.info();if(this.unit)this.selectUnit(null);this.walk.leave();this.walk=null;this.streetBusy=false;this.resize();this.landscape?.updateView?.(this.camera,null,this.pace.at);this.rig.set({x:at.x,z:at.z});this.updateCamera();this.updateMarkers();this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
  /** Movement keys of the walk: forward, back, left, right, turn-left, turn-right, run. */
  walkKey(name,down){this.walk?.key(name,down);}
  /** Sets the walker's place and gaze directly, for tours and tests. */
@@ -415,7 +440,7 @@ export class Renderer{
  }
  /** The client's own ruling on a parcel for the work in hand; without one the marker falls back to the plain hint. */
  setPlacementTest(test){this.placementTest=test;}
- setPhotoMode(value){this.photoMode=!!value;this.updateMarkers();if(this.photoMode)this.unitRing.visible=false;this.dirty=true;}
+ setPhotoMode(value){this.photoMode=!!value;if(this.walk)this.resize();this.updateMarkers();if(this.photoMode)this.unitRing.visible=false;this.dirty=true;}
  feedback({type='build',tile,ok=true}={}){const t=this.world?.map.tiles[tile];if(!t)return;this.feedbackMesh.position.set(t.x+.5,this.ground(t.x+.5,t.y+.5)+.06,t.y+.5);this.feedbackMaterial.color.set(ok?'#ffe49a':'#ea795a');this.feedbackStart=performance.now();this.feedbackUntil=true;this.feedbackMesh.visible=true;this.touch();}
  updateMarkers(){
   if(!this.ghost)return;
@@ -449,7 +474,7 @@ export class Renderer{
  /** A picture of the whole town is rare and its cost decides the level: look for its end more often than the screen does. */
  watch(){if(!this.destroyed&&this.gpuFence&&!this.contextLost&&!this.gpuReady())setTimeout(()=>this.watch(),4);}
  /** Fine grass and corn stand round (x, z), or nowhere; the coarser tufts of the open country give place to them. */
- standGrass(x,z){if(!this.turf)return;this.turf.follow(x,z);this.art.materials.flora.uniforms.clearing.value.set(x??0,z,x===null?0:this.turf.reach*.8);}
+ standGrass(x,z){if(!this.turf)return;this.turf.follow(x,z,this.walk?.camera);this.art.materials.flora.uniforms.clearing.value.set(x??0,z,x===null?0:this.turf.reach*.8);}
  /** One picture through the eye in use. Shadows of the map view lie round what the eye is set on, no farther than they can be made out. */
  paint(options){
   if(this.walk){const made=this.walk.draw(options);return made.stats?made:{stats:made,town:true,owed:false};}
@@ -457,15 +482,6 @@ export class Renderer{
   return this.lighting.draw(this,this.camera,{focus,radius,reach:radius*3.2,...options});
  }
  draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;if(!this.world?.map){this.webgl.clear();this._dirty=false;return;}const start=performance.now();if(!this.walk){this.landscape?.updateView?.(this.camera,null,this.pace.at);const close=this.span<3.6;this.standGrass(close?this.target.x:null,this.target.z);}
-  if(this.activity&&this.closeFigures()!==this.detailedFigures){
-   // The population and its order are independent of mesh detail. Retain
-   // the selected actor across the switch without dispatching a deselection.
-   const index=this.activity.actors.indexOf(this.unit);
-   this.unit=null;
-   this.rebuildActivity();
-   this.unit=this.activity.actors[index]??null;
-   this.followUnit();
-  }
   this.tune();
   let town=true,owed=false;
   if(this.walk||this.change===2||this.lighting.stale(this.eye))for(const o of [...this.landscape?.group.children??[],...this.country?.group.children??[]])o.traverse(part=>part.layers.set(MOVING.test(part.name)?0:STILL));

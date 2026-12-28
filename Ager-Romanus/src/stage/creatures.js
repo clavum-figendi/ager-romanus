@@ -180,8 +180,15 @@ function shield(tall, wide, bend, bone, at) {
   const rim = new THREE.TorusGeometry(1, .02, 5, 34), r = rim.attributes.position;
   for (let i = 0; i < r.count; i++) { const x = r.getX(i), y = r.getY(i), z = r.getZ(i); r.setXYZ(i, x * wide, y * tall, z * .9 - Math.min(1, x * x) * bend); }
   rim.computeVertexNormals();
+  // Follow the convex surface so the painted circle stays visible.
+  const band=new THREE.TorusGeometry(.55,.028,4,26);
+  if(bone===4){
+    const p=band.attributes.position;
+    for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)-(p.getX(i)**2-.28)*bend/.3+.012);
+    band.computeVertexNormals();
+  }
   return [part(face, bone, ['#ffffff', 2], at), part(rim, bone, [BRONZE], at), part(new THREE.CapsuleGeometry(.017, tall * 1.5, 3, 7), bone, ['#c9a66a'], at.clone().multiply(placed(0, 0, .024))), part(new THREE.SphereGeometry(.075, 12, 8), bone, [IRON], at.clone().multiply(placed(0, 0, .02, 0, 0, 0, 1, 1.35, .62))),
-    part(new THREE.TorusGeometry(.55, .028, 4, 26), bone, ['#c9a66a'], at.clone().multiply(placed(0, 0, .014 - bend * .28, 0, 0, 0, wide, tall, .3)))];
+    part(band, bone, ['#c9a66a'], at.clone().multiply(placed(0, 0, .014 - bend * .28, 0, 0, 0, wide, tall, .3)))];
 }
 const pole = (bone, x, z, long, head) => [part(new THREE.CylinderGeometry(.013, .015, long, 6), bone, ['#8a6a44'], placed(x, long / 2 + .02, z)), part(new THREE.CylinderGeometry(.006, .008, head, 5), bone, [IRON], placed(x, long + head / 2, z)), part(new THREE.ConeGeometry(.02, .1, 6), bone, [IRON], placed(x, long + head + .04, z, 0, 0, 0, 1, 1, .45))];
 /** Polybius 6.23: the hastatus with mail or breastplate, oval scutum, javelin and Spanish sword; and the men he met. */
@@ -191,13 +198,17 @@ function armed(kind, cell, bare) {
   const body = roman
     ? [...trunk(TUNIC), limb([0, 1.04, 0], [0, .5, .005], .146, .225, 0, TUNIC, { k: .05, flat: 1.1, hem: .56, fold: pleat(13, .012, 1) }), mass([0, 1.29, -.002], [.187, .222, .127], 1, shirt, { k: .05, fold: links }), limb([0, 1.1, 0], [0, .74, .003], .158, .19, 0, shirt, { k: .05, flat: 1.12, hem: .77, fold: links }), ...arms(), ...legs]
     : [...trunk(SKIN), mass([0, .96, 0], [.16, .13, .118], 0, trouser, { k: .05 }), ...arms(null, 0, SKIN), ...[1, -1].flatMap(s => { const l = s > 0 ? 7 : 9; return [limb([s * .095, .9, 0], [s * .1, .52, .012], .1, .076, l, trouser, { fold: pleat(9, .006, 2) }), limb([s * .1, .5, 0], [s * .1, .1, -.012], .072, .05, l + 1, trouser, { fold: (x, y) => .006 * Math.sin(y * 60) }), limb([s * .1, .05, -.03], [s * .108, .035, .13], .036, .03, l + 1, [LEATHER], { k: .025 })]; })];
-  const extra = [part(new THREE.TorusGeometry(.156, .014, 5, 22), 0, [LEATHER], placed(0, 1.04, 0, Math.PI / 2, 0, 0, 1.24, 1.06, 1.6)), ...shield(roman ? .58 : .62, roman ? .36 : .3, roman ? .13 : .03, 1, at), ...pole(1, -.34, .3, roman ? 1.42 : 1.95, roman ? .5 : .12),
+  return weld(sculpt([...portrait(bare, false), ...body], cell), ...equipment(kind, at));
+}
+function equipment(kind, at, kit = distantKit) {
+  const roman = kind !== 'bellator';
+  const extra = [part(new THREE.TorusGeometry(.156, .014, 5, 22), 0, [LEATHER], placed(0, 1.04, 0, Math.PI / 2, 0, 0, 1.24, 1.06, 1.6)), ...kit.shield(roman ? .58 : .62, roman ? .36 : .3, roman ? .13 : .03, 1, at), ...kit.pole(1, -.34, .3, roman ? 1.42 : 1.95, roman ? .5 : .12),
     // The sword hangs on the right, clear of the shield.
     part(new THREE.BoxGeometry(.05, .62, .02), 0, [LEATHER], placed(-.2, .74, .0, .22, 0, 0)), part(new THREE.CylinderGeometry(.014, .014, .13, 6), 0, ['#d6c6a2'], placed(-.2, 1.1, -.08, .22, 0, 0)), part(new THREE.SphereGeometry(.026, 8, 6), 0, ['#b98c4a'], placed(-.2, 1.17, -.095))];
   if (roman) {
     extra.push(...helm(kind === 'miles'), part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), 8, [BRONZE], placed(.1, .31, .008)));
   } else extra.push(part(new THREE.TorusGeometry(.073, .012, 6, 16, 5.4), 1, ['#d8a93f'], placed(0, 1.485, .012, Math.PI / 2 - .3, 0, -1.2, 1, 1.05, 1)));
-  return weld(sculpt([...portrait(bare, false), ...body], cell), ...extra);
+  return extra;
 }
 const skirt = (from, to, r0, r1, dye, n = 13, hem = to + .08) => limb([0, from, 0], [0, to, .005], r0, r1, 0, dye, { k: .05, flat: 1.1, hem, fold: pleat(n, .012, 1) });
 const belt = (dye = [LEATHER]) => part(new THREE.TorusGeometry(.152, .012, 5, 22), 0, dye, placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.5));
@@ -216,33 +227,79 @@ const jar = (bone, at, tall) => [part(new THREE.LatheGeometry([[.02, 0], [.05, .
  */
 const FOLK = {
   // A countryman in a straw hat, his tunic hitched up for work; a man of the road in a hooded cloak.
-  rusticus: (cell, bare) => weld(sculpt([...portrait(bare, true), ...trunk(TUNIC), skirt(1.04, .56, .148, .215, TUNIC, 11), ...arms(null), ...legs], cell), belt(['#8a7450']), brim(1.735, .235, .1, ['#c9ab68'])),
+  rusticus: (cell, bare) => weld(sculpt([...portrait(bare, true), ...trunk(TUNIC), skirt(1.04, .56, .148, .215, TUNIC, 11), ...arms(null), ...legs], cell), belt(['#8a7450']), ...fittings.rusticus()),
   paenula: (cell, bare) => sculpt([...portrait(bare, true), ...trunk(TUNIC), ...arms(CLOAK, .4), ...legs, skirt(1.04, .5, .146, .22, TUNIC), limb([0, 1.42, 0], [0, .62, 0], .2, .3, 1, CLOAK, { k: .05, flat: 1.12, hem: .72, fold: pleat(11, .012, 1.5) }), mass([0, 1.69, -.03], [.103, .125, .118], 2, CLOAK, { k: .02, fold: (x, y, z) => Math.max(0, z - .03) * 1.1 }), limb([0, 1.6, -.05], [0, 1.43, -.03], .1, .15, 1, CLOAK, { k: .06 })], cell),
   // The Greek mantle, over one shoulder and close about the body; a woman's girt dress with the hair bound up.
   himation: (cell, bare) => sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(), ...legs, limb([0, 1.16, 0], [0, .16, .01], .165, .215, 0, CLOAK, { k: .05, flat: 1.08, hem: .28, fold: (x, y, z) => .006 * Math.sin((x * .7 + y) * 34) + pleat(9, .008, 1.2)(x, y, z) }), limb([-.15, 1.02, .05], [.15, 1.45, .03], .09, .07, 1, CLOAK, { k: .06, fold: (x, y) => .008 * Math.sin((x - y) * 88) }), limb([.15, 1.46, .01], [.13, .78, -.1], .07, .1, 1, CLOAK, { k: .05, hem: .8 }), limb(onArm(1, 0), onArm(1, .32), .068, .078, 3, CLOAK, { k: .04 })], cell),
   chiton: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(TUNIC, .2), limb([0, 1.1, 0], [0, -.05, .01], .148, .235, 0, TUNIC, { k: .05, flat: 1.06, hem: .04, fold: pleat(19, .014, 1.1) }), limb([0, 1.24, 0], [0, 1.02, .005], .178, .19, 0, TUNIC, { k: .04, flat: 1.06, hem: 1.04, fold: pleat(17, .01, 1.4) }), mass([0, 1.7, -.115], [.05, .05, .05], 2, HAIR, { k: .03 })], cell), part(new THREE.TorusGeometry(.105, .008, 5, 20), 2, ['#a33d2a'], placed(0, 1.72, -.02, Math.PI / 2 - .35, 0, 0, .98, 1.12, 1))),
   // Carthage and her daughters: a long ungirt tunic with sleeves, a close cap, a short beard.
-  punicus: (cell, bare) => weld(sculpt([...portrait(bare, true), ...trunk(TUNIC), ...arms(TUNIC, .58), ...legs, limb([0, 1.2, 0], [0, .1, .005], .172, .225, 0, TUNIC, { k: .06, flat: 1.08, hem: .2, fold: pleat(10, .009, 1.1) }), mass([0, 1.585, .055], [.055, .05, .05], 2, HAIR, { k: .02 })], cell), pileus(1.7, .13, ['#ffffff', 2])),
+  punicus: (cell, bare) => weld(sculpt([...portrait(bare, true), ...trunk(TUNIC), ...arms(TUNIC, .58), ...legs, limb([0, 1.2, 0], [0, .1, .005], .172, .225, 0, TUNIC, { k: .06, flat: 1.08, hem: .2, fold: pleat(10, .009, 1.1) }), mass([0, 1.585, .055], [.055, .05, .05], 2, HAIR, { k: .02 })], cell), ...fittings.punicus()),
   // Gaul: coat, breeches, a checked cloak pinned at the shoulder, moustache and long hair.
   bracatus: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(TUNIC, .62), skirt(1.04, .64, .15, .205, TUNIC, 9), ...breeches(['#8a7350', 0]), mantle(.62, .23), limb([.12, 1.45, .05], [-.1, 1.36, .1], .06, .07, 1, CLOAK, { k: .04 }), mass([0, 1.62, -.07], [.08, .1, .05], 2, HAIR, { k: .03 }), mass([0, 1.603, .098], [.03, .008, .012], 2, HAIR, { k: .006 })], cell), belt(), part(new THREE.SphereGeometry(.022, 8, 6), 1, [BRONZE], placed(.1, 1.44, .1))),
   // Spain: a short white tunic with a coloured hem, a black cloak.
   sagatus: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), skirt(1.04, .54, .146, .215, TUNIC), ...arms(), ...legs, mantle(.78, .2)], cell), belt(['#7a2a20']), part(new THREE.TorusGeometry(.193, .011, 5, 26), 0, ['#8e2f24'], placed(0, .64, .003, Math.PI / 2, 0, 0, 1.1, 1, 1.6))),
   // Before Marius the lines were armed each at its own cost: a breastplate a span square and one greave; the young men with nothing but a wolf's skin.
-  hastatus(cell, bare) { return weld(sculpt([...portrait(bare, false), ...trunk(TUNIC), skirt(1.04, .5, .146, .225, TUNIC), ...arms(), ...legs], cell), belt(), ...shield(.58, .36, .13, 1, placed(.17, .98, .36, 0, .5, 0)), ...pole(1, -.34, .3, 1.42, .5), ...blade(), part(new THREE.BoxGeometry(.2, .2, .018), 1, [BRONZE], placed(0, 1.32, .125, -.06)), ...[1, -1].map(s => part(new THREE.BoxGeometry(.018, .3, .012), 1, [LEATHER], placed(s * .1, 1.33, .1, -.1, 0, s * .35))), ...helm(true), part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), 8, [BRONZE], placed(.1, .31, .008))); },
-  veles(cell, bare) { const at = placed(.2, 1.0, .3, 0, .5, 0); return weld(sculpt([...portrait(bare, true), ...trunk(TUNIC), skirt(1.04, .58, .146, .21, TUNIC, 11), ...arms(null), ...legs, mass([0, 1.72, -.01], [.098, .075, .12], 2, ['#6e6252', 0], { k: .02, fold: (x, y, z) => .006 * Math.sin(x * 90) * Math.sin(z * 80) }), mass([0, 1.69, .11], [.045, .035, .05], 2, ['#6e6252', 0], { k: .03 }), limb([0, 1.62, -.09], [0, 1.2, -.13], .09, .1, 1, ['#6e6252', 0], { k: .05, flat: .6 }), ...[1, -1].map(s => mass([s * .06, 1.79, -.02], [.018, .035, .014], 2, ['#5a4f42', 0], { k: .01 }))], cell), belt(), ...disc(.42, .07, 1, at), ...blade(), ...pole(1, -.34, .28, 1.15, .22), ...pole(1, -.31, .33, 1.1, .22)); },
+  hastatus(cell, bare) { return weld(sculpt([...portrait(bare, false), ...trunk(TUNIC), skirt(1.04, .5, .146, .225, TUNIC), ...arms(), ...legs], cell), belt(), ...fittings.hastatus()); },
+  veles(cell, bare) { return weld(sculpt([...portrait(bare, true), ...trunk(TUNIC), skirt(1.04, .58, .146, .21, TUNIC, 11), ...arms(null), ...legs, mass([0, 1.72, -.01], [.098, .075, .12], 2, ['#6e6252', 0], { k: .02, fold: (x, y, z) => .006 * Math.sin(x * 90) * Math.sin(z * 80) }), mass([0, 1.69, .11], [.045, .035, .05], 2, ['#6e6252', 0], { k: .03 }), limb([0, 1.62, -.09], [0, 1.2, -.13], .09, .1, 1, ['#6e6252', 0], { k: .05, flat: .6 }), ...[1, -1].map(s => mass([s * .06, 1.79, -.02], [.018, .035, .014], 2, ['#5a4f42', 0], { k: .01 }))], cell), belt(), ...fittings.veles()); },
   // Those who carry the town on their backs: a jar on the shoulder, a sack across the back, water on the head, a basket on the arm;
   // and an old man with a stick. None of them is marked as free or enslaved: their dress did not tell.
-  baiulus: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), skirt(1.04, .58, .146, .215, TUNIC, 11), ...arms(null), ...legs], cell), belt(['#8a7450']), ...jar(1, placed(-.21, 1.4, -.1, .5, 0, .1), .62)),
+  baiulus: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), skirt(1.04, .58, .146, .215, TUNIC, 11), ...arms(null), ...legs], cell), belt(['#8a7450']), ...fittings.baiulus()),
   saccarius: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), skirt(1.04, .6, .146, .21, TUNIC, 11), ...arms(null), ...legs, mass([0, 1.5, -.2], [.3, .17, .17], 1, ['#b9a67e', 0], { k: .02, fold: (x, y, z) => .008 * Math.sin(x * 40 + y * 13) })], cell), belt(['#8a7450'])),
-  aquaria: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(TUNIC, .2), skirt(1.1, .02, .15, .24, TUNIC, 15, .1)], cell), belt(['#8a7450']), part(new THREE.TorusGeometry(.07, .022, 6, 16), 2, ['#cbbfa6'], placed(0, 1.79, -.01, Math.PI / 2)), ...jar(2, placed(0, 1.8, -.01), .4)),
-  corbularia: (cell, bare) => weld(sculpt([...portrait(bare, true), ...trunk(TUNIC), ...arms(TUNIC, .3), skirt(1.1, .02, .15, .24, TUNIC, 15, .1), limb([0, 1.42, -.03], [0, .82, -.03], .165, .215, 1, CLOAK, { k: .04, flat: 1.12, hem: .9, fold: pleat(8, .012, 1.4) }), mass([0, 1.67, -.03], [.098, .112, .11], 2, CLOAK, { k: .02 })], cell), part(new THREE.CylinderGeometry(.15, .105, .16, 14, 1, true), 1, ['#a88a58'], placed(.25, .95, .2)), part(new THREE.TorusGeometry(.13, .012, 5, 18, Math.PI), 1, ['#8a6f44'], placed(.25, 1.02, .2, 0, Math.PI / 2)), ...[[0, .02, '#8c9a4c'], [.06, -.03, '#a5582f'], [-.05, -.05, '#c7a55a'], [.01, .07, '#7c8a44']].map(([x, z, dye]) => part(new THREE.SphereGeometry(.055, 8, 6), 1, [dye], placed(.25 + x, 1.03, .2 + z)))),
-  senex: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(TUNIC, .3), ...legs, skirt(1.04, .3, .15, .225, TUNIC, 12), mantle(.5, .24)], cell), part(new THREE.CylinderGeometry(.013, .017, 1.14, 6), 0, ['#7a5c3a'], placed(-.27, .56, .34, .08))),
+  aquaria: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(TUNIC, .2), skirt(1.1, .02, .15, .24, TUNIC, 15, .1)], cell), belt(['#8a7450']), ...fittings.aquaria()),
+  corbularia: (cell, bare) => weld(sculpt([...portrait(bare, true), ...trunk(TUNIC), ...arms(TUNIC, .3), skirt(1.1, .02, .15, .24, TUNIC, 15, .1), limb([0, 1.42, -.03], [0, .82, -.03], .165, .215, 1, CLOAK, { k: .04, flat: 1.12, hem: .9, fold: pleat(8, .012, 1.4) }), mass([0, 1.67, -.03], [.098, .112, .11], 2, CLOAK, { k: .02 })], cell), ...fittings.corbularia()),
+  senex: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(TUNIC, .3), ...legs, skirt(1.04, .3, .15, .225, TUNIC, 12), mantle(.5, .24)], cell), ...fittings.senex()),
   // Those he met: the Italian allies and enemies in their triple discs, the Iberian with buckler and bent sword, the Libyan spearman, the sea robber.
-  italicus(cell, bare) { return weld(sculpt([...portrait(bare, false), ...trunk(TUNIC), skirt(1.04, .66, .148, .2, TUNIC, 10), ...arms(null), ...legs], cell), part(new THREE.TorusGeometry(.158, .03, 5, 22), 0, [BRONZE], placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.9)), ...[[-.055, 1.37], [.055, 1.37], [0, 1.27]].map(([x, y]) => part(new THREE.SphereGeometry(.06, 12, 8), 1, [BRONZE], placed(x, y, .115, 0, 0, 0, 1, 1, .35))), ...shield(.62, .33, .07, 1, placed(.17, 1, .36, 0, .5, 0)), ...pole(1, -.34, .3, 1.95, .12), ...helm(true), ...[1, -1].map(s => part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), s > 0 ? 8 : 10, [BRONZE], placed(s * .1, .31, .008)))); },
-  iberus(cell, bare) { return weld(sculpt([...portrait(bare, false), ...trunk(TUNIC), skirt(1.04, .6, .146, .21, TUNIC, 12), ...arms(), ...legs], cell), belt([BRONZE]), part(new THREE.TorusGeometry(.188, .011, 5, 26), 0, ['#8e2f24'], placed(0, .7, .003, Math.PI / 2, 0, 0, 1.1, 1, 1.6)), ...disc(.3, .09, 1, placed(.24, 1.05, .32, 0, .5, 0)), ...blade(.28), ...pole(1, -.34, .3, 1.5, .4), pileus(1.69, .12, ['#6a5238']), part(new THREE.TorusGeometry(.16, .009, 5, 18, 3.1), 2, ['#3a2a1c'], placed(0, 1.7, -.02, 0, Math.PI / 2, 0, .9, .85, 1))); },
-  libycus(cell, bare) { return weld(sculpt([...portrait(bare, false), ...trunk(['#d9cfb6', 0]), skirt(1.04, .6, .15, .21, TUNIC, 10), skirt(1.05, .8, .165, .19, ['#d9cfb6', 0], 15), ...arms(null), ...legs, mass([0, 1.585, .055], [.055, .05, .05], 2, HAIR, { k: .02 })], cell), part(new THREE.TorusGeometry(.158, .014, 5, 22), 0, ['#8e2f24'], placed(0, 1.08, 0, Math.PI / 2, 0, 0, 1.24, 1.08, 1.8)), ...disc(.46, .1, 1, placed(.18, 1.02, .34, 0, .5, 0)), ...pole(1, -.34, .3, 2.1, .16), ...blade(), pileus(1.68, .21, [BRONZE])); },
-  pirata(cell, bare) { return weld(sculpt([...portrait(bare), ...trunk(TUNIC), skirt(1.04, .62, .15, .215, TUNIC, 9), ...arms(null), ...legs, limb([-.13, 1.42, .06], [.12, 1.08, .1], .045, .05, 1, CLOAK, { k: .03 })], cell), part(new THREE.TorusGeometry(.105, .02, 6, 20), 2, ['#ffffff', 2], placed(0, 1.72, -.015, Math.PI / 2 - .12, 0, 0, .95, 1.1, 1.2)), part(new THREE.TorusGeometry(.158, .026, 5, 22), 0, ['#ffffff', 2], placed(0, 1.06, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.6)), ...disc(.27, .05, 1, placed(.24, 1.05, .32, 0, .5, 0), ['#7a5a3a']), part(new THREE.BoxGeometry(.05, .56, .012), 6, [IRON], placed(-.47, 1.32, .16, -.2))); }
+  italicus(cell, bare) { return weld(sculpt([...portrait(bare, false), ...trunk(TUNIC), skirt(1.04, .66, .148, .2, TUNIC, 10), ...arms(null), ...legs], cell), ...fittings.italicus()); },
+  iberus(cell, bare) { return weld(sculpt([...portrait(bare, false), ...trunk(TUNIC), skirt(1.04, .6, .146, .21, TUNIC, 12), ...arms(), ...legs], cell), belt([BRONZE]), ...fittings.iberus()); },
+  libycus(cell, bare) { return weld(sculpt([...portrait(bare, false), ...trunk(['#d9cfb6', 0]), skirt(1.04, .6, .15, .21, TUNIC, 10), skirt(1.05, .8, .165, .19, ['#d9cfb6', 0], 15), ...arms(null), ...legs, mass([0, 1.585, .055], [.055, .05, .05], 2, HAIR, { k: .02 })], cell), ...fittings.libycus()); },
+  pirata(cell, bare) { return weld(sculpt([...portrait(bare), ...trunk(TUNIC), skirt(1.04, .62, .15, .215, TUNIC, 9), ...arms(null), ...legs, limb([-.13, 1.42, .06], [.12, 1.08, .1], .045, .05, 1, CLOAK, { k: .03 })], cell), ...fittings.pirata()); }
 };
+// Shared fittings use the same bones, including the loads carried on the head.
+const fittings = {
+  rusticus: () => [brim(1.735, .235, .1, ['#c9ab68'])],
+  punicus: () => [pileus(1.7, .13, ['#ffffff', 2])],
+  hastatus: (kit = distantKit) => [...kit.shield(.58, .36, .13, 1, placed(.17, .98, .36, 0, .5, 0)), ...kit.pole(1, -.34, .3, 1.42, .5), ...blade(), part(new THREE.BoxGeometry(.2, .2, .018), 1, [BRONZE], placed(0, 1.32, .125, -.06)), ...[1, -1].map(s => part(new THREE.BoxGeometry(.018, .3, .012), 1, [LEATHER], placed(s * .1, 1.33, .1, -.1, 0, s * .35))), ...helm(true), part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), 8, [BRONZE], placed(.1, .31, .008))],
+  veles: (kit = distantKit) => [...kit.disc(.42, .07, 1, placed(.2, 1.0, .3, 0, .5, 0)), ...blade(), ...kit.pole(1, -.34, .28, 1.15, .22), ...kit.pole(1, -.31, .33, 1.1, .22)],
+  baiulus: () => [...jar(1, placed(-.21, 1.4, -.1, .5, 0, .1), .62)],
+  aquaria: () => [part(new THREE.TorusGeometry(.07, .022, 6, 16), 2, ['#cbbfa6'], placed(0, 1.79, -.01, Math.PI / 2)), ...jar(2, placed(0, 1.8, -.01), .4)],
+  corbularia: () => [part(new THREE.CylinderGeometry(.15, .105, .16, 14, 1, true), 1, ['#a88a58'], placed(.25, .95, .2)), part(new THREE.TorusGeometry(.13, .012, 5, 18, Math.PI), 1, ['#8a6f44'], placed(.25, 1.02, .2, 0, Math.PI / 2)), ...[[0, .02, '#8c9a4c'], [.06, -.03, '#a5582f'], [-.05, -.05, '#c7a55a'], [.01, .07, '#7c8a44']].map(([x, z, dye]) => part(new THREE.SphereGeometry(.055, 8, 6), 1, [dye], placed(.25 + x, 1.03, .2 + z)))],
+  senex: () => [part(new THREE.CylinderGeometry(.013, .017, 1.14, 6), 0, ['#7a5c3a'], placed(-.27, .56, .34, .08))],
+  italicus: (kit = distantKit) => [part(new THREE.TorusGeometry(.158, .03, 5, 22), 0, [BRONZE], placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.9)), ...[[-.055, 1.37], [.055, 1.37], [0, 1.27]].map(([x, y]) => part(new THREE.SphereGeometry(.06, 12, 8), 1, [BRONZE], placed(x, y, .115, 0, 0, 0, 1, 1, .35))), ...kit.shield(.62, .33, .07, 1, placed(.17, 1, .36, 0, .5, 0)), ...kit.pole(1, -.34, .3, 1.95, .12), ...helm(true), ...[1, -1].map(s => part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), s > 0 ? 8 : 10, [BRONZE], placed(s * .1, .31, .008)))],
+  iberus: (kit = distantKit) => [part(new THREE.TorusGeometry(.188, .011, 5, 26), 0, ['#8e2f24'], placed(0, .7, .003, Math.PI / 2, 0, 0, 1.1, 1, 1.6)), ...kit.disc(.3, .09, 1, placed(.24, 1.05, .32, 0, .5, 0)), ...blade(.28), ...kit.pole(1, -.34, .3, 1.5, .4), pileus(1.69, .12, ['#6a5238']), part(new THREE.TorusGeometry(.16, .009, 5, 18, 3.1), 2, ['#3a2a1c'], placed(0, 1.7, -.02, 0, Math.PI / 2, 0, .9, .85, 1))],
+  libycus: (kit = distantKit) => [part(new THREE.TorusGeometry(.158, .014, 5, 22), 0, ['#8e2f24'], placed(0, 1.08, 0, Math.PI / 2, 0, 0, 1.24, 1.08, 1.8)), ...kit.disc(.46, .1, 1, placed(.18, 1.02, .34, 0, .5, 0)), ...kit.pole(1, -.34, .3, 2.1, .16), ...blade(), pileus(1.68, .21, [BRONZE])],
+  pirata: (kit = distantKit) => [part(new THREE.TorusGeometry(.105, .02, 6, 20), 2, ['#ffffff', 2], placed(0, 1.72, -.015, Math.PI / 2 - .12, 0, 0, .95, 1.1, 1.2)), part(new THREE.TorusGeometry(.158, .026, 5, 22), 0, ['#ffffff', 2], placed(0, 1.06, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.6)), ...kit.disc(.27, .05, 1, placed(.24, 1.05, .32, 0, .5, 0), ['#7a5a3a']), part(new THREE.BoxGeometry(.05, .56, .012), 6, [IRON], placed(-.47, 1.32, .16, -.2))],
+};
+const distantKit = {shield, disc, pole};
+// Make grips in the guard pose, then take them back to rest space on
+// the forearms. They stay in the hands through marching and striking.
+function heldKit() {
+  const rig=bodyRig();
+  rig.write(ARMED,new Float32Array(11*12),0);
+  const left=rig.at[4].clone().invert(), right=rig.at[6].clone().invert();
+  const grip=depth=>left.clone().multiply(placed(.195,1.04,.43+depth,0,.24));
+  function handle(depth){
+    return part(new THREE.BoxGeometry(.022,.17,depth),4,[LEATHER],
+      left.clone().multiply(placed(.195,1.18,.43+depth/2)));
+  }
+  return {
+    shield(tall,wide,bend){
+      return [...shield(tall,wide,bend,4,grip(.072)),handle(.072)];
+    },
+    disc(r,bend,bone,at,dye){
+      return [...disc(r,bend,4,grip(bend+.046),dye),handle(bend+.046)];
+    },
+    pole(bone,x,z,long,head){
+      const offset=x>-.32?.021:0;
+      return pole(6,-.161+offset,.39+offset,long,head).map(g=>g.applyMatrix4(right));
+    }
+  };
+}
+let held;
+export function streetFittings(kind) {
+  held??=heldKit();
+  if (['miles','legionary','bellator'].includes(kind))return equipment(kind,null,held);
+  return fittings[kind]?.(held) ?? [];
+}
 /** A bronze helmet of Montefortino shape; three upright feathers or none. */
 function helm(feathers) {
   const bowl = new THREE.LatheGeometry([[.128, 0], [.13, .008], [.112, .014], [.108, .05], [.096, .1], [.068, .142], [.03, .165], [.022, .185], [.012, .2], [0, .202]].map(p => new THREE.Vector2(...p)), 20), b = bowl.attributes.position;

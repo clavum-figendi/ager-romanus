@@ -1,0 +1,18 @@
+// Shared between synchronous first sight and background preparation.
+import { tailoredBody } from './tailor.js';
+import { sculpt } from './sculpt.js';
+import { streetHair, wholeHead } from './heads.js';
+import { person, horseShape, oxShape, sheepShape, goatShape, dogShape } from './creatures.js';
+
+/** Hats and veils carry their own sculpted silhouette. Keep separate locks clear of them. */
+export const COVERED = new Set(['rusticus', 'paenula', 'punicus', 'veles', 'palla', 'corbularia', 'miles', 'legionary', 'hastatus', 'bellator', 'italicus', 'iberus', 'libycus']);
+/** Shape, height at the withers in metres as it is modelled and as it stands. */
+export const BEASTS = { mule: [horseShape, 1.42, 1.33], ass: [horseShape, 1.42, 1.06], ox: [oxShape, 1.42, 1.36], cattle: [oxShape, 1.42, 1.3], sheep: [sheepShape, 1.32, .68], goat: [goatShape, 1.4, .72], dog: [dogShape, 1.3, .58], wolf: [dogShape, 1.3, .78] };
+
+export function streetShape(key, fine) {
+  if (key.startsWith('whole ')) return sculpt(wholeHead(key.slice(6)), fine ? .017 : .026);
+  if (key.startsWith('hair ')) return streetHair(key.slice(5), fine ? .009 : .013);
+  if (key.endsWith('+')) return tailoredBody(key.slice(0, -1), fine);
+  if (BEASTS[key]) return BEASTS[key][0](fine ? .042 : .06);
+  return person(key, fine ? .05 : .075, !COVERED.has(key));
+}

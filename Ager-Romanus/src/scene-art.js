@@ -151,7 +151,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float clover=smoothstep(.3,.69,micro*.38+tFbm(p*.46)*.62);
  ground*=mix(vec3(1.1,1.04,.97),vec3(.64,.83,.91),clover*(1.-arid));
  // Dry country shows its soil between the turf; the soil has the colour of the place.
- ground=mix(ground,earthTone*(.86+.5*pow(lum,.42)),arid*smoothstep(.38,.74,tFbm(p*.21+3.1)));
+ if(arid>0.)ground=mix(ground,earthTone*(.86+.5*pow(lum,.42)),arid*smoothstep(.38,.74,tFbm(p*.21+3.1)));
  vec3 local=texture2D(townShade,p/townSize).rgb;
 #ifdef LAND
  local=vec3(0.);
@@ -160,7 +160,9 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  // Derive exposed beds from actual steepness and elevation, so stone
  // bands cross parcel boundaries even at the edge of a plateau.
  float cliff=smoothstep(.035,.23,slope+.095*(tFbm(p*1.6)-.5));
- float high=smoothstep(altRock.x,altRock.y,tAlt+.85*(tFbm(p*.37+5.3)-.5));
+ // Even the highest octave sum is below 1. No exposed high rock below this height.
+ float high=0.;
+ if(tAlt+.425>altRock.x)high=smoothstep(altRock.x,altRock.y,tAlt+.85*(tFbm(p*.37+5.3)-.5));
  float stone=max(high,cliff*(1.-local.g));
  float strata=tAlt*4.+.32*p.x+.21*p.y+1.5*tNoise(p*1.8)+.15*tNoise(p*12.);
  float cracks=1.-smoothstep(.015,.103+fwidth(strata),abs(fract(strata)-.5));
@@ -202,6 +204,9 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  ground=mix(ground,rockTone,(1.-wet)*strand*chips*(1.-smoothstep(.15,.6,fwidth(p.x)*9.)));
  // Winter snow on a mountain town, lying in drifts and thinning on trodden ground.
  ground=mix(ground,vec3(.93,.94,.96)*(.92+.1*micro),snow*(1.-cliff*.7)*smoothstep(.25,.6,macro+.35*micro)*(1.-.75*local.g));
+ // Only sand and tilled plots use a second surface. field is uniform per draw.
+ vec3 base=pow(ground,vec3(2.1)), bare=base;
+ if(field>0.){
  vec3 c=pow(texture2D(surfaceMap,p*.48).rgb,vec3(1./2.1))*vec3(1.02,.94,.8)*(.86+.28*macro);
  // Rows of stubble over tilled soil. Fade the grooves at distance.
  float row=p.x*8.+.19*tNoise(p*2.);
@@ -223,7 +228,8 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
   c*=tone*(1.-mix(.3,.1,standing)*furrow*(1.-smoothstep(.12,.48,fwidth(row))));
  }
  // palettes are authored as display colours; convert to linear light
- vec3 base=pow(mix(ground,c,min(field,1.)*a),vec3(2.1));
+ base=pow(mix(ground,c,min(field,1.)*a),vec3(2.1));
+ }
  float dist=1.-local.b;
  float gravel=tNoise(p*57.);
  float wear=dist+.15*(micro-.5)+.14*(gravel-.5);
@@ -251,7 +257,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float grit=tNoise(p*143.)-.5;
  float rake=tNoise(vec2(p.x+p.y,p.y-p.x)*68.)-.5;
  tMix=vec4(lane,local.g,stone,min(field,1.)*a*step(field,1.5));
- return mix(mix(pow(ground,vec3(2.1)),base,smoothstep(.016,.067,waterline)),road,lane)*(1.-local.r*.48)*(1.+nearGround*(.43*grit+.24*rake));
+ return mix(mix(bare,base,smoothstep(.016,.067,waterline)),road,lane)*(1.-local.r*.48)*(1.+nearGround*(.43*grit+.24*rake));
 }
 `;
 

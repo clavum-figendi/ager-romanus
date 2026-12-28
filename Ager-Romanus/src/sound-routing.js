@@ -89,3 +89,31 @@ export class CloseLook {
   /** The building to be heard now, or null. */
   settled(now) { return this.at && this.at.close >= DETAIL.enterNear && !this.heard.has(this.at.tile) && now - this.since >= DETAIL.dwell ? this.at : null; }
 }
+
+// On foot, centre the stereo field on the listener, even when a source
+// passes behind them. Keep source identity to follow a moving cart.
+const streetClips = {forum:'street-doves',temple:'street-doves',well:'street-doves',fountain:'street-doves',
+  market:'street-clay',pottery:'street-clay',tavern:'street-clay',winepress:'street-clay'};
+export function streetSources(map, camera, actors = []) {
+  if (!camera?.afoot || !map) return [];
+  const {center,right} = camera, nearby = [];
+  function source(id,clip,x,z,reach) {
+    const dx=x-center.x, dz=z-center.z, distance=Math.hypot(dx,dz);
+    if (distance>=reach) return;
+    const pan=.83*(dx*right.x+dz*right.z)/Math.max(.5,distance);
+    nearby.push({id,clip,pan,near:1-distance/reach});
+  }
+  for (const actor of actors) {
+    if (actor.stock!=='cart'||!actor.moving||actor.visible===false||actor.asleep||!actor.matrix) continue;
+    const m=actor.matrix.elements;
+    source(actor,'street-cart',m[12],m[14],3.5);
+  }
+  const i=Math.floor(center.x),j=Math.floor(center.z);
+  for(let z=Math.max(0,j-3);z<=Math.min(map.height-1,j+3);z++){
+    for(let x=Math.max(0,i-3);x<=Math.min(map.width-1,i+3);x++){
+      const tile=map.tiles[z*map.width+x], b=tile?.building, clip=streetClips[b?.type];
+      if (clip && b.progress>=100 && b.condition!==0) source(tile.id,clip,x+.5,z+.5,clip==='street-clay'?2.4:3.3);
+    }
+  }
+  return nearby.sort((a,b)=>b.near-a.near);
+}

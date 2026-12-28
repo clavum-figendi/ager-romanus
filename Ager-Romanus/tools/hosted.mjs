@@ -43,9 +43,10 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
   const [html, sheet, core, newest, { version }] = await Promise.all([readFile(resolve(ROOT, 'index.html'), 'utf8'), readFile(resolve(ROOT, 'styles.css'), 'utf8'), readFile(resolve(ROOT, 'src/wasm/ager_core.wasm')), readFile(resolve(ROOT, 'tools/hosted-page.js'), 'utf8'), readFile(resolve(ROOT, 'package.json'), 'utf8').then(JSON.parse)]);
   const wasm = `${createHash('sha256').update(core).digest('hex').slice(0, 16)}.wasm`; files.set(wasm, core);
   const helper = await backgroundScript(ROOT), background = name(helper, 'js').replace(/bin$/, 'js'); files.set(background, helper);
+  const shapes = await backgroundScript(ROOT, 'stage/shape-worker'), sculpt = name(shapes, 'js').replace(/bin$/, 'js'); files.set(sculpt, shapes);
   let css = sheet; for (const [, path] of sheet.matchAll(/url\(["']?(assets\/[\w./-]+)["']?\)/g)) { const bytes = await readFile(resolve(ROOT, path)), file = name(bytes, path.endsWith('.woff2') ? 'font/woff2' : `image/${path.split('.').at(-1)}`); files.set(file, bytes); css = css.replaceAll(path, `play/${file}`); }
   const head = (await transform(newest.replace('BUILD', app.slice(0, 16)), { minify: true, target: 'es2022' })).code.trim(); files.set('version.json', Buffer.from(JSON.stringify({ version, build: app.slice(0, 16) }) + '\n'));
-  const page = assembleHTML(html.replace(/<html/, `<html data-core="play/${wasm}" data-background="play/${background}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), `${css}${BAR}`, '', '').replace(/<script><\/script>/, () => `<script defer src="play/${app}"></script>`);
+  const page = assembleHTML(html.replace(/<html/, `<html data-core="play/${wasm}" data-background="play/${background}" data-sculpt="play/${sculpt}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), `${css}${BAR}`, '', '').replace(/<script><\/script>/, () => `<script defer src="play/${app}"></script>`);
   await mkdir(play, { recursive: true });
   await Promise.all((await readdir(play)).filter(f => !files.has(f) && f !== 'CREDITS.md').map(f => rm(resolve(play, f), { recursive: true })));
   await Promise.all([...files].map(([f, bytes]) => writeFile(resolve(play, f), bytes))); await writeFile(resolve(into, 'index.html'), page);

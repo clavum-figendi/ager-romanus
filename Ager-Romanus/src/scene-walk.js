@@ -7,12 +7,14 @@ import { fencesOf } from './town-fabric.js';
 import { walkGround, arrival, standingAt } from './walk-path.js';
 import { clamp } from './scene-model.js';
 import { STILL } from './scene-air.js';
+import { createStreetDetail } from './street-detail.js';
+import { streetVisibility } from './street-visibility.js';
 
 /** Eye height of a standing adult, and the highest vantage the view can be raised to (about a tower's top). */
 export const EYE = ADULT_HEIGHT * .93, VANTAGE = 3.2;
 /** Parcels a second at a walk and at a run. A parcel is about ten paces, so the walk is brisk. */
 const WALK = .5, RUN = 1.35, TURN = 1.7;
-const REACH = 26, FLORA = 20, FAR = 2600;
+const FLORA = 20, FAR = 2600;
 
 /** Eight winds for a heading: 0 looks south (+Z), as the scene has north at -Z. */
 export function facing(heading) {
@@ -26,6 +28,10 @@ export function facing(heading) {
  */
 export function createWalk(host) {
   const lighting = host.lighting;
+  // Shadows of people and posts are resolved where the player stands.
+  const REACH = host.budget === 'economy' ? 6 : 10;
+  const visibility = streetVisibility(), visible = (eye, render) => visibility.draw(eye, [host.landscape?.group, host.activity?.group, detail], render);
+  let detail = null;
   const camera = new THREE.PerspectiveCamera(64, 1, .025, FAR); camera.rotation.order = 'YXZ'; camera.layers.enable(STILL);
   // Looking straight down on the walker: decides which figures are alive (scene-activity.js culls by an orthographic view).
   const survey = new THREE.OrthographicCamera(-44, 44, 44, -44, .1, 400); survey.rotation.set(-Math.PI / 2, 0, 0);
@@ -61,10 +67,10 @@ export function createWalk(host) {
       // Set down beside a parcel, the walker faces it.
       else if (heading === undefined && Math.hypot(at.x - spot[0], at.z - spot[1]) > .05) heading = Math.atan2(at.x - spot[0], at.z - spot[1]);
       Object.assign(state, { x: spot[0], z: spot[1], heading: heading ?? 0, pitch: 0, height: EYE, path: null, stride: 0, clock: undefined }); keys.clear();
-      active = true; resize(); place(); return true;
+      active = true; if (host.quality !== 'low') detail ??= createStreetDetail(host); resize(); place(); return true;
     },
     leave() {
-      if (!active) return; active = false; keys.clear(); state.path = null; host.dirty = true;
+      if (!active) return; active = false; keys.clear(); state.path = null; detail?.dispose(); detail = null; host.dirty = true;
     },
     resize,
     /** Lends the walker's eyes to a scene played in the town: `eye` and `aim` in parcels, `shift` the share of the picture left to a panel. Null gives them back. */
@@ -143,8 +149,9 @@ export function createWalk(host) {
     draw(options) {
       camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
       focus.set(state.x + forward.x * REACH * .45, host.ground(state.x, state.z), state.z + forward.z * REACH * .45);
+      detail?.follow(state.x, state.z);
       host.landscape?.updateView?.(survey, { x: state.x, z: state.z, reach: FLORA }, host.pace.at); host.standGrass(state.x + forward.x * 1.1, state.z + forward.z * 1.1);
-      return lighting.draw(host, camera, { focus, radius: REACH, reach: REACH, ...options });
+      return lighting.draw(host, camera, { focus, radius: REACH, reach: REACH, visible, ...options });
     },
     dispose() { api.leave(); }
   };

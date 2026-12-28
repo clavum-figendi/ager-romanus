@@ -186,18 +186,18 @@ export function addTuscanTemple(put,x,ground,z,detailed=true){
    at('sphere','gold',.053*Math.cos(a),.807+.053*Math.sin(a),.394,.006,.006,.004);
   }
  }
- box('stone',.30,.056,.39,.13,.112,.104);box('marble',.30,.117,.39,.147,.014,.118);at('pot','bronze',.30,.124,.39,.46,.34,.46);
+ box('stone',.30,.056,.39,.13,.112,.104);box('marble',.30,.117,.39,.147,.014,.118);at(detailed?'forumPot':'fieldJar','bronze',.30,.124,.39,.46,.34,.46);
 }
 
 /** Yard furniture by role: a taberna's awning and counter on a street front, otherwise a walled garden bed;
  * amphorae, timber stacks, vegetable rows. */
 export function furnishYard(put,tile,role,x,y,z,shopfront=false,detailed=true){
  // The software path keeps one jar per yard to hold its triangle budget.
- let jars=0;const id=tile.id,at=(shape,m,dx,h,dz,w,sy,d,rx=0,ry=0,rz=0)=>put(shape,m,x+dx,y+h,z+dz,w,sy,d,rx,ry,rz),jar=(dx,dz,s)=>{if(detailed||!jars++)at(detailed?'jar':'pot','pot',dx,.026,dz,s,s,s);};
+ let jars=0;const id=tile.id,at=(shape,m,dx,h,dz,w,sy,d,rx=0,ry=0,rz=0)=>put(shape,m,x+dx,y+h,z+dz,w,sy,d,rx,ry,rz),jar=(dx,dz,s)=>{if(detailed||!jars++)at(detailed?'jar':role==='housing'?'fieldJar':'pot','pot',dx,.024,dz,s,s,s);};
  if(role==='housing'){
   const side=id%2===0?1:-1;
   if(shopfront){for(const dx of [-.16,.16])for(const dz of [.26,.45])at('cylinder','timber',dx,.159,dz,.011,.27,.011);
-   for(let strip=0;strip<7;strip++)at('box',strip%3?'linen':id%2?'sage':'red',(strip-3)*.052,.303,.352,.053,.016,.23,-.09);at('box','wood',0,.092,.39,.23,.08,.10);jar(-.18,.38,.49);}
+   for(let strip=0;strip<7;strip++)at('box',strip%3?'linen':id%2?'sage':'red',(strip-3)*.052,.303,.352,.053,.016,.23,-.09);at('box','wood',0,.092,.39,.23,.08,.10);jar(-.24,.38,.49);}
   else{at('box','stone',side*.43,.076,.10,.047,.12,.60);at('box','stone',side*.31,.078,.402,.29,.12,.045);for(let i=0;i<4;i++)at('sphere',i%2?'olive':'leaf',side*.35,.105,-.12+i*.13,.043,.06,.047);
    at('box','wood',-.16,.089,.415,.23,.026,.06);for(const dx of [-.23,-.09])at('box','stone',dx,.056,.415,.031,.055,.046);}
   jar(side*.36,-.40,.62);jar(side*.27,-.40,.45);

@@ -3,6 +3,66 @@
   "package": "ager-romanus.core",
   "assets": [
     {
+      "id": "art.street-portraits",
+      "source": "Six character portraits for street encounters",
+      "author": "Ager Romanus contributors; AI generated",
+      "generator": "OpenAI image generation",
+      "license": "MIT",
+      "acquisitionDate": "2026-12-27",
+      "originalLocation": "assets/street/portraits.webp",
+      "modifications": "Encoded as a WebP texture atlas.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
+      "id": "art.street-emblems",
+      "source": "Six painted shop devices and three woven textile patterns",
+      "author": "Ager Romanus contributors; AI generated",
+      "generator": "OpenAI image generation",
+      "license": "MIT",
+      "acquisitionDate": "2026-12-27",
+      "originalLocation": "assets/street/emblems.webp",
+      "modifications": "Encoded as a WebP texture atlas.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
+      "id": "audio.street-cart",
+      "source": "Wagon creaks and hoofbeats",
+      "author": "Ager Romanus contributors; AI generated",
+      "generator": "OpenAI Sound",
+      "license": "MIT",
+      "acquisitionDate": "2026-12-27",
+      "originalLocation": "assets/street/cart.mp3",
+      "modifications": "Filtered, levelled, faded and encoded as 32 kHz mono MP3.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
+      "id": "audio.street-doves",
+      "source": "Courtyard dove calls and chirps",
+      "author": "Ager Romanus contributors; AI generated",
+      "generator": "OpenAI Sound",
+      "license": "MIT",
+      "acquisitionDate": "2026-12-27",
+      "originalLocation": "assets/street/doves.mp3",
+      "modifications": "Filtered, levelled, faded and encoded as 32 kHz mono MP3.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
+      "id": "audio.street-ceramic",
+      "source": "Ceramic vessels being handled",
+      "author": "Ager Romanus contributors; AI generated",
+      "generator": "OpenAI Sound",
+      "license": "MIT",
+      "acquisitionDate": "2026-12-27",
+      "originalLocation": "assets/street/ceramic.mp3",
+      "modifications": "Filtered, levelled, faded and encoded as 32 kHz mono MP3.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
       "id": "art.ostia-dawn",
       "source": "Original AI-generated illustration for the title screen",
       "author": "Ager Romanus contributors; AI generated",

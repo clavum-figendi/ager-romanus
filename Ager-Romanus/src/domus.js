@@ -63,7 +63,27 @@ export class Builder {
       this.quad([a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0], stuff, dado && y < foot ? dado : paint, { role: dado && y < foot ? 2 : 1 });
     }
     if (gable) this.face([new THREE.Vector3(0, height, 0), new THREE.Vector3(length, height, 0), new THREE.Vector3(length / 2, height + gable, 0)], stuff, paint, { role: 1 });
-    if (dado === 'red' && this.fine) this.box(length / 2, foot - .02, .012, length, .05, .024, 'plaster', 'oxblood');
+    // Painted rules stop at the reveals. Longer panels get a row of lozenges
+    // below the line, in local house colours.
+    if (dado && this.fine && stuff === 'plaster' && height > foot+.15) {
+      const pattern = Math.floor(noise(this.seed,73)*5), ink = ['oxblood','soot','oxblood','blue','soot'][pattern];
+      for (let i=1; i<cuts.length; i++) {
+        const a=cuts[i-1], b=cuts[i], mid=(a+b)/2;
+        if (gaps.some(([x,y,w,h])=>mid>x && mid<x+w && y<foot+.13 && y+h>foot-.32)) continue;
+        const line=(y,h,hue)=>this.quad([a,y,.007],[b,y,.007],[b,y+h,.007],[a,y+h,.007],'plaster',hue);
+        line(foot-.04,.055,ink);
+        if (!pattern) continue;
+        line(foot+.07,.024,ink);
+        line(foot-.098,.019,'cream');
+        if (b-a<1.6 || pattern===1) continue;
+        const count=Math.floor((b-a)/1.25);
+        for(let j=0;j<count;j++){
+          const x=a+(j+.5)*(b-a)/count, y=foot-.21;
+          this.quad([x-.135,y,.009],[x,y-.08,.009],[x+.135,y,.009],[x,y+.08,.009],'plaster','cream');
+          this.quad([x-.075,y,.013],[x,y-.039,.013],[x+.075,y,.013],[x,y+.039,.013],'plaster',ink);
+        }
+      }
+    }
     for (const gap of gaps) this.opening(...gap, stuff, paint);
   }
   /** No two builders set their windows alike: each is moved, cut wider or narrower, left without shutters, or walled up. */
@@ -100,7 +120,17 @@ export class Builder {
         for (const u of w > .5 ? [.25, .5, .75] : [.5]) this.box(x + w * u, y, -deep + .06, .035, h, .035, 'wood', 'soot'); this.box(m, y + h / 2 - .02, -deep + .06, w, .035, .03, 'wood', 'soot', { grain: 1 });
         this.box(m, y + h, .015, w + .3, .14, .06, 'wood', 'oak', { grain: 1 }); this.box(m, y - .07, .05, w + .2, .07, .16, 'hewn', 'tufa');
       }
-      if (kind === 'shutters') for (const s of [-1, 1]) this.within(m + s * (w / 2 + .01), y, .03, -s * .22, b => { b.box(s * w / 4, 0, .02, w / 2, h, .045, 'wood', b.trim); if (f) for (const v of [.16, .84]) b.box(s * w / 4, h * v - .04, .05, w / 2 - .04, .07, .03, 'wood', 'deep', { grain: 1 }); });
+      if (kind === 'shutters') for (const s of [-1, 1]) {
+        const spread = .12+.86*noise(this.seed+this.walls,Math.round(m*97)+s);
+        this.within(m + s * (w / 2 + .01), y, .03, -s * spread, b => {
+          b.box(s * w / 4, 0, .02, w / 2, h, .045, 'wood', b.trim);
+          if (!f) return;
+          for (const v of [.16, .84]) {
+            b.box(s * w / 4, h * v - .04, .05, w / 2 - .04, .07, .03, 'wood', 'deep', { grain: 1 });
+            b.box(s * w / 8, h * v - .018, .07, w / 4, .037, .016, 'marble', 'soot');
+          }
+        });
+      }
     }
   }
   jar(x, y, z, h, paint = 'clay') { this.turned(x, y, z, [[.03, 0], [.1, .05], [.24, .3], [.29, .55], [.26, .72], [.11, .87], [.1, .94], [.14, 1], [.1, .99], [.08, .9]].map(([r, v]) => [r * h, v * h]), 'clay', paint, this.fine ? 14 : 5); }
