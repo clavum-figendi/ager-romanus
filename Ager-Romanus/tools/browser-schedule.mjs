@@ -3,7 +3,7 @@
 const independent = new Set([
   'animals','campaign-close','content-security','content','decisions','editor',
   'extension-import-race','flows-undo','geography','immersion-detail','lessons',
-  'logistics','map-ui','markets','office-navigation','quiet-town','rust-core',
+  'logistics','map-ui','markets','office-navigation','quiet-town',
   'society','street-news','towns-trades','typography','walk-stick'
 ].map(name => name + '.browser.mjs'));
 

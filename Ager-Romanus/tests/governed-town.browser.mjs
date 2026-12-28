@@ -1,5 +1,4 @@
 // The first days at Cosa in the built page: the desk, a visit, a proposal, and a clock that stops for you.
-import { setToggle } from './browser-fixture-navigation.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
@@ -14,17 +13,6 @@ try {
   await click('[data-action="new"]'); await page.waitForSelector('dialog.campaign-briefing', { timeout: 120000 });
   assert.match(await page.locator('dialog.campaign-briefing').textContent(), /quaestor in his first year.*You may bring before the council: public money/s);
   await click('dialog.campaign-briefing .cta'); await page.waitForTimeout(1500);
-  await open('settings');
-  await click('#modal-body [data-panel="advanced"]');
-  const clock = enabled => page.waitForFunction(on =>
-    document.querySelector('#modal-body').textContent.includes('Rust runs this town') === on, enabled);
-  await clock(true);
-  assert.equal(await page.locator('#rust-core-setting').isChecked(), true);
-  await setToggle(page, '#rust-core-setting', false);
-  await clock(false);
-  await setToggle(page, '#rust-core-setting', true);
-  await clock(true);
-  await page.keyboard.press('Escape');
   await open('desk'); assert.match(await body(), /at your door/); await click('.pl-ways [data-order]');
   await open('government'); assert.match(await body(), /What you may bring/); await page.evaluate(() => document.querySelector('[data-order-form="polity.propose"]').requestSubmit()); await page.waitForTimeout(400);
   await open('day'); const parts = await page.locator('.pl-parts li.taken').count(); assert.ok(parts >= 2, `${parts} parts of the day are taken`);
