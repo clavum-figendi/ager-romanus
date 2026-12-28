@@ -379,8 +379,9 @@ function titleState(){
   if(menu){menu.disabled=!sound.enabled;menu.value=sound.score?.asked?sound.score.key:'';menu.options[0].textContent=byPlace();}
 }
 titleState();
+/** The first piece belongs to the town shown: it waits until the towns are listed. */
 function startTitle(ev){
-  if(started || !settings.audio || ev?.target?.closest?.('.title-audio'))return;
+  if(started || !settings.audio || !$('#scenario').value || ev?.target?.closest?.('.title-audio'))return;
   sound.setScene('title');tuneMusic();
   if(sound.ready() && sound.score?.status!=='failed'){titleState();return;}
   if(sound.score?.status==='failed')sound.score.play();
@@ -397,7 +398,6 @@ scoreButton.addEventListener('click',()=>{
 // A suspended autoplay attempt may be resumed only by a real gesture.
 document.addEventListener('pointerdown',startTitle);
 document.addEventListener('keydown',startTitle);
-startTitle();
 let viewLevel = 'city';
 // Lesson and goal progress is a client preference store, like settings; never campaign state.
 const storedProgress = () => readProgress((() => { try { return localStorage.getItem(PROGRESS_KEY); } catch { return null; } })());
@@ -3437,7 +3437,7 @@ if (scenarioSelect) new MutationObserver(syncScenarioCards).observe(scenarioSele
 // The first town a new player sees: Cosa in 197, when a thousand settlers arrive.
 if (scenarioSelect && [...scenarioSelect.options].some(o => o.value === 'cosa-218')) { scenarioSelect.value = 'cosa-218'; chosenEra = 1; }
 for (const id of ['towns-trades', 'rules-mode', 'contract-revision', 'civic-year']) $('#' + id)?.addEventListener('change', syncScenarioCards);
-syncScenarioCards();
+syncScenarioCards(); startTitle();
 
 // ── Actions ─────────────────────────────────────────────────────────────────
 /** Why the town cannot be left alone with a scene just now; empty when it can. */

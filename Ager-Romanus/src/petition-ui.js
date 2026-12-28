@@ -1,3 +1,4 @@
+import { nameOf } from './settlement-story.js';
 import { caseOfDecision, orders, firstFree } from './polity/desk.js';
 import { you } from './polity/state.js';
 import {testimony} from './residents.js';
@@ -26,7 +27,7 @@ export function answerEffects(w,cmd) {
   show('Unpaid contingents',old?.world?.arrears,next?.world?.arrears);
   show('Career points',old?.story?.career?.points,next?.story?.career?.points);
   for (const [i,p] of (old?.story?.people ?? []).entries()) {
-    show(p.name+' favour',p.favour,next.story.people[i]?.favour);
+    show(nameOf(w,p.role)+' favour',p.favour,next.story.people[i]?.favour);
   }
   if (w.options.information !== 'strict') {
     const trust = w.neighbors.map((n,i) => after.neighbors[i].trust - n.trust);
