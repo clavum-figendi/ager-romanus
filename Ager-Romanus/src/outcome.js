@@ -14,6 +14,8 @@ import { aimsFor } from './polity/aims.js';
 
 /** How often an order is tried, and how often once the tries have disagreed. */
 const TRIES = 3, MORE = 9, SEEDS = 2147483647;
+/** The odds of a change that came every time, when others just like it did not: the lot fell on it, and need not. */
+const DRAWN = 90;
 /** How many answers are kept for one state of the town: more than any page asks for. */
 const DIGEST = 512;
 
@@ -101,8 +103,8 @@ function tried(w, c) {
   const wavering = [...tallies.values()].some(list => list.length !== runs || list.some(n => Math.abs(n - list[0]) > 1)) || [...happened.values()].some(x => x.times !== runs);
   if (wavering) for (let i = TRIES; i < MORE; i++) once(i);
   const state = { ok: !shut, locked, ...(shut ? { why: check.message ?? check.code, code: check.code } : {}), parts, day }; if (!runs) return { ...state, moves: [], events: [] };
-  const middle = list => list.toSorted((a, b) => a - b)[list.length >> 1];
-  return { ...state, moves: [...tallies].map(([key, list]) => ({ key, n: middle(list), lo: Math.min(...list, ...(list.length < runs ? [0] : [])), hi: Math.max(...list, ...(list.length < runs ? [0] : [])), odds: Math.round(list.length * 100 / runs) })), events: [...happened.values()].map(({ times, ...x }) => ({ ...x, odds: Math.round(times * 100 / runs) })) };
+  const middle = list => list.toSorted((a, b) => a - b)[list.length >> 1], kin = (key, list) => `${key.slice(0, 2)}${middle(list)}`, lots = new Set([...tallies].filter(([, list]) => list.length < runs).map(([key, list]) => kin(key, list)));
+  return { ...state, moves: [...tallies].map(([key, list]) => ({ key, n: middle(list), lo: Math.min(...list, ...(list.length < runs ? [0] : [])), hi: Math.max(...list, ...(list.length < runs ? [0] : [])), odds: list.length < runs || !lots.has(kin(key, list)) ? Math.round(list.length * 100 / runs) : DRAWN })), events: [...happened.values()].map(({ times, ...x }) => ({ ...x, odds: Math.round(times * 100 / runs) })) };
 }
 
 // ── The groups ──

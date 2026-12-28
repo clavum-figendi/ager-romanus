@@ -10,6 +10,7 @@ import { entry, index } from './polity/entries.js';
 import { ico } from './icons.js';
 import { faceHTML } from './face-picture.js';
 import { personTag } from './about.js';
+import { traces } from './traces.js';
 import { tracesHTML } from './traces-ui.js';
 import { PURPOSE_SIGNS } from './signs.js';
 
@@ -68,7 +69,7 @@ export function positionPanel(w) {
   const cost = dangers(w);
   const soon = cost.filter(x => x.day !== null && x.day - w.day <= 30)[0], first = changed(w) && w.day - changed(w).day < 30;
   return `<div class="pl pl-position">${lead(w)}${soon ? `<p class="pl-soon"><b>Soon.</b> ${e(soon.text)} <small>${inDays(w, soon.day)}</small>${soon.panel ? ` ${link(soon.panel, 'See to it')}` : ''}</p>` : ''}${first ? changedBlock(w, false) : ''}${nextSteps(w)}
-    ${section('How you stand', plates(w))}${section('What you have left behind', `${tracesHTML(w)}<div class="pl-row"><button type="button" class="secondary" data-overlay="traces">${ico('laurel', 20)}See it on the map</button></div>`)}${folded('What moved it', `<ul class="pl-list pl-standing">${standing(w).filter(x => x.why.length || x.people?.length).map(x => stand(w, x)).join('')}</ul>`)}${whatYouCan(w)}
+    ${section('How you stand', plates(w))}${traces(w).length ? section('What you have left behind', `${tracesHTML(w)}<div class="pl-row"><button type="button" class="secondary" data-overlay="traces">${ico('laurel', 20)}See it on the map</button></div>`) : ''}${folded('What moved it', `<ul class="pl-list pl-standing">${standing(w).filter(x => x.why.length || x.people?.length).map(x => stand(w, x)).join('')}</ul>`)}${whatYouCan(w)}
     ${folded('Ways to more', paths(w).map(p => path(w, p)).join(''), 'Only those that exist in this town. ✓ is met, ✗ is missing.')}
     ${folded(`What can cost you: ${cost.length}`, cost.length ? `<ul class="pl-list">${cost.map(x => `<li>${line(x.ref, e(x.text))}${x.day !== null ? ` <small>${date(w, x.day)}, ${inDays(w, x.day)}</small>` : ''}${x.panel ? ` ${link(x.panel, 'See to it')}` : ''}</li>`).join('')}</ul>` : none('Nothing that you know of.'))}
     ${first ? '' : changedBlock(w, false, folded)}${folded('Your offices', whoYouAre(w))}${folded('If you fall', falling(w).map(t => `<p>${e(t)}</p>`).join(''))}${folded('How this town is governed', picture(w))}${everything(w)}</div>`;

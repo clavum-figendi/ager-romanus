@@ -2,6 +2,7 @@
 // are known in a town. Everybody else is invented.
 import NAMED from '../content/constitutions/holders.json' with { type: 'json' };
 import { basis, disc } from './surety.js';
+import { isRealPerson } from './view.js';
 
 const flat = value => typeof value === 'string' ? [value] : Object.values(value).flatMap(flat);
 const HOLDERS = new Map(Object.entries(NAMED).map(([id, phases]) => [id, new Set(flat(phases))]));
@@ -14,7 +15,7 @@ const HOUSES = Object.freeze({
 });
 /** The disc beside a person: on record, of a family on record, or made up. */
 export function personMark(w, p) {
-  if (HOLDERS.get(w.constitution?.id)?.has(p.name)) return disc('attested');
+  if (HOLDERS.get(w.constitution?.id)?.has(p.name) || isRealPerson(p.name)) return disc('attested');
   const known = HOUSES[w.geography?.placeId], gens = known && Object.keys(known).find(g => p.name.includes(` ${g}`));
   return gens ? basis(`${known[gens]} This member of the family is invented.`, 'partly') : disc('invented');
 }

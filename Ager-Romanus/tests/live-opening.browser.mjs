@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
+import { firstHearing } from './helpers/welcome.mjs';
 const browser = await chromium.launch({ args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
 const errors = [];
 try {
@@ -25,7 +26,7 @@ try {
   await page.locator('.openings input').fill('Tarraco 197');
   await click('.openings [data-choose]');
   await click('[data-action=new]');
-  await click('.arrival .hearing-link');
+  await firstHearing(page);
   assert.equal(await page.evaluate(()=>__AGER__.snapshot().constitution.id), 'tarraco-197');
   await click('[data-hear="0"]');
   assert.equal(await page.evaluate(()=>__AGER__.clock().part), 'Morning');

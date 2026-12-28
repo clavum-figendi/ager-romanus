@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
-import { pickCampaign } from './helpers/welcome.mjs';
+import { pickCampaign, firstHearing } from './helpers/welcome.mjs';
 import { stateHash } from '../src/sim.js';
 import { startCampaign } from '../src/new-campaign.js';
 
@@ -25,7 +25,7 @@ try {
   await click('[data-action=new]');
   await page.waitForSelector('dialog.arrival');
   assert.equal(await page.evaluate(()=>__AGER__.hash()),stateHash(startCampaign('sinope-45',{seed:417})));
-  await click('.arrival .hearing-link');
+  await firstHearing(page);
   assert.equal((await clock()).part,'Dawn');
   await click('.hearing [data-clock=toggle]');
   const running = await clock();
@@ -36,7 +36,7 @@ try {
   await click('.hearing [data-leave]');
   await open('desk');
   assert.equal((await clock()).paused,false);
-  await click('#modal-body [data-clock=toggle]');
+  await click('#modal [data-clock=toggle]');
   await click('#modal-body [data-action=inquest]');
   await click('[data-inquest=read-1]');
   assert.equal((await clock()).part,'Afternoon');

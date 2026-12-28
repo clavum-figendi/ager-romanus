@@ -17,3 +17,11 @@ export async function openCompat(page) {
   await page.evaluate(() => { for (const d of document.querySelectorAll('.welcome-options, .welcome-options details.compat')) d.open = true; });
   return page;
 }
+/** From the opening page into the town, and from the page of the day to the first private hearing. */
+export async function firstHearing(page) {
+  await page.getByRole('button', { name: /^Enter / }).first().click();
+  await page.locator('dialog.arrival').waitFor({ state: 'detached' });
+  await page.keyboard.press('d');
+  await page.locator('.day-scenes .hearing-link').first().click();
+  await page.locator('dialog.hearing').waitFor();
+}

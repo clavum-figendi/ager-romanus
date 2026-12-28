@@ -60,7 +60,8 @@ export function createCards({ world, paint, heard }) {
     if ('aboutClose' in b.dataset) { ev.stopPropagation(); drop(sheet.matches ? 0 : at, true); return; }
     if ('aboutBack' in b.dataset) { ev.stopPropagation(); drop(at, true); return; }
     if (b.matches('[data-order],[data-command]')) { drop(); return; }
-    if (!b.matches(MARKED) || !world() && !b.matches('.sure')) { if (at >= 0) queueMicrotask(() => drop()); return; }
+    // A name that leads to a page is followed there; its card is for the hand that rests on it.
+    if (!b.matches(MARKED) || b.dataset.panel || !world() && !b.matches('.sure')) { if (at >= 0) queueMicrotask(() => drop()); return; }
     ev.stopPropagation(); ev.preventDefault(); clearTimeout(opening); const own = stack.findIndex(c => c.el === b);
     if (own >= 0 && !stack[own].pinned) { stack[own].pinned = true; stack[own].box.classList.add('pinned'); } else if (own >= 0) drop(own); else if (open(b, true) && !touched) stack.at(-1).box.focus({ preventScroll: true });
   }, true);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
 import { openingList } from '../tools/start-campaign.mjs';
+import { firstHearing } from './helpers/welcome.mjs';
 
 const file = new URL('../dist/Ager Romanus.html', import.meta.url).href;
 const catalogue = openingList();
@@ -48,7 +49,7 @@ try {
     assert.equal(await page.evaluate(() => __AGER__.snapshot().constitution.id), 'agyrium-73');
     const state = () => page.evaluate(() => __AGER__.hash());
     const before = await state();
-    await click('.arrival .hearing-link');
+    await firstHearing(page);
     await fits('dialog.hearing');
     assert.match(await page.locator('dialog.hearing').innerText(), /Agyrium/);
     assert.equal(await state(), before, 'looking is free');

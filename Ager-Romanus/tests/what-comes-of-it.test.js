@@ -1,0 +1,106 @@
+// What a page tells before you press: an answer does what its signs say, asking about it changes nothing, every sign opens a
+// card, and what you have done is found again where it was done.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { startCampaign } from '../tools/start-campaign.mjs';
+import { advance, command, getBuildings, stateHash, validateCommand } from '../src/sim.js';
+import { figures, moves, outcome } from '../src/outcome.js';
+import { outcomeCard, signsHTML } from '../src/outcome-ui.js';
+import { chance, loudest, road } from '../src/prospect.js';
+import { about, agreement, groupsOf } from '../src/about.js';
+import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SERVES, SIGNS, SKILLS, weight } from '../src/signs.js';
+import { ico } from '../src/icons.js';
+import { traces } from '../src/traces.js';
+import { traceSpot, tracesHTML } from '../src/traces-ui.js';
+import { basis, disc, suretyOf } from '../src/surety.js';
+import { personMark } from '../src/recorded.js';
+import { breadHTML } from '../src/bread-ui.js';
+import { foresight } from '../src/polity/foresight.js';
+import { openCases, view } from '../src/polity/desk.js';
+import { PURPOSES } from '../src/polity/purposes.js';
+import { personOf, you } from '../src/polity/state.js';
+import { pages } from './helpers/pages.mjs';
+
+const TOWNS = [['cosa-218', 1], ['tarraco-218', 0], ['corinth-44', 0]], start = ([id, era]) => startCampaign(id, { seed: 240, era });
+const answers = w => openCases(w).flatMap(c => (view(w, c)?.options ?? []).map(o => ({ type: 'polity.case', case: c.id, way: 'decide', option: o.id, person: '' })));
+
+test('an answer moves what its signs say, and asking about it changes nothing', () => {
+  let certain = 0, witnesses = 0;
+  for (const town of TOWNS) {
+    const w = start(town);
+    for (const days of [0, 45, 90]) {
+      advance(w, days); const before = stateHash(w);
+      for (const c of answers(w)) {
+        const o = outcome(w, c); assert.equal(outcome(w, c), o, 'told once for one state of the town');
+        if (o.locked) { witnesses++; assert.equal(o.ok, false); assert.ok(o.why); assert.match(outcomeCard(w, c, 'x'), /<li>/, 'what a witness could do is told all the same'); }
+        if (!o.ok) continue;
+        assert.ok(o.moves.every(m => m.lo <= m.n && m.n <= m.hi && m.odds > 0 && m.odds <= 100));
+        const done = structuredClone(w); assert.ok(command(done, c).ok); const real = new Map(moves(figures(w), figures(done)));
+        for (const m of o.moves) if (m.odds === 100 && m.lo === m.hi) { certain++; assert.equal(real.get(m.key), m.n, `${town[0]} day ${w.day} ${c.option}: ${m.key}`); }
+      }
+      assert.equal(stateHash(w), before, 'asking is free');
+    }
+  }
+  assert.ok(certain > 60, `${certain} certain changes tried`); assert.ok(witnesses, 'some answers are for those who have gone to see');
+});
+
+test('the signs show the price first, and nothing that cannot be known', () => {
+  const w = start(TOWNS[0]), c = answers(w).find(c => outcome(w, c).moves.some(m => m.key === 'chest' && m.n < 0) || outcome(w, c).moves.some(m => m.key === 'store' && m.n < 0));
+  if (c) { const html = signsHTML(w, c); assert.match(html, /class="[^"]*cost/); assert.match(html, /data-about="res:/); }
+  // Two towns that differ only in what nobody can see are told the same.
+  const hidden = structuredClone(w); for (const x of hidden.constitution.contracts) x.flaw = !x.flaw;
+  for (const c of answers(w)) assert.deepEqual(outcome(hidden, c).moves, outcome(w, c).moves);
+});
+
+test('a proposal shows who has to agree, who is for it and who against it', () => {
+  for (const town of TOWNS) {
+    const w = start(town); advance(w, 20);
+    for (const [purpose, p] of Object.entries(PURPOSES)) for (const step of road(w, { purpose, budget: p.budget ?? 0, limit: p.grain ?? 0 })) {
+      assert.ok(['own', 'one', 'body', 'far'].includes(step.kind)); if (step.odds !== null) assert.ok(step.odds >= 0 && step.odds <= 100);
+      if (step.kind === 'body') for (const side of [1, -1]) for (const v of loudest(step, side)) { assert.ok(v.n * side > 0); assert.ok(personOf(w, v.id)); }
+    }
+  }
+  assert.deepEqual([100, 70, 50, 20, 3].map(chance), ['Almost certain', 'Likely', 'Even', 'Unlikely', 'Hardly a chance']);
+});
+
+test('the groups of a town: every one has a sign, and two of them agree with each other alike', () => {
+  const ids = Object.keys(GROUPS); for (const a of ids) for (const b of ids) { assert.equal(agreement(a, b), agreement(b, a)); assert.ok(Math.abs(agreement(a, b)) <= 100); }
+  for (const town of TOWNS) { const w = start(town), here = new Set(w.people.map(p => p.interest)); for (const g of groupsOf(w)) assert.ok(here.has(g.id) && GROUPS[g.id], g.id); }
+  for (const s of [...Object.values(SIGNS), ...Object.values(KIND), ...Object.values(GROUPS), ...Object.values(SERVES), ...Object.values(AIMS)]) assert.match(ico(s.icon), /<svg/);
+  for (const [icon, serves] of Object.values(PURPOSE_SIGNS)) { assert.match(ico(icon), /<svg/); for (const k of serves) assert.ok(SERVES[k], k); } for (const [icon] of Object.values(SKILLS)) assert.match(ico(icon), /<svg/);
+  assert.deepEqual(Object.keys(PURPOSE_SIGNS).sort(), Object.keys(PURPOSES).sort(), 'every purpose has its sign');
+  assert.equal(weight(SIGNS.price, 30), -2); assert.equal(weight(SIGNS.name, 1), 1);
+});
+
+test('every sign, person and word on every page opens a card, and so does every one in a card', () => {
+  for (const town of TOWNS) {
+    const w = start(town); advance(w, 60); const seen = new Set(), next = []; const read = html => { for (const [, ref] of html.matchAll(/data-about="([^"]+)"/g)) if (!seen.has(ref)) { seen.add(ref); next.push(ref); } };
+    for (const [name, html] of pages(w)) if (name !== 'news') read(html); assert.ok(seen.size > 40, `${seen.size} things to ask about`);
+    while (next.length) { const ref = next.pop().replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"'), card = about(w, ref); assert.ok(card?.length > 20, `${town[0]}: ${ref}`); assert.doesNotMatch(card, /undefined|NaN|\[object/, ref); read(card); }
+  }
+});
+
+test('what you have done stands in one list, the newest first, each at its place', () => {
+  const w = start(TOWNS[0]); assert.deepEqual(traces(w), []); assert.match(tracesHTML(w), /Nothing yet/);
+  const give = c => { assert.ok(validateCommand(w, c).ok, JSON.stringify(validateCommand(w, c))); assert.ok(command(w, c).ok); };
+  const c = answers(w).find(c => outcome(w, c).ok); give(c); assert.equal(traces(w)[0].kind, 'matter'); assert.equal(traces(w)[0].id, c.case);
+  advance(w, 1); give({ type: 'polity.inspect', district: w.country[0].id }); advance(w, 2); const list = traces(w), ride = list.find(t => t.kind === 'ride'); assert.equal(ride.at.district, w.country[0].id);
+  assert.deepEqual(list.map(t => t.day), list.map(t => t.day).toSorted((a, b) => b - a)); assert.equal(new Set(list.map(t => t.id)).size, list.length);
+  for (const t of list) { const at = traceSpot(w, getBuildings(w), t); assert.ok(at === null || typeof at === 'object'); assert.match(about(w, `trace:${t.id}`), /<header>/); assert.ok(tracesHTML(w).includes(`trace:${t.id}`)); }
+  assert.deepEqual(traces(JSON.parse(JSON.stringify(w))), list, 'a kept town remembers it');
+});
+
+test('how firmly a thing is known: one disc, with the source behind it', () => {
+  for (const [note, kind] of [['Livy 33.24 gives the number of settlers.', 'attested'], ['The office is attested (Livy 27.10); the man is invented.', 'partly'], ['Worked out from the charter of Urso.', 'inferred'], ['Invented for the game.', 'invented'], ['No source says how many.', 'invented']]) assert.equal(suretyOf(note), kind, note);
+  assert.match(basis('Livy 33.24 & others.'), /class="sure attested"[\s\S]*<template><p>Livy 33\.24 &amp; others\.<\/p><\/template>/); assert.equal(basis(''), ''); assert.doesNotMatch(disc('invented'), /<template>/); assert.match(disc('inferred', '', true), /disputed/);
+});
+
+test('people of a family that is on record in the town are marked so, and all others are invented', () => {
+  const w = start(TOWNS[0]), marks = w.people.map(p => [p.name, personMark(w, p).match(/class="sure (\w+)/)[1]]);
+  assert.ok(marks.some(([n, m]) => / Sestius/.test(n) && m === 'partly')); assert.ok(marks.every(([n, m]) => m === (/ Sestius/.test(n) ? 'partly' : 'invented')), JSON.stringify(marks.filter(([, m]) => m !== 'invented')));
+  const greek = start(['sicily-agyrium', 0]); assert.match(personMark(greek, personOf(greek, you(greek))), /sure attested/, 'whom Cicero names');
+});
+
+test('bread at a glance adds up to what lies in the stores', () => {
+  for (const town of TOWNS) { const w = start(town); advance(w, 30); const html = breadHTML(w), { held } = foresight(w); assert.doesNotMatch(html, /undefined|NaN/); for (const [k, q] of Object.entries(held)) if (q) assert.match(html, new RegExp(`class="${k}" style="flex-grow:${q}"`)); assert.equal(html.match(/<li class="(?:has|lacks)/g).length, 13); }
+});
