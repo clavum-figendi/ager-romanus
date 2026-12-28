@@ -129,7 +129,7 @@ float yearDay_=0.;
 #endif
 uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;
 uniform sampler2D roadMap;uniform float paved;
-float tAlt=0.;
+float tAlt=0.,tHollow=0.;
 float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 // One look into a square of chance numbers does the work of four; the ground asks some forty times for every dot.
 uniform sampler2D chance;
@@ -232,13 +232,13 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  }
  float dist=1.-local.b;
  float gravel=tNoise(p*57.);
- float wear=dist+.15*(micro-.5)+.14*(gravel-.5);
- float tracks=1.-smoothstep(.014,.078+fwidth(dist),abs(dist+.055*(gravel-.5)-.32));
+ float wear=dist+.25*(micro-.5)+.21*(gravel-.5);
+ float tracks=1.-smoothstep(.014,.078+fwidth(dist),abs(dist+.1*(gravel-.5)+.095*(micro-.5)-.32));
  float lane=1.-smoothstep(.52,.86,wear);
  vec3 road=GRAIN<.5&&paved>.5?vec3(.215,.205,.19):texture2D(roadMap,p*(paved>.5?1.35:1.)).rgb;
  if(paved<.5){
   road=mix(road,pow(earthTone,vec3(2.1)),.36);
-  road*=vec3(1.,.93,.84)*(.86+.26*gravel-.32*tracks-.15*dist);
+  road*=vec3(1.,.93,.84)*(.77+.3*gravel+.18*micro-(.12+.14*micro)*tracks-.15*dist);
   // Rounded gravel accumulates outside the cart ruts. One offset stone per cell.
   vec2 grid=p*18.,id=floor(grid);
   float seed=tHash(id+32.);
@@ -256,6 +256,11 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float nearGround=GRAIN*(1.-smoothstep(.08,.55,footprint*5.));
  float grit=tNoise(p*143.)-.5;
  float rake=tNoise(vec2(p.x+p.y,p.y-p.x)*68.)-.5;
+ // Rain gathers in the wheel tracks and shallow patches, draining off
+ // steep ground. Water uses alpha .15–.46. Leave that range clear.
+ float worn=max(lane,smoothstep(.38,.75,local.g)*.85);
+ float hollow=.8*micro+.13*gravel+.07*grit+.13*tracks;
+ tHollow=worn*(.27+.73*smoothstep(.32,.68,hollow))*(1.-smoothstep(.003,.03,slope));
  tMix=vec4(lane,local.g,stone,min(field,1.)*a*step(field,1.5));
  return mix(mix(bare,base,smoothstep(.016,.067,waterline)),road,lane)*(1.-local.r*.48)*(1.+nearGround*(.43*grit+.24*rake));
 }
@@ -295,7 +300,7 @@ vec3 countryColor(vec2 p,float distance){
 `;
  const terrainFragment=`#define GRAIN 1.
 varying vec3 worldPoint;varying float daylight;varying vec4 edgeMask;
-${terrainGLSL}void main(){tAlt=worldPoint.y;vec2 terrainAt=worldPoint.xz;{vec2 e=min(terrainAt,townSize-terrainAt);if(min(e.x,e.y)<2.7*tNoise(terrainAt*1.9)-.1&&tAlt>-.02)discard;}gl_FragColor=vec4(terrainColor(worldPoint.xz,edgeMask)*daylight,1.);
+${terrainGLSL}void main(){tAlt=worldPoint.y;vec2 terrainAt=worldPoint.xz;{vec2 e=min(terrainAt,townSize-terrainAt);if(min(e.x,e.y)<2.7*tNoise(terrainAt*1.9)-.1&&tAlt>-.02)discard;}gl_FragColor=vec4(terrainColor(worldPoint.xz,edgeMask)*daylight,1.);gl_FragColor.a=1.-.45*tHollow;
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
@@ -310,7 +315,8 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;vec2 terrainAt=worldPoint.xz;{vec2 e
   m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,uniforms);
    const near=forge?.value?forgeGround:null;if(near)Object.assign(shader.uniforms,{forge,...near.uniforms});
    shader.vertexShader='attribute vec4 edges;varying vec4 edgeMask;varying float slope;varying vec3 terrainWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nslope=1.-normal.y;edgeMask=edges;terrainWorld=(modelMatrix*vec4(position,1.)).xyz;');
-   shader.fragmentShader=`#define GRAIN ${near?'0.':'1.'}\nvarying vec4 edgeMask;varying vec3 terrainWorld;\n`+terrainGLSL+(near?.head??'')+shader.fragmentShader.replace('#include <map_fragment>','tAlt=terrainWorld.y;vec2 terrainAt=terrainWorld.xz;{vec2 e=min(terrainAt,townSize-terrainAt);if(min(e.x,e.y)<2.7*tNoise(terrainAt*1.9)-.1&&tAlt>-.02)discard;}diffuseColor.rgb=terrainColor(terrainWorld.xz,edgeMask);'+(near?.color??'')).replace('#include <normal_fragment_maps>',near?.normal??'');};
+   shader.fragmentShader=`#define GRAIN ${near?'0.':'1.'}\nvarying vec4 edgeMask;varying vec3 terrainWorld;\n`+terrainGLSL+(near?.head??'')+shader.fragmentShader.replace('#include <map_fragment>','tAlt=terrainWorld.y;vec2 terrainAt=terrainWorld.xz;{vec2 e=min(terrainAt,townSize-terrainAt);if(min(e.x,e.y)<2.7*tNoise(terrainAt*1.9)-.1&&tAlt>-.02)discard;}diffuseColor.rgb=terrainColor(terrainWorld.xz,edgeMask);'+(near?.color??'')).replace('#include <normal_fragment_maps>',near?.normal??'')
+    .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=1.-.45*tHollow;');};
   m.customProgramCacheKey=()=>'ager-terrain'+(forge?.value?'/forged':'');
   materials[key]=m;
  }
@@ -351,7 +357,10 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;vec2 terrainAt=worldPoint.xz;{vec2 e
     gl_FragColor=vec4(c*daylight*(1.-.37*contact),a*.96);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
-   }`,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
+   }`,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,
+   // Ordinary colour blending, preserving the terrain's wet-ground mask.
+   blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+   blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}));
  materials.artFoundation=decal(dirt);
  materials.artRoad=decal(gravel,true);
  materials.artRoadPaved=decal(setts,true,true);

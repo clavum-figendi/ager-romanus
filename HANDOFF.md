@@ -139,6 +139,90 @@ Two runs of the same build differ by a tenth to a fifth. **Not measured: a real 
 
 * Unit: the full suite passes on the release (`credits` needs the built `CREDITS.md`).
 * Browser: kept-town, every-answer, ui-smoke, mobile-hud, walk, interior, geography, country-clock, city-picture, scene-renderer, scene-performance, scene-static-batches, scene-fallback-motion, situation-scenes, encounter, raid-days, stage, journeys, presentation-details, presentation-regressions, client-journey, regional, map-ui, first-year, answers-and-pages, newest-version, lessons, immersion-atlas, territory-region-integration, editor, quiet-town, hinterland, hinterland-rich, title-effects.
+## 4.10.0 · Under your seal
+
+**Branch** `codex/living-republic` · **base** `e962097` on `main`. This is a staged candidate. No release, tag, deployment or merge is part of this branch. Older notes below describe their own releases.
+
+### Play a five-minute round
+
+Open `Ager-Romanus/Ager Romanus.html` with `Ager Romanus sounds.js` beside it. To play the hosted build locally, serve the repository root over HTTP and open `/`. The GitHub Pages site can still be on an earlier version.
+
+1. Choose **By year** and search for Tarraco in 197 BCE. Compare the role with the same port in 218. Choose the later opening and press **Begin**. Take [the tile offer](previews/under-your-seal.jpg) before going into town. You can also find it in **The day**, on the map or through Find.
+2. [Try the balance](previews/at-the-balance.jpg). To measure seven with weights of one, four, six and twelve, put one and four beside the bronze and twelve opposite. Only the confirmed arrangement goes into the replay.
+3. Inspect the lot or ask about debts. Check the daylight left. Trust the seller for the full return or negotiate one guarantee for a smaller return. If both findings are bad, consider walking away or paying the deposit in exchange for a favour. Only a profitable sale pays the weighing fee.
+4. Sign and **Wait for dawn** when available. Other business can still interrupt. Check the purse, speak to the other party and find the result again in **The day**. Public commissions at the striped stalls use separate funds. Try a stall on foot as well as from above.
+5. [Choose a Greek city of Sicily](previews/lives-of-the-republic.jpg) in 60 BCE. Compare a headland with a ridge, then try the same seed at a post in Spain. Watch the climate note and see which commodity leads at the fair. For a different office try the two starts at Ostia in 240. Use **Draw lots** to sample other voices.
+
+### Where to work
+
+Paths here are relative to `Ager-Romanus/`.
+
+* `src/openings-ui.js` enumerates the enabled scenarios, later years and founding choices. `recordFor` supplies roles. Count unique starts by scenario, era, charter and year. Eighteen named towns have 33 starts. Seven charters give 20 more. Keep the title, founding ceremony, `src/new-campaign.js` and browser journey in agreement.
+* `src/polity/seal-lots.js` holds 53 individual openings and the twelve recurring goods. `src/polity/seal.js` owns the command, partner, deterministic findings, weights, purse, relationship and settlement. `constitution.seals` is absent until an action and capped at 12 records. Keep lot order, identifiers, weights and draws stable or version them. The book derives outcomes from the original seed. Moving a weight, reading an offer or opening a stall must leave the world hash alone.
+* `src/seal-ui.js`, `src/balance-ui.js`, `src/campaign-briefing.js`, `src/polity-ui.js`, `src/main.js` and `styles.css` share the entry points. Dawn uses the regular clock. If a raid, hearing or other modal wins, the bargain stays in the book. Private deals belong to normal governed single-player campaigns. Lessons, legacy rule variants and remote administrations keep their own controls.
+* `src/survey-economy.js` combines three regions with five sites, including the older survey. Only new governed imaginary towns set `options.founding.local` to `land-v1`. Preserve the unmarked path. Old commissions store just the slot, so changing the stock table would silently change deliveries. The river cache now keys on the climate profile. Named towns keep their own climates, trades and latitudes.
+* `src/scene-exchange.js` uses the public market book for goods, prices and permission. Counters occupy clear space. Before a market opens there can be one sample stall. In tight layouts the player can still reach the private offer from the day page. `src/scene-weather.js` drives precipitation and cloud movement. Check the WebGL map and walk, the simpler canvas view, paused play, small screens and reduced motion.
+* `src/trial-world.js` copies plain simulation data and shares only the deep-frozen catalogue for previews. Preview hashes must still be checked when a plan is committed. `tools/offline-media.mjs`, `tools/lean-media.mjs` and `tools/offline-loader.mjs` defer illustration decoding. `tools/package.py` carries the source audio and hashes. The local server bundle now stages from the same output as the operator kit.
+* Read [the period audit](Ager-Romanus/PERIOD-AUDIT.md) before extending the scripts. Cato, Cicero and Gaius come from different contexts. No surviving source records these conversations or establishes the same law, weights or market rhythm in all these places. Prices, profit and loss, the puzzle, the eight-day cadence outside Italy and the precise climate of a fictional town are game assumptions.
+
+
+### Integrate with main
+
+Work from a clean checkout in a new integration branch. Keep any intervening changes on main.
+
+```sh
+git fetch origin
+git switch -c integrate/living-republic origin/main
+git merge --no-ff --no-commit origin/codex/living-republic
+```
+
+If main advanced, resolve the source, content, credits and documentation first. Pay particular attention to `src/main.js`, `src/polity/index.js`, weather, the renderer and the build tools. Keep the release number in the two README headings, package files and `src/credits.js` consistent. Regenerate the hosted files, offline documents, sound sidecars and both compiled server copies together. Never line-merge a bundle or hand-edit a hashed file. The root `Ager-Romanus-1.*.html` archives are historical and stay untouched.
+
+```sh
+cd Ager-Romanus
+npm ci
+npm run stage
+npm test
+node tests/lives.browser.mjs
+node tests/answers-and-pages.browser.mjs
+node tests/every-opening.browser.mjs
+npm run test:browser:report
+cmp 'dist/Ager Romanus.html' 'Ager Romanus.html'
+cmp 'dist/Ager Romanus.html' ../Ager-Romanus-server/client/index.html
+cmp dist/Ager-Romanus-server.mjs ../Ager-Romanus-server/server.mjs
+cmp dist/Ager-Romanus-server.mjs Ager-Romanus-server.mjs
+cd ..
+```
+
+Use a current Node with JSON import attributes and install Playwright Chromium if necessary. Stage runs content validation and rewrites `play/`, so keep personal files outside it. If 4.10.0 has already shipped, use `npm run stage -- <next-version>` with the next free version. For a managed browser that blocks direct file navigation, the project’s offline fixture works with system Chromium.
+
+```sh
+cd Ager-Romanus
+CHROME_PATH=/usr/bin/chromium AGER_OFFLINE_FIXTURE=1 node --import ./tools/playwright-system-chrome.mjs tests/lives.browser.mjs
+cd ..
+```
+
+Review the staged paths and add resolved files, including deleted and new hashed scripts in `play/`. Then check `git diff --cached --check` and `git ls-files -u` (must be empty), commit the merge on the integration branch and use the repository’s normal review process to land it on main. Keep publication separate from integration. The full browser run is a recommended pre-merge check.
+
+### Evidence and next playtests
+
+* In a like-for-like comparison with `e962097`, the initial compressed `ager-js` block fell from 8,658,780 to 2,587,327 bytes. The entire offline HTML is still about 64 MB. A two-parcel road preview on one 96 × 96 map took about 98 ms before, 31 ms initially now and 6 ms for subsequent drag previews (local Node medians over 13 runs). Profile other map sizes and devices before extrapolating.
+* The simulation tests exercise a purchase and settlement in all 53 openings, all 35 charter and site combinations, saves, replay and the civic Wasm bridge. The packaged browser check launched all 33 historical starts and the seven default charter years. Playwright drove the full transaction in Tarraco in 197 BCE at 1366 × 800 and a Greek town in 60 BCE at 390 × 844. Direct file navigation was restricted here, so the packaged runs used the offline fixture. The map and street were exercised in software WebGL. A public commission opened from the map, and a seller and live quote were selected on foot. Retest the final on-foot commission button, integrated GPUs, direct file launch and mobile Safari before release. The native CLI conformance test skipped here because Cargo was unavailable. The checked-in WebAssembly conformance vectors passed.
+* Test coverage came from multiple runs. Of the original 262 test files, 248 passed in the sandbox. The 14 files needing browser, server or subprocess access passed on rerun together with the three new files added while the suite ran (58 checks). For the browser-backed Node tests, set `CHROMIUM_PATH=/usr/bin/chromium` if Playwright's own Chromium is unavailable. The project preload for browser journeys uses `CHROME_PATH` instead.
+* Reproduce the first year with `node tools/compare-bargains.mjs 240`. The table below reports the net coins from the bargains alone over 45 markets. Four policies use the ordinary commands, without the weighing bonus or interventions in public business. Each run validates every market and checks the year-end save against the live state.
+
+| Opening | Trust every seller | Inspect goods, protect against debts or pass | Check both risks, protect the one found or pass | As with one inspection, cover a bad lot’s deposit when possible |
+| --- | ---: | ---: | ---: | ---: |
+| Alba Fucens, 303 BCE | −1,258 | +142 | +343 | −138 |
+| Fregellae, 177 BCE | −1,666 | +169 | +320 | −131 |
+| Agyrium, 73 BCE | −1,196 | +184 | +368 | +4 |
+| Corinth, 44 BCE | −1,220 | +144 | +336 | −116 |
+| Imagined Spanish post, 180 BCE | −1,492 | +163 | +315 | −117 |
+
+The cost of checking both risks fell quickly as the houses gained a merchant’s reputation. A year of two inquiries took only 48 or 49 parts of a day in total, against 45 for the single check. Buying support earned 9 to 15 promises per town, with no attempt to call them in. These figures come from one seed. Vary that seed and play against actual civic deadlines before tuning the value of a free inquiry or the cost of a favour.
+
+* Audit return visits of the same neighbour, including death and succession. Future lots could respond to a closed route or a local shortage. Freeze terms when offered so a later change in the weather cannot rewrite an old receipt.
+
 
 ## 4.9.0 · Weak graphics chips, and Firefox
 

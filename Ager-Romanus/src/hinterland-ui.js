@@ -5,6 +5,7 @@ import {frontierPanorama} from './frontier-art.js';
 import './hinterland-styles.js';
 import {newContracts} from './contracts.js';
 import {validateCommand,command as apply} from './sim.js';
+import {trialWorld} from './trial-world.js';
 import {hinterlandModel,farmTrack} from './hinterland-model.js';
 import {canonicalHash} from './kernel.js';
 import {escapeHTML as esc,dayLabel} from './view.js';
@@ -15,7 +16,7 @@ import {estateScene,hamletSummary} from './hinterland-detail.js';
 // later parcels see the stocks the earlier ones spend.
 function trackAction(w,e){
  const path=farmTrack(w,e.id);if(!path)return null;
- const commands=path.map(tile=>({type:'build',building:'road',tile})),candidate=structuredClone(w);candidate.content=w.content;
+ const commands=path.map(tile=>({type:'build',building:'road',tile})),candidate=trialWorld(w);
  let reason='';for(const c of commands){const r=validateCommand(candidate,c);if(!r.ok){reason=r.message;break;}apply(candidate,c);}
  const d=w.content.buildings.road;
  return {id:`rural-track-${e.id}-${path.join('.')}`,estate:e.id,label:'Lay a farm track',picture:'road',command:commands[0],commands,enabled:!reason,reason,cost:`${tally(path.length, 'parcels')} · ${tally(path.length*d.cost, 'coins')} · ${path.length*d.stone} stone`};

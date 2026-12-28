@@ -3,9 +3,9 @@
 
 **A small town of the Roman Republic, and your life in it.**
 
-You are one person in a town, not the town: a quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia, a leading settler in a colony three weeks old. Public money moves when somebody has voted for it, works are let to contractors, and most people live on farms you do not see from the wall. You can go and look for yourself, write, send somebody, or leave it and see who takes the credit. It runs in a browser.
+A potter counts his tiles in Iberian. His buyer counts in Latin. The boy who goes between them wants a tile from each load. Will you buy into the deal?
 
-Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kinds of imagined town, each with its own government. Every rule of it carries a mark: attested, inferred or invented, with the source.
+In Tarraco in 197 BCE you serve the praetor. In Ostia you can start without office. Ask a friend to look into a debt, bring a proposal before the council, hire a contractor, or go out to the farms yourself. There are four parts to your day. Someone else may get to the people you need first.
 
 ![Cosa on its headland](previews/one-country-town.jpg)
 
@@ -44,9 +44,9 @@ The [changelog](Ager-Romanus/CHANGELOG.md) has the rest, and the news of every e
 
 ## Play
 
-Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari, or play [online](https://clavum-figendi.github.io/ager-romanus/). The file holds the whole game: no installation, no account, no network requests. Keep **`Ager Romanus sounds.js`** beside it for the sound of each town and the music of its occasions; without it the game plays its other sounds and music.
+Open **`Ager-Romanus/Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. The game works offline. Keep **`Ager Romanus sounds.js`** beside it for the full soundscape. The [public site](https://clavum-figendi.github.io/ager-romanus/) follows the published release and may differ from this checkout.
 
-1. **New here?** Choose Cosa, 197 BCE, press **Begin**, then **Begin your guided first year**. Nine short chapters walk through a year, one page at a time, and lock nothing. Or open **Learn to govern** for eight lessons of a few minutes each.
+1. **New here?** Pick any town, press **Begin**, then **Begin your guided first year** for nine short chapters. You can also open **Learn to govern** for eight short lessons.
 2. **Open The day each morning.** It says what your steward thinks, what is waiting and what still fits before dark. A day has four parts; reading costs none of them.
 3. **Let the days pass.** Time stops by itself when somebody needs you.
 4. **Go yourself where it matters.** Those who go see what nobody reported, and have an answer that nobody else has.
@@ -54,7 +54,7 @@ Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari, or pl
 
 | Register | What is in it |
 |---|---|
-| **The day** | Where you are, who is waiting, the town at a glance, water |
+| **The day** | Today’s appointments, private offers and past dealings, the town at a glance, water |
 | **The desk** | Matters, proposals and decrees, the forum and games, posts and watches, feasts, Rome |
 | **People** | Faces, your household and kin, the civic registers, your land and the farmer’s year |
 | **Trade** | Neighbours, merchants and carriers, market day, border peoples, journeys |

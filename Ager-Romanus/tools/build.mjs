@@ -33,7 +33,7 @@ export async function buildGame({candidateOnly=false,full=process.argv.includes(
  const loader=await build({entryPoints:[resolve(root,'tools/offline-loader.mjs')],bundle:true,format:'iife',target:'es2022',write:false,minify:true});
  function block(id,bytes){
   const data=deflateRawSync(bytes,{level:9});
-  return `<script type="application/octet-stream" id="${id}" data-bytes="${data.length}">${pack(data)}</script>`;
+  return `<script type="application/octet-stream" id="${id}" data-bytes="${data.length}" data-expanded="${bytes.length}">${pack(data)}</script>`;
  }
  const wasm=resolve(root,'src/wasm/ager_core.wasm');
  const core=existsSync(wasm)?block('ager-wasm-core',await readFile(wasm)):'';

@@ -1,3 +1,4 @@
+import {weatherAt} from './scene-weather.js';
 import {layerClasses,foodShare} from './landscape-engine.js';
 import {hourTint} from './hour-tint.js';
 import {patrol} from './street-business.js';
@@ -74,7 +75,12 @@ function fallback(canvas,options,reason){
  r.focusCivic=()=>{if(!r.world)return;const f=civicFrame(r.world.map,r.width,r.height,r.definitions);r.camera.zoom=Math.min(2.8,r.height/(36*f.span));const p=r.screenForTile(Math.floor(f.center.z)*r.world.map.width+Math.floor(f.center.x));r.camera.x+=r.width*.5-p.x;r.camera.y+=r.height*.5-p.y;r.dirty=true;};
  r.diagnostics=()=>({mode:'canvas',fallbackReason:reason,destroyed:r.destroyed});r.destroy=()=>{disposeBuildingPreviews();destroy();};return r;
 }
-function available(){try{const c=document.createElement('canvas'),gl=c.getContext('webgl2');if(!gl)return false;gl.getExtension('WEBGL_lose_context')?.loseContext();return true;}catch{return false;}}
+// The capability test opens the context the scene will actually use. Opening
+// and losing a second one here makes some software drivers start twice.
+function openContext(canvas,quality){
+ try{return canvas.getContext('webgl2',{alpha:false,antialias:quality==='ultra',powerPreference:'high-performance'});}
+ catch{return null;}
+}
 
 /** The light of the season: the sun's colour and strength, how high it stands, and the colour of sky and ground fill. */
 const SEASON_LIGHT=[{sun:'#ffe4b0',power:1,lift:1.25,sky:'#dfe9f0',ground:'#6b6a40'},{sun:'#fff0c6',power:1.07,lift:1.6,sky:'#e7edee',ground:'#7a6c3e'},{sun:'#ffd79c',power:.95,lift:1.02,sky:'#dde4ea',ground:'#70603c'},{sun:'#f1e3cf',power:.84,lift:.8,sky:'#d6dfe8',ground:'#5f6048'}];
@@ -84,11 +90,12 @@ const WEATHER_LIGHT={fair:{sun:1,fill:1,cloud:null,mist:'#cfd5c4'},dry:{sun:1.06
 const GROUND_TINTS={grass:{dry:'#dccf98',normal:'#d0d5a1',wet:'#bcd39a'},rock:{dry:'#dccba2',normal:'#d4c7a6',wet:'#c8c4a6'},earth:{dry:'#e2c99a',normal:'#ddc8a1',wet:'#cfbf9c'}};
 export class Renderer{
  constructor(canvas,options={}){
-  if(options.graphics==='canvas'||!available())return fallback(canvas,options,'WebGL 2 unavailable or Canvas requested');
+  const context=options.graphics==='canvas'?null:openContext(canvas,options.quality);
+  if(!context)return fallback(canvas,options,'WebGL 2 unavailable or Canvas requested');
   this.canvas=canvas;this.onSelect=options.onSelect||(()=>{});this.onUnit=options.onUnit||(()=>{});this.unit=null;this.onHover=options.onHover||(()=>{});this.mode='webgl';this.quality=options.quality==='low'?'low':'high';
-  this.world=null;this.definitions=null;this.overlay='none';this.customOverlay=null;this.tool=null;this.selected=null;this.hovered=null;this.reducedMotion=false;this.livingLight=false;this.walk=null;this.walker=null;this.striding=false;this.lookSense=-1;this.placementTest=null;this.indoor=null;this.interior=null;this.hourOverride=null;this.lightStart=.16;this.hourLight=null;this.lamps=null;this.visible=true;this.paused=false;this.speed=1;this.animationTime=0;this.destroyed=false;this.contextLost=false;this.dirty=true;this.listeners=[];this.rebuilds=0;this.retired=[];this.stale=false;this.restUntil=0;this.frames=0;this.renderSamples=[];
+  this.drift=new THREE.Vector2();this.world=null;this.definitions=null;this.overlay='none';this.customOverlay=null;this.tool=null;this.selected=null;this.hovered=null;this.reducedMotion=false;this.livingLight=false;this.walk=null;this.walker=null;this.striding=false;this.lookSense=-1;this.placementTest=null;this.indoor=null;this.interior=null;this.hourOverride=null;this.lightStart=.16;this.hourLight=null;this.lamps=null;this.visible=true;this.paused=false;this.speed=1;this.animationTime=0;this.destroyed=false;this.contextLost=false;this.dirty=true;this.listeners=[];this.rebuilds=0;this.retired=[];this.stale=false;this.restUntil=0;this.frames=0;this.renderSamples=[];
   this.width=1;this.height=1;this.rig=new Rig();this.target=new THREE.Vector3();this.fingers=new Map();
-  try{this.webgl=new THREE.WebGLRenderer({canvas,antialias:options.quality==='ultra',alpha:false,powerPreference:'high-performance'});}catch(error){
+  try{this.webgl=new THREE.WebGLRenderer({canvas,context});}catch(error){
    // Never request 2D on a canvas which may already own a WebGL context.
    const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);return fallback(replacement,options,error.message);
   }
@@ -131,7 +138,7 @@ export class Renderer{
    if(!a?.dragged)this.updateHover(p);
   });
   const end=e=>{this.fingers.delete(e.pointerId);if(this.fingers.size<2)this.pinch=null;const a=this.pointer;if(!a||a.id!==e.pointerId)return;if(e.type==='pointerup'&&a.dragged&&!a.orbit&&!this.walk&&!this.fingers.size&&performance.now()-a.at<60&&!this.reducedMotion){this.rig.fling(...a.speed);this.scheduleFrame();}if(e.type==='pointerup'&&!a.dragged&&this.walk){if(!a.orbit){// On foot a click on a cart, a boat, a herd or a gang goes along with it; a click on the ground walks there.
-    const p=local(e),unit=this.indoor?null:this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z));if(unit)this.selectUnit(unit.actor);else{this.selectUnit(null);this.walk.walkTo(p);}}}else if(!this.photoMode&&e.type==='pointerup'&&!a.dragged&&!a.orbit){const p=local(e),unit=this.tool?null:this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z));if(unit)this.selectUnit(unit.actor);else{this.selectUnit(null);const id=this.pick(p);this.setSelected(id);this.onSelect(id);}}if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);this.pointer=null;};
+    const p=local(e),unit=this.indoor?null:this.pickUnit(p);if(unit)this.selectUnit(unit.actor);else{this.selectUnit(null);this.walk.walkTo(p);}}}else if(!this.photoMode&&e.type==='pointerup'&&!a.dragged&&!a.orbit){const p=local(e),unit=this.tool?null:this.pickUnit(p);if(unit)this.selectUnit(unit.actor);else{this.selectUnit(null);const id=this.pick(p);this.setSelected(id);this.onSelect(id);}}if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);this.pointer=null;};
   listen(canvas,'pointerup',end);listen(canvas,'pointercancel',end);listen(canvas,'pointerleave',()=>{if(!this.pointer){this.hovered=null;this.onHover(null);this.updateMarkers();}});
   listen(canvas,'contextmenu',e=>e.preventDefault());listen(canvas,'wheel',e=>{e.preventDefault();if(this.walk){this.walk.raise(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-150,150)*.0035));return;}this.zoomBy(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-150,150)*.0026),local(e));},{passive:false});
   // Scoped to the focused canvas, so forms and application shortcuts are untouched.
@@ -143,7 +150,11 @@ export class Renderer{
    this.raf=null;if(this.destroyed)return;const passed=this.lastFrame===null||this.lastFrame===undefined?0:(t-this.lastFrame)/1000,dt=Math.min(.05,passed);this.lastFrame=t;
    if(!this.visible||document.hidden||this.contextLost)return;
    const active=!this.reducedMotion&&!this.paused&&!!this.world;
-   if(active){this.animationTime+=dt*Math.min(3,Math.sqrt(this.speed));this._dirty=true;}
+   if(active){
+    const elapsed=dt*Math.min(3,Math.sqrt(this.speed));this.animationTime+=elapsed;
+    if(this.air){this.drift.x+=this.air.x*elapsed*.023;this.drift.y+=this.air.z*elapsed*.023;}
+    this._dirty=true;
+   }
    // The eye keeps to the clock on the wall, or a slow chip would make every journey a long one.
    const gliding=!this.walk&&!!this.world&&this.rig.update(Math.min(.3,passed));if(gliding)this.updateCamera();
    // On foot the walker moves on the wall clock, whether or not the calendar is running.
@@ -191,8 +202,12 @@ export class Renderer{
   const ratio=pixelDensity(this.width,this.height,window.devicePixelRatio,this.resolution??this.pace.at[this.walk?'road':'density'],this.webgl.capabilities.maxTextureSize);
   const scale=this.walk&&this.streetBusy&&!this.photoMode?Math.min(ratio,.77,Math.sqrt(440000/(this.width*this.height))):ratio;
   const w=Math.max(1,Math.floor(this.width*scale)),h=Math.max(1,Math.floor(this.height*scale));
-  if(this.canvas.width!==w||this.canvas.height!==h)this.webgl.setSize(w,h,false);
+  // Resizing clears the WebGL buffer. On a slow device retain the map
+  // until the very frame that draws the street (and conversely).
+  this.pendingSize=this.canvas.width!==w||this.canvas.height!==h?{w,h}:null;
+  if(!this.frames)this.sizeBuffer();
   this.walk?.resize();this.updateCamera();}
+ sizeBuffer(){if(!this.pendingSize)return;const {w,h}=this.pendingSize;this.pendingSize=null;this.webgl.setSize(w,h,false);}
  get span(){return this.rig.span;}set span(v){this.rig.span=v;}
  get yaw(){return this.rig.yaw;}set yaw(v){this.rig.yaw=v;}
  get pitch(){return this.rig.pitch;}set pitch(v){this.rig.pitch=v;}
@@ -239,14 +254,14 @@ export class Renderer{
  focusCivic(){if(!this.world)return;this.rig.set(this.civicView());this.updateCamera();}
  zoomBy(factor,at=null){if(!Number.isFinite(factor)||factor<=0)return;if(factor<1&&(this.rig.wish?.span??this.span)>=FARTHEST-.5&&this.crossScale?.())return;this.rig.zoom(factor,at&&this.landHit(at),!this.reducedMotion);if(this.reducedMotion)this.updateCamera();else this.scheduleFrame();}
  setWorld(world){
-  if(this.destroyed)return;if(modelsReady())this.furnish();const same=this.world===world,old=this.mapDimensions,next=world?.map?`${world.map.width}/${world.map.height}`:null;this.world=world;
+  if(this.destroyed)return;if(modelsReady())this.furnish();const same=this.world===world,old=this.mapDimensions,next=world?.map?`${world.map.width}/${world.map.height}`:null;this.world=world;this.air=world?.map?weatherAt(world):null;
   this.military=cityPicture(world,this.definitions,this.military);
   if(world?.battles)this.battlefield??=createBattlefield(this);
   const signature=sceneSignature(world,this.definitions),changed=signature!==this.signature||this.forceRebuild,start=performance.now();
   // While time runs, the town is drawn anew at most for a ninth of it: what changes meanwhile is shown together, a moment later.
   this.stale=changed&&same&&!this.forceRebuild&&!this.paused&&!!this.landscape&&start<this.restUntil;
   const rebuilding=changed&&!this.stale;
-  if(rebuilding){this.signature=signature;this.forceRebuild=false;this.rebuild();const now=performance.now();this.restUntil=now+(now-start)*8;}else{this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);this.life?.update(this.animationTime,world,this.hourLight?.night);}
+  if(rebuilding){this.signature=signature;this.forceRebuild=false;this.rebuild();const now=performance.now();this.restUntil=now+Math.min(2500,(now-start)*8);}else{this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);this.life?.update(this.animationTime,world,this.hourLight?.night);}
   const posts=signals(world);
   const relay=posts.length?posts.map(e=>e.data.tile).join(',')+':'+network(world).live.map(t=>t.id).join(','):'';
   const activityKey=`${patrol(world).join(",")}/${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}/${relay}/${this.world?.map?happeningsKey(world,this.definitions):''}`;
@@ -285,7 +300,7 @@ export class Renderer{
  }
  /** Sun and sky follow the season and the day's weather: a high white summer sun, a low pale winter one, grey light under rain. */
  applyLight(){
-  const map=this.world?.map;if(!map)return;const season=Math.floor((((Number(this.world.day)||0)%360)+360)%360/90),weather=skyOf(this.world),phase=this.lightPhase(),key=`${season}/${weather}/${map.width}/${map.height}/${Math.floor((this.world.day??0)/5)}${phase===null?'':'/'+Math.round(phase*2400)+'/'+(this.world.day??0)}`;
+  const map=this.world?.map;if(!map)return;const season=Math.floor((((Number(this.world.day)||0)%360)+360)%360/90),weather=this.air?.sky??skyOf(this.world),phase=this.lightPhase(),key=`${season}/${weather}/${map.width}/${map.height}/${Math.floor((this.world.day??0)/5)}${phase===null?'':'/'+Math.round(phase*2400)+'/'+(this.world.day??0)}`;
   if(key===this.lightKey)return;this.lightKey=key;const s=SEASON_LIGHT[season],sky=WEATHER_LIGHT[weather],size=Math.max(map.width,map.height);
   this.sun.color.set(sky.cloud??s.sun);this.sun.intensity=this.lightBase.sun*s.power*sky.sun;this.hemi.color.set(sky.cloud??s.sky);this.hemi.groundColor.set(s.ground);this.hemi.intensity=this.lightBase.hemi*sky.fill*(sky.cloud?1:2-s.power);
   // The living day: the sun crosses the sky for this latitude and date, reddens at the horizon and gives way to the moon.
@@ -312,14 +327,14 @@ export class Renderer{
  }
  selectUnit(actor){this.tracking=false;this.unit=actor??null;this.unitRing.visible=!!actor&&!this.walk;if(actor){this.selected=null;this.updateMarkers();}this.onUnit(this.unitInfo());this.touch();}
  /** Screen positions of visible figures by kind, for tests and tours. */
- unitScreens(kind){return(this.activity?.actors??[]).filter(a=>a.kind===kind&&a.visible!==false&&a.matrix).map(a=>({traffic:a.traffic??null,...this.screenFor(a.matrix.elements[12],a.matrix.elements[13]+(a.kind==='boat'?.15:ADULT_HEIGHT/2),a.matrix.elements[14])}));}
+ unitScreens(kind){return(this.activity?.actors??[]).filter(a=>a.kind===kind&&a.visible!==false&&a.matrix).map(a=>({traffic:a.traffic??null,...this.screenFor(a.matrix.elements[12],a.matrix.elements[13]+(a.kind==='boat'?.15:a.kind==='merchant'?.3:ADULT_HEIGHT/2),a.matrix.elements[14])}));}
  unitInfo(){return this.unit&&this.unit.visible!==false?this.activity?.describe?.(this.unit)??null:null;}
  followUnit(){const a=this.unit;if(!a)return;if(a.visible===false||!a.matrix){this.unitRing.visible=false;return;}const e=a.matrix.elements;this.unitRing.visible=!this.photoMode&&!this.walk;this.unitRing.position.set(e[12],e[13]+.03,e[14]);if(this.tracking&&!this.walk){
    this.focusPoint(e[12],e[14],7);
    const info=this.unitInfo(),step=info?.title+Math.floor((a.progress??0)*20);
    if(info&&step!==this.lastStep){this.lastStep=step;this.onUnit(info);}
   }
-  this.unitRing.scale.setScalar(a.kind==='boat'?1.6:.56);}
+  this.unitRing.scale.setScalar(a.kind==='boat'?1.6:a.kind==='merchant'?1.2:.56);}
  clearActivity(){if(this.unit){this.unit=null;this.unitRing.visible=false;this.onUnit(null);}if(this.activity){this.scene.remove(this.activity.group);this.retire(this.activity);this.activity=null;}}
  /**
   * Lets go of a part of the scene once its successor has been drawn. Disposed of before, the last user of a shader would take
@@ -333,7 +348,7 @@ export class Renderer{
   return this.budget==='high'&&this.span<this.pace.at.bodies?{x:this.target.x,z:this.target.z,reach:2+this.span*Math.max(1,.62*this.width/this.height)}:null;
  }
  closeFigures(){return this.quality!=='low'&&(this.walk?this.budget!=='economy':this.span<this.pace.at.figures);}
- rebuildActivity(){this.smokes=this.world?.map?happenings(this.world,this.definitions).find(h=>h.scene==='horizon')?.ways:null;const resume=this.tracking&&this.unit?.journey?.grain;this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures,this.art,this.held??null);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);if(resume)this.trackGrain();}
+ rebuildActivity(){this.smokes=this.world?.map?happenings(this.world,this.definitions).find(h=>h.scene==='horizon')?.ways:null;const resume=this.tracking&&this.unit?.journey?.grain;this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures,this.art,this.held??null,undefined,this.landscape?.stalls);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);if(resume)this.trackGrain();}
  /** While a scene is played in the town, nothing else of its size goes on at that parcel. */
  hold(tile){if(this.held===tile)return;this.held=tile;if(this.world?.map)this.rebuildActivity();}
  setDefinitions(definitions){this.definitions=definitions;this.forceRebuild=true;if(this.world)this.setWorld(this.world);}
@@ -421,7 +436,7 @@ export class Renderer{
  /** Sets the walker's place and gaze directly, for tours and tests. */
  walkPose(to){return this.walk?.pose(to)??null;}
  /** Where the walker stands and looks, or null on the map. */
- walkInfo(){if(!this.walk)return null;if(this.indoor)return{...this.indoor.info(),following:null};const with_=this.unitInfo();return{...this.walk.info(),seen:this.walkSeen?{title:this.walkSeen.title,text:this.walkSeen.text}:null,following:with_?{title:with_.title,text:with_.text}:null};}
+ walkInfo(){if(!this.walk)return null;if(this.indoor)return{...this.indoor.info(),following:null};const with_=this.unitInfo();return{...this.walk.info(),seen:this.walkSeen?{title:this.walkSeen.title,text:this.walkSeen.text}:null,following:with_?{title:with_.title,text:with_.text,fairSlot:with_.fairSlot}:null};}
  /**
   * Goes in at a door (scene-interior.js): `plan` is the interior of a parcel (interior-plan.js). Only from the street.
   * While inside, the interior stands in for the walker, so the same keys, drags and strip serve.
@@ -449,10 +464,30 @@ export class Renderer{
   const t=this.world?.map.tiles[this.hovered],eligible=t&&this.tool?this.placementTest?.(t.id)??placementHint(t,this.tool,this.world.map,this.definitions)==='eligible':true;this.hoverMaterial.color.set(this.tool?(eligible?'#bfe59e':'#ed8066'):'#fff4c7');this.ghost.visible=!!(t&&this.tool&&eligible);
   if(this.ghost.visible){this.ghost.position.set(t.x+.5,this.ground(t.x+.5,t.y+.5)+.27,t.y+.5);this.ghost.scale.set(.7,this.tool==='road'?.04:.5,.65);}this.touch();
  }
+ // At close range a canopy or the wares beneath it are a much larger
+ // target than a person's head. Limit these hits to the stall itself so
+ // the rest of the parcel remains available for inspection.
+ counterHit(p){
+  if(!this.landscape?.stalls?.size||this.tool||this.indoor||!this.activity)return null;
+  this.raycaster??=new THREE.Raycaster();this.raycaster.setFromCamera(new THREE.Vector2(p.x/this.width*2-1,1-p.y/this.height*2),this.eye);
+  const ray=this.raycaster.ray,hit=new THREE.Vector3(),box=new THREE.Box3();
+  let best=null,near=this.walk?3.5:Infinity;
+  for(const [id,site] of this.landscape.stalls){
+   const {slot,x,z,turn}=site,side=Math.abs(Math.sin(turn))>.5;
+   const hx=side?.194:.37,hz=side?.37:.194,y=this.ground(x,z);
+   box.min.set(x-hx,y+.055,z-hz);box.max.set(x+hx,y+.354,z+hz);
+   if(!ray.intersectBox(box,hit))continue;
+   const gap=hit.distanceTo(ray.origin),actor=this.activity.merchants[slot];
+   if(gap<near&&actor&&!actor.asleep&&actor.visible!==false){best={id,actor,info:this.activity.describe(actor)};near=gap;}
+  }
+  return best;
+ }
+ pickUnit(p){return this.counterHit(p)??this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z));}
  pick(p){const hit=this.landHit(p);if(!hit)return null;const x=Math.floor(hit.x),z=Math.floor(hit.z),m=this.world.map;return x>=0&&z>=0&&x<m.width&&z<m.height?m.tiles[z*m.width+x]?.id??null:null;}
  updateHover(p){if(this.indoor){this.indoor.hover(p);return;}if(this.walk){// On foot, whoever the pointer rests on is named in the strip (cart, boat, herd, builders: the figures the map can select).
-   const seen=this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z))?.info??null;if(seen?.title!==this.walkSeen?.title){this.walkSeen=seen;this.dirty=true;}}
-  const id=this.pick(p);if(id!==this.hovered){this.hovered=id;this.updateMarkers();this.onHover(id);}}
+   const seen=this.pickUnit(p)?.info??null;if(seen?.title!==this.walkSeen?.title){this.walkSeen=seen;this.dirty=true;}}
+  const counter=this.walk?null:this.counterHit(p),id=counter?.id??this.pick(p);
+  if(id!==this.hovered||this.hoverOffer!==counter?.info){this.hovered=id;this.hoverOffer=counter?.info;this.updateMarkers();this.onHover(id);}}
  landmarkExtents(){return (this.landscape?.landmarkBounds||[]).map(({id,visual,bounds})=>{const points=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){const p=new THREE.Vector3(x,y,z).project(this.eye);points.push({x:(p.x+1)*this.width/2,y:(1-p.y)*this.height/2});}const left=Math.min(...points.map(p=>p.x)),top=Math.min(...points.map(p=>p.y));return {id,visual,left,top,width:Math.max(...points.map(p=>p.x))-left,height:Math.max(...points.map(p=>p.y))-top,parcelBounds:{minX:bounds.min.x,maxX:bounds.max.x,minZ:bounds.min.z,maxZ:bounds.max.z}};});}
  screenForPoint(x,z){if(!this.world?.map)return null;const v=new THREE.Vector3(x,this.ground(x,z),z).project(this.eye);return{x:(v.x+1)/2*this.width,y:(1-v.y)/2*this.height};}
  screenForTile(id){const t=this.world?.map.tiles[id];return t?this.screenForPoint(t.x+.5,t.y+.5):null;}
@@ -465,8 +500,9 @@ export class Renderer{
  /** Whether the chip has finished the last picture; the first to find it so tells the pace how long it took. */
  gpuReady(){if(!this.gpuFence)return true;const gl=this.webgl.getContext(),status=gl.clientWaitSync(this.gpuFence,0,0);if(status===gl.TIMEOUT_EXPIRED)return false;gl.deleteSync(this.gpuFence);this.gpuFence=null;if(this.sent){
    const now=performance.now(),took=now-this.sent.at;
-   // The first picture of a town built anew brings its shapes to the chip as well: that too is work to rest from.
-   if(this.sent.anew)this.restUntil=Math.max(this.restUntil,now+took*10);
+   // Include the upload in the cost of a new town. Cap the delay so a
+   // slow first shader compile cannot hide construction for minutes.
+   if(this.sent.anew)this.restUntil=Math.max(this.restUntil,now+Math.min(2500,took*10));
    if(!this.indoor)this.pace.done(took,this.sent.town);
    this.sent=null;
   }
@@ -481,13 +517,13 @@ export class Renderer{
   const focus=this.target,radius=clamp(this.span*Math.max(.8,.62*this.width/this.height)*(1+.5*Math.max(0,.7-this.pitch)),6,74);
   return this.lighting.draw(this,this.camera,{focus,radius,reach:radius*3.2,...options});
  }
- draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;if(!this.world?.map){this.webgl.clear();this._dirty=false;return;}const start=performance.now();if(!this.walk){this.landscape?.updateView?.(this.camera,null,this.pace.at);const close=this.span<3.6;this.standGrass(close?this.target.x:null,this.target.z);}
+ draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;if(!this.world?.map){this.webgl.clear();this._dirty=false;return;}this.sizeBuffer();const start=performance.now();if(!this.walk){this.landscape?.updateView?.(this.camera,null,this.pace.at);const close=this.span<3.6;this.standGrass(close?this.target.x:null,this.target.z);}
   this.tune();
   let town=true,owed=false;
   if(this.walk||this.change===2||this.lighting.stale(this.eye))for(const o of [...this.landscape?.group.children??[],...this.country?.group.children??[]])o.traverse(part=>part.layers.set(MOVING.test(part.name)?0:STILL));
   // Paused, nothing else will ask for the light of a new day.
   ({stats:this.sceneStats,town,owed}=this.paint({change:this.change===1&&(this.paused||this.reducedMotion)?2:this.change}));
-  const gl=this.webgl.getContext();this.gpuFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();this.renderSamples.push(performance.now()-start);if(this.renderSamples.length>120)this.renderSamples.shift();this.frames++;this.lastDraw=time;this._dirty=false;if(town)this.change=0;this.sent={at:start,town,anew:this.rebuilds!==this.shown};this.shown=this.rebuilds;if(town)this.watch();if(owed)this.touch();for(const part of this.retired.splice(0))part.dispose();}
+  const gl=this.webgl.getContext();this.gpuFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();this.renderSamples.push(performance.now()-start);if(this.renderSamples.length>120)this.renderSamples.shift();this.frames++;this.lastDraw=time;this._dirty=false;if(town)this.change=0;this.sent={at:start,town,anew:this.rebuilds!==this.shown};this.shown=this.rebuilds;if(town||this.paused||this.reducedMotion)this.watch();if(owed)this.touch();for(const part of this.retired.splice(0))part.dispose();}
  diagnostics(){const samples=[...this.renderSamples].sort((a,b)=>a-b);return{artReady:this.art?.diagnostics().ready||false,hour:this.hourInfo()?.label??null,lamps:this.lamps?.count??0,art:this.art?.diagnostics(),artCounts:{...this.landscape?.artCounts},planCells:this.planPreview?.length||0,light:this.lightKey,sun:this.sun.intensity,country:this.country?{roads:this.country.roads.length,farms:this.country.farms.length,scale:this.land.scale,rivers:this.land.rivers.length}:null,relief:this.heights?Math.max(...this.heights):0,mode:this.mode,quality:this.quality,budget:this.budget,gpu:this.gpu,level:this.pace.level,kept:this.pace.at.kept,latency:[this.pace.pictures.at(-1),this.pace.towns.at(-1)].map(ms=>Math.round(ms??0)),towns:this.lighting.towns,gpuFramesInFlight:this.gpuFence?1:0,bufferWidth:this.canvas.width,bufferHeight:this.canvas.height,width:this.width,height:this.height,mapWidth:this.world?.map.width,mapHeight:this.world?.map.height,rebuilds:this.rebuilds,frames:this.frames,drawCalls:this.sceneStats?.calls??0,triangles:this.sceneStats?.triangles??0,geometries:this.webgl.info.memory.geometries,textures:this.webgl.info.memory.textures,animationTime:this.animationTime,visualCounts:this.landscape?.visualCounts||{},actors:this.activity?.counts||{},cpuFrameMedianMs:samples[Math.floor(samples.length*.5)]||0,cpuFrameP95Ms:samples[Math.floor(samples.length*.95)]||0,destroyed:this.destroyed,contextLost:this.contextLost};}
  destroy({loseContext=false}={}){if(this.destroyed)return;this.destroyed=true;this.walk=null;this.indoor=null;this.interior?.dispose();this.interior=null;this.turf?.dispose();this.turf=null;this.company?.dispose();this.company=null;this.battlefield?.dispose();this.battlefield=null;this.walker?.dispose();this.walker=null;this.lamps?.dispose();this.lamps=null;this.unitRing.geometry.dispose();this.unitRing.material.dispose();cancelAnimationFrame(this.raf);this.raf=null;this.resizeObserver.disconnect();for(const [target,type,fn,opts]of this.listeners)target.removeEventListener(type,fn,opts);this.listeners=[];this.landscape?.dispose();this.art?.dispose();disposeBuildingPreviews();this.clearActivity();for(const part of this.retired.splice(0))part.dispose();this.overlayMesh?.dispose();this.planMesh?.dispose();this.country?.dispose();this.overlayMaterial.dispose();this.selection.geometry.dispose();this.selectionMaterial.dispose();this.hoverMaterial.dispose();this.feedbackMesh.geometry.dispose();this.feedbackMaterial.dispose();for(const g of Object.values(this.geometries))g.dispose();this.materialSet.dispose();if(this.gpuFence)this.webgl.getContext().deleteSync(this.gpuFence);this.gpuFence=null;this.lighting.dispose();this.webgl.dispose();if(loseContext)this.webgl.forceContextLoss();this.canvas.style.touchAction=this.oldTouchAction;this.canvas.style.cursor='';this.world=null;}
 }

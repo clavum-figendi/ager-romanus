@@ -1,6 +1,7 @@
+import {stockExchange, merchantInfo} from './scene-exchange.js';
 import {identity,testimony,minor} from './residents.js';
 import {streetPlan,frontage} from './town-streets.js';
-import {localDay} from './local-weather.js';
+import {weatherAt} from './scene-weather.js';
 import {buildSignals} from './signal-scene.js';
 import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
@@ -12,7 +13,7 @@ import {townMask} from './town-circuit.js';
 import {dressFigure,quadruped} from './scene-figures.js';
 import {dateLabel,whereabouts} from './view.js';
 import * as THREE from 'three';
-import {noise,heightAt,visualFor,skyOf} from './scene-model.js';
+import {noise,heightAt,visualFor} from './scene-model.js';
 import {patrol,canvasser} from './street-business.js';
 import {townJourneys,breadJourney,watchJourney,waterTraffic,sampleJourney,localCargo,roadOut,pathPosition} from './town-journeys.js';
 import {NUNDINAE} from './sim.js';
@@ -23,7 +24,7 @@ const nameOf=(type,definitions)=>definitions?.[type]?.name??String(type??'').rep
 const ERRAND_SHOWN=2;
 /** Hands in a field gang. */
 const GANG=4;
-const PICK_RADIUS={seller:9,customer:8,petitioner:10,candidate:10,citizen:6,shopper:6,worker:7,cart:9,patrol:9,distribution:14,builder:12,voters:14,envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14,bystander:9,porter:9,racer:16};
+const PICK_RADIUS={merchant:17,seller:9,customer:8,petitioner:10,candidate:10,citizen:6,shopper:6,worker:7,cart:9,patrol:9,distribution:14,builder:12,voters:14,envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14,bystander:9,porter:9,racer:16};
 const OWNERS={public:'The town (public account)',private:'A landed family',trade:'Merchants trading with the town'};
 /** Plain-language facts for a selectable figure on the town map. */
 function unitInfo(a,world,definitions,picture){
@@ -106,7 +107,7 @@ function unitInfo(a,world,definitions,picture){
 /** The least size in parcels of what casts a shadow among figures seen from high up. */
 const SHADE=.03;
 /** `near`: the figures are looked at from close by or on foot, and every part of them counts. */
-export function createActivity(world,definitions,heights,geometries,materials,quality,military=null,detailed=quality!=='low',art=null,held=null,near=true){
+export function createActivity(world,definitions,heights,geometries,materials,quality,military=null,detailed=quality!=='low',art=null,held=null,near=true,stalls=new Map()){
  const group=new THREE.Group(),map=world.map,actors=[],parts=new Map(),meshes=new Map(),dummy=new THREE.Object3D(),parent=new THREE.Matrix4(),local=new THREE.Matrix4(),result=new THREE.Matrix4();
 
  const ground=(x,z)=>heightAt(x,z,map,heights);
@@ -485,14 +486,17 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   for(let i=0;i<(quality==='low'?6:12);i++){const ang=noise(t.id,i+400)*Math.PI*2,r=.62+noise(t.id,i+420)*.38,a=actor('shopper',t.x+.5+Math.cos(ang)*r,t.y+.5+Math.sin(ang)*r,{heading:Math.PI/2-ang+Math.PI,slot:shoppers.length,mode:crowdMode(world),visible:!!crowdMode(world)});person(a,['linen','wool','sage','ochre','tunicBlue','red'][i%6],i%5===4?'citizen':null);shoppers.push(a);}
  }
- // Windblown rain falls on the wet days of the year (skyOf); the streaks stand ready and are shown or hidden, never rebuilt.
- const drops=[],wet=w=>/rain|storm/.test(skyOf(w))&&!(w.options?.settlementRevision==='settlement-v6'&&localDay(w).snow);
- if(quality!=='low')for(let i=0;i<200;i++){const a=actor('rain',noise(i,61)*map.width,noise(i,62)*map.height);part(a,'cylinder','linen',0,1,0,.003,.16,.003,0,0,-.18);a.visible=wet(world);drops.push(a);}
+ let air=weatherAt(world);
  if(forumTile&&world.civic){
   // One for each petition that waits, up to five.
   for(let i=0;i<(quality==='low'?1:5);i++)person(actor('petitioner',forumTile.x+.18-i*.11,forumTile.y+1.08+(i%2)*.1,{moving:false,face:.3+i*.12,slot:i}),['sage','ochre','linen','red','wool'][i],i%2?'man':'woman');
   person(actor('candidate',forumTile.x+.82,forumTile.y+1.08,{moving:false,face:-.3}),'linen','citizen');
  }
+ const changeOffers=stockExchange(stalls,world,actor,person,part);
+ // A quote finds the route across the town. Compute it once on first
+ // inspection, then invalidate it along with the rest of the market.
+ const merchants=actors.filter(a=>a.kind==='merchant'),quotes=[];
+ const describe=a=>a.fairSlot!==undefined?(quotes[a.fairSlot]??=merchantInfo(current,a.fairSlot)):unitInfo(a,current,definitions,picture);
  // A body stands where the feet of its figure were put, on the ground, in a saddle or behind a team.
  for(const a of actors)for(const b of a.bodies??[]){const left=a.parts[b.from],right=a.parts[b.from+2];b.x=(left.x+right.x)/2;b.z=left.z;b.y=left.y-left.sy*.512;}
  // Room at the edge of the picture for sails, yokes and shadows: a low sun throws one some three times as long as its man.
@@ -504,7 +508,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);// A buckle casts no shadow that the shadow map could hold.
   mesh.castShadow=m!=='smoke'&&m!=='plume'&&(near||list.some(({a,p})=>Math.max(p.sx,p.sy,p.sz)*actorScale(a)>SHADE));mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
  const projected=new THREE.Vector3();
- const ABED=new Set(['seller','customer','candidate','petitioner','citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller','bystander','porter','racer']);
+ const ABED=new Set(['merchant','seller','customer','candidate','petitioner','citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller','bystander','porter','racer']);
  function update(time,camera=null){
   beacons?.update(time);
   const dark=(activity.night??0)>.7;
@@ -541,7 +545,6 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     const p=pathPosition(road,Math.min(1,Math.max(0,k+(a.inbound?lag:-lag))));
     x=p.x;z=p.z;heading=p.heading+(a.inbound?Math.PI:0);bob=Math.abs(Math.sin(time*9+a.seed))*.012;y=ground(x,z);
    }
-   else if(a.kind==='rain')y=((a.seed*.43-time*2)%3+3)%3;
    else if(a.kind==='bird'){const t=time*a.speed+a.seed,sg=Math.sign(a.speed);x=a.cx+Math.cos(t)*a.r;z=a.cz+Math.sin(t)*a.r;y=ground(a.cx,a.cz)+a.h+Math.sin(time*.7+a.seed)*.12;heading=Math.atan2(-Math.sin(t)*sg,Math.cos(t)*sg);}
    else if(a.kind==='fish'){const ph=(time*.45+a.seed*.37)%4;a.visible=ph<.7;const k=ph/.7;y=-.03+Math.sin(Math.min(1,k)*Math.PI)*.22;x+=(k-.5)*.3;heading=a.seed;}
    else if(a.kind==='flame'){y=ground(x,z)+a.base;}
@@ -550,13 +553,14 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    else if(a.kind==='bucket'){x+=Math.sin(time*3+a.seed)*.05;heading=Math.PI+Math.sin(time*3+a.seed)*.4;bob=Math.abs(Math.sin(time*6+a.seed))*.01;}
    else if(a.kind==='deer'||a.kind==='boar'){const k=a.kind==='deer'?.21:.13;x+=Math.sin(time*k+a.seed)*.32;z+=Math.cos(time*k*.8+a.seed*1.3)*.28;heading=Math.atan2(Math.cos(time*k+a.seed),-Math.sin(time*k*.8+a.seed*1.3)*.8);y=ground(x,z);}
    else if(a.kind==='reveller'){const ang=a.phase+time*.25;x=a.cx+Math.cos(ang)*a.r;z=a.cz+Math.sin(ang)*a.r;heading=-ang;bob=Math.abs(Math.sin(time*6+a.seed))*.025;y=ground(x,z);}
+   else if(a.kind==='merchant')heading=a.turn;
    else if(a.kind==='seller'){
     heading=a.turn+.24*Math.sin(time*1.8+a.seed);
     y=ground(x,z)+.027;
    }
    else if(a.kind==='customer'){
     const phase=(time*.14+a.seed*.37)%1,travel=Math.max(0,Math.sin(phase*Math.PI*2));
-    const step=travel*.34;
+    const step=travel*(a.fairSlot!==undefined?.147:.34);
     x+=Math.sin(a.turn)*step;z+=Math.cos(a.turn)*step;
     a.moving=travel>0;heading=a.turn+(phase<.25?0:Math.PI);
     bob=travel*Math.abs(Math.sin(time*7))*.005;y=ground(x,z)+.022;
@@ -602,15 +606,16 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   for(const [key,list]of parts){const mesh=meshes.get(key);let count=0;
    for(const {a,p,m}of list){
-   if(a.culled||a.asleep||a.visible===false||p.load&&!a.loaded||p.body&&a.near||p.craft&&a.near&&activity.crafts)continue;
+   if(a.culled||a.asleep||a.visible===false||p.goods&&!p.goods.includes(a.goods)||p.load&&!a.loaded||p.body&&a.near||p.craft&&a.near&&activity.crafts)continue;
    if(mesh.instanceColor){
     const surface=materials[m];
     mesh.setColorAt(count,surface.color??surface.uniforms.tint.value);
    }
    let px=p.x,py=p.y,pz=p.z,s=1;
-   if(a.kind==='smoke'){const big=a.plume??0,f=(time*(big?.05:.16)+p.y+a.seed*.1)%1;px+=f*(big?f*7*big:.23);py=f*(big?13*big:.7);s=big?.45+f*2.6:.7+f*2;}
+   if(a.kind==='smoke'){const big=a.plume??0,f=(time*(big?.05:.16)+p.y+a.seed*.1)%1;const trail=f*f*(big?7*big:.49),curl=Math.sin(f*9+time*.6+a.seed)*.033*f;
+    px+=air.x*trail+air.z*curl;pz+=air.z*trail-air.x*curl;py=f*(big?13*big:.7);s=big?.45+f*2.6:.7+f*2;}
    else if(a.kind==='flame'){const f=Math.sin(time*11+a.seed*3.1+p.y*20);s=(.75+.25*f)*(.7+a.heat*.15);py=p.y*s;}
-   else if(a.kind==='plume'){const f=(time*.22+p.y*.8+a.seed*.1)%1;px+=f*.5;py=f*(1+a.heat*.25);s=.8+f*(2+a.heat*.3);}
+   else if(a.kind==='plume'){const f=(time*.22+p.y*.8+a.seed*.1)%1;px+=air.x*f*.5;pz+=air.z*f*.5;py=f*(1+a.heat*.25);s=.8+f*(2+a.heat*.3);}
    else if(a.kind==='banner'&&p.sx>.1){dummy.rotation.y=Math.sin(time*2+a.seed)*.3;}
 
    if(p.sail&&a.traffic==='moored'){s=.35;py+=.14;}
@@ -637,18 +642,18 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    // Only what is in use is sent to the chip: most figures of a town are out of view at any time.
    for(const sent of [mesh.instanceMatrix,mesh.instanceColor]){if(!sent||!count)continue;sent.clearUpdateRanges();sent.addUpdateRange(0,count*sent.itemSize);sent.needsUpdate=true;}}
  }
- function setWorld(next,nextPicture=picture){current=next;picture=nextPicture;setCargo(next);setBoats(next);setErrands(next);const mode=crowdMode(next);for(const a of shoppers){a.mode=mode;a.visible=!!mode;}const rain=wet(next);for(const a of drops)a.visible=rain;}
+ function setWorld(next,nextPicture=picture){current=next;picture=nextPicture;quotes.length=0;changeOffers(next);setCargo(next);setBoats(next);setErrands(next);const mode=crowdMode(next);for(const a of shoppers){a.mode=mode;a.visible=!!mode;}air=weatherAt(next);}
  /** The selectable figure nearest a screen point, with its facts. */
  function pick(point,project){
   let best=null,gap=Infinity;
   for(const a of actors){
    const reach=PICK_RADIUS[a.kind];if(a.visible===false||a.asleep||!a.matrix||!reach)continue;
-   const p=project(a.matrix.elements[12],a.matrix.elements[13]+(a.kind==='boat'?.15:ADULT_HEIGHT/2),a.matrix.elements[14]),d=Math.hypot(p.x-point.x,p.y-point.y);
-   if(d<reach&&d<gap){const info=unitInfo(a,current,definitions,picture);if(info){gap=d;best={actor:a,info};}}
+   const p=project(a.matrix.elements[12],a.matrix.elements[13]+(a.kind==='merchant'?.30:a.kind==='boat'?.15:ADULT_HEIGHT/2),a.matrix.elements[14]),d=Math.hypot(p.x-point.x,p.y-point.y);
+   if(d<reach&&d<gap){const info=describe(a);if(info){gap=d;best={actor:a,info};}}
   }
   return best;
  }
- const activity={group,actors,distribution,trafficActors:[...roadSlots,...boatActors,...actors.filter(a=>a.kind==='builder'&&a.slot===1)],update,setWorld,pick,describe:a=>unitInfo(a,current,definitions,picture),get counts(){return actors.reduce((r,a)=>(r[a.kind]=(r[a.kind]||0)+(a.visible===false?0:1),r),{});},dispose(){beacons?.dispose();for(const mesh of meshes.values())mesh.dispose();}};
+ const activity={group,actors,distribution,trafficActors:[...roadSlots,...boatActors,...actors.filter(a=>a.kind==='builder'&&a.slot===1)],update,setWorld,pick,merchants,describe,get counts(){return actors.reduce((r,a)=>(r[a.kind]=(r[a.kind]||0)+(a.visible===false?0:1),r),{});},dispose(){beacons?.dispose();for(const mesh of meshes.values())mesh.dispose();}};
  update(0);
  return activity;
 }

@@ -1,3 +1,4 @@
+import { localSurvey } from './survey-economy.js';
 import {placeForWorld} from './atlas-data.js';
 
 // The city grid abstracts plots of different sizes. Use the doorways of the
@@ -15,7 +16,7 @@ export function actorScale(a){
 
 // North is -Z. Follow the solar declination through the game's 360-day
 // farming year, which starts in March. Hold local solar time at mid-afternoon.
-export const latitudeOf=world=>placeForWorld(world)?.lat??41.76;
+export const latitudeOf=world=>placeForWorld(world)?.lat??localSurvey(world)?.latitude??41.76;
 export function solarDirection(world){
  const rad=Math.PI/180;
  const latitude=latitudeOf(world)*rad;

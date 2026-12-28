@@ -3,11 +3,12 @@ import {expiryTerms,targetedRelief} from './civic-costs.js';
 // Run only the immediate answer on a disposable town. No future turns,
 // random events or changes to the player's journal enter this comparison.
 import {command,validateCommand} from './sim.js';
+import {trialWorld} from './trial-world.js';
 import {escapeHTML as e} from './view.js';
 
 const signed = n => n > 0 ? '+' + n : '−' + Math.abs(n);
 export function answerEffects(w,cmd) {
-  const after = structuredClone(w);
+  const after = trialWorld(w);
   if (!command(after,cmd).ok) return [];
   const changes = [];
   const show = (name,a,b) => {

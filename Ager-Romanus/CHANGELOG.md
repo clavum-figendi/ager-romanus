@@ -42,6 +42,15 @@
 * If a browser draws without the graphics chip, the game says so once, and under Settings, with what to do about it.
 * Ships in the country view keep to the water.
 * A right click puts the tool away on its card too, which can come to lie under the pointer.
+## 4.10.0 · Under your seal
+
+* Browse by town, role, period or year. Draw lots within any selection and carry an imagined town’s charter and year into its founding. The title now gives the player’s actual role, including lives without office.
+* Hear a different opening offer in all 53 openings. A neighbour puts up a deal every eighth day. Investigate with your own time, negotiate a condition, walk away or win support by making good a lost deposit. Profits and losses reach your family and your partner at dawn.
+* Use both pans of a working balance to weigh the bronze. A good weighing earns a share on a profitable sale. Your book keeps the last twelve dealings and a returning partner remembers the last one.
+* Choose the land of an imagined town. Three regions and five sites set its staple trade, sunlight and weather. Towns already saved keep their old market slots and climate.
+* Find public commissions by their samples in the square or on foot. On market day buyers come to the counters. Gardens, regional awnings, cloud shadows, drifting rain and snow change the view from the street.
+* Open the offline game with fewer pictures to decompress up front. Road plans and other previews reuse the frozen catalogue. The renderer avoids an unnecessary second scene at the start and responds sooner after a slow first frame.
+* Rebuild both server entry points during staging and include the original sound assets and hashes in the appropriate source packages.
 
 ## 4.9.0 · Weak graphics chips, and Firefox
 

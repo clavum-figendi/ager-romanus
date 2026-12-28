@@ -67,6 +67,11 @@ export function personOf(w,id){
 export const nameOf = (w, id) => personOf(w, id)?.name ?? (/^[a-z]\d+$/.test(id ?? '') ? 'a man who is dead' : id ? titleOf(w, id) : '');
 /** You are the head of your house, whoever that is today. */
 export const you = w => `h${w.settlement.realm.house.head}`;
+export const player = w => w.society.actors.find(a => a.id === w.society.player);
+export function purse(w) {
+  const { group } = player(w);
+  return w.society.groups.find(g => g.id === group);
+}
 export const HOUSE = 'house:you';
 export const holdersOf = (w, office) => w.constitution.offices[office] ?? [];
 export const holds = (w, person, office) => holdersOf(w, office).some(h => h.holder === person);
