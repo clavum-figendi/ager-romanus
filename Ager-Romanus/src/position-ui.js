@@ -12,11 +12,6 @@ const link = (panel, label) => `<button type="button" class="secondary" data-pan
 /** An act on the page: an order, a page to open or a person to see. */
 const act = (w, a) => a.command ? order(w, a.command, e(a.label), { hint: a.hint ?? '' }) : a.face ? `<span class="pl-do"><button type="button" class="secondary" data-face="${e(a.face)}">${e(a.label ?? nameOf(w, a.face))}</button></span>` : a.panel ? `<span class="pl-do">${link(a.panel, a.label)}</span>` : '';
 const acts = (w, list) => list.length ? `<div class="pl-choices">${list.map(a => act(w, a)).join('')}</div>` : '';
-/** One entry, to be opened in place. */
-export function entryCard(w, ref) {
-  const x = entry(w, ref); if (!x) return '';
-  return `<strong>${e(x.title)}</strong><p>${e(x.what)}</p>${x.why ? `<p><b>For you.</b> ${e(x.why)}</p>` : ''}${x.moves ? `<p><b>What moves it.</b> ${e(x.moves)}</p>` : ''}${x.source ? `<p class="fine-print">${e(x.source)}</p>` : ''}${x.evidence ? `<p>${mark(x.evidence, w)}</p>` : ''}${x.go ? link(x.go, x.label) : ''}`;
-}
 
 function whoYouAre(w) {
   const x = who(w);
@@ -33,7 +28,7 @@ const stand = (w, x) => `<li><div class="pl-stand-row">${line(x.ref, `<strong>${
   ${x.people?.length ? `<p class="pl-row">${x.people.map(p => `<span>${person(w, p.id)} <small>${e(p.word)}${p.why[0] ? `, since ${e(p.why[0].why)}` : ''}</small></span>`).join('')}</p>` : ''}${x.why.length ? `<ul class="pl-causes">${x.why.map(r => cause(w, r)).join('')}</ul>` : ''}</li>`;
 
 const affairLine = (w, m, open) => `<details ${open ? 'open' : ''}><summary>${e(m.name)}${m.decides.length && m.way === 'yes' ? ` <small>with the yes of ${e(m.decides.map(id => theTitle(w, id)).join(' and '))}</small>` : ''}</summary>
-  ${m.items.length ? `<div class="pl-choices">${m.items.map(i => `${order(w, i.command, i.person ? `Ask ${e(nameOf(w, i.person))}: ${e(lower(i.name))}` : `${m.way === 'alone' ? 'Do it' : 'Propose it'}: ${e(lower(i.name))}`, { hint: `${i.command.budget ? `${tally(n(i.command.budget), 'coins')}` : 'No money'}${i.command.limit ? `, ${n(i.command.limit)} grain` : ''}` })}`).join('')}</div>` : ''}
+  ${m.items.length ? `<div class="pl-choices">${m.items.map(i => `${order(w, i.command, i.person ? `Ask ${e(nameOf(w, i.person))}: ${e(lower(i.name))}` : `${m.way === 'alone' ? 'Do it' : 'Propose it'}: ${e(lower(i.name))}`)}`).join('')}</div>` : ''}
   ${m.routes.length ? `<ul class="pl-list">${m.routes.map(r => `<li>${e(r.text)} ${r.command ? act(w, r) : r.face ? act(w, { ...r, label: nameOf(w, r.face) }) : `<a class="pl-link" href="#path-${r.path}">How</a>`}</li>`).join('')}</ul>` : ''}<p>${line(`affair:${m.affair}`, 'Who settles it')}</p></details>`;
 /** Who does a thing that is not yours, and whose yes it needs. */
 const settledBy = (w, { does, decides }) => { const said = (ids, or) => ids.map(id => theTitle(w, id)).join(` ${or} `); return !does.length ? `Nobody here has it in hand. It would need the yes of ${said(decides, 'and')}.` : does.join() === decides.join() ? `It is settled by ${said(decides, 'and')}.` : `It is done by ${said(does, 'or')}, with the yes of ${said(decides, 'and')}.`; };

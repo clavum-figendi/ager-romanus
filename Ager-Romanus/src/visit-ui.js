@@ -9,7 +9,7 @@ import { guiseOf } from './guise.js';
 import { figureStyle } from './interior-figures.js';
 import { mannersOf } from './local-life.js';
 import { standing } from './answer-ui.js';
-import { order } from './polity-ui-kit.js';
+import { optionRow } from './polity-ui.js';
 import { personOf, you } from './polity/state.js';
 import { isYours, seenByYou, view } from './polity/desk.js';
 import { ageOf } from './polity/people.js';
@@ -88,7 +88,7 @@ export function createVisit(tools) {
     box.innerHTML = `<header><small>${e(v.place ?? c.place)}</small><h3>${e(v.title)}</h3>${named.length ? `<div class="visit-people">${named.map(p => `<span>${faceHTML(p.id, p.name, 'small')}<b>${e(p.name)}</b><small>${e(standing(w, p.id))}</small></span>`).join('')}</div>` : ''}</header>
       <div data-business-clock></div>
       <p class="visit-saw"><b>You saw it:</b> ${e(saw.map(f => f.claim).join(' '))}</p>
-      <div class="pl-choices">${v.options.map(o => order(w, { type: 'polity.case', case: c.id, way: mine ? 'decide' : 'write', option: o.id, person: '' }, `${e(o.label)}${o.present ? ' <i class="only-here">only here</i>' : ''}`, { kind: mine ? 'cta plain' : 'secondary', hint: e(o.text) })).join('')}</div>
+      <div class="pl-choices">${v.options.map(o => optionRow(w, c, o, mine ? 'decide' : 'write')).join('')}</div>
       <button type="button" class="secondary" data-action="visit-leave">Answer later</button>`;
     tools.paint(box);
     const button = !previous ? box.querySelector('[data-order]:not([aria-disabled])') :

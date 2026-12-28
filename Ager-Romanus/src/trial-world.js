@@ -21,3 +21,11 @@ export function trialWorld(world) {
   trial.content = world.content;
   return trial;
 }
+
+/**
+ * A lighter copy for an order that touches no parcel, such as an answer, a word or a proposal: the map, the catalogue and
+ * the lines of the journal stay shared. A quarter of the work of `trialWorld`. */
+export function trialTown(world) {
+  const { map, content, journal, events } = world, trial = copyTree({ ...world, map: null, content: null, journal: null, events: null });
+  return Object.assign(trial, { map, content, journal: journal.slice(), events: events.slice() });
+}

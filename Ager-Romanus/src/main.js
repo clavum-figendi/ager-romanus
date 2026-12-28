@@ -128,7 +128,10 @@ import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, 
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
 import { colleagueOf, comitial, feriaOn } from './house.js';
-import { entryCard } from './position-ui.js';
+import { createCards } from './about-ui.js';
+import { fillSigns, movedHTML, stockHTML } from './outcome-ui.js';
+import { since, snapshot } from './outcome.js';
+import { linkWords } from './about-words.js';
 import * as asks from './polity/asking.js';
 import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, morning, steward, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, polityTitle } from './polity-ui.js';
 import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } from './polity/index.js';
@@ -2117,7 +2120,7 @@ function closeAnswer() {
   else if (panel) $('#modal').focus({ preventScroll: true });
 }
 const visit = createVisit({
-  world: () => world, paint: el => { paintIcons(el); paintFaces(el, world); updateBusinessClock(); },
+  world: () => world, paint: el => { paintPeople(el); updateBusinessClock(); },
 });
 /** Pages and tools make room for whoever speaks in the town itself. */
 function makeRoom(open) {
@@ -2128,7 +2131,7 @@ function makeRoom(open) {
   }
   updateHUD(true);
 }
-const outdoors = { renderer, world: () => world, definitions: () => BUILDINGS, still: () => settings.reducedMotion, paint: el => { paintIcons(el); paintFaces(el, world); updateBusinessClock(); } };
+const outdoors = { renderer, world: () => world, definitions: () => BUILDINGS, still: () => settings.reducedMotion, paint: el => { paintPeople(el); updateBusinessClock(); } };
 /** What waits for you, over the places it is about. */
 const matters = new WorldMatters($('#matter-marks'), { ...outdoors, hear, say: makeRoom });
 const walkabout = createWalkabout({ ...outdoors, issue: cmd => issue(cmd), busy(open) { if (open) { matters.close(true); halt(); } makeRoom(open); } });
@@ -2494,11 +2497,10 @@ function paintPanel() {
         button.append(' · ' + dateLabel(day));
         if (c && c.due <= day) button.after(' This may be settled before you can act.');
       } else if (route) button.prepend('Walk · ');
-      if (order.way !== 'go') button.append(parts ? ' · ' + parts + (parts === 1 ? ' part' : ' parts') : ' · Included in visit');
     }
   }
   // What is written beneath the forms makes the page longer: it stays where it was open.
-  body.scrollTop = top;
+  body.scrollTop = top; paintStock(); cards.check();
 }
 /** While a page is open the guide speaks at the head of it, and not from behind it. */
 function renderGuideStrip() {
@@ -2701,22 +2703,18 @@ function renderPolity(body) {
     }
   }
   const now = body.querySelectorAll('details'); if (now.length === open.length) open.forEach((v, i) => { now[i].open = v; });
-  const again = explained?.panel === panel && marksFor(explained.ref)[explained.at]; if (again) explain(again, false);
   if (field) { const el = body.querySelector(`[name="${CSS.escape(field)}"]`); el?.focus({ preventScroll: true }); if (caret !== null && el?.type === 'search') el.setSelectionRange(caret, caret); }
-  paintIcons(body); paintFaces(body, world); body.scrollTop = scroll;
+  paintPeople(body); body.scrollTop = scroll;
 }
-/** Opens the entry behind a “?” where it stands, or folds it away again. Costs no time and moves nothing else. */
-let explained = null;
-const marksFor = ref => $$(`[data-why="${CSS.escape(ref)}"]`);
-function explain(mark, show = true) {
-  const same = mark.getAttribute('aria-expanded') === 'true';
-  document.querySelector('[data-why][aria-expanded="true"]')?.setAttribute('aria-expanded', 'false'); document.getElementById('why-entry')?.remove(); explained = null; if (same || !ruled()) return;
-  const card = entryCard(world, mark.dataset.why); if (!card) return;
-  const host = mark.closest('li, td, th, dd, .pl-do, .pl-stand-row') ?? mark.closest('p, h3, h4, summary, header') ?? mark.parentElement, aside = document.createElement('aside');
-  Object.assign(aside, { id: 'why-entry', className: 'why-entry', innerHTML: card }); aside.setAttribute('role', 'note'); explained = { panel, ref: mark.dataset.why, at: marksFor(mark.dataset.why).indexOf(mark) };
-  if (host.matches('p, h3, h4, header, summary, .pl-stand-row')) host.after(aside); else host.append(aside);
-  mark.setAttribute('aria-expanded', 'true'); if (show) aside.scrollIntoView({ block: 'nearest' });
-}
+/** The town as the cards and the signs read it: only a governed one, and not while others share it. */
+const told = () => started && ruled() ? world : null;
+/** Pictures, faces and the signs beside each answer. */
+function paintPeople(el) { paintIcons(el); paintFaces(el, world); fillSigns(el, told, box => paintFaces(box, world)); if (told()) queueMicrotask(() => linkWords(el, world)); }
+/** What you have, at the head of an open page. */
+function paintStock() { const el = $('#modal-stock'), html = told() ? stockHTML(world) : ''; el.hidden = !html; if (el.dataset.now !== html) { el.dataset.now = html; el.innerHTML = html; } }
+const cards = createCards({ world: told, paint: paintPeople });
+// What was folded away is worked out when it is unfolded.
+document.addEventListener('toggle', ev => { if (ev.target.open && ev.target.querySelector?.('.sigs')) fillSigns(ev.target, told, box => paintFaces(box, world)); }, true);
 /** What stops the clock under a constitution: a new matter for you, an ending, a change of government, a vote just taken in which your house stood. */
 let watched = null;
 const marksOf = w => ({ cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, turned: w.constitution.turned?.day ?? -1, seen: new Set(w.desk.cases.filter(c => c.seen).map(c => `${c.id}:${c.step}`)), end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
@@ -3941,8 +3939,6 @@ document.addEventListener('click', ev => {
   try {
     if (b.dataset.walkabout) walkabout.press(b);
     else if (b.dataset.order) { if (b.getAttribute('aria-disabled') === 'true') notify(b.dataset.refused, true); else routeCase(JSON.parse(b.dataset.order)); }
-    else if (b.dataset.why) explain(b);
-    else if (b.dataset.face) { polityState.face = b.dataset.face; openPanel('faces'); }
     else if (b.hasAttribute('data-annal')) { polityState.annal = b.dataset.annal || null; renderPanel(); }
     else if (b.hasAttribute('data-desk-all')) { polityState.all = true; renderPanel(); }
     else if (b.dataset.purposeGo) { polityState.purpose = b.dataset.purposeGo; polityState.place = null; openPanel('government'); }
@@ -3995,6 +3991,7 @@ document.addEventListener('click', ev => {
       if (b.closest('#flow-pop')) closeFlow();
       const tab = b.closest('#hub-tabs');
       if (b.dataset.report) logFilter = 'all';
+      if (b.dataset.facePage) Object.assign(polityState, { face: b.dataset.facePage, find: '' });
       openPanel(b.dataset.panel);
       if (tab) $('#hub-tabs [aria-selected="true"]')?.focus({ preventScroll: true });
       if (b.dataset.report) {
