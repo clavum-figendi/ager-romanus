@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## 4.11.0 · Gladiators, knucklebones, flashing fingers
+
+* **Gladiators** (*munus gladiatorium*) at a funeral in the forum. Take a sword as Samnite, Gaul or Thracian: strike, hold for a heavy blow, raise the shield at the last moment, shove, and mind your breath. Or give the show: match six men in three pairs, and say what becomes of the beaten.
+* **Knucklebones** (*tali*) for coins, with the only money rules that survive: a dog or a six pays into the middle, Venus takes it all. At home at the Saturnalia, or in a back room, where there may be a knock at the door.
+* **Flashing fingers** (*digitis micare*): show a hand and call the sum of both. Better opponents read your habits. In the dark you have only each other’s word, and a lamp.
+* All three are on the title page under “Games & pastimes” and have nothing to do with a campaign yet. The submenu now has two groups: before a crowd, and at a table.
+* On the web the 3D scenes of races, debates, boards, visits abroad and these games are fetched when one is opened. The title page loads a little less than in 4.10.
+* Every rule says whether it is attested, inferred or invented. **Three pebbles** now says that Ovid, its only witness, wrote a generation after the Republic.
+
 ## 4.10.0 · Three board games
 
 * **Little soldiers** (*ludus latrunculorum*): two armies on a board of squares, no dice. An enemy between two of yours is tied, and may still get out before he is taken.

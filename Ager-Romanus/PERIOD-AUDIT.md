@@ -264,6 +264,23 @@ The towns differ by what is known of each or, where little is, by what is known 
 | The speech | *Rhetorica ad Herennium* 1.4 (parts), 3.19–27 (voice and gesture). Cicero, *For Flaccus* 15–16: Romans listened standing. | Division is folded into the narrative. The handbook is of the 80s BCE and written for Rome. That a colony's magistrate held a contio in this form is a reconstruction. The crowd includes women, whose presence at such meetings is debated. |
 | Paved streets | Livy 41.27: contracts of 174 BCE for flint paving in the city and gravel outside it. | Used as one date for all towns. |
 
+## 4.11 · Gladiators, knucklebones, flashing fingers
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| Gladiators at funerals, in the forum | Three pairs for Brutus Pera in 264 BCE (summary of Livy 16; Valerius Maximus 2.4.7); 22 pairs in 216 (Livy 23.30); 74 men in 174 (Livy 41.28). | Three pairs on strewn sand between benches of wood. The forum is a type, like the others. |
+| The Samnite | Livy 9.40: a long shield, one greave on the left leg, a crested helmet; the Campanians armed their gladiators so. | Slow and hard to open. |
+| The Gaul | Polybius 2.30 and 2.33 on Gallic swords that only cut and bend at the first blow. | A long reach, useless close in, and the blade may bend on a shield. Finds make many doubt that they bent, and the game says so. |
+| The Thracian | Cicero, *Philippics* 6.13 and 7.17. | The small shield, two greaves and curved blade are mostly known from later pictures. |
+| Release | Cicero, *Tusculan Disputations* 2.41; Livy 41.20 (some shows until a wound, some without mercy); Gaius 3.146 (a man who does not come back is paid for, second century CE). | The benches make their wish known and the giver decides. No thumb is shown: it is first heard of under the emperors. No death is shown. |
+| Not used | Net-men, visored helmets, the amphitheatre in every town. | All later than the Republic, or not known before its end. |
+| Pacideianus | Lucilius, second century BCE, who matches him with the Samnite Aeserninus. | The hardest opponent bears his name. |
+| Knucklebones, *tali* | Four sides counting 1, 3, 4 and 6: Pollux 9.99–100. Venus and the vultures: Plautus, *Asinaria* 905 and *Curculio* 357–359; Cicero, *On Divination* 1.23. | F. N. David (1962) gives each broad side four throws in ten and each narrow one one in ten; the game uses .39 and .37 for the three and the four, .12 each for the one and the six. |
+| Playing for coins | Augustus’ letter in Suetonius, *Augustus* 71. | A generation later than the Republic. That a player may throw up to three times, and that the evening ends with the third Venus, is ours. |
+| The law on dice | Plautus, *Miles Gloriosus* 164 (perhaps a joke about it); Cicero, *Philippics* 2.56; four times the stake in Pseudo-Asconius on *Against Caecilius* 24. | The knock at the door, and that one in three is the aedile’s man, are ours. |
+| Flashing fingers | Cicero, *On Duties* 3.77 (“in the dark”) and 3.90, *On Divination* 2.85. | Rules after the Italian morra, which seems to be the same game. The game in the dark is ours. The noun *micatio* is modern and is not used. |
+| Three pebbles | Ovid alone, who wrote under Augustus. | Kept, and marked in the game as slightly later than the Republic. |
+
 ## 4.10 · Board games
 
 | Feature | Evidence | Interpretation in play |

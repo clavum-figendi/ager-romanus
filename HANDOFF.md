@@ -1,5 +1,41 @@
 # Ager Romanus handoff
 
+## 4.11.0 · Gladiators, knucklebones, flashing fingers
+
+Three more pastimes on the title page, on the branch `board-games`. **They do not touch the simulation:** no order, no state, nothing in the journal. How they come into a campaign is still to be decided; the funeral games, the Saturnalia and the visit to a friend are the obvious doors.
+
+### Where things are
+
+* `src/pastimes/`: the rules, pure and without a page. `tali.js` (throws, pot, knock, opponents), `micare.js` (points, the game in the dark, a reader of habits), `duel.js` (the fight in steps of a sixtieth, the minds of the fighters, the troop and the verdict on a show). `lore.js`: the words and the evidence for every rule.
+* `src/table-ui.js`: what all games at a table share: `sitDown` (plates, talk, rules, pause, end card) and `showPlan` (the page before the game). `board-ui.js` was rebuilt on it.
+* `src/tali-ui.js`, `micare-ui.js`, `munus-ui.js`: `play…` runs a game and resolves with how it ended (this is what a campaign would call), `show…` is the title page's plan.
+* `src/stage/table.js`: court, table, light and camera, taken out of `board-scene.js`. `tali-scene.js`, `micare-scene.js`, `hands.js` (forearm and hand with every finger in its joints), `fighters.js` (bodies, arms, and hands and feet that are led to where they must be), `crowd.js` (shared with the race), `munus-scene.js`.
+* `src/stage/dice.js` throws bones as well as cubes. What they show is decided before.
+
+### Decisions
+
+* Augustus’ rules for the bones, because they are the only ones that survive. Up to three throws are ours, so that there is something to decide. The hardest opponent plays from a table that is solved when he first sits down.
+* The fight is a model with seeded chance: the same hands and the same seed give the same fight. A good shield is a matter of timing, not of a dice roll, on both sides.
+* A show is judged by how equal the pairs were in practice, how close the fights came, and whether the giver listened to the benches. Obeying them and matching well wins about 6 shows in 10, as dealt 2 in 10, badly matched fewer than 1 in 10.
+* No death is shown, no net-men, no thumbs, no closed helmets. The reasons are in `PERIOD-AUDIT.md`.
+
+* The web build (`tools/hosted.mjs`) is now made of modules. The script had reached 6.95 of the 7 MB that `tests/speed.test.js` allows, and these games would have passed it. Whatever the sources load with `import()` is a file of its own, fetched when it is opened; what the page needs at once is preloaded, and all of that counts towards the 7 MB. The offline file and the server build are single files as before.
+
+### Rules for changes
+
+* `duel.js` must not read a clock or `Math.random`. After changing a number in `ARMS`, run `tests/pastimes.test.js`: it holds the balance of the three kinds and of practice.
+* A fighter’s pose comes from where his hands, feet and blade have to be (`solve` in `fighters.js`). Change the goals, not the joints.
+* `Rig.write` in `sculpt.js` takes turns as quaternions and fixed matrices as well as angles. Dye 5 is metal only with `bodyMaterial(…, { armour: true })`.
+
+### Checks
+
+* Unit tests, with system Chrome for the two that want a browser: 1501, of which 1500 pass and 1 is skipped. `tests/pastimes.test.js` is new.
+* Browser checks, all with system Chrome and all passing on this version: `pastimes` (new), `board-games`, `stage`, `situation-sounds`, `situation-scenes`, `content-security`, `newest-version`, `layout`, `typography`, `ui-smoke`, `shared-ui`, `society`, `interior`, `offline`, `journeys`, `every-answer`, `answers-and-pages`, `mobile-hud`, `keyboard-only`, `presentation-regressions`, `embassies`, `evidence-ui`. The others were not run.
+* `title-effects` passes most of the time: after a reload the switch for menu sounds is now and then on again (line 64). 4.9.0 does the same, 2 times in 14. Not looked into.
+* `interior` failed once while the unit tests ran beside it (a wait of 8 seconds), and passed twice since.
+* The offline file, the server’s client and the web build were opened, and each of the three games begun in each; a board and a race as well on the web build.
+* **Not tried:** a real phone, a real graphics chip, Firefox or Safari. Everything was drawn in software, at a few frames per second, so nobody has yet felt how the fight handles at full speed. Its timing was set with simulated players.
+
 ## 4.10.0 · Three board games
 
 Little soldiers (*latrunculi*), twelve points (*duodecim scripta*) and three pebbles (*terni lapilli*), on the title page beside the chariot race and at a friend's table in a campaign. On the branch `board-games`.

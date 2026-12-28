@@ -1,4 +1,4 @@
-# Ager Romanus · 4.10.0
+# Ager Romanus · 4.11.0
 
 **A small town of the Roman Republic, and your life in it.**
 
@@ -7,6 +7,13 @@ You are one person in a town, not the town: a quaestor at Cosa, an officer at Ta
 Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kinds of imagined town, each with its own government. Every rule of it carries a mark: attested, inferred or invented, with the source.
 
 ![A raid fought in the fields](previews/battle-street.jpg)
+
+### New in 4.11 · Gladiators, knucklebones, flashing fingers
+
+* **Three more pastimes on the title page,** under Games & pastimes: fight at a funeral in the forum or give the show and judge; throw four bones for coins; show a hand and call the sum, by day or on your word in the dark.
+* Each comes from writers of the Republic or close to it, and each rule says how well it is attested. They have no part in a campaign yet.
+
+![A Samnite and a Thracian in the forum](previews/gladiators.jpg)
 
 ### New in 4.10 · Three board games
 

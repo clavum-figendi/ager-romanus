@@ -44,7 +44,7 @@ export async function playMunus({ pairs, own = -1, place, seed = 240, settings =
     layer.listen(canvas, 'pointerdown', ev => { if (ev.pointerType !== 'mouse') return; canvas.setPointerCapture(ev.pointerId); held.add(ev.button === 2 ? 'down' : 'up'); }); layer.listen(canvas, 'pointerup', () => { held.delete('up'); held.delete('down'); }); layer.listen(canvas, 'contextmenu', ev => ev.preventDefault());
   }
   layer.onKey('escape', () => hold()); layer.listen(document, 'visibilitychange', () => { if (document.hidden) hold(true); }); layer.onSize(scene.size); layer.onSlow(scene.ease);
-  layer.listen(ui, 'click', ev => { const b = ev.target.closest('[data-do]'); if (!b) return; const act = b.dataset.do; if (act === 'pause') hold(); if (act === 'leave') { gone = true; paused = false; choose?.('left'); finish('left'); } if (act === 'say') choose?.(b.dataset.say); if (act === 'pace') { pace = pace % 3 + 1; b.textContent = ['Faster', 'Faster still', 'As it was'][pace - 1]; b.setAttribute('aria-pressed', pace > 1); } });
+  layer.listen(ui, 'click', ev => { const b = ev.target.closest('[data-do]'); if (!b) return; const act = b.dataset.do; if (act === 'pause') hold(); if (act === 'leave') { gone = true; paused = false; choose?.('left'); finish('left'); } if (act === 'say') choose?.(b.dataset.say); if (act === 'pace') { pace = pace % 3 + 1; b.textContent = ['Faster', 'Faster still', 'Usual speed'][pace - 1]; b.setAttribute('aria-pressed', pace > 1); } });
   const nameOf = i => mine && !i ? 'You' : duel.men[i].name;
   function hear(ev) {
     scene.hear(ev); const { kind, who } = ev, n = noise.nodes;

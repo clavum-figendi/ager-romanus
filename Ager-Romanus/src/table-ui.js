@@ -32,7 +32,7 @@ export async function sitDown({ lore, rivals, faces = 0, w = null, settings = {}
    <div class="race-tools">${tools}<button data-do="rules">Rules</button><button data-do="view" aria-pressed="false">Look up</button><button data-do="pause">Leave</button></div>
    <div class="board-foot"><div class="board-dice" aria-live="polite"></div><div class="board-line"><p class="board-ask" role="status" aria-live="polite"></p><small class="board-hint"></small></div><div class="board-do"></div><div class="board-side mine"><b>You</b><small data-count="0"></small></div></div>
    <div class="stage-card board-card" hidden></div>`;
-  const $ = s => ui.querySelector(s), card = $('.board-card'); rivals.forEach((r, i) => { if (!r.known) paintStranger($(`[data-seat="${i + 1}"] .face`), r.looks, faces, w); }); if (w) paintFaces(ui, w);
+  const $ = s => ui.querySelector(s), card = $('.board-card'); rivals.forEach((r, i) => { if (!r.known) paintStranger($(`[data-seat="${i + 1}"] .face`), r.looks, faces, w); }); if (rivals.some(r => r.known)) paintFaces(ui, w);
   let finish, gone = false, over = false, talked = 0; const ended = new Promise(done => { finish = done; });
   const help = on => {
     if (over && on) return; card.hidden = !on; if (!on) return void root.focus({ preventScroll: true }); const rules = on === 'rules';

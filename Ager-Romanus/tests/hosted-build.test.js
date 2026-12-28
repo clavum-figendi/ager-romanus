@@ -11,14 +11,17 @@ test('embedded files are lifted out wherever they stand, and small ones stay', (
   assert.equal(lift(`export default 'data:image/webp;base64,${big}';const a="data:image/png;base64,AAAA",b="data:${''}";`, put), 'export default \'play/x.webp\';const a="data:image/png;base64,AAAA",b="data:";');
   assert.deepEqual(seen, [['image/webp', 8000]]);
 });
-test('the hosted game is a small page, one script and files that all exist', async () => {
+test('the hosted game is a small page, its script, scenes fetched when they are opened, and files that all exist', async () => {
   const into = await mkdtemp(join(tmpdir(), 'ager-hosted-'));
   try {
-    const size = await buildHosted(into), files = new Set(await readdir(join(into, 'play'))), page = await readFile(join(into, 'index.html'), 'utf8'), script = await readFile(join(into, page.match(/src="(play\/[^"]+\.js)"/)[1]), 'utf8');
+    const size = await buildHosted(into), files = new Set(await readdir(join(into, 'play'))), page = await readFile(join(into, 'index.html'), 'utf8'), app = page.match(/type="module" src="play\/([^"]+\.js)"/)[1], ahead = [...page.matchAll(/rel="modulepreload" href="play\/([^"]+)"/g)].map(m => m[1]), parts = new Map(await Promise.all([app, ...[...files].filter(f => f.startsWith('chunk-'))].map(async f => [f, await readFile(join(into, 'play', f), 'utf8')]))), script = [...parts.values()].join('\n');
     assert.ok(size.page < 500000 && size.script < 16000000, `${size.page} and ${size.script} bytes`);
     const fallback = [...files].filter(f => f.endsWith('.mp3') && script.includes('play/' + f));
     assert.equal(fallback.length, 59, 'each situational recording has a separate MP3 alternative');
     const named = [...(page + script).matchAll(/play\/([0-9a-f]{16}\.\w+)/g)].map(m => m[1]); assert.ok(named.length > 300); for (const f of named) assert.ok(files.has(f), f);
+    // Everything a part imports is there; what it imports outright is asked for by the page; the scenes are not.
+    const outright = new Set([app]), from = (text, how) => [...text.matchAll(how)].map(m => m[1]); for (const f of outright) for (const g of from(parts.get(f), /(?:from|import)"\.\/(chunk-\w+\.js|[\w-]+\.js)"/g)) outright.add(g); outright.delete(app); assert.deepEqual([...outright].sort(), ahead.sort());
+    const scenes = new Set([...parts.values()].flatMap(text => from(text, /import\("\.\/([\w-]+\.js)"\)/g))); assert.ok(scenes.size >= 7, `${scenes.size} scenes`); for (const f of scenes) assert.ok(parts.has(f) && !outright.has(f), f);
     const { version, build } = JSON.parse(await readFile(join(into, 'play/version.json'), 'utf8')); assert.equal(version, JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version); assert.ok(page.includes(`play/${build}.js`) && page.includes(`"${build}"`), 'the page knows which build it is');
     assert.equal(/data:(image|audio)\/[\w+]+;base64,[A-Za-z0-9+/]{8000}/.test(script), false, "no picture or sound is left in the script");
   } finally { await rm(into, { recursive: true, force: true }); }

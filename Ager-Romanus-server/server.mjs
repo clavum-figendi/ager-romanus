@@ -75299,7 +75299,7 @@ var BOARD_GAMES = Object.freeze({
       invented("The first stone may not go to the middle.", "Whoever may begin there wins against any defence: the game is small enough to be reckoned to the end."),
       invented("A position that comes a third time ends the round, and so do forty pushes without a line. Nobody has won it then.", "Without this, two careful players never get up.")
     ],
-    source: "Ovid gives the game no name; this one is made of his words. Squares crossed by lines are scratched into pavements and steps in many Roman towns. The wheels with eight spokes that are found beside them were long taken for boards of the same game, which is now doubted (Heimann and Sch\xE4dler 2014)."
+    source: "Our only witness is Ovid, who wrote about 1 BCE, a generation after the Republic: for the years of these campaigns the game is a guess. He gives it no name; this one is made of his words. Squares crossed by lines are scratched into pavements and steps in many Roman towns. The wheels with eight spokes that are found beside them were long taken for boards of the same game, which is now doubted (Heimann and Sch\xE4dler 2014)."
   }
 });
 var LEVELS2 = Object.freeze(["easy", "normal", "hard"]);
