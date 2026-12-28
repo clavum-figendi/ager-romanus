@@ -151,6 +151,7 @@ function trade(w, r) {
 
 // ── Arms ──────────────────────────────────────────────────────────────────
 function arms(w, r, t) {
+  const hostile = r.peoples.filter(p => p.stance === 'hostile').length;
   const field = t && (t.target === 'estate' || t.target === 'village'), world = w.settlement.world;
   // At the town every part of the defence stands; in the fields only the men sent out, a muster and allies.
   const met = w.peers && menAgainst(w, t).map(([k, v]) => [k, v]), parts = met || (t && field ? [['sally', t.sally], ['muster', t.prepared === 'muster' ? 25 : 0], ['friends', t.prepared === 'allies' ? 20 : 0]].filter(([, v]) => v > 0)
@@ -178,7 +179,7 @@ function arms(w, r, t) {
      <span class="rl-bar ${repute >= 60 ? 'good' : repute >= 30 ? 'gold' : 'poor'}" role="img" aria-label="${repute} of 100"><i style="width:${repute}%"></i></span></div>
     <div class="rl-threats">
      <article>${ico('caravan', 26)}<div><strong>Brigands and pirates</strong><small>Always somewhere on the roads and the sea, 20 to 60 strong, more often when a neighbour resents you. They strike an outlying estate more often than the town, sometimes the villages of your subject people; pirates strike the coast.</small></div></article>
-     <article>${ico('peoples', 26)}<div><strong>Peoples on your borders</strong><small>${r.peoples.length ? `${r.peoples.filter(p => p.stance === 'hostile').length} of ${r.peoples.length} are hostile now.` : 'None border this town.'} Each has a strength and a stance you can change in Border peoples.</small></div></article>
+     <article>${ico('peoples', 26)}<div><strong>Peoples on your borders</strong><small>${r.peoples.length ? `${hostile} of ${r.peoples.length} ${hostile === 1 ? 'is' : 'are'} hostile now.` : 'None border this town.'} Each has a strength and a stance you can change in Border peoples.</small></div></article>
      <article>${ico('military', 26)}<div><strong>Armies of Rome’s wars</strong><small>${w.living?.war ? 'Rome is at war: foragers and requisitions follow the armies.' : 'Rome is at peace in this country for now.'} You can ask Rome for a cohort; an army that passes or winters must be lodged and fed.</small></div></article>
     </div>
     <div class="rl-cards">
@@ -381,6 +382,6 @@ export function census(w, r) {
      <small>${r.municipium ? 'By the Julian law every Latin of the town is a Roman citizen.' : latin ? 'Its colonists gave up the Roman citizenship for land and Latin right: they may marry and trade with Romans, and they vote in the town’s own comitia. Those who hold its magistracy become Roman citizens once Rome allows it.' : 'Its colonists are citizens of Rome, enrolled in a Roman tribe. No town can make a Roman: the Latins who gave in their names for Puteoli, Salernum and Buxentum were told by the senate in 195 that they were not citizens (Livy 34.42).'}</small>
      <b class="rl-badge">${n(voters)} of ${tally(n(total), 'households')} vote</b></article>
     ${g ? `<article class="rl-card rl-wide">${ico('people', 30)}<strong>Enrol resident foreigners</strong>
-     <small>${n(g.count)} free households live in the town without its citizenship: they pay, they labour on its works, and they do not vote. Written into the register they become ${latin ? 'colonists of Latin right' : 'Roman citizens of the colony'}: the vote of the people weighs more, the dilectus gains men (defence +1 for every 20, to 10), and the old colonists resent sharing. Only the senate can allow it: ${leave} influence each time. Cosa had to ask in 197 before it could enrol a thousand (Livy 33.24).</small>
+     <small>${g.count === 1 ? 'The members of one free household live' : `${n(g.count)} free households live`} in the town without its citizenship: they pay, they labour on its works, and they do not vote. Written into the register they become ${latin ? 'colonists of Latin right' : 'Roman citizens of the colony'}: the vote of the people weighs more, the dilectus gains men (defence +1 for every 20, to 10), and the old colonists resent sharing. Only the senate can allow it: ${leave} influence each time. Cosa had to ask in 197 before it could enrol a thousand (Livy 33.24).</small>
      ${othersBusiness(w)}<div class="rl-acts">${enrol}</div>${r.enrolled ? `<b class="rl-badge">${n(r.enrolled)} enrolled so far</b>` : ''}</article>` : ''}`;
 }
