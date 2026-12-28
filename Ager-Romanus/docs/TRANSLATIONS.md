@@ -24,3 +24,8 @@ So a new message needs whole sentences with slots for names and figures. Do not 
 The texts in question, by source: `balance-ui.js`, `board-games.js`, `board-ui.js`, `boards/lore.js`, `hearing-ui.js`, `inquest.js`, `iudicium-ui.js`, `main.js`, `pastimes-ui.js`, `polity-ui.js`, `polity/{boldness,entries,hearing-stories,hearing-trades,hearing,inquest,iudicium,local-testimony,seal-lots,seal,walkabout}.js`, `rounds-ui.js`, `scene-exchange.js`, `seal-ui.js`, `street-rounds.js`, `survey-economy.js`, `walkabout-ui.js`.
 
 Tone: French says “vous”, German, Spanish, Italian and Greek say “du”, “tú”, “tu” and “εσύ”. Quotation marks are « » in French, with a no-break space inside, « » without it in Spanish, Italian, Latin and Greek, and „ “ in German.
+
+## For the changelog, when this branch is merged
+
+* Names of offices, groups, buildings and places, dates, lists and sums are put into a sentence as that language would have them. Where a piece of a sentence has no words yet, the whole sentence stays in English instead of half of it.
+* French, German, Spanish and Italian have about 420 messages that were missing. The private hearings, the bargains, the board games and the round of the forum are written anew in French and German, and the hearings and the board games in Spanish.

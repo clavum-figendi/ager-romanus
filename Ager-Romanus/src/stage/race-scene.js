@@ -130,7 +130,7 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
   for (const [x, z] of [[-70, -52], [-32, -54], [84, -46], [104, 30], [-112, 22], [66, 56], [-20, 58]]) plant(null, x, z, 11);
   for (let i = 0; i < 70; i++) { const x = -150 + (i % 14) * 9 + random() * 3, z = 66 + Math.floor(i / 14) * 10 + random() * 3; plant(warm ? 'olive' : 'vine', x + 30, z, warm ? 5.4 : 2.4); }
   for (let i = 0; i < 40; i++) { const a = random() * TAU, R = 62 + random() * 60; plant('bush', Math.cos(a) * (R + 40), Math.sin(a) * R, 1.6); }
-  stage.plant(spots);
+  stage.plant(spots, [4, 9, 15][quality]);
 
   // ── People ──
   const moves = choreography(CROWD), poses = new Poses(bodyRig(), moves.rows); moves.fill(poses);

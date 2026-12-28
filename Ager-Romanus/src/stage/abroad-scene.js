@@ -124,6 +124,8 @@ export function createAbroadScene(canvas, plan, { quality = 1, place = {}, seed 
     me.heading -= turn * dt * 1.7; me.going += ((ahead || aside ? 1 : 0) - me.going) * Math.min(1, dt * 8); if (!ahead && !aside) return;
     const s = 3.3 * dt / Math.max(1, Math.hypot(ahead, aside)), dx = (-Math.sin(me.heading) * ahead + Math.cos(me.heading) * aside) * s, dz = (-Math.cos(me.heading) * ahead - Math.sin(me.heading) * aside) * s;
     if (free(me.x + dx, me.z + dz)) { me.x += dx; me.z += dz; } else if (free(me.x + dx, me.z)) me.x += dx; else if (free(me.x, me.z + dz)) me.z += dz; me.bob += s;
+    // Nobody is walked through: whoever stands there turns the step aside.
+    for (const soul of souls) if (soul.clip !== 'walk') { const x = me.x - soul.x, z = me.z - soul.z, d = Math.hypot(x, z); if (d > 0 && d < .8 && free(soul.x + x / d * .8, soul.z + z / d * .8)) { me.x = soul.x + x / d * .8; me.z = soul.z + z / d * .8; } }
   }
   function look_(dx, dy) { me.heading -= dx * .0042; me.pitch = Math.max(-.7, Math.min(.9, me.pitch - dy * .0036)); }
   function update(dt) {

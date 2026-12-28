@@ -8,7 +8,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {buildGame} from '../tools/build.mjs';
 import {writeContentPack} from '../src/packs.js';
-import {advancedControl} from './browser-fixture-navigation.mjs';
+import {advancedControl,townDrawn} from './browser-fixture-navigation.mjs';
 import {createWorld,saveWorld,stateHash,validateCommand} from '../src/sim.js';
 import {bundledContent} from '../src/bundled-content.js';
 import {pickCampaign,openCompat} from './helpers/welcome.mjs';
@@ -91,7 +91,7 @@ try{
  await webglPage.goto(url);await ungoverned(webglPage);await webglPage.locator('[data-action="new"]').click();await webglPage.getByRole('button',{name:/^Enter /,exact:true}).click();await webglPage.locator('#welcome').waitFor({state:'hidden'});
  const graphics=await webglPage.evaluate(()=>__AGER__.graphics());
  if(graphics.mode==='webgl'){
-   await webglPage.locator('#world').focus();const point=await webglPage.evaluate(()=>__AGER__.screenForTile(100));await webglPage.keyboard.press('q');await webglPage.waitForTimeout(1500);assert.notDeepEqual(await webglPage.evaluate(()=>__AGER__.screenForTile(100)),point);
+   await townDrawn(webglPage);await webglPage.locator('#world').focus();const point=await webglPage.evaluate(()=>__AGER__.screenForTile(100));await webglPage.keyboard.press('q');await webglPage.waitForTimeout(1500);assert.notDeepEqual(await webglPage.evaluate(()=>__AGER__.screenForTile(100)),point);
    await webglPage.keyboard.press('?');const isolated=await webglPage.evaluate(()=>__AGER__.screenForTile(100));await webglPage.keyboard.press('q');assert.deepEqual(await webglPage.evaluate(()=>__AGER__.screenForTile(100)),isolated);
    await webglPage.screenshot({path:out+'/webgl-keyboard-1280-hidpi.png'});
  }

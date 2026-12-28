@@ -7117,6 +7117,7 @@ export default {
   "It is long, and it is good. One of the guests says so before he has fallen asleep.": "Longum est et bonum. Id unus ex convivis dicit antequam obdormiscat.",
   "It is market day, and the terms hang on the post.": "Nundinae sunt et leges in poste pendent.",
   "It is moved by need, by interest, and by who is a friend of whoever speaks.": "Multum valent necessitas, utilitas et amicitiae eius qui verba facit.",
+  "It is night, and your door is shut. They come again at daybreak.": "Nox est, et ianua tua clausa est. Prima luce redibunt.",
   "It is no business of the army’s": "Nihil ad exercitum pertinet",
   "It is not enough.": "Non satis est.",
   "It is not for sale": "Non est venale",

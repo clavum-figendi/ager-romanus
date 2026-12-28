@@ -354,8 +354,9 @@ function peopleOf(world, era, type, household, body, hour, visitors = []) {
   const h = hourNumber(hour), day = h <= 12, out = [], has = t => body.props.some(p => p.type === t);
   if (type === 'domus') {
     if (!day) return out;
-    // Those known by name who have come to the master of the house stand first, and have the faces they have elsewhere.
-    if (household.own) visitors.forEach((v, i) => out.push(person(v.id, v.role, AUDIENCE[i][0], AUDIENCE[i][1], Math.PI, v.name, v.text, { ...v, seed: world.seed })));
+    // Those known by name who have come to the master of the house stand first, and have the faces they have elsewhere. However many they are, one petitioner has his place.
+    const petitions = household.own ? (world.decisions ?? []).slice(0, Math.max(1, AUDIENCE.length - visitors.length)) : [], callers = household.own ? visitors.slice(0, AUDIENCE.length - petitions.length) : [];
+    callers.forEach((v, i) => out.push(person(v.id, v.role, ...AUDIENCE[i], Math.PI, v.name, v.text, { ...v, seed: world.seed })));
     out.push(person('ianitor', 'slave', 1.7, 4.5, Math.PI * .86, 'Ianitor', 'The doorkeeper, one of the household’s slaves. He knows every client by name, and who is to be let in.', { dress: 'work' }));
     if (h >= 2 && h <= 11) out.push(person('lanifica', 'woman', 3.12, 6.4, Math.PI / 2, 'Lanifica', 'A woman of the house at the loom. “She kept the house; she worked wool” is the praise cut on a Roman wife’s tomb (the epitaph of Claudia, CIL I² 1211).', { dress: 'palla', act: 'weave' }));
     if (has('hearth') && (h <= 2 || h >= 9)) out.push(person('ancilla', 'slave', -2.85, 11.2, -Math.PI / 2, 'Ancilla', 'A slave woman of the house tends the fire. Households did not yet keep a cook: for a feast one was hired in the market (Pliny, Natural History 18.108).', { dress: 'workwoman', act: 'stir' }));
@@ -363,7 +364,7 @@ function peopleOf(world, era, type, household, body, hour, visitors = []) {
       const n = clamp(Math.round((household.record?.clients ?? 12) / 10), 1, 3), seats = [[-3.1, 4.0, 0, 'sit'], [-2.3, 4.0, 0, 'sit'], [-1.2, 5.1, .5, 'stand']];
       for (let i = 0; i < n; i++) out.push(person('cliens-' + i, 'client', seats[i][0], seats[i][1], seats[i][2], 'Cliens', 'A client, come in his toga to greet his patron at first light. If he is asked he will walk down to the forum at his side.', { dress: 'toga', pose: seats[i][3] }));
     }
-    if (household.own) (world.decisions ?? []).slice(0, Math.max(0, AUDIENCE.length - visitors.length)).forEach((d, i) => out.push(person('petition/' + d.id, 'petitioner', AUDIENCE[i + visitors.length][0], AUDIENCE[i + visitors.length][1], Math.PI, d.title, 'Waits for your answer. Walk up to him to hear it.', { dress: TOGATE.has(d.kind) ? 'toga' : 'tunic', petition: d.id })));
+    if (household.own) petitions.forEach((d, i) => out.push(person('petition/' + d.id, 'petitioner', ...AUDIENCE[i + callers.length], Math.PI, d.title, 'Waits for your answer. Walk up to him to hear it.', { dress: TOGATE.has(d.kind) ? 'toga' : 'tunic', petition: d.id })));
     else if (h <= 6) out.push(person('dominus', 'householder', 0, 17.7, Math.PI, 'Paterfamilias', 'The head of the house at his accounts.', { dress: 'toga', pose: 'sit', act: 'write', speaks: true }));
     else out.push(person('domina', 'woman', -1.3, 15.6, Math.PI * .9, 'Materfamilias', 'The mistress of the house. Her husband is at the forum.', { dress: 'palla', speaks: true }));
   } else if (type === 'casa') {

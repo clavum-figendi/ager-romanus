@@ -12,6 +12,7 @@ import { housesOf, followed, followerVotes, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE
 import { FASTI } from './fasti.js';
 import { validateCommand, getBuildings, ERRANDS } from './sim.js';
 import { menAgainst } from './battle.js';
+import { FROM } from './polity/registers.js';
 import { defenceOf, targetOf, sallyCap, visibleDefence } from './settlement-world.js';
 import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, vesselOf, CARRIERS, CARAVAN_HOLD, HIRED_HOLD, CARGO, godOf, GOD_IDS, REQUESTS, PEOPLE_ACTS, MAX_GARRISON, MAX_VOYAGES, defenceParts, peopleDef, treatyAuthority, cargoValue, importCost, carrierFee, marketOf, marketCount, passage, idle, muleBusy, HAMLET_ACTS, DUES, yearOf } from './realm.js';
 import { COMMODITIES, REALM_COMMODITIES } from './settlement-catalog.js';
@@ -44,7 +45,7 @@ const HOSTS = { 'dues-light': 'Ask for little', 'dues-custom': 'What was agreed'
 const HOSTS_HELP = { 'dues-light': 'Half of the grain that was agreed. They think better of you.', 'dues-custom': 'The grain that was agreed, and no more.', 'dues-heavy': 'Twice as much. The commander’s name is used, and they do not forget it.', hear: 'Two days on a stool among them, listening to what your soldiers have done: temper +10.', works: '30 timber and 20 stone from their hills, and their temper falls by 8.' };
 const ACT = { 'dues-light': ['grain', 'Light dues'], 'dues-custom': ['grain', 'Customary dues'], 'dues-heavy': ['grain', 'Heavy dues'], hear: ['council', 'Sit in judgment'], works: ['timber', 'Call out their labour'], settle: ['city', 'Settle 10 households in town'], hospitium: ['domus', 'Guest-friendship · 150'],
   gifts: ['coin', 'Buy a truce'], parley: ['council', 'Parley'], raid: ['fire', 'Punitive raid'], demand: ['treasury', 'Demand tribute'], trade: ['amphora', 'Open trade'], enlist: ['military', 'Enlist warriors'], alliance: ['laurel', 'Alliance'], war: ['warning', 'Declare war'], peace: ['check', 'Make peace'] };
-const PART = { garrison: 'Garrison', auxilia: 'Auxiliaries', arms: 'Arms in store', wall: 'Walls', relief: 'Roman cohort', tumultus: 'Tumultus', warship: 'Triremes', allies: 'Allies', army: 'Army in quarters', enrolled: 'New colonists on the roll', villages: 'Loyal villages' };
+const PART = { garrison: 'Garrison', auxilia: 'Auxiliaries', arms: 'Arms in store', wall: 'Walls', relief: 'Roman cohort', tumultus: 'Tumultus', warship: 'Triremes', allies: 'Allies', army: 'Army in quarters', enrolled: 'New colonists on the roll', villages: 'Loyal villages', base: 'Towers, barracks, militia', sally: 'Men sent out', muster: 'Militia', friends: 'Neighbours’ men', alarm: 'Signal fires' };
 const SWATCH = ['#8f8369', '#4f8a6f', '#a3362a', '#6c7774', '#c99a45', '#2f6aa8', '#d0644a', '#6e2219', '#9cb763', '#1f3f66', '#d9a441'];
 let tab = 'trade';
 let plan = { market: 0, mode: '', carrier: 'hired', good: '', quantity: 40, back: '', backQuantity: 0 };
@@ -156,7 +157,7 @@ function arms(w, r, t) {
   const met = w.peers && menAgainst(w, t).map(([k, v]) => [k, v]), parts = met || (t && field ? [['sally', t.sally], ['muster', t.prepared === 'muster' ? 25 : 0], ['friends', t.prepared === 'allies' ? 20 : 0]].filter(([, v]) => v > 0)
     : [['base', defenceOf(w, t) - defenceParts(w, t).reduce((n, [, v]) => n + v, 0)], ...defenceParts(w, t), ['sally', t?.sally ?? 0]].filter(([, v]) => v > 0));
   if(!met&&t&&parts.length&&alarm(w,t))parts.push(['alarm',12]);
-  const total = parts.reduce((n, [, v]) => n + v, 0), scale = Math.max(total, t?.strength ?? 0, 60), W = 560, name = k => k==='alarm'?'Signal fires':k === 'warship' && w.constitution ? 'Patrol boats':k === 'watch' ? 'Watch and townsmen' : k === 'sworn' ? 'Sworn neighbours' : k === 'garrison' && met ? 'Garrison' : k === 'base' ? met ? 'Tower and barracks guards' : 'Towers, barracks, militia' : k === 'sally' ? 'Men sent out' : k === 'muster' ? 'Militia' : k === 'friends' ? 'Neighbours’ men' : PART[k];
+  const total = parts.reduce((n, [, v]) => n + v, 0), scale = Math.max(total, t?.strength ?? 0, 60), W = 560, name = k => (met ? FROM : PART)[k];
   let x = 0;
   const segs = parts.map(([k, v], i) => { const wd = v * W / scale, s = `<rect x="${x}" y="8" width="${wd}" height="22" fill="${SWATCH[i % SWATCH.length]}"><title>${name(k)}: ${v}</title></rect>`; x += wd; return s; }).join('');
   const marker = t ? `<line x1="${t.strength * W / scale}" x2="${t.strength * W / scale}" y1="2" y2="36" stroke="#2b1d14" stroke-width="2.5" stroke-dasharray="4 3"/><text x="${Math.min(W - 4, t.strength * W / scale + 4)}" y="48" font-size="12" fill="#2b1d14">${esc(t.kind.replace(/^[a-z]/, c => c.toUpperCase()))} · ${t.strength}</text>` : '';

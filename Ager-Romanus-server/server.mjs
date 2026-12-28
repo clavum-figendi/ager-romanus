@@ -73146,7 +73146,7 @@ function toSee(w2, c3) {
 var unseen = (w2, c3) => toSee(w2, c3).filter((f) => !c3.facts.some((x) => x.id === f.id));
 var worthGoing = (w2, c3) => !c3.seen && (unseen(w2, c3).length > 0 || (view(w2, c3)?.options ?? []).some((o2) => o2.present));
 var seenByYou = (w2, c3) => c3.facts.filter((f) => f.seenBy === you(w2) && f.id.startsWith(`${c3.step}.`));
-var openCases = (w2) => w2.desk.cases.filter((c3) => c3.state !== "settled");
+var openCases = (w2) => w2.desk.cases.filter((c3) => c3.state !== "settled" && (c3.kind !== "petition" || petitionOf(w2, c3)));
 var isYours = (w2, c3) => c3.owner === you(w2);
 function open5(w2, kind3, data, ctx, scene3 = null) {
   const m = MATTERS[kind3], cause = `${kind3}:${w2.day}`;
@@ -75492,7 +75492,7 @@ function dayOf2(w2, base2) {
   }
   const tasks2 = rulesOf(w2).civic_calendar(w2.day, harvestDay(w2));
   mourn(w2, syncHouse(w2), ctx);
-  if (tasks2 & 1) syncRivals(w2);
+  if (tasks2 & 65) syncRivals(w2);
   if (g.auditDue !== null && w2.day > g.auditDue) g.auditDue = null;
   sealDay(w2, ctx);
   patronDies(w2, ctx, 1);

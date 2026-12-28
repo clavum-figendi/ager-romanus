@@ -170,6 +170,9 @@ test('petitions wait as people in the magistrate\'s own atrium, by day, and nowh
   assert.equal(waiting[0].dress, 'toga', 'the priests\' man comes in his toga'); assert.equal(waiting[1].dress, 'tunic', 'a shepherd in his tunic');
   for (const p of waiting) { assert.equal(roomAt(plan, p.x, p.z).id, 'atrium'); assert.ok(standable({ ...plan, people: [] }, p.x, p.z), 'he stands on open floor'); assert.ok(standable(plan, p.x, p.z - 1.1), 'and can be walked up to'); }
   assert.ok(plan.wayOut.length >= 2 && plan.wayOut.at(-1)[1] < 1, 'the way out ends at the door');
+  // However many callers the house has, the first petitioner finds a place among them.
+  const callers = Array.from({ length: 4 }, (_, i) => ({ id: `caller-${i}`, role: 'client', name: `Caller ${i}`, text: '…' })), full = interiorPlan(busy, definitions, own, { hour: HOURS[2], visitors: callers }).people;
+  assert.deepEqual(full.filter(p => p.petition !== undefined).map(p => p.petition), ['petition-0']); assert.equal(full.filter(p => p.id.startsWith('caller-')).length, 3); assert.equal(new Set(full.map(p => `${p.x}/${p.z}`)).size, full.length, 'nobody stands on another');
   for (const q of plan.wayOut) assert.ok(standable({ ...plan, people: [] }, q[0], q[1]), 'the way out is clear of furniture');
   assert.equal(interiorPlan(busy, definitions, own, { hour: HOURS[13] }).people.length, 0, 'nobody waits through the night');
   assert.equal(interiorPlan({ ...world, decisions: Array.from({ length: 9 }, (_, i) => ({ ...decisions[0], id: 'p' + i })) }, definitions, own).people.filter(p => p.petition !== undefined).length, 4, 'the atrium holds four at a time');

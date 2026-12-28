@@ -107,7 +107,7 @@ export function openStage(canvas, light, quality, place = {}) {
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 190 });
   scene.add(sun, sun.target);
   const camera = new THREE.PerspectiveCamera(50, 1, .12, 1200);
-  const forge = forgeSurfaces(renderer, [256, 512, 1024][quality]), ways = waysOf(place.geography), look = lookFor(place.geography), leaves = leafMaterial();
+  const forge = forgeSurfaces(renderer, [256, 512, 1024][quality]), ways = waysOf(place.geography), look = lookFor(place.geography), leaves = [leafMaterial(), leafMaterial(true)];
   const fabric = houseSurface({ value: forge.texture }, placeColours(place.geography, look)); fabric.side = THREE.DoubleSide;
   let finish = quality ? finisher(renderer, camera, toSun, light) : null;
   const stage = {
@@ -126,11 +126,11 @@ export function openStage(canvas, light, quality, place = {}) {
       rows.forEach(([x, z, turn, level, y = 0], i) => { const made = dwelling(ways, 40 + i % [9, 16, 26][quality], level); const far = Math.hypot(x, z) > fine, key = made.key + far; if (!lots.has(key)) lots.set(key, { made, far, places: [] }); lots.get(key).places.push([at(x, y, z, turn, .94 + .16 * draw(i, 31)), life(i * 7 + 5, 1 + Math.floor(draw(i, 32) * 3), 100, level / 3)]); });
       for (const { made, far, places } of lots.values()) stage.raise(houseOf(made.kind, made.style, made.seed), places, { far });
     },
-    /** Trees as [kind, x, y, z, height]; a kind left out is one that grows in the place. */
-    plant(spots, fine = [1.75, 7, 13][quality]) {
+    /** Trees as [kind, x, y, z, height]; a kind left out is one that grows in the place. `fine`: how much leaf, or false for a wood far off. */
+    plant(spots, fine = [9, 17, 28][quality]) {
       const shapes = treeShapes(fine), lots = new Map(), extra = localTrees(place.geography);
       spots.forEach(([kind, x, y, z, high], i) => { const k = kind ?? treeFor(look, draw(i, 41), extra); if (!lots.has(k)) lots.set(k, []); lots.get(k).push([at(x, y, z, draw(i, 42) * 6.28, high * (.9 + .2 * draw(i, 43)), high, high * (.9 + .2 * draw(i, 44))), colour.set(FOLIAGE[k][1]).multiplyScalar(.82 + .4 * draw(i, 45)).getHex()]); });
-      for (const [kind, g] of Object.entries(shapes)) if (lots.has(kind)) scene.add(many(g, leaves, lots.get(kind))); else g.dispose();
+      for (const [kind, g] of Object.entries(shapes)) if (lots.has(kind)) scene.add(many(g, leaves[+!!g.attributes.uv], lots.get(kind))); else g.dispose();
     },
     raised: 0, sharp: 1, renderer, scene, camera, sun, sky, toSun,
     /** Keeps the sharp shadows where the eye is, moved by whole texels so that they do not crawl. */
@@ -225,7 +225,7 @@ export function country(stage, { relief = .4, sea = false, plain = false }, ligh
   // Trees thicken into woods; farms stand among their fields.
   const spots = [], farms = [];
   for (let i = 0, n = [260, 800, 1700][quality]; i < n; i++) { const a = draw(i, 51) * TURN * 2, r = .01 + .5 * draw(i, 52) ** 1.6, { y } = rise(a, r); if (y > -.05 && wood(a, r) + draw(i, 53) * .5 > .72) spots.push([null, Math.cos(a) * (inner + r * span), y - .4, Math.sin(a) * (inner + r * span), 6 + 7 * draw(i, 54)]); }
-  stage.plant(spots, false);
+  const [near, far] = [false, true].map(beyond => spots.filter(([, x, , z]) => Math.hypot(x, z) > 130 === beyond)); if (near.length) stage.plant(near, [5, 9, 14][quality]); if (far.length) stage.plant(far, false);
   for (let i = 0; i < 16; i++) { const a = i / 16 * TURN * 2 + draw(i, 55) * .3, r = .03 + .16 * draw(i, 56), { y } = rise(a, r); if (y > 0) farms.push([at(Math.cos(a) * (inner + r * span), y - .5, Math.sin(a) * (inner + r * span), draw(i, 57) * 6.28), life(i + 400, 2)]); }
   if (farms.length) { const made = [dwelling(stage.ways, 71, 1), dwelling(stage.ways, 83, 2)]; made.forEach((m, k) => { const mine = farms.filter((_, i) => i % 2 === k); if (mine.length) stage.raise(houseOf(m.kind, m.style, m.seed), mine, { far: true, shadow: false }); }); }
 }

@@ -7117,6 +7117,7 @@ export default {
   "It is long, and it is good. One of the guests says so before he has fallen asleep.": "Είναι μεγάλο και καλό. Το λέει ένας από τους καλεσμένους προτού τον πάρει ο ύπνος.",
   "It is market day, and the terms hang on the post.": "Σήμερα έχει παζάρι κι οι όροι κρέμονται στον πάσσαλο.",
   "It is moved by need, by interest, and by who is a friend of whoever speaks.": "Επηρεάζεται από την ανάγκη, το συμφέρον και τις φιλίες του ομιλητή.",
+  "It is night, and your door is shut. They come again at daybreak.": "Είναι νύχτα και η πόρτα σου είναι κλειστή. Θα ξανάρθουν τα χαράματα.",
   "It is no business of the army’s": "Δεν πέφτει λόγος στον στρατό",
   "It is not enough.": "Δεν είναι αρκετό.",
   "It is not for sale": "Δεν είναι προς πώληση",

@@ -7490,6 +7490,7 @@ export default {
   "It is long, and it is good. One of the guests says so before he has fallen asleep.": "È lungo ed è bello. Lo dice uno degli ospiti prima di addormentarsi.",
   "It is market day, and the terms hang on the post.": "È giorno di mercato e le condizioni sono affisse al palo.",
   "It is moved by need, by interest, and by who is a friend of whoever speaks.": "Contano il bisogno, l’interesse e i legami di amicizia con chi parla.",
+  "It is night, and your door is shut. They come again at daybreak.": "È notte e la tua porta è chiusa. Torneranno all’alba.",
   "It is no business of the army’s": "Non sono affari dell’esercito",
   "It is not enough.": "Non è abbastanza.",
   "It is not for sale": "Non è in vendita",

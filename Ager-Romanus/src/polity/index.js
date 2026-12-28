@@ -174,7 +174,7 @@ export function polityDay(w, base) { const mark = w.nextEvent; because(w, () => 
 function dayOf(w, base) {
   const ctx = context(w, base), g = w.constitution, doy = w.day % YEAR; if (w.fate.over) { publish(w); return; }
   const tasks = rulesOf(w).civic_calendar(w.day, harvestDay(w));
-  mourn(w, syncHouse(w), ctx); if (tasks & 1) syncRivals(w);
+  mourn(w, syncHouse(w), ctx); if (tasks & 65) syncRivals(w); // each month, and on New Year’s day, when houses pass to heirs and new ones rise
   if (g.auditDue !== null && w.day > g.auditDue) g.auditDue = null;
   sealDay(w, ctx);
   patronDies(w, ctx, 1); raidsDay(w, ctx); boldDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
