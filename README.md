@@ -1,4 +1,4 @@
-# Ager Romanus · 5.0.3
+# Ager Romanus · 5.1.0
 
 **A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
 
