@@ -3,6 +3,7 @@
 import { firstLines } from './polity-ui.js';
 import { link } from './about.js';
 import { basis } from './surety.js';
+import { tracesHTML } from './traces-ui.js';
 import { faceHTML } from './face-picture.js';
 import { entry } from './polity/entries.js';
 import { ico } from './icons.js';
@@ -51,7 +52,7 @@ export const stakesLines = w => w.constitution ? firstLines(w) : [];
 /** The guide on the Goals page: what each chapter was about, and what is still to come. */
 export const yearPanel = (w, now, practised) => `<section class="fy-panel"><h3>Learning the game</h3>${courseHTML(now, practised)}</section>`;
 /** The end of the guided year, above what one might aim at. */
-export const yearVerdict = w => `<section class="verdict-card fy-verdict kept">${ico('laurel', 34)}<div><strong>Your first year is over</strong><p>${w.constitution.polls.length ? 'The town has voted.' : 'Whoever gave you the post has looked at what you did with it.'} The guide ends here. Below is what your life in this town may come to.</p></div></section>`;
+export const yearVerdict = w => `<section class="verdict-card fy-verdict kept">${ico('laurel', 34)}<div><strong>Your first year is over</strong><p>${w.constitution.polls.length ? 'The town has voted.' : 'Whoever gave you the post has looked at what you did with it.'} The guide ends here.</p></div></section><section class="pl-block"><h3>What you have left behind</h3>${tracesHTML(w, 6)}</section>`;
 
 /** Why the town grows or does not: the five conditions as they stand today, and what decides the size of a party. */
 export function settlersHTML(w) {

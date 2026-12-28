@@ -136,9 +136,10 @@ import { fillSigns, movedHTML, stockHTML } from './outcome-ui.js';
 import { since, snapshot } from './outcome.js';
 import { linkWords } from './about-words.js';
 import { TraceMarks, traceSpot } from './traces-ui.js';
+import { traceIcon } from './about.js';
 import { traceOf, traces } from './traces.js';
 import * as asks from './polity/asking.js';
-import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, morning, steward, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, polityTitle } from './polity-ui.js';
+import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, counsel, steward, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, polityTitle } from './polity-ui.js';
 import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } from './polity/index.js';
 import { placesToGo } from './visit.js';
 import { foundingCeremony } from './founding-ui.js';
@@ -1512,7 +1513,7 @@ function updateGuide() {
 }
 
 function advice(live = officeAdvice(world)) {
-  if (governed(world)) return [{ key: `morning:${world.day - world.day % 10}`, icon: 'domus', title: 'Your steward', speaker: steward(world), text: morning(world), panel: officeLine(world).waiting ? 'desk' : 'day' }].filter(t => !dismissedTips.has(t.key));
+  if (governed(world)) { const [text, page] = counsel(world); return [{ key: `morning:${world.day - world.day % 10}`, icon: 'domus', title: 'Your steward', speaker: steward(world), text, panel: page }].filter(t => !dismissedTips.has(t.key)); }
   const tips = [], food = foodSummary(world), L = world.living, m = Math.floor((world.day % 360) / 30);
   const wells = world.map.tiles.filter(t => (BUILDINGS[t.building?.type]?.role || t.building?.type) === 'well' && t.building.progress === 100).length;
   const overdueCost = world.decisions.reduce((sum,d)=>sum+deadlineCost(world,d),0);
@@ -3268,8 +3269,8 @@ function updateWalk() {
   const hour = renderer.hourInfo?.(), moon = moonOf(world), night = !!hour?.night;
   // Standing before a public work built in this campaign, its inscription can be read, as on the stone.
   const before = at.raised ? null : workBefore(world, BUILDINGS, at.x, at.z, 1.6, id => !!dedicationAt(world, id)), cut = before === null ? null : dedicationAt(world, before), by = at.raised ? null : happeningNear(world, BUILDINGS, at.x, at.z), told = at.following ?? at.seen ?? by;
-  const site=at.raised?null:workBefore(world,BUILDINGS,at.x,at.z,1.9);
-  const key = `${by?.id}/${site}/${world.day}/${told?.text}/${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
+  const site=at.raised?null:workBefore(world,BUILDINGS,at.x,at.z,1.9),mine=at.raised||!ruled()||remote.view||lessonOf(world)?null:traceMarks.near(at.x,at.z,commandRevision);
+  const key = `${mine?.id}/${by?.id}/${site}/${world.day}/${told?.text}/${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
   const business=$('#street-business'),kind=world.map.tiles[site]?.building?.type;
   const lines=[lessonOf(world) || remote.view ? '' : gateButtons(world, by)].filter(Boolean);
   if (!lessonOf(world) && !remote.view && partOpen('rounds')) lines.unshift('<button type="button" data-action="rounds">Make the rounds</button>');
@@ -3286,6 +3287,7 @@ function updateWalk() {
       if (rival && world.civic) lines.push(`<button data-panel="society" data-canvass>${e(rival.name)} is canvassing · See the race</button>`);
     }
   }
+  if (mine) lines.push(`<button type="button" class="street-trace" data-about="trace:${e(mine.id)}">${ico(traceIcon(mine), 22)}<span>Your doing here</span></button>`);
   business.hidden=!lines.length;business.innerHTML=lines.join(' ');
   // Those with petitions wait at the magistrate's house by day: the street says so, and takes him there.
   const call = $('#walk-call'), waiting = !night && !at.raised && !lessonOf(world) && !remote.view && ownHouse(world, BUILDINGS) !== null ? world.decisions.length : 0; call.hidden = !waiting;

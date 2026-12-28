@@ -40,6 +40,7 @@ export function createCards({ world, paint, heard }) {
     const body = html(el); if (!body) return false; const level = levelOf(el) + 1; drop(level);
     const box = document.createElement('div'); box.className = `about-card${sheet.matches ? ' sheet' : ''}${pinned ? ' pinned' : ''}`; box.setAttribute('role', 'dialog'); box.tabIndex = -1; box.popover = 'manual';
     box.innerHTML = `<div class="about-bar">${level && sheet.matches ? '<button type="button" class="about-back" data-about-back aria-label="Back">←</button>' : ''}<button type="button" class="about-close" data-about-close aria-label="Close">×</button></div><div class="about-body">${body}</div>`;
+    if (el.matches('.trace-mark')) box.querySelector('[data-trace]')?.remove(); // it is on the map already
     // Beneath a native dialog the rest of the page is shut: the card belongs to the dialog then.
     (el.closest('dialog[open]') ?? el.closest('.stage') ?? document.body).append(box); if (sheet.matches) stack.at(-1)?.box.classList.add('under');
     box.setAttribute('aria-label', box.querySelector('strong')?.textContent ?? ''); box.showPopover?.(); paint(box); const card = { box, el, pinned }; stack.push(card); el.classList.add('explained'); place(card); heard?.(refOf(el)); return true;

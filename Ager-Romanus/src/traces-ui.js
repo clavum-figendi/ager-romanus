@@ -10,7 +10,7 @@ import { spotOf } from './visit-ui.js';
 import { footed, overlaps, within } from './map-chrome.js';
 import { traces } from './traces.js';
 
-const WIDE = 46, TALL = 50, MOST = 24, LISTED = 10;
+const WIDE = 46, TALL = 50, MOST = 24, LISTED = 10, STEPS = 2.6;
 /** Where a trace lies in the town as it is drawn, or null when it lies outside. */
 export function traceSpot(w, definitions, t) {
   if (t.at.tile !== undefined) { const { width } = w.map; return { x: t.at.tile % width + .5, z: Math.floor(t.at.tile / width) + .5 }; }
@@ -24,11 +24,19 @@ export function tracesHTML(w, most = LISTED) {
 /** The signs over the town. */
 export class TraceMarks {
   /** `tools`: `renderer`, `world()`, `definitions()`. */
-  constructor(layer, tools) { this.layer = layer; this.tools = tools; this.marks = []; this.key = ''; this.on = false; }
-  show(on) { this.on = on; this.layer.hidden = !on; this.seen = ''; if (!on) this.key = ''; }
+  constructor(layer, tools) { this.layer = layer; this.tools = tools; this.marks = []; this.on = false; }
+  show(on) { this.on = on; this.layer.hidden = !on; this.seen = ''; if (!on) this.drawn = null; }
+  /** Everything you did that has a place in the town, read once for each state of the campaign. */
+  spots(revision) {
+    const w = this.tools.world(), key = `${w.day}/${revision}`;
+    if (this.key !== key) { this.key = key; this.found = traces(w).slice(0, MOST).flatMap(t => { const at = traceSpot(w, this.tools.definitions(), t); return at ? [{ t, x: at.x, z: at.z }] : []; }); }
+    return this.found;
+  }
+  /** What you did within a few steps of somebody in the street, or null. */
+  near(x, z, revision) { let best = null, least = STEPS; for (const s of this.spots(revision)) { const far = Math.hypot(s.x - x, s.z - z); if (far < least) { least = far; best = s.t; } } return best; }
   refresh(revision) {
-    if (!this.on) return; const w = this.tools.world(), key = `${w.day}/${revision}`; if (key === this.key) return; this.key = key; this.seen = '';
-    this.marks = traces(w).slice(0, MOST).flatMap(t => { const at = traceSpot(w, this.tools.definitions(), t); if (!at) return []; const el = document.createElement('button'); el.type = 'button'; el.className = `trace-mark ${t.kind}`; el.dataset.about = `trace:${t.id}`; el.setAttribute('aria-label', t.title); el.innerHTML = ico(traceIcon(t), 26); return [{ el, x: at.x, z: at.z }]; });
+    if (!this.on) return; const spots = this.spots(revision); if (spots === this.drawn) return; this.drawn = spots; this.seen = '';
+    this.marks = spots.map(({ t, x, z }) => { const el = document.createElement('button'); el.type = 'button'; el.className = `trace-mark ${t.kind}`; el.dataset.about = `trace:${t.id}`; el.setAttribute('aria-label', t.title); el.innerHTML = ico(traceIcon(t), 24); return { el, x, z }; });
     this.layer.replaceChildren(...this.marks.map(m => m.el));
   }
   /** Keeps the signs over their places as the view moves; those that would lie over one another stand side by side. */

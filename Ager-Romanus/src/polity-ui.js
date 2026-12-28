@@ -50,12 +50,15 @@ import { outside, pleads, roman } from './polity/petitions.js';
 import { getBuildings } from './content.js';
 import { faceHTML } from './face-picture.js';
 import { costSigns, purposeSigns, roadHTML } from './outcome-ui.js';
-import { PURPOSE_SIGNS } from './signs.js';
+import { AIMS, PURPOSE_SIGNS } from './signs.js';
 import { boldIssue } from './polity/boldness.js';
 import { boardButton } from './board-ui.js';
 import { WELCOME } from './board-games.js';
 import { answerHTML, settledByOthers } from './answer-ui.js';
 import { basis } from './surety.js';
+import { tracesHTML } from './traces-ui.js';
+import { breadHTML } from './bread-ui.js';
+import { aimsFor } from './polity/aims.js';
 
 const TITLES = Object.freeze({ day: ['clepsydra', 'The day', 'Where you are, who is waiting, what fits before dark'], position: ['laurel', 'Your position', 'What you are here, what you can do, and how to come to more'], desk: ['petition', 'The desk', 'Matters that need you, and those that belong to others'], government: ['council', 'Who decides', 'Offices, votes and proposals'], faces: ['people', 'Faces', 'Whom you know, what they want and who owes whom'], charges: ['sella', 'Your people', 'Who has what in hand for you'], groups: ['clasp', 'Groups', 'Who wants what, and who sides with whom'], familia: ['domus', 'Your household', 'The people who live under your roof'], estate: ['estate', 'Your estate', 'Fields, cellar, flock, shops and what is pledged on them'], books: ['coin', 'The books', 'Money, stores and claims on them'], country: ['estate', 'The country', 'Farms, market days and the bailiff’s word'], business: ['amphora', 'Your business', 'Contracts, and what else your house does for money'], raid: ['shield', 'The alarm', 'Who is coming, who decides, and what you can do'], posts: ['shield', 'Posts and watches', 'Who stands where, and until when'], feasts: ['festival', 'Feasts of the year', 'Which are kept, who pays and who presides'], annals: ['chronicle', 'The annals', 'What has happened, by date'] });
 export const POLITY_PANELS = Object.freeze(Object.keys(TITLES));
@@ -64,18 +67,18 @@ export const polityTitle = key => TITLES[key];
 const NAMED = Object.freeze({ 'polity.elapsed': 'Passed', 'polity.custom': 'A custom', 'polity.revoke': 'An order withdrawn', 'battle.pursue': 'The pursuit', 'realm.dedicate': 'A dedication', 'polity.inquest': 'The short measure', 'polity.hearing': 'A private hearing', 'polity.seal': 'At the market', 'civic.speech': 'A speech', 'games.open': 'The games', 'board.open': 'A game with a friend', 'battle.fight': 'The wall', 'polity.propose': 'You bring a proposal', 'polity.ask': 'A favour asked', 'polity.persuade': 'A word before the vote', 'polity.canvass': 'A round among the voters', 'polity.inspect': 'A district', 'polity.case': 'A matter', 'polity.mandate': 'Instructions', 'polity.block': 'A veto', build: 'A contractor', decide: 'A hearing', field: 'Your fields', furrow: 'Your fields', 'society.resolveDispute': 'A lawsuit', 'caller.deal': 'A dealer', 'envoy.receive': 'Envoys', 'civic.answer': 'A hearing', 'civic.case': 'A hearing' });
 const daysAhead = (w, day) => { const mine = w.agenda.filter(a => a.person === you(w) && a.day === day); return PARTS.map((name, i) => { const a = mine.find(x => x.part <= i && i < x.part + x.parts); return `<li class="${a ? 'taken' : 'free'}"><span>${name}</span><b>${a ? e(a.caseId ? w.desk.cases.find(c => c.id === a.caseId) ? view(w, w.desk.cases.find(c => c.id === a.caseId))?.title ?? NAMED[a.act] : NAMED[a.act] ?? 'Business' : NAMED[a.act] ?? 'Business') : 'Free'}</b></li>`; }).join(''); };
 export const steward = w => w.people.find(p => p.roles.includes('steward')) ?? null;
-/** What your steward says first in the morning: the one thing that will bite soonest. */
-export function morning(w) {
-  const g = w.constitution, yours = openCases(w).filter(c => isYours(w, c)).sort((a, b) => a.due - b.due), h = hunger(w), chest = lowest(w);
-  if (g.famine >= 4) return FAMINE[g.famine];
-  if (yours[0]?.due - w.day <= 3) return `“${view(w, yours[0]).title}” cannot wait. After that it is settled without you.`;
-  if (g.unrest.stage >= 2) return `${STAGES[g.unrest.stage]}, about ${causeWord(g.unrest)}. It will not go away by itself.`;
-  if (h.short) return h.text;
-  if (chest.low < 0) return `At this rate the chest is empty ${inDays(w, chest.day)}.`;
-  const poll = nextPoll(w); if (poll && poll.day - w.day < 40) return `They vote for ${titleIn(w, poll.office)} ${inDays(w, poll.day)}. You have not been round to everybody.`;
-  if (!yourOffices(w).length) return 'Nobody is waiting for you as a magistrate. Your farms, your friends and the council are still yours.';
-  if (yours[0]) return `There is time, but “${view(w, yours[0]).title}” is waiting.`;
-  return 'Nothing presses. It would be a good day to look at something nobody has asked you to look at.';
+/** What your steward says first in the morning, and the page where it is met: the one thing that will bite soonest, or the nearest of your aims. */
+export function counsel(w) {
+  const g = w.constitution, [first] = openCases(w).filter(c => isYours(w, c)).sort((a, b) => a.due - b.due), h = hunger(w), chest = lowest(w), poll = nextPoll(w), title = first && view(w, first).title;
+  if (g.famine >= 4) return [FAMINE[g.famine], 'books'];
+  if (first?.due - w.day <= 3) return [`“${title}” is settled without you ${inDays(w, first.due)}.`, 'desk'];
+  if (g.unrest.stage >= 2) return [`${STAGES[g.unrest.stage]}, about ${causeWord(g.unrest)}. Answer it, or it grows.`, 'day'];
+  if (h.short) return [h.text, 'books'];
+  if (chest.low < 0) return [`At this rate the chest is empty ${inDays(w, chest.day)}.`, 'books'];
+  if (poll && poll.day - w.day < 40) return [`The vote for ${titleIn(w, poll.office)} is ${inDays(w, poll.day)}. Go round among the voters.`, 'faces'];
+  if (first) return [`“${title}” waits for your answer until ${date(w, first.due)}.`, 'desk'];
+  const [near] = aimsFor(w).goals.map(x => ({ id: x.id, now: x.now(w), all: x.goal })).filter(x => x.now !== null && x.now < x.all).sort((a, b) => b.now / b.all - a.now / a.all);
+  return near ? [`Nothing presses. The nearest of your aims is “${AIMS[near.id].title}”: ${n(near.now)} of ${n(near.all)}.`, 'goals'] : ['Nothing presses today.', 'day'];
 }
 /** The lowest the chest will stand before the harvest, on present income and upkeep. */
 export function lowest(w) { const month = income(w).reduce((t, x) => t + x.coins, 0) - upkeep(w), until = untilHarvest(w), months = Math.floor(until / 30); return { low: Math.min(w.treasury, w.treasury + month * months), day: month < 0 ? w.day + Math.floor(w.treasury / -month) * 30 : w.day, month }; }
@@ -97,7 +100,7 @@ function dayPanel(w) {
   const held = yourOffices(w).map(o => titleOf(w, o)), known = knownFor(w);
   return `<div class="pl pl-day"><p class="pl-lead"><strong>${e(personOf(w, me)?.name ?? '')}</strong>, ${held.length ? e(held.map(lower).join(' and ')) : 'without office'}, ${standingWord(personOf(w, me)?.standing ?? 40)}${ask('bar:name', 'your name')}. <button type="button" class="pl-link" data-panel="position">Your position</button>. ${known.length ? `People call you ${known.map(k => KNOWN[k].name).join(' and ')}. ` : ''}${here ? 'You are in town.' : v?.home === null ? `You are away: ${w.day < v.arrive ? `there ${inDays(w, v.arrive)}` : 'you have arrived'}.` : `You are on the way home, there ${inDays(w, v?.home ?? w.day)}.`}</p>
     <ol class="pl-parts" aria-label="The parts of today">${daysAhead(w, w.day)}</ol>
-    <div class="pl-dispatch"><div class="pl-morning">${s ? `<p><strong>${e(s.name)}, your steward.</strong> ${e(morning(w))}</p>` : `<p>${e(morning(w))}</p>`}
+    <div class="pl-dispatch"><div class="pl-morning">${s ? `<p><strong>${e(s.name)}, your steward.</strong> ${e(counsel(w)[0])}</p>` : `<p>${e(counsel(w)[0])}</p>`}
       ${mine[0] ? `<p><strong>At the door.</strong> <button type="button" class="pl-link" data-action="coram" data-case="${e(mine[0].id)}">${e(view(w, mine[0]).title)}</button>${mine.length > 1 ? `, and ${mine.length - 1} more.` : /[?!.]$/.test(view(w, mine[0]).title) ? '' : '.'}</p>` : ''}
       ${letter[0] ? `<p><strong>A letter.</strong> ${e(letter[0])} <button type="button" class="pl-link" data-panel="position">Your position</button></p>` : ''}</div>${invitation(w)}</div>
     ${here ? section('Where do you go?', `<div class="pl-choices">
@@ -329,13 +332,11 @@ function cargoes(w) {
 }
 /** What the steward has reckoned for the months ahead, and what could still be done, by you or through somebody. */
 function breadAhead(w) {
-  const told = reckoning(w), list = breadAnswers(w); return `<h4>The months ahead</h4><p>${told ? e(told) : 'By his reckoning there is bread until well after the next harvest, if it is an ordinary one.'}</p>${list.length ? `<div class="pl-choices">${list.map(a => { const { days: _days, ...terms } = a.terms, by = a.way.through; return order(w, by ? { type: 'polity.ask', ...terms, person: by.id } : { type: 'polity.propose', ...terms }, `${e(a.label)}${by ? `: ask ${e(by.name)}` : ''}`); }).join('')}</div>` : ''}`;
+  const told = reckoning(w), list = breadAnswers(w); return `${told ? `<p>${e(told)}</p>` : ''}${list.length ? `<h4>What you can do</h4><div class="pl-choices">${list.map(a => { const { days: _days, ...terms } = a.terms, by = a.way.through; return order(w, by ? { type: 'polity.ask', ...terms, person: by.id } : { type: 'polity.propose', ...terms }, `${e(a.label)}${by ? `: ask ${e(by.name)}` : ''}`); }).join('')}</div>` : ''}`;
 }
 function booksPanel(w) {
   const lines = income(w), up = upkeep(w), low = lowest(w), h = hunger(w), g = w.constitution, spent = g.decrees.filter(d => d.spent && d.fund === 'public').slice(-6).reverse(), army = dutiesNow(w).some(d => ['consul', 'commander', 'praetor'].includes(d.owedTo)), claims = [['Seed lent out, to come back after the harvest', g.seedOwed], ['Bread for the men on duty, a month', Math.ceil(w.settlement.realm.garrison / 2)], ...g.decrees.filter(d => !d.closed && d.terms.limit).map(d => [`Voted: ${lower(PURPOSES[d.terms.purpose].name)}`, left(d).grain])].filter(([, q]) => q > 0);
-  return `<div class="pl two">${section('Who eats', `<p>${e(h.text)}</p>${h.groups.length ? `<ul class="pl-list">${h.groups.map(x => `<li>${e(x.name)}: ${counted(x.count, 'person', 'people')}, ${x.food}% of what they need, ${counted(Math.floor(x.wealth / Math.max(1, x.count)), 'coin', 'coins')} each${x.debt ? `, ${n(x.debt)} owed` : ''}</li>`).join('')}</ul>` : ''}
-      <p>Last market day the near farms sold ${n(g.dealt.country)} measures and dealers ${n(g.dealt.dealers)}; ${n(g.dealt.short)} more were wanted. ${h.from ? `Dealers can reach ${e(h.from.name)} in ${tally(h.from.days, 'days')}; ${w.price >= 125 ? 'at this price they come' : 'at this price they stay away'}.` : harbourOf(w) ? 'No ship can reach a grain port now.' : 'Everything comes by road, in small lots.'}</p>
-      ${breadAhead(w)}`, `${e(steward(w)?.name ?? 'Your steward')} says so. He is unsure about private stores.`)}
+  return `<div class="pl two">${section(`Bread ${basis('Rations and amounts follow Cato, On Agriculture 56, and Polybius 6.39. The reckoning is invented.', 'partly')}`, `${breadHTML(w)}${breadAhead(w)}`)}
     ${section(`The chest ${basis('The amounts are invented: no accounts of these towns survive. One coin stands for ten sesterces.', 'invented')}`, `<table class="pl-table"><tbody><tr><th>In the chest</th><td>${n(w.treasury)}</td></tr>${lines.map(x => `<tr><td>${e(x.name)}${x.by ? `<br><small>${overseer(w, x.by)?.id === you(w) ? 'You see' : `${e(overseer(w, x.by)?.name ?? 'Nobody')} sees`} to it: ${yieldOf(w, x.by)} in the hundred comes in</small>` : ''}</td><td>+${n(x.coins)}</td></tr>`).join('')}<tr><td>Repairs and wages</td><td>−${n(up)}</td></tr><tr><th>A month brings</th><td>${low.month >= 0 ? '+' : '−'}${n(Math.abs(low.month))}</td></tr><tr><th>Lowest before the harvest</th><td>${n(low.low)}</td></tr></tbody></table><p>There is no standing tax. Money comes from what the town owns and what it charges. ${tally(n(g.labourDays), 'days')} of labour are owed to the town.</p>`)}
     ${w.stats.priceHistory?.length > 1 ? section(`What grain has cost ${ask('bar:price', 'the price of grain')}`, chart(w.stats.priceHistory)) : ''}
     ${section('What it was spent on', spent.length ? `<ul class="pl-list">${spent.map(d => `<li>${e(PURPOSES[d.terms.purpose].name)}: ${tally(n(d.spent), 'coins')}, brought by ${e(nameOf(w, d.proposer))}</li>`).join('')}</ul>` : none('Nothing yet under a decree.'))}
@@ -365,7 +366,7 @@ function feastsPanel(w) {
 const KIND = Object.freeze({ town: 'The town', rome: 'Rome and the wars', office: 'Offices', works: 'Works', departs: 'Departures', failure: 'Failures' });
 function annalsPanel(w, state) {
   const all = annals(w), list = state.annal ? all.filter(x => x.kind === state.annal) : all, years = Map.groupBy(list.slice(0, 160), x => civilYear(civil(x.day, w.startYearBCE)));
-  return `<div class="pl"><p class="pl-row">${[['', 'Everything'], ...Object.entries(KIND)].filter(([k]) => !k || all.some(x => x.kind === k)).map(([k, t]) => `<button type="button" class="secondary" data-annal="${k}" aria-pressed="${(state.annal ?? '') === k}">${t}</button>`).join('')}</p>
+  return `<div class="pl">${section('What you have left behind', tracesHTML(w, 8))}<p class="pl-row">${[['', 'Everything'], ...Object.entries(KIND)].filter(([k]) => !k || all.some(x => x.kind === k)).map(([k, t]) => `<button type="button" class="secondary" data-annal="${k}" aria-pressed="${(state.annal ?? '') === k}">${t}</button>`).join('')}</p>
     ${[...years].map(([y, xs], i) => (i ? fold : section)(yearLabel(y), (list => `<ul class="pl-list">${list.slice(0, i ? list.length : SOON).join('')}</ul>${!i && list.length > SOON ? `<details><summary>Earlier in the year</summary><ul class="pl-list">${list.slice(SOON).join('')}</ul></details>` : ''}`)(xs.map(x => `<li><strong>${e(x.title)}</strong> <small>${date(w, x.day, true)}</small>${x.text ? `<br>${e(x.text)}` : ''}</li>`)))).join('') || none('Nothing worth writing down yet.')}</div>`;
 }
 
@@ -431,6 +432,6 @@ export const roleOf = w => recordOf(w).player.role;
 /** The chip in the header: what you are, and what waits. */
 export function officeLine(w) { const held = yourOffices(w), poll = nextPoll(w); return { held: held.map(o => titleOf(w, o)).join(' · ') || 'No office', vote: poll ? `${titleOf(w, poll.office)}: vote ${inDays(w, poll.day)}` : voters(w) ? 'No vote is due' : `${titleOf(w, councilId(w) ?? phaseOf(w).bodies[0])} decides`, waiting: openCases(w).filter(c => isYours(w, c)).length }; }
 /** How many sections of each page stand open: what needs you today. The rest is folded under its heading. */
-const OPEN = Object.freeze({ day: 1, desk: 3, government: 2, faces: 2, familia: 1, estate: 1, books: 1, country: 1, posts: 2, feasts: 9, annals: 1, raid: 9, position: 9 });
+const OPEN = Object.freeze({ day: 1, desk: 3, government: 2, faces: 2, familia: 1, estate: 1, books: 1, country: 1, posts: 2, feasts: 9, annals: 2, raid: 9, position: 9 });
 export function polityPanel(w, key, state = {}) { return foldRest({ day: dayPanel, position: positionPanel, desk: deskPanel, government: governmentPanel, faces: facesPanel, groups: groupsPanel, charges: chargesPanel, familia: familiaPanel, estate: estatePanel, books: booksPanel, country: countryPanel, business: businessPanel, raid: w => raidPanel(w, (x, c) => card(x, c, null, c.kind !== 'petition')), posts: postsPanel, feasts: feastsPanel, annals: annalsPanel }[key](w, state), OPEN[key] ?? 9); }
 export { mark, yearNow };
