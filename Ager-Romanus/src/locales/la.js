@@ -14949,7 +14949,7 @@ export default {
   "The shop is shut for the day.": "Taberna in hunc diem clausa est.",
   "The shop of": "Taberna artificis",
   "The shop of {0}. {1}": "Tabernam tenet {0}. {1}",
-  "The shops round the forum of Rome were the state’s and were let (Livy 26.27, 27.11, 40.51); the charter of Urso kept large kilns out of the town (76). The case is invented.": "Tabernae circa forum Romanum publicae erant et locabantur (Livius 26.27, 27.11, 40.51). Lex Ursonensis figlinas maiores ex oppido arcebat (76). Causa ficta est.",
+  "The shops round the forum of Rome were the state’s and were let (Livy 26.27, 27.11); the charter of Urso kept large kilns out of the town (76). The case is invented.": "Tabernae circa forum Romanum publicae erant et locabantur (Livius 26.27, 27.11). Lex Ursonensis figlinas maiores ex oppido arcebat (76). Causa ficta est.",
   "The short measure": "Mensura minor iusto",
   "The short measure went on being used.": "Mensura minore iusto uti perrexerunt.",
   "The shrine by the harbour": "Fanum ad portum",

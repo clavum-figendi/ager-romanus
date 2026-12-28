@@ -6,7 +6,7 @@ import { ahead } from './civil-calendar.js';
 import { upper } from './kernel.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { ico } from './icons.js';
-import { date, none, order, person, section } from './polity-ui-kit.js';
+import { date, fold, none, order, person, section } from './polity-ui-kit.js';
 import { HOUSE, YEAR, personOf, placeIn, recordOf } from './polity/state.js';
 import { feeling, tie } from './polity/people.js';
 import { PLANS, bearing, fieldName, harvestDay } from './polity/fields.js';
@@ -58,7 +58,7 @@ export function estatePanel(w) {
       ${est.loans.length ? `<ul class="pl-list">${est.loans.map(l => `<li>${tally(n(l.coins), 'coins')} from ${person(w, l.person)}, due ${date(w, l.due)}, on ${e(fieldName(w.country[l.district].fields[l.field]))} in ${e(w.country[l.district].name)}.</li>`).join('')}</ul>` : ''}
       <details><summary>Borrow on a field</summary>${lend.length ? `<div class="pl-row">${lend.slice(0, 3).flatMap(p => LOANS.map(c => act(w, String(c), `${c} from ${e(p.name)}`, { name: 'borrow', person: p.id }))).join('')}</div><p class="fine-print">For two years at twelve in the hundred. If you cannot pay on the day, the field is his.</p>` : none('Nobody will lend to you.')}</details>
       ${est.book.length ? `<details><summary>Lately</summary><ul class="pl-list">${est.book.slice().reverse().map(x => `<li>${e(x.text)}${x.coins ? `: ${x.coins > 0 ? '+' : '−'}${n(Math.abs(x.coins))}` : ''} <small>${date(w, x.day)}</small></li>`).join('')}</ul></details>` : ''}`)}
-    ${section('Shops run by your freed people', family(w, est, can), 'A third of what a shop makes is yours. The rest makes a free person of substance.')}
+    ${fold('Shops run by your freed people', family(w, est, can), 'A third of what a shop makes is yours. The rest makes a free person of substance.', can.length > 0)}
     </div>`;
 }
 /** The towns next door as people: who speaks for each, who would like to, what they want, and what stands between you. */

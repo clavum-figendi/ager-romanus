@@ -1,6 +1,6 @@
 // Shops and workshops that townspeople open for themselves. Somebody does it when houses go without a thing, when a plot on
 // a street can be had of the town, and when he, or a richer man behind him, has the money; he shuts it when a year has
-// brought nothing. The town lets the plot, as Rome let the shops round its forum (Livy 26.27, 27.11, 40.51), and a kiln
+// brought nothing. The town lets the plot, as Rome let the shops round its forum (Livy 26.27, 27.11), and a kiln
 // stays away from the houses, as the charter of Urso wanted of the large ones (76). Many a keeper is a freedman or a slave
 // with somebody else's money (Digest 14.3). Who opens what, and every figure, is a game value.
 import { roll } from '../kernel.js';

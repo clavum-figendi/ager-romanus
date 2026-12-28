@@ -4,7 +4,7 @@
 
 | In the game | What it rests on | Attested, inferred or invented |
 |---|---|---|
-| The town lets plots for shops and has a rent | The shops round the forum of Rome were the state’s and were let: Livy 26.27, 27.11, 40.51; Cato bought four for the public in 184 (39.44); in 174 the censors spent money of Calatia and Auximum on shops round their fora (41.27). | Attested for Rome and those two towns; inferred for others. The sum is invented. |
+| The town lets plots for shops and has a rent | The shops round the forum of Rome were the state’s and were let: Livy 26.27, 27.11; Cato bought four for the public in 184 (39.44), and the censors of 179 sold those round their fish market (40.51); in 174 the censors spent money of Calatia and Auximum on shops round their fora (41.27). | Attested for Rome and those two towns; inferred for others. The sum is invented. |
 | A freedman or a slave keeps the shop, with somebody else’s money | *Digest* 14.3 on the *institor*, the manager of a shop, often a slave; Cato lent through a freedman (Plutarch, *Cato* 21.6). | The arrangement is attested, chiefly in later law. Names and proportions are invented. |
 | Kilns stand away from the houses | The charter of Urso, chapter 76, forbids large tile works in the town. | Attested for Urso, 44 BCE; borrowed for earlier towns. The distance in parcels is invented. |
 | Shops in the front rooms of houses | The House of Diana at Cosa has two, open to the forum, of the second century; the excavators think that one may have sold wine (Fentress, *Cosa V*). | Attested. |

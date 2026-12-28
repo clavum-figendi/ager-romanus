@@ -15762,7 +15762,7 @@ export default {
   "The shop is shut for the day.": "Oggi la bottega ha chiuso.",
   "The shop of": "La bottega di",
   "The shop of {0}. {1}": "La bottega di {0}. {1}",
-  "The shops round the forum of Rome were the state’s and were let (Livy 26.27, 27.11, 40.51); the charter of Urso kept large kilns out of the town (76). The case is invented.": "Le botteghe attorno al foro di Roma erano dello Stato e si davano in affitto (Livio 26.27, 27.11, 40.51). La legge di Urso teneva le grandi fornaci fuori dalla città (76). Il caso è inventato.",
+  "The shops round the forum of Rome were the state’s and were let (Livy 26.27, 27.11); the charter of Urso kept large kilns out of the town (76). The case is invented.": "Le botteghe attorno al foro di Roma erano dello Stato e si davano in affitto (Livio 26.27, 27.11). La legge di Urso teneva le grandi fornaci fuori dalla città (76). Il caso è inventato.",
   "The short game with five stones.": "Il gioco corto con cinque pezzi di gioco.",
   "The short measure": "La misura truccata",
   "The short measure went on being used.": "Si è continuato a usare la misura scarsa.",

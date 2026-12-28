@@ -14949,7 +14949,7 @@ export default {
   "The shop is shut for the day.": "Το μαγαζί έκλεισε για σήμερα.",
   "The shop of": "Το μαγαζί του",
   "The shop of {0}. {1}": "Το μαγαζί του {0}. {1}",
-  "The shops round the forum of Rome were the state’s and were let (Livy 26.27, 27.11, 40.51); the charter of Urso kept large kilns out of the town (76). The case is invented.": "Τα μαγαζιά γύρω από την αγορά της Ρώμης ανήκαν στο κράτος και μισθώνονταν (Λίβιος 26.27, 27.11, 40.51). Ο νόμος του Ούρσου κρατούσε τα μεγάλα καμίνια έξω από την πόλη (76). Η υπόθεση είναι επινοημένη.",
+  "The shops round the forum of Rome were the state’s and were let (Livy 26.27, 27.11); the charter of Urso kept large kilns out of the town (76). The case is invented.": "Τα μαγαζιά γύρω από την αγορά της Ρώμης ανήκαν στο κράτος και μισθώνονταν (Λίβιος 26.27, 27.11). Ο νόμος του Ούρσου κρατούσε τα μεγάλα καμίνια έξω από την πόλη (76). Η υπόθεση είναι επινοημένη.",
   "The short measure": "Το λειψό μέτρο",
   "The short measure went on being used.": "Το λειψό μέτρο συνέχισε να χρησιμοποιείται.",
   "The shrine by the harbour": "Το ιερό δίπλα στο λιμάνι",

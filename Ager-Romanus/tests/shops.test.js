@@ -1,6 +1,8 @@
 // Shops that people of the town open for themselves: where, for whom, with whose money, what they work with, and how they end.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { openings as campaigns } from './helpers/openings.mjs';
 import { advance, command, getBuildings, loadWorld, saveWorld, stateHash, validateWorld } from '../src/sim.js';
@@ -44,6 +46,9 @@ test('a campaign from before the shops takes them up when it is loaded', () => {
   delete g.shops; g.estate.shops.push({ person: w.people[0].id, trade: 'cloth', since: 10, worth: 100, due: 3 }); file.checksum = stateHash(file.state);
   const again = loadWorld(JSON.stringify(file)); assert.deepEqual(again.constitution.shops, []); assert.equal(again.constitution.estate.shops[0].tile, null, 'a shop of the older kind stays in the front room of a house');
   until(again, 400); assert.ok(again.constitution.shops.length); validateWorld(again);
+});
+test('a real save of 4.3.0 opens, and its people begin to open shops', () => {
+  const w = loadWorld(gunzipSync(readFileSync(new URL('./fixtures/cosa-197-day-113-v4.3.0.rsave.gz', import.meta.url))).toString()), before = w.day; until(w, before + 360); validateWorld(w); assert.ok(w.constitution.shops.length >= 2);
 });
 test('at the counter everybody is paid for his own goods, the town first', () => {
   const w = startCampaign('colony', { seed: 240 }), l = w.logistics; for (const [k, q] of [['wine', 5]]) { l.privateInventory[TRADERS][k] += q; l.ledger[k].boundaryIn += q; w.inventory[k] += 3; l.ledger[k].boundaryIn += 3; }

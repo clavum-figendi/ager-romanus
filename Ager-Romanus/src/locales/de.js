@@ -15762,7 +15762,7 @@ export default {
   "The shop is shut for the day.": "Der Laden hat für heute geschlossen.",
   "The shop of": "Der Laden von",
   "The shop of {0}. {1}": "Das Geschäft von {0}. {1}",
-  "The shops round the forum of Rome were the state’s and were let (Livy 26.27, 27.11, 40.51); the charter of Urso kept large kilns out of the town (76). The case is invented.": "Die Läden um das Forum von Rom gehörten dem Staat und waren verpachtet (Livius 26.27, 27.11, 40.51). Das Stadtgesetz von Urso hielt große Ziegelöfen aus der Stadt fern (76). Der Fall ist erfunden.",
+  "The shops round the forum of Rome were the state’s and were let (Livy 26.27, 27.11); the charter of Urso kept large kilns out of the town (76). The case is invented.": "Die Läden um das Forum von Rom gehörten dem Staat und waren verpachtet (Livius 26.27, 27.11). Das Stadtgesetz von Urso hielt große Ziegelöfen aus der Stadt fern (76). Der Fall ist erfunden.",
   "The short game with five stones.": "Das kurze Spiel mit fünf Spielsteinen.",
   "The short measure": "Das falsche Maß",
   "The short measure went on being used.": "Das zu kleine Maß blieb im Gebrauch.",
