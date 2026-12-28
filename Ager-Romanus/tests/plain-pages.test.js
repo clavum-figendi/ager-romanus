@@ -1,5 +1,5 @@
 // What a player reads and presses on every page of a governed town: numbers agree with their nouns, no open button is
-// refused, a shut one says why, and the farming year stands under the months of the calendar.
+// refused, a shut one says why, nothing is without a name, and the farming year stands under the months of the calendar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCampaign } from '../tools/start-campaign.mjs';
@@ -11,6 +11,8 @@ import { gateIssue } from '../src/street-business.js';
 import { refusal } from '../src/ask-instead.js';
 import { watchPanel } from '../src/civic-ui.js';
 import { you } from '../src/polity/state.js';
+import { openCases } from '../src/polity/desk.js';
+import { raidStage } from '../src/polity/raids.js';
 import { pages, words } from './helpers/pages.mjs';
 
 const plain = s => s.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
@@ -54,4 +56,11 @@ test('the months over the crops are those of the calendar, which in 197 ran a se
   assert.equal(months[0][0], 0); assert.ok(months.length >= 12); assert.ok(months.every(([at], i) => !i || at > months[i - 1][0]));
   // The corn is cut about the hundred-and-tenth day, in the sun's June: the calendar of 197 calls it September.
   assert.equal(civilShort(months.findLast(([at]) => at <= 110)[1]), 'Sep');
+});
+
+test('whoever stands at the wall has a name, and a petition withdrawn during the day leaves every page standing', () => {
+  const w = startCampaign('cosa-218', { seed: 240, era: 1 }); while (!raidStage(w)) advance(w, 1);
+  w.constitution.raid.men = 8; const c = openCases(w)[0]; w.desk.cases.push({ ...structuredClone(c), id: 'case-withdrawn', kind: 'petition', affair: 'bread', owner: 'nobody', data: { kind: 'poor', decision: 'withdrawn' } });
+  for (const [name, html] of pages(w)) assert.doesNotMatch(words(html), /\bundefined\b|\bNaN\b|\[object /, name);
+  assert.ok(pages(w).some(([, html]) => html.includes('Those you brought'))); assert.ok(!openCases(w).some(x => x.id === 'case-withdrawn'));
 });

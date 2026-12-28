@@ -112,7 +112,8 @@ const unseen = (w, c) => toSee(w, c).filter(f => !c.facts.some(x => x.id === f.i
 export const worthGoing = (w, c) => !c.seen && (unseen(w, c).length > 0 || (view(w, c)?.options ?? []).some(o => o.present));
 /** What you saw yourself in the step it has reached. */
 export const seenByYou = (w, c) => c.facts.filter(f => f.seenBy === you(w) && f.id.startsWith(`${c.step}.`));
-export const openCases = w => w.desk.cases.filter(c => c.state !== 'settled');
+/** A petition that was withdrawn during the day takes its matter with it, though the desk is cleared only at night. */
+export const openCases = w => w.desk.cases.filter(c => c.state !== 'settled' && (c.kind !== 'petition' || petitionOf(w, c)));
 export const isYours = (w, c) => c.owner === you(w);
 /** Matters another settles and you may speak to. */
 export const mayspeak = (w, c) => { const a = affairNow(w, c); return a !== 'house' && !isYours(w, c) && (personOf(w, you(w))?.roles.includes('council') || rights(w, you(w), a).propose || gov(w).phase === 'roman-rule'); };
