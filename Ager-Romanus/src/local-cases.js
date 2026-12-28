@@ -21,4 +21,9 @@ export const cases=Object.freeze({
  'palma-123':['Winter on the island','Guarantee a grain freight','Feed the harbour households','A skipper asks for insurance','The islanders demand open weights',-220],
  'sinope-45':['The Pontic grain buyers','Supply the coastal markets','Feed the harbour quarter','The buyers ask for preference','The fish sellers request a hearing',260],
  'lugdunum-43':['The ferry at the confluence','Hire a ferryman','Feed the boat crews','The ferryman asks for a monopoly','The crews ask for a public landing',-170],
+ 'luna-177':['Families from the hills','Send guides up the Macra','Feed the families who came down','The guides want to be paid in land','The families ask to keep a hill pasture',-170],
+ 'copia-193':['The land held back','Pay for a survey of the reserve','Feed the herdsmen who use it','The surveyors find an older boundary','The herdsmen claim a custom',-160],
+ 'turris-41':['A corn ship with two masters','Load the ship at the town’s cost','Feed the dock hands','The skipper brings a second letter','The dock hands ask who pays in spring',240],
+ 'buthrotum-43':['The weirs in the channel','Pay the old holders for the season','Feed the weir crews','The old holders ask for it in writing','The crews ask for a share of the catch',-170],
+ 'aleria-81':['Two colonies, one road','Send a gang to the Mariana road','Feed the men of Mariana who mend it','The gang finds that the other side stopped halfway','The men of Mariana ask for a day’s pay as well',-170],
 });

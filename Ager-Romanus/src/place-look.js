@@ -40,6 +40,11 @@ const LOCAL_ART = deepFreeze({
   aquileia: {ground:'alpine', trees:{fir:.32,beech:.22}},
   'alba-fucens': {ground:'alpine', trees:{fir:.22,beech:.36}},
   fregellae: {trees:{fir:.1,beech:.30}},
+  luna: {ground:'alpine', trees:{fir:.08,beech:.24}},
+  copia: {culture:'hellenic', ground:'anatolia'},
+  turris: {villageCulture:'iberian', trees:{palm:.1}},
+  buthrotum: {culture:'hellenic', ground:'anatolia', trees:{beech:.06}},
+  aleria: {villageCulture:'iberian', trees:{fir:.05}},
   placentia: {villageCulture:'gallic'},
 });
 
@@ -110,11 +115,29 @@ const LANDS = deepFreeze({
   // A headland in the Euxine: rain-green Pontic forest, a dark sea, olives all the same (Strabo 12.3.12).
   sinope: look({ relief: { lift: 1.9, wood: 1.1, roll: .25, ramps: [['s', 3, .22]] }, land: [.84, 1.06, .84], earth: [.60, .40, .30], rock: [.62, .60, .58], altRock: [2.4, 3.6], sea: [.62, .78, .98], leaf: [.88, 1.03, .88], trees: { pine: .25, cypress: 0, oak: .55, olive: .2 },
     ranges: [{ side: 's', from: 0, to: 1, height: 11, dist: 16, kind: 'range', tone: [.28, .40, .28], peaks: 6 }, { side: 's', from: 0, to: 1, height: 14, dist: 40, kind: 'range', tone: BLUE, snow: 11.5, peaks: 5 }] }),
+  // Under the Apuan mountains: rain-green ground, oak and pine, and summits as pale as snow in August, which is bare marble. No quarry scars.
+  luna: look({ relief: { lift: 1.9, wood: 1, roll: .12, ramps: [['n', 2.6, .18], ['e', 3.4, .2]] }, land: [.88, 1.07, .86], earth: [.53, .47, .37], rock: [.86, .86, .85], altRock: [1.6, 2.8], sea: [.82, .98, 1.08], fresh: [.95, 1.12, 1.06], silt: [.1, .11, .085, .4], leaf: [.91, 1.04, .9], trees: { pine: .35, cypress: 0, oak: .65, olive: 0 }, scrubOlive: false,
+    tints: { plaster: [.97, .95, .9] },
+    ranges: [{ side: 'e', from: 0, to: .62, height: 16, dist: 10, kind: 'range', tone: [.72, .73, .72], snow: 11.5, peaks: 6 }, { side: 'n', from: .3, to: 1, height: 13, dist: 14, kind: 'range', tone: [.62, .65, .62], snow: 11.8, peaks: 5 }, { side: 'w', from: .1, to: .75, height: 5, dist: 10, kind: 'range', tone: WOODED, peaks: 3 }] }),
+  // The plain of Sybaris: wheat land as flat as water, a warm Ionian sea, Pollino white to the north and the dark Sila to the south.
+  copia: look({ relief: { lift: .8, wood: .4, roll: .05, ramps: [['n', 1.8, .12]] }, land: [1.07, 1.03, .8], earth: [.60, .51, .36], rock: [.82, .78, .70], arid: .22, altRock: [1.4, 2.6], sea: [.74, .98, 1.2], fresh: [1.25, 1.25, .8], silt: [.17, .15, .075, .6], leaf: [1, 1, .9], trees: { pine: .2, cypress: .1, oak: .35, olive: .35 },
+    ranges: [{ side: 'n', from: 0, to: .8, height: 14, dist: 22, kind: 'range', tone: GREY, snow: 10.5, peaks: 4 }, { side: 'w', from: 0, to: 1, height: 6, dist: 30, kind: 'range', tone: DRY, peaks: 5 }, { side: 's', from: 0, to: .8, height: 8, dist: 24, kind: 'range', tone: WOODED, peaks: 4 }] }),
+  // The gulf of north-west Sardinia: low pale limestone, wind-bent scrub and wild olive, a very clear sea, the long back of Hercules’ island.
+  turris: look({ relief: { lift: .9, wood: .3, roll: .2, ramps: [['s', 1.4, .18]] }, land: [1.04, 1, .8], earth: [.64, .53, .38], rock: [.87, .83, .72], arid: .4, altRock: [1.1, 2], sea: [.7, 1.14, 1.16], fresh: [1.05, 1.15, .9], silt: [.1, .1, .06, .35], leaf: [.97, .98, .86], trees: { pine: .15, cypress: 0, oak: .4, olive: .45 },
+    ranges: [{ side: 'n', from: 0, to: .32, height: 4, dist: 26, kind: 'range', tone: BLUE, peaks: 3 }, { side: 's', from: .3, to: 1, height: 4.5, dist: 30, kind: 'range', tone: DRY, peaks: 3 }] }),
+  // A wooded hill in a lake: oak and cypress over grey limestone, green brackish water, Corcyra along the west, Epirus standing up behind.
+  buthrotum: look({ relief: { lift: 1.6, wood: 1, roll: .15, ramps: [['e', 2.8, .16]] }, land: [.93, 1.05, .84], earth: [.58, .45, .33], rock: [.78, .77, .73], altRock: [1.7, 3], sea: [.76, 1.02, 1.06], fresh: [.85, 1.08, .92], silt: [.08, .11, .08, .35], leaf: [.92, 1.03, .88], trees: { pine: .1, cypress: .2, oak: .5, olive: .2 },
+    ranges: [{ side: 'w', from: 0, to: .7, height: 8, dist: 18, kind: 'range', tone: [.50, .56, .55], peaks: 3 }, { side: 'e', from: 0, to: 1, height: 13, dist: 20, kind: 'range', tone: GREY, snow: 11, peaks: 6 }, { side: 'n', from: .4, to: 1, height: 9, dist: 40, kind: 'range', tone: BLUE, peaks: 4 }] }),
+  // The eastern plain of Corsica: a low flat-topped hill, holm oak and arbutus scrub, brown pebbly earth, and the whole west shut by granite mountains that keep their snow into May. Oglasa lies like a cone on the sea.
+  aleria: look({ relief: { lift: 1.35, wood: .5, roll: .1, ramps: [['w', 2.6, .2]] }, land: [.99, 1.03, .83], earth: [.60, .47, .35], rock: [.74, .69, .65], arid: .16, altRock: [1.9, 3.1], sea: [.74, .97, 1.15], fresh: [.95, 1.14, 1], silt: [.1, .115, .075, .35], leaf: [.93, 1.01, .87], trees: { pine: .25, cypress: 0, oak: .65, olive: .1 },
+    ranges: [{ side: 'w', from: 0, to: 1, height: 15, dist: 18, kind: 'range', tone: [.55, .55, .55], snow: 10.8, peaks: 7 }, { side: 'n', from: 0, to: .5, height: 7, dist: 26, kind: 'range', tone: WOODED, peaks: 4 }, { side: 'e', from: .16, to: .24, height: 3.4, dist: 62, kind: 'cone', tone: BLUE }] }),
 });
 
 // The building stone and roof clay of each place, by eye from what its ruins are made of: brown Tiber tuff, pale limestone at Cosa and
-// Alba, honey travertine at Paestum, golden sandstones on the Spanish coast and in Mallorca, grey gneiss at Lugdunum.
-const QUARRIES = { ostia: [[.95, .86, .72], [1, .96, .92]], cosa: [[1, .99, .94], [1, 1, 1]], fregellae: [[.93, .88, .78], [.98, .94, .9]], agyrium: [[1.05, .96, .78], [1.12, 1.02, .82]], paestum: [[1.05, .96, .76], [1.1, 1, .84]], brundisium: [[1.08, 1, .82], [1.1, 1.04, .86]], placentia: [[.96, .92, .86], [1.02, .92, .84]], aquileia: [[1, .98, .95], [1, .93, .86]], carteia: [[1.05, .94, .74], [1.08, .98, .8]], narbo: [[1, .96, .86], [1.02, .97, .85]], palma: [[1.1, .98, .74], [1.05, .97, .82]], lugdunum: [[.86, .87, .88], [.92, .88, .86]], sinope: [[.80, .80, .80], [1.04, .82, .74]], tarraco: [[1.1, .97, .74], [1.05, .96, .8]], carthage: [[1.08, .97, .78], [1.06, .95, .78]] };
+// Alba, honey travertine at Paestum, golden sandstones on the Spanish coast and in Mallorca, grey gneiss at Lugdunum;
+// grey schist and sandstone at Luna before the marble, river cobbles and reused Greek blocks at Copia, cream limestone in Sardinia, hard grey limestone at Buthrotum, a brown pebble rock at Aleria.
+const QUARRIES = { ostia: [[.95, .86, .72], [1, .96, .92]], cosa: [[1, .99, .94], [1, 1, 1]], fregellae: [[.93, .88, .78], [.98, .94, .9]], agyrium: [[1.05, .96, .78], [1.12, 1.02, .82]], paestum: [[1.05, .96, .76], [1.1, 1, .84]], brundisium: [[1.08, 1, .82], [1.1, 1.04, .86]], placentia: [[.96, .92, .86], [1.02, .92, .84]], aquileia: [[1, .98, .95], [1, .93, .86]], carteia: [[1.05, .94, .74], [1.08, .98, .8]], narbo: [[1, .96, .86], [1.02, .97, .85]], palma: [[1.1, .98, .74], [1.05, .97, .82]], lugdunum: [[.86, .87, .88], [.92, .88, .86]], sinope: [[.80, .80, .80], [1.04, .82, .74]], tarraco: [[1.1, .97, .74], [1.05, .96, .8]], carthage: [[1.08, .97, .78], [1.06, .95, .78]],
+  luna: [[.93, .94, .93], [1.01, .93, .87]], copia: [[1.02, .96, .82], [1.1, 1, .84]], turris: [[1.08, 1, .82], [1.05, .95, .82]], buthrotum: [[.94, .94, .90], [1.09, 1.01, .87]], aleria: [[.95, .89, .80], [1.04, .92, .83]] };
 
 export const PLACE_LOOK = Object.freeze(Object.fromEntries(Object.entries(LANDS).map(([id, l]) => [id, QUARRIES[id] ? deepFreeze({ ...l, tints: { ...l.tints, stone: QUARRIES[id][0], roof: QUARRIES[id][1] } }) : l])));
 /** The look of a world's place, from its geography record ({ placeId, atlasId }); the defaults when it has none. */

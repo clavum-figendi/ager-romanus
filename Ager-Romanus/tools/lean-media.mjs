@@ -6,6 +6,7 @@ import {TOWN_RECORDINGS} from '../src/town-recordings.js';
 import {MUSIC} from '../src/city-sounds.js';
 import {build} from 'esbuild';
 import {pack} from './compact-blocks.mjs';
+import {sharedJson} from './shared-json.mjs';
 import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {spawnSync,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -54,7 +55,7 @@ export function mediaBlocks(media,compact=false,apart=new Map()){
 }
 /** A self-contained worker for either build. */
 export async function backgroundScript(root, entry='background'){
- const result=await build({entryPoints:[resolve(root,'src',entry+'.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'none'});
+ const result=await build({entryPoints:[resolve(root,'src',entry+'.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'none',plugins:[sharedJson]});
  return Buffer.from(result.outputFiles[0].contents);
 }
 /** Takes the numbers of the 3D models out of their module: one binary file, compressed here because no server is sure to do it. */

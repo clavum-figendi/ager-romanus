@@ -3,7 +3,7 @@
  "pack": "Ager-Romanus-Audio",
  "mappedAgainst": "73da11e",
  "received": "2026-12-26",
- "origin": "58 generated recordings edited for this game. Corinth's town bed is a separate mix of the Italia and Paestum recordings with courtyard, market, pottery, linen and fountain details from the same pack.",
+ "origin": "63 generated recordings edited for this game. Corinth's town bed is a separate mix of the Italia and Paestum recordings with courtyard, market, pottery, linen and fountain details from the same pack.",
  "encoding": "Ogg Vorbis, 48 kHz stereo, as supplied. The original MP3 alternatives under mp3/ are for the hosted build. WAV masters are omitted.",
  "clips": {
   "ar-town-ostia": {
@@ -418,6 +418,41 @@
    "seconds": 0.257,
    "loop": false,
    "sha256": "5e4041f0a6d75f54aad757647d036bbb7f45f7ee300ed9ed98bf4f5a51cc0780"
+  },
+  "ar-town-luna": {
+   "title": "Stakes and Rain",
+   "file": "town/luna.ogg",
+   "seconds": 48,
+   "loop": true,
+   "sha256": "504fa136cdea30f7e17b92bc5cd540a64248b732690739c925dcda3f7e3226bf"
+  },
+  "ar-town-copia": {
+   "title": "The Wide Street",
+   "file": "town/copia.ogg",
+   "seconds": 48,
+   "loop": true,
+   "sha256": "4104399ad05eae3f090b98cf049c9abd331a39747fcf287cc2414f6c2242c876"
+  },
+  "ar-town-turris": {
+   "title": "Goats in the Tower",
+   "file": "town/turris.ogg",
+   "seconds": 48,
+   "loop": true,
+   "sha256": "57d430ee15b41b2ce97b1ffd3d897d20444cbbba86f7a3628187029f15126c24"
+  },
+  "ar-town-aleria": {
+   "title": "Bees and Pine",
+   "file": "town/aleria.ogg",
+   "seconds": 48,
+   "loop": true,
+   "sha256": "026c3870dfa78f53cd9a20e25e8b73b658dba89c66849e206b1f19418b0a50d9"
+  },
+  "ar-town-buthrotum": {
+   "title": "The Channel Turns",
+   "file": "town/buthrotum.ogg",
+   "seconds": 48,
+   "loop": true,
+   "sha256": "82acb212942688ac9a29e1d827e69669931ed0601d6ab0d3a9e69ef3aa3eecb3"
   }
  }
 }

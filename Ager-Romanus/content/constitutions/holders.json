@@ -12,5 +12,9 @@
  "narbo-118": { "founding": { "founders": ["Lucius Licinius Crassus"] } },
  "carthage-122": { "founding": { "founders": ["Gaius Sempronius Gracchus", "Marcus Fulvius Flaccus", "Gaius Papirius Carbo"] } },
  "corinth-44": { "settled": { "duovir": ["Lucius Aeficius Certus", "Gaius Iulius"] } },
- "lugdunum-43": { "founding": { "founders": ["Lucius Munatius Plancus", "Marcus Aemilius Lepidus"] } }
+ "lugdunum-43": { "founding": { "founders": ["Lucius Munatius Plancus", "Marcus Aemilius Lepidus"] } },
+ "luna-177": { "founding": { "founders": ["Publius Aelius", "Marcus Aemilius Lepidus", "Gnaeus Sicinius"] } },
+ "copia-193": { "founding": { "commissioners": ["Aulus Manlius Vulso", "Quintus Aelius Tubero", "Lucius Apustius Fullo"] } },
+ "turris-41": { "founding": { "founders": ["Marcus Lurius"] } },
+ "buthrotum-43": { "settled": { "duovir": ["Publius Dastidius", "Lucius Cornelius"] } }
 }

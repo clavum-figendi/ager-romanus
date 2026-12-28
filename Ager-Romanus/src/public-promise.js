@@ -42,6 +42,11 @@ export const mandates = {
   'palma-123': ['An island dependent on ships', ['Stockpile imports','received',2200,'grain',3500], ['Pay for the crossings','sold',300,'coins',5000]],
   'sinope-45': ['The Black Sea trade', ['Supply the coast','sold',350,'grain',4200], ['Feed the harbour','distributed',900,'health',70]],
   'lugdunum-43': ['A city at the confluence', ['Settle both banks','homes',4,'works',15], ['Broker river trade','sold',300,'received',1800]],
+  'luna-177': ['The plain under the hills', ['Settle the lots','homes',4,'grain',4500], ['Open the harbour','works',14,'received',1200]],
+  'copia-193': ['A third of the land lies empty', ['Bring people in','population',640,'fed',93], ['Bring it under the plough','grain',5000,'sold',300]],
+  'turris-41': ['Whose corn is it?', ['Fill the barns','grain',4500,'fed',92], ['Load the ships','sold',300,'received',1200]],
+  'buthrotum-43': ['Two peoples, one channel', ['Share the town','people',65,'council',60], ['Work the water','sold',300,'works',14]],
+  'aleria-81': ['Soldiers with ploughs', ['Settle the lots','homes',4,'grain',4500], ['Open the river port','sold',300,'works',14]],
 };
 
 /** The question of a town and its two ways: a governed town’s are those of its own year (aims.js), unless its house once gave its word on the older ones. */

@@ -60,7 +60,7 @@ const TALK = 30, PRIOR = 14;
  * Where freed men could hold office. Corinth: Strabo 8.6.23 and its first coins. Carthage: Marcus Caelius Phileros, freedman of
  * Marcus, was aedile there and prefect for jurisdiction, and duovir only at Clupea (CIL X 6104 = ILS 1945, from Formiae).
  */
-const FREED = Object.freeze({ 'corinth-44': () => true, 'palma-123': () => true, 'carthage-44': office => ['aedile', 'prefect'].includes(office) });
+const FREED = Object.freeze({ 'corinth-44': () => true, 'turris-41': () => true, 'palma-123': () => true, 'carthage-44': office => ['aedile', 'prefect'].includes(office) });
 export function eligible(w, p, office) {
   const def = officeDef(w, office), done = r => p.past.includes(r) || holds(w, p.id, r);
   if (p.sex !== 'm' || p.condition === 'enslaved' || p.roles.includes('roman') || ageOf(w, p) < 25 || holdersOf(w, office).some(h => h.holder === p.id && h.until === null)) return false;

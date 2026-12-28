@@ -18,5 +18,10 @@ export const waterNotes={
  carthage:['Gulf of Tunis','Cisterns under Punic houses collected rain. The great aqueduct from Zaghouan belongs to the later imperial city.'],
  palma:['Bay of Palma','Winter rain and dry summers make storage valuable. The bay offers shelter for ships but no fresh drinking water.'],
  sinope:['Pontic peninsula','Sea flanks the narrow neck of the peninsula. A route through town keeps carriers on dry ground between the harbours.'],
- lugdunum:['Fourvière hill','The rivers meet below the ridge. The great aqueducts of imperial Lugdunum came after the foundation of the colony.']
+ lugdunum:['Fourvière hill','The rivers meet below the ridge. The great aqueducts of imperial Lugdunum came after the foundation of the colony.'],
+ luna:['Foot of the Apuans','Streams reach the plain clean and turn brackish near the shore. Wells by the harbour need watching.'],
+ copia:['Between two rivers','Water stands close under the plain. Wells are easy to dig here and easy to foul when a river is out.'],
+ turris:['River and limestone','The river runs below the town and the limestone holds rain in hollows. The aqueduct belongs to the later city.'],
+ buthrotum:['Foot of the hill','Fresh water rises under the hill beside the sanctuary. The lake and the channel are too salt to drink.'],
+ aleria:['Top of the plateau','The river runs below the hill and the lagoon is salt. Up here people drink from wells and cisterns.']
 };

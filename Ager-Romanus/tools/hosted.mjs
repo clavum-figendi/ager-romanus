@@ -8,6 +8,7 @@ import { basename, resolve } from 'node:path';
 import { build, transform } from 'esbuild';
 import { assembleHTML, leanStyles } from './build.mjs';
 import { backgroundScript, leanMedia, MEDIA_SOURCES } from './lean-media.mjs';
+import { sharedJson } from './shared-json.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), LEAST = 6000;
 const BAR = '\n#newer-version{position:fixed;inset:auto 0 0;z-index:9999;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:#1f1813;color:#e9dcc3;text-align:center;border-top:1px solid #a5793f}#newer-version button{min-height:44px;margin-left:.5rem;padding:0 1rem}\n';
@@ -49,7 +50,7 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
     });
   } };
   const loose = { name: 'loose-media', setup(b) { b.onLoad({ filter: /\.js$/ }, async ({ path }) => MEDIA_SOURCES.test(path) ? undefined : { contents: lift(await readFile(path, 'utf8'), put), loader: 'js' }); } };
-  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'esm', splitting: true, outdir: play, chunkNames: 'chunk-[hash]', charset: 'utf8', metafile: true, target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [languages, loose, lean.plugin] });
+  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'esm', splitting: true, outdir: play, chunkNames: 'chunk-[hash]', charset: 'utf8', metafile: true, target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [languages, loose, sharedJson, lean.plugin] });
   // What the page needs at once, the entry and all it imports outright, is asked for together; the rest waits for an import() in play.
   const parts = new Map(result.outputFiles.map(f => [basename(f.path), Buffer.from(f.contents)])), needs = new Map(Object.entries(result.metafile.outputs).map(([path, o]) => [basename(path), o.imports.filter(i => i.kind === 'import-statement').map(i => basename(i.path))])), first = new Set(['main.js']);
   for (const part of first) for (const next of needs.get(part)) first.add(next);

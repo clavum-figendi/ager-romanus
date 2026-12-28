@@ -151,10 +151,12 @@ export function greekTemples(world) {
 }
 // How each town's walls were built. Cosa and Alba Fucens have circuits of polygonal limestone blocks fitted without
 // mortar (third century). At Tarraco the lower courses are huge rough blocks and the upper ashlar, of the second century;
-// one tower carries the relief of Minerva and the oldest Latin inscription in Spain (the Torre de Minerva). Elsewhere,
-// squared ashlar.
-const MASONRY = Object.freeze({ 'cosa-218': 'polygonal', 'alba-fucens-303': 'polygonal', 'tarraco-218': 'cyclopean' });
-export const masonryOf = world => world?.options?.scenario==='tarraco-218'&&world.startYearBCE-Math.floor((world.day??0)/360)>200?'rampart':MASONRY[world?.options?.scenario] ?? 'ashlar';
+// one tower carries the relief of Minerva and the oldest Latin inscription in Spain (the Torre de Minerva). The Greek
+// walls of Buthrotum are of many-sided blocks, two and three centuries older than the colony. Elsewhere, squared ashlar.
+const MASONRY = Object.freeze({ 'cosa-218': 'polygonal', 'alba-fucens-303': 'polygonal', 'tarraco-218': 'cyclopean', 'buthrotum-43': 'polygonal' });
+// A camp’s bank and stakes, until the year BCE when stone took their place. At Luna both the bank and the year are invented.
+const RAMPART = Object.freeze({ 'tarraco-218': 200, 'luna-177': 167 });
+export const masonryOf = world => { const id = world?.options?.scenario; return Object.hasOwn(RAMPART, id) && world.startYearBCE - Math.floor((world.day ?? 0) / 360) > RAMPART[id] ? 'rampart' : MASONRY[id] ?? 'ashlar'; };
 /** The tower that carries a relief: Minerva's at Tarraco, the first of the circuit. */
 export const reliefTower = world => masonryOf(world) === 'cyclopean';
 // Snow on the mountain towns in winter (Alba Fucens lies at a thousand metres in the Apennines): 0 to 1, deepest in January.

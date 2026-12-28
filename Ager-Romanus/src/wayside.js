@@ -38,6 +38,42 @@ const DRAW = {
   spring(b, s) { rubble(b, s, 9, 4.6); b.box(0, 0, -.9, 2.6, 1.3, .5, 'rubble', 'tufa'); b.box(0, 1.3, -.9, 2.8, .16, .66, 'hewn', 'tufa'); b.box(0, 0, .3, 2.1, .5, 1.5, 'hewn', 'tufa'); b.quad([-.85, .51, .85], [.85, .51, .85], [.85, .51, -.25], [-.85, .51, -.25], 'marble', 'water'); b.shrub(-2, 0, -1, .8, 'green'); b.shrub(1.9, 0, -1.4, .9, 'leaf'); },
   // Old stones.
   talayot(b, s) { const r = span(s, 1, 3.2, 4.1), h = span(s, 2, 3.2, 5.6), n = b.fine ? 24 : 10; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = (i + 1) / n * Math.PI * 2, top = h * (.72 + .28 * s.r(30 + i)), next = h * (.72 + .28 * s.r(30 + (i + 1) % n)), p = (t, k, y) => P(Math.sin(t) * k, y, Math.cos(t) * k); b.face([p(a, r, 0), p(c, r, 0), p(c, r * .82, next), p(a, r * .82, top)], 'polygon', 'white'); b.face([p(a, r * .82, top), p(c, r * .82, next), P(0, h * .74, 0)], 'karst', 'white'); } b.box(0, 0, r * .96, .9, 1.4, .3, 'plaster', 'dark'); b.box(0, 1.4, r * .95, 1.7, .5, .5, 'hewn', 'tufa'); rubble(b, s, 9, 9); },
+  // A Sardinian tower: rough courses drawing in as they rise, the crown broken, a low door under a great lintel with a slot over it,
+  // and the stone rings of old huts about its foot. A thousand years empty by the time a Roman saw one.
+  nuraghe(b, s) {
+    const r = span(s, 1, 3.7, 4.4), h = span(s, 2, 4.8, 6.4), n = b.fine ? 26 : 11, top = i => h * (.72 + .28 * s.r(30 + i % n)), p = (t, y) => { const k = r * (1 - .3 * y / h - .06 * (y / h) ** 2); return P(Math.sin(t) * k, y, Math.cos(t) * k); };
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, c = (i + 1) / n * Math.PI * 2, mid = h * .4;
+      b.face([p(a, 0), p(c, 0), p(c, mid), p(a, mid)], 'polygon', i % 3 ? 'tufa' : 'white'); b.face([p(a, mid), p(c, mid), p(c, top(i + 1)), p(a, top(i))], 'hewn', i % 4 ? 'tufa' : 'white'); b.face([p(a, top(i)), p(c, top(i + 1)), P(0, h * .7, 0)], 'karst', 'tufa');
+    }
+    b.box(0, 0, r * .95, 1, 1.5, .34, 'plaster', 'dark'); b.box(0, 1.5, r * .93, 2.1, .62, .56, 'hewn', 'tufa'); b.box(0, 2.12, r * .9, .42, .5, .36, 'plaster', 'dark');
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) if (s.r(i + 60 + k * 12) < .8) b.within(-3.2 + k * 6.2, 0, 3.6 - k * 7, i / 9 * Math.PI * 2, w => w.box(0, 0, 1.25, .86, .25 + .4 * s.r(i + 70 + k * 12), .42, 'rubble', 'tufa'));
+    rubble(b, s, 9, 9.4);
+  },
+  // The theatre of a small Greek city: nine rows of stone benches round a dancing floor, a stair every fourth wedge, the hill at their back.
+  // No stage building yet. Forty-nine metres across.
+  cavea(b) {
+    const n = b.fine ? 28 : 12, rows = 9, deep = .82, rise = .42, front = 12, back = front + rows * deep, top = .4 + (rows - 1) * rise, at = (k, r, y) => { const t = Math.PI * 1.12 * (k / n - .5); return P(Math.sin(t) * r, y, -Math.cos(t) * r); };
+    b.turned(0, 0, 0, [[front, 0], [front, .1], [0, .1]], 'earth', 'cream', n);
+    for (let k = 0; k < n; k++) {
+      for (let i = 0; i < rows; i++) { const r = front + i * deep, y = .4 + i * rise; b.face([at(k, r, y - rise), at(k + 1, r, y - rise), at(k + 1, r, y), at(k, r, y)], 'hewn', 'tufa'); b.face([at(k, r, y), at(k + 1, r, y), at(k + 1, r + deep, y), at(k, r + deep, y)], 'hewn', k % 4 ? 'white' : 'tufa'); }
+      b.face([at(k + 1, back + 5, 0), at(k, back + 5, 0), at(k, back, top), at(k + 1, back, top)], 'grass', 'green');
+    }
+    for (const [k, side] of [[0, 1], [n, -1]]) { const wall = [at(k, front, 0), at(k, front, .4), at(k, back, top), at(k, back + 5, 0)]; b.face(side > 0 ? wall : wall.reverse(), 'polygon', 'white'); }
+  },
+  // A statue-stele of the Macra valley: a slab with a half-moon head, folded arms and a dagger, older than anyone’s memory there.
+  statuestele(b, s) {
+    for (let i = 0; i < 1 + Math.floor(s.r(1) * 3); i++) {
+      const h = 1.15 + s.r(i + 3) * .5;
+      b.within(-1.7 + i * 1.7, -.06, (s.r(i + 7) - .5) * 1.6, (s.r(i + 9) - .5) * .5, w => {
+        w.box(0, 0, 0, .56, h, .2, 'hewn', 'tufa'); w.box(0, h, 0, .22, .12, .18, 'hewn', 'tufa');
+        const y = h + .12, rim = Array.from({ length: 9 }, (_, k) => { const t = Math.PI * k / 8; return [Math.cos(t) * .46, y + Math.sin(t) * .3]; });
+        w.face(rim.map(([u, v]) => P(u, v, .09)), 'hewn', 'white'); w.face(rim.map(([u, v]) => P(u, v, -.09)).reverse(), 'hewn', 'tufa'); rim.forEach(([u, v], k) => { const [m, q] = rim[(k + 1) % rim.length]; w.face([P(u, v, -.09), P(m, q, -.09), P(m, q, .09), P(u, v, .09)], 'hewn', 'tufa'); });
+        w.box(0, h * .58, .11, .5, .07, .03, 'hewn', 'white'); w.box(.05, h * .36, .11, .3, .06, .03, 'hewn', 'white');
+      });
+    }
+    b.box(2.7, 0, -.8, 1.1, .3, .7, 'hewn', 'tufa');
+  },
   menhir(b, s) { for (let i = 0; i < 1 + Math.floor(s.r(1) * 3); i++) { const h = 1.8 + s.r(i + 3) * 2; b.within(-1.6 + i * 1.9, 0, (s.r(i + 7) - .5) * 2, s.r(i + 9) * 3, w => w.turned(0, 0, 0, [[.6, 0], [.62, h * .3], [.45, h * .75], [.2, h * .97], [0, h]], 'hewn', 'tufa', 7)); } b.box(2.6, 0, -1.2, .4, 1.2, 1.6, 'hewn', 'tufa'); b.box(3.9, 0, -1.2, .4, 1.1, 1.6, 'hewn', 'tufa'); b.box(3.2, 1.15, -1.2, 2.4, .4, 2, 'hewn', 'tufa'); },
   ruin(b, s) { const wall = s.r(1) < .5 ? 'stone' : 'rubble'; for (let i = 0; i < 5; i++) if (s.r(i + 2) < .85) b.within(-3.2 + i * 1.5, 0, -2.8, 0, w => w.box(0, 0, 0, 1.52, .6 + s.r(i + 9) * 2.6, .55, wall, 'tufa')); for (let i = 0; i < 4; i++) b.box(-3.6, 0, -2.1 + i * 1.4, .55, .4 + s.r(i + 20) * 1.8, 1.42, wall, 'tufa'); for (let i = 0; i < 4; i++) if (s.r(i + 30) < .75) pier(b, -1.7 + i * 1.7, 1.6, .3, .7 + s.r(i + 34) * 2.4, s.r(i + 38) < .8); b.within(1.4, .3, 3.2, .4, w => w.within(0, 0, 0, 0, v => { for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, c = (k + 1) / 10 * Math.PI * 2, q = (t, u) => P(u, Math.sin(t) * .3, Math.cos(t) * .3); v.face([q(a, -1.1), q(a, 1.1), q(c, 1.1), q(c, -1.1)].reverse(), 'hewn', 'white'); } })); rubble(b, s, 14, 8.4, 50); for (let i = 0; i < 4; i++) b.shrub((s.r(i + 70) - .5) * 7, 0, (s.r(i + 74) - .5) * 7, .3 + s.r(i + 78) * .4, i % 2 ? 'leaf' : 'green'); },
   fumarole(b, s) { b.turned(0, -.1, 0, [[3.9, .1], [3, .3], [1.9, .22], [1, -.02], [0, -.05]], 'gravel', 'straw', b.fine ? 22 : 9); rubble(b, s, 8, 5.4); b.turned(.2, .1, .1, [[.9, 0], [0, .02]], 'marble', '#d8cf8a', 12); },
@@ -52,7 +88,10 @@ const LOCAL = {
   ostia: { grass: { tombs: 2, saltstacks: 3 }, marsh: { reedhut: 5 } }, cosa: { grass: { tumulus: 1, tombs: 1 }, hill: { tumulus: 2 } }, fregellae: { grass: { tombs: 2 }, hill: { quarry: 1 } }, 'alba-fucens': { grass: { hayrack: 3, tombs: 1 }, hill: { fold: 5 }, forest: { hayrack: 1 } },
   paestum: { grass: { stelai: 2, tombs: 1 }, marsh: { reedhut: 2 } }, placentia: { grass: { hayrack: 3, barrow: 1 }, marsh: { reedhut: 3 } }, aquileia: { grass: { hayrack: 2, tombs: 1 }, marsh: { reedhut: 5 } }, brundisium: { grass: { menhir: 1, tombs: 1 }, hill: { quarry: 3 } }, puteoli: { grass: { tombs: 2, fumarole: 2 }, hill: { quarry: 4, fumarole: 4 } },
   agyrium: { grass: { stelai: 1, herm: 1 }, hill: { terraces: 3 } }, tarraco: { grass: { pillar: 1 }, hill: { quarry: 1 } }, carteia: { grass: { tophet: 1, saltstacks: 2, tombs: 1 } }, palma: { grass: { talayot: 3 }, hill: { talayot: 4, terraces: 6 }, forest: { talayot: 1 } }, narbo: { grass: { menhir: 1, saltstacks: 1, tombs: 1 }, hill: { menhir: 1 } }, lugdunum: { grass: { barrow: 2, hayrack: 1 }, hill: { quarry: 1 }, forest: { barrow: 1 } },
-  corinth: { grass: { stelai: 2, ruin: 6, herm: 1 }, hill: { ruin: 2, quarry: 1 } }, carthage: { grass: { tophet: 2, ruin: 7 }, hill: { ruin: 4 } }, sinope: { grass: { stelai: 2, herm: 1 }, forest: { sawpit: 3 } }
+  corinth: { grass: { stelai: 2, ruin: 6, herm: 1 }, hill: { ruin: 2, quarry: 1 } }, carthage: { grass: { tophet: 2, ruin: 7 }, hill: { ruin: 4 } }, sinope: { grass: { stelai: 2, herm: 1 }, forest: { sawpit: 3 } },
+  luna: { grass: { statuestele: 1, tombs: 1 }, hill: { terraces: 2, fold: 3 }, forest: { clamp: 2 }, marsh: { reedhut: 2 } }, copia: { grass: { ruin: 5, stelai: 1, tombs: 1 }, marsh: { reedhut: 3 } },
+  turris: { grass: { nuraghe: 3, saltstacks: 1 }, hill: { nuraghe: 6, fold: 3 }, forest: { nuraghe: 1 }, marsh: { reedhut: 3 } }, buthrotum: { grass: { stelai: 2, herm: 1, fold: 1 }, hill: { terraces: 2, fold: 4 }, marsh: { reedhut: 4 } },
+  aleria: { grass: { beehives: 2 }, hill: { tumulus: 2, beehives: 3, fold: 4 }, forest: { clamp: 3, sawpit: 2, beehives: 1 }, shore: { saltstacks: 2 }, marsh: { reedhut: 3 } }
 };
 const pick = (shares, draw) => { let left = draw * Object.values(shares).reduce((n, w) => n + w, 0); for (const [name, w] of Object.entries(shares)) if ((left -= w) < 0) return name; return null; };
 /** Calls `put(name, seed, x, z, turn, id)` for every wayside thing of the map. `free` tells whether a parcel lies open. */

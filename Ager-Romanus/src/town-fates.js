@@ -156,6 +156,46 @@ export const FATES = Object.freeze({
       'A fire destroyed much of it in a single night about 64 CE; Seneca wrote a letter on the calamity and Nero sent money. In 197 the armies of Septimius Severus and Clodius Albinus fought for the empire outside its walls, and the victors sacked the city. Plancus’ own epitaph at Gaeta still names the colony he founded.'
     ],
     sources: 'Cassius Dio 46.50; CIL X 6087 (Plancus); Strabo 4.3.2, 4.6.11; Livy, Periochae 139; Suetonius, Claudius 2; Seneca, Letters 91; Tacitus, Annals 16.13; Herodian 3.7.'
+  },
+  luna: {
+    town: 'Luna',
+    text: [
+      'In 168 BCE the Pisans complained at Rome that the settlers of Luna were driving them off their land. The settlers answered that the three commissioners had given it to them, and the senate sent five men to look at the boundary. The harbour went on serving the fleets, and in 109 the censor Marcus Aemilius Scaurus carried his road through the middle of the town.',
+      'Its fortune was in the mountains behind it. Caesar’s engineer Mamurra filled his house at Rome with solid columns of Carystian and Luna marble, and a generation later the quarries were sending whole shafts to the capital. Then the harbour silted, the sea drew off and fever emptied the streets. In 1204 the bishop moved to Sarzana, and Dante names Luni among the cities that have died.'
+    ],
+    sources: 'Livy 45.13; Strabo 5.1.11, 5.2.5; Pliny, Natural History 36.14, 36.48; Dante, Paradiso 16.73–78.'
+  },
+  copia: {
+    town: 'Copia',
+    text: [
+      'The coins said Copia; everybody else went on saying Thurii. Spartacus held the town in the winter of 72 BCE. In 60 a governor on his way to Macedonia, Gaius Octavius, destroyed the last bands that had gathered in its hills, and his small son was nicknamed Thurinus for it; the world knows the boy as Augustus. In 48 Marcus Caelius was killed here trying to bribe Caesar’s cavalry, and in 40 the town held out against Sextus Pompeius.',
+      'Augustus’ age gave it a theatre and new streets of stone. The rivers never stopped raising the plain, and by the seventh century nobody lived there. Drills and magnetometers found the site again in the 1960s: a Roman town lying on Thurii, and Thurii on Sybaris, metres down in wet silt. In January 2013 the Crathis broke its bank and covered the excavations once more.'
+    ],
+    sources: 'Appian, Civil Wars 1.117, 5.56–58; Suetonius, Augustus 2–3, 7; Caesar, Civil War 3.21–22; Strabo 6.1.13; the excavations at Parco del Cavallo, Sibari.'
+  },
+  turris: {
+    town: 'Turris Libisonis',
+    text: [
+      'The colony outlived its masters. Menodorus took Sardinia for Sextus Pompeius in 40 BCE, lost it, took it again, and in 38 handed it over to the young Caesar together with himself. After that the island was quiet, and its grain and the ships that carried it made the town: the shippers of Turris had their own office behind the theatre at Ostia, with their name in the mosaic of the floor.',
+      'In 35 CE a priest of Bubastis set up an altar here. A bridge of seven arches, an aqueduct and great baths followed. Under the name of Torres the town gave its title to one of the four kingdoms of medieval Sardinia, and the Romanesque church of San Gavino, the largest on the island, stands over its cemetery.'
+    ],
+    sources: 'Pliny, Natural History 3.85; Appian, Civil Wars 5.56–80; Cassius Dio 48.30, 48.45; CIL XIV 4549 (the shippers’ offices at Ostia); A. Mastino and C. Vismara, Turris Libisonis (1994).'
+  },
+  buthrotum: {
+    town: 'Buthrotum',
+    text: [
+      'Cicero was dead within eighteen months of his last letter about it, and the settlers were still there. The colony struck coins with the names of its first magistrates. Atticus, who had paid to be rid of it, lived to see his daughter marry Marcus Agrippa, and it was Agrippa’s friend, after Actium, who founded the colony a second time as Colonia Augusta.',
+      'Virgil gave the place another past: in the third book of the Aeneid, Aeneas finds Helenus and Andromache at Buthrotum, living in a little Troy they have built to remember the real one. The town got an aqueduct and a bridge, kept its Greek theatre, and lasted through Byzantium and Venice until the water rose round it. An Italian mission began to dig in 1928; it has been a World Heritage site since 1992.'
+    ],
+    sources: 'Cicero, Letters to Atticus 15.29, 16.1, 16.4, 16.16A–F; Nepos, Atticus 12, 19, 22; Strabo 7.7.5; Virgil, Aeneid 3.291–505; the excavations at Butrint (L. M. Ugolini; the Butrint Foundation).'
+  },
+  aleria: {
+    town: 'Aleria',
+    text: [
+      'Sextus Pompeius’ captains held the island in 40 BCE, and two years later his freedman Menodorus handed it over with Sardinia. New settlers had come under Caesar and more came under Augustus, who kept a squadron of the Misenum fleet in the lagoon. The forum was given porticoes, and an amphitheatre was built against the old wall by the south gate.',
+      'Seneca was sent to Corsica in 41 CE and stayed eight years. He found the rocks bare and the climate bad, and counted the two colonies among the proofs that nobody stays where he was born. The town shrank in the fifth century, and the fever kept the plain empty until the marshes were sprayed in 1944. In March 1736 a baron from Westphalia, Theodor von Neuhoff, came ashore here, and a month later he was king of Corsica. The digs began in 1955; the finds are in the Genoese fort on the hill.'
+    ],
+    sources: 'Pliny, Natural History 3.80; Appian, Civil Wars 5.67, 5.72, 5.78–80; Seneca, To Helvia 6–7; Princeton Encyclopedia of Classical Sites, “Aleria”; the excavations of J. and L. Jehasse.'
   }
 });
 const OSTIA_SCENARIOS = new Set(['colony', 'harbor', 'wartime-218']);

@@ -47,7 +47,7 @@ const RIVERS = [
 ];
 // Lands, seas and great cities named for bearings: [text, lon, lat].
 const LANDS = [['Hispania', -4.2, 40.2], ['Gallia', 0.8, 44.7], ['Africa', 9.4, 35.2], ['Numidia', 3.0, 35.6], ['Illyricum', 17.4, 44.2], ['Macedonia', 22.3, 41.3], ['Asia', 29.3, 38.9], ['Pontus', 34.0, 40.6], ['Aegyptus', 27.2, 30.5], ['Cyrenaica', 22.6, 31.0]];
-const SEAS = [['Mare Internum', 18.6, 34.6], ['Pontus Euxinus', 33.2, 43.6], ['Mare Aegaeum', 25.6, 35.6], ['Mare Balearicum', 5.3, 41.2]];
+const SEAS = [['Mare Internum', 18.6, 34.6], ['Pontus Euxinus', 33.2, 43.6], ['Mare Aegaeum', 25.6, 35.6], ['Mare Balearicum', 3.75, 37.28]];
 const CITIES = [['Massilia', 5.37, 43.3, 'above'], ['Gades', -6.29, 36.53, 'left'], ['Carthago Nova', -0.98, 37.6, 'left'], ['Syracusae', 15.29, 37.06, 'right'], ['Athenae', 23.72, 37.97, 'right'], ['Byzantium', 28.98, 41.01, 'above'], ['Ephesus', 27.34, 37.94, 'right'], ['Antiochia', 36.16, 36.2, 'left'], ['Alexandria', 29.9, 31.2, 'above'], ['Cyrene', 21.86, 32.82, 'above'], ['Rhodus', 28.22, 36.44, 'below']];
 
 /** Campaign places. `scenarios` are content scenario ids in display order. */
@@ -59,7 +59,7 @@ export const PLACES = [
   ...Object.entries(TOWNS).filter(([, t]) => t.title).map(([id, t]) => ({ id: t.place, name: t.town, scenarios: [id], ...t.title })),
 ];
 // Where each town's name stands beside its pin on this map, and a small shift (in drawing units) where two pins would touch.
-const SETTING = { cosa: ['above', [-1, -1]], ostia: ['left', [-1, 1]], fregellae: ['right', [3, 1]], 'alba-fucens': ['right', [2, -4]], agyrium: ['below'], paestum: ['below', [1, 2]], puteoli: ['left', [-2, 1]], placentia: ['above'], brundisium: ['right'], aquileia: ['right'], tarraco: ['left'], carteia: ['below'], narbo: ['left'], corinth: ['below'], carthage: ['above'], palma: ['below'], sinope: ['above'], lugdunum: ['left'] };
+const SETTING = { cosa: ['above', [-1, -1]], ostia: ['left', [-1, 2]], fregellae: ['right', [3, 1]], 'alba-fucens': ['right', [2, -4]], agyrium: ['below'], paestum: ['below left', [1, 2]], puteoli: ['left', [-2, 1]], placentia: ['above'], brundisium: ['right'], aquileia: ['right'], tarraco: ['left'], carteia: ['below'], narbo: ['left'], corinth: ['below'], carthage: ['above'], palma: ['below'], sinope: ['above'], lugdunum: ['left'], luna: ['right', [0, -3]], copia: ['below right'], turris: ['below', [0, 2]], buthrotum: ['right'], aleria: ['left', [-1, -4]] };
 
 export const PITCH = {
   colony: 'Govern the mouth of the Tiber. Feed the colony, build its streets and win another year in office.',
@@ -80,7 +80,7 @@ export function titleMapCrop(placeId, w = 176, h = 99) {
   return titleMapSVG(placeId, true).replace(`viewBox="0 0 ${W} ${H}"`, `viewBox="${(x - w / 2).toFixed(1)} ${(y - h / 2).toFixed(1)} ${w} ${h}" preserveAspectRatio="xMidYMid slice"`);
 }
 // Label offsets from a pin or a city mark: [x, y, anchor], scaled by the mark's radius.
-const LABEL = { left: [-1.5, .55, 'end'], right: [1.5, .55, 'start'], below: [0, 2.7, 'middle'], above: [0, -1.6, 'middle'] };
+const LABEL = { left: [-1.5, .55, 'end'], right: [1.5, .55, 'start'], below: [0, 2.7, 'middle'], above: [0, -1.6, 'middle'], 'below left': [.6, 2.7, 'end'], 'below right': [-.6, 2.7, 'start'] };
 const labelAt = (side, r) => { const [x, y, anchor] = LABEL[side] ?? LABEL.right; return `x="${(x * r).toFixed(1)}" y="${(y * r).toFixed(1)}" text-anchor="${anchor}"`; };
 const pinAt = p => { const [x, y] = project(...p.at), [dx, dy] = SETTING[p.id]?.[1] ?? [0, 0]; return [x + dx, y + dy]; };
 const named = (list, cls) => list.map(([text, lon, lat]) => { const [x, y] = project(lon, lat); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="${cls}">${text}</text>`; }).join('');

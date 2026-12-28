@@ -548,6 +548,8 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    for(let i=0;i<4;i++)b.add('column','marble',x-.3+i*.2,y+.17,z+.27,.02,.3,.02);return;
   }
   if(type==='theatre'){
+   // Buthrotum’s is Greek, and lies in the hill. The model has its true size, which is more than two parcels.
+   if(ways&&world.geography?.placeId==='buthrotum'){b.geometries['cavea#1']??=art.wayside('cavea',1,{core:ways.core});b.add('cavea#1','edifice',x,y,z+.14,.205,.23,.205,0,0,0,life(t.id,wear,t.building.condition??100,.3));return;}
    for(let k=0;k<5;k++){const rad=.46-k*.065,n=9;for(let i=0;i<n;i++){const a=Math.PI*(i+.5)/n,xx=x+Math.cos(a)*rad,zz=z+.2-Math.sin(a)*rad;box(k%2?'stone':'plaster',xx,y+.03+k*.06,zz,.13,.06+k*.12,.08,a-Math.PI/2);}}
    box('stone',x,y+.03,z+.28,.8,.06,.18);box('plaster',x,y+.22,z+.4,.84,.38,.06);for(let i=0;i<5;i++)b.add('column','marble',x-.36+i*.18,y+.25,z+.34,.018,.38,.018);
    box('red',x,y+.42,z+.37,.84,.025,.02);return;

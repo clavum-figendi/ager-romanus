@@ -51,7 +51,7 @@ test('each opening and every founding year has a local voice, trade and named pa
     }
   }
   assert.deepEqual(seen, new Set(Object.keys(OPENINGS)));
-  assert.equal(seen.size, 53);
+  assert.equal(seen.size, 59);
   assert.equal(stories.size, seen.size);
   assert.equal(titles.size, seen.size);
 });

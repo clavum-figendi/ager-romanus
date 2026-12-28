@@ -21,7 +21,12 @@ export const climates={
  carthage:place('Gulf of Tunis',[18,2,21,30],3,7,'Most rain falls between autumn and spring. Summer sun quickly dries the soil behind the gulf.'),
  palma:place('Bay of Palma',[16,4,24,20],3,4,'The mountains shelter the bay from the northwest. The first autumn rains break the long summer dry spell.'),
  sinope:place('Pontic coast',[29,19,33,38],1,0,'The Black Sea moderates the seasons. Rain remains possible through summer and increases towards winter.'),
- lugdunum:place('Rhône and Saône',[32,24,31,26],1,0,'The river corridors channel winds from north and south. Summer showers reach the hills above the confluence.')
+ lugdunum:place('Rhône and Saône',[32,24,31,26],1,0,'The river corridors channel winds from north and south. Summer showers reach the hills above the confluence.'),
+ luna:place('Lower Macra',[34,12,40,38],2,5,'Clouds off the sea break on the Apuan mountains. The coast below is among the wettest in Italy, and the rivers rise fast.'),
+ copia:place('Plain of the Crathis',[15,4,22,28],3,3,'The mountains to the west take most of the rain. Summers are long and dry, and the rivers bring down in winter what the plain missed.'),
+ turris:place('Gulf of north-west Sardinia',[15,2,22,26],3,7,'The north-west wind blows here in every season. Rain comes from autumn to spring, and the summer is nearly dry.'),
+ buthrotum:place('Coast of Chaonia',[22,5,34,42],2,5,'The mountains behind the coast wring heavy rain from the south-west wind in winter. From June to August there is hardly any.'),
+ aleria:place('Plain of Aleria',[18,5,28,23],2,3,'Autumn storms come in from the south-east and break on the mountains behind, and both rivers rise in a night. From June to September the plain is hot and still.')
 };
 const fallback=place('Local countryside',[22,10,25,28],2,6,'Low ground retains rain longer than exposed ridges.');
 export const profile=w=>climates[w?.geography?.placeId]??localSurvey(w)?.climate??fallback;

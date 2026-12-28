@@ -90,7 +90,11 @@ export function initializeSettlement(w) {
   if (!settlementLevel(w)) return;
   if (w.day !== 0) throw new Error('Towns & trades starts with a new campaign');
   for (const id of Object.keys(worksAt(settlementLevel(w)))) if (!Object.hasOwn(w.content.buildings, id)) throw new Error('Towns & trades needs its catalogue');
-  if (settlementLevel(w) >= 2) { prepareGround(w); placeRoads(w); }
+  if (settlementLevel(w) >= 2) {
+    // A city that was old before it was a colony keeps the large works it had.
+    for (const t of w.map.tiles) { const d = w.content.buildings[t.building?.type]; if (d) placeAnnexes(w, d, t); }
+    prepareGround(w); placeRoads(w);
+  }
   const l = w.logistics;
   Object.assign(l.market.prices, PRICES, settlementLevel(w) >= 6 ? REALM_PRICES : {});
   w.settlement = { revision: w.options.settlementRevision, supply: zeros(COMFORTS), groves: [], lastShiftYear: -1,

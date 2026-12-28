@@ -26,7 +26,12 @@ export const localBrief=Object.freeze({
  carthage:'Byrsa rises between the coastal plain and the harbour district. The lake of Tunis shelters the southern approach.',
  palma:'The settlement faces the great bay on the south-west of the island. Water descends from the high ground through seasonal channels.',
  sinope:'The town occupies the neck of a Black Sea peninsula. Ships could shelter on opposite sides in different winds.',
- lugdunum:'The early colony occupied the heights above the Arar. The low confluence with the Rhodanus lay below the plateau.'
+ lugdunum:'The early colony occupied the heights above the Arar. The low confluence with the Rhodanus lay below the plateau.',
+ luna:'The town stands on low ground between the Macra and the sea, with a harbour basin below its wall. The shore ran much closer than today.',
+ copia:'The plain between the Crathis and the Sybaris is nearly flat, and both rivers flood it. The older cities lie deep under their mud.',
+ turris:'The settlement faces north over the gulf, east of the river mouth. A shallow lagoon lies behind the beach towards the east.',
+ buthrotum:'The town fills a low hill with water on three sides. The channel below it joins Lake Pelodes to the strait of Corcyra.',
+ aleria:'The town holds the north end of a low plateau. The Rhotanus bends round its foot on two sides, and a salt lagoon lies behind the beach to the north-east.'
 });
 const labels={fire:'Fire',flood:'High water',fever:'Fever'};
 export const watchAvailable=w=>Object.keys(duties).some(k=>canPost(w,k));

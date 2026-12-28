@@ -48,6 +48,16 @@ export const BUILDING_WAYS = Object.freeze({
   corinth: way({ damp: .08, arch: 'corinthian', stuff: { stone: .12, adobe: .12 } }, GREEK),
   // Carthage: pale sandstone from El Haouaria, piers of upright blocks filled with rubble, lime over all, flat roofs, tall houses near the harbour.
   carthage: way({ rock: 'tuff', core: 'rubble', stuff: { stone: .1, adobe: .16 } }, PUNIC),
+  // Luna: river cobbles, clay and Apuan timber in the wettest corner of the coast. The first houses had no marble in them, and no quarry to get it from.
+  luna: way({ core: 'adobe', rock: 'cobble', damp: .85, steep: 1.15, cover: { tile: 6, thatch: 3, shingle: 2 }, stuff: { daub: .18, rubble: .14 }, poor: { cottage: 5, row: 3, framed: 1 }, plain: { row: 4, storeyed: 2, angled: 2, framed: 1 }, rich: { atrium: 3, hipped: 2 } }, ITALIC),
+  // Copia: a plain without stone. Mud brick on cobble footings, as the Greeks of Thurii had built, with their squared blocks for the corners.
+  copia: way({ core: 'adobe', rock: 'cobble', damp: .2, arch: 'laconian', cover: { tile: 9, flat: 1 }, stuff: { adobe: .24 }, plain: { pastas: 4, angled: 2, row: 3, hipped: 1 }, rich: { pastas: 2, atrium: 2 } }, GREEK),
+  // Turris Libisonis: cream limestone, soft enough for an axe, squared by the settlers and laid dry by the people before them.
+  turris: way({ rock: 'tuff', damp: .12, cover: { tile: 5, flat: 4, thatch: 1 }, stuff: { stone: .2, rubble: .24 }, poor: { drystone: 4, cottage: 3, row: 1 }, plain: { row: 3, cottage: 2, angled: 2, terraced: 1 }, rich: { atrium: 1, hipped: 2 } }, ITALIC),
+  // Buthrotum: a Greek town of court houses on footings of the hill's own grey limestone, under pale tiles from Corcyra's kilns.
+  buthrotum: way({ core: 'adobe', foot: 'polygon', damp: .6, arch: 'corinthian', stuff: { rubble: .12, stone: .1 }, plain: { pastas: 6, row: 1, hipped: 1, cottage: 1 }, rich: { pastas: 4, atrium: 1 } }, GREEK),
+  // Aleria: a hill of pebbles bound in clay. Cobble footings and mud brick, timber from the mountains, and tile; the oldest wall used the same three things.
+  aleria: way({ core: 'adobe', rock: 'cobble', damp: .4, cover: { tile: 7, thatch: 2, shingle: 1 }, stuff: { adobe: .16, rubble: .12 }, poor: { cottage: 5, row: 2, drystone: 1 }, plain: { row: 3, angled: 3, storeyed: 1, cottage: 1 }, rich: { atrium: 2, hipped: 2 } }, ITALIC),
   // Sinope: a Greek city in a rainy land of timber, which shipped its red tiles all round the Black Sea.
   sinope: way({ core: 'daub', rock: 'schist', damp: .9, steep: 1.2, cover: { tile: 8, shingle: 3 }, stuff: { wood: .16 }, arch: 'laconian', plain: { pastas: 4, framed: 3, row: 2, storeyed: 1 }, poor: { cottage: 4, framed: 2 } }, GREEK)
 });

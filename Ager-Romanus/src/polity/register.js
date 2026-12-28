@@ -2,8 +2,8 @@
 // settlers has few enslaved people in it, a port of 105 BCE has many. Free people without a vote follow the record.
 import { recordFor } from './state.js';
 
-const ENSLAVED = Object.freeze({ 'latin-colony': 6, 'roman-colony': 8, 'command-post': 6, 'provincial-city': 18, 'cosa-197': 5, 'cosa-218': 6, 'alba-303': 2, 'placentia-218': 2, 'placentia-190': 4, 'aquileia-181': 3, 'narbo-118': 5, 'palma-123': 4, 'carthage-122': 3, 'puteoli-194': 5, 'puteoli-105': 21, 'corinth-44': 13, 'sinope-45': 15, 'narbo-45': 16, 'carthage-44': 12, 'lugdunum-43': 8, 'alba-91': 14, 'fregellae-177': 11, 'ostia-240': 6, 'ostia-218': 9 });
-const FREED = Object.freeze({ 'corinth-44': 30, 'puteoli-105': 12, 'narbo-45': 8, 'carthage-44': 8, 'latin-colony': 3, default: 4 });
+const ENSLAVED = Object.freeze({ 'latin-colony': 6, 'roman-colony': 8, 'command-post': 6, 'provincial-city': 18, 'cosa-197': 5, 'cosa-218': 6, 'alba-303': 2, 'placentia-218': 2, 'placentia-190': 4, 'aquileia-181': 3, 'narbo-118': 5, 'palma-123': 4, 'carthage-122': 3, 'puteoli-194': 5, 'puteoli-105': 21, 'corinth-44': 13, 'sinope-45': 15, 'narbo-45': 16, 'carthage-44': 12, 'lugdunum-43': 8, 'luna-177': 5, 'copia-193': 5, 'copia-72': 22, 'turris-41': 8, 'buthrotum-43': 10, 'aleria-81': 9, 'alba-91': 14, 'fregellae-177': 11, 'ostia-240': 6, 'ostia-218': 9 });
+const FREED = Object.freeze({ 'corinth-44': 30, 'turris-41': 26, 'puteoli-105': 12, 'narbo-45': 8, 'carthage-44': 8, 'latin-colony': 3, default: 4 });
 /** Heads in each part of the register for a town of the size it has today. */
 export function registerOf(w) {
   const rec = w.options.constitutionRevision && recordFor(w.options, w.startYearBCE), [a, , c, d] = w.cohorts.map(x => x.count), all = w.population;

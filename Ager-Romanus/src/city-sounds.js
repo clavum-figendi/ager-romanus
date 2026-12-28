@@ -7,17 +7,19 @@ import {FIELD_RECORDINGS} from './field-recordings.js';
 import {SITUATION_CLIPS} from './sound-routing.js';
 const recording=key=>TOWN_RECORDINGS[key]??CITY_MEDIA[key];
 const CITY_SCORE={
+ 'five-beat-paean':'Paean in Fives','three-pipes':'Three Pipes','two-horns':'Two Horns',macra:'Mist on the Macra',pelodes:'Pelodes at Dusk',
  'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
  'seikilos-sung':'Epitaph of Seikilos · Marcus Harvey','seikilos-midi':'Epitaph of Seikilos · Chinasaur','delphic-hymn':'First Delphic Hymn','carnyx':'Carnyx',
  'alba-longa':'Alba Longa Burns','etruscan-hills':'Travertine Steps','mountain-idyll':'Mountain Idyll'
 };
 /** Pieces that belong to one country: heard only in the towns named, and on the title screen. A piece not listed is heard everywhere. */
-const GREEK_TOWNS=['paestum','brundisium','agyrium','corinth','sinope','puteoli'];
+const GREEK_TOWNS=['copia','buthrotum','paestum','brundisium','agyrium','corinth','sinope','puteoli'];
 const GALLIC_TOWNS=['placentia','aquileia','narbo','lugdunum'];
 export const MUSIC_PLACES=Object.freeze({
+ 'five-beat-paean':['copia','buthrotum'],'three-pipes':['turris'],'two-horns':['aleria'],macra:['luna'],pelodes:['buthrotum'],
  celtica:GALLIC_TOWNS,carnyx:GALLIC_TOWNS,helen:GREEK_TOWNS,seikilos:GREEK_TOWNS,'seikilos-sung':GREEK_TOWNS,'seikilos-midi':GREEK_TOWNS,'delphic-hymn':GREEK_TOWNS,
- hellespont:['corinth','sinope'],atlas:['carthage','carteia','palma','tarraco'],
- 'alba-longa':['ostia'],'etruscan-hills':['cosa'],'mountain-idyll':['fregellae','alba-fucens']
+ hellespont:['corinth','sinope'],atlas:['turris','carthage','carteia','palma','tarraco'],
+ 'alba-longa':['ostia'],'etruscan-hills':['cosa','luna','aleria'],'mountain-idyll':['fregellae','alba-fucens']
 });
 /** The pieces heard at a place (null or unknown: every piece). */
 export function musicFor(place){return place?MUSIC.filter(key=>!MUSIC_PLACES[key]||MUSIC_PLACES[key].includes(place)):MUSIC;}

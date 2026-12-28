@@ -8,6 +8,7 @@ import {pack} from './compact-blocks.mjs';
 import {build,transform} from 'esbuild';
 import {validateContent} from './validate.mjs';
 import {backgroundScript,leanMedia,mediaBlocks,soundsBeside} from './lean-media.mjs';
+import {sharedJson} from './shared-json.mjs';
 import {creditsMarkdown} from '../src/credits.js';
 import {languages} from '../src/languages.js';
 export function assembleHTML(html,css,js,media=''){
@@ -30,7 +31,7 @@ export async function buildGame({candidateOnly=false,full=process.argv.includes(
  await validateContent();
  if (!candidateOnly) await syncHinterlandStyles();
  const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),lean=leanMedia({root,full});
- const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',define:{AGER_RELEASE:'true'},plugins:[dictionaries,lean.plugin]});
+ const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',define:{AGER_RELEASE:'true'},plugins:[dictionaries,sharedJson,lean.plugin]});
  const [html,sheet]=await Promise.all(['index.html','styles.css'].map(p=>readFile(resolve(root,p),'utf8')));
  const dawn='assets/plates/ostia-dawn.webp';
  const dawnBytes=await readFile(resolve(root,dawn),'base64');

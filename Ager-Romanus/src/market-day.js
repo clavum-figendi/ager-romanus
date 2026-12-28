@@ -27,7 +27,12 @@ export const districts={
  carthage:['oil','Gulf of Tunis','Behind the peninsula, farms in the North African hinterland supply the coast. Oil jars fit easily into a mixed cargo.'],
  palma:['cloth','Bay of Palma','Beyond the broad bay, flocks graze the dry lowlands of Mallorca. Wool can be worked close to home.'],
  sinope:['fish','Pontic headland','The projecting headland shelters anchorages on the Black Sea. Crews follow shoals along the Pontic coast.'],
- lugdunum:['wine','Two rivers','Merchants bring Mediterranean wine north up the Rhône. Near the Saône, loads change boats for the journey inland.']
+ lugdunum:['wine','Two rivers','Merchants bring Mediterranean wine north up the Rhône. Near the Saône, loads change boats for the journey inland.'],
+ luna:['wine','Lower Macra','Pliny gave the wine of Luna the prize among those of Etruria. The first slopes behind the plain look south and drain well.'],
+ copia:['fish','Gulf of Tarentum','Pliny names Thurii among the places known for their fish brine. Boats land on an open beach, and salting begins the same day.'],
+ turris:['cloth','North-west Sardinia','Wool and skins come down from the tableland. Romans joked about the sheepskin coat of the Sardinians, the mastruca, and bought it.'],
+ buthrotum:['fish','Lake and channel','Fish run between the lake and the sea with the tide. Weirs across the channel take them on the way out.'],
+ aleria:['tools','Foot of the hill','Furnaces stood below this hill before any Roman came. Iron still crosses from Ilva, and the woods behind have charcoal to spare.']
 };
 export const district=w=>districts[w.geography?.placeId]??localSurvey(w)?.district??['tiles','Local exchange','Bulky roofing tiles are costly to haul. Look for a short road between kiln and market.'];
 // good: [workplace, sale lot, optional part payment in kind, quantity, trade]

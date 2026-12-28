@@ -20,7 +20,12 @@ const waters={
  carthage:[['Lake of Tunis',22,82,0],['Gulf of Tunis',85,45,1.57]],
  palma:[['Bay of Palma',36,77,.05]],
  sinope:[['Pontus Euxinus',45,16,0],['South harbour',62,66,-.13]],
- lugdunum:[['Arar',46,21,1.19],['Rhodanus',72,39,-1.19]]
+ lugdunum:[['Arar',46,21,1.19],['Rhodanus',72,39,-1.19]],
+ luna:[['Macra',27,27,1.36],['Mare Ligusticum',58,84,0]],
+ copia:[['Crathis',28,74,-.44],['Sybaris',28,22,.23],['Sinus Tarentinus',90,44,1.57]],
+ turris:[['Gulf of Asinara',50,9,0],['Coastal lagoon',78,24,0]],
+ buthrotum:[['Pelodes',58,20,0],['Strait of Corcyra',8,62,1.57]],
+ aleria:[['Rhotanus',18,20,.1],['Portus Dianae',77,17,1.57],['Mare Tyrrhenum',92,68,1.57]]
 };
 const cache=new WeakMap();
 export function waterNames(w){

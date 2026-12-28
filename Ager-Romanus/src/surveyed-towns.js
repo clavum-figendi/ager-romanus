@@ -290,10 +290,98 @@ function lugdunum(s, works) {
   s.allot().settle(works, { landing: [[49, 47]] });
 }
 
+// Luna. A low shelf of ground on the left bank of the Macra, close behind a shore that has since moved two kilometres
+// out. West of the river a wooded ridge runs down to its mouth, with the wide gulf beyond that the Greeks called the
+// harbour of Selene; the colony's own port was a basin at the river's mouth, a short walk from the south-west corner
+// of the wall. To the south-east lay a salt lagoon behind its bar, and behind everything stood the Apuan mountains,
+// straight up from the plain. The coast road was the main street, east to west; the cross street fell in terraces to
+// a gate on the sea. Nothing was cut for marble yet: the quarries at Carrara belong to the first century.
+function luna(s, works) {
+  s.water((x, y) => y > 60 + .17 * (x - 20) + s.n(x, y, 12, 1.6)).band('hill', [[8, 0], [11, 40], [12, 76]], 13, .3).water((x, y) => x < 4 + s.n(x, y, 9, 1.4) && y > 22)
+    .river([[30, 0], [26, 14], [30, 28], [25, 42], [24, 54], [23, 66]], 3.6).blob('water', 33, 59, 4.6, 3.6, .12).river([[33, 60], [31, 68]], 2.6, .1)
+    .blob('water', 74, 63, 9, 2.6, .25).river([[86, 26], [79, 38], [76, 50], [74, 62]], 1.6)
+    .band('hill', [[58, 0], [80, 14], [95, 42]], 24, .3).blob('hill', 47, 3, 8, 5, .4);
+  const t = s.town({ x: 39, y: 38, cols: 5, rows: 4, forum: [2, 2] });
+  s.road(t.gate('e'), [70, 48], [82, 56], [95, 62]).road(t.gate('w'), [28, 46]).road(t.gate('n'), [45, 24], [36, 12], [34, 0]).road(t.gate('s'), [51, 62]).road(t.gate('w', 1), [37, 57]);
+  s.woods((x, y) => x < 22 + s.n(x, y, 10, 3) || (x > 56 && y < .9 * (x - 48)), .62).band('forest', [[56, 65], [70, 68], [90, 72]], 2.6, .3, [0])
+    .fields((x, y) => x > 31 && y > 9 && y < 60, { pitch: 7, ox: 4, oy: 5 }).woods(all, .1);
+  s.allot().settle(works, { landing: [[37, 58]], tower: [[34, 30], [64, 34]] });
+}
+
+// Copia. The flat ground between two rivers at the head of the gulf of Tarentum: the Crathis four hundred metres south of
+// the town, the Sybaris to the north, both running east to the sea. The Greeks had planned Thurii with four avenues one
+// way and three the other, and long narrow blocks between them; the colony kept a part of that plan inside a wall of its
+// own, and the avenues of the rest ran on through wheat. The shore lay close on the east. Mountains stand off to the
+// north and west; the foothills of the Sila close the south. A third of the land was held back from the allotment.
+function copia(s, works) {
+  s.water((x, y) => x > 81 + s.n(x, y, 12, 1.5) + 4 * bump(y, 64, 7) + 2.4 * bump(y, 23, 6))
+    .river([[0, 90], [14, 80], [32, 70], [50, 63], [68, 65], [88, 64]], 3.2).river([[0, 15], [18, 22], [40, 26], [62, 23], [86, 23]], 2.2)
+    .band('hill', [[0, 3], [40, 0]], 15, .4).blob('hill', 5, 50, 8, 10, .4).band('hill', [[26, 95], [64, 93]], 9, .4).blob('water', 74, 72, 4, 1.4, .2);
+  const t = s.town({ x: 47, y: 36, cols: 6, rows: 3, bw: 2, bh: 5, forum: [3, 1] });
+  s.road(t.gate('n'), [56, 24], [60, 12], [66, 0]).road(t.gate('s'), [56, 63], [62, 78], [70, 95]).road(t.gate('w'), [30, 48], [14, 62], [0, 72]).road(t.gate('e'), [80, 48])
+    .road([43, 36], [28, 36]).road([43, 42], [34, 42]).road([38, 26], [38, 45]).road([38, 51], [38, 60]);
+  s.band('forest', [[24, 76], [50, 67], [66, 69]], 3, .5, [0]).woods((x, y) => y < 14 + s.n(x, y, 12, 5) || x < 16 + s.n(x, y, 11, 5) || y > 86, .5)
+    .fields(all, { pitch: 7, ox: 5, oy: 4, fallow: .2, waste: .43 }).woods(all, .05);
+  s.allot().settle(works, { landing: [[79, 48]] });
+}
+
+// Turris Libisonis. The inner shore of the wide gulf in the north-west of Sardinia, facing north. The colony lay on low
+// limestone east of the mouth of its river, with the landing under it; a thin lagoon ran along behind the beach to the
+// east, and the island of Hercules closed the gulf on the north-west. Open country behind, dotted with low rises that
+// carry stone towers a thousand years older than the town; the tableland climbs to the south-east. No wall and no
+// bridge: both came centuries later. The cross street ran on south to Carales. No survey of squares has been proved here.
+function turris(s, works) {
+  s.water((x, y) => y < 25 - 10 * ((x - 44) / 50) ** 2 + s.n(x, y, 11, 1.5)).blob('hill', 5, 4, 6, 3, .3, [4])
+    .river([[33, 95], [36, 78], [31, 62], [37, 46], [38, 34], [40, 20]], 2.4).blob('water', 77, 24, 10, 1.3, .12)
+    .band('hill', [[58, 95], [78, 76], [95, 60]], 19, .35).band('hill', [[0, 50], [5, 95]], 9, .4)
+    .blob('hill', 63, 47, 3.2, 2.4, .3).blob('hill', 21, 46, 3, 2.2, .3).blob('hill', 48, 66, 3, 2.2, .3).blob('hill', 24, 70, 3.4, 2.4, .3);
+  const t = s.town({ x: 43, y: 27, cols: 3, rows: 3, forum: [1, 1] });
+  s.road(t.gate('s'), [50, 48], [55, 70], [62, 95]).road(t.gate('e'), [72, 32], [95, 25]).road(t.gate('w'), [41, 31]).road([35, 32], [18, 36], [0, 38]).road(t.gate('n'), [47, 25]);
+  s.band('forest', [[58, 24], [78, 21], [95, 17]], 2.2, .3, [0]).woods((x, y) => y > 62 + s.n(x, y, 13, 7) || x < 14 + s.n(x, y, 10, 6), .45)
+    .fields((x, y) => y > 29, { fallow: .32, waste: .36 }).woods(all, .1);
+  s.allot().settle(works, { landing: [[43, 25]] });
+}
+
+// Buthrotum. A wooded hill at the end of a long peninsula, with Lake Pelodes behind it on the north and east and the
+// channel that drains the lake to the sea curling round its foot on the south. The channel is tidal and runs both ways.
+// The theatre, the healing sanctuary and the old market lie under the south side of the hill; the citadel is on top.
+// Across the water is the only wide ground the town has, a wet plain reached by ferry (the bridge is later), with
+// mountains behind it. Carts can reach the forum only from the shelf along the west side of the peninsula. Westward the bay opens on the strait, and Corcyra shuts the horizon.
+function buthrotum(s, works) {
+  s.water((x, y) => x < 13 + s.n(x, y, 11, 1.6) + 9 * bump(y, 64, 6)).blob('hill', 0, 20, 4.5, 15, .3, [4])
+    .blob('water', 58, 20, 18, 27, .1).river([[54, 44], [51, 52], [42, 57], [31, 60], [18, 64]], 3.4, .3).blob('hill', 70, 36, 5, 4.4, .2)
+    .band('hill', [[29, 0], [30, 20], [31, 30]], 8, .3).band('hill', [[91, 0], [94, 44], [87, 95]], 13, .35).blob('hill', 28, 93, 13, 5, .4)
+    .river([[95, 62], [76, 66], [58, 74], [38, 70], [20, 68]], 1.8).blob('hill', 39, 44, 10, 5.4, .12);
+  const t = s.town({ x: 31, y: 42, cols: 4, rows: 3, forum: [1, 2], shape: (x, y) => ((x - 39) / 9.6) ** 2 + ((y - 47.5) / 7.2) ** 2 <= 1.1 });
+  s.road(t.gate('w', .3), [25, 40], [19, 30], [19, 0]).road([39, 53], [40, 55]).road([41, 61], [46, 72], [58, 84], [66, 95]).road([46, 72], [70, 72], [78, 60], [80, 40], [79, 0]);
+  s.woods((x, y) => (x > 20 && x < 37 + s.n(x, y, 9, 4) && y < 40) || x > 82, .55).fields((x, y) => y > 60 && x > 22, { fallow: .24 }).fields((x, y) => x > 74 && x < 86, { fallow: .3 }).fields((x, y) => x > 15 && x < 25 && y < 40, { fallow: .3 }).woods(all, .12);
+  s.allot(undefined, 46).hold([33, 47], [32, 48], [33, 48]).settle(works, { temple: [[34, 51]], theatre: [[32, 47]], landing: [[41, 55]], fishery: [[25, 61]], farm: [[20, 10], [18, 22], [23, 37]] });
+}
+
+// Aleria. The north end of a long low plateau that stands by itself in the eastern plain of Corsica. The Rhotanus comes down
+// out of the mountains, bends round the foot of the hill on the north and east, and reaches the sea an hour's walk away; the
+// landing lay inside that bend. North-east is the harbour of Diana, a deep salt lagoon shut in by its bar, and to the south a
+// second river and a marsh. The wall round the hill was old when the settlers came. The main street ran from the forum to
+// both ends of the town; the cross street went down to the river and the road to Mariana, and south along the plateau past
+// the old burial grounds. How that road crossed the river is not known. The lots are squared to the lines that have been
+// traced in the plain, two degrees off north; the survey they belong to may be a generation later than this.
+function aleria(s, works) {
+  s.band('hill', [[0, 0], [5, 40], [0, 95]], 15, .35).cover('hill', (x, y) => ((x - 48.5) / 15) ** 4 + ((y - 40.5) / 11) ** 4 + s.n(x, y, 7, .16) < 1).band('hill', [[48, 44], [43, 57], [38, 66]], 17, .16)
+    .water((x, y) => x > 87 + s.n(x, y, 12, 1.3)).blob('water', 77, 16.5, 6.4, 11.5, .14).river([[80, 9], [89, 5]], 1.6, .1)
+    .river([[0, 13], [12, 19], [25, 20], [37, 24], [51, 24], [63, 28], [70, 38], [77, 47], [92, 49]], 2.8)
+    .river([[0, 92], [22, 86], [38, 83], [55, 76], [69, 64], [78, 49]], 1.8).blob('water', 81.4, 70, 3.4, 6.5, .4);
+  const t = s.town({ x: 38, y: 34, cols: 5, rows: 3, forum: [2, 1], shape: (x, y) => !(x < 42 && y < 38) && !(x > 54 && y > 42) });
+  s.road(t.gate('n', .4), [47, 15], [53, 0]).road(t.gate('s', .4), [45, 58], [51, 70], [50, 95]).road(t.gate('e', .7), [61, 42], [69, 40]).road(t.gate('w', .7), [28, 40], [14, 30], [0, 26]).road([47, 15], [69, 17]);
+  s.band('forest', [[85, 54], [85, 92]], 3, .4, [0]).band('forest', [[4, 9], [26, 16], [42, 21]], 2.4, .4, [0]).woods((x, y) => x < 21 + s.n(x, y, 11, 6), .55)
+    .fields((x, y) => x > 13 && x < 85, { pitch: 7, ox: 3, oy: 2, fallow: .2, waste: .3 }).woods(all, .1);
+  s.allot().settle(works, { landing: [[70, 40]], tower: [[84, 45]] });
+}
+
 const PLANS = Object.freeze({
   colony: ostia, harbor: ostia, 'wartime-218': ostia, 'sicily-agyrium': agyrium, 'cosa-218': cosa, 'fregellae-209': fregellae, 'alba-fucens-303': albaFucens,
   'paestum-273': paestum, 'placentia-218': placentia, 'brundisium-244': brundisium, 'aquileia-181': aquileia, 'tarraco-218': tarraco, 'puteoli-194': puteoli,
-  'carteia-171': carteia, 'narbo-118': narbo, 'corinth-44': corinth, 'carthage-122': carthage, 'palma-123': palma, 'sinope-45': sinope, 'lugdunum-43': lugdunum
+  'carteia-171': carteia, 'narbo-118': narbo, 'corinth-44': corinth, 'carthage-122': carthage, 'palma-123': palma, 'sinope-45': sinope, 'lugdunum-43': lugdunum,
+  'luna-177': luna, 'copia-193': copia, 'turris-41': turris, 'buthrotum-43': buthrotum, 'aleria-81': aleria
 });
 /** Openings whose ground differs from the same town’s at another date, by the year they begin. */
 const AT = Object.freeze({ 'cosa-218': { 197: cosaRefounded } });
@@ -317,6 +405,7 @@ const PURSES = {
   'fregellae-209': [90, 110, 120, 110], harbor: [110, 100, 120, 100], 'lugdunum-43': [105, 90, 110, 130], 'narbo-118': [95, 100, 130, 110],
   'paestum-273': [90, 105, 115, 100], 'palma-123': [85, 85, 100, 80], 'placentia-218': [65, 70, 60, 80], 'puteoli-194': [120, 100, 150, 90],
   'sicily-agyrium': [80, 65, 100, 130], 'sinope-45': [85, 90, 140, 90], 'tarraco-218': [80, 90, 130, 95], 'wartime-218': [60, 75, 80, 90],
+  'luna-177': [105, 110, 75, 95], 'copia-193': [95, 110, 85, 115], 'turris-41': [75, 80, 125, 75], 'buthrotum-43': [85, 90, 125, 100], 'aleria-81': [90, 100, 110, 95],
 };
 /** Writes a town's stone, building season, purses and supply rule into a scenario's initial state, unless it sets its own. */
 export function openGround(initial, parcels, id) {
@@ -345,7 +434,7 @@ export function surveyedContent(base, w) {
   const id = w?.options?.scenario, initial = base.scenarios[id]?.initial;
   if (!PLANS[id] || !initial || w.map.width !== SIZE || w.map.height !== SIZE) return base;
   const works = {};
-  for (const t of w.map.tiles) if (t.building) works[t.building.type] = (works[t.building.type] ?? 0) + 1;
+  for (const t of w.map.tiles) if (t.building && t.building.type !== 'annex') works[t.building.type] = (works[t.building.type] ?? 0) + 1;
   const survey = surveyOf(id, works, w.options.constitutionRevision ? w.startYearBCE : null), changes = new Map((initial.parcels ?? []).map(p => [p.tile, p]));
   if (survey.parcels.filter(p => p.estate !== undefined).length !== 20) return base;
   survey.parcels.forEach((p, i) => {

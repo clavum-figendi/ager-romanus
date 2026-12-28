@@ -27,7 +27,7 @@ const waterToward = (w, dx, dy, reach) => { const f = forumOf(w); for (let k = 1
 const hillToward = (w, dx, dy, from, reach) => { const f = forumOf(w); for (let k = from; k <= reach; k++) { const t = at(w, Math.round(f.x + dx * k), Math.round(f.y + dy * k)); if (t?.terrain === 'hill') return true; } return false; };
 
 test('every campaign town has a surveyed sheet that both rules and renderer accept', () => {
-  assert.equal(SURVEYED.length, 20);
+  assert.equal(SURVEYED.length, 25);
   for (const scenario of SURVEYED) {
     const { before, after, content } = town(scenario);
     assert.notEqual(content, catalog, `${scenario} is redrawn`);
@@ -112,6 +112,26 @@ test('each town stands on its own ground', () => {
   const lug = w('lugdunum-43'), f = forumOf(lug); let rivers = 0, wet = false;
   for (let x = f.x; x < 96; x++) { const now = at(lug, x, f.y).terrain === 'water'; if (now && !wet) rivers++; wet = now; }
   assert.equal(rivers, 2, 'two rivers east of the hill'); assert.ok(!waterToward(lug, -1, 0, 30));
+  // Luna: the sea south, the Macra west with a ridge and the gulf beyond it, the Apuan mountains north-east, the lagoon south-east, the port at the south-west corner.
+  const luna = w('luna-177'), quay = town => town.map.tiles.find(t => t.building?.type === 'landing');
+  assert.ok(waterToward(luna, 0, 1, 22) && waterToward(luna, -1, 0, 28) && hillToward(luna, -1, 0, 30, 46) && !waterToward(luna, 0, -1, 46) && hillToward(luna, 1, -1, 14, 46));
+  assert.equal(at(luna, 1, 40).terrain, 'water', 'the gulf behind the ridge'); assert.equal(at(luna, 74, 63).terrain, 'water', 'the lagoon'); assert.ok(quay(luna).x < forumOf(luna).x - 8 && quay(luna).y > forumOf(luna).y + 6);
+  // Copia: the Crathis south and the Sybaris north, the sea east, mountains north-west, and nothing high near the town.
+  const copia = w('copia-193'), cf = forumOf(copia);
+  assert.ok(waterToward(copia, 0, 1, 24) && waterToward(copia, 0, -1, 28) && waterToward(copia, 1, 0, 30) && !waterToward(copia, -1, 0, 46) && hillToward(copia, -1, -1, 30, 60));
+  assert.ok(!copia.map.tiles.some(t => t.terrain === 'hill' && Math.hypot(t.x - cf.x, t.y - cf.y) < 30), 'the plain of the Crathis is flat');
+  // Turris: the gulf north, the river west, the lagoon behind the beach to the east, the tableland south-east, the island of Hercules north-west.
+  const turris = w('turris-41');
+  assert.ok(waterToward(turris, 0, -1, 14) && waterToward(turris, -1, 0, 16) && !waterToward(turris, 0, 1, 46) && hillToward(turris, 1, 1, 30, 50)); assert.equal(at(turris, 77, 24).terrain, 'water'); assert.equal(at(turris, 5, 4).terrain, 'hill');
+  // Buthrotum: the lake north-east, the channel south, the plain beyond it, the strait and Corcyra west, mountains east.
+  const buth = w('buthrotum-43');
+  assert.ok(waterToward(buth, 0, 1, 10) && waterToward(buth, 1, -1, 24) && waterToward(buth, -1, 0, 30) && hillToward(buth, 1, 0, 40, 58)); assert.equal(at(buth, 1, 20).terrain, 'hill', 'Corcyra');
+  assert.ok(buth.map.tiles.some(t => t.building?.type === 'theatre') && !buth.map.tiles.some(t => t.building?.type === 'bridge'), 'a theatre, and no bridge yet');
+  // Aleria: the river north and east of its plateau with the landing in the bend, the harbour of Diana north-east, the sea beyond, a second river south, the mountains west.
+  const aleria = w('aleria-81'), af = forumOf(aleria);
+  assert.ok(waterToward(aleria, 0, -1, 18) && waterToward(aleria, 1, 0, 26) && waterToward(aleria, 0, 1, 46) && !waterToward(aleria, -1, 0, 46) && hillToward(aleria, -1, 0, 36, 48) && hillToward(aleria, 0, 1, 8, 20));
+  assert.equal(at(aleria, 77, 17).terrain, 'water', 'the harbour of Diana'); assert.equal(at(aleria, 94, 60).ground, 'sea'); assert.ok(quay(aleria).x > af.x + 15 && Math.abs(quay(aleria).y - af.y) < 6);
+  assert.ok(!aleria.map.tiles.some(t => t.building?.type === 'bridge'), 'nobody knows how the road crossed the river');
 });
 test('the Greek temples keep their columns on the new sheets', () => {
   const paestum = greekTemples(town('paestum-273').after), corinth = greekTemples(town('corinth-44').after);
