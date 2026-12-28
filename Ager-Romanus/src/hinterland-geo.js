@@ -1,3 +1,4 @@
+import { complete, inTurns } from './scene-preparation.js';
 import {TERRITORY_LAND} from './atlas-data.js';
 import {measuredRelief} from './colony-relief.js';
 // Georeferenced countryside: a 9 × 7 km window around the real town, with land, ancient waters,
@@ -38,7 +39,7 @@ export function landBetween(south, north) {
 
 // Reserve complete groups of five. On a headland a simple list of the
 // closest plots can split a hamlet between opposite sides of a bay.
-function groupPlots(candidates, want, cell, town, dry) {
+function* groupPlots(candidates, want, cell, town, dry) {
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const anchors=[];
   for(const c of candidates) for(const [dx,dy] of [[-1,-1],[-1,1],[1,-1],[1,1]]){
@@ -48,26 +49,39 @@ function groupPlots(candidates, want, cell, town, dry) {
     anchors.push(a);
   }
   const groups=[];
-  let available=candidates;
+  // Order each neighbourhood only once. Removing taken plots from the
+  // ordered list preserves the score and the original stable tie breaks.
+  const around = new Map(), taken = new Set();
+  for (const a of anchors) {
+    yield;
+    around.set(a, candidates.map(c => ({ c, d: distance(a,c) }))
+      .filter(x => x.d < 3.8*cell)
+      .sort((b,c) => b.d-c.d || b.c.score-c.c.score).map(x => x.c));
+  }
   for(let i=0;i<want;i+=5){
     const count=Math.min(5,want-i);
     let best=null,score=Infinity;
     for(const a of anchors){
       if(groups.some(g=>distance(g.anchor,a)<cell))continue;
-      const near=available.filter(c=>distance(a,c)<3.8*cell)
-        .sort((b,c)=>distance(a,b)-distance(a,c)||b.score-c.score).slice(0,count);
+      const near=[];
+      for (const c of around.get(a)) if (!taken.has(c)) {
+        near.push(c);
+        if (near.length === count) break;
+      }
       if(near.length<count)continue;
       const cost=near.reduce((v,c)=>v+c.score+distance(a,c)*1.6,0);
       if(cost<score){score=cost;best={anchor:a,plots:near};}
     }
     if(!best)return null;
-    groups.push(best);available=available.filter(c=>!best.plots.includes(c));
+    groups.push(best);for(const c of best.plots)taken.add(c);
   }
   return groups;
 }
 const cache = new Map();
 /** The town's rural window, or null for places without real coordinates. */
-export function ruralGeography(w) {
+export function ruralGeography(w) { return complete(placePlots(w)); }
+export function prepareCountry(w, current) { return inTurns(placePlots(w), current); }
+function* placePlots(w) {
   const place = placeForWorld(w);
   if (!place || w.options?.scenario === 'generated-colony' || !Number.isFinite(place.lon)) return null;
   const year=(w.startYearBCE??240)-Math.floor((w.day??0)/360);
@@ -131,6 +145,7 @@ export function ruralGeography(w) {
     gridShift = shift;
     candidates.length = 0;
     for (let j = -5; j <= 5; j++) for (let i = -7; i <= 7; i++) {
+      yield;
       const jitter = irregular ? [(noise(i + 40, j + 40) - .5) * cell * .5, (noise(j + 80, i + 80) - .5) * cell * .5] : [0, 0];
       const x = town.x + (i + .5) * cell + shift[0] + jitter[0], y = town.y + (j + .5) * cell + shift[1] + jitter[1], d = Math.hypot(x - town.x, y - town.y);
       const h = cell / 2 - 6;
@@ -140,7 +155,7 @@ export function ruralGeography(w) {
       candidates.push({ x, y, score: d + Math.max(0, e - town.elevation - 60) * 2.2 + slope * 6 });
     }
     if(candidates.length<want)continue;
-    groups=groupPlots(candidates,want,cell,town,ok);
+    groups=yield* groupPlots(candidates,want,cell,town,ok);
     if(groups)break;
   }
   // Unknown places without room for all their plots use the authored

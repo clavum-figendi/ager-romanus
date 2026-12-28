@@ -49,7 +49,7 @@ export class Pace {
    * is no reason to stop; and while a `hand` moves the view or the walker walks, the picture is what it waits for: a quick
    * chip then draws every one the screen can show, for its fence alone keeps two from being sent together.
    */
-  rest(moving, hand = false) { return hand ? this.latency < HAND ? 0 : this.latency * .2 : Math.max(moving ? this.at.frame : HAND, Math.min(PATIENCE, this.latency * 1.25)); }
+  rest(moving, hand = false) { return hand ? this.latency < HAND ? 0 : Math.min(PATIENCE, this.latency * .2) : Math.max(moving ? this.at.frame : HAND, Math.min(PATIENCE, this.latency * 1.25)); }
   /** A picture was finished `ms` after it was sent. Where the town is not kept, each is a whole town. */
   done(ms) {
     if (!this.at.kept) { this.judge(this.towns, 5, ms, SLOW, ms); return; }

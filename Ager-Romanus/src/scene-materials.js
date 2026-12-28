@@ -1,11 +1,12 @@
 import {underHour,hourTint} from './hour-tint.js';
-import {faceMap,headGeometry,sampleMap} from './portrait-mesh.js';
+import {faceMap,shieldMap,headGeometry,sampleMap} from './portrait-mesh.js';
 import {figureMaterial} from './scene-figures.js';
 import * as THREE from 'three';
 import {noise} from './scene-model.js';
 import {PALETTE,weathered} from './art-palette.js';
 import {forgeSurfaces,squared,wearSurface} from './forge.js';
 import {Tiers} from './tiers.js';
+import {complete} from './scene-preparation.js';
 /** Materials that weather with a building's age: `name~stage` variants for stages 0, 2, 3 and 4. */
 export const AGEING=Object.freeze({plaster:'plaster',ochre:'plaster',stone:'stone',roof:'roof',roofDark:'roof',timber:'wood',wood:'wood',door:'wood'});
 export const agedMaterial=(name,stage)=>stage===1||!Object.hasOwn(AGEING,name)?name:`${name}~${stage}`;
@@ -15,15 +16,23 @@ export const agedMaterial=(name,stage)=>stage===1||!Object.hasOwn(AGEING,name)?n
 // ashlar coursing, planked timber, woven linen. Seamless by wrapping every
 // mark that crosses an edge.
 const SPECKLES=new Map();
-function speckle(S,wood){
+function* speckle(S,wood){
  const key=S*2+wood;let canvas=SPECKLES.get(key);if(canvas)return canvas;
  canvas=document.createElement('canvas');canvas.width=canvas.height=S;const c=canvas.getContext('2d'),k=S/256;
  for(let i=0;i<22000*k*k;i++){
+  if(i&&!(i%2048))yield;
   const x=noise(i,11)*S,y=noise(i,12)*S,a=.02+noise(i,13)*.11;
-  c.fillStyle=i%3?`rgba(255,244,205,${a})`:`rgba(40,34,22,${a})`;
+  // Keep the two inks constant. Parsing a fresh CSS colour for every fleck can stall the title screen.
+  c.fillStyle=i%3?'#fff4cd':'#282216';c.globalAlpha=a;
   c.fillRect(x,y,wood?1:(.8+noise(i,14)*2.2)*k,wood?7*k:(.8+noise(i,15)*2.2)*k);
  }
  SPECKLES.set(key,canvas);return canvas;
+}
+export function* paintGrain(quality){
+ const size=quality==='economy'?512:1024;
+ yield* speckle(size,false);
+ // On the full renderer the forge paints the timber.
+ if(quality==='economy')yield* speckle(size,true);
 }
 function texture(kind,size=512){
  const S=size,canvas=document.createElement('canvas');canvas.width=canvas.height=S;const c=canvas.getContext('2d'),k=S/256;
@@ -35,7 +44,7 @@ function texture(kind,size=512){
  for(let i=0;i<(kind==='plaster'?26:14);i++)blot(noise(i,41)*S,noise(i,42)*S,(30+noise(i,43)*70)*k,i%2?'rgba(255,246,214,.16)':'rgba(70,52,30,.12)');
  // fine speckle: kind-independent apart from wood grain, so drawn once per size and composited
  // (source-over is associative, so one layer equals the 22 000·k² individual marks)
- c.drawImage(speckle(S,kind==='wood'),0,0);
+ c.drawImage(complete(speckle(S,kind==='wood')),0,0);
  if(kind==='roof'){
   // tegulae courses with rounded imbrices; each tile slightly different fired colour
   const rows=8,cols=16,h=S/rows,w=S/cols;
@@ -131,7 +140,7 @@ export function createMaterials(quality,renderer=null){
   maps.weave=sampleMap(0);
   maps.leather=sampleMap(1);
   maps.faces=faceMap();
-  maps.shields=faceMap(true);
+  maps.shields=shieldMap();
   materials.shieldPaint=new THREE.MeshStandardMaterial({map:maps.shields,roughness:.82});
   materials.portrait=new THREE.MeshStandardMaterial({map:maps.faces,roughness:.93});
   materials.armour=new THREE.MeshStandardMaterial({map:maps.hammered,roughness:.48,metalness:.28});

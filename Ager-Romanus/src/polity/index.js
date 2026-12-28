@@ -1,3 +1,4 @@
+import { INQUEST_ORDER } from './inquest.js';
 import { civicEngine } from '../civic-engine.js';
 // The government of a town as the simulation sees it: one place to begin it, one step a day, one gate for every order.
 import { tally } from '../number-words.js';
@@ -44,6 +45,7 @@ import { PATRON_ORDER, outside, tableMonth } from './petitions.js';
 import { BID_ORDER, contractInHand } from './jobs.js';
 import { supplyDay, validateSupply } from './supplies.js';
 import { ALONE_ORDER, validateAlone } from './alone.js';
+import { HEARING_ORDER, hearingDay, validateHearings } from './hearing.js';
 import { CARRIER_ORDER, SHARE_ORDER, validateVentures, venturesDay } from './ventures.js';
 import { sidesDay } from './matters-house.js';
 import { MATTERS } from './matters.js';
@@ -175,6 +177,7 @@ function dayOf(w, base) {
   sealDay(w, ctx);
   patronDies(w, ctx, 1); raidsDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
   if (engine ? tasks & 2 : w.day === 1) contractInHand(w, ctx); contractsDay(w, ctx); supplyDay(w, ctx); venturesDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
+  if (g.hearings) hearingDay(w, ctx);
   shipsDay(w, ctx); if (engine ? tasks & 4 : w.day % 8 === 0) { marketDay(w); dealersDay(w); }
   if (engine ? tasks & 8 : doy === harvestDay(w)) countryHarvest(w, ctx);
   if (engine ? tasks & 16 : doy === SOWING) sowing(w, ctx);
@@ -242,6 +245,23 @@ function siteIssue(w, c) {
 export const siteFree = (w, place) => whole(w, () => { const issue = core.validate(w, { type: 'build', ...place }); return issue && !['FUNDS', 'RESOURCES', 'LABOR'].includes(issue.code) ? issue : null; });
 export const ORDERS = {
   ...deskOrders,
+  // Passage of an hour is an explicit journal entry. It cannot reserve a
+  // future appointment, undo a commitment or change somebody else's day.
+  'polity.elapsed': {
+    syntax: c => keys(c, 2) && int(c.through, 1, 4),
+    parts: () => 0,
+    issue: (w, c) => {
+      const me = you(w), next = slot(w, me, w.day, 1);
+      return !inTown(w, me) || next < 0 || next >= c.through ? no('NO_TIME', 'Those hours have already passed.') : null;
+    },
+    run(w, c) {
+      const me = you(w);
+      for (let next; (next = slot(w, me, w.day, 1)) >= 0 && next < c.through; )
+        book(w, me, w.day, 1, c.type);
+    },
+  },
+  'polity.hearing': HEARING_ORDER,
+  'polity.inquest': INQUEST_ORDER,
   'polity.propose': { syntax: c => terms(c, 5), parts: () => 1, issue: (w, c) => proposalIssue(w, you(w), motionTerms(c)) ?? siteIssue(w, c), run: (w, c, ctx) => propose(w, you(w), motionTerms(c), ctx) },
   // Somebody with the right to propose may be asked to bring it.
   'polity.ask': {
@@ -378,7 +398,7 @@ export function validatePolity(w, must, record) {
   for (const d of w.country) { record(d, 'id name daysFromTown households grain men debt mood lastSeen fields'); must(int(d.grain, 0, 1e7) && int(d.debt, 0, 1e7) && int(d.mood, 0, 100) && Object.values(d.households).every(n => int(n, 0, 1e6)), 'district'); }
   must(Object.values(g.field).every(l => Array.isArray(l) && l.length <= 16) && g.tokens.length <= 4 && (g.sacred === null || int(g.sacred.coins, 0, 1e6)) && (g.hidden === null || int(g.hidden, 0, w.day)), 'candidates, tokens and debts');
   validateFamilia(w, must, record, int);
-  for (const v of [validateEstate, validateRenown, validateCustom, validateNeighbours, validateMuster, validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard, validateGap, validateShips, validateTales, validateReasons, validateAnswers, validateRaid, validateDeeds, validateSupply, validateVentures, validateAlone, validateSeals]) v(w, must, record, int);
+  for (const v of [validateEstate, validateRenown, validateCustom, validateNeighbours, validateMuster, validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard, validateGap, validateShips, validateTales, validateReasons, validateAnswers, validateRaid, validateDeeds, validateSupply, validateVentures, validateAlone, validateSeals, validateHearings]) v(w, must, record, int);
   const b = bridge(w); must(Object.keys(b).every(k => b[k] === w.authority[k]), 'office authority');
 }
 /** What a delegate of yours would do with the next matter in his charge. */

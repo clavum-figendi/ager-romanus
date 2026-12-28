@@ -28,10 +28,16 @@ try {
   console.log('Casebook renderer', mode);
   if (mode === 'webgl') {
     await click('visit');
+    await page.locator('#rounds [data-round="pace"]').evaluateAll(bs => bs[0]?.click());
     await page.waitForFunction(() => __AGER__.interior()?.type === 'horreum');
-    await page.waitForTimeout(1000);
+    // The panel has opened, but the last street frame may still be on the GPU.
+    // Wait for the room itself so the first raycast sees its furnishings.
+    const frame = await page.evaluate(() => {
+      __AGER__.walk({ x: 0, z: 1, heading: 0, pitch: .12 });
+      return __AGER__.graphics().frames;
+    });
+    await page.waitForFunction(f => __AGER__.graphics().frames > f && !__AGER__.graphics().gpuFramesInFlight, frame);
     await shot('search');
-    await page.evaluate(() => __AGER__.walk({ x: 0, z: 1, heading: 0, pitch: .12 }));
     await page.mouse.move(640,430); await page.mouse.move(642,432);
     await page.waitForFunction(() => /Trutina/.test(document.querySelector('#walk-seen').textContent));
     await page.mouse.click(642,432);

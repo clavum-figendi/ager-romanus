@@ -18,6 +18,17 @@ import { mannersOf, dressFor, headFor } from './local-life.js';
 const WORK = ['#6e5a44', '#5b5347', '#75644e', '#4f4a40'], ROOM = 24, SEAT = CLIPS.sit(0);
 const MEN = { punic: 'punicus', gallic: 'bracatus', iberian: 'sagatus' };
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+/** Keep a named person's face, clothes and stature when they leave their house. */
+export function figureStyle(seed, manner, p) {
+  const h = hash(`${seed}/${p.id}`), woman = p.role === 'woman' || p.dress === 'palla' || p.dress === 'workwoman', young = p.role === 'child';
+  const kind = young ? 'tunica' : woman ? p.act === 'pray' || p.dress === 'palla' && h % 3 ? 'palla' : 'chiton' : p.dress === 'toga' ? manner.culture === 'hellenic' && h % 2 ? 'himation' : 'toga' : MEN[manner.culture] ?? 'tunica';
+  const head = young ? p.girl ? 'girl' : 'boy' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, p.grey ?? (h >>> 13) % 5 === 0);
+  const wear = dressFor(manner, kind, h % 8192);
+  if (p.dress === 'work' || p.dress === 'workwoman') wear[0] = WORK[(h >>> 5) % 4];
+  wear[2] = PAINTED_HAIR[HEADS[head].look];
+  const height = young ? .47 + p.age * .034 : (woman ? .92 : .98) + (h >>> 9) % 7 / 100;
+  return { kind, head, wear, height, phase: h % 628 / 100 };
+}
 const ease = (from, to, k) => from + (to - from) * k, { sin, cos, max, PI } = Math;
 /** The middle of the right hand and the way the arm points, on the body as it is modelled. */
 const HAND = new THREE.Vector3(-.547, .979, .015), ALONG = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(sin(.67), cos(.67), 0));
@@ -43,14 +54,13 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
   const shapeOf = (key, make) => { if (!shapes.has(key)) shapes.set(key, keep(make())); return shapes.get(key); }, silent = o => { o.raycast = () => {}; return o; };
 
   function build(p) {
-    const h = hash(`${seed}/${p.id}`), woman = p.role === 'woman' || p.dress === 'palla' || p.dress === 'workwoman', seated = p.pose === 'sit', young = p.role === 'child';
-    const kind = young ? 'tunica' : woman ? p.act === 'pray' || p.dress === 'palla' && h % 3 ? 'palla' : 'chiton' : p.dress === 'toga' ? manner.culture === 'hellenic' && h % 2 ? 'himation' : 'toga' : MEN[manner.culture] ?? 'tunica';
-    const [tunic, mantle, , skin] = dressFor(manner, kind, h % 8192), root = new THREE.Group(), body = silent(troop(shapeOf(kind, () => person(kind, fine ? .024 : .042, true)), cloth, 1));
-    const name = young ? p.girl ? 'girl' : 'boy' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, p.grey ?? (h >>> 13) % 5 === 0), { look, build: bones, size = 1, stands } = HEADS[name];
+    const { kind, wear, head: name, height, phase } = figureStyle(seed, manner, p), seated = p.pose === 'sit';
+    const root = new THREE.Group(), body = silent(troop(shapeOf(kind, () => person(kind, fine ? .024 : .042, true)), cloth, 1));
+    const { look, build: bones, size = 1, stands } = HEADS[name];
     const g = headGeometry(look, fine, bones), worn = keep(part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)))), hair = stands.length && kind !== 'palla' && kind !== 'punicus' ? silent(troop(tress(name, fine ? .008 : .014), cloth, 1)) : null; worn.setAttribute('uv', g.attributes.uv); worn.userData.eyelids = g.userData.eyelids; g.dispose();
     const head = silent(troop(worn, face, 1)), row = free.pop() ?? 0, still = new THREE.Matrix4();
     for (const o of hair ? [body, head, hair] : [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }
-    body.userData.dress(0, p.dress === 'work' || p.dress === 'workwoman' ? WORK[(h >>> 5) % 4] : tunic, mantle, PAINTED_HAIR[look], skin); hair?.userData.dress(0, tunic, mantle, PAINTED_HAIR[look], skin); head.userData.dress(0, '#ffffff', '#ffffff', '#ffffff', skin);
+    body.userData.dress(0, ...wear); hair?.userData.dress(0, ...wear); head.userData.dress(0, '#ffffff', '#ffffff', '#ffffff', wear[3]);
     // A plain post stands for the figure where the pointer looks for it.
     const mark = new THREE.Mesh(shapeOf('mark' + seated, () => new THREE.CylinderGeometry(.24, .27, seated ? 1.3 : 1.72, 8).translate(0, seated ? .65 : .86, 0)), cloth.material); mark.visible = false; root.add(mark);
     let tool = null;
@@ -60,8 +70,8 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
       if (along) tool.geometry.applyQuaternion(ALONG).translate(HAND.x - sin(.67) * long * .42, HAND.y - cos(.67) * long * .42, HAND.z); else { tool.geometry.rotateX(PI / 2.3).translate(HAND.x, HAND.y, HAND.z + long * .28); for (const o of tool.children) { o.geometry.rotateX(PI / 2.3); o.position.set(HAND.x, HAND.y + .06, HAND.z + long * .72); } }
       root.add(tool);
     }
-    root.scale.setScalar(young ? .47 + p.age * .034 : (woman ? .92 : .98) + (h >>> 9) % 7 / 100); root.position.set(p.x, 0, p.z); root.rotation.y = p.turn; root.userData = { label: p.label, text: p.text, person: p };
-    return { person: p, root, head, tool, row, phase: h % 628 / 100, seated, leaving: null, look: 0, tilt: 0 };
+    root.scale.setScalar(height); root.position.set(p.x, 0, p.z); root.rotation.y = p.turn; root.userData = { label: p.label, text: p.text, person: p };
+    return { person: p, root, head, tool, row, phase, seated, leaving: null, look: 0, tilt: 0 };
   }
 
   function pose(f, t, eye) {

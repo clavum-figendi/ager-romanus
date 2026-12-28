@@ -66,7 +66,7 @@ export function createWalk(host) {
       if (!spot) { const a = arrival(host.world.map, host.definitions, g); if (!a) return false; spot = [a.x, a.z]; heading ??= a.heading; }
       // Set down beside a parcel, the walker faces it.
       else if (heading === undefined && Math.hypot(at.x - spot[0], at.z - spot[1]) > .05) heading = Math.atan2(at.x - spot[0], at.z - spot[1]);
-      Object.assign(state, { x: spot[0], z: spot[1], heading: heading ?? 0, pitch: 0, height: EYE, path: null, stride: 0, clock: undefined }); keys.clear();
+      Object.assign(state, { x: spot[0], z: spot[1], heading: heading ?? 0, pitch: at?.pitch ?? 0, height: at?.height ?? EYE, path: null, guided: false, stride: 0, clock: undefined }); keys.clear();
       active = true; if (host.quality !== 'low') detail ??= createStreetDetail(host); resize(); place(); return true;
     },
     leave() {
@@ -87,9 +87,23 @@ export function createWalk(host) {
     /** Walks to the place under a point of the canvas, round whatever stands in the way. */
     walkTo(p) {
       const hit = host.landHit(p, 40); if (!hit) return false;
-      const path = footing().route([state.x, state.z], [hit.x, hit.z]); if (!path || path.length < 2) return false;
-      state.path = path.slice(1); host.dirty = true; return true;
+      return api.routeTo(hit.x, hit.z);
     },
+    /** A local guide uses the same ground as a click. A movement key or a fresh click takes over. */
+    routeTo(x, z, guided = false) {
+      const path = footing().route([state.x, state.z], [x, z]); if (!path || path.length < 2) return false;
+      state.path = path.slice(1); state.guided = guided; state.hurry = false; state.clock = performance.now(); host.dirty = true; return true;
+    },
+    get guided() { return !!(state.path && state.guided); },
+    get ground() { return footing(); },
+    hurry(on) { state.hurry = on; },
+    get remaining() {
+      if (!state.path) return 0;
+      let x = state.x, z = state.z, distance = 0;
+      for (const [u, v] of state.path) { distance += Math.hypot(u - x, v - z); x = u; z = v; }
+      return distance;
+    },
+    stopGuide() { if (state.guided) state.path = null; },
     /** Moves the walker for a frame of `dt` seconds; true while there is motion to draw. */
     update() {
       if (!active || !host.world?.map || state.film) return false;
@@ -115,8 +129,19 @@ export function createWalk(host) {
           state.path = null;
         }
       } else if (state.path?.length) {
-        const [tx, tz] = state.path[0], d = Math.hypot(tx - state.x, tz - state.z), stepLength = pace * dt;
-        if (d <= stepLength) { dx = tx - state.x; dz = tz - state.z; state.path.shift(); if (!state.path.length) state.path = null; }
+        if (state.guided && state.height > EYE) {
+          state.height = Math.max(EYE, state.height - 3 * dt);
+          moved = true;
+        }
+        // The faster view follows every bend, with the same collision checks.
+        // A short cap keeps even a slow machine from skipping over a street.
+        const [tx, tz] = state.path[0], d = Math.hypot(tx - state.x, tz - state.z);
+        const stepLength = state.guided ? Math.min(.38, (state.hurry ? 3.8 : Math.max(.95, keys.has('run') ? RUN : 0)) * dt) : pace * dt;
+        if (d <= stepLength) {
+          dx = tx - state.x; dz = tz - state.z;
+          if (!state.guided || state.path.length > 1 || state.height === EYE) state.path.shift();
+          if (!state.path.length) state.path = null;
+        }
         else { dx = (tx - state.x) / d * stepLength; dz = (tz - state.z) / d * stepLength; }
         // The head comes round to the way being walked.
         const want = Math.atan2(tx - state.x, tz - state.z), delta = Math.atan2(Math.sin(want - state.heading), Math.cos(want - state.heading));
@@ -124,7 +149,7 @@ export function createWalk(host) {
       }
       if (dx || dz) {
         const [x, z] = g.step(state.x, state.z, dx, dz), gone = Math.hypot(x - state.x, z - state.z);
-        if (gone < 1e-5 && state.path) state.path = null;
+        if (gone < 1e-5 && state.path && dt > 0) state.path = null;
         state.x = x; state.z = z; state.stride += gone * 22; moved = true;
       }
       // If the town was rebuilt under the walker (a new house on the spot), step out of it.
@@ -143,7 +168,7 @@ export function createWalk(host) {
     sight(reach) { return { x: state.x, z: state.z, dx: Math.sin(state.heading), dz: Math.cos(state.heading), reach }; },
     /** Where the walker stands, for the header, the sound and anything that wants to follow. */
     info() {
-      return { x: state.x, z: state.z, heading: state.heading, height: state.height, raised: state.height > EYE * 1.5, facing: facing(state.heading), place: host.world ? standingAt(host.world, host.definitions, state.x, state.z) : '', walking: state.moving };
+      return { x: state.x, z: state.z, heading: state.heading, pitch: state.pitch, height: state.height, raised: state.height > EYE * 1.5, facing: facing(state.heading), place: host.world ? standingAt(host.world, host.definitions, state.x, state.z) : '', walking: state.moving };
     },
     /** One picture through the walker's eyes. Shadows are kept round the ground in front of him. */
     draw(options) {

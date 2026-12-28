@@ -1,23 +1,46 @@
 import * as THREE from 'three';
+import { textureImage } from './texture-image.js';
 import { faces, surfaces, shields } from './material-images.js';
 
-// The two source sheets are decoded once. Individual scenes own the GPU textures.
-let portraits, samples, devices;
+let samples;
 function decode(src) {
   const img = new Image();
   img.src = src;
   return img;
 }
-export function faceMap(shield = false, onReady) {
+// The company, household, street and portraits can all see the same sheet.
+// Three shares the allocation within a WebGL context and counts its users.
+const sheets = new Map();
+function sheet(url) {
+  let entry = sheets.get(url);
+  if (entry) return entry;
+  const img = decode(url), source = new THREE.TextureSource();
+  const loaded = new Promise(resolve => {
+    const ready = async () => {
+      source.data = await textureImage(img);
+      resolve();
+    };
+    if (img.naturalWidth) ready();
+    else img.addEventListener('load', ready, {once:true});
+  });
+  sheets.set(url, entry = {source, loaded});
+  return entry;
+}
+/** A texture on a shared sheet of pictures; `onReady` is called once a sheet that was still on its way has come. */
+export function sheetMap(url, onReady) {
   const t = new THREE.Texture();
   if (typeof Image === 'undefined') return t;
-  const img = shield ? (devices ??= decode(shields)) : (portraits ??= decode(faces));
-  const ready = () => { t.image = img; t.needsUpdate = true; onReady?.(); };
-  if (img.naturalWidth) ready(); else img.addEventListener('load', ready, {once:true});
+  const shared = sheet(url);
+  // A second portrait can be built AND drawn in the same task. Even
+  // a resolved promise would leave its texture empty until after the draw.
+  t.source = shared.source;
+  if (t.image) t.needsUpdate = true;
+  else shared.loaded.then(() => { t.needsUpdate = true; onReady?.(); });
   t.anisotropy = 4;
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+export const faceMap = onReady => sheetMap(faces, onReady), shieldMap = onReady => sheetMap(shields, onReady);
 
 export function sampleMap(cell, repeat = 1) {
   if (typeof Image === 'undefined' || typeof document === 'undefined') return new THREE.Texture();

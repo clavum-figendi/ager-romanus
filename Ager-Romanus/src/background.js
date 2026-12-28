@@ -4,7 +4,10 @@ import { advance, loadWorld, snapshot } from './sim.js';
 import { lastFought } from './combat.js';
 import { parcel } from './save-shelf.js';
 
+import { makeOpening } from './opening-world.js';
+
 export const JOBS = {
+  opening: makeOpening,
   save(w) { const {text,base} = snapshot(w); loadWorld(text); return { text, base, stored: parcel(text, w) }; },
   rehearse(w) { const before = lastFought(); advance(w, 1); const now = lastFought(); return now === before ? null : now; },
 };

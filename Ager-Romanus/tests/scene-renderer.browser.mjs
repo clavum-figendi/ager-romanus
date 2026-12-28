@@ -11,20 +11,35 @@ await mkdir('artifacts',{recursive:true});
 try{
  await page.route('**/scene-harness',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>3D renderer harness</title>'}));
  await page.route('**/favicon.ico',route=>route.fulfill({status:204,body:''}));
- await page.goto('http://127.0.0.1:4173/scene-harness');
+ await page.goto(new URL('/scene-harness',process.env.GAME_URL || 'http://127.0.0.1:4173').href);
  page.setDefaultTimeout(20000);
  await page.setContent('<html><head><script type="importmap">{"imports":{"fflate":"/vendor/fflate.js","three":"/vendor/three.module.js"}}</script></head><body style="margin:0;background:#b9c8bf"><canvas id="world" tabindex="0" style="position:absolute;left:32px;top:24px;width:1376px;height:952px;display:block"></canvas></body></html>');
  const initial=await page.evaluate(async()=>{
   const {Renderer}=await import('/src/scene-renderer.js');const {createWorld,getBuildings,command}=await import('/src/sim.js');
   const world=createWorld(240);const before=JSON.stringify(world);window.world=world;window.original=before;window.selects=[];
   window.renderer=new Renderer(document.querySelector('canvas'),{onSelect:id=>{selects.push(id);window.lastCommand=command(world,{type:'build',building:'well',tile:id});}});
-  renderer.setDefinitions(getBuildings(world));renderer.setWorld(world);renderer.setReducedMotion(true);
+  const defs=getBuildings(world), pending=renderer.stage(world,defs);
+  const deduplicated=pending===renderer.stage(world,defs);
+  await pending;
+  const town=renderer.staging,detached=!renderer.world&&!renderer.landscape;
+  renderer.setDefinitions(defs);renderer.setWorld(world);renderer.setReducedMotion(true);
+  const adopted=!renderer.staging&&renderer.landscape===town.landscape&&renderer.activity===town.activity;
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const point=renderer.screenForTile(11*world.map.width+11);
-  return {point,mode:renderer.mode,immutable:before===JSON.stringify(world),stats:renderer.diagnostics()};
+  return {point,mode:renderer.mode,deduplicated,detached,adopted,immutable:before===JSON.stringify(world),stats:renderer.diagnostics()};
  });
+ assert.ok(initial.deduplicated&&initial.detached&&initial.adopted,'preparation stays detached until the same town is adopted');
  assert.equal(initial.mode,'webgl');assert.equal(initial.immutable,true);assert.ok(initial.stats.drawCalls<160);
  await settled();await page.screenshot({path:'artifacts/scene-city-overview.png'});
+ const cancelled=await page.evaluate(async()=>{
+  const {createWorld,getBuildings}=await import('/src/sim.js');
+  const active=renderer.landscape,art=renderer.art,next=createWorld(241);
+  await renderer.stage(next,getBuildings(next));
+  const pending=renderer.staging.art;
+  renderer.cancelStage();
+  return !renderer.staging&&renderer.world===world&&renderer.landscape===active&&renderer.art===art&&!art.diagnostics().disposed&&pending.diagnostics().disposed;
+ });
+ assert.ok(cancelled,'discarding a new start leaves the current town and its pictures intact');
  const box=await page.locator('canvas').boundingBox();await page.mouse.click(box.x+initial.point.x,box.y+initial.point.y);
  assert.deepEqual(await page.evaluate(()=>({tile:selects.at(-1),ok:lastCommand.ok})),{tile:11*28+11,ok:true});
  const check=await page.evaluate(async()=>{
@@ -42,7 +57,13 @@ try{
   const types=['housing','temple','market','granary','well','clinic','firewatch','smithy','quarry','mine','landing','pasture','forester','workshop','forum'];
   for(let y=21;y<40;y+=2)for(let x=23;x<42;x+=2){const t=tiles[y*w+x];t.building={type:types[(x+y)%types.length],progress:x===25?48:100,level:1};}
   const big={seed:240,day:50,weather:'rain',map:{width:w,height:h,tiles},herds:[{species:'sheep',count:60},{species:'cattle',count:24}],cohorts:[{count:480,food:86}]};
-  const before=JSON.stringify(big);renderer.setWorld(big);renderer.resetCamera();renderer.setActivity({paused:false,speed:1});renderer.setReducedMotion(false);
+  await renderer.stage(big,renderer.definitions);
+  const {landscape:staged,activity:yesterday}=renderer.staging;
+  big.day++;
+  const before=JSON.stringify(big);
+  renderer.setWorld(big);renderer.resetCamera();renderer.setActivity({paused:false,speed:1});renderer.setReducedMotion(false);
+  if(renderer.landscape!==staged)throw new Error('Second opening repeated a completed landscape');
+  if(renderer.activity===yesterday)throw new Error('Tomorrow kept yesterday’s street activity');
   await new Promise(r=>setTimeout(r,700));const overview=renderer.diagnostics();window.big=big;
   renderer.setReducedMotion(true);const time=renderer.diagnostics().animationTime;await new Promise(r=>setTimeout(r,80));const reduced=renderer.diagnostics().animationTime===time;
   renderer.resetCamera();const middle=renderer.screenForTile(32*w+32);

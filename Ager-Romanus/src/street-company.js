@@ -7,7 +7,7 @@ import { HEADS, PAINTED_HAIR } from './stage/heads.js';
 import { bodyRig, horseRig, choreography, amble } from './stage/creatures.js';
 import { streetShape, COVERED, BEASTS } from './stage/street-shapes.js';
 import { shapeQueue } from './stage/shape-queue.js';
-import { headGeometry, faceMap } from './portrait-mesh.js';
+import { headGeometry, faceMap, sheetMap } from './portrait-mesh.js';
 import { STREET_MEDIA } from './street-media.js';
 import { ADULT_HEIGHT } from './scene-scale.js';
 import { mannersOf, mannersFrom, bodyFor, burdenFor, dressFor, greyOf, headFor, vehicleFor, beastFor } from './local-life.js';
@@ -21,14 +21,9 @@ const DOING = { seller: 'sermo', customer: 'listen', candidate: 'contentio', pet
 const GAIT = { baiulus: ['bear', .85], saccarius: ['stoop', .72], aquaria: ['balance', .8], corbularia: ['basket', .95], senex: ['lean', .62] };
 const GRACES = 'stand walk listen sermo contentio clap acclaim haul hoe ride guard march strike bear stoop balance basket lean'.split(' ');
 const ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
+/** Whether hair or a beard stands out from the painted face; under a covering it would come through. */
+const stands = (head, kind) => HEADS[head].stands.length > 0 && !COVERED.has(kind);
 const NEIGHBOURS = {fringe:0, curls:1, boy:2, kerchief:3, plait:4, girl:5};
-function neighbourMap(redraw) {
-  if (typeof Image === 'undefined') return new THREE.Texture();
-  const map = new THREE.TextureLoader().load(STREET_MEDIA.portraits, redraw);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 4;
-  return map;
-}
 
 /**
  * `fine` asks for the smoother bodies; `crowd` is how many people may be shown at once; `world` gives the place its people and
@@ -37,7 +32,7 @@ function neighbourMap(redraw) {
 export function createCompany(scene, fine, crowd = 120, { world = null, art = null, redraw } = {}) {
   const manners = mannersOf(world), fleet = new Map(), known = new WeakMap();
   const moves = choreography(GRACES), poses = new Poses(bodyRig(), moves.rows); moves.fill(poses);
-  const cloth = bodyMaterial(poses, { street: true }), face = bodyMaterial(poses, { map: faceMap(false, redraw), roughness: .71, cloth: false, street: true }), localFace = bodyMaterial(poses, { map: neighbourMap(redraw), roughness: .71, cloth: false, street: true }),
+  const cloth = bodyMaterial(poses, { street: true }), face = bodyMaterial(poses, { map: faceMap(redraw), roughness: .71, cloth: false, street: true }), localFace = bodyMaterial(poses, { map: sheetMap(STREET_MEDIA.portraits, redraw), roughness: .71, cloth: false, street: true }),
     group = new THREE.Group(), pools = {}, HERD = 48;
   const gait = new Poses(horseRig(), HERD), hide = bodyMaterial(gait, { roughness: .78, cloth: false });
   // The street's own pass draws the shadows from depth alone: the bodies keep their poses in it.
@@ -61,6 +56,18 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
     return [shape, cloth, key.endsWith('+') ? 14 : key.startsWith('hair ') ? 16 : crowd];
   }
   const pool = key => { if (!pools[key]) { const [shape, skin, count] = make(key), mesh = pools[key] = troop(shape, skin, count); mesh.count = 0; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(mesh); shape.dispose(); } return pools[key]; };
+  // The sky is occluded at people's feet even under cloud or an awning.
+  // One translucent batch for all nearby feet. Keep it out of the depth map.
+  const patch = new THREE.CircleGeometry(.65, 12).rotateX(-Math.PI / 2);
+  const shade = new THREE.BufferAttribute(new Float32Array(patch.attributes.position.count * 4), 4);
+  shade.setXYZW(0, 0, 0, 0, .48);
+  patch.setAttribute('color', shade);
+  const contact = new THREE.InstancedMesh(patch, new THREE.MeshBasicMaterial({
+    vertexColors:true, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
+  }), crowd);
+  contact.count = 0; contact.frustumCulled = false; contact.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  group.add(contact);
+  const floor = new THREE.Matrix4().makeScale(1, 1, .77).setPosition(0, .025, 0), footprint = new THREE.Matrix4();
   scene.add(group);
   const local = new THREE.Matrix4(), at = new THREE.Matrix4(), size = new THREE.Vector3(), spot = new THREE.Vector3(), turn = new THREE.Quaternion(), upright = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), counts = {}, adult = ADULT_HEIGHT / 1.78;
   const put = (key, row, dress) => {
@@ -89,7 +96,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   function update(actors, eye, time, camera) {
     if (camera) frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const key of Object.keys(counts)) counts[key] = 0;
-    strides = 0; for (const mesh of fleet.values()) mesh.count = 0;
+    contact.count = 0; strides = 0; for (const mesh of fleet.values()) mesh.count = 0;
     pending.begin();
     for (const a of actors) {
       if (camera && (a.bodies || a.beasts) && !a.asleep && a.visible !== false && a.matrix) {
@@ -101,7 +108,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
             if (!COVERED.has(kind)) pending.offer(`whole ${head}`, distance);
             if (distance < CLOSE + 2) {
               pending.offer(`${kind}+`, distance);
-              if (!COVERED.has(kind)) pending.offer(`hair ${head}`, distance);
+              if (stands(head, kind)) pending.offer(`hair ${head}`, distance);
             }
           }
           for (const { kind } of team) pending.offer(kind, distance);
@@ -119,13 +126,18 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
       const stance = a.kind === 'fieldhand' ? upright.setFromAxisAngle(up, a.facing) : turn, place = (x, y, z, k, girth = 1) => at.compose(spot, stance, size.setScalar(scale)).multiply(local.makeTranslation(x, y, z)).scale(size.set(k * girth / scale, k / scale, k * girth / scale));
       if (stock) vehicle(a, stock);
       const crew = stock?.crew; for (const [k, b] of (crew ?? a.bodies ?? []).entries()) {
-        const { kind, wear, head, faceTone } = people[Math.min(k, people.length - 1)] ?? { kind: 'tunica', wear: dressFor(manners, 'tunica', s, k), head: 'crop' }, arms = ARMED.has(kind), seated = !crew && b.y > .05;
+        const { kind, wear, head, faceTone } = a.guest ?? people[Math.min(k, people.length - 1)] ?? { kind: 'tunica', wear: dressFor(manners, 'tunica', s, k), head: 'crop' }, arms = ARMED.has(kind), seated = !crew && b.y > .05;
         const clip = crew ? b[3] : seated ? 'ride' : arms ? a.tilt ? 'stand' : a.kind === 'fighter' && !a.cheer ? 'strike' : walking ? 'march' : 'guard' : walking ? GAIT[kind]?.[0] ?? 'walk' : a.clip ?? DOING[a.kind] ?? 'stand';
         const own = n => ((s * 7 + k * 13) * n % 17) / 17, pace = (clip === 'walk' || clip === 'march' ? 1.05 : GAIT[kind] && walking ? 1.05 * GAIT[kind][1] : clip === 'strike' ? .62 : clip === 'hoe' ? .5 : .34) * (.9 + .2 * own(3)), row = moves.row(clip, time * pace + s * .37 + k * .21), tall = adult * big * (b.v === 'child' ? .56 + .2 * own(5) : b.v === 'woman' ? .89 + .09 * own(5) : .94 + .13 * own(5)), girth = .92 + .22 * own(11);
-        if (crew) place(b[0] * adult * stock.size, b[1] * adult * stock.size, b[2] * adult * stock.size, tall, girth); else place(b.x, seated ? b.y - .02 : b.y, b.z, tall, girth);
-        if (far < CLOSE && (counts[`face ${head}`]??0)<16 && put(`${kind}+`, row, wear)) {
+        if (crew) place(b[0] * adult * stock.size, b[1] * adult * stock.size, b[2] * adult * stock.size, tall, girth);
+        else if (a.guest) place(b.x, b.y, b.z, adult * a.guest.height);
+        else place(b.x, seated ? b.y - .02 : b.y, b.z, tall, girth);
+        if (!crew && !seated && far < CLOSE && contact.count < crowd) {
+          contact.setMatrixAt(contact.count++, footprint.multiplyMatrices(at, floor));
+        }
+        if (far < CLOSE && (counts[`face ${head}`] ?? 0) < 16 && put(`${kind}+`, row, wear)) {
           put(`face ${head}`, row, [wear[3], PAINTED_HAIR[HEADS[head].look], '#ffffff', faceTone ?? wear[3]]);
-          if (!COVERED.has(kind)) put(`hair ${head}`, row, [wear[0], wear[1], PAINTED_HAIR[HEADS[head].look], wear[3]]);
+          if (stands(head, kind)) put(`hair ${head}`, row, [wear[0], wear[1], PAINTED_HAIR[HEADS[head].look], wear[3]]);
         } else if (put(kind, row, wear) && !COVERED.has(kind)) put(`whole ${head}`, row, wear);
       }
       const draught = stock?.team ? stock.team.map(([kind, x]) => ({ kind, x: x * adult / scale, z: 3.75 * adult / scale })) : a.beasts ?? [];
@@ -139,6 +151,8 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
       if (a.kind === 'sheep' && s % 7 === 2 && strides < HERD) { const i = strides, dog = beastFor(manners, 'ass', s); place(.32, 0, .1, .58 / 1.3 * adult * (.85 + .3 * (s % 5) / 5)); if (put('dog', i, [dog.dress[0], dog.dress[2]])) { strides++; gait.set(i, amble(time * .9 + s, .5)); } }
     }
     pending.finish();
+    contact.visible = contact.count > 0;
+    if (contact.visible) contact.instanceMatrix.needsUpdate = true;
     for (const mesh of fleet.values()) { mesh.visible = mesh.count > 0; if (mesh.visible) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; } }
     for (const [key, mesh] of Object.entries(pools)) {
       mesh.count = counts[key] ?? 0; mesh.visible = mesh.count > 0;
@@ -150,6 +164,6 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   return {
     group, update, key: manners.key, get counts() { return { ...counts }; },
     get prepared() { return pending.hits; },
-    dispose() { pending.stop(); scene.remove(group); for (const mesh of fleet.values()) mesh.dispose(); for (const mesh of Object.values(pools)) { mesh.geometry.dispose(); mesh.dispose(); } for (const { material, depth } of [cloth, face, localFace, hide]) { material.map?.dispose(); material.dispose(); depth.dispose(); } poses.texture.dispose(); gait.texture.dispose(); }
+    dispose() { pending.stop(); scene.remove(group); contact.dispose(); patch.dispose(); contact.material.dispose(); for (const mesh of fleet.values()) mesh.dispose(); for (const mesh of Object.values(pools)) { mesh.geometry.dispose(); mesh.dispose(); } for (const { material, depth } of [cloth, face, localFace, hide]) { material.map?.dispose(); material.dispose(); depth.dispose(); } poses.texture.dispose(); gait.texture.dispose(); }
   };
 }

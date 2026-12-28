@@ -15,10 +15,10 @@ const nameOfGood = (w, good) => (w.content.commodities?.[good]?.name ?? good).to
 const HAIL = { italic: 'Salve, magister.', greek: 'Chaire, archon.', punic: 'Avo, donni!', venetic: 'He touches his cap and says something in Venetic.' };
 const TEMPER = { patient: 'He has all day.', quick: 'He is already looking past you at the next man.', merry: 'He laughs before you have said anything.', 'close-fisted': 'He keeps one hand on the sack.' };
 function dialog(name) { const d = document.createElement('dialog'); d.className = 'stage-plan ' + name; document.body.append(d); d.addEventListener('close', () => d.remove()); return d; }
-const head = (kicker, title) => `<header><div><p class="stage-kicker">${e(kicker)}</p><h2>${e(title)}</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header>`;
+const head = (kicker, title) => `<header><div><p class="stage-kicker">${e(kicker)}</p><h2>${e(title)}</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header><div data-business-clock></div>`;
 
 /** Three offers, a face to read, and a hand to strike. */
-export function bargain(w, k, { issue, sound, onDone }) {
+export function bargain(w, k, { issue, sound, onDone, clock }) {
   const d = dialog('bargain'), first = callers(w).find(c => c.k === k); if (!first) { d.remove(); return; }
   const buys = first.sells, good = buys ? nameOfGood(w, first.good) : 'grain', said = [], music = sound?.enterScene?.('haggle'); let offer = buys ? 80 : 118, over = null;
   const price = p => Math.ceil(first.ask * p / 100);
@@ -31,7 +31,11 @@ export function bargain(w, k, { issue, sound, onDone }) {
      <label class="offer">Your ${buys ? 'offer' : 'price'} <output>${tally(price(offer), 'coins')}</output><input type="range" min="${buys ? 50 : 100}" max="${buys ? 110 : 150}" value="${offer}" aria-label="Your ${buys ? 'offer' : 'price'}"></label>
      <p class="fine">${left === TRIES ? 'He will hear three offers. Too low a first one, and he may walk off.' : left === 1 ? 'He has one hand on his bundle. This is the last.' : close < 8 ? 'He looks at the goods, not at you. You are near it.' : 'He shakes his head, but he has not moved.'}</p>
      <div class="stage-choices"><button class="cta" data-offer>${ico('coin', 22)} Offer it</button><button data-x>Not today</button></div><p class="refusal" role="alert"></p>`}`;
+    clock?.();
   };
+  d.addEventListener('civic-time', () => {
+    if (!over && !callers(w).some(c => c.k === k && !c.done)) d.close();
+  });
   d.addEventListener('input', ({ target: t }) => { offer = +t.value; d.querySelector('output').textContent = price(offer) + ' coins'; });
   d.addEventListener('click', ev => {
     if (ev.target.closest('[data-x]')) return d.close(); if (!ev.target.closest('[data-offer]')) return;
@@ -44,7 +48,7 @@ export function bargain(w, k, { issue, sound, onDone }) {
 }
 
 /** Envoys met before their business is answered: how they are received colours everything after. */
-export function receive(w, id, { issue, onDone, council }) {
+export function receive(w, id, { issue, onDone, council, clock }) {
   const p = w.decisions.find(x => x.id === id), from = p ? envoyOf(w, p) : null; if (from === null) return council?.();
   const d = dialog('audience-plan'), town = w.neighbors[from];
   const paint = () => {
@@ -52,7 +56,12 @@ export function receive(w, id, { issue, onDone, council }) {
     d.innerHTML = head(`Envoys of ${town.name}`, p.title) + `<img class="played-art" src="${PLATES.forum}" alt=""><p class="lead">${e(p.text)}</p><p class="fine">Their town trusts yours ${town.trust} in a hundred.${w.peers ? ` It is ${MOODS[w.peers.towns[from].mood]}, with bread for ${tally(breadOf(town), 'months')}.` : ''}</p>
      ${seen ? '<p class="fine">You have received them. They are waiting for the council’s answer.</p>' : `<fieldset><legend>How will you receive them?</legend><div class="manners">${MANNERS.map((m, i) => `<button data-manner="${i}"><b>${e(m.name)}</b><span>${e(m.text)}</span></button>`).join('')}</div></fieldset><p class="refusal" role="alert"></p>`}
      <div class="stage-choices"><button class="cta" data-council>${ico('council', 22)} Give the council’s answer</button><button data-x>Later</button></div>`;
+    clock?.();
   };
+  d.addEventListener('civic-time', () => {
+    if (!w.decisions.some(x => x.id === id)) d.close();
+    else paint();
+  });
   d.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return; if ('x' in b.dataset) return d.close(); if ('council' in b.dataset) { d.close(); return council?.(); }
     if (b.dataset.manner === undefined) return; const r = issue({ type: AUDIENCE_ORDER, id, manner: +b.dataset.manner }); if (r.ok) paint(); else d.querySelector('.refusal').textContent = r.message ?? '';

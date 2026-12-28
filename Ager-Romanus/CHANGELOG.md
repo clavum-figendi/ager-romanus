@@ -29,6 +29,24 @@
 * On weak chips stones, bushes and tufts are no longer flat discs.
 * The download has hardly grown: the land round a town is some 60 KB and is fetched when the town is opened.
 * "Town" leads back to where you stood before you went up over the country.
+
+## 4.11.0 · A day in town
+
+* Choose a campaign and its survey begins in a worker. The city builds in small steps and the arrival page, desk and private hearings can be used before the first 3D picture finishes. An interactive town plan follows your first steps while the streets come into view. Town, shadow and lighting passes prepare for the actual render targets. Portraits wait for the GPU and use asynchronous encoding.
+* A common clock connects the day, the desk, a visit, a walk, an audience, the grain investigation and the hearing. Orders advance the light and use the same agenda. One button passes a day. Ordinary business no longer takes over the calendar. Guided teaching, urgent changes of government and explicitly requested waits still have stopping points.
+* The 3D walker follows the streets to a meeting or doorway. Faster walking follows the same path. Interruption and cancellation preserve the walker's actual position. A paid visit includes the answer at the desk or in person.
+* Eight new disputes cover wine, sheep, tiles, water, jettisoned cargo, army clothing, grain dues and a sanctuary offering. Local conditions determine the selection. Each adds an agreement that depends on evidence. Earlier orders retain their recorded rules.
+* The four short-measure files now belong to campaign households. Each new clue and verdict takes one part of the day. Evidence, standing and results survive saving and replay.
+
+## 4.10.0 · First Light
+
+* Browse historical offices and imagined towns by year. Draw lots within any search. The painted arrival page opens straight into a hearing, a walk, the guide, or free play.
+* Four private disputes concern a disputed track, a short measure, a broken axle and a guarantor. Evidence varies with the seed. Family money, standing, neighbourhood goodwill, promises and personal ties carry forward. Settled matters stay in the household record.
+* The first dispute has a local introduction for each of the 40 governments. The historical notes separate the ancient evidence from invented people and circumstances.
+* In the 3D town, make the rounds of actual callers and public business. Visit on foot or go straight to the speaker. Town politics still follows the local offices and procedures.
+* The steward, The day and The desk give direct access to this work. The clock stops at the return of both households. A pressing matter may interrupt you sooner.
+* Faster first interaction and lower initial graphics work on software renderers. Click-to-walk now recognises ground drawn on the static layer.
+
 ## 4.10.0 · Chromium and Brave
 
 * **A glow round the clock's button kept the graphics chip busy without a pause.** In Chromium one pulsing shadow has the whole window drawn, blended and shown again sixty times a second, even while the game is paused. The glows now cost next to nothing.

@@ -1,5 +1,6 @@
 # Ager Romanus · 5.0.0
 # Ager Romanus · 4.10.0
+# Ager Romanus · 4.11.0
 
 **A small town of the Roman Republic, and your life in it.**
 
@@ -16,6 +17,22 @@ In Tarraco in 197 BCE you serve the praetor. In Ostia you can start without offi
 * **Matters come to you as people.** Whoever waits for an answer stands where the matter is. Press the face, hear it, and answer there.
 * **Walk the forum before a vote.** Your nomenclator tells you six names at dawn. Then they come up to you, and you have to know them.
 * **Another sun.** Dawn, noon and dusk follow the parts of your day; clouds throw shadows on the fields, mist lies in the hollows, water mirrors the shore.
+Eighteen historical towns offer 33 openings between 303 and 43 BCE. Seven kinds of imagined town add 20 combinations of charter and year. Each has a government of its own.
+
+![Sinope on the Black Sea, 45 BCE](previews/first-light-sinope.jpg)
+
+### New in 4.11 · A day in town
+
+**“Three days to taste it. Today is the fourth.”** The wine tastes of vinegar. The buyer wants his money back and swears the cellar was locked for two days. The seller says he opened it himself. You have time to examine the seal or hear the next caller before dark. Who gets your afternoon?
+
+* **Choose a beginning.** Open **By year** and search for a place, office or date. Try **Draw lots** within the results. The game prepares the selected campaign while you read. If you get to the streets before the first 3D view is ready, follow your position on the town plan.
+* **Hear both sides.** Each opening gets 8–11 of twelve private disputes. Evidence can open a fourth settlement. Agree on terms and the parties will return in 3–12 days. Another household may ask for your help 30 days after you close the case. **Historical note** explains the ancient evidence behind these fictional cases.
+* **Keep an eye on the hour.** Dawn, morning, afternoon and evening belong to a single calendar. A running day slows to two minutes while you read or make the rounds. Pause, resume or choose **Tomorrow** where you are. A paid action uses time even on pause. **Play until they return** stops for the appointment or urgent business.
+* **Make the rounds.** In 3D, walk the streets to a meeting, quicken your pace or take over at any bend. Your place on foot survives a visit to the desk. A visit includes the reply. A letter, a messenger or an appointment may spare you the walk.
+* **Try the weights and measures.** Open **The short measure** from the desk, the books or a storehouse. Four household consignments share your working day with public business. Weigh the clues and seal a verdict. The household remembers how you did.
+* **Return to your work.** Press **D** for the day or **C** for the desk. Review evidence, see who is waiting and read the past judgements of your house.
+
+[Settle the wine dispute in Narbo](previews/day-in-town-narbo.jpg) · [Hear the grain dispute in Agyrium](previews/day-in-town-agyrium.jpg) · [Plan a morning in Tarraco](previews/first-light-tarraco.jpg)
 
 ### New in 4.7 · Lighter, and of one mind
 
@@ -49,6 +66,9 @@ Open **`Ager-Romanus/Ager Romanus.html`** in a current Chrome, Edge, Firefox or 
 1. **New here?** Pick any town, press **Begin**, then **Begin your guided first year** for nine short chapters. You can also open **Learn to govern** for eight short lessons.
 2. **Open The day each morning.** It says what your steward thinks, what is waiting and what still fits before dark. A day has four parts; reading costs none of them.
 3. **Let the days pass.** Time stops by itself when somebody needs you.
+1. **New here?** Choose a town and press **Begin**. Select **Begin your guided first year** for a guided start. Nine short chapters walk through a year, one page at a time, and lock nothing. Or open **Learn to govern** for eight lessons of a few minutes each.
+2. **Open The day each morning.** It says what your steward thinks, what is waiting and what still fits before dark. Reading reserves no time. If the clock is running, the hour still advances.
+3. **Let the days pass.** This asks the steward to stop for business that needs your attention.
 4. **Go yourself where it matters.** Those who go see what nobody reported, and have an answer that nobody else has.
 5. **How to play** and the **Compendium** are under Books. The Compendium says what is known, what is guessed and what is made up.
 
@@ -78,6 +98,8 @@ The switch at the top moves between the street, the town, its countryside, the r
 | Home · Escape · ? | Reset the camera · close or cancel · all keys (they can be changed) |
 
 ### Saves
+
+Use 4.11 or later for campaigns played with the shared clock, grain investigations or new hearings. Earlier hearing orders keep their original costs on replay. Keep a copy of any save you want to use in an older version.
 
 The game saves in the browser every 30 seconds and when you leave the page. Browser storage can be cleared, so use **Settings → Download** for a copy you keep. A `.rsave` file holds the whole campaign; **Load** reads it back on any machine. Campaigns begun in 3.3 or later load; older ones open in the release that made them.
 

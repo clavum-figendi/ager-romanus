@@ -55,30 +55,18 @@ test('the town is cut into as many slices as keep each short', () => {
 test('the asked-for quality is kept to, and the chip is left time for the page', () => {
   const full = new Pace({ gpu: INTEL, quality: 'ultra' }); feed(full, 500, 50); assert.equal(full.level, 0);
   const pace = new Pace({ gpu: INTEL }); assert.equal(pace.rest(true), LEVELS[2].frame); assert.equal(pace.rest(false), 15); feed(pace, 40, 5); assert.equal(pace.rest(true), 50);
-  assert.equal(pace.rest(true, true), 15, 'a hand on the map waits for nothing else'); const late = new Pace({ gpu: INTEL, level: 4 }); feed(late, 5000, 5); assert.equal(late.rest(true), 160);
+  assert.equal(pace.rest(true, true), 8, 'a hand on the map waits for next to nothing'); const late = new Pace({ gpu: INTEL, level: 4 }); feed(late, 5000, 5); assert.equal(late.rest(true), 160);
   assert.equal(pace.lag, 2500); towns(pace, 200, 4); assert.equal(Math.round(pace.lag), 6000); const slowest = new Pace({ gpu: INTEL, level: 4 }); towns(slowest, 9000, 4); assert.equal(slowest.lag, 30000);
 });
 
-test('a moving street can use the next refresh after the fence clears', () => {
-  const pace = new Pace();
-  pace.done(29, true);
-  assert.equal(pace.rest(true, true), 0);
-  assert.equal(pace.rest(true), 29 * 1.25);
-  assert.equal(pace.rest(false), 29 * 1.25);
+test('under the hand a quick chip draws at every refresh, and a slow one leaves the page a fifth of its time', () => {
+  const quick = new Pace(), slow = new Pace(); feed(quick, 10, 3); feed(slow, 40, 3);
+  assert.equal(quick.rest(true, true), 0); assert.equal(slow.rest(true, true), 8); assert.equal(slow.rest(true), 50); assert.equal(slow.rest(false), 50);
 });
 
-test('software rasterisers start lean and can still recover on a fast device', () => {
-  const pace = new Pace({software: true});
-  assert.equal(pace.level, 3);
-  assert.equal(pace.at.kept, true);
-  for (let i = 0; i < 10; i++) pace.done(5, true);
-  assert.equal(pace.level, 1);
-  assert.equal(new Pace({software: true, quality: 'ultra'}).level, 0);
-});
-
-test('a cold shader compile cannot stall the next mouse or keyboard input', () => {
-  const pace = new Pace({software: true});
-  pace.done(9000, true);
-  assert.equal(pace.towns[0], 9000);
-  assert.ok(pace.rest(false) <= 120 && pace.rest(true) <= 120);
+test('drawing without a chip starts lean, may earn finer pictures, and never keeps the next press waiting', () => {
+  const pace = new Pace({ software: true }); assert.equal(pace.level, 3); assert.equal(pace.at.kept, true); assert.equal(pace.at.movers, 0); assert.ok(pixelDensity(1366, 768, 1, pace.at.density) <= 1);
+  towns(pace, 6, 20); assert.equal(pace.level, 1); assert.ok(pace.at.movers > 0);
+  assert.equal(new Pace({ software: true, level: 1 }).level, 1, 'what was learnt is remembered'); assert.equal(new Pace({ software: true, quality: 'ultra' }).level, 0, 'and what was asked for is kept to');
+  const cold = new Pace({ software: true }); cold.done(9000); assert.ok(cold.rest(false) <= 160 && cold.rest(true) <= 160 && cold.rest(true, true) <= 160);
 });

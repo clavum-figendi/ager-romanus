@@ -32,8 +32,11 @@ try {
   await page.keyboard.down('ArrowLeft'); await page.waitForFunction(from => Math.abs(__AGER__.walk().heading - from) > .05, start.heading); await page.keyboard.up('ArrowLeft');
   const turned = await page.evaluate(() => __AGER__.walk());
   assert.ok(Math.abs(turned.heading - start.heading) > .05, 'the walker turned');
-  await page.keyboard.down('w'); await page.waitForTimeout(1600); await page.keyboard.up('w');
-  await page.waitForTimeout(300);
+  const moved = (from, distance) => page.waitForFunction(({ from, distance }) => {
+    const at = __AGER__.walk();
+    return at && Math.hypot(at.x - from.x, at.z - from.z) > distance;
+  }, { from, distance });
+  await page.keyboard.down('w'); await moved(start, .05); await page.keyboard.up('w');
   const walked = await page.evaluate(() => __AGER__.walk());
   assert.ok(Math.hypot(walked.x - start.x, walked.z - start.z) > .05, 'the walker moved');
   // Holding a mouse button turns the head the way the hand goes, as in most games: right to look right, down to look down.
@@ -44,7 +47,7 @@ try {
     assert.ok(to.heading < from.heading - .1, `${button} button: the head turns right with the hand`);
   }
   const still = await page.evaluate(() => __AGER__.walk());
-  await page.mouse.down({ button: 'right' }); await page.mouse.down({ button: 'left' }); await page.waitForTimeout(1500); await page.mouse.up({ button: 'left' }); await page.mouse.up({ button: 'right' }); await page.waitForTimeout(300);
+  await page.mouse.down({ button: 'right' }); await page.mouse.down({ button: 'left' }); await moved(still, .02); await page.mouse.up({ button: 'left' }); await page.mouse.up({ button: 'right' });
   const ahead = await page.evaluate(() => __AGER__.walk());
   assert.ok(Math.hypot(ahead.x - still.x, ahead.z - still.z) > .02, 'both buttons together walk ahead');
   await page.keyboard.press('g');
@@ -54,7 +57,7 @@ try {
   await page.evaluate(() => __AGER__.walk({ pitch: -.35 }));
   await page.waitForTimeout(400);
   await page.mouse.click(640, 560);
-  await page.waitForFunction(from => { const at = __AGER__.walk(); return at && Math.hypot(at.x - from.x, at.z - from.z) > .08; }, walked, { timeout: 15000 });
+  await moved(ahead, .08);
   await page.mouse.move(640, 300); await page.mouse.wheel(0, -900); await page.waitForTimeout(300); await page.mouse.wheel(0, -900);
   await page.waitForFunction(() => __AGER__.walk().raised, null, { timeout: 5000 });
   assert.match(await page.locator('#walk-place').textContent(), /^Above the town/);
@@ -79,6 +82,8 @@ try {
   await page.mouse.click(house.x, house.y);
   await page.locator('[data-action="walk-here"]').click();
   await page.waitForFunction(() => __AGER__.walk() !== null);
+  await page.locator('#rounds [data-round="pace"]').evaluateAll(bs => bs[0]?.click());
+  await page.waitForSelector('#rounds', { state: 'detached', timeout: 90000 });
   const near = await page.evaluate(() => __AGER__.walk());
   assert.ok(Math.hypot(near.x - house.x0 - .5, near.z - house.y0 - .5) < 2.5, 'set down beside the parcel, not inside the house');
   // Leaving the town view ends the walk.

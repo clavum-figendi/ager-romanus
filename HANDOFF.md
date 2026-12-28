@@ -177,6 +177,29 @@ git merge --no-ff --no-commit origin/codex/living-republic
 ```
 
 If main advanced, resolve the source, content, credits and documentation first. Pay particular attention to `src/main.js`, `src/polity/index.js`, weather, the renderer and the build tools. Keep the release number in the two README headings, package files and `src/credits.js` consistent. Regenerate the hosted files, offline documents, sound sidecars and both compiled server copies together. Never line-merge a bundle or hand-edit a hashed file. The root `Ager-Romanus-1.*.html` archives are historical and stay untouched.
+## 4.11.0 · A day in town
+
+Continue on `codex/first-light`. The source and tests are in `fbd4c32`. The branch tip also contains the staged game and these notes. This round follows `0ed66d8f66cc4879c040c96d5b0504083a181085`. The branch started at `e962097d71d0aae300a179e17d1ba184a8c51619` on main. The instructions below supersede the 4.10 notes on how long cases take, walking, timing and integration. No release or deployment is required.
+
+### A short playthrough
+
+1. In a checkout, open `Ager-Romanus/Ager Romanus.html` with its sound file beside it. Pick **By year → Tarraco 197**. Go straight from the briefing to the hearing. Listen to a witness, then leave. The first of the four working parts is gone. Press **C** for the desk and open **The short measure**. Inspect evidence. Go back to the private hearing from **The day**. Both files keep their evidence and draw on the same afternoon.
+2. Start the calendar inside a case. While you read or make the rounds a game day takes two real minutes. **Tomorrow** goes through normal day advancement. Spending time on business advances the hour even when the real-time clock is paused. Choosing **Play until they return** is an explicit request to stop at the return, with an earlier interruption for urgent business. An ordinary return during play updates the open page or leaves word at the desk.
+3. Try **Walk to meet them** or **Make the rounds** in WebGL. Speed up, stop midway, take the controls and continue. A desk instruction to inspect a place today starts a route. A future appointment, a guide report or a Canvas inspection brings news to the current view. An answer at a visit already paid for uses the same case ID. Leave the street for the map and return to it. Your feet should be where you left them.
+4. See a second matter after thirty days. Try jettisoned cargo at Sinope, army clothing at Tarraco in 218, sour wine at Narbo in 118, a sanctuary offering at Paestum in 273 and a tithe at Agyrium or under the imagined Sicilian charter. Look at the sources in the hearing and in `Ager-Romanus/PERIOD-AUDIT.md`. Agreements, evidence and the rules for fees and dates are reconstructions for play.
+
+### Integration from a clean clone
+
+Fetch both refs explicitly, including on a single-branch clone. Compare main with the branch point before merging.
+
+```sh
+git fetch origin refs/heads/main:refs/remotes/origin/main refs/heads/codex/first-light:refs/remotes/origin/codex/first-light
+git log --oneline --left-right origin/main...origin/codex/first-light
+git switch -c integrate/day-in-town origin/main
+git merge --no-ff --no-commit origin/codex/first-light
+```
+
+Resolve source first. Pay special attention to `src/main.js` (creation, time advancement, panel changes, order dispatch), `src/polity/index.js` and `entries.js`, the shared renderer and `styles.css`. Check the suite list too. Keep newer release notes. The two README titles, package metadata, lockfile root and `src/credits.js` need the same starting version. If main has already used 4.11.0, substitute an unused version throughout the following instructions.
 
 ```sh
 cd Ager-Romanus
@@ -186,6 +209,105 @@ npm test
 node tests/lives.browser.mjs
 node tests/answers-and-pages.browser.mjs
 node tests/every-opening.browser.mjs
+npm run stage -- 4.11.0
+node --test --test-concurrency=2 tests/*.test.js
+node tools/check-hearings.mjs 240
+node tools/check-hearings.mjs 241
+npm run test:browser:report
+node tests/server-bundle.mjs
+cmp 'dist/Ager Romanus.html' 'Ager Romanus.html'
+cmp 'dist/Ager Romanus.html' ../Ager-Romanus-server/client/index.html
+cmp dist/Ager-Romanus-server.mjs ../Ager-Romanus-server/server.mjs
+(cd dist && sha256sum --check SHA256SUMS.txt)
+cd ..
+git status --short
+git diff --check -- Ager-Romanus/src Ager-Romanus/tests Ager-Romanus/tools
+```
+
+Use Node 22+ and Playwright Chromium. The browser suite builds again and needs port 4173. Review the generated root page, hashed client **and worker** under `play/`, credits, offline page and operator package. Regenerate these from the merged source, including removal of obsolete hashes. Leave historical downloads and the old unmaintained `Ager-Romanus/Ager-Romanus-server.mjs` alone. Stage resolved files, review `git diff --cached --stat`, commit on the integration branch, and go through the normal review process for main. Rerun staging after any source edit.
+
+### Where to work next
+
+* **One clock.** `src/business-clock.js` maps four working parts into the daylight in `roman-day.js`. `markElapsed` journals completed parts through `polity.elapsed`. `honourAgenda` enforces the lower bound on the hour after a booking. Keep `passDays` as the sole local calendar advance path. A reload picks up the last booked part, so a partially elapsed part can be repeated. The optional fixed light, photo dial and fast-forward light affect the picture. Household schedules use the underlying calendar. The tutorial, explicit menus, crises, elections and changes of government retain stops. Shared play follows the server.
+* **One journey.** `street-rounds.js` makes the stops and checks presence. `rounds-ui.js` tracks walking, the doorway and any pending callback. `walk-path.js` checks the same obstacles for both speeds. The agenda, desk, atrium, street, field reports and petition choices all go through the same simulation gate. Preserve revalidation of the address, case step, deadline and free time on arrival. Position persists across view changes in the current session. A save is a simulation snapshot, without the camera or walker.
+* **Write another case.** Start with `src/polity/hearing-trades.js`, then `local-testimony.js` for geographical eligibility and second choices. Keep the distinction between local archaeological evidence, comparative sources and fictional agreements. There are twelve cases, eight to eleven per opening. The eight additions each have a fourth outcome unlocked by evidence. Returns take three to twelve days. Keep the selection order stable or introduce a new revision. Unversioned 4.10 commands have their earlier sequence and costs. `polity/inquest.js` recovers the four grain files from successful orders. Older rules without a constitution and lessons retain the practice investigation. Keep a backup for older versions as they cannot read the new commands.
+* **Opening a town.** `opening-world.js` is used by the worker and the foreground fallback. Only a matching catalogue, seed, scenario, era and settings can reuse a survey. Foundations wait for the ceremony. `scene-preparation.js` yields during geometry and upload work. `scene-renderer.js` owns the detached scene and cancellation. Starts from the title are playable before the model pack has arrived. A failed transfer leaves the simulation live and offers a retry in the city view. If the date advances during preparation, keep matching landscapes and renew the activity on the street. `opening-vista.js` draws a north-up chart only if the player leaves the briefing before the frame arrives. The chart uses the actual lots and the current position once geometry is ready. It disappears on first submission. A walk requested during the initial preparation waits for the streets and can be superseded by a new destination. Keep the real scene behind the chart and the calibration, shadows, day lighting and resolution intact. Avoid a blocking GL query between link and the fence. Check the Three program warm-up when upgrading Three.
+
+### Checks on this branch
+
+* The 4.11 staging command validates the content, asset provenance, constitutions, schemas and initial world. The release script compares the generated copies. The three checksums in `dist/SHA256SUMS.txt` passed. The bundled operator server launched on loopback from a clean directory and advertised protocol 3. The offline game is in `Ager-Romanus/Ager Romanus.html`.
+* Two targeted Node runs passed 187 and 50 tests with some overlap (218 distinct names). Coverage included the shared clock, both Wasm builds, walking, contract rules, model delivery, the portrait texture fix, operator options and the network client. A hearing sweep at seed 197 covered 491 settlements and all eight new agreements in 53 openings with 40 distinct government records. The household inquiry tests also cover 53 openings. The older 152-day hearing replay still produced `bb8b85417c5c8ccf`.
+* Chromium with software WebGL opened all 53 campaigns consecutively in the hosted build. The separate offline check opened all 40 government records. The walking tests covered reaching a door, going inside, the casebook, movement controls, an inspection and giving an answer on foot. Other focused runs covered the renderer, tutorial, callers and mobile hearings. In Narbo in 118, I settled the first case, waited 30 days, examined the cellar seal and chose the fourth option to keep a marked sample.
+* After the changes to model delivery, I reran the complete hosted WebGL sweep on build `034db96dc3918f14`. All 53 openings matched the previous 4.11 run in triangle and texture counts. The renderer harness and delayed GPU check also passed from source. The offline matrix used the first 4.11 build. The final offline build passed the delayed GPU and shared day tests. A separate hosted test withholds the real model download while you hear a witness and advance the day, then drops the request and verifies recovery with an identical state hash. The hearing test at 390 and 1280 pixels also plays through the next Sicilian case and checks the record of both outcomes. It passed in the offline fixture and the final hosted build. Playwright served the exact single-file HTML through the repository’s offline fixture with external networking disabled. Check a double-click on a real desktop, mobile GPUs, and a live shared server separately. The complete Node and browser suites remain part of the merge check.
+
+Reproduce the three browser checks below from the project directory. Start `PORT=4271 node tools/serve.mjs ..` in another shell for the hosted checks. Use Playwright's own browser by omitting the Chrome override and the import when available.
+
+```sh
+CHROME_PATH=/usr/bin/chromium SWIFTSHADER=1 GAME_URL=http://127.0.0.1:4271 node --import ./tools/playwright-system-chrome.mjs tools/check-town-openings.mjs
+CHROME_PATH=/usr/bin/chromium SWIFTSHADER=1 GAME_URL=http://127.0.0.1:4271 node --import ./tools/playwright-system-chrome.mjs tools/check-town-delivery.mjs
+CHROME_PATH=/usr/bin/chromium AGER_OFFLINE_FIXTURE=1 node --import ./tools/playwright-system-chrome.mjs tests/live-opening.browser.mjs
+```
+
+The last test deliberately keeps the WebGL fence pending through a change of campaign, a witness statement and a turn in the street. It checks the calendar, location and heading after the first frame arrives.
+
+### Cold WebGL measurements
+
+One paired run on loopback, seed 240, 1366 × 768, fresh Chromium with SwiftShader, the default high graphics setting and automatic economy budget. These are milliseconds after **Begin**, with 1.5 seconds on the selected town in both versions. The left numbers are `0ed66d8`. The right numbers are the 4.11 candidate before the last model-download and street activity fixes.
+
+| Start | First UI timer in play | Longest timer gap | First frame finished | Triangles | Draw calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Agyrium 73 | 1719 → 135 | 3474 → 505 | 8448 → 9637 | 397,078 | 125 |
+| Sinope 45 | 1403 → 100 | 5276 → 464 | 9737 → 8620 | 422,772 | 135 |
+| Tarraco 218 | 1751 → 198 | 4967 → 468 | 9703 → 9281 | 430,449 | 134 |
+
+The timer samples the event loop every 16 ms. It includes scheduling delay and cannot tell how long a physical input takes to reach the screen. The finished column waits for the GPU fence. In each pair the render buffer, triangle count and draw calls matched. The first 3D frame still takes seconds in software, and Agyrium took longer in this run. The gain is getting control early and avoiding multi-second blocks during rendering. Actual hardware, network latency, cold browser caches and time spent on the town selection all matter.
+
+For a harder start I set `LEAD_MS=0` on the final source, with no deliberate delay between choosing the location and pressing **Begin**. This includes any remaining work to prepare the simulation. The same geometry, buffer size and draw counts held. The results put an important limit on the speed claim. A player who chooses instantly can still wait about a second to start giving orders.
+
+| Start | Briefing in DOM | First UI timer in play | Longest timer gap | First frame finished |
+| --- | ---: | ---: | ---: | ---: |
+| Agyrium 73 | 714 | 806 | 482 | 11339 |
+| Sinope 45 | 653 | 787 | 475 | 10498 |
+| Tarraco 218 | 1077 | 1171 | 368 | 11954 |
+
+To compare new changes, run the source servers in separate worktrees, on 4269 for the reference and 4267 for the candidate. Keep builds and other browsers idle during this test.
+
+```sh
+BASE_URL=http://127.0.0.1:4269 GAME_URL=http://127.0.0.1:4267 SWIFTSHADER=1 CHROME_PATH=/usr/bin/chromium node --import ./tools/playwright-system-chrome.mjs tools/bench-opening.mjs agyrium sinope tarraco
+```
+
+Also try `LEAD_MS=0` and repeat on physical phones, integrated and dedicated GPUs without `SWIFTSHADER`. Profile long tasks around buffer upload and driver compilation before further changes. Network delivery of the game itself, the selected town's geographical data and the campaign simulation can still contribute delay before the briefing. An immediate jump to another view or construction that changes the scene signature can require fresh work.
+
+## 4.10.0 · First Light
+
+Branch `codex/first-light` starts at `e962097d71d0aae300a179e17d1ba184a8c51619` on `main`. Source changes are in `f47d87d` and `0a92a50`. Use the latest copies at the branch tip when testing. This is a candidate build. The branch includes playable copies. No release, tag or Pages deployment is needed for review.
+
+### Pick up the game
+
+* In a checkout, open `Ager-Romanus/Ager Romanus.html`, with the existing sounds file beside it. To test the hosted build locally, run `node Ager-Romanus/tools/serve.mjs` **at repository root** and open the loopback address it prints.
+* Start with **By year**. Try Agyrium 73 for the dispute over grain, Alba Fucens 303 for contested access to land, Brundisium 244 for a guarantee, and Lugdunum 43 for cartage. Search for **Sicily 60** to take an imagined charter through the founding page. The 33 historical choices cover 18 towns, including separate offices in the same year at Ostia. Seven additional governments yield 20 imagined charter and date combinations. The complete year list has 53 rows.
+* Give a witness time, inspect something, and make a judgement. The parties return eight game days later. The town keeps living and urgent matters can stop the clock. Resume from **The day** or **The desk**. Try another world seed before relying on the same witness twice. Read past judgements after settling the matter. The next dispute comes thirty days later, up to four.
+* In a 3D campaign, **Make the rounds** from the arrival page, the street, The day or The desk. Walk or skip to a stop. Hear a caller, make a proposal, then try persuading someone on either side of the vote. Who can put a proposal and who votes depend on the government. Compare a garrison in Spain with a colony in Italy. Use the guided first year separately. Putting it away restores the new free-play actions.
+
+### Integration for the next agent
+
+Keep the source and generated copies together on integration. Work from a clean checkout. Review the diff, fetch current branches, and make a disposable integration branch.
+
+```sh
+git fetch origin refs/heads/main:refs/remotes/origin/main refs/heads/codex/first-light:refs/remotes/origin/codex/first-light
+git switch -c integrate/first-light origin/main
+git merge --no-ff --no-commit origin/codex/first-light
+```
+
+If `main` has advanced, resolve the source first. The main overlap points are `src/main.js` (new game, scene visibility, keys, day advancement), `src/polity/index.js` (orders and day events), `styles.css`, and the browser suite list. Preserve newer entries in both READMEs and this handoff. Keep the same starting version in both README headings, package metadata, lockfile root and `src/credits.js`, then pass the intended candidate version to the staging script. If 4.10.0 has already been used, agree the next version before packaging.
+
+Treat root `index.html`, `play/`, the offline HTML, operator client and bundled server as build outputs. Resolve conflicts in those files by regenerating from the integrated source. Do not hand-merge compressed data or publish the branch over Pages. Leave previous versioned downloads alone.
+
+```sh
+cd Ager-Romanus
+npm ci
+npm run stage -- 4.10.0
+node --test --test-concurrency=2 tests/*.test.js
 npm run test:browser:report
 cmp 'dist/Ager Romanus.html' 'Ager Romanus.html'
 cmp 'dist/Ager Romanus.html' ../Ager-Romanus-server/client/index.html
@@ -223,6 +345,62 @@ The cost of checking both risks fell quickly as the houses gained a merchant’s
 
 * Audit return visits of the same neighbour, including death and succession. Future lots could respond to a closed route or a local shortage. Freeze terms when offered so a later change in the weather cannot rewrite an old receipt.
 
+cd ..
+git status --short
+git diff --check -- Ager-Romanus/src Ager-Romanus/tests Ager-Romanus/tools
+```
+
+Use Node 22+ and the project’s Playwright Chromium. The browser suite builds again and starts its own server on port 4173. Keep the port free. Only stage reviewed changes, including the new hash-named client and background scripts and removal of the old client under `play/`. Commit the integration, compare it against `origin/main`, and use the repository's normal review and merge process. A change to source after staging requires another stage run. The older standalone file `Ager-Romanus/Ager-Romanus-server.mjs` is outside the staging script. The operator package uses `Ager-Romanus-server/server.mjs`.
+
+### Quick checks on this branch
+
+Run in `Ager-Romanus/` after staging. With Playwright's own Chromium, run each script directly. On a managed Linux host that blocks local file navigation, the existing fixture intercepts the requested document with networking offline. For example, with system Chromium and a development server in another terminal running `PORT=4267 node tools/serve.mjs`, use the following.
+
+```sh
+node --test tests/campaign-years.test.js tests/private-hearings.test.js tests/street-rounds.test.js tests/pace.test.js
+node tools/check-hearings.mjs 240
+node tools/check-hearings.mjs 241
+export CHROME_PATH=/usr/bin/chromium AGER_OFFLINE_FIXTURE=1
+node --import ./tools/playwright-system-chrome.mjs tests/first-light.browser.mjs
+node --import ./tools/playwright-system-chrome.mjs tests/every-opening.browser.mjs
+export GAME_URL=http://127.0.0.1:4267
+node --import ./tools/playwright-system-chrome.mjs tests/street-rounds.browser.mjs
+node --import ./tools/playwright-system-chrome.mjs tests/walk.browser.mjs
+node --import ./tools/playwright-system-chrome.mjs tests/guided-year.browser.mjs
+```
+
+### Checks on the candidate
+
+* All 263 Node test files passed across the full run and targeted reruns. This includes the JavaScript and checked-in WebAssembly simulation checks. The native Rust executable was absent. The initial sandbox run blocked child processes and loopback access. The affected files passed with those available and system Chromium selected.
+* A Chromium journey started each of the 40 government records through the offline UI and compared historical starts with simulation hashes. A separate browser check used an imagined non-default year, then played a hearing from the first witness through the household record on desktop and phone layouts. The offline checks used the managed-browser fixture. Double-click launch still needs a local desktop check.
+* The hearing audit played all four cases for all 53 date and charter choices at two seeds. All 424 settlements upheld the rulings made from the evidence. The unit tests also cover mistakes, compromise, an empty purse, a full day, absence, conflicting orders, loading and replay.
+* The hosted build passed the WebGL caller, proposal and lobbying journey. Targeted browser checks also covered the guided year, town gallery, tour, embassies, interiors, walking and touch controls. Run the full browser report on integration.
+
+### Opening measurements
+
+Seconds after pressing Begin, one paired run per town, seed 240, default graphics and a fresh Chromium 156 at 1366 × 768 with SwiftShader. The baseline was `e962097`, the candidate `0a92a50`. Both ran from source on loopback. A build was running on the same machine and this benchmark is sensitive to competing CPU work. These are observations on a software renderer. Repeat on idle hardware before setting a performance budget.
+
+| Town | First timer in play, main | First Light | First completed frame, main | First Light |
+| --- | ---: | ---: | ---: | ---: |
+| Agyrium 73 | 16.24 | 3.96 | 21.85 | 16.59 |
+| Sinope 45 | 10.46 | 5.57 | 14.76 | 12.67 |
+| Tarraco 218 | 10.95 | 2.43 | 15.00 | 9.92 |
+
+The first timer is the first 16 ms polling callback that sees the playing state. The second measure waits for a rendered frame and no outstanding graphics fence. The first figure can hide a later long stall. To repeat, serve the baseline and candidate project directories separately, then run the following in the candidate project. Omit `SWIFTSHADER` for the default renderer and adapt the browser path to the host.
+
+```sh
+BASE_URL=http://127.0.0.1:4269 GAME_URL=http://127.0.0.1:4267 SWIFTSHADER=1 CHROME_PATH=/usr/bin/chromium node --import ./tools/playwright-system-chrome.mjs tools/bench-opening.mjs
+```
+
+### How to extend it
+
+* `src/campaign-years.js` derives the timeline from the records already used by the game. `src/founding-ui.js` accepts a suggested charter and year. `src/campaign-briefing.js` builds the arrival screen. Campaign art uses the existing credited collection. The illustrated scenes and street staging are reconstructions.
+* `src/polity/local-testimony.js` selects the first matter and gives its local context and citations for each constitution. The other three use comparative sources. See `PERIOD-AUDIT.md`. A private settlement by consent gives a character with no public office a meaningful choice. It spends family resources and never grants public powers.
+* `src/polity/hearing.js` owns the command, evidence, costs, state validation, return and record. `hearing-stories.js` provides paired testimony and findings. One side is right for this seed. `src/hearing-ui.js` renders only what the player knows. The simulation resolves the return even if the player is away. There is no save field until a choice is made. Keep an older backup for use with earlier versions, which cannot replay `polity.hearing`.
+* Treat the order of the four case keys and the per-opening first case as persisted data. If adding another story, version the sequence and update validation, intervals, artwork and numbering together. A good next step is a second set of **local evidence** for each case, keyed to the actual district and year. Keep reconstructed actions and attested claims separate.
+* `src/street-rounds.js` reads cases, available proposals and votes. `rounds-ui.js` handles encounters, and `scene-walk.js` shares paths with manual walking. The same desk commands handle costs, schedules and outcomes. Named people use their own portrait model. Check the frontage of every new venue for clearance, including fences. Test sides of a motion, an absent voter and a day already booked.
+* The 3D encounters need WebGL. Canvas players can hear private cases and use the desk. Lessons, remote viewing and the active guided year keep their existing controls. The private cases need a government. Deliberately older rule sets without one retain their own powers and street options.
+* Keep the opening responsive. Keep 3D catalogue previews off the title page. Recheck hidden maps and render cost with the same viewport and seed. Prioritise a physical phone and an integrated GPU. Software-rendered Chromium can still stall while the first 3D scene finishes.
 
 ## 4.9.0 · Weak graphics chips, and Firefox
 

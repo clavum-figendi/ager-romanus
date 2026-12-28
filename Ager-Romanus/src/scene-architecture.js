@@ -20,15 +20,20 @@ import {TREE} from './city-sprites.js';
 import {Batches,agedMaterial} from './scene-materials.js';
 import {artModelFor,artScaleFor} from './scene-art.js';
 import {LEVELS} from './pace.js';
+import {complete} from './scene-preparation.js';
 
 // SwiftShader pays disproportionately for many tiny instanced primitives. Bake
 // only static landscape transforms on that backend: same triangles/materials,
 // indexed UV0/AO1 data and normals; no authored shell or foliage is removed.
 // Moving actors remain instanced. Generated buffers are landscape-owned.
 export function bakeStaticBatches(group){
+ return complete(bakeSteps(group));
+}
+function* bakeSteps(group){
  const ownedMaterials=[],windMaterials=new Map(),matrix=new THREE.Matrix4(),turned=new THREE.Matrix3();
  for(const mesh of [...group.children]){
   if(!mesh.isInstancedMesh)continue;
+  yield;
   const source=mesh.geometry,{position,normal}=source.attributes,count=position.count,g=new THREE.BufferGeometry();
   const out=Object.fromEntries(Object.entries(source.attributes).map(([key,a])=>[key,new a.array.constructor(a.array.length*mesh.count)]));
   const p=position.array,v=normal?.array,at=out.position,nt=out.normal,rest=Object.entries(source.attributes).filter(([key])=>key!=='position'&&key!=='normal').map(([key,a])=>[out[key],a.array]);
@@ -36,6 +41,7 @@ export function bakeStaticBatches(group){
   const wind=mesh.material.uniforms?.effect?.value===1?new Float32Array(count*mesh.count*4):null;
   // Written straight into the joined arrays: a copy of the shape for each of some thousand instances stood the town still.
   for(let i=0;i<mesh.count;i++){
+   if(i&&i%256===0)yield;
    mesh.getMatrixAt(i,matrix);const m=matrix.elements,first=i*count,w=m[15]||1;
    for(let j=0,k=first*3;j<p.length;j+=3,k+=3){
     const x=p[j],y=p[j+1],z=p[j+2];
@@ -70,11 +76,13 @@ export function bakeStaticBatches(group){
  return ownedMaterials;
 }
 
-export function buildLandscape(world,definitions,heights,geometries,materials,quality,art=null,{softwareBatching=false,bake=softwareBatching}={}){
+export function buildLandscape(...args){return complete(landscapeSteps(...args));}
+export function* landscapeSteps(world,definitions,heights,geometries,materials,quality,art=null,{softwareBatching=false,bake=softwareBatching}={}){
  const greek=greekTemples(world),marks=streetMarks(world);
  const junonia=world.geography?.placeId==='carthage'&&world.startYearBCE===122;
  const camp=(junonia||world.geography?.placeId==='carthage'&&world.startYearBCE===44)&&world.day<3600;
  const streets=streetPlan(world.map);
+ yield;
  const map=world.map,group=new THREE.Group(),b=new Batches({...geometries,...art?.geometries},{...materials,...art?.materials}),visualCounts={},artCounts={},large=map.width*map.height>1600;
  // Software LOD is independent of requested quality: auto retains 'high' for
  // the hardware path while selecting economy shaders on SwiftShader.
@@ -861,6 +869,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   });
  }
  for(const t of map.tiles){
+  if(!(t.id%64)||t.building)yield;
   {const edge=beach(t),lost=edge?null:yielded(t);
    if(coast(t)){surface('sea',t,-.012);if(edge)surface('grass',t);}
    else if(edge)surface(t.terrain==='field'?'wheat':'grass',t);
@@ -946,6 +955,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  }
  // A temple or forum's own court is the visible paving where streets cross its parcel.
  const streetMaterial=pavedStreets(world)?'artRoadPaved':'artRoad';
+ yield;
  for(const seg of roadSegments(map)){
   if(cityArt&&seg.tile.building?.progress===100&&['temple','forum'].includes(visualFor(seg.tile.building.type,definitions)))continue;
   const {x,z,dx,dz}=seg,y=ground(x,z)+.03,len=Math.hypot(dx,dz),ry=Math.atan2(dx,dz);
@@ -983,7 +993,9 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   let relief=reliefTower(world);
   // The Ostia castrum had four gates and, as far as its excavated circuit shows, no towers.
   const castrum=world.geography?.placeId==='ostia'&&(world.startYearBCE??240)-Math.floor((world.day??0)/360)>63;
+  yield;
   for(const p of wallPieces(map,{towers:!castrum&&masonry!=='rampart',place:world.geography?.placeId})){
+   yield;
    const y=ground(p.x,p.y);
    if(masonry==='rampart'){
     b.framed(p.x,p.y,p.turn,0,0,()=>{
@@ -1107,6 +1119,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  // Where a river meets the sea its water mixes over some forty metres. A broad river is still a river, whatever the rules call it.
  const saltAt=(x,z)=>{let salt=0,wet=0;for(let j=-2;j<2;j++)for(let i=-2;i<2;i++){const t=tileAt(Math.round(x)+i,Math.round(z)+j);if(t?.terrain!=='water')continue;wet++;salt+=look.silt[3]?t.ground==='sea':seaSet.has(t.id);}return wet?salt/wet:1;};
  for(const [name,data]of surfaces){
+  yield;
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(data.uvs,2));
@@ -1115,6 +1128,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   if(cityArt&&(name==='water'||name==='sea')){
    const depths=new Float32Array(data.positions.length/3),bank=new Float32Array(depths.length),salt=new Float32Array(depths.length);
    for(let j=0;j<depths.length;j++){
+    if(!(j%4096))yield;
     const x=data.positions[j*3],z=data.positions[j*3+2];
     depths[j]=shoreAt(x,z);
     bank[j]=ground(x,z)+.035;salt[j]=saltAt(x,z);
@@ -1142,8 +1156,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  }
  // The forged ground shows its own soil, litter and stones; the painted one has drifts laid over it.
  const drifts=cityArt||art?.forge?.value?null:naturalGroundMesh(map,world.geography,ground,{compact:economy||large});if(drifts)group.add(drifts);
+ yield;
  cityArt?.updateGround(map,definitions,b,ground,pavedStreets(world));
- const instances=b.build(group),ownedMaterials=bake?bakeStaticBatches(group):[];
+ yield;
+ const instances=b.build(group),ownedMaterials=bake?yield* bakeSteps(group):[];
+ yield;
  if(drifts)ownedMaterials.push(drifts.material);
  if(botanical)plantLandscape(group,trees,map,ground,art.materials.flora,cropOf,economy||large);
  else cityArt?.batchTrees(group,trees,ground);

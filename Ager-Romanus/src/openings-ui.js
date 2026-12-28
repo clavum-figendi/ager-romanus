@@ -23,7 +23,7 @@ export function openings(db, scenarios, { later = true, governed = true } = {}) 
       const title = alt?.name ?? (kind ? upper(kind.years[year]) : s.name.split(' · ')[1]);
       const role = record?.player?.role || (kind ? 'An imagined town' : db.offices[s.office]?.name);
       const text = record?.summary || alt?.blurb || PITCH[scenario] || s.geography;
-      rows.push({ scenario, era, founding, town, region, year, title, role, text });
+      rows.push({ id: record?.id, scenario, era, founding, place: place?.id, town, region, year, title, role, text });
     };
     if (scenario === 'generated-colony') {
       for (const id of Object.keys(CHARTERS)) for (const year of yearsOf(id)) add(year, 0, id);
@@ -52,6 +52,7 @@ const bands = [
 /** Choosing a year sets the title page, including the founding ceremony. Begin still starts the game. */
 export function browseYears(rows, start, choose) {
   if (!rows.length) return;
+  rows = rows.map(r => ({ ...r, words: [r.town, years(r.year), r.role, r.title, r.region, r.text].join(' ').toLowerCase() }));
   const dialog = document.createElement('dialog');
   dialog.className = 'openings';
   dialog.setAttribute('aria-labelledby', 'years-name');
@@ -88,11 +89,11 @@ export function browseYears(rows, start, choose) {
       <button class="cta" data-choose>Choose this life →</button>`;
   }
   function filter() {
-    const query = search.value.toLowerCase().trim(), test = bands[+period.value][1];
+    const terms = search.value.toLowerCase().trim().split(/\s+/), test = bands[+period.value][1];
     shown = [];
     list.innerHTML = rows.map((r, i) => {
       if (!test(r.year) || kind.value && (kind.value === 'imagined') !== !!r.founding ||
-          ![r.town, years(r.year), r.role, r.title, r.region, r.text].join(' ').toLowerCase().includes(query)) return '';
+          !terms.every(term => r.words.includes(term))) return '';
       shown.push(i);
       return `<button data-life="${i}" aria-pressed="false"><time>${years(r.year)}</time><span>${e(r.town)}<small>${e(r.role)}</small></span></button>`;
     }).join('');

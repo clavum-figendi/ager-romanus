@@ -57,10 +57,10 @@ export function foundingCeremony(seed, preset = null, regional = false) {
     for (const part of dialog.querySelectorAll('.found-only')) part.hidden = !founds;
     if (founds) step('lots', 'chronicle', 'Draw the lots'); else step('found', 'gate', 'Enter the town');
   };
-  if (preset) {
+  if (preset && ids.includes(preset.charter)) {
     $(`input[name="charter"][value="${preset.charter}"]`).checked = true;
     $('.found-years div').innerHTML = years(preset.charter);
-    $(`input[name="year"][value="${preset.year}"]`).checked = true;
+    if (yearsOf(preset.charter).includes(preset.year)) $(`input[name="year"][value="${preset.year}"]`).checked = true;
   }
   settle();
   return new Promise(resolve => {
