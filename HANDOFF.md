@@ -48,7 +48,7 @@ Written for whoever takes this branch over. It begins at `main` as it stood on 2
   * `all-campaigns-offline` failed once in the long run (another hash after loading) and passed when repeated. The cause was not found.
   * **`water-service` and `imported-art.offline` fail, and fail on 4.9.0 as well.** Not looked into.
 * New: `tests/one-country.browser.mjs` plays everything new at 1366×768 and 390×844; `landform`, `camera-rig`, `country-life` and `walkabout` are unit tests.
-@@FINAL@@
+* On the final code 7 browser checks were repeated and pass: `one-country`, `stage`, `contracts-keyboard`, `country-clock`, `field-office`, `scene-fallback-motion`, `office-navigation`. A longer list was cut short because the merge was to begin. **Run the whole browser suite after merging.** Checks that most deserve it: `office-navigation`, `mobile-hud`, `situation-sounds`, `build-planner`, `works-impact`, `shared-ui`, `kept-town`, `layout`.
 * `npm run measure`: a day, the journal and a save cost what they did.
 
 ### Not done, not known
