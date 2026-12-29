@@ -28,7 +28,7 @@ export function gateScenes(w) {
   }
   const camp = w.peers.refugees;
   if (camp) add('refuge', 'country', camp.until - (camp.fed ? 60 : 25), camp.until, `Families from ${w.neighbors[camp.from].name}`, `${camp.heads} people are camped outside the walls. ${camp.fed ? 'Bread is carried out to them every morning.' : 'They have eaten what they brought.'}`, { size: Math.min(3, camp.heads / 18), weight: 4, petition: w.decisions.find(d => d.kind === 'peer-refugees')?.id });
-  // In a year when an enemy stands within reach, Roman columns pass every few weeks.
+  // While an enemy stands within reach, Roman columns pass every few weeks.
   const near = armiesHere(w), since = w.day % COLUMN_EVERY;
   if (near.length && w.day > 20 && since < COLUMN_DAYS) add('column', 'country', w.day - since, w.day - since + COLUMN_DAYS, 'A column on the road', `Two maniples and their baggage, marching against ${named(near[0].label)}, ${near[0].miles} miles off. They will not stop for more than water.`, { weight: 4 });
   const t = w.settlement.world.threats[0], left = t ? t.arrives - w.day : 0;

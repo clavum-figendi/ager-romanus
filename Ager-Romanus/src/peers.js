@@ -31,16 +31,11 @@ export function warm(w, i, n) {
   const a = w.neighbors[i], b = w.settlement.world.relations[i];
   a.trust = clamp(a.trust + n, 0, 100); if (b) b.trust = clamp(b.trust + n, 0, 100);
 }
-/** Enemy armies and fleets within reach of a neighbour this year, nearest first. */
-export function armiesNear(w, i) {
-  const at = PLACE_COORDINATES[w.neighbors[i].name];
-  return at ? armiesOf(yearOf(w)).map(a => ({ ...a, miles: miles(at, [a.lon, a.lat]) })).filter(a => a.miles <= REACH).sort((a, b) => a.miles - b.miles) : [];
-}
-/** Enemy armies within reach of the town itself. */
-export function armiesHere(w) {
-  const at = PLACE_COORDINATES[HOME[w.options.scenario]];
-  return at ? armiesOf(yearOf(w)).map(a => ({ ...a, miles: miles(at, [a.lon, a.lat]) })).filter(a => a.miles <= 2 * REACH).sort((a, b) => a.miles - b.miles) : [];
-}
+/** Enemy armies and fleets within so many miles of a place on this day, nearest first. */
+const armiesBy = (w, name, reach) => { const at = PLACE_COORDINATES[name]; return at ? armiesOf(yearOf(w), w.day % YEAR).map(a => ({ ...a, miles: miles(at, [a.lon, a.lat]) })).filter(a => a.miles <= reach).sort((a, b) => a.miles - b.miles) : []; };
+export const armiesNear = (w, i) => armiesBy(w, w.neighbors[i].name, REACH);
+/** Those within reach of the town itself. */
+export const armiesHere = w => armiesBy(w, HOME[w.options.scenario], 2 * REACH);
 /** Months of bread a neighbour has left. */
 export const breadOf = n => Math.floor(n.grain * 3 / Math.max(1, n.population));
 export const stateOf = (w, i) => { const p = w.peers.towns[i]; return p.mood !== 'well' ? p.mood : p.hunger ? 'hungry' : p.grown ? 'thriving' : 'well'; };

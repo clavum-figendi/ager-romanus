@@ -416,13 +416,13 @@ export function executeWorldCommand(w, c, ctx) {
 export const muleLoad = w => 40 + (w.settlement.world?.mules ?? 0) * 10;
 
 // ── The strategic map ─────────────────────────────────────────────────────
-// Armies and fleets by year, as the sources place them. Strict information shows last year's reports.
+// Armies and fleets by the day, as the sources place them. Strict information shows last year's reports.
 const THREAT_OFFSET = { sea: [-0.25, -0.15] };
-/** Markers for the region and world maps: armies and fleets of the year, and threats to the town. */
+/** Markers for the region and world maps: armies and fleets in the field, and threats to the town. */
 export function strategicMarkers(w) {
   if (!w?.settlement?.world) return [];
   const strict = strictInformation(w), year = yearOf(w) + (strict ? 1 : 0), out = [];
-  for (const a of armiesOf(year)) out.push(strict ? { ...a, label: `${a.label} (last reported)` } : a);
+  for (const a of armiesOf(year, w.day % YEAR)) out.push(strict ? { ...a, label: `${a.label} (last reported)` } : a);
   const home = PLACE_COORDINATES[HOME[w.options.scenario]];
   for (const t of w.settlement.world.threats) {
     const at = t.from === 'sea' ? home && [home[0] + THREAT_OFFSET.sea[0], home[1] + THREAT_OFFSET.sea[1]] : PLACE_COORDINATES[w.neighbors[t.from].name] ?? home;

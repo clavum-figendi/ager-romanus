@@ -294,8 +294,10 @@ export const chronicleEntry = id => ENTRIES.get(id);
  * eclipse of 21 June 168 (Livy 44.37), Pharsalus early in June 48, the Rubicon in the last weeks of 50.
  */
 const SUN = Object.freeze({
-  trebia: { at: 292 }, fabius: { at: 124 }, pydna: { at: 112 }, aegates: { at: 12 }, arausio: { at: 216 }, rubicon: { yearBCE: 50, at: 265 }, pharsalus: { at: 98 }, actium: { at: 182 }, 'sextus-defeated': { at: 183 }, naulochus: { at: 183 },
+  trebia: { at: 292 }, fabius: { at: 124 }, 'hasdrubal-siege': { at: 50 }, metaurus: { at: 112 }, pydna: { at: 112 }, aegates: { at: 12 }, arausio: { at: 216 }, rubicon: { yearBCE: 50, at: 265 }, pharsalus: { at: 98 }, actium: { at: 182 }, 'sextus-defeated': { at: 183 }, naulochus: { at: 183 },
   'colline-gate': { at: 241 }, 'boii-rise': { at: 104 }, 'junonia-omens': { at: 104 }, 'rubria-repealed': { at: 136 }, philippi: { at: 234 },
+  // Crassus took half a year over it, from the autumn of 72 (Appian, Civil Wars 1.121).
+  'spartacus-crushed': { at: 40 }, crassus: { at: 40 },
   // The colony was still Caesar’s own work: the news of it comes before that of his death, a fortnight into the campaign.
   'corinth-refounded': { at: 1 },
   // The senate gave the order after Mutina, for fear that the two would join Antony (Cassius Dio 46.50): in May.

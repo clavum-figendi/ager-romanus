@@ -24,10 +24,16 @@ import { gateButtons, neighboursPanel } from '../src/gate-ui.js';
 const raid = (w, days = 1, more = {}) => { w.settlement.world.threats = [{ id: w.settlement.world.nextThreat++, kind: 'brigands', from: 0, strength: 45, arrives: w.day + days, prepared: 'muster', target: 'town', site: 0, sally: 0, ...more }]; return w.settlement.world.threats[0]; };
 const wealthy = w => { w.treasury = 9000; const more = Math.max(0, 3000 - w.grain); w.grain += more; w.stats.grainLedger.initial += more; return w; };
 
-test('the enemies of Rome stand where the year puts them, and are named as a sentence needs', () => {
+test('the enemies of Rome stand where the day puts them, and are named as a sentence needs', () => {
   assert.deepEqual(armiesOf(216).map(a => a.label).sort(), ['Carthaginians in Spain', 'Hannibal’s army']);
   assert.ok(armiesOf(255).some(a => a.label === 'Carthaginian army'), 'the First Punic War has its armies');
-  for (const { label, track } of ARMIES) assert.equal(new Set(track.map(t => t[0])).size, track.length, label);
+  for (const { label, track } of ARMIES) track.slice(1).forEach(([year, day], i) => assert.ok(year < track[i][0] || year === track[i][0] && day > track[i][1], `${label}, ${year}: ${day}`));
+  const where = (label, year, day) => { const a = armiesOf(year, day).find(a => a.label === label); return a && [a.lon, a.lat]; };
+  // Hannibal is still in Spain in March 218, on the Po at Christmas. The allies rise at the end of 91, and Antony is gone from Mutina by May 43.
+  assert.ok(where('Hannibal’s army', 218, 0)[0] < 0); assert.deepEqual(where('Hannibal’s army', 218, 292), [9.6, 45]);
+  assert.equal(where('The Italian allies', 91, 0), undefined); assert.ok(where('The Italian allies', 91, 300));
+  assert.deepEqual([0, 120, 220].map(d => where('Spartacus', 72, d)[1] > 44), [false, true, false]); assert.equal(where('Spartacus', 71, 60), undefined);
+  assert.deepEqual(where('Army of Antony', 43, 0), [10.93, 44.65]); assert.ok(where('Army of Antony', 43, 80)[0] < 8);
   assert.equal(named('The Italian allies'), 'the Italian allies'); assert.equal(named('King Pyrrhus'), 'King Pyrrhus'); assert.equal(named('Gallic army'), 'the Gallic army');
   assert.ok(Math.abs(miles([12.483, 41.893], [14.255, 41.085]) - 116) < 8, 'Rome to Capua');
 });
@@ -144,5 +150,5 @@ test('the world shows at the gate: dealers, a camp, a column, watchers and smoke
   const w = startCampaign('puteoli-194'); w.events = []; w.decisions = [];
   for (let d = 5; d < 900 && !(seen.has('pedlars') && seen.has('captain') && seen.has('drover')); d++) { w.day = d; w.peers.towns[0].hunger = d % 2; for (const [scene, place] of [['pedlars', 'market'], ['captain', 'quay'], ['drover', 'gate']]) if (!seen.has(scene) && callers(w).some(c => c.place === place)) look(w, scene); }
   w.day = 40; w.peers.refugees = { from: 1, heads: 44, until: 90, fed: true }; look(w, 'refuge'); w.day = 42; Object.assign(w.peers.towns[2], { mood: 'siege', until: 90, foe: 'Hannibal’s army' }); look(w, 'horizon'); w.day = 43; raid(w, 20); look(w, 'watchers');
-  const c = startCampaign('placentia-218'); c.day = 46; c.events = []; look(c, 'column'); assert.ok(armiesNear(startCampaign('placentia-218'), 1).length); assert.equal(seen.size, 7);
+  const c = startCampaign('placentia-218'); c.day = 271; c.events = []; look(c, 'column'); const p = startCampaign('placentia-218'); assert.equal(armiesNear(p, 1).length, 0); p.day = 270; assert.equal(armiesNear(p, 1)[0].label, 'Hannibal’s army'); assert.equal(seen.size, 7);
 });
