@@ -65,13 +65,14 @@ function toSea(course){
 // The course of a route over a grid of the map window: the cheapest chain of cells of its element (open water for a
 // sea lane; dry land clear of lakes for a road, lakes being [name, lon, lat, rx, ry]) from any such cell near one town
 // to any near the other. Returns [lon, lat] points from town to town, or null when the element does not join them.
-function gridCourse(from,to,{land,lakes,sea,bounds,relief}){
- const [w,s,e,n]=bounds,cols=150,cell=(e-w)/cols,rows=Math.ceil((n-s)/cell),N=cols*rows;
+// The grid reaches as far as the farther town, or a lane would leave the water where the sheet ends.
+function gridCourse(from,to,{lakes,sea,bounds,relief}){
+ const [x,y]=to,[w,s,e,n]=x<bounds[0]||x>bounds[2]||y<bounds[1]||y>bounds[3]?[Math.min(bounds[0],x-.3),Math.min(bounds[1],y-.3),Math.max(bounds[2],x+.3),Math.max(bounds[3],y+.3)]:bounds,land=landBetween(s,n),cols=150,cell=(e-w)/cols,rows=Math.ceil((n-s)/cell),N=cols*rows;
  const at=i=>[w+(i%cols+.5)*cell,n-(Math.floor(i/cols)+.5)*cell],index=([x,y])=>Math.min(rows-1,Math.max(0,Math.floor((n-y)/cell)))*cols+Math.min(cols-1,Math.max(0,Math.floor((x-w)/cell)));
  const inLake=([x,y])=>lakes.some(([,lon,lat,rx,ry])=>Math.hypot((x-lon)/rx,(y-lat)/ry)<1.1);
  const ok=new Uint8Array(N);for(let i=0;i<N;i++){const p=at(i);ok[i]=sea?!land(...p):land(...p)&&!inLake(p)?1:0;}
- // Cells of the element within a few miles of a town (the walk down to its harbour). A town beyond the window is met where its bearing leaves the window: the search widens by the distance outside.
- const near=p=>{const out=[],q=[Math.min(e,Math.max(w,p[0])),Math.min(n,Math.max(s,p[1]))],c=index(q),r=Math.ceil(((sea?.14:.03)+Math.min(.5,Math.hypot(p[0]-q[0],p[1]-q[1])))/cell);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=c%cols+dx,y=Math.floor(c/cols)+dy;if(x>=0&&y>=0&&x<cols&&y<rows&&ok[y*cols+x]&&dx*dx+dy*dy<=r*r)out.push(y*cols+x);}return out;};
+ // Cells of the element within a few miles of a town (the walk down to its harbour).
+ const near=p=>{const out=[],c=index(p),r=Math.ceil((sea?.14:.03)/cell);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=c%cols+dx,y=Math.floor(c/cols)+dy;if(x>=0&&y>=0&&x<cols&&y<rows&&ok[y*cols+x]&&dx*dx+dy*dy<=r*r)out.push(y*cols+x);}return out;};
  const starts=near(from),goals=new Set(near(to));if(!starts.length||!goals.size)return null;
  // Prefer valleys and gentle passes when sketching overland corridors.
  // The costs here only shape the ink. Carrier tariffs are authoritative.
@@ -80,6 +81,15 @@ function gridCourse(from,to,{land,lakes,sea,bounds,relief}){
  const path=traceCourse(ok,cols,goals,starts,at,from,cell,km,cos,height);
  if(path)path.push(to);
  return path;
+}
+/** The hills of a sheet without measured heights, as a road finds them: a dozen kilometres from any shore. */
+const drawnRelief=profile=>{const height=profileElevation(profile);return {sample:(lon,lat)=>height(lon,lat,12)};};
+/** A way by river between two towns: along the river that passes nearest to both, in its own bends. Null when none leads there. */
+function riverCourse(rivers,from,to){
+ const nearest=(line,[x,y])=>line.reduce((best,[u,v],i)=>{const d=Math.hypot(u-x,v-y);return d<best.d?{i,d}:best;},{i:0,d:Infinity});
+ let best=null,least=.7*Math.hypot(to[0]-from[0],to[1]-from[1]);
+ for(const {geometry:{coordinates:line}} of rivers){const a=nearest(line,from),b=nearest(line,to);if(a.i!==b.i&&a.d+b.d<least){least=a.d+b.d;best=a.i<b.i?line.slice(a.i,b.i+1):line.slice(b.i,a.i+1).reverse();}}
+ return best&&[from,...best,to];
 }
 export class RegionalView extends AtlasView{
  constructor(canvas,options={}){
@@ -281,7 +291,7 @@ export class RegionalView extends AtlasView{
    // Sea lanes bow out to sea in one sweep; roads and rivers wind across the country between the two towns.
    const mx=(from.x+to.x)/2,my=(from.y+to.y)/2,dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy)||1,bow=(sea?.22:river?.08:.05)*len*(r.from%2?1:-1),cx=mx-dy/len*bow,cy=my+dx/len*bow;
    c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(from.x,from.y);
-   const key=`${home.id}/${r.from}/${r.type}`,course=river?null:(this.courses2??=new Map()).get(key)??this.courses2.set(key,gridCourse([home.lon,home.lat],at,{land:this.land(),lakes,sea,bounds:this.profile.bounds,relief:measuredRelief(home.id,true)})).get(key);
+   const key=`${home.id}/${r.from}/${r.type}`,town=[home.lon,home.lat],course=river?riverCourse(this.data.rivers.features,town,at):(this.courses2??=new Map()).get(key)??this.courses2.set(key,gridCourse(town,at,{lakes,sea,bounds:this.profile.bounds,relief:measuredRelief(home.id,true)??drawnRelief(this.profile)})).get(key);
    let mid=null;
    const routeKey=r.from+'/'+r.type;
    if(course)this.routesDrawn.set(routeKey,course.map(([lon,lat])=>this.project(lon,lat)));
@@ -355,8 +365,6 @@ export class RegionalView extends AtlasView{
   const spot=spots.find(s=>!this.taken.some(b=>overlaps(b,box(s))))??(always?spots[0]:null);if(!spot)return;
   this.taken.push(box(spot));mapName(c,text,...spot,options);
  }
- // The dry-land test of the frontier window, built once per window.
- land(){const id=placeForWorld(this.world)?.id,[,s,,n]=this.profile.bounds;if(this.landKey!==id){this.landKey=id;this.landTest=landBetween(s-1,n+1);}return this.landTest;}
  // Named landmark peaks of a frontier window: a drawn summit over the shaded relief.
  peaks(c){
   for(const [name,lon,lat,size] of this.profile.peaks){
