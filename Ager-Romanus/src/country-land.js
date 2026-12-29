@@ -4,7 +4,10 @@
 import * as THREE from 'three';
 import { TREE, TREE_ATLAS_COLUMNS } from './city-sprites.js';
 import { noise, clamp, isRoad } from './scene-model.js';
+import { placeForWorld } from './atlas-data.js';
 import { localTrees, treeFor } from './place-look.js';
+import { roadsFrom } from './roman-roads.js';
+import { townMask } from './town-circuit.js';
 
 /** Parcels from the middle of the map to the last ring of land; how far trees and farms are planted. */
 export const LAND_REACH = 1050;
@@ -88,15 +91,46 @@ function streams(land, material) {
   const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/river'; mesh.frustumCulled = false; return mesh;
 }
 
-/** The ways out of the map, carried on across the country by easy slopes. Each is a list of points. */
+/** The named Roman roads that leave the town, each as `{ road, x, z }`: a point some way along it, in the measure of the scene. Only where the land is the town's own. */
+function romanWays(world, land) {
+  const place = land.own ? placeForWorld(world) : null; if (!place) return [];
+  return roadsFrom(place, (world.startYearBCE ?? 240) - Math.floor((world.day ?? 0) / 360)).map(({ road, lon, lat }) => { const [x, z] = land.project(lon, lat, place); return { road, x, z }; });
+}
+const apart = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+/** Gives each of the `ways` the nearest in bearing of `places` (`[x, z]`, seen from the town), one each: a map from the index of the place to the way. */
+function matched(places, ways, { centre }, most) {
+  const at = ([x, z]) => Math.atan2(z - centre.z, x - centre.x), given = new Map(), used = new Set();
+  for (const { i, way } of places.flatMap((p, i) => ways.map(way => ({ i, way, off: apart(at(p), at([way.x, way.z])) }))).filter(m => m.off < most).sort((a, b) => a.off - b.off)) if (!given.has(i) && !used.has(way)) { given.set(i, way); used.add(way); }
+  return given;
+}
+/** The way over the map's own roads from a point at its edge in to the walls. */
+function inward(map, [x, z]) {
+  const { width, height, tiles } = map, town = townMask(map), start = Math.floor(z) * width + Math.floor(x), from = new Map([[start, -1]]), queue = [start], run = []; let end = start;
+  for (let k = 0; k < queue.length; k++) {
+    const at = queue[k], u = at % width, v = (at - u) / width; if (town[at]) { end = at; break; }
+    for (const [a, b] of [[u + 1, v], [u - 1, v], [u, v + 1], [u, v - 1]]) { const to = b * width + a; if (a >= 0 && b >= 0 && a < width && b < height && !from.has(to) && isRoad(tiles[to])) { from.set(to, at); queue.push(to); } }
+  }
+  for (let at = end; at >= 0; at = from.get(at)) run.push([at % width + .5, Math.floor(at / width) + .5]); return run;
+}
+const known = new WeakMap();
+/** The outer roads that are Roman roads with a name, in from the horizon to the walls: `{ road, runs }` as roadNear takes them. Asked again each day, for a road may have been built since the scene was. */
+export function namedWays(world, land, lines) {
+  const held = known.get(lines); if (held?.day === world.day) return held.ways;
+  const ways = [...matched(lines.map(line => line[Math.min(line.length - 1, 24)]), romanWays(world, land), land, .9)].map(([i, { road }]) => ({ road, runs: [lines[i], inward(world.map, lines[i][0])] }));
+  known.set(lines, { day: world.day, ways }); return ways;
+}
+/** The ways out of the map, carried on across the country by easy slopes, each a list of points. One that is a Roman road makes for the place the road goes to. */
 export function outerRoads(world, land) {
   const { map } = world, W = map.width, H = map.height, ends = [];
   for (const t of map.tiles) if (isRoad(t) && t.terrain !== 'water' && (t.x === 0 || t.y === 0 || t.x === W - 1 || t.y === H - 1)) { const side = t.y === 0 ? 0 : t.x === W - 1 ? 1 : t.y === H - 1 ? 2 : 3; if (!ends.some(e => e.side === side && Math.hypot(e.x - t.x, e.z - t.y) < 6)) ends.push({ side, x: t.x + .5, z: t.y + .5 }); }
-  return ends.map(({ side, x, z }) => {
-    const out = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][side], line = [[x, z]]; let heading = out;
+  const bound = matched(ends.map(e => [e.x, e.z]), romanWays(world, land), land, 1.25);
+  return ends.map(({ side, x, z }, n) => {
+    const line = [[x, z]]; let out = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][side], heading = out, goal = bound.get(n);
     for (let i = 0; i < 110; i++) {
-      const stride = 1.4 + i * .035, here = land.at(x, z); let best = null;
-      for (let t = -5; t <= 5; t++) { const a = heading + t * .13, off = a - out; if (Math.abs(off) > 1.2) continue; const u = x + Math.cos(a) * stride * 3, v = z + Math.sin(a) * stride * 3, h = land.at(u, v), cost = Math.abs(h - here) * 2.4 + (h < .04 ? 9 : 0) + Math.abs(t) * .05 + Math.abs(off) * .1; if (!best || cost < best.cost) best = { cost, a }; }
+      const stride = 1.4 + i * .035, here = land.at(x, z), pull = goal ? .5 : .1; let best = null;
+      // Past its first goal a road keeps the course it was on.
+      if (goal && Math.hypot(goal.x - x, goal.z - z) < stride * 5) goal = null; else if (goal && i > 2) out = Math.atan2(goal.z - z, goal.x - x);
+      for (let t = -5; t <= 5; t++) { const a = heading + t * .13, off = apart(a, out); if (off > 1.2 && !goal) continue; const u = x + Math.cos(a) * stride * 3, v = z + Math.sin(a) * stride * 3, h = land.at(u, v), cost = Math.abs(h - here) * 2.4 + (h < .04 ? 9 : 0) + Math.abs(t) * .05 + off * pull; if (!best || cost < best.cost) best = { cost, a }; }
       if (!best || best.cost > 8) break; heading = best.a; x += Math.cos(heading) * stride; z += Math.sin(heading) * stride; if (land.at(x, z) < .03) break; line.push([x, z]);
     }
     return line;

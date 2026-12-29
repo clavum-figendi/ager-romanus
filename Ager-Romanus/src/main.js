@@ -309,18 +309,26 @@ function plate(text, r, beside = false, above = false) {
   tip.style.top = `${Math.max(6, Math.min(innerHeight - t.height - 6, y))}px`;
 }
 function hideTip(el) { if (!el || el === tipFor) { tip.hidden = true; tipFor = null; } }
-// A Roman date says more under the pointer wherever it is written: whose consulship it was, and who was archon at Athens. No page has to
-// mark its dates for this. A finger asks with a tap, and has longer to read.
-let datePlace = null, dateFrame = 0;
-function readDate(ev) {
-  const found = started && world && !document.body.classList.contains('photo') && !ev.target.closest?.('[data-tip],canvas,input,textarea') ? dateUnder(world, ev.clientX, ev.clientY) : null;
-  if (!found) { if (datePlace) { datePlace = null; if (!tipFor) hideTip(); } return; }
-  const place = `${found.day}/${found.rect.left}/${found.rect.top}`; if (place === datePlace && !tip.hidden) return;
-  datePlace = place; clearTimeout(tipTimer); if (ev.pointerType === 'touch') tipTimer = setTimeout(hideTip, 7000);
-  plate(dateLinesOf(world, found.day).join('\n'), found.rect);
+// Two things say more under the pointer wherever they stand, without a mark on the page: a Roman date, whose consulship it was and who
+// was archon at Athens; and a named road on the maps, who made it. A finger asks with a tap, and has longer to read.
+let toldOf = null, tellFrame = 0;
+/** What is known of the named road under the pointer, a line each: on the region's sheet, the plan of the farms, or the country itself. */
+function roadUnder(ev) {
+  const view = [atlas, rural, renderer].find(v => v.canvas === ev.target); if (!view) return null;
+  const box = view.canvas.getBoundingClientRect(); return view === renderer && !overCountry() ? null : view.roadAt(ev.clientX - box.left, ev.clientY - box.top);
 }
-document.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' && !ev.buttons) { cancelAnimationFrame(dateFrame); dateFrame = requestAnimationFrame(() => readDate(ev)); } }, { passive: true });
-document.addEventListener('click', ev => { if (ev.pointerType === 'touch' && !ev.target.closest?.('button,a,summary,label,select')) readDate(ev); });
+function tell(ev) {
+  let text = null, rect = null;
+  if (started && world && !document.body.classList.contains('photo')) {
+    if (ev.target.tagName === 'CANVAS') { text = roadUnder(ev)?.join('\n'); rect = new DOMRect(ev.clientX, ev.clientY - 4, 1, 18); }
+    else if (!ev.target.closest?.('[data-tip],input,textarea')) { const found = dateUnder(world, ev.clientX, ev.clientY); if (found) { text = dateLinesOf(world, found.day).join('\n'); ({ rect } = found); } }
+  }
+  if (!text) { if (toldOf) { toldOf = null; if (!tipFor) hideTip(); } return; }
+  toldOf = text; hideHoverCard(); clearTimeout(tipTimer); if (ev.pointerType === 'touch') tipTimer = setTimeout(hideTip, 7000);
+  plate(text, rect);
+}
+document.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' && !ev.buttons) { cancelAnimationFrame(tellFrame); tellFrame = requestAnimationFrame(() => tell(ev)); } }, { passive: true });
+document.addEventListener('click', ev => { if (ev.pointerType === 'touch' && !ev.target.closest?.('button,a,summary,label,select')) tell(ev); });
 document.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch') { mouseX = ev.clientX; mouseY = ev.clientY; } }, { capture: true, passive: true });
 document.addEventListener('pointerover', ev => {
   // The page has moved beneath a mouse that lies still: nobody is pointing at anything.

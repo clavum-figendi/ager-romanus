@@ -9,7 +9,8 @@ import {createLamps,lampSites} from './scene-lamps.js';
 import {createAir} from './scene-air.js';
 import {Rig,FOV,FARTHEST,distanceFor,naturalPitch} from './camera-rig.js';
 import {loadLandform,shapeLand} from './landform.js';
-import {buildCountry} from './country-land.js';
+import {buildCountry,namedWays} from './country-land.js';
+import {roadLines,roadNear} from './roman-roads.js';
 import {countryLife} from './country-life.js';
 import {namesOf} from './land-names.js';
 import {Pace,chipName} from './pace.js';
@@ -693,6 +694,8 @@ export class Renderer{
   }
   return best;
  }
+ /** What is known of the named road under a point of the canvas, seen from over the country: a line each, or null. */
+ roadAt(x,y){const ways=this.country?namedWays(this.world,this.land,this.country.roads):[],hit=ways.length?this.landHit({x,y}):null,road=hit&&roadNear(ways,hit.x,hit.z,Math.max(.6,11*this.span/this.height));return road&&roadLines(road);}
  pickUnit(p){return this.counterHit(p)??this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z));}
  pick(p){const hit=this.landHit(p);if(!hit)return null;const x=Math.floor(hit.x),z=Math.floor(hit.z),m=this.world.map;return x>=0&&z>=0&&x<m.width&&z<m.height?m.tiles[z*m.width+x]?.id??null:null;}
  updateHover(p){if(this.indoor){this.indoor.hover(p);return;}if(this.walk){// On foot, whoever the pointer rests on is named in the strip (cart, boat, herd, builders: the figures the map can select).
