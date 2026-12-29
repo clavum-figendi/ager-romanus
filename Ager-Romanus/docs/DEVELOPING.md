@@ -47,6 +47,22 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 * Say plainly what is known, what is guessed and what is invented. Sources are ancient authors in public-domain translations or works named in the audit.
 * Plain sentences, no scores in people’s mouths, dates that a traveller could have carried.
 
+## What still makes towns alike
+
+5.3.0 went through the game for what repeats: the seed of every campaign, names, plays, streets where nobody spoke, feasts without a scene, disputes with one opening, news in one wording. The [changelog](../CHANGELOG.md) says what was done, the [period audit](../PERIOD-AUDIT.md) what it rests on.
+
+`node tools/measure-variety.mjs` plays twelve towns for five years and counts the reports that a town has already had in the same words, names and numbers apart. They were 29 in 100 in 5.2.0 and are 20 in 100 now; the sentence that comes back most often does so five or six times, not ten. A text that is new to the rules should come with two or three wordings (`pick`, `turn` and `OTHERWISE` in `src/polity/voice.js`).
+
+What is left, the most worth doing first:
+
+1. **The five newest colonies speak English.** About 350 texts of Luna, Copia, Turris Libisonis, Aleria and Buthrotum have no translation, and Latin and Greek lack some 1,300 older ones. In French, Spanish, Italian and German the twelve older disputes were translated word for word and read stiffly.
+2. **Callers.** There are 180 stories of them, but one that comes back some years later begins with the same scene. A second opening for each, as the disputes have, would double them.
+3. **Voices.** What people say in the street is written, and only their calls are heard. A few dozen lines spoken in Latin, Greek and Punic by people who can would do more than another recording of a crowd.
+4. **Faces.** Everybody in the streets has one of 14 heads, and there are 22 painted portraits: six for the houses, seven for the kin, five for envoys, four for the rest.
+5. **Behind the counters** of the shop-houses there are only five trades: potter, smith, cobbler, carpenter, fuller.
+6. **The ground.** The same five colonies have no measured relief, so their hills are guessed and one test in `tests/relief-contracts.test.js` fails. `python3 tools/colony-relief.py` fetches it; it needs the network.
+7. **Scenes outside the walls** can still stand among hayricks and other wayside things, and the lots of the forum keep their benches when an altar is put up there.
+
 ## Checks
 
 ```sh

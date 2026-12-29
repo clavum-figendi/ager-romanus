@@ -95,7 +95,7 @@ export function showFreePlay({ settings, sound, back }) {
     d.close(); const given = { play: chosen, turn: turnOf(Math.floor(Math.random() * 1e9), 0, chosen.id), aimed: 'one of the councillors' };
     await runPlay(null, given, { settings, sound }); afterPlay(given, () => showFreePlay({ settings, sound, back }));
   });
-  paint(); d.showModal();
+  paint(); d.showModal(); const label = d.querySelector(':checked').closest('label'), list = label.parentElement; list.scrollTop = label.offsetTop - list.offsetTop;
 }
 /** A race for its own sake, from the title page. `back` returns to the other pastimes. */
 export function showFreeRace({ settings, sound, back }) {

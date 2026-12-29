@@ -22,7 +22,7 @@ try {
   };
   const realm = () => page.evaluate(() => __AGER__.snapshot().settlement.realm);
   await open('cosa-218');
-  assert.match(await page.locator('#date-label').textContent(), /^Kalendae Martiae 535 AUC/);
+  assert.match(await page.locator('#date-label').textContent(), /^Kalendae\sMartiae\s535\sAUC/);
   // The family purse opens the house.
   await page.locator('#purse').click();
   assert.equal(await page.locator('#modal-title').textContent(), 'Your house');
@@ -85,7 +85,7 @@ try {
   // A town opened in 197, when the calendar ran some twelve weeks ahead of the sun.
   await open('cosa-218', 1);
   const label = await page.locator('#date-label').textContent();
-  assert.doesNotMatch(label, /^Kalendae Martiae/, `Cosa in 197 opens on ${label}`); assert.match(label, /(Mai|Iun)\. 557 AUC/);
+  assert.doesNotMatch(label, /^Kalendae\sMartiae/, `Cosa in 197 opens on ${label}`); assert.match(label, /(Mai|Iun)\.\s557\sAUC/);
   assert.match(await page.locator('#date').getAttribute('data-tip'), /the calendar runs \d+ days ahead/);
   await page.locator('[data-view-level="hinterland"]').click(); await page.waitForTimeout(600);
   assert.deepEqual(errors, []);

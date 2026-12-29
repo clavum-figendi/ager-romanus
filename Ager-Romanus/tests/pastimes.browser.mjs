@@ -1,6 +1,7 @@
-// The title page's other pastimes as a player meets them: the submenu with its seven games, an evening of knucklebones with a knock at the
-// door, flashing fingers with the keys and in the dark, and the gladiators, fought to the end on both sides of the ropes. The fights are not
-// drawn between the pictures taken here, so that they go at their own speed where there is no graphics card.
+// The title page's other pastimes as a player meets them: the submenu with its eight pastimes, a play from its first line to its last, an
+// evening of knucklebones with a knock at the door, flashing fingers with the keys and in the dark, and the gladiators, fought to the end on
+// both sides of the ropes. The fights are not drawn between the pictures taken here, so that they go at their own speed where there is no
+// graphics card.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true }), url = process.env.GAME_URL || 'http://127.0.0.1:4173', wait = { timeout: 180000 }, DESK = { width: 1280, height: 800 }, PHONE = { width: 390, height: 844 };
@@ -20,7 +21,7 @@ try {
   for (const [size, touch] of [[DESK, false], [PHONE, true]]) {
     const { page, close } = await open(size, touch); assert.deepEqual(await page.locator('[data-pastime]').evaluateAll(bs => bs.map(b => b.dataset.pastime)), GAMES); assert.ok(await page.locator('.pastime img').evaluateAll(is => Promise.all(is.map(i => i.decode())).then(() => is.every(i => i.naturalWidth > 600)))); assert.ok(await fits(page)); await page.screenshot({ path: `artifacts/pastimes-${size.width}.png` });
     if (!touch) assert.ok(await page.evaluate(() => { const d = document.querySelector('.pastimes'); return d.scrollHeight <= d.clientHeight + 1; }), 'all eight are seen at once');
-    for (const id of GAMES) { await page.locator(`[data-pastime="${id}"]`).click(); await page.locator('.stage-plan [data-go]').waitFor(); assert.ok(await fits(page), id); if (id !== 'race') assert.ok(await page.locator('.stage-plan [data-go]').evaluate(b => b.getBoundingClientRect().bottom <= innerHeight), `${id}: the way in is on the screen`); await page.locator('.stage-plan [data-back]').click(); await page.locator('.pastimes').waitFor(); }
+    for (const id of GAMES) { await page.locator(`[data-pastime="${id}"]`).click(); await page.locator('.stage-plan [data-go]').waitFor(); assert.ok(await fits(page), id); assert.ok(await page.locator('.stage-plan [data-go]').evaluate(b => b.getBoundingClientRect().bottom <= innerHeight), `${id}: the way in is on the screen`); await page.locator('.stage-plan [data-back]').click(); await page.locator('.pastimes').waitFor(); }
     await page.locator('.pastimes [data-x]').click(); assert.equal(await page.locator('dialog[open]').count(), 0); await close();
   }
   // ── An afternoon at the play: any piece can be asked for, its lines are given in its own words, and the benches have the last one ──
