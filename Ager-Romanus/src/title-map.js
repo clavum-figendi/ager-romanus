@@ -3,7 +3,7 @@
 // Equirectangular, corrected for latitude 38°N.
 import { ico } from './icons.js';
 import { TOWNS } from './towns.js';
-import { OFFLINE_GEOGRAPHY } from '../content/geography/offline-geometry.js';
+import { ATLAS_GEOGRAPHY } from './atlas-data.js';
 
 const LON0 = -8, LON1 = 37, LAT0 = 46.9, LAT1 = 29.9, COS = 0.788, W = 560, K = W / ((LON1 - LON0) * COS), H = Math.round((LAT0 - LAT1) * K);
 export const project = (lon, lat) => [(lon - LON0) * COS * K, (LAT0 - lat) * K];
@@ -23,14 +23,12 @@ function thin(ring, tolerance) {
   }
   return pts.filter((_, i) => keep[i]);
 }
-// The data stops at 46°N: the land north of it, between the Atlantic and the Black Sea, is closed with plain blocks.
-const NORTH = [[-1.4, 30.2], [32.4, 35.1]];
 let coast = null;
 /** The land as one SVG path (built on first use). */
 function landPath() {
   if (coast !== null) return coast;
-  const parts = NORTH.map(([west, east]) => line([[west, 46.02], [west, 47.5], [east, 47.5], [east, 46.02]]) + 'Z');
-  for (const feature of OFFLINE_GEOGRAPHY.world.land.features) for (const polygon of feature.geometry.coordinates) {
+  const parts = [];
+  for (const feature of ATLAS_GEOGRAPHY.world.land.features) for (const polygon of feature.geometry.coordinates) {
     const ring = thin(polygon[0], .32);
     if (ring.length > 3) parts.push('M' + ring.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L') + 'Z');
   }

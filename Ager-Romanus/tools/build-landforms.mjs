@@ -1,4 +1,5 @@
-// The land round every real town as the 3D world shows it: node tools/build-landforms.mjs [--preview dir]
+// The land round every real town as the 3D world shows it: node tools/build-landforms.mjs [--preview dir] [place …]
+// With places named, only their sheets are drawn again and the others stay as they are.
 //
 // The rules know a town and its fields as a map of 96 by 96 parcels, which stands for several kilometres of country drawn
 // closer together. This finds, for each town, by how much and round which point the measured country has to be drawn
@@ -7,7 +8,7 @@
 // walls on a clear day stands on the horizon at its true bearing. Heights keep the angle at which they are seen, times LIFT.
 //
 // Sources: the relief sheets of tools/colony-relief.py (Mapzen Terrain Tiles), Natural Earth coasts, ancient-coast.js.
-import { writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -82,19 +83,19 @@ function sheet(land, { k, dx, dz }, { reach, n }, level) {
 }
 const packed = heights => { const d = new Int16Array(heights.length); for (let i = 0, last = 0; i < heights.length; i++) { d[i] = heights[i] - last; last = heights[i]; } return deflateSync(Buffer.from(d.buffer), { level: 9 }).toString('base64'); };
 
-export async function buildLandforms({ preview = null } = {}) {
-  const lines = [], seen = new Set();
+export async function buildLandforms({ preview = null, only = [] } = {}) {
+  const file = fileURLToPath(new URL('../content/geography/landforms.js', import.meta.url)), lines = new Map(), seen = new Set();
+  if (only.length) for (const [line, id] of (await readFile(file, 'utf8')).matchAll(/^ "([a-z-]+)":\[.*?\](?=,?$)/gm)) lines.set(id, line);
   for (const scenario of scenarios) {
     const w = startCampaign(scenario, { seed: 240 }), place = placeForWorld(w);
-    if (!place || seen.has(place.id) || scenario === 'generated-colony' || !Number.isFinite(place.lon)) continue; seen.add(place.id);
+    if (!place || seen.has(place.id) || scenario === 'generated-colony' || !Number.isFinite(place.lon) || only.length && !only.includes(place.id)) continue; seen.add(place.id);
     const forum = w.map.tiles.find(t => t.building?.type === 'forum'), centre = { x: forum.x + .5, y: forum.y + .5 };
     const land = country(place), fitted = fit(w.map, land, centre), level = LEVEL[place.id] ?? 0;
     const near = sheet(land, fitted, NEAR, level), far = sheet(land, fitted, FAR, level);
-    lines.push(` ${JSON.stringify(place.id)}:[${JSON.stringify([fitted.k, fitted.dx, fitted.dz, level])},"${packed(near)}","${packed(far)}"]`);
+    lines.set(place.id, ` ${JSON.stringify(place.id)}:[${JSON.stringify([fitted.k, fitted.dx, fitted.dz, level])},"${packed(near)}","${packed(far)}"]`);
     console.log(place.id.padEnd(12), `${fitted.k} m to a parcel, shifted ${fitted.dx}, ${fitted.dz}; seas overlap ${fitted.overlap ?? '(inland)'}; highest ${(Math.max(...near) / UNIT).toFixed(1)} near, ${(Math.max(...far) / UNIT).toFixed(1)} far`);
     if (preview) { await mkdir(preview, { recursive: true }); await writeFile(resolve(preview, `${place.id}.json`), JSON.stringify({ near: [...near], far: [...far], centre, tiles: w.map.tiles.map(t => t.building ? 6 : t.road ? 5 : { water: 0, grass: 1, field: 2, forest: 3, hill: 4 }[t.terrain] ?? 7).join('') })); }
   }
-  const file = fileURLToPath(new URL('../content/geography/landforms.js', import.meta.url));
-  await writeFile(file, `// The country round each town out to the horizon, in parcels of the scene · tools/build-landforms.mjs\nexport const SHEETS=Object.freeze({unit:${UNIT},near:${JSON.stringify(NEAR)},far:${JSON.stringify(FAR)}});\nexport default {\n${lines.join(',\n')}\n};\n`);
+  await writeFile(file, `// The country round each town out to the horizon, in parcels of the scene · tools/build-landforms.mjs\nexport const SHEETS=Object.freeze({unit:${UNIT},near:${JSON.stringify(NEAR)},far:${JSON.stringify(FAR)}});\nexport default {\n${[...lines.values()].join(',\n')}\n};\n`);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) { const i = process.argv.indexOf('--preview'); await buildLandforms({ preview: i > 0 ? process.argv[i + 1] : null }); }
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) { const args = process.argv.slice(2), i = args.indexOf('--preview'), [, preview = null] = i < 0 ? [] : args.splice(i, 2); await buildLandforms({ preview, only: args }); }

@@ -1,13 +1,21 @@
 // Offline historical geography. Source/rights details belong in Civilopedia/Credits.
 import { ATLAS_PLACES as places } from '../content/geography/places.js';
 import { OFFLINE_GEOGRAPHY } from '../content/geography/offline-geometry.js';
+import { NORTHERN_LAND } from '../content/geography/northern-land.js';
 import { FRONTIER_PLACES } from '../content/geography/frontier-places.js';
 // Campaigns run from 273 to 36 BCE: places that endured stay on the map through
 // the late Republic; Carthage and Corinth leave it when Rome destroys them in 146.
 const DESTROYED = { carthago: 146, korinthos: 146 };
 export const ATLAS_PLACES = Object.freeze([...places.map(p => p.period.toBCE === 200 ? Object.freeze({ ...p, period: Object.freeze({ ...p.period, toBCE: DESTROYED[p.id] ?? 30 }) }) : p), ...FRONTIER_PLACES]);
-export const COAST_DATA = OFFLINE_GEOGRAPHY;
-export const ATLAS_GEOGRAPHY = OFFLINE_GEOGRAPHY;
+/** The outline was cut off at 46° N, through Gaul and the neck of Crimea. The land beyond is joined on along the cut, so that no map draws a sea there. */
+function carriedNorth(world) {
+  const [first, ...others] = world.land.features, polygons = first.geometry.coordinates, holding = lon => polygons.findIndex(([ring]) => ring.some(p => p[0] === lon && p[1] === 46));
+  const main = holding(-1.102852), crimea = holding(34.852571), [coast] = polygons[main], [round] = polygons[crimea], { west, east, islands } = NORTHERN_LAND, [w, s, e] = world.bounds;
+  const joined = [...coast.slice(0, -1), ...west, round.at(-2), ...round.slice(0, -2), ...east, coast[0]], coordinates = [...polygons.map((p, i) => i === main ? [joined] : p).filter((_, i) => i !== crimea), ...islands.map(ring => [ring])];
+  return { ...world, bounds: [w, s, e, 48.5], land: { ...world.land, features: [{ ...first, geometry: { ...first.geometry, coordinates } }, ...others] } };
+}
+export const COAST_DATA = { ...OFFLINE_GEOGRAPHY, world: carriedNorth(OFFLINE_GEOGRAPHY.world) };
+export const ATLAS_GEOGRAPHY = COAST_DATA;
 export const ATLAS_CREDITS = Object.freeze([
  {id:'regional-relief',what:'Relief of the regional maps',label:'Mapzen · Copernicus/EU-DEM · USGS · NOAA',rights:'Open terrain data; provider notices apply',url:'https://registry.opendata.aws/terrain-tiles/',licenseUrl:'https://land.copernicus.eu/en/data-policy',changes:'Produced using Copernicus data and information funded by the European Union — EU-DEM layers. Generated using European Union’s Copernicus Land Monitoring Service information. Nine tiles decoded and resampled into measured relief; artistic hillshade and colors added. USGS SRTM/GMTED2010 and NOAA ETOPO1 credit retained. No institutional endorsement; modern relief does not establish exact ancient coastlines.'},
  {id:'world-heights',what:'Heights of the world map',label:'Mapzen terrain tiles, as resampled for pvlib python',rights:'Open terrain data; provider notices apply',url:'https://github.com/pvlib/pvlib-python',licenseUrl:'https://registry.opendata.aws/terrain-tiles/',changes:'The altitude table of pvlib python 0.16.2 (© pvlib python contributors, BSD 3-clause), cropped to the Mediterranean, smoothed and stored in 256 steps.'},

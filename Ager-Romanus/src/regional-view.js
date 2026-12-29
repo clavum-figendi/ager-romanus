@@ -168,7 +168,7 @@ export class RegionalView extends AtlasView{
   engraveSea(c,this.width,this.height);
   this.rippleLayer??=document.createElement('canvas');engraveCoast(c,coast,this.rippleLayer,this.dpr,world?.5:1);
   c.fillStyle='#99a36f';c.fill(coast,'evenodd');c.save();c.clip(coast,'evenodd');
-  const raster=world?relief('world',()=>reliefImage({bounds:[-11,27,40,48],features:LAND,width:1400,elevation:worldElevation(),shade:1.1})):profile?relief(placeForWorld(this.world).id,()=>{const [w,s,e,n]=profile.bounds,dw=(e-w)*.5,dh=(n-s)*.5;return reliefImage({bounds:[w-dw,s-dh,e+dw,n+dh],features:LAND,width:1250,elevation:measuredRelief(placeForWorld(this.world).id,true)?.sample??profileElevation(profile),shade:1.5,fade:false});}):null;
+  const raster=world?relief('world',()=>reliefImage({bounds:[-11,27,40,49],features:LAND,width:1400,elevation:worldElevation(),shade:1.1})):profile?relief(placeForWorld(this.world).id,()=>{const [w,s,e,n]=profile.bounds,dw=(e-w)*.5,dh=(n-s)*.5;return reliefImage({bounds:[w-dw,s-dh,e+dw,n+dh],features:LAND,width:1250,elevation:measuredRelief(placeForWorld(this.world).id,true)?.sample??profileElevation(profile),shade:1.5,fade:false});}):null;
   if(raster){const [w,s,e,n]=raster.bounds,a=this.project(w,n),b=this.project(e,s);c.imageSmoothingEnabled=true;c.drawImage(raster.image,a.x,a.y,b.x-a.x,b.y-a.y);}
   else{if(!this.terrain)this.buildTerrain();const [w,s,e,n]=REGIONAL_BOUNDS,a=this.project(w,n),b=this.project(e,s);c.imageSmoothingEnabled=true;c.drawImage(this.terrain,a.x,a.y,b.x-a.x,b.y-a.y);}
   if(!world){const elevation=raster?(lon,lat)=>raster.sample(lon,lat):terrainElevation;this.fields(c,elevation);this.woods(c,elevation);}
