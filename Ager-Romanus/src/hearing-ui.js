@@ -21,8 +21,7 @@ function picture(w, page) {
 }
 
 const status = (w, page) => page.stage === 'wait' ? 'Return ' + inDays(w, page.due) :
-  page.stage === 'end' ? 'Read past judgements' : page.stage === 'return' ? 'They have returned' :
-  page.stage === 'witness' ? 'Hear the dispute' : 'Resume the hearing';
+  page.stage === 'end' ? 'Read past judgements' : page.stage === 'return' ? 'They have returned' : 'Resume the hearing';
 
 /** The same entrance on the desk and at home, with no simulation work in a frame loop. */
 export function hearingLink(w, page = hearingView(w)) {

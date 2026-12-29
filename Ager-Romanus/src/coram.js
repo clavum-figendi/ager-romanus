@@ -19,6 +19,8 @@ const PLACES = [
 ];
 /** The petitions of the older books are brought to the council house; some are plainly about somewhere else. */
 const PETITIONS = Object.freeze({ harvest: 'field', woodland: 'field', 'foreign-ship': 'shore', washout: 'field', wolves: 'field', 'grain-fleet': 'shore', wreck: 'shore', omen: 'temple', portent: 'temple', players: 'forum', earthquake: 'forum', flood: 'shore', tempest: 'shore', locusts: 'field', threat: 'gate', murrain: 'field', 'peer-refugees': 'gate', 'army-winter': 'gate', 'army-march': 'gate', 'crop-damage': 'field', sanctuary: 'field', colonists: 'gate', captives: 'forum', festival: 'temple', 'caravan-arrives': 'forum', 'grain-dealers': 'forum' });
+/** Where those are heard who wait for you at a place of their own and not at your house. */
+const VENUES = Object.freeze({ field: 'field', market: 'forum', workshop: 'forum', granary: 'forum', gate: 'gate', quay: 'shore', temple: 'temple' });
 export const SETS = Object.freeze(['atrium', 'curia', 'forum', 'temple', 'shore', 'gate', 'field']);
 export const setFor = place => PLACES.find(([re]) => re.test(place))?.[1] ?? 'field';
 /**
@@ -26,7 +28,7 @@ export const setFor = place => PLACES.find(([re]) => re.test(place))?.[1] ?? 'fi
  * (Horace, Epistles 2.1.103-105; the custom is older). Once you have gone, it is where it is.
  */
 export function placeOf(w, c) {
-  const place = view(w, c)?.place ?? c.place ?? '';
+  const v = view(w, c), place = v?.place ?? c.place ?? ''; if (v?.where) return VENUES[v.where] ?? 'atrium';
   if (c.kind === 'petition') return c.seen ? PETITIONS[c.data.kind] ?? 'curia' : 'curia';
   return c.seen ? setFor(place) : ['curia', 'temple'].includes(setFor(place)) ? setFor(place) : 'atrium';
 }

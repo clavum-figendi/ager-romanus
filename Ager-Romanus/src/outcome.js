@@ -14,7 +14,7 @@ import { poorFood } from './polity/purposes.js';
 import { aimsFor } from './polity/aims.js';
 
 /** How often an order is tried, and how often once the tries have disagreed. */
-const TRIES = 3, MORE = 9, SEEDS = 2147483647;
+const TRIES = 5, MORE = 9, SEEDS = 2147483647;
 /** The odds of a change that came every time, when others just like it did not: the lot fell on it, and need not. */
 const DRAWN = 90;
 /** How many answers are kept for one state of the town: more than any page asks for. */

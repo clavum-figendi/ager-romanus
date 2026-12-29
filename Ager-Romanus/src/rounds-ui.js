@@ -231,5 +231,11 @@ export function createRounds({ renderer, world, definitions, reduced, notify, cu
     if (showing === 'hearing' && (frameWidth !== innerWidth || frameHeight !== innerHeight)) faceGuests(at);
     if (showing === 'road') updateRoad(at);
   }
-  return { begin, close, track, here, meetingPlace, interiorLinks, get active() { return !!card; }, get hearing() { return showing === 'hearing' ? stop.id : null; } };
+  /** Those whom you have met go on to a private hearing: you stand where they are already. */
+  function passOn(from, scene, page) {
+    const last = places.get(world());
+    if (last?.id === from && scene === 'private-hearing' && page?.venue === last.where) places.set(world(), { ...last, id: scene, step: page.kind });
+    close();
+  }
+  return { begin, close, passOn, track, here, meetingPlace, interiorLinks, get active() { return !!card; }, get hearing() { return showing === 'hearing' ? stop.id : null; } };
 }

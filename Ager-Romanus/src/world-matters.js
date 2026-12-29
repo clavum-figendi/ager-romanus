@@ -28,7 +28,8 @@ export function onTheMap(w) {
     const v = view(w, c); return v ? [{ id: c.id, at: c, title: v.title, place: v.place ?? c.place, due: c.due, person: people(w, c)[0], icon: c.kind === 'petition' ? 'petition' : 'council', mine: isYours(w, c), grave: !!v.grave }] : [];
   });
   const h = hearingView(w); if (h && !['wait', 'end'].includes(h.stage)) marks.push({ id: 'private-hearing', at: { id: 'private-hearing', where: h.venue ?? 'own' }, title: h.title, place: h.venueLabel ?? h.place, due: h.due, person: h.parties[0], icon: 'domus', mine: true, action: 'private-hearing' });
-  const s = sealView(w); if (s?.phase === 'offer') marks.push({ id: 'under-seal', at: { id: 'under-seal', where: 'market' }, title: s.title, place: s.place, due: s.due, person: s.person && personOf(w, s.person), icon: 'amphora', mine: true, action: 'under-seal' });
+  // While the broker stands at your door he is not at the market as well.
+  const s = all.some(c => c.kind === 'sealed-lot') ? null : sealView(w); if (s?.phase === 'offer') marks.push({ id: 'under-seal', at: { id: 'under-seal', where: 'market' }, title: s.title, place: s.place, due: s.due, person: s.person && personOf(w, s.person), icon: 'amphora', mine: true, action: 'under-seal' });
   // Before a vote the forum itself is waiting for you.
   const poll = voteAhead(w); if (poll && w.constitution.walked <= w.day && yourCandidate(w, poll.office) && inTown(w, you(w))) marks.push({ id: 'walk', at: { id: 'walk', where: 'forum' }, title: 'Walk the forum', place: `The vote for ${titleIn(w, poll.office)}`, due: poll.day, person: null, icon: 'laurel', mine: true, action: 'walk-forum' });
   return marks;

@@ -27,6 +27,7 @@ import { callToArms, partSource } from './raids.js';
 import { deed, fades, suffers, thanked } from './absence.js';
 import { PURPOSES } from './purposes.js';
 import { TOWN_MATTERS } from './matters-town.js';
+import { privateDay } from './private-matters.js';
 
 const gov = w => w.constitution;
 // ── The day ── four parts: dawn, morning, afternoon, evening. Costs are whole parts, taken when something begins.
@@ -81,10 +82,14 @@ const KNOWN = new Set(('guardian/near guardian/far legacy/fight divorce/end divo
 const untold = o => o.closed ? o : { ...o, text: '', after: o.text };
 /** How firmly a petition stands: its passages tell part of it, unless it may come to any town or they only tell of something like it. */
 const firmness = (kind, source) => { const p = REALM_PETITIONS[kind]; return p && !p.town && !p.yearBCE || !vouches(source) ? 'inferred' : 'partly'; };
+/** Where a matter is about, as its step says or the whole of it. */
+const placeName = (w, c) => { const place = stepOf(c).place ?? matter(c).place; return typeof place === 'function' ? place(w, c) : place; };
 export function view(w, c) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: 'The council house', source: source || null, sure: firmness(d.kind, source), fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
-  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(x => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN.has(`${c.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
+  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: placeName(w, c), where: m.where?.(w, c), source: partSource(c) ?? (typeof m.source === 'function' ? m.source(w, c) : m.source), fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(x => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN.has(`${c.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
 }
+/** An answer that takes no part of the day by itself. */
+const light = (w, c, id) => c && c.kind !== 'petition' && optionsOf(w, c).some(o => o.id === id && o.light);
 /** Somebody who has come to you: you need not go anywhere to hear him. */
 export const atHome = c => !!matter(c)?.home;
 /** What happens if nobody does anything, in words. */
@@ -123,8 +128,8 @@ export const isYours = (w, c) => c.owner === you(w);
 export const mayspeak = (w, c) => { const a = affairNow(w, c); return a !== 'house' && !isYours(w, c) && (personOf(w, you(w))?.roles.includes('council') || rights(w, you(w), a).propose || gov(w).phase === 'roman-rule'); };
 export function open(w, kind, data, ctx, scene = null) {
   const m = MATTERS[kind], cause = `${kind}:${w.day}`; if (w.desk.cases.some(c => c.state !== 'settled' && c.kind === kind)) return null;
-  const c = { id: `case-${gov(w).nextCase++}`, kind, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: '', place: m.place, opened: w.day, due: w.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: '', households: [], witnesses: [], facts: [], state: 'open', outcome: null, step: 0, seen: false, word: null, data: { ...(m.data?.(w) ?? {}), ...data, ...scene } };
-  note(w, kind, scene?.stage);
+  const c = { id: `case-${gov(w).nextCase++}`, kind, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: '', place: '', opened: w.day, due: w.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: '', households: [], witnesses: [], facts: [], state: 'open', outcome: null, step: 0, seen: false, word: null, data: { ...(m.data?.(w) ?? {}), ...data, ...scene } };
+  c.place = placeName(w, c); note(w, kind, scene?.stage);
   c.petitioner = Object.values(c.data).find(v => typeof v === 'string' && personOf(w, v)) ?? null; c.witnesses = Object.values(c.data).filter(v => typeof v === 'string' && personOf(w, v)).slice(0, 4);
   place(w, c); trim(w); w.desk.cases.push(c); announce(w, c, ctx); return c;
 }
@@ -254,7 +259,7 @@ export function deskDay(w, ctx) {
     if (!isYours(w, c) && isPerson(c.owner) && !personOf(w, c.owner)) c.owner = ownerOf(w, affair);
     if (isYours(w, c)) {
       if (w.day > c.opened && inTown(w, you(w)) && byCustom(w, c, ctx)) continue;
-      const m = collides(w, c) ? null : mandateFor(w, affair), delegate = m && personOf(w, m.to);
+      const m = collides(w, c) || matter(c)?.personal ? null : mandateFor(w, affair), delegate = m && personOf(w, m.to);
       if (delegate && inTown(w, delegate.id) && rules.civic_delegate(w.day, c.opened, c.due, grave, m.report === 'after', m.report === 'ask')) {
         const id = delegated(w, c, m, delegate, ctx); if (id) { settleCase(w, c, id, you(w), { ...ctx, delegated: true, hand: delegate.id }); m.log.push({ caseId: c.id, option: id, day: w.day }); if (m.log.length > 12) m.log.shift(); continue; }
       }
@@ -265,6 +270,7 @@ export function deskDay(w, ctx) {
   let busy=0;
   for(const c of w.desk.cases)if(c.state!=='settled' && isYours(w,c))busy++;
   tell(w, TALES, (kind, scene) => open(w, kind, {}, ctx, scene), busy, DATED);
+  privateDay(w, busy, (kind, data) => open(w, kind, data, ctx));
   for (const m of w.desk.mandates) if (!personOf(w, m.to) && m.successor && personOf(w, m.successor)) { m.to = m.successor; m.successor = null; }
   w.desk.mandates = w.desk.mandates.filter(m => personOf(w, m.to));
   // Open decrees are carried out by whoever holds the office; yours wait for you, or for the one you named.
@@ -319,7 +325,7 @@ export const SCOPES = Object.freeze([...['spend', 'works', 'lease', 'market', 'l
 export const orders = {
   'polity.case': {
     syntax: c => Object.keys(c).length === 5 && text(c.case) && Object.hasOwn(WAYS, c.way) && (c.option === '' || text(c.option)) && (c.person === '' || text(c.person)),
-    parts: (w, c) => { const k = w.desk.cases.find(x => x.id === c.case); return c.way === 'write' && k?.seen || c.way === 'decide' && k?.seen ? 0 : c.way === 'go' && k && atHome(k) ? 1 : WAYS[c.way]; },
+    parts: (w, c) => { const k = w.desk.cases.find(x => x.id === c.case); return c.way === 'write' && k?.seen || c.way === 'decide' && (k?.seen || light(w, k, c.option)) ? 0 : c.way === 'go' && k && atHome(k) ? 1 : WAYS[c.way]; },
     issue(w, c, ctx) {
       const k = openCases(w).find(x => x.id === c.case); if (!k) return no('NOT_ASKED', 'That matter is closed.');
       if (c.way === 'go') return !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away from the town.') : k.seen ? no('BLOCKED', 'You have been there.') : !worthGoing(w, k) ? no('BLOCKED', 'There is nothing there that you have not been told.') : null;

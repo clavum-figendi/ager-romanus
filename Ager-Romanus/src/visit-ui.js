@@ -28,7 +28,7 @@ export const people = (w, c) => [...new Set([c.data.man, c.petitioner, ...c.witn
 const guise = (w, p) => ageOf(w, p) < 14 ? 'child' : p.sex === 'f' ? 'woman' : p.roles.includes('council') ? 'citizen' : 'man';
 /** The figures on the spot: those whose matter it is, and somebody who has stopped to listen. */
 export const company = (w, named) => [...named.map(p => guise(w, p)), 'man', 'woman', 'man'].slice(0, Math.min(MOST, Math.max(3, named.length + 1)));
-export const meetingPlace = (c, v) => c.kind === 'petition' ? ABOUT[c.data.kind] ?? 'forum' : placeOf(v.place ?? c.place);
+export const meetingPlace = (c, v) => v?.where ?? (c.kind === 'petition' ? ABOUT[c.data.kind] ?? 'forum' : placeOf(v.place ?? c.place));
 
 /** Turns a view until no roof stands between the eye and the people in it: the first of the ways round that is open, else the one least shut. */
 function inSight(w, at, to) {

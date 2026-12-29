@@ -8,6 +8,7 @@ import { effects, inquestView, parties } from '../src/polity/inquest.js';
 import { grainCase, priceOf, rulings } from '../src/grain-case.js';
 import { tie } from '../src/polity/people.js';
 import { hearingView } from '../src/polity/hearing.js';
+import { hearingList } from '../src/polity/local-testimony.js';
 import { HOUSE, personOf, you } from '../src/polity/state.js';
 import { freeParts } from '../src/polity/desk.js';
 
@@ -80,7 +81,7 @@ test('no future bookings, forged amounts, repeated evidence, skipped files or ab
   w.peers.visit = {};
   assert.equal(command(w, read(0, 1)).code, 'NOT_PRESENT');
   w.peers.visit = null;
-  submit(w, hearingView(w).choices[0].command);
+  submit(w, { type: 'polity.hearing', kind: hearingList(w)[0], act: 'first', revision: 2 });
   submit(w, read(0, 1));
   assert.equal(command(w, read(0, 1)).ok, false);
   assert.equal(command(w, { ...wrong, amount: 31 }).ok, false);

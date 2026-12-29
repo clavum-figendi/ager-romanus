@@ -92,6 +92,10 @@ export function inquestView(w, requested) {
     standing: r.verdict === null ? 0 : change(r.score) };
 }
 
+/** What a sale was for, and the next one that nobody has settled, with those whom it concerns: null when all four are. */
+export const saleOf = context;
+export function nextSale(w) { const { next } = inquestView(w) ?? {}; return next < 4 ? { file: next, ...parties(w, next) } : null; }
+
 export const INQUEST_ORDER = {
   syntax,
   parts: () => 1,

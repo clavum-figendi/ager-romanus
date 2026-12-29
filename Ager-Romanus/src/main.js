@@ -58,6 +58,7 @@ import {canonicalHash,lower,upper} from './kernel.js';
 import {hearOffer, marketLink} from './seal-ui.js';
 import {sealView, sealPhase} from './polity/seal.js';
 import { hearingDue, hearingView, HEARING_INTERVAL } from './polity/hearing.js';
+import { sceneAfter } from './polity/private-matters.js';
 import { hearingLink, showHearing } from './hearing-ui.js';
 import {showCampaignBriefing} from './campaign-briefing.js';
 import { prepareCountry } from './hinterland-geo.js';
@@ -1578,7 +1579,7 @@ function showAdvice(guide, tip) {
   const page = personal && hearingView(world);
   const links = [];
   if (page && page.stage !== 'end') {
-    const label = due == null ? page.stage === 'witness' ? 'Hear a dispute' : 'Resume hearing' : due <= world.day ? 'They return' : 'Return in ' + (due - world.day) + 'd';
+    const label = due == null ? 'Resume hearing' : due <= world.day ? 'They return' : 'Return in ' + (due - world.day) + 'd';
     links.push(`<button data-action="private-hearing">${ico('council',18)} ${label}</button>`);
   }
   if (personal && renderer.enterWalk) links.push(`<button data-action="rounds">${ico('walk',18)} Make the rounds</button>`);
@@ -2127,7 +2128,10 @@ function issue(cmd) {
     if (told) result.said = `${told.title}. ${told.text}`;
     // The next leaf of a hearing carries its own account. A second answer card
     // under the native dialog would intercept the first click back in town.
-    if (!['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event, was ? changedHTML(world, since(world, was)) : '')) showMoves(cmd, moves, result.said);
+    // Whoever is heard at the door leads on to a scene of his own.
+    const scene = sceneAfter(world, cmd);
+    if (scene) leadOn(scene, cmd.case);
+    else if (!['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event, was ? changedHTML(world, since(world, was)) : '')) showMoves(cmd, moves, result.said);
     // Whoever gave the order may say it better: only when nobody has spoken is it confirmed here.
     setTimeout(() => { if (spoken === heard && !$('#answer-card,.stage,dialog[open]') && !visit.at && !(cmd.way === 'go' && rounds.hearing === cmd.case)) notify(doneWords(world, cmd, label)); });
     if (panel && ['import','convoy'].includes(cmd.type) && news.trips.length) {
@@ -2231,6 +2235,7 @@ function faceToFace(id, resume = null) {
   const back = () => renderer.setVisible?.(viewLevel === 'city' && !pendingScene);
   runCoram({ world: () => world, first: id, issue, settings, sound, onDone({ reason, heard }) {
     back(); watched = marksOf(world); updateHUD(true);
+    if (reason === 'scene') return;
     if (from) { openPanel(from); $('#modal-body').scrollTop = line; } else if (resume && reason === 'done' && heard && !world.fate.town && !world.fate.house) { ({ quiet } = resume); paused = false; updateHUD(); }
     else $('#world')?.focus({ preventScroll: true });
   } }).catch(err => { recovery.error('coram', err); back(); });
@@ -2789,7 +2794,7 @@ function renderPolity(body) {
   if (['day', 'desk'].includes(panel) && !remote.view && !lessonOf(world)) {
     const street = panel === 'day' && sceneArtURL('market-day');
     const rounds = renderer.enterWalk && partOpen('rounds') ? `<button type="button" class="rounds-link" data-action="rounds">${street ? `<img alt="" src="${street}">` : ''}${ico('walk', 28)}<span><strong>Make the rounds</strong><small>Meet people in the streets</small></span>${ico('forward', 18)}</button>` : '';
-    const hearing = partOpen('hearing') ? hearingLink(world) : '';
+    const hearing = hearingLink(world);
     if (rounds || hearing) {
       const row = `<div class="day-scenes">${hearing}${rounds}</div>`;
       if (panel === 'day') body.querySelector('.pl-parts').insertAdjacentHTML('afterend', row);
@@ -2819,7 +2824,9 @@ const cards = createCards({ world: told, paint: paintPeople });
 document.addEventListener('toggle', ev => { if (ev.target.open && ev.target.querySelector?.('.pl-terms')) fillTerms(ev.target, told, linkIn); }, true);
 /** What stops the clock under a constitution: a new matter for you, an ending, a change of government, a vote just taken in which your house stood. */
 let watched = null;
-const marksOf = w => ({ cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, turned: w.constitution.turned?.day ?? -1, seen: new Set(w.desk.cases.filter(c => c.seen).map(c => `${c.id}:${c.step}`)), end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
+/** How many disputes have been brought before you. */
+const heardSoFar = w => w.constitution.hearings?.length ?? 0;
+const marksOf = w => ({ heard: heardSoFar(w), cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, turned: w.constitution.turned?.day ?? -1, seen: new Set(w.desk.cases.filter(c => c.seen).map(c => `${c.id}:${c.step}`)), end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
 function watchPolity() {
   if (!ruled()) { watched = null; return; }
   const now = marksOf(world), before = watched; watched = now; if (!before) return;
@@ -2831,6 +2838,11 @@ function watchPolity() {
   const gone = world.desk.cases.find(c => c.seen && !before.seen.has(`${c.id}:${c.step}`)); if (gone) {
     if (quiet === true && !reading()) { halt(); goAndSee(gone); return; }
     notify('Your appointment is over. The account is at your desk.', false, 'petition');
+  }
+  // You had put off two households until today, and they have come.
+  if (now.heard > before.heard) {
+    if (quiet === true && !reading()) { halt(); openHearing(); return; }
+    notify('Two households are waiting to be heard. Find the hearing at your desk.', false, 'petition');
   }
   // The vote on what you brought stops the days, and somebody says how it went. Other answers wait for a quiet moment.
   if (world.constitution.nextAnswer > answered && !reading() && !panel && (!walking() || quiet === true)) {
@@ -3496,6 +3508,18 @@ function openHearing() {
   }, { here, walk, clock: updateBusinessClock });
   updateHUD();
 }
+/** The short measure, in the store or on its page. */
+function openInquest() {
+  if (panel) closePanel();
+  if (!remote.view) { quiet = false; markElapsed(false); inquest.show(); updateHUD(); }
+}
+const LEADS = Object.freeze({ 'private-hearing': openHearing, 'under-seal': openSeal, inquest: openInquest });
+/** From an answer at the door to what it is about: once the page, the card or the room in which it was given has made way. */
+function leadOn(scene, from) {
+  answered = world.constitution.nextAnswer; if (watched) watched.heard = heardSoFar(world);
+  rounds.passOn(from, scene, hearingView(world));
+  setTimeout(() => { if (!started || !ruled() || $('dialog[open]')) return; matters.close(true); $('#answer-card')?.remove(); LEADS[scene](); });
+}
 function openStory() {
   if (!mayStage(occupied() || (storyClock(world) ? '' : 'There is no embassy to hear now.'))) return;
   if (panel) closePanel();
@@ -3682,9 +3706,7 @@ async function action(name, el = null) {
     case 'rounds': makeRounds(el?.dataset.case); break;
     case 'walk-enter': toggleIndoors(); break;
     case 'inquest':
-      if (panel) closePanel();
-      if (!remote.view) { quiet = false; markElapsed(false); inquest.show(); updateHUD(); }
-      break;
+      openInquest(); break;
     case 'audience': holdAudience(); break;
     case 'house-fold': { houseFolded = !houseFolded; const card = $('#walk-house'), b = card.querySelector('.walk-fold'); card.classList.toggle('folded', houseFolded); b?.setAttribute('aria-expanded', String(!houseFolded)); b?.setAttribute('aria-label', `${houseFolded ? 'Show' : 'Hide'} the account of this house`); renderer.canvas.focus(); break; }
     case 'walk-here': walkToParcel(Number(el?.dataset.tile)); break;

@@ -22,6 +22,7 @@ import { changedHTML, fillTerms, stockHTML } from './outcome-ui.js';
 import { outcome, since, snapshot } from './outcome.js';
 import { linkWords, partsOf } from './about-words.js';
 import { basis } from './surety.js';
+import { sceneAfter } from './polity/private-matters.js';
 
 /** Where nothing can be drawn in the round, a painting of the place stands behind the words. */
 const PAINTING = { atrium: 'housing', curia: 'curia', forum: 'forum', temple: 'temple', shore: 'landing', gate: 'tower', field: 'farm' };
@@ -97,6 +98,8 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   function decide(id) {
     if (c.kind === 'charge' && ['plead', 'patron'].includes(id)) { const r = validateCommand(world(), orderFor(id)); if (r.ok) defend(id); else shake(id, r.message); return; }
     const before = tie(personOf(world(), s.speaker.id) ?? { ties: {} }, HOUSE), mark = world().constitution.nextAnswer, was = snapshot(world()), r = issue(orderFor(id)); if (!r.ok) { shake(id, r.message); return; }
+    // What is heard next is heard elsewhere: he goes ahead.
+    if (sceneAfter(world(), orderFor(id))) { leave('scene'); return; }
     const w = world(), man = personOf(w, s.speaker.id), moved = man && !s.teller ? tie(man, HOUSE) - before : 0, list = w.constitution.answers.filter(a => a.id >= mark), a = list.find(x => x.mine) ?? list.at(-1) ?? null, option = s.options.find(o => o.id === id);
     heardToday.count++; if (r.day > w.day || !a) { close('It is set down', w.events[0]?.text ?? '', option.label); return; }
     const mood = s.teller ? moodOf(0) : moodOf(moved); scene?.mood(mood); shoot('close'); sound.cue?.(moved > 2 ? 'order' : 'open'); if (OPEN_AIR.has(s.set) || s.set === 'curia') noise.crowd(.5, .1);
