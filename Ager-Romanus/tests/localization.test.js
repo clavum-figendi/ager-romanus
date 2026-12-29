@@ -248,3 +248,10 @@ test('reports agree with the speakers and keep the sign of a penalty', async () 
     assert.equal(t(captives.replace('{0}', 7)), messages[captives].replace('{0}', 7));
   }
 });
+test('rows of names and of decrees are translated whole, whatever stands before them', async () => {
+  for (const code of ['fr', 'es', 'it', 'de']) {
+    const messages = (await import(`../src/locales/${code}.js`)).default, t = translator(code, messages), and = messages.and, small = s => code === 'de' ? s : s[0].toLowerCase() + s.slice(1);
+    for (const row of ['Lyson and Polemarchos', 'Aulus Titinius Labeo and Gaius Macolnius', 'Lucius Valgius, Aulus Manlius Torquatus and Gaius Sempronius Blaesus II']) assert.equal(t(row), row.replace(' and ', ` ${and} `));
+    assert.equal(t('Marcus Cluvius, duumvir: public yards and pits, gravel road.').split(/: | : |: /)[1], `${messages['public yards and pits']}, ${small(messages['Gravel road'])}.`);
+  }
+});

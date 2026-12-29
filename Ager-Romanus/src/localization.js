@@ -15,6 +15,8 @@ const articles = {
 const quotes = { fr: ['«\u00a0', '\u00a0»'], de: ['„', '“'] }, word = /[a-zA-Z]+/g;
 const sentenceEnd = /[.!?] [A-Z“]/;
 const names = new Set(Object.values(LATIN_NAMES));
+/** Names in a row: words with a capital each, commas between them and a conjunction. */
+const NAMES = /^\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*(?:(?:, | and )\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*)+$/u;
 /** A Roman date, with or without the year of the city and the Gregorian date in brackets. */
 const ROMAN = new RegExp(`^(${ROMAN_DAY})( \\d+ AUC)?(?: \\((.+)\\))?$`);
 
@@ -165,9 +167,9 @@ export function translator(code, messages, useLatin = false) {
       }
       return blocks.join(' ');
     }
-    // Election tallies use a final conjunction between names or voting groups.
+    // Lists of names and of voting groups have a final conjunction.
     const last = s.lastIndexOf(' and ');
-    if (last > 0 && (s.includes('(they listen to ') || /^[A-Z][a-z]+ [A-Z][a-z]+(?:, | and )/.test(s))) {
+    if (last > 0 && (s.includes('(they listen to ') || NAMES.test(s))) {
       return inner(s.slice(0, last)) + ' ' + (lookup('and') || 'and') + ' ' + inner(s.slice(last + 5));
     }
     if (s.includes(' (they listen to ') && s.includes('), '))
@@ -188,6 +190,9 @@ export function translator(code, messages, useLatin = false) {
     const edge = s.match(/^([\s,.:;!?()“”•✓✕→+−]*)(.*?)([\s,.:;!?()“”]+)$/);
     if (edge) return edge[1] + inner(edge[2]) + edge[3];
     if (s.includes(', ')) return s.split(', ').map(inner).join(', ');
+    // The name of a building or a decree loses its capital in a list. German nouns keep theirs.
+    const named = /^[a-z]{3}/.test(s) && lookup(s[0].toUpperCase() + s.slice(1));
+    if (named) return code === 'de' ? named : named[0].toLowerCase() + named.slice(1);
     return useLatin ? latinize(s) : s;
   }
   return source => {
