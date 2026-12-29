@@ -92,7 +92,7 @@ import { skyOf, pavedStreets } from './scene-model.js';
 import { Soundscape } from './audio.js';
 import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
 import { languages, languageOptions } from './languages.js';
-import { ahead, CIVIL_MONTHS } from './civil-calendar.js';
+import { ahead, CIVIL_MONTHS, yearLabel } from './civil-calendar.js';
 import { dateLabel as calendarDate, season, number as n, escapeHTML as e, shown as readable, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
 import { PANEL_TITLES, panelContent } from './panels.js';
 import { HISTORY, historyFor } from './history.js';
@@ -108,9 +108,13 @@ import { canUndoRoad, planRoad } from './construction-planner.js';
 import { RoadInput } from './road-input.js';
 import { thanks } from './plans-ui.js';
 import { worksImpact, isServiceWork, roadBenefit, siteCheck, siteSearch, WorksPlacement, WORKS_COLORS } from './works-impact.js';
-import { PARTS_OF_PAGE, newGuide, currentStep, markedGround, opened, recordSteps, sight, targetsOf, tomorrow } from './first-year.js';
+import { PARTS_OF_PAGE, STATIONS, openedBy, stationNow, tapsOf, waitsForTime } from './first-days.js';
+import { isFirstDays } from './lesson-seeds.js';
+import { storyOver } from './polity/first-days.js';
+import { chapterOf, hintFor, showable, stepNow } from './hints.js';
+import { back, said, tap } from './taps.js';
 import { Spotlight } from './spotlight.js';
-import { guideCard, guideStrip, yearPanel, yearVerdict, stakesLines } from './first-year-ui.js';
+import { LEVELS, endingHTML, levelOf, levelsHTML, stakesLines } from './hints-ui.js';
 import { pickTile as canvasPick } from './renderer.js';
 import { bindLogisticsForms, logisticsCommandFromFields } from './logistics-ui.js';
 import { publicProjectsPanel, publicProjectInspector, bindConstructionForms } from './construction-ui.js';
@@ -147,7 +151,7 @@ import { placesToGo } from './visit.js';
 import { foundingCeremony } from './founding-ui.js';
 import { IMAGINED_SPAN, imagined, LAND_REVISION } from './founding.js';
 import { LESSONS, lessonOf, campaignGoals } from './lessons.js';
-import { lessonWorld } from './lesson-worlds.js';
+import { firstDaysWorld, lessonWorld } from './lesson-worlds.js';
 import { RELEASE } from './credits.js';
 import { closeTerm, PROGRESS_KEY, readProgress, campaignKey, ladderHTML, goalsFor, goalsCard, goalsPanel } from './lessons-ui.js';
 import { inspectorHTML, bindHinterlandInspector } from './hinterland-ui.js';
@@ -752,7 +756,7 @@ function renderBuildTray() {
   const lesson = started ? lessonOf(world) : null;
   const groups = availableWorks(lesson);
   if (!groups.some(g => g.id === category)) category = null;
-  const next = guideNow()?.step.tool;
+  const next = started ? marking()?.tool : null;
   $('#construction-categories').innerHTML = groups.map(g => {
     return `<button data-category="${g.id}" class="${g.items.includes(next) ? 'asked' : ''}" data-label="${e(CATEGORY_LABEL[g.id] ?? g.label)}" data-tip="${e(g.label)}" aria-label="${e(g.label)}" aria-expanded="${category === g.id}" aria-controls="build-flyout">${ico(CATEGORY_ICON[g.id] || 'tools', 34)}</button>`;
   }).join('');
@@ -808,9 +812,9 @@ function cancelRoadPlan() {
 renderBuildTray();
 // Advice and messages stand below the goals card, however tall it is, and beside the rail, however long its words are.
 {
-  const goals = $('#goals-card'), knock = $('#knock'), rail = $('.rail'), guide = $('#guide'), root = document.documentElement.style;
-  const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--guide-h', `${guide.offsetHeight}px`); root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); if (rail.offsetHeight > rail.offsetWidth) root.setProperty('--rail', `${rail.offsetWidth}px`); });
-  for (const el of [goals, knock, rail, guide]) hang.observe(el);
+  const goals = $('#goals-card'), knock = $('#knock'), rail = $('.rail'), root = document.documentElement.style;
+  const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); if (rail.offsetHeight > rail.offsetWidth) root.setProperty('--rail', `${rail.offsetWidth}px`); });
+  for (const el of [goals, knock, rail]) hang.observe(el);
 }
 const minimap = new CityMinimap($('#city-minimap'), { getWorld: () => world, focus: id => { if (!started) return; clearTool(); setViewLevel('city'); renderer.focusTile?.(id); selectTile(id); }, pan: id => { if (started) renderer.focusTile?.(id); } });
 roadInput = new RoadInput(renderer.canvas, {
@@ -1038,6 +1042,8 @@ function clockControl(action) {
     // Use the ordinary advancement, including appointments and interruptions.
     budget = 1;
     passDays(performance.now());
+    // Whoever lets a day pass over an open page is told at once how the vote went that he was waiting for.
+    if (voteUntold()) answer();
   }
   if (livePanel()) wasPaused = paused;
   sound.cue('time');
@@ -1119,7 +1125,7 @@ function paintHUD(redraw, effects) {
   if (out !== wasOut && started && officeCampaign === campaignGeneration) { if(appointed(world))notify(out?'The commander has recalled you.':'Your commission has been restored.',out,'laurel'); else if (out) notify(`You lost the vote for ${seat.name}. Works, spending and taxes pass to the new holder until you win it back.`, true, 'laurel'); else if (wasOut) notify(`You hold ${seat.name} again.`, false, 'laurel'); }
   wasOut = out; officeCampaign = campaignGeneration;
   const next = deedsFor(world).filter(d => !world.living.honours.some(h => h.id === d.id)).map(d => ({ d, p: deedProgress(world, d.id) })).sort((a, b) => b.p - a.p)[0], chip = $('#deed-chip');
-  chip.hidden = !started || !next || guided();
+  chip.hidden = !started || !next || learning();
   if (next && chip.dataset.deed !== `${next.d.id}:${next.p}`) { chip.dataset.deed = `${next.d.id}:${next.p}`; chip.querySelector('i').innerHTML = ico(next.d.icon, 28); chip.querySelector('strong').textContent = next.d.title; chip.querySelector('small').textContent = `${next.p}%`; chip.querySelector('b').style.setProperty('--p', `${next.p}%`); chip.dataset.tip = next.d.text; }
   // Strict information (v4) shows the council's estimates, not exact figures.
   $('#treasury').textContent = world.options.information === 'strict' ? shown(world, world.treasury, 50) : n(world.treasury);
@@ -1190,7 +1196,7 @@ function paintHUD(redraw, effects) {
   $('#petition-count').hidden = !waiting;
   $('#petition-count').textContent = waiting;
 
-  advanceGuide(); updateGuide(); updateInspector(); renderFeed(); updateGoals(); updateFlows();
+  lead(); updateGuide(); updateInspector(); renderFeed(); updateGoals(); updateFlows();
   minimap.draw(renderer.getViewContext?.(), selected);
   refreshUndo();
   extensions.refresh();
@@ -1375,7 +1381,7 @@ function announceDispute() {
 }
 function updateGoals() {
   const card = $('#goals-card');
-  card.hidden = !started || !!remote.view || viewLevel !== 'city' || guided();
+  card.hidden = !started || !!remote.view || viewLevel !== 'city' || learning();
   if (!started || remote.view) return;
   const set = goalsFor(world, { seen: uiSeen }, progress);
   if (set?.kind === 'campaign') {
@@ -1411,120 +1417,144 @@ function startLesson(id) {
   begin(lessonWorld(lesson)).then(begun => { if (begun) openPanel('goals'); }).catch(err => notify(err.message, true));
 }
 
+/** Starts the first days: the short story by which the game is learnt (first-days.js). */
+const startFirstDays = () => begin(firstDaysWorld()).catch(err => { notify(err.message, true); return false; });
+/** Whether somebody plays here for the first time: nothing has been saved, learnt or finished, and he has not been asked yet. */
+const newcomer = () => settings.hints === undefined && !navigator.webdriver && $('#continue').hidden && !progress.learnt.length && !Object.keys(progress.lessons).length && !Object.keys(progress.campaigns).length;
+
 function renderLadder() { const box = $('#lesson-ladder'); if (box) { box.innerHTML = ladderHTML(progress); paintIcons(box); } }
 
 // The guide shows what it asks for: the work to build, painted as in the build menu, or the panel's engraving.
 const GUIDE_PLATES = { road: 'road', well: 'well', people: 'people', region: 'landing', economy: 'grain', chronicle: 'book', council: 'temple', coin: 'treasury', bread: 'grain', grain: 'grain', petition: 'temple', temple: 'temple', market: 'market' };
 const guidePicture = (tool, panel, glyph) => tool && BUILDINGS[tool] && tool !== 'road' ? portrait(tool, 64) : ico(GUIDE_PLATES[glyph] ?? glyph ?? GUIDE_PLATES[tool] ?? GUIDE_PLATES[panel] ?? 'book', 60);
-// The guided first year (first-year.js). Its record sits beside the save, under the campaign's key.
-function guideRecord() { return started && !remote.view && !lessonOf(world) ? progress.guides[campaignKey(world)] ?? null : null; }
-function guided() { const g = guideRecord(); return !!g && !g.ended && settings.guide !== false; }
-let guideAt = { key: null, now: null };
-const spotlight = new Spotlight(() => !!guideRecord()?.folded || !!$('#answer-card') || battleLive() || walking() && guideNow()?.step.view === 'walk');
-/** The open step. Read once for each state of the campaign: every gate asks for it. */
-function guideNow() {
-  if (!guided()) return null;
-  const g = guideRecord();
-  const key = `${campaignGeneration}/${world.day}/${world.journal.length}/${world.decisions.length}/${uiSeen.size}/${g.done.length}/${g.skipped.length}`;
-  if (guideAt.key !== key) guideAt = { key, now: currentStep(world, g, uiSeen) };
-  return guideAt.now;
+// ── Being shown the game ── the first days, press by press (first-days.js), and a word in time in any other campaign (hints.js).
+const hubOf = panel => Object.keys(hubs()).find(h => hubs()[h][1].some(([k]) => k === panel)) ?? null;
+const pageName = panel => hubs()[hubOf(panel)]?.[1].find(([k]) => k === panel)[1] ?? upper(panel);
+/** What the page lends to whoever leads the player over it (taps.js). A tab may stand for several pages and carry their common name. */
+const lent = () => ({
+  paused, walks: !!renderer.enterWalk, speaker: steward(world), hub: hubOf, page: pageName,
+  tab: panel => { const group = TAB_GROUPS.ruled[hubOf(panel)]?.find(g => g.keys.includes(panel)); return group && hubTabs(hubOf(panel)).filter(([k]) => group.keys.includes(k)).length > 1 ? group.label : pageName(panel); },
+  rail: panel => { const b = $(hubOf(panel) ? `.rail [data-hub="${hubOf(panel)}"]` : `.rail [data-panel="${panel}"]`); return (matchMedia(PHONE).matches ? b?.dataset.short : b?.dataset.label) ?? pageName(panel); }
+});
+const HINT_ICON = 'laurel', ASIDE = new Set(['settings', 'menu', 'howto', 'history', 'advanced', 'editor']);
+let stationAt = { key: null, now: null }, wasAt = null, waited = false, ending = false, hint = null, hintDay = 0, chosenTown = '';
+/** Where the player stands in the first days: { station, index }, or null. Read once for each state of the campaign: every gate asks for it. */
+function firstDaysNow() {
+  if (!started || remote.view || !ruled()) return null;
+  const key = `${campaignGeneration}/${world.day}/${world.journal.length}/${uiSeen.size}`;
+  if (stationAt.key !== key) stationAt = { key, now: stationNow(world, uiSeen) };
+  return stationAt.now;
 }
+const learning = () => !!firstDaysNow(), hintsOn = () => levelOf(settings) !== 'goal';
+/** The step of a hint that is being shown: { step, at, of }, or null. */
+const hintStep = () => hint?.open ? stepNow(world, hint.chapter, uiSeen, lent()) : null;
+const spotlight = new Spotlight({
+  // Whoever opens the settings or a book to read is not led on until he closes it.
+  dark: () => !started || battleLive() || ASIDE.has(panel) || !!$('#welcome:not([hidden]), dialog.levels[open]'), ground: groundBox,
+  paint: el => { paintIcons(el); if (started) paintFaces(el, world); }, press: spotPressed
+});
 let sightTold = 0;
-/** Something was opened or looked at. If the course waited for it, the next step is there with the next picture. */
+/** Something was opened or looked at. If whoever leads waited for it, the next step is there with the next picture. */
 function noteSight(kind, key) {
-  const known = uiSeen.size, now = guideNow(); uiSeen.add(`${kind}:${key}`); if (now) uiSeen.add(sight(now.chapter.id, kind, key));
-  if (now && uiSeen.size > known) sightTold ||= requestAnimationFrame(() => { sightTold = 0; updateHUD(); });
+  const known = uiSeen.size; uiSeen.add(`${kind}:${key}`);
+  if (uiSeen.size > known && (learning() || hint)) sightTold ||= requestAnimationFrame(() => { sightTold = 0; updateHUD(); });
 }
-let guideShownAt = null;
-/** Records what is finished and closes the guide when the year is out. */
-function advanceGuide() {
-  if (!guided()) return;
-  const g = guideRecord(), fresh = recordSteps(world, g, uiSeen); let now = currentStep(world, g, uiSeen);
-  // Without the town in the round there is no street to go down into.
-  if (now?.step.view === 'walk' && !renderer.enterWalk) { g.skipped.push(`${now.chapter.id}/${now.step.id}`); fresh.push(now.step.id); guideAt.key = null; now = currentStep(world, g, uiSeen); }
-  if (fresh.length) saveProgress();
-  const at = now ? `${campaignGeneration}/${now.chapter.id}/${now.step.id}` : 'over', before = guideShownAt;
-  if (at === before) return;
-  guideShownAt = at;
-  const underway = before?.startsWith(`${campaignGeneration}/`), chapter = before?.split('/')[1];
-  if (underway && (now?.step.kind !== 'time' || chapter !== now.chapter.id)) { paused = true; sound.cue('news'); }
-  if (!now) endGuide(true);
-  else {
-    renderBuildTray(); applyGuideGates(underway); if (underway && chapter !== now.chapter.id) notify(`Next: ${now.chapter.title}`, false, now.chapter.icon, 'honour');
+/** What a hint teaches is known from now on, and in every campaign. */
+function learn(...ids) { const known = new Set(progress.learnt); for (const id of ids) known.add(id); if (known.size > progress.learnt.length) { progress.learnt = [...known]; saveProgress(); } }
+/** The chapters that could be shown in this campaign now, for the list under “How to play”. */
+const hintable = () => started && ruled() && !lessonOf(world) && !learning() ? showable(world, lent()) : [];
+/** Goes on with the first days, or with a hint: called whenever the campaign or the page has changed. */
+function lead() {
+  const now = firstDaysNow(), level = levelOf(settings), waits = !!now && waitsForTime(world, now.station);
+  // The days rest as soon as there is something to do again.
+  if (waited && !waits) { paused = true; if (livePanel()) wasPaused = true; sound.cue('news'); } waited = waits;
+  const at = now ? `${campaignGeneration}/${now.station.id}` : isFirstDays(world) && storyOver(world) ? `${campaignGeneration}/over` : null;
+  if (at !== wasAt) {
+    const before = wasAt; wasAt = at; if (before && now) { if (tool) clearTool(); if (selected !== null) { selected = null; renderer.setSelected(null); } }
+    applyGuideGates(!!before); renderBuildTray(); if (at?.endsWith('/over') && before?.startsWith(`${campaignGeneration}/`)) { ending = true; whenQuiet(endFirstDays); }
   }
-  $('#guide').dataset.step = ''; paintGuide();
-  // A phone keeps the card in its own sheet: what is asked next is laid open there.
-  if (now && matchMedia(SHEETS).matches && !matchMedia(LYING).matches && document.body.dataset.sheet !== 'guide') { updateGuide(); $('[data-mobile-tray] [data-sheet="guide"]').click(); }
+  // The last word is read to its end before the story is.
+  if (ending) { const last = STATIONS.at(-1); spotlight.show(level === 'goal' ? null : { key: at, level, title: last.title, count: `${STATIONS.length} of ${STATIONS.length}`, speaker: steward(world), taps: said() }); return; }
+  if (now) { hint = null; spotlight.show({ key: at, level, title: now.station.title, count: `${now.index + 1} of ${STATIONS.length}`, speaker: steward(world), wish: now.station.wish, taps: tapsOf(world, now.station, lent()) }); return; }
+  if (!hintsOn() || !started || remote.view || !ruled() || lessonOf(world) || world.fate.over || world.fate.house || world.fate.town) { hint = null; spotlight.show(null); return; }
+  if (hint?.open && !hintStep()) { learn(hint.chapter.id); hint = null; notify('You know that now.', false, HINT_ICON); }
+  if (!hint) { const chapter = hintFor(world, progress.learnt, hintDay, uiSeen, lent()); if (chapter) { hint = { chapter, open: false }; hintDay = world.day; } }
+  if (!hint) { spotlight.show(null); return; }
+  const step = hintStep(), { chapter } = hint, own = { key: `${campaignGeneration}/${chapter.id}/${step?.step.id ?? 'word'}`, level, title: chapter.title, speaker: steward(world) };
+  // First the word itself, on the map and never over a page; whoever wants to be shown says so.
+  spotlight.show(step ? { ...own, count: step.of > 1 ? `${step.at + 1} of ${step.of}` : '', taps: [...said(), ...step.step.taps(world, lent()), ...back] }
+    : { ...own, count: '', offer: true, taps: [tap(['.works', '.rail'], '', chapter.lesson, { bare: true, clear: ['#knock', '#goals-card', '#guide', '.chart-room', '.rail', '.works', '.timepiece'] })] });
 }
-function endGuide(complete = false) {
-  const g = guideRecord(); if (!g) return;
-  g.ended = true; g.judged = complete; saveProgress(); guideAt.key = null; paintGuide(); applyGuideGates(); spotlight.point([]); renderGuideStrip();
-  renderBuildTray(); $('#guide').dataset.step = ''; updateGoals(); updateGuide(); updateLandmarks();
-  if (complete) { paused = true; openPanel('goals'); }
-  else notify('The guide is put away. Turn it on again under Settings; How to play is under Books.', false, 'laurel');
+/** One of the buttons on the card of whoever leads. */
+function spotPressed(act) {
+  if (act === 'hide') { settings.hintsWas = settings.hints; settings.hints = 'goal'; persistSettings(); if (!learning()) notify('No more hints. Settings bring them back.', false, 'howto'); }
+  else if (act === 'show') { settings.hints = settings.hintsWas ?? 'full'; persistSettings(); }
+  else if (act === 'open') hint.open = true;
+  else if (act === 'later') { learn(hint.chapter.id); hint = null; }
+  else if (act === 'seen') { const step = hintStep(); if (step) uiSeen.add(`step:${step.step.id}`); }
+  $('#guide').dataset.step = ''; applyGuideGates(); renderBuildTray(); updateHUD(); paintGuide();
 }
+/** Runs once no page, scene or card is open. */
+function whenQuiet(run) { const generation = campaignGeneration, look = () => { if (generation !== campaignGeneration) return; if (panel || coramLive() || $('#answer-card, dialog[open], .stage')) setTimeout(look, 300); else run(); }; setTimeout(look, 900); }
+/** A dialog of the course, which answers with the `data-level` of what was pressed in it. */
+function askLevel(html, name) {
+  return new Promise(done => {
+    const d = Object.assign(document.createElement('dialog'), { className: `levels ${name}`, innerHTML: html }); d.setAttribute('aria-labelledby', 'levels-title'); document.body.append(d); paintIcons(d); if (started) paintFaces(d, world);
+    d.addEventListener('click', ev => { const b = ev.target.closest('[data-level]'); if (b) { d.returnValue = b.dataset.level; d.close(b.dataset.level); } }); d.addEventListener('close', () => { d.remove(); done(d.returnValue || 'close'); }, { once: true });
+    d.showModal(); d.querySelector('button').focus({ preventScroll: true });
+  });
+}
+/** The town and the year chosen on the title page. */
+const choice = () => { const id = $('#scenario').value; return { id, town: TOWNS[id]?.town ?? 'the town', year: TOWNS[id]?.eras?.[chosenEra - 1]?.start ?? contentUI.baseCatalog.scenarios[id]?.startYearBCE }; };
+/** Asks how much is to be explained, and begins the first days unless the answer is no. `going`: whether a town has been chosen, to which one may go at once and to which the story leads on. */
+async function offerFirstDays(going = false) {
+  const { id, town, year } = choice(), name = year ? `${town}, ${yearLabel(year)}` : town, level = await askLevel(levelsHTML(going ? name : ''), 'choose'); if (level === 'close') return 'close';
+  settings.hints = level === 'none' ? 'short' : level; persistSettings(); if (level === 'none') return 'none';
+  // The story is played at Cosa in 197 itself: whoever had chosen that has no further to go.
+  chosenTown = going && !(id === 'cosa-218' && year === 197) ? name : ''; return startFirstDays();
+}
+/** The end of the first days. What they taught is known; the town that had been chosen is a press away. */
+async function endFirstDays() {
+  ending = false; learn('door', 'decide', 'works', 'beyond'); paused = true; updateHUD(); const way = await askLevel(endingHTML(world, chosenTown), 'ending');
+  if (way === 'on' || way === 'menu') { await action('menu'); if (way === 'on') await action('new', $('[data-action="new"]')); } else $('#world').focus({ preventScroll: true });
+}
+
 // What the open step marks on the map, under the reach of a work being placed.
-let guidePaint = [], guidePins = [];
-const GUIDE_GROUND = '#ff8c2b';
+let guidePaint = [], guidePins = [], markedAt = { key: null, ground: null };
+const GUIDE_GROUND = '#ff8c2b', marking = () => { const step = hintsOn() ? firstDaysNow()?.station ?? hintStep()?.step : null; return step?.site ? step : null; };
+/** The ground marked: { tile, cells, homes }. Kept for the day, since the search reads the whole map. */
+function markedGround() {
+  const step = marking(); if (!step || !step.site) return null; const key = `${campaignGeneration}/${step.id}/${world.day}/${world.journal.length}`;
+  if (markedAt.key !== key) markedAt = { key, ground: step.site(world) }; return markedAt.ground;
+}
 function paintGuide() {
-  const now = viewLevel === 'city' ? guideNow() : null, ground = now ? markedGround(world, now.step) : null, show = ground && now.step.kind === 'order';
-  guidePaint = show ? ground.cells.map(id => ({ id, color: GUIDE_GROUND })) : [];
-  const pins = show ? [[ground.tile, nameOf(now.step.tool)]] : [], nav = $('#guide-pins'), key = JSON.stringify(pins);
+  const ground = viewLevel === 'city' && started ? markedGround() : null; guidePaint = ground && tool === marking().tool ? ground.cells.map(id => ({ id, color: GUIDE_GROUND })) : [];
+  const pins = ground ? [[ground.tile, nameOf(marking().tool)]] : [], nav = $('#guide-pins'), key = JSON.stringify(pins);
   if (nav.dataset.key !== key) { nav.dataset.key = key; nav.innerHTML = pins.map(([, label]) => `<span>${e(label)}</span>`).join(''); guidePins = pins.map(([id], i) => ({ id, el: nav.children[i] })); }
   if (!worksPlacement.pending) showReach(null);
+}
+/** The best of the marked ground as a box on the screen, while the work for it is in hand and the ground is to be seen. */
+function groundBox() {
+  const ground = tool && viewLevel === 'city' && !panel && tool === marking()?.tool ? markedGround() : null, t = ground && world.map.tiles[ground.tile]; if (!t || !renderer.screenForPoint) return null;
+  const r = $('#world').getBoundingClientRect(), at = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, z]) => renderer.screenForPoint(t.x + x, t.y + z)), xs = at.map(p => r.left + p.x), ys = at.map(p => r.top + p.y), box = { left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) };
+  return box.right > 0 && box.bottom > 0 && box.left < innerWidth && box.top < innerHeight ? box : null;
 }
 /** Keeps the pins over their parcels as the camera moves. */
 function placePins() {
   const hidden = !started || viewLevel !== 'city' || walking() || !!panel || document.body.classList.contains('photo');
   for (const { id, el } of guidePins) { const p = hidden ? null : renderer.screenForTile(id); el.hidden = !p || p.x < 0 || p.y < 0 || p.x > innerWidth || p.y > innerHeight; if (!el.hidden) el.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-140%)`; }
 }
-/** Carries out the button of the open step: the tool with its ground in view, or the register it speaks of. */
-function followGuide() {
-  const now = guideNow(); if (!now) return;
-  const { step } = now;
-  if (step.act === 'coram') { const c = world.desk.cases.filter(c => c.state !== 'settled' && c.owner === polity.you(world)).sort((a, b) => (now.chapter.id === 'works') * ((b.kind === 'letting') - (a.kind === 'letting')) || a.due - b.due)[0]; if (panel) closePanel(); if (c) hear(c.id); return; }
-  if (step.act) { action(step.act); return; }
-  if ((step.view || step.overlay || step.tool) && panel) closePanel();
-  if (step.view) { if (step.view === 'walk') toggleWalk(true); else goScale(step.view); return; }
-  if (step.overlay) { if (viewLevel !== 'city') setViewLevel('city'); if ($('#lens-list').hidden) action('lenses'); return; }
-  if (!step.tool) { openPanel(step.panel); if (step.panel === 'people') $('.settlers')?.scrollIntoView({ block: 'start' }); return; }
-  if (viewLevel !== 'city') setViewLevel('city');
-  const ground = markedGround(world, step);
-  // Old announcements would lie over the ground to be shown.
-  $('#toasts').replaceChildren();
-  chooseTool(step.tool);
-  if (ground) renderer.focusTile?.(ground.tile);
-}
-/** What the card and the strip need to know of the moment: the ground marked, who speaks, and whether the step waits for tomorrow or for somebody. */
-const guideState = ({ step }) => ({ ground: markedGround(world, step), speaker: steward(world), paused, sleep: tomorrow(world, step, freeParts), idle: !!step.idle?.(world) });
-/** The way to a step from wherever one is: what it asks for if it is on the page, else the tab, the rail, or the guide's own button. */
-function lightStep(now) {
-  const { step } = now, sleep = tomorrow(world, step, freeParts), waits = sleep || step.kind === 'time' || step.idle?.(world), hub = step.panel && Object.keys(hubs()).find(h => hubs()[h][1].some(([k]) => k === step.panel));
-  spotlight.point(waits ? [sleep ? '#guide-strip [data-clock="next"]' : '#guide-strip .fy-go', '#guide .fy-go'] : [...targetsOf(world, step), ...(step.panel ? [`#modal:not([data-panel="${step.panel}"]) #hub-tabs [data-panel="${step.panel}"]`, `#modal:not([data-panel="${step.panel}"]) #guide-strip .fy-go`, ...(panel ? [] : [`.rail [data-hub="${hub}"]`, `.rail [data-panel="${step.panel}"]`])] : ['#guide-strip .fy-go']), '#guide .fy-go'], `${campaignGeneration}/${now.chapter.id}/${step.id}/${panel}/${!!waits}`);
-}
-/** Which parts of the page the course has opened. Everything, where nobody is being taught. */
-const partOpen = key => { const set = guided() ? opened(guideRecord(), guideNow()) : null; return !set || !PARTS_OF_PAGE.includes(key) || set.has(key); };
+/** Which parts of the page the first days have come to. Everything, where nobody is led. */
+const partOpen = key => { const now = hintsOn() ? firstDaysNow() : null; return !now || !PARTS_OF_PAGE.includes(key) || openedBy(now.index).has(key); };
 const PART = Object.freeze({ works: '.works', lenses: '.lenses', scales: '.scales', map: '.chart-room', goals: '.rail [data-panel="goals"]' });
-/** Shows as much of the page as has been explained; what has just been opened glows for a moment. */
+/** Shows as much of the page as has been needed; what has just been opened glows for a moment. */
 function applyGuideGates(fresh = false) {
   for (const key of PARTS_OF_PAGE) { const el = $(PART[key] ?? (key.startsWith('hub:') ? `.rail [data-hub="${key.slice(4)}"]` : 'nothing')); if (!el) continue; const shut = !partOpen(key); if (el.classList.contains('not-yet') === shut) continue; el.classList.toggle('not-yet', shut); if (!shut && fresh) { el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 5200); } }
-  document.body.classList.toggle('taught', guided() && !partOpen('works'));
+  document.body.classList.toggle('taught', hintsOn() && learning());
 }
+/** The steward’s word on the map, as things change. */
 function updateGuide() {
-  const guide = $('#guide'), now = guideNow();
-  guide.classList.toggle('first-year', !!now);
-  if (now) {
-    // The card never leaves: it draws in while a tool, a tray or another map needs the room.
-    guide.hidden = false;
-    const g = guideRecord(), compact = !!tool || !!category, html = guideCard(world, now, { ...guideState(now), compact, folded: g.folded, all: g.all });
-    guide.classList.toggle('compact', compact || g.folded); lightStep(now);
-    if (guide.dataset.step === html) return;
-    const why = guide.querySelector('.fy-why')?.open; guide.dataset.step = html; guide.innerHTML = html;
-    if (why && guide.querySelector('.fy-why')) guide.querySelector('.fy-why').open = true;
-    paintFaces(guide, world); return;
-  }
-  spotlight.point([]);
-  guide.hidden = !started || !settings.guide || !!lessonOf(world) || viewLevel !== 'city' || selected !== null || !!tool || !!category;
+  const guide = $('#guide'); guide.hidden = !started || !settings.guide || !!lessonOf(world) || learning() || !!hint || viewLevel !== 'city' || selected !== null || !!tool || !!category;
   if (guide.hidden) return;
   const live = governed(world) ? [] : officeAdvice(world).filter(tip => !dismissedTips.has(tip.key));
   showAdvice(guide, live[0]?.tone === 'bad' ? live[0] : advice(live)[0]);
@@ -1770,7 +1800,7 @@ function updateInspector() {
   if (t.owner === 'private' && !t.building && t.terrain !== 'field') actions += `<button class="act wide" data-action="purchase">${ico('coin', 26)}<span>Buy parcel</span><span class="chips"><span class="chip">${ico('coin', 16)}120</span></span></button>`;
   if (building) actions += `<p class="hint">${ico(paused ? 'play' : 'clepsydra', 18)}${paused ? 'Resume time to build' : 'Builders at work'}</p>`;
   if (building && validateCommand(world, { type: 'construction.cancel', tile: t.id }).ok) { const d = BUILDINGS[t.building.type], share = (100 - t.building.progress) / 100, back = q => Math.floor((q ?? 0) * share); actions += `<button class="act wide" data-action="cancel-project" data-tile="${t.id}">${ico('undo', 26)}<span>Cancel project</span><span class="chips"><span class="chip">${ico('coin', 16)}+${back(d.cost)}</span>${d.timber ? `<span class="chip">${ico('timber', 16)}+${back(d.timber)}</span>` : ''}${d.stone ? `<span class="chip">${ico('stone', 16)}+${back(d.stone)}</span>` : ''}</span></button>`; }
-  if (!tool && !lessonOf(world) && !guided() && !remote.view) {
+  if (!tool && !lessonOf(world) && !learning() && !remote.view) {
     const name = removableWork(world,t);
     if (clearance && clearance.world === world) {
       const {tile,move,key} = clearance;
@@ -2066,7 +2096,7 @@ function syncLenses() {
 // A personal visit is ordered only after reaching its address. Letters and
 // delegates, appointments on a later day, and the flat map use the register.
 function routeCase(cmd) {
-  if (cmd.type === 'polity.case' && cmd.way === 'go' && ruled() && !guided() &&
+  if (cmd.type === 'polity.case' && cmd.way === 'go' && ruled() && !learning() &&
       renderer.enterWalk && !rounds.here(cmd.case) && !visit.at) {
     const cost = deskOrders[cmd.type].parts(world, cmd);
     if (firstFree(world, polity.you(world), cost) === world.day) {
@@ -2159,6 +2189,7 @@ function showMoves(cmd, moves, said) {
 
 // ── What people say ──
 let answered = 0;
+const voteUntold = () => ruled() && !remote.view && answersSince(world, answered).some(a => a.vote);
 /** Shows whatever has been said to you since the last time, over the page or the street you are in; `cmd` is the order that led to it, `event` the last report before it, and `moved` what it changed, as signs. */
 function answer(cmd = null, event = 0, moved = '') {
   if (!ruled()) return false;
@@ -2354,8 +2385,8 @@ function startGame(candidate, generation, earlyScene) {
     prepare();
   } else drawn(mountScene);
   lastSave = performance.now();
-  guideAt.key = guideShownAt = null;
-  for (const show of [() => setViewLevel('city'), advanceGuide, paintGuide]) drawn(show);
+  stationAt.key = wasAt = hint = null; waited = ending = false; hintDay = world.day - 4;
+  for (const show of [() => setViewLevel('city'), lead, paintGuide]) drawn(show);
   if (!remote.view && backgroundReady()) recovery.ready(world, w => inBackground('save', w));
   if (settings.audio) sound.setEnabled(true).catch(() => notify('Sound could not start. Enable it in Settings.', true));
   watched = ruled() ? marksOf(world) : null; quiet = false; Object.assign(polityState, { open: null, all: false, find: '', kind: 'near', face: null, purpose: null, place: null, budget: 0 });
@@ -2373,7 +2404,7 @@ recovery.joining = !developmentInspection;
 function resume(restored) {
   beginCampaignIntent(); world = restored; budget = phaseAt(booked(world)); selected = null;
   news.reset(world); renderer.distribution = null; lastEvent = world.events[0]?.id ?? -1; comitiaSeen = lastPoll(world)?.day ?? 0;
-  $('#toasts').replaceChildren(); guideAt.key = null;
+  $('#toasts').replaceChildren(); stationAt.key = null;
   renderer.setSelected(null); renderer.setWorld(world); updateHUD(); paintGuide();
 }
 /** Everything that changes a local campaign. A fault half way through leaves the town half changed: it is taken up again as the journal has it. */
@@ -2487,7 +2518,8 @@ function simpleSettings() {
    <label class="opt" data-tip="Adaptive measures how long this device needs for a picture and draws as finely as it can keep up with. Full asks for everything, whatever it costs.">${ico('landscape', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive${q === 'auto' && renderer.pace ? ` · now ${['full', 'high', 'medium', 'light', 'lightest'][renderer.pace.level]}` : ''}</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
    ${toggle('light-setting', 'The Roman day', 'fair', settings.livingLight !== false, 'The sun crosses the sky through the twelve hours; lamps are lit at night. Off keeps a fixed afternoon')}
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
-   ${toggle('guide-setting', 'Guide & advice', 'howto', settings.guide !== false, 'First-year steps and advice as conditions change. Turn on to restore skipped steps.')}
+   <label class="opt" data-tip="How much is explained: in the first days at every step, later only when something new comes up">${ico('howto', 30)}<span>Hints</span><select id="hints-setting" aria-label="Hints">${Object.entries(LEVELS).map(([id, l]) => `<option value="${id}" ${id === levelOf(settings) ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>
+   ${toggle('guide-setting', 'Your steward’s advice', 'domus', settings.guide !== false, 'A word on the map as things change. Turn on to bring back what you have put away')}
    ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false, 'A small card naming whatever the pointer rests on')}
    ${toggle('sources-setting', 'Marks of certainty', 'history', settings.sources !== false, 'The small discs that tell whether something is attested, inferred or invented')}
    ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods, crops and dates in Latin', currentLanguage() === 'la')}
@@ -2566,7 +2598,7 @@ function paintPanel() {
   const body = $('#modal-body'), top = body.scrollTop;
   // The compendium is the place to read of sources; everywhere else they stand behind the disc.
   if (panel !== 'history') tuckPassages(body);
-  for (const part of [weighForms, sayOnce, renderHubTabs, renderOfficeNote, renderGuideStrip]) drawn(part);
+  for (const part of [weighForms, sayOnce, renderHubTabs, renderOfficeNote]) drawn(part);
   $('#modal-clock').hidden = !livePanel();
   if (livePanel()) {
     updateBusinessClock();
@@ -2586,26 +2618,6 @@ function paintPanel() {
   // What is written beneath the forms makes the page longer: it stays where it was open.
   body.scrollTop = top; paintStock(); cards.check();
 }
-/** While a page is open the guide speaks at the head of it, and not from behind it. */
-function renderGuideStrip() {
-  const now = guideNow(), strip = $('#guide-strip'); if (!now || lessonOf(world) || panel === 'settings') { strip?.remove(); return; }
-  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, { ...guideState(now), here: now.step.panel === panel }); paintIcons(el); unfoldStep(now.step); lightStep(now);
-}
-let unfolded = '';
-/** What a step asks for may lie far down the page, or in a fold of it: the page opens on it, once. */
-function unfoldStep(step) {
-  const find = () => step.panel === panel ? targetsOf(world, step).map(s => $(s)).find(Boolean) : null, el = unfolded !== step.id && find(); if (!el) return;
-  unfolded = step.id; for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-  // What the answers ask is written beneath them a moment later and makes the page longer: it is looked at again, unless the reader has moved it himself.
-  const began = performance.now(); let looks = 4;
-  requestAnimationFrame(function bring() {
-    const it = find(), box = it?.getBoundingClientRect(), page = $('#modal-body').getBoundingClientRect(); if (!box || movedPage > began) return;
-    if (box.top < page.top || box.bottom > page.bottom - 24) it.scrollIntoView({ block: box.height > page.height ? 'start' : 'center' });
-    if (--looks) setTimeout(bring, 400);
-  });
-}
-let movedPage = 0;
-for (const kind of ['wheel', 'touchmove', 'pointerdown', 'keydown']) document.addEventListener(kind, () => { movedPage = performance.now(); }, { passive: true, capture: true });
 // Out of office: who holds the magistracy and when the town votes again, with what the house keeps folded beneath.
 function renderOfficeNote() {
   const note = $('#office-note'), seat = started && seatOf(world);
@@ -2635,20 +2647,14 @@ function renderPanelBody() {
   if (panel === 'advanced') { setHeader('advanced', 'Advanced', 'The record office: replays, packs, multiplayer'); body.innerHTML = advancedSettings(); return; }
   if (panel === 'menu') { setHeader('menu', 'Ager Romanus', dateLabel(world.day)); body.innerHTML = gameMenu(); return; }
   if (panel === 'goals') {
-    if (guided()) {
-      setHeader('goals', 'Goals', 'What you learn, and what your life here may come to');
-      body.innerHTML = yearPanel(guideRecord(), guideNow(), progress.lessons) + (partOpen('goals') ? goalsPanel(world, { seen: uiSeen, shared: false }, progress) : ''); paintIcons(body);
-      return;
-    }
     const lesson = lessonOf(world);
     const expanded = ['standing-book', 'honours-book'].filter(key => body.querySelector('.' + key)?.open);
     setHeader('goals', lesson ? 'Lesson ' + (LESSONS.indexOf(lesson) + 1) : 'Goals',
       lesson ? lesson.teaches : campaignGoals(world) ? 'Your years in public life' : 'Your standing');
-    const verdict = guideRecord()?.judged && world.day < 720 ? yearVerdict(world) : '';
     const honours = lesson ? '' : `<p><button class="text-button" data-panel="timeline">Timeline and household standing ↗</button></p>
       ${governed(world) ? rememberedPanel(world) : ''}<details class="honours-book"><summary><h3 class="goals-honours">${governed(world) ? 'The history of the real town' : 'Honours and deeds'}</h3></summary>
       ${panelHero(world, 'honours')}${storyPanel(world)}</details>`;
-    body.innerHTML = verdict + (remote.view || guided() ? '' : storyLink(world)) + goalsPanel(world, { seen: uiSeen, shared: !!remote.view }, progress) + honours;
+    body.innerHTML = (remote.view || learning() ? '' : storyLink(world)) + goalsPanel(world, { seen: uiSeen, shared: !!remote.view }, progress) + honours;
     for (const key of expanded) body.querySelector('.' + key)?.setAttribute('open', '');
     paintIcons(body);
     return;
@@ -2755,7 +2761,7 @@ function renderPanelBody() {
   if (ruled() && (POLITY_PANELS.includes(panel) || ['journeys', 'phase', 'fate'].includes(panel))) { renderPolity(body); return; }
   const scroll = body.scrollTop;
   setHeader(panel, SHORT_TITLES[panel] || PANEL_TITLES[panel] || panel, PANEL_TITLES[panel] && SHORT_TITLES[panel] ? PANEL_TITLES[panel] : '');
-  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, course: { guide: guideRecord(), now: guideNow(), practised: progress.lessons }, historyKey, logFilter, landFilter, settings, saveStatus})}</div>`;
+  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, course: { learnt: progress.learnt, practised: progress.lessons, shown: hintable() }, historyKey, logFilter, landFilter, settings, saveStatus})}</div>`;
   if (panel === 'people') { const r = body.querySelector('.register'); r.insertAdjacentHTML('afterbegin', householdPanel(world)); (r.querySelector('.settlers') ?? r.lastElementChild).insertAdjacentHTML('afterend', healthPanel(world)); }
   if(panel==='region'&&world.civic?.roll&&!remote.view)body.querySelector('.register').insertAdjacentHTML('afterbegin',brokerPanel(world));
   if (panel === (ruled() ? 'resources' : 'economy')) body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
@@ -2846,7 +2852,7 @@ function watchPolity() {
   }
   // The vote on what you brought stops the days, and somebody says how it went. Other answers wait for a quiet moment.
   if (world.constitution.nextAnswer > answered && !reading() && !panel && (!walking() || quiet === true)) {
-    if (quiet !== 'hearing' && answersSince(world, answered).some(a => a.vote)) halt();
+    if (quiet !== 'hearing' && voteUntold()) halt();
     if (!quiet) answer();
   }
   if (now.end && !before.end) { halt(); openPanel('fate'); return; }
@@ -3022,7 +3028,7 @@ function openPanel(name) {
   $('#modal-body').scrollTop = 0;
   $('#modal').focus();
   noteSight('panel', panelKey());
-  updateHUD(); renderGuideStrip();
+  updateHUD();
 }
 function closePanel() {
   sound.stopAudition();
@@ -3360,6 +3366,7 @@ function syncGeneratedCampaign(select) {
 /** The later opening chosen on the title card for the selected town (0: its first date). */
 let chosenEra = 0, chosenFounding = null;
 let warmOpening = null, warmTimer;
+$('#seed').addEventListener('input', ev => { if (ev.target.value) ev.target.dataset.own = 'true'; else delete ev.target.dataset.own; });
 $('#welcome').addEventListener('input', anticipateOpening);
 const laterOpenings = () => $('#towns-trades').checked && $('#rules-mode').value === 'living' && $('#contract-revision').value !== 'legacy';
 const hasGovernment = () => laterOpenings() && $('#civic-year').checked && !$('#civic-year').dataset.free;
@@ -3468,7 +3475,7 @@ if (scenarioSelect) new MutationObserver(syncScenarioCards).observe(scenarioSele
 // The first town a new player sees: Cosa in 197, when a thousand settlers arrive.
 if (scenarioSelect && [...scenarioSelect.options].some(o => o.value === 'cosa-218')) { scenarioSelect.value = 'cosa-218'; chosenEra = 1; }
 for (const id of ['towns-trades', 'rules-mode', 'contract-revision', 'civic-year']) $('#' + id)?.addEventListener('change', syncScenarioCards);
-syncScenarioCards(); startTitle();
+drawSeed(); syncScenarioCards(); startTitle();
 
 // ── Actions ─────────────────────────────────────────────────────────────────
 /** Why the town cannot be left alone with a scene just now; empty when it can. */
@@ -3499,7 +3506,7 @@ function openHearing() {
   if (panel) closePanel();
   quiet = false; markElapsed(false);
   const here = rounds.meetingPlace('private-hearing');
-  const walk = here || !renderer.enterWalk || guided() || indoors() || world.peers?.visit ? null :
+  const walk = here || !renderer.enterWalk || learning() || indoors() || world.peers?.visit ? null :
     () => makeRounds('private-hearing', openHearing);
   sound.cue('open');
   showHearing(world, issue, () => {
@@ -3565,6 +3572,8 @@ function openStage(name) {
   ({ games: showGames, contio: runContio, abroad: runAbroad })[name](world, { ...stageTools(), onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
 }
 
+/** Every campaign has a world of its own: the seed is drawn anew until the player has written one himself. A browser that a test drives stays with the seed on the page. */
+function drawSeed(asked = false) { const el = $('#seed'); if (asked || !el.dataset.own && !navigator.webdriver) el.value = Math.floor(Math.random() * 2147483647); }
 /** Reserve the campaign immediately, then give the browser a paint before drawing the plan. */
 // Only a single selected campaign may be held in reserve. The seed, era,
 // active catalogue and every switch affecting creation are part of its key.
@@ -3672,6 +3681,30 @@ async function openTown(button, proceed) {
     button.removeAttribute('aria-busy');
   }
 }
+/** Takes the chosen office. Whoever has never played is asked once how much is to be explained, and may go to the town he has chosen all the same. */
+async function newCampaign(el) {
+  if (newcomer() && await offerFirstDays(true) !== 'none') return;
+  await openTown(el, async intent => {
+    await contentUI.ready; if (intent !== campaignGeneration) return;
+    await contentUI.pending; if (intent !== campaignGeneration) return;
+    const seed = Number($('#seed').value);
+    if (!Number.isSafeInteger(seed) || seed < 0 || seed > 2147483647) { notify('Choose a whole world seed from 0 to 2147483647.', true); return; }
+    const key = openingKey();
+    const plan = warmOpening?.key === key ? warmOpening.result : planOpening(seed, intent);
+    warmOpening = null;
+    const result = await plan;
+    if (!result || intent !== campaignGeneration) return;
+    const { candidate, coverageGap } = result;
+    if (!await begin(candidate)) return;
+    drawSeed();
+    if (coverageGap) notify(coverageGap, true);
+    showCampaignBriefing(world, {
+      stakes: stakesLines(world), paint: el => paintFaces(el, world),
+      story: storyFor(world)?.title, onStory: openStory, onTour: () => openTour(),
+      onEnter: world.options.scenario === SICILY_ID && !governed(world) ? () => openPanel('society') : undefined
+    });
+  });
+}
 
 /** Round to a friend's for a game: the town rests meanwhile, as it does for every scene. */
 function openChallenge(person) {
@@ -3697,7 +3730,7 @@ async function action(name, el = null) {
     case 'close-rural': ruralSelection = null; rural.selection = null; updateRuralInspector(); break;
     case 'scale-world': if (viewLevel !== 'world') setViewLevel('world'); if (viewLevel === 'world' && atlas.level !== 'world') { setAtlasLevel('world'); $('#atlas-inspector').hidden = true; atlas.selected = null; $('#atlas-location').value = ''; } break;
     case 'close-atlas-place': $('#atlas-inspector').hidden = true; atlas.selected = null; $('#atlas-location').value = ''; atlas.dirty = true; break;
-    case 'random-seed': $('#seed').value = Math.floor(Math.random() * 2147483647); break;
+    case 'random-seed': delete $('#seed').dataset.own; drawSeed(true); break;
     case 'lenses': { const list = $('#lens-list'); list.hidden = !list.hidden; $('#lens-toggle').setAttribute('aria-expanded', String(!list.hidden)); syncLenses(); break; }
     case 'photo': if (panel) closePanel(); togglePhoto(true); break;
     case 'photo-save': await savePicture(); break;
@@ -3727,29 +3760,8 @@ async function action(name, el = null) {
     case 'needs': openPanel('advisors'); break;
     case 'office': openPanel(ruled() ? 'position' : 'society'); break;
     case 'hud-fold': settings.hudFolded = !settings.hudFolded; persistSettings(); document.body.classList.toggle('hud-folded', settings.hudFolded); $('#hud-fold').setAttribute('aria-expanded', String(!settings.hudFolded)); break;
-    case 'new': return openTown(el, async intent => {
-      await contentUI.ready; if (intent !== campaignGeneration) return;
-      await contentUI.pending; if (intent !== campaignGeneration) return;
-      const seed = Number($('#seed').value);
-      if (!Number.isSafeInteger(seed) || seed < 0 || seed > 2147483647) { notify('Choose a whole world seed from 0 to 2147483647.', true); return; }
-      const key = openingKey();
-      const plan = warmOpening?.key === key ? warmOpening.result : planOpening(seed, intent);
-      warmOpening = null;
-      const result = await plan;
-      if (!result || intent !== campaignGeneration) return;
-      const { candidate, coverageGap } = result;
-      if (!await begin(candidate)) return;
-      if (coverageGap) notify(coverageGap, true);
-      // Taking office anew forgets the guide of an earlier run on the same seed.
-      delete progress.guides[campaignKey(world)]; saveProgress();
-      showCampaignBriefing(world, {
-        stakes: stakesLines(world), paint: el => paintFaces(el, world),
-        story: storyFor(world)?.title, onStory: openStory, onTour: () => openTour(),
-        onEnter: world.options.scenario === SICILY_ID && !governed(world) ? () => openPanel('society') : undefined,
-        onGuide: settings.guide === false || !governed(world) ? undefined : () => { progress.guides[campaignKey(world)] = newGuide(); saveProgress(); guideAt.key = null; applyGuideGates(); advanceGuide(); updateHUD(); updateLandmarks(); }
-      });
-    });
-    case 'learn': chosenEra = 1; chosenFounding = null; $('#scenario').value = 'cosa-218'; $('#scenario').dispatchEvent(new Event('change', { bubbles: true })); syncScenarioCards(); return action('new', el);
+    case 'new': return newCampaign(el);
+    case 'first-days': beginCampaignIntent(); remote.disconnect(); if (panel) closePanel(); return offerFirstDays();
     case 'lesson': beginCampaignIntent(); remote.disconnect(); if (panel) closePanel(); startLesson(el?.dataset.lesson); break;
     case 'continue': {
       beginCampaignIntent(); remote.disconnect();
@@ -3774,7 +3786,7 @@ async function action(name, el = null) {
       break;
     // Time runs by itself to the next thing that needs you.
     case 'quiet-days': watched = marksOf(world); closePanel(); quiet = true; paused = false; updateHUD(); break;
-    case 'close': closePanel(); break;
+    case 'close': closePanel(); if (voteUntold()) answer(); break;
     case 'cancel-tool': clearTool(); break;
     case 'deselect': patrolStart=null; clearance=null; selected = null; showReach(null); renderer.setSelected(null); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
     case 'unit-place': { const tile = Number(el.dataset.tile); renderer.selectUnit(null); selectTile(tile); break; }
@@ -3895,11 +3907,7 @@ async function action(name, el = null) {
       showReach(null);updateInspector();break;
     }
     case 'cancel-project': { const tile = Number(el.dataset.tile); if (Date.now() - confirmedAt < 800) break; if (issue({ type: 'construction.cancel', tile }).ok) notify('Project cancelled; the unspent share returns.', false, 'undo'); break; }
-    case 'guide-go': followGuide(); break;
-    case 'guide-seen': { const now = guideNow(); if (now) { uiSeen.add(`step:${now.step.id}`); guideAt.key = null; updateHUD(); if (panel) renderGuideStrip(); } break; }
-    case 'guide-all': { const g = guideRecord(); if (g) { g.all = true; saveProgress(); applyGuideGates(); $('#guide').dataset.step = ''; updateHUD(); } break; }
-    case 'guide-fold': { const g = guideRecord(); if (g) { g.folded = !g.folded; saveProgress(); updateGuide(); $('#guide .fy-fold')?.focus(); } break; }
-    case 'guide-skip': { const now = guideNow(); if (now) { guideRecord().skipped.push(`${now.chapter.id}/${now.step.id}`); saveProgress(); clearTool(); updateHUD(); if (panel) renderGuideStrip(); } break; }
+    case 'hint-show': { const chapter = chapterOf(el?.dataset.hint); if (chapter && hintable().includes(chapter.id)) { if (panel) closePanel(); if (!hintsOn()) { settings.hints = 'full'; persistSettings(); } for (const s of chapter.steps) uiSeen.delete(`step:${s.id}`); delete lastTab[hubOf('howto')]; hint = { chapter, open: true }; updateHUD(); } break; }
     case 'answer-close': closeAnswer(); break;
     case 'visit-leave': visit.leave(); break;
     case 'talk-leave': matters.close(); break;
@@ -3907,7 +3915,6 @@ async function action(name, el = null) {
     case 'talk-next': matters.next(); break;
     case 'coram': hear(el.dataset.case); break;
     case 'fault-close': $('#fault-note')?.remove(); break;
-    case 'guide-end': clearTool(); endGuide(); break;
     case 'dismiss-tip': dismissedTips.add(el?.dataset.key); $('#guide').dataset.step = ''; updateGuide(); break;
     case 'release': {
       const input = $('#release-quantity');
@@ -4227,7 +4234,8 @@ document.addEventListener('change', ev => {
   } else if (el.id === 'latin-setting' || el.id === 'latin-names') {
     settings.latin = el.checked; $('#latin-names').checked = el.checked; persistSettings(); setLatinNames(el.checked); updateHUD(true); updateInspector(); if (panel) renderPanel();
   } else if (el.id === 'sources-setting') { settings.sources = el.checked; persistSettings(); document.body.classList.toggle('unmarked', !el.checked);
-  } else if (el.id === 'guide-setting') { settings.guide = el.checked; if (el.checked) dismissedTips.clear(); persistSettings(); $('#guide').dataset.step = ''; applyLessonGates(); renderBuildTray(); paintGuide(); updateHUD(); }
+  } else if (el.id === 'hints-setting') { settings.hints = el.value; persistSettings(); applyGuideGates(); renderBuildTray(); updateHUD(); paintGuide(); }
+  else if (el.id === 'guide-setting') { settings.guide = el.checked; if (el.checked) dismissedTips.clear(); persistSettings(); $('#guide').dataset.step = ''; applyLessonGates(); renderBuildTray(); paintGuide(); updateHUD(); }
   else if (el.id === 'year-setting') { settings.yearCards = el.checked; persistSettings(); }
   else if (el.id === 'hover-setting') { settings.hoverCards = el.checked; persistSettings(); hideHoverCard(); }
   else if (el.id === 'text-setting') { settings.fontSize = Number(el.value); document.documentElement.style.setProperty('--font', `${settings.fontSize}px`); document.documentElement.style.setProperty('--ts', settings.fontSize === 17 ? String(17 / 15) : '1'); persistSettings(); }
@@ -4292,7 +4300,7 @@ renderer.canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); });
 // The card of the work in hand grows upwards while parcels are pointed at, and may come to lie under the pointer.
 $('#placement').addEventListener('pointerdown', ev => { if (ev.button === 2) clearTool(); });
 $('#placement').addEventListener('contextmenu', ev => ev.preventDefault());
-$('#modal-backdrop').addEventListener('click', ev => { if (ev.target === $('#modal-backdrop')) closePanel(); });
+$('#modal-backdrop').addEventListener('click', ev => { if (ev.target === $('#modal-backdrop')) action('close'); });
 
 document.addEventListener('keydown', ev => {
   if (ev.code === 'Space' && !ev.repeat && ev.target.closest?.('[data-business-clock],dialog,#modal,#rounds,#visit-card,#answer-card') &&
@@ -4350,7 +4358,7 @@ document.addEventListener('keydown', ev => {
     else if (matters.talking) matters.close();
     else if (flowOpen) closeFlow();
     else if (document.body.classList.contains('photo')) togglePhoto(false);
-    else if (panel) closePanel();
+    else if (panel) action('close');
     else if (rounds.active) rounds.close();
     else if (indoors()) toggleIndoors();
     else if (walking()) toggleWalk(false);
@@ -4474,7 +4482,7 @@ function passDays(time) {
   const storyStop = story && !story.done && story.ready > world.day ? story.ready : Infinity;
   const due = ruled() && budget >= 1 ? hearingDue(world) : null;
   const hearingStop = due > world.day ? due : Infinity;
-  const days = contactStep(threat,world.day,Math.min(hearingStop-world.day, storyStop-world.day, sealDawn === null ? Infinity : 1, quiet || guideNow()?.step.kind === 'time' ? 1 : 32, Math.floor(budget), term > world.day ? term - world.day : Infinity));
+  const days = contactStep(threat,world.day,Math.min(hearingStop-world.day, storyStop-world.day, sealDawn === null ? Infinity : 1, quiet || learning() || hint?.open ? 1 : 32, Math.floor(budget), term > world.day ? term - world.day : Infinity));
   if (days) {
     const requested = quiet;
     budget -= days; let passed = false;
@@ -4502,7 +4510,7 @@ function passDays(time) {
         else notify('Your bargain has been settled. Read the reckoning in The day.', false, 'amphora');
       }
       refreshBusiness();
-      advanceGuide();
+      lead();
       updateHUD(!!threat || time - lastRender > 200);
       if (time - lastRender > 200) lastRender = time;
     }

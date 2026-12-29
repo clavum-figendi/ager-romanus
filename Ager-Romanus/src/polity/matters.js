@@ -6,6 +6,7 @@
 // `family`, `coins`, `grain`: what it costs the purse, the chest and the store (negative: what it brings).
 import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
+import { isLesson } from '../lesson-seeds.js';
 import { HOUSE, YEAR, affairs, fit, holds, isOffice, nameOf, personOf, placeIn, recordOf, yearNow, you } from './state.js';
 import { changeTie, divided, makePerson, owe, tie } from './people.js';
 import { divide } from './country.js';
@@ -94,7 +95,8 @@ export const MATTERS = Object.freeze({
     options: (w, c) => sides(c).map((x, i) => o(SIDES[i], x.name, '', { ...(x.coins ? { coins: x.coins } : {}), ...(x.food ? { grain: x.food } : {}), fair: Math.sign(x.people), leans: taken(x.people, x.council) })),
     close: (w, c) => rememberHearing(w, speaker(c), dispute(c.data.site).title, sides(c)[SIDES.indexOf(c.outcome?.option)] ?? null) },
   // ── The new quaestor's first year at Cosa
-  'chest-short': { affair: 'house', opens: on(['cosa-197', 'cosa-218'], 1), place: 'The treasury', title: () => 'The chest does not balance', data: w => ({ man: pick(w, 'old-quaestor', p => p.roles.includes('candidate')) }), source: 'Invented. That a quaestor answers for the chest is borrowed from Firmum and Rome.',
+  // The new quaestor counts what he was handed over: at once in the lesson, otherwise in the second week, by lot.
+  'chest-short': { affair: 'house', opens: w => ['cosa-197', 'cosa-218'].includes(town(w)) && w.day === (isLesson(w) ? 1 : 7 + roll(w, 'chest-counted', 0, 9)), place: 'The treasury', title: () => 'The chest does not balance', data: w => ({ man: pick(w, 'old-quaestor', p => p.roles.includes('candidate')) }), source: 'Invented. That a quaestor answers for the chest is borrowed from Firmum and Rome.',
     text: (w, c) => `By the tablets there should be 90 coins more. ${who(w, c, 'man')} kept them last year.`, facts: () => [{ claim: 'The clerk says that the tablets were always like that.', from: null }, { claim: 'One tablet has been smoothed and written again.', seen: true }], fallback: 'The gap becomes yours.', options: [
       o('expose', 'Read the gap out before the council', 'The chest is made good. He will not forget it.', { coins: -90, fair: 1, leans: { smallholders: 4 }, effect: (w, c) => changeTie(personOf(w, c.data.man), HOUSE, -35) }),
       o('favour', 'Say nothing, and let him know it', 'A man who owes you his good name.', { fair: -1, effect: (w, c) => { changeTie(personOf(w, c.data.man), HOUSE, 15); if (c.data.man) owe(w, c.data.man, you(w), 'support', { caseId: c.id }); } }),

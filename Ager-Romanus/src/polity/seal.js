@@ -59,8 +59,11 @@ function balanced(w, id, pans) {
     weights.reduce((sum, q, i) => sum + (pans[i] === 'R' ? q : pans[i] === 'L' ? -q : 0), 0) === target;
 }
 
+/** The week in which the bargain that belongs to the opening is at the market: one of the first few, by lot. */
+const ownWeek = w => draw(w, 0, 'own-week', 5);
 function kind(w, id) {
-  const local = opening(w)[0], at = id % goods.length;
+  // The opening’s own trade leads the round. In the first round it changes places with the ware of its week.
+  const own = ownWeek(w), local = opening(w)[0], at = (id === own ? 0 : id === 0 ? own : id) % goods.length;
   if (!at) return local;
   const round = Math.floor(id / goods.length), rest = goods.filter(g => g !== local);
   return rest[(draw(w, round, 'first', rest.length) + (at - 1) * (1 + draw(w, round, 'step', rest.length - 1))) % rest.length];
@@ -71,7 +74,7 @@ function lot(w, id) {
   const flaw = draw(w, id, 'quality', 100) < 40, pledged = draw(w, id, 'debt', 100) < 36;
   const [paid, held] = CLAIMS[draw(w, id, 'witness', CLAIMS.length)];
   const profit = 8 + 2 * draw(w, id, 'price', 5), stake = 6 * profit;
-  return { good, spec, place, title: id ? spec.title : title, story: id ? spec.pitch : story, profit, stake,
+  return { good, spec, place, own: id === ownWeek(w), title: id === ownWeek(w) ? title : spec.title, story: id === ownWeek(w) ? story : spec.pitch, profit, stake,
     flaw, pledged, inspect: flaw ? spec.bad : spec.sound, ask: pledged ? held : paid };
 }
 
@@ -153,7 +156,7 @@ export function sealDay(w, ctx) {
 /** The bargain of these days as its broker brings it to your door: null once you have looked at it, or when it is beyond your purse. */
 export function broughtLot(w) {
   const phase = sealPhase(w), p = phase?.phase === 'offer' && !current(w) ? neighbour(w, phase.id) : null, l = p && lot(w, phase.id);
-  return l && purse(w).wealth >= l.stake ? { id: phase.id, due: phase.due, good: l.good, man: p.id } : null;
+  return l && purse(w).wealth >= l.stake ? { id: phase.id, due: phase.due, good: l.good, own: l.own, man: p.id } : null;
 }
 export const lotOf = (w, id) => { const { title, story } = lot(w, id); return { title, story }; };
 /** To say no at the door is to say it at the market. */

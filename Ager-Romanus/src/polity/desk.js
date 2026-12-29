@@ -27,6 +27,7 @@ import { callToArms, partSource } from './raids.js';
 import { deed, fades, suffers, thanked } from './absence.js';
 import { PURPOSES } from './purposes.js';
 import { TOWN_MATTERS } from './matters-town.js';
+import { FIRST_DAYS_MATTERS, firstDays, firstDaysStill } from './first-days.js';
 import { PRIVATE_MATTERS, privateDay } from './private-matters.js';
 
 const gov = w => w.constitution;
@@ -68,7 +69,7 @@ const TALES = Object.entries({ ...CALLERS, ...TOWN_MATTERS });
 const DATED = TALES.filter(([, m]) => m.dated);
 const DAILY = Object.entries(MATTERS).filter(([, m]) => !m.tale);
 /** A matter by its kind, out of the catalogue of the town or of what people bring for themselves; undefined where there is none. */
-export const matterOf = kind => (Object.hasOwn(MATTERS, kind) ? MATTERS : Object.hasOwn(PRIVATE_MATTERS, kind) ? PRIVATE_MATTERS : {})[kind];
+export const matterOf = kind => [MATTERS, PRIVATE_MATTERS, FIRST_DAYS_MATTERS].find(m => Object.hasOwn(m, kind))?.[kind];
 export const matter = c => c.kind === 'petition' ? null : matterOf(c.kind);
 const stepOf = c => matter(c)?.steps?.[c.step] ?? matter(c);
 const petitionOf = (w, c) => c.kind === 'petition' ? w.decisions.find(d => d.id === c.data.decision) ?? null : null;
@@ -93,10 +94,15 @@ export function view(w, c) {
 /** An answer that takes no part of the day by itself. */
 const light = (w, c, id) => c && c.kind !== 'petition' && optionsOf(w, c).some(o => o.id === id && o.light);
 /** Somebody who has come to you: you need not go anywhere to hear him. */
-export const atHome = c => !!matter(c)?.home;
+export const atHome = c => { const home = matter(c)?.home; return typeof home === 'function' ? home(c) : !!home; };
 /** What happens if nobody does anything, in words. */
 const ending = (w, c, s) => typeof s?.fallback === 'function' ? s.fallback(w, c) : s?.fallback;
 const affairNow = (w, c) => stepOf(c)?.affair ?? c.affair;
+/** What was chosen in a settled matter, in the words of the choice; a contract is told by the man who got it, whose bid the money left would no longer allow. */
+export function chosen(w, c) {
+  const id = c.outcome.option, x = id.startsWith('bid-') && gov(w).contracts.find(q => q.id === c.data.contract), bid = x?.bids?.[+id.slice(4)];
+  return bid ? `${nameOf(w, bid.person)}, for ${tally(bid.price.toLocaleString('en'), 'coins')}` : c.data.answer ?? view(w, c)?.options.find(o => o.id === id)?.label ?? id.replaceAll('-', ' ');
+}
 /** Whose door it lies at: whoever decides the affair, or your own when it is your house’s. */
 function ownerOf(w, affair, avoid = null) {
   if (affair === 'house' || affair === 'social') return you(w);
@@ -107,9 +113,10 @@ function ownerOf(w, affair, avoid = null) {
   }
   return holder(w, [step], avoid) ?? step;
 }
-/** Of two holders with the same right, the one with less on his table. */
+/** Of two holders with the same right, the one with less on his table; in the first days you. */
 function holder(w, ids, avoid) {
   const list = ids.flatMap(id => holdersOf(w, id)).map(h => h.holder).filter(p => p !== avoid && inTown(w, p)), load = p => w.desk.cases.filter(c => c.state !== 'settled' && c.owner === p).length;
+  if (firstDaysStill(w) && list.includes(you(w))) return you(w);
   return list.sort((a, b) => load(a) - load(b) || (roll(w, 'door', w.day, 2) ? 1 : -1) * a.localeCompare(b))[0] ?? null;
 }
 /** What there is to be seen in a matter as it stands, and nobody tells: the facts of its own, or the one in sights.js. */
@@ -253,7 +260,8 @@ export function deskDay(w, ctx) {
   // Appointments made for today.
   for (const a of w.agenda.filter(a => a.day === w.day && a.order && a.person === you(w))) { const order = a.order; a.order = null; if (inTown(w, you(w))) ctx.appointment(w, order); }
   w.agenda = w.agenda.filter(a => a.day >= w.day - 8);
-  for (const [kind, m] of DAILY) if (m.opens(w) && (m.yearly || !stale(w, kind))) open(w, kind, {}, ctx);
+  const learning = firstDaysStill(w);
+  if (!learning) for (const [kind, m] of DAILY) if (m.opens(w) && (m.yearly || !stale(w, kind))) open(w, kind, {}, ctx);
   for (const d of w.decisions) if (!caseOfDecision(w, d.id)) openPetition(w, d, ctx);
   for (const c of openCases(w)) {
     if (c.kind === 'petition' && !petitionOf(w, c)) { c.state = 'settled'; c.outcome ??= { decidedBy: c.owner, option: '', day: w.day }; continue; }
@@ -271,8 +279,11 @@ export function deskDay(w, ctx) {
   }
   let busy=0;
   for(const c of w.desk.cases)if(c.state!=='settled' && isYours(w,c))busy++;
-  tell(w, TALES, (kind, scene) => open(w, kind, {}, ctx, scene), busy, DATED);
-  privateDay(w, busy, (kind, data) => open(w, kind, data, ctx));
+  if (learning) firstDays(w, (kind, scene) => open(w, kind, {}, ctx, scene));
+  else {
+    tell(w, TALES, (kind, scene) => open(w, kind, {}, ctx, scene), busy, DATED);
+    privateDay(w, busy, (kind, data) => open(w, kind, data, ctx));
+  }
   for (const m of w.desk.mandates) if (!personOf(w, m.to) && m.successor && personOf(w, m.successor)) { m.to = m.successor; m.successor = null; }
   w.desk.mandates = w.desk.mandates.filter(m => personOf(w, m.to));
   // Open decrees are carried out by whoever holds the office; yours wait for you, or for the one you named.

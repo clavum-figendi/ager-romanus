@@ -6,6 +6,7 @@ import { ageOf, feeling, tie } from './polity/people.js';
 import { atHome, isYours, openCases, seenByYou, view, worthGoing } from './polity/desk.js';
 import { jobOf } from './polity/familia.js';
 import { guiseOf } from './guise.js';
+import { lotAt } from './happenings.js';
 import { leansTo, saying } from './outcome-ui.js';
 
 /** Where on the stage a place lies that a matter names. The first line that fits counts. */
@@ -28,7 +29,7 @@ export const setFor = place => PLACES.find(([re]) => re.test(place))?.[1] ?? 'fi
  * (Horace, Epistles 2.1.103-105; the custom is older). Once you have gone, it is where it is.
  */
 export function placeOf(w, c) {
-  const v = view(w, c), place = v?.place ?? c.place ?? ''; if (v?.where) return VENUES[v.where] ?? 'atrium';
+  const v = view(w, c), place = v?.place ?? c.place ?? ''; if (v?.where) return VENUES[v.where] ?? (lotAt(v.where) === null ? 'atrium' : 'forum');
   if (c.kind === 'petition') return c.seen ? PETITIONS[c.data.kind] ?? 'curia' : 'curia';
   return c.seen ? setFor(place) : ['curia', 'temple'].includes(setFor(place)) ? setFor(place) : 'atrium';
 }

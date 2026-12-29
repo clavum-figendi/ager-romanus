@@ -4,7 +4,7 @@
 import { getBuildings } from './sim.js';
 import { lower, upper } from './kernel.js';
 import { tally } from './number-words.js';
-import { view } from './polity/desk.js';
+import { chosen, view } from './polity/desk.js';
 import { HOUSE, personOf, you } from './polity/state.js';
 import { PURPOSES } from './polity/purposes.js';
 import { reasonsFor } from './polity/reasons.js';
@@ -14,7 +14,7 @@ import { ledOn } from './polity/private-matters.js';
 import { shopName } from './polity/estate.js';
 import { findings, rulings } from './grain-case.js';
 
-const label = (w, c) => { const o = view(w, c)?.options.find(o => o.id === c.outcome.option); return o?.label.split(' · ')[0] ?? c.data.answer?.split(' · ')[0] ?? ''; };
+const label = (w, c) => chosen(w, c).split(' · ')[0];
 const mine = (w, id) => personOf(w, id)?.household === HOUSE;
 /** How a work stands. */
 const STATE = Object.freeze({ called: 'A crier calls for bids', bidding: 'The bids are in', building: 'It is being built', shown: 'It waits to be approved', mending: 'It is being put right', done: 'It is finished and approved' });

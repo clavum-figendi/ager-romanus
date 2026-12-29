@@ -6,7 +6,7 @@ import {districtNote, districtSize} from './district.js';
 import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
 import { priority, priorityLabels, roomAdvice } from './town-feedback.js';
 import { headline } from './street-news.js';
-import { courseHTML, settlersHTML } from './first-year-ui.js';
+import { courseHTML, settlersHTML } from './hints-ui.js';
 import { signsKey } from './signs-ui.js';
 import { link } from './about.js';
 import { entry, index } from './polity/entries.js';
@@ -163,7 +163,7 @@ const HOWTO={
    WALK]]]};
 function howto(w,{started,course}={}){
  const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'',row=LESSON(started,w),civic=started&&!w.constitution;
- return `${civic?'':`<h3>Learning the game</h3>${courseHTML(course?.guide,course?.now,course?.practised)}`}
+ return `${civic?'':`<h3>Learning the game</h3><p><button type="button" class="cta plain" data-action="first-days">${ico('laurel',22)}The first days: a short story at Cosa</button></p>${courseHTML(civic||!w?.constitution?null:w,course)}`}
  ${HOWTO[civic?'civic':'ruled'](harvest).map(([title,rows],i)=>`<details class="howto-part" ${i?'':'open'}><summary>${title}</summary><div class="howto-grid">${rows.map(row).join('')}</div></details>`).join('')}
  ${civic?'':`<h3>The signs</h3>${signsKey()}${started?`<h3>Everything explained</h3>${index(w).map(([title,refs])=>`<details class="howto-part"><summary>${title}</summary><div class="tags">${refs.map(ref=>link(ref,`<span>${e(entry(w,ref)?.title??ref)}</span>`)).join('')}</div></details>`).join('')}`:''}`}`;
 }

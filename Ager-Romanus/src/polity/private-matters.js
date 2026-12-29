@@ -9,6 +9,7 @@ import { HOUSE, inTown, personOf, you } from './state.js';
 import { beginHearing, summons, untoldStories } from './hearing.js';
 import { nextSale, saleOf } from './inquest.js';
 import { broughtLot, declineLot, lotOf, sealSource } from './seal.js';
+import { storyEnd } from './first-days.js';
 import { note, stale, toldOf, words } from './tales.js';
 
 /** Days of the year from the first of March on, from one to another. */
@@ -66,20 +67,20 @@ export const ledOn = c => !!PRIVATE_MATTERS[c.kind] && !SENT_AWAY.includes(c.out
 
 /**
  * What of each kind could come today: `about`, the dispute, ware or sale that nobody comes about twice within two years, and what the
- * matter has to know of it. The first dispute and the first bargain of a campaign belong to its opening.
+ * matter has to know of it. The first dispute of a campaign belongs to its opening, and so does the bargain of one of its first weeks (`own`).
  */
 const FIND = Object.freeze({
   'two-stories'(w) {
     const list = untoldStories(w).filter(k => fresh(w, 'two-stories', k)), ripe = toldOf(w, 'two-stories') || w.constitution.hearings ? list.filter(k => SEASONS[k](w)) : list.slice(0, 1); if (!ripe.length) return null;
     const story = ripe[roll(w, 'which-story', w.day, ripe.length)], { parties: [a, b] } = summons(w, story); return { about: story, data: { story, man: a.id, other: b.id } };
   },
-  'sealed-lot'(w) { const lot = broughtLot(w); return lot && (!lot.id || WARES[lot.good](w)) && fresh(w, 'sealed-lot', lot.good) ? { about: lot.good, data: { lot: lot.id, man: lot.man }, due: lot.due } : null; },
+  'sealed-lot'(w) { const lot = broughtLot(w); return lot && (lot.own || WARES[lot.good](w)) && fresh(w, 'sealed-lot', lot.good) ? { about: lot.good, own: lot.own, data: { lot: lot.id, man: lot.man }, due: lot.due } : null; },
   'missing-sack'(w) { const sale = nextSale(w); return sale?.seller && sale.buyer && SALES[sale.file](w) && fresh(w, 'missing-sack', sale.file) ? { about: sale.file, data: { file: sale.file, man: sale.seller, other: sale.buyer } } : null; }
 });
 /** For how many days one of a kind is not followed by another. The market has a bargain in every week, for whoever goes there. */
 const APART = Object.freeze({ 'two-stories': 0, 'sealed-lot': 75, 'missing-sack': 120 }), KINDS = Object.keys(FIND);
 /** The quiet before one of them: from the start of a campaign, between the first few, and later on, each with what may be added to it. */
-const WAITS = Object.freeze([[2, 3], [7, 9], [12, 14], [26, 34]]), WINTER = between([265, 350]), IN_WINTER = 14;
+const WAITS = Object.freeze([[5, 16], [18, 16], [22, 24], [26, 34]]), WINTER = between([265, 350]), IN_WINTER = 14;
 /** Towns in which the journal of an earlier release is played on, which knew nothing of these callers: its orders name the matters by number. */
 const older = new WeakSet();
 /** Plays on in a town without them, as long as `run` lasts. */
@@ -92,9 +93,9 @@ export function privateDay(w, busy, open) {
   if (busy > 1 || w.day - w.constitution.lastCall < 2 || older.has(w) || isLesson(w) || w.fate.over || w.fate.town || w.fate.house || !inTown(w, you(w))) return;
   if (w.desk.cases.some(c => c.state !== 'settled' && PRIVATE_MATTERS[c.kind])) return;
   const told = KINDS.map(kind => ({ kind, day: toldOf(w, kind)?.day ?? -1, n: toldOf(w, kind)?.n ?? 0 })), last = told.reduce((a, b) => b.day > a.day ? b : a), n = told.reduce((sum, t) => sum + t.n, 0);
-  const [least, more] = WAITS[Math.min(n, WAITS.length - 1)], from = Math.max(0, last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= WAITS.length && WINTER(w) ? IN_WINTER : 0)) return;
+  const [least, more] = WAITS[Math.min(n, WAITS.length - 1)], from = Math.max(storyEnd(w), last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= WAITS.length && WINTER(w) ? IN_WINTER : 0)) return;
   const ready = told.flatMap(({ kind, day }) => { const found = day >= 0 && w.day - day < APART[kind] ? null : FIND[kind](w); return found ? [{ kind, ...found }] : []; }); if (!ready.length) return;
-  const other = ready.filter(r => r.kind !== last.kind || last.day < 0), list = other.length ? other : ready, own = list.find(r => r.kind === 'sealed-lot' && !r.data.lot) ?? list.find(r => r.kind === 'two-stories' && !toldOf(w, 'two-stories'));
-  const { kind, about, data, due } = own ?? list[roll(w, 'private-kind', w.day, list.length)], c = open(kind, data); if (!c) return;
+  const other = ready.filter(r => r.kind !== last.kind || last.day < 0), list = other.length ? other : ready;
+  const { kind, about, data, due } = list.find(r => r.own) ?? list[roll(w, 'private-kind', w.day, list.length)], c = open(kind, data); if (!c) return;
   if (due) c.due = due; note(w, `${kind}/${about}`);
 }

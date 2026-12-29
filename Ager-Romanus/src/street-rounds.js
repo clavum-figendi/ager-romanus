@@ -8,7 +8,7 @@ import { VIEWS } from './polity/voices.js';
 import { suggested } from './polity/position.js';
 import { meetingPlace, people, company } from './visit-ui.js';
 import { hearingView } from './polity/hearing.js';
-import { doorsOf, happenings, meetAt, venueTile } from './happenings.js';
+import { doorsOf, happenings, lotAt, meetAt, venueTile } from './happenings.js';
 import { ownHouse } from './interior-plan.js';
 import { figureStyle } from './interior-figures.js';
 import { guiseOf } from './guise.js';
@@ -145,8 +145,8 @@ export function atVenue(w, defs, id, at, last) {
 /** A meeting on foot has to be in this town. Where the destination is missing,
  * meet its people in the square. A caller waits at our own door. */
 export function gathering(w, definitions, stop) {
-  const home = stop.where === 'own' ? ownHouse(w, definitions) : null;
-  const where = stop.where === 'own' ? home === null ? 'forum' : 'home' : stop.where;
+  const home = stop.where === 'own' ? ownHouse(w, definitions) : lotAt(stop.where);
+  const where = home !== null ? 'home' : stop.where === 'own' ? 'forum' : stop.where;
   const people = company(w, stop.named), manner = mannersOf(w);
   const guests = stop.named.map(p => figureStyle(w.seed, manner, guiseOf(w, p)));
   if (w.desk?.cases.some(c => c.id === stop.id && c.kind === 'caller-boy' && !c.data.stage)) {

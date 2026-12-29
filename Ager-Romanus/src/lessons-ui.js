@@ -13,17 +13,17 @@ import { sceneArtURL } from './city-sprites.js';
 import { AIMS } from './signs.js';
 import { aimBar, helpTag } from './about.js';
 import { aimsFor } from './polity/aims.js';
-import { CHAPTERS, readGuide } from './first-year.js';
+import { CHAPTERS, learntBefore } from './hints.js';
 
 export const PROGRESS_KEY = 'ager-romanus.progress.v1';
-/** Parses the stored progress, tolerating absence or damage. */
+/** Parses the stored progress, tolerating absence or damage. `learnt`: the chapters known (hints.js), with those of the guided years of earlier releases. */
 export function readProgress(raw) {
-  const record = v => v && typeof v === 'object' ? v : {};
+  const record = v => v && typeof v === 'object' ? v : {}, known = new Set(CHAPTERS.map(c => c.id));
   try {
-    const p = JSON.parse(raw ?? '{}'), guides = Object.entries(record(p.guides)).map(([k, g]) => [k, readGuide(g)]).filter(([, g]) => g);
-    return { lessons: record(p.lessons), campaigns: record(p.campaigns), guides: Object.fromEntries(guides) };
+    const p = record(JSON.parse(raw ?? '{}'));
+    return { lessons: record(p.lessons), campaigns: record(p.campaigns), learnt: [...new Set([...Array.isArray(p.learnt) ? p.learnt : [], ...learntBefore(Object.values(record(p.guides)))])].filter(id => known.has(id)) };
   }
-  catch { return { lessons: {}, campaigns: {}, guides: {} }; }
+  catch { return { lessons: {}, campaigns: {}, learnt: [] }; }
 }
 export const campaignKey = w => `${w.seed}:${w.options.scenario}` + (w.options.era ? ':' + w.options.era : '')+(w.civic?':civic:'+w.contentHash:'');
 
@@ -31,7 +31,7 @@ export const campaignKey = w => `${w.seed}:${w.options.scenario}` + (w.options.e
 export function ladderHTML(progress) {
   const next = LESSONS.find(l => !progress.lessons[l.id]);
   // The ladder opens over the campaign painting.
-  return `<details class="lesson-ladder"><summary>Learn to govern</summary><div class="ladder-body"><button class="cta" data-action="learn">${ico('laurel', 24)}Your first year at Cosa, step by step</button><p>Or practise one thing on a prepared morning:</p>
+  return `<details class="lesson-ladder"><summary>Learn to govern</summary><div class="ladder-body"><button class="cta" data-action="first-days">${ico('laurel', 24)}The first days: a short story at Cosa</button><p>Or practise one thing on a prepared morning:</p>
    <ol>${LESSONS.map((l, i) => `<li><button class="lesson-step ${progress.lessons[l.id] ? 'done' : ''} ${l === next ? 'next' : ''}" data-action="lesson" data-lesson="${l.id}" aria-label="Lesson ${i + 1}: ${e(l.title)}${progress.lessons[l.id] ? ', completed' : ''}" data-tip="${e(l.teaches)}"><b>${ico(progress.lessons[l.id] ? 'check' : CHAPTERS.findLast(c => c.practice === l.id)?.icon ?? 'target', 30)}</b><span>${e(l.title)}</span></button></li>`).join('')}</ol></div></details>`;
 }
 

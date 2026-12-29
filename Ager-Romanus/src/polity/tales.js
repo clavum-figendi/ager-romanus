@@ -10,6 +10,8 @@ import { pick } from './kit.js';
 export const FRESH = 2 * YEAR + 60;
 /** The shortest quiet after a matter of yours, and how much longer it may last. In winter people stay at home. */
 const SPREAD = 26;
+/** When somebody last came to this house before the campaign began: whoever takes office need not wait a month for the first caller. */
+const BEFORE = -12;
 /** Notes that something of a kind has been told. `stage` is the scene, `was` the answer to it, `who` the person it was about. */
 export function note(w, kind, stage = 0) { const t = w.constitution.told[kind]; w.constitution.told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, stage, was: null, who: null }; }
 export const toldOf = (w, kind) => w.constitution.told[kind] ?? null;
@@ -27,10 +29,10 @@ const say = (v, w, c) => typeof v === 'function' ? v(w, c, words(w, c.data.man))
  * A matter in one scene or several. `who` picks the person, `when` says where and in what season it can happen; a later
  * scene has `after`, which looks at the last answer, and `wait`, the days before it. `once` belongs to one year of history.
  */
-export function tale({ scenes, who = null, when = () => true, affair = 'house', place = 'Your door', source = 'Invented.', once = false, dated = false, days = 12, home = place === 'Your door' }) {
+export function tale({ scenes, who = null, when = () => true, affair = 'house', place = 'Your door', where, source = 'Invented.', once = false, dated = false, days = 12, home = place === 'Your door' }) {
   const now = c => scenes[c.data.stage];
   return Object.freeze({
-    affair, place, source, home, dated, days, tale: true, once: true, opens: () => false,
+    affair, place, where, source, home, dated, days, tale: true, once: true, opens: () => false,
     /** The scene that could be told today, with its person, or null. */
     ready(w, kind) {
       const t = toldOf(w, kind), next = t ? scenes[t.stage + 1] : null;
@@ -48,7 +50,7 @@ export function tale({ scenes, who = null, when = () => true, affair = 'house', 
 /** Opens a scene when the town has been quiet long enough: what comes back first, then what belongs to this year, then anything else. */
 export function tell(w, matters, open, busy, datedOnly = matters) {
   if (!inTown(w, you(w))) return;
-  const since=w.constitution.lastCall;
+  const since=w.constitution.lastCall||BEFORE;
   const due=economy.tale_due(w.day,since,roll(w,'quiet',since,SPREAD),busy);
   // Most days have no eligible scene. Allocate a list only when one is ready.
   let dated,back,town,callers;

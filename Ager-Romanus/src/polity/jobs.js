@@ -54,7 +54,8 @@ export const BID_ORDER = Object.freeze({
   },
 });
 
-/** The contractor of the river mouth begins with a contract in his hand (the record of the opening says so). */
+/** The contractor of the river mouth has a contract in his hand before the first week is out (the record of the opening says so). */
+export const IN_HAND = 6;
 export function contractInHand(w, ctx) {
   if (!recordOf(w).duties.some(d => /contract/i.test(d.name)) || !letFromRome(w, 'works')) return;
   const purpose = 'trade', { budget, days } = PURPOSES[purpose], works = ['landing', 'harbor', 'warehouse'], decree = { id: w.constitution.nextDecree++, caseId: null, affair: 'works', proposer: you(w), decidedBy: [...affairs(w).works.decide], terms: { purpose, place: null, limit: 0, used: 0 }, budget: budget * 2, spent: 0, until: days, closed: false, fund: 'public', rebate: 1 };

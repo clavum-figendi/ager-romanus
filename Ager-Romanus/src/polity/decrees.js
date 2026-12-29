@@ -14,6 +14,7 @@ import { deed } from './absence.js';
 import { contractable, supplied } from './contracts.js';
 import { hear, letFromRome, named, ofYours, plead, pleads } from './petitions.js';
 import { asked, putForward, record, voicesOn, voted, wordTold } from './answers.js';
+import { firstDaysStill } from './first-days.js';
 
 export const no = (code, message) => ({ ok: false, code, message });
 const gov = w => w.constitution;
@@ -152,7 +153,7 @@ export function opinion(w, person, m) {
   const p = PURPOSES[m.terms.purpose], proposer = personOf(w, m.proposer), pledge = m.pledges[person.id] ?? 0;
   return rulesOf(w).civic_opinion(p.wanted[person.interest] ?? 0, tie(person, proposer?.household),
     p.need(w), m.fund === 'family', m.budget, w.treasury, pledge, proposer?.skills.speech ?? 30,
-    person.traits.includes('stubborn'), gov(w).agreements[person.id] === m.proposer, roll(w, `opinion-${m.id}`, person.id, 21));
+    person.traits.includes('stubborn'), gov(w).agreements[person.id] === m.proposer, roll(w, `opinion-${firstDaysStill(w) ? 0 : m.id}`, person.id, 21)); // In the first days nobody changes his mind overnight.
 }
 const strongest = (list, n) => list.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight) || a.person.localeCompare(b.person)).slice(0, n);
 /** A vote. The council counts heads; an assembly counts groups with one vote each. How Cosa's assembly voted is unknown: the groups are invented. */

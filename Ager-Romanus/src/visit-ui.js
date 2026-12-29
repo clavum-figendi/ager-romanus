@@ -1,7 +1,7 @@
 // An appointment may mature while the player is anywhere. Its report opens in place.
 // The only operation that moves the walker is following a route (rounds-ui.js).
 import { escapeHTML as e } from './view.js';
-import { doorsOf, happenings, meetAt, stands } from './happenings.js';
+import { doorsOf, happenings, lotAt, meetAt, stands } from './happenings.js';
 import { ownHouse } from './interior-plan.js';
 import { visualFor } from './scene-model.js';
 import { faceHTML } from './face-picture.js';
@@ -40,8 +40,8 @@ function inSight(w, at, to) {
 }
 /** Has the people of a matter stand where it is, and answers with a view of them that leaves room for a card; `clearStage` sends them home. */
 export function stage(w, definitions, c, span = 2.3, pitch = .27) {
-  const { where, own } = whereOf(w, definitions, c), v = view(w, c), named = people(w, c); meetAt({ id: `${c.id}/${c.step}`, where: where === 'own' ? 'home' : where, tile: where === 'own' ? houseWithRoom(w, definitions, own) : null, title: v?.title ?? '', people: company(w, named), guests: named.map(p => figureStyle(w.seed, mannersOf(w), guiseOf(w, p))) });
-  const at = happenings(w, definitions).find(h => h.scene === 'meeting'), front = where === 'own' || where === 'home' ? .69 : .12; if (!at) return null;
+  const { where, tile } = whereOf(w, definitions, c), v = view(w, c), named = people(w, c); meetAt({ id: `${c.id}/${c.step}`, where, tile, title: v?.title ?? '', people: company(w, named), guests: named.map(p => figureStyle(w.seed, mannersOf(w), guiseOf(w, p))) });
+  const at = happenings(w, definitions).find(h => h.scene === 'meeting'), front = where === 'home' ? .69 : .12; if (!at) return null;
   const spot = { x: at.x + Math.sin(at.turn) * front, z: at.z + Math.cos(at.turn) * front }; return inSight(w, spot, { yaw: at.turn + .4, span, pitch });
 }
 export const clearStage = () => meetAt(null);
@@ -50,14 +50,17 @@ export function stageForum(w, definitions, around) {
   meetAt({ id: `forum/${w.day}`, where: 'forum', tile: null, title: 'The forum', people: ['citizen', ...around.map(p => guise(w, p))].slice(0, MOST) });
   const at = happenings(w, definitions).find(h => h.scene === 'meeting'); return at ? inSight(w, { x: at.x + Math.sin(at.turn) * .12, z: at.z + Math.cos(at.turn) * .12 }, { yaw: at.turn + .4, span: 1.15, pitch: .15 }) : null;
 }
-/** The kind of place a matter is about, and your own house where it comes to your door. */
-const whereOf = (w, definitions, c) => { const where = c.where ?? meetingPlace(c, view(w, c) ?? {}); return { where, own: where === 'own' ? ownHouse(w, definitions) : null }; };
+/** The kind of place a matter is about, and the lot where it is a particular one: your own house where it comes to your door. */
+function whereOf(w, definitions, c) {
+  const where = c.where ?? meetingPlace(c, view(w, c) ?? {}), lot = lotAt(where);
+  return lot !== null ? { where: 'home', tile: lot } : where === 'own' ? { where: 'home', tile: houseWithRoom(w, definitions, ownHouse(w, definitions)) } : { where, tile: null };
+}
 /** Where on the ground a matter, or anything else with a `where`, is to be found: {x, z, turn}, the same spot at which a visit to it takes place. */
 export function spotOf(w, definitions, c) {
-  const { where, own } = whereOf(w, definitions, c), tile = where === 'own' ? houseWithRoom(w, definitions, own) : null;
+  const { where, tile } = whereOf(w, definitions, c);
   // What has no place of its own in this town is brought to the square.
   try {
-    for (const [place, lot] of [[where === 'own' ? 'home' : where, tile], ['forum', null]]) {
+    for (const [place, lot] of [[where, tile], ['forum', null]]) {
       meetAt({ id: `${c.id}/${c.step ?? 0}`, where: place, tile: lot, title: '', people: [] });
       const at = happenings(w, definitions).find(h => h.scene === 'meeting'); if (at) return { x: at.x, z: at.z, turn: at.turn, tile: at.tile };
     }

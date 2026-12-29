@@ -17,6 +17,8 @@ import { affairOf, alreadyPut, ask, askedLately, oathIssue, block, bridge, byFam
 import { candidates, carrier, change, cost, eligible, execute, mend, inForce, enrol, officesDay, pairIssue, programme, seedOffices, standingMonth, transitionDue } from './government.js';
 import { breadMonths, countryHarvest, countryMonth, marketDay, reaping, seedCountry, visitParts } from './country.js';
 import { reckon, validateGap } from './foresight.js';
+import { firstDays } from './first-days.js';
+import { isFirstDays } from '../lesson-seeds.js';
 import { goneAlone } from './private-matters.js';
 import { SEAL_ORDER, sealDay, validateSeals } from './seal.js';
 import { FIELD_ORDER, harvestDay, sowing, validateFields } from './fields.js';
@@ -44,7 +46,7 @@ import { rivalsDay } from './rivals.js';
 import { adoptShops, lendSites, shopsMonth, validateShops } from './shops.js';
 import { raidsDay, validateRaid } from './raids.js';
 import { PATRON_ORDER, outside, tableMonth } from './petitions.js';
-import { BID_ORDER, contractInHand } from './jobs.js';
+import { BID_ORDER, IN_HAND, contractInHand } from './jobs.js';
 import { supplyDay, validateSupply } from './supplies.js';
 import { ALONE_ORDER, validateAlone } from './alone.js';
 import { HEARING_ORDER, hearingDay, validateHearings } from './hearing.js';
@@ -137,8 +139,8 @@ export function beginPolity(w, options, base) {
   // The older engine has opened its own campaign in words that fit no office here.
   w.events = []; base.report('politics', `${imagined(w.options)?.title ?? getContent(w).scenarios[w.options.scenario].name.split(/ · |,/)[0]}, ${w.startYearBCE} BCE`, `${rec.summary} ${rec.player.office ? `You are ${withArticle(titleIn(w, rec.player.office))}` : `You are ${rec.player.role.replace(/^./, x => x.toLowerCase())}${/without office/.test(rec.player.role) ? '' : ', and hold no office'}`}. On public money ${settles(w, 'spend')}, on lawsuits ${settles(w, 'justice')}, and on soldiers for Rome ${settles(w, 'levy')}.`, 'significant');
 }
-/** Somebody is already at the door when the campaign opens: whoever has the best reason to be. */
-const welcome = (w, ctx) => { const kind = 'caller-boy', scene = MATTERS[kind].ready(w, kind); if (scene) open(w, kind, {}, ctx, scene); };
+/** The first morning is yours: nobody stands at the door yet, except where the game is being learnt. */
+const welcome = (w, ctx) => { if (isFirstDays(w)) firstDays(w, (kind, scene) => open(w, kind, {}, ctx, scene)); };
 /** What last year's magistrates left in force: somebody already pays the clerks and collects the rents. */
 function openingDecrees(w) {
   for (const id of ['running', 'rents', 'measures']) { const p = PURPOSES[id], a = affairs(w)[p.affair]; if (!a.decide.length || !a.carryOut.length) continue; w.constitution.decrees.push({ id: w.constitution.nextDecree++, caseId: null, affair: p.affair, proposer: lastYear(w, a), decidedBy: [...a.decide], terms: { purpose: id, place: null, limit: 0, used: 0 }, budget: Math.floor(p.budget / 2), spent: 0, until: 120 + 30 * w.constitution.nextDecree, closed: false, fund: 'public', rebate: 0 }); }
@@ -181,7 +183,7 @@ function dayOf(w, base) {
   if (g.auditDue !== null && w.day > g.auditDue) g.auditDue = null;
   sealDay(w, ctx);
   patronDies(w, ctx, 1); raidsDay(w, ctx); boldDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
-  if (tasks & 2) contractInHand(w, ctx); contractsDay(w, ctx); supplyDay(w, ctx); venturesDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
+  if (w.day === IN_HAND) contractInHand(w, ctx); contractsDay(w, ctx); supplyDay(w, ctx); venturesDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
   if (g.hearings) hearingDay(w, ctx);
   shipsDay(w, ctx); if (tasks & 4) { marketDay(w); dealersDay(w); }
   if (tasks & 8) countryHarvest(w, ctx);

@@ -168,6 +168,8 @@ function stand(p, scene, where, seed, taken, ways = null, at = null) {
 let visited = null, last = null;
 /** Puts the people of a matter where it lies, for as long as somebody is there to see it: `{id, where, tile, title, people}`, or null to let them go home. Shown and never recorded. */
 export function meetAt(v) { visited = v; last = null; }
+/** A matter may name one lot of the plan (`tile:ID`): its people stand before it as others do before a house. Null for any other kind of place. */
+export const lotAt = where => typeof where === 'string' && where.startsWith('tile:') ? Number(where.slice(5)) : null;
 function gather(w) {
   const found = [], add = (scene, where, from, until, title, text, more) => { if (until > w.day) found.push({ scene, where, from, until, title, text, weight: WEIGHT[scene] ?? 2, ...more }); };
   const waiting = new Map((w.decisions ?? []).map(d => [d.title, d])), answered = new Map();

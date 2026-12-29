@@ -40,12 +40,17 @@ body.on-rounds .walk-bar { background:#102823ed; box-shadow:0 6px 20px #0007,ins
 #rounds .round-who small, #rounds .pl-do small, #rounds details, #rounds .round-warning { color:var(--soft); font-size:max(.9em,var(--least)) }
 #rounds .round-find, #rounds blockquote { margin:12px 0; padding:8px 12px; border-left:2px solid var(--gold); font:500 1.13em/1.35 var(--display); color:#fff1ce; background:#edd18a0d }
 #rounds .round-find b { display:block; color:var(--gold) }
-#rounds .round-choices { display:grid; gap:9px; margin:12px 0 }
+#rounds .round-choices { display:grid; gap:9px; margin:12px 0; scroll-margin-top:56px }
 #rounds .pl-do { display:grid; gap:3px }
-#rounds .pl-do button.secondary, #rounds .round-side button { color:#ffedc8; background:#ffedd60a; border:1px solid var(--line); width:100%; white-space:normal; height:auto; padding:10px 12px; box-shadow:none }
-#rounds .pl-do button.secondary:hover, #rounds .round-side button:hover { background:#ffedd621; border-color:var(--gold) }
-#rounds .pl-do:only-child button.secondary:not([aria-disabled]), #rounds .round-side button[aria-pressed="true"], #rounds .round-side [data-round="pace"] { background:var(--gold); color:#132720 }
-#rounds .pl-do:only-child button.secondary:hover, #rounds .round-side [data-round="pace"]:hover { background:#ffdd9e; color:#142a25 }
+#rounds .pl-do.opt { background:#ffedd60a; box-shadow:inset 0 0 0 1px var(--line),inset 4px 0 0 var(--gold) }
+#rounds .pl-do.opt:not(.shut):hover { background:#ffedd621; box-shadow:inset 0 0 0 1px var(--gold),inset 5px 0 0 var(--gold) }
+#rounds .pl-do.opt>button { min-height:32px; padding:2px 0; color:#ffedc8; font-size:1.07em }
+#rounds .pl-do.opt.shut>button { color:var(--soft) }
+#rounds .pl-do.opt :is(.pl-terms,.pl-terms button) { color:var(--soft) }
+#rounds .pl-do:not(.opt) button.secondary, #rounds .round-side button { color:#ffedc8; background:#ffedd60a; border:1px solid var(--line); width:100%; white-space:normal; height:auto; padding:10px 12px; box-shadow:none }
+#rounds .pl-do:not(.opt) button.secondary:hover, #rounds .round-side button:hover { background:#ffedd621; border-color:var(--gold) }
+#rounds .pl-do:not(.opt):only-child button.secondary:not([aria-disabled]), #rounds .round-side button[aria-pressed="true"], #rounds .round-side [data-round="pace"] { background:var(--gold); color:#132720 }
+#rounds .pl-do:not(.opt):only-child button.secondary:hover, #rounds .round-side [data-round="pace"]:hover { background:#ffdd9e; color:#142a25 }
 #rounds .pl-do .why-line { font-size:1em; padding:0; min-height:0; color:#ebc89a }
 #rounds .round-side { display:flex; gap:6px; margin:12px 0 6px }
 #rounds .round-side button { text-align:center }
