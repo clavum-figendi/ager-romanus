@@ -131,6 +131,13 @@ test('the great cities have plans of their own, full of people, standing on thei
   const kinds = new Set(EMPORIA.map(({ name }) => JSON.stringify(cityPlan(name, 'port', 240).pieces.filter(p => !['house', 'tenement', 'ship', 'wares'].includes(p.kind)).map(p => p.kind)))); assert.equal(kinds.size, EMPORIA.length, 'no two alike');
   assert.equal(cityPlan('Rhodes', 'port', 240).pieces.find(p => p.kind === 'colossus').style.stands, true); assert.equal(cityPlan('Rhodes', 'port', 200).pieces.find(p => p.kind === 'colossus').style.stands, false); assert.equal(cityPlan('Athens', 'port', 80).pieces.some(p => p.kind === 'shipsheds'), false);
 });
+test('a neighbouring city is told as it was in the year of the visit', () => {
+  const told = (name, year) => cityPlan(name, 'town', year).sights.map(s => s.text).join(' ');
+  for (const [name, year, said, unsaid] of [
+    ['Neapolis', 273, /Pyrrhus.*treaty of 326/, /Hannibal|golden bowls/], ['Neapolis', 216, /Pyrrhus.*golden bowls/, /Hannibal/], ['Neapolis', 194, /Hannibal.*golden bowls/, /Pyrrhus/],
+    ['Syracuse', 73, /doors are of gold and ivory/, /stripped/], ['Syracuse', 72, /stripped/, /doors are of gold/], ['Massalia', 118, /and engines for siege/, /stand empty/], ['Massalia', 45, /stand empty/, /and engines for siege/],
+  ]) { assert.match(told(name, year), said, `${name} ${year}`); assert.doesNotMatch(told(name, year), unsaid, `${name} ${year}`); }
+});
 test('the world shows at the gate: dealers, a camp, a column, watchers and smoke', () => {
   const shape = new THREE.BoxGeometry(), skin = new THREE.MeshBasicMaterial(), any = value => new Proxy({}, { get: () => value }), art = { house: true, materials: { edifice: skin }, thing: () => shape }, seen = new Set();
   const look = (w, scene) => { const defs = getBuildings(w), before = stateHash(w), h = happenings(w, defs).find(h => h.scene === scene); assert.ok(h, scene); assert.ok(h.title && !/undefined/.test(h.title + h.text), h.text); const a = createActivity(w, defs, terrainHeights(w.map, w.geography), any(shape), any(skin), 'high', null, false, art, null); if (scene !== 'horizon') assert.ok(a.actors.some(x => x.happening?.scene === scene), scene); for (const x of a.actors) assert.ok(Number.isFinite(x.x + x.z)); a.dispose(); assert.equal(stateHash(w), before); seen.add(scene); };

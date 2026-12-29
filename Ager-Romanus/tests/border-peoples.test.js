@@ -11,6 +11,7 @@ import { peoplesHere } from '../src/realm.js';
 import { foeOf, mannerOf, sightingOf, threatName } from '../src/settlement-world.js';
 import { TOWN_MATTERS } from '../src/polity/matters-town.js';
 import { TOWNS, peoplesOf } from '../src/towns.js';
+import { signOf } from '../src/outcome-ui.js';
 
 const content = expandedContent(frontierContent(bundledContent()));
 const RULES = { rules: 'living', contractRevision: 'contracts-v1', chronicleRevision: 'local-v1', populationRevision: 'legal-populations-v1', governanceRevision: 'republican-governance-v1', settlementRevision: 'settlement-v6' };
@@ -95,4 +96,10 @@ test('what you answer at home moves the people whom it is about', () => {
       assert.deepEqual([...moved], [name], `${kind}, scene ${stage}`);
     }
   }
+});
+
+test('the card of an answer names the people whose temper it moves', () => {
+  const w = world('aleria-81');
+  assert.equal(signOf(w, `b:${numberOf(w, 'Syrbi')}`).name, 'Syrbi');
+  assert.equal(signOf(w, `b:${numberOf(w, 'settlers of Mariana')}`).name, 'Settlers of Mariana');
 });
