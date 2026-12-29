@@ -12,6 +12,8 @@ import { waterOf, waterText } from '../water-measure.js';
 import { holdsAgainst } from './fates.js';
 import { openDecrees } from './decrees.js';
 import { produceCommodity } from '../logistics.js';
+/** What is said of those who left: another thing from quarter to quarter. */
+const GONE = Object.freeze([', to Rome or to their kin.', '. They sold the bed first, and the hens last.', '. The doors are tied shut with string, as if they meant to come back.']);
 import { reconcileSociety } from '../society.js';
 
 const YEAR = 360;
@@ -75,7 +77,7 @@ export function regardMonth(w, ctx) {
     const purse = Math.floor(g.wealth * n / g.count); for (const x of [g, c, w.society.aggregate.find(a => a.id === c.id)]) { x.count -= n; x.wealth -= purse; } left += n;
   }
   if (!left) return; r.went += left; g.left += Math.ceil(left / 4);
-  ctx.refresh(); if (w.day % 90 === 0) { const worst = talk(w)[0]; ctx.report('population', 'Families leave the town', `${counted(r.went, 'person has', 'people have')} gone since the new year, to Rome or to their kin. ${worst.name}: ${worst.text}`, 'significant'); }
+  ctx.refresh(); if (w.day % 90 === 0) { const worst = talk(w)[0]; ctx.report('population', 'Families leave the town', `${counted(r.went, 'person has', 'people have')} gone since the new year${GONE[w.day / 90 % GONE.length]} ${worst.name}: ${worst.text}`, 'significant'); }
 }
 /** The year in a few lines, on the first of March. */
 export function regardYear(w, ctx) {

@@ -6,7 +6,8 @@ import { openOffline } from './helpers/offline.mjs';
 
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), shots = process.env.AGER_SHOTS;
 /** How much of a page stands before the first fold, in screens: what needs you today. */
-const TODAY = 1.15, PAGES = ['day', 'position', 'desk', 'government', 'books', 'estate'];
+// A name of three parts takes a second line on a phone.
+const TODAY = 1.2, PAGES = ['day', 'position', 'desk', 'government', 'books', 'estate'];
 try {
   for (const [width, height] of [[390, 844], [1366, 800]]) {
     const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone }), faults = []; page.on('pageerror', e => faults.push(e.message));

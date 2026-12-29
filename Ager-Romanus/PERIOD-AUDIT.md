@@ -75,6 +75,18 @@ The twelve feasts that a council votes money for stay as they were (`FERIAE` in 
 | Pigs by the farms and gardens, geese by the water, hens at the doors | Varro, *On Farming* 2.4, 3.9 and 3.10; Cato 89 on fattening hens and geese, 162 on salting hams. | Attested on farms. That they walked about in the streets of a town is inferred. |
 | Dark and bristled, not pink | Varro 2.4.4 asks for beasts of one colour, Columella 7.9.2 for thick black bristles where it is cold. | Attested. |
 
+### Other words for the same news
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Leek, garlic, rue and live coals in wine for the oxen, three of each | Cato, *On Agriculture* 70. | Attested. He lists more besides. |
+| A mule that foaled; water that rolled jars out of a cellar | Livy 37.3 (Reate, 190) and 24.10 (Rome, 214). | Attested there. That the town has the like is invented. |
+| Fines on grain dealers in 189 | Livy 38.35. | Attested for Rome. |
+| Gilded horns; spiked collars; a holy day for no named god after an earthquake | Livy 25.12; Varro, *On Farming* 2.9.15; Gellius 2.28. | Attested. |
+| A shipmaster with a ring in his ear | A joke about Carthaginians in Plautus, *Poenulus* 980–981. | Attested as a joke. |
+| Women paid to weep, and pipers, at funerals | Varro, *On the Latin Language* 7.70; Cicero, *On the Laws* 2.59. | Attested. That they were hoarse, or paid by the day, is invented. |
+| All the rest that is said of fires, fevers, harvests, caravans, weddings and wolves | | Invented. |
+
 ### Six more callers
 
 | In the game | What it rests on | Attested, inferred or invented |
