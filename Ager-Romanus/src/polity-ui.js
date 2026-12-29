@@ -50,7 +50,7 @@ import { businessPanel } from './business-ui.js';
 import { outside, pleads, roman } from './polity/petitions.js';
 import { getBuildings } from './content.js';
 import { faceHTML } from './face-picture.js';
-import { roadHTML, saying, sidesOf } from './outcome-ui.js';
+import { leansTo, roadHTML, saying, sidesOf } from './outcome-ui.js';
 import { AIMS } from './signs.js';
 import { boldIssue } from './polity/boldness.js';
 import { boardButton } from './board-ui.js';
@@ -124,11 +124,13 @@ function fiveQuestions(w, affair, { payer = 'the chest, within the decree', answ
 }
 /** One answer. What it costs stands beneath it, so its label is only what one says. */
 export const optionRow = (w, c, o, way, seen = 'if you go there') => order(w, { type: 'polity.case', case: c.id, way, option: o.id, person: '' }, `${e(saying(o, way === 'decide'))}${o.present ? ` <i class="only-here">${seen}</i>` : ''}`, { kind: way === 'decide' ? 'cta plain' : 'secondary', hint: e(o.text ?? ''), seen: !!o.present });
+/** For whom a matter is that is not yours, how he leans, and what you have asked of him. */
+const ownerLine = (w, c, { options }, hint = '') => `<p class="pl-owner"><span>It is for ${owner(w, c.owner)}.</span> <span>${e(leansTo(w, c, options))}</span>${c.word ? ` <span>You have asked for: ${e(options.find(o => o.id === c.word.option)?.label ?? '')}.</span>` : hint && ` <span>${hint}</span>`}</p>`;
 /** `plain` leaves out what the page has said already. */
 function card(w, c, state, plain = false) {
   const v = view(w, c); if (!v) return ''; const mine = isYours(w, c), sendable = agents(w).sort((a, b) => !!taken(w, a.id) - !!taken(w, b.id)).slice(0, 8);
   return `<article class="pl-card ${v.grave ? 'grave' : ''}" id="${c.id}"><header><h4>${e(v.title)} ${ask(`matter:${c.kind}`, 'this matter')}</h4><p>${e(v.place ?? c.place)} · ${mine ? 'settled without you' : 'settled'} <b>${inDays(w, c.due)}</b> ${basis(v.source, v.sure)}</p></header>
-    ${c.data.changed ? `<p class="pl-changed">${e(c.data.changed)}</p>` : ''}${plain ? '' : `<p>${e(v.text)}</p>`}<p class="pl-fall"><strong>If you do nothing:</strong> ${e(v.fallback)}</p>${mine ? '' : `<p class="pl-owner">It is for ${owner(w, c.owner)}.${c.word ? ` You have asked for: ${e(v.options.find(o => o.id === c.word.option)?.label ?? '')}.` : ''}</p>`}
+    ${c.data.changed ? `<p class="pl-changed">${e(c.data.changed)}</p>` : ''}${plain ? '' : `<p>${e(v.text)}</p>`}<p class="pl-fall"><strong>If you do nothing:</strong> ${e(v.fallback)}</p>${mine ? '' : ownerLine(w, c, v)}
     <div class="pl-choices">${v.options.map(o => optionRow(w, c, o, mine ? 'decide' : 'write')).join('')}</div>
     <div class="pl-ways"><span class="pl-do in-person"><button type="button" class="cta plain" data-action="coram" data-case="${e(c.id)}">${ico('petition', 20)} Hear it in person</button></span>${worthGoing(w, c) ? order(w, { type: 'polity.case', case: c.id, way: 'go', option: '', person: '' }, atHome(c) ? 'Have a word' : 'Go and see') : c.seen ? '' : '<p class="fine-print">There is nothing to see that you have not been told.</p>'}
       ${sendable.length ? `<details class="pl-send"><summary>Send somebody</summary><form class="pl-form" data-order-form="polity.case" data-case="${c.id}" data-way="send"><label>Your messenger <select name="person">${sendable.map(p => `<option value="${e(p.id)}"${taken(w, p.id) ? ' disabled' : ''}>${e(p.name)}${taken(w, p.id) ? ' · busy' : ''}</option>`).join('')}</select></label>${mine ? '<input type="hidden" name="option" value="">' : `<label>to ask for <select name="option"><option value="">what is true</option>${v.options.map(o => `<option value="${e(o.id)}">${e(o.label)}</option>`).join('')}</select></label>`}<button class="secondary">Send</button></form></details>` : ''}</div>
@@ -141,7 +143,7 @@ export const worthALook = (w, c) => mayspeak(w, c);
 export function talkBody(w, c) {
   const v = view(w, c), mine = isYours(w, c), known = c.facts.filter(f => f.id.startsWith(`${c.step}.`));
   return `<div class="talk-text">${c.data.changed ? `<p class="pl-changed">${e(c.data.changed)}</p>` : ''}<p>${e(v.text)}</p>${known.length ? `<p class="visit-saw">${known.map(f => `${e(f.claim)} <small>${f.seenBy === you(w) ? 'You saw it' : f.seenBy ? `Seen by ${e(nameOf(w, f.seenBy))}` : f.heardFrom ? `Says ${e(nameOf(w, f.heardFrom))}` : 'So they say'}</small>`).join('<br>')}</p>` : ''}</div>
-    ${mine ? '' : `<p class="pl-owner">It is for ${owner(w, c.owner)}.${c.word ? ` You have asked for: ${e(v.options.find(o => o.id === c.word.option)?.label ?? '')}.` : ' You may ask for one of these.'}</p>`}
+    ${mine ? '' : ownerLine(w, c, v, 'You may ask for one of these.')}
     <div class="pl-choices">${v.options.map(o => optionRow(w, c, o, mine ? 'decide' : 'write')).join('')}</div>
     <p class="pl-fall"><strong>If you do nothing:</strong> ${e(v.fallback)}</p>
     <div class="talk-ways">${worthGoing(w, c) ? order(w, { type: 'polity.case', case: c.id, way: 'go', option: '', person: '' }, atHome(c) ? 'Hear him out' : 'Look into it yourself') : ''}<button type="button" class="pl-link" data-panel="desk" data-open-case="${e(c.id)}">All that is known, and sending somebody</button></div>`;

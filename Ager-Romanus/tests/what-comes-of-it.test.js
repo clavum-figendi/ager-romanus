@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { advance, command, getBuildings, stateHash, validateCommand } from '../src/sim.js';
 import { figures, moves, outcome } from '../src/outcome.js';
-import { changedHTML, outcomeCard, saying, sidesOf, termsHTML, termsOf } from '../src/outcome-ui.js';
+import { changedHTML, leansTo, outcomeCard, saying, sidesOf, termsHTML, termsOf } from '../src/outcome-ui.js';
 import { chance, loudest, road } from '../src/prospect.js';
 import { about, agreement, groupsOf } from '../src/about.js';
 import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SERVES, SIGNS, SKILLS, weight } from '../src/signs.js';
@@ -23,6 +23,9 @@ import { foresight } from '../src/polity/foresight.js';
 import { isYours, openCases, view } from '../src/polity/desk.js';
 import { PURPOSES } from '../src/polity/purposes.js';
 import { personOf, purse, you } from '../src/polity/state.js';
+import { leaning } from '../src/polity/index.js';
+import { keepers } from '../src/polity/estate.js';
+import { SHOPS, chance as opening } from '../src/polity/shops.js';
 import { pages } from './helpers/pages.mjs';
 
 const TOWNS = [['cosa-218', 1], ['tarraco-218', 0], ['corinth-44', 0]], start = ([id, era]) => startCampaign(id, { seed: 240, era });
@@ -81,6 +84,36 @@ test('the price of an answer is told: beneath your own, and in the words of what
     }
   }
   assert.ok(told.true > 5 && told.false > 5, JSON.stringify(told)); assert.equal(saying({ label: 'Ask Rome to arbitrate · a favour used up at Rome' }, true), 'Ask Rome to arbitrate · a favour used up at Rome');
+});
+
+test('of a matter that somebody else decides one reads how he leans, what a word to him does, and what comes of it then', () => {
+  let asked = 0, shut = 0, moved = 0, sure = 0;
+  for (const id of ['cosa-218', 'aleria-81', 'puteoli-194']) {
+    const w = start([id, 0]), said = new Map();
+    for (let day = 0; day < 300; day++) {
+      const before = stateHash(w);
+      for (const c of openCases(w).filter(c => !isYours(w, c))) {
+        const odds = leaning(w, c.id), { options } = view(w, c); said.set(`${c.id}/${c.step}`, odds); if (c.opened !== w.day) continue;
+        assert.ok([...odds.values()].every(q => q >= 0 && q <= 100)); if (odds.size) assert.ok(Math.abs([...odds.values()].reduce((a, b) => a + b, 0) - 100) <= odds.size, 'somebody gives one answer');
+        assert.match(leansTo(w, c, options), Math.max(0, ...odds.values()) >= 60 ? /^(?:He leans|She leans|They lean) towards “[^·]+”\.$/ : /^(?:He has|She has|They have) not made up (?:his mind|her mind|their minds)\.$/);
+        for (const o of options) {
+          const order = { type: 'polity.case', case: c.id, way: 'write', option: o.id, person: '' }, x = outcome(w, order); if (!x.ok) { assert.ok(o.present); continue; }
+          const card = outcomeCard(w, order, o.label); assert.equal(x.plea.who, c.owner); assert.equal(x.plea.free, odds.get(o.id) ?? 0); assert.equal(x.moves.length, 0, 'a word by itself moves nothing');
+          if (x.plea.why) { shut++; assert.ok(!odds.has(o.id)); assert.doesNotMatch(card, /With your word/); continue; }
+          asked++; if (x.plea.moves.length) moved++; assert.ok(x.plea.odds >= x.plea.free, 'a word never makes it less likely'); assert.match(card, /With your word[\s\S]+Without it[\s\S]+If it is done as you ask/);
+        }
+      }
+      assert.equal(stateHash(w), before, 'asking is free'); advance(w, 1);
+      for (const c of w.desk.cases) for (const [step, l] of (c.log ?? []).entries()) { const odds = l.day === w.day && l.by !== you(w) && said.get(`${c.id}/${step}`); if (!odds) continue; const q = odds.get(l.option); assert.ok(q > 0, `${id} ${c.kind}: he does nothing that was ruled out`); if (q === 100) sure++; }
+    }
+  }
+  assert.ok(asked > 60 && shut && moved > asked / 2 && sure > 3, `${asked} asked, ${shut} cannot be, ${moved} move something, ${sure} sure`);
+});
+
+test('a shop on your money: the card says that it opens, looking at it raises nothing, and it is found again in its place', () => {
+  const w = start(['corinth-44', 0]); while (w.day < 300) advance(w, 30); const [man] = keepers(w), x = Object.keys(SHOPS).map(k => opening(w, k)).find(Boolean), order = { type: 'polity.estate', act: 'shop', what: `plot:${x.type}`, person: man.id }, before = stateHash(w);
+  const o = outcome(w, order); assert.equal(stateHash(w), before); assert.deepEqual(o.events.filter(y => y.shop).map(y => y.shop), [x.type]); assert.match(outcomeCard(w, order, ''), / opens<\/span>/); assert.equal(o.moves.find(m => m.key === 'purse').n, -x.coins);
+  assert.ok(command(w, order).ok); const t = traces(w).find(t => t.kind === 'shop'); assert.deepEqual(t.at, { tile: x.tile }); assert.deepEqual(t.people, [man.id]); assert.match(about(w, `trace:${t.id}`), /Set up with your money/);
 });
 
 test('a proposal shows who has to agree, who is for it and who against it', () => {

@@ -53,7 +53,7 @@ import { CARRIER_ORDER, SHARE_ORDER, validateVentures, venturesDay } from './ven
 import { sidesDay } from './matters-house.js';
 import { MATTERS } from './matters.js';
 import { sacredDay } from './matters-world.js';
-import { agents, book, caseOfDecision, deskDay, likely, firstFree, freeParts, hoursOf, open, openCases, partsWord, orders as deskOrders, settleCase, slot } from './desk.js';
+import { agents, book, caseOfDecision, deskDay, inclination, likely, firstFree, freeParts, hoursOf, open, openCases, optionIssue, partsWord, orders as deskOrders, settleCase, slot } from './desk.js';
 import { end, fall, famineMonth, fateMonth, goOn, mayGoOn, sack, warn } from './fates.js';
 
 export { governed, CONSTITUTION_REVISION };
@@ -412,5 +412,12 @@ export function validatePolity(w, must, record) {
 /** What a delegate of yours would do with the next matter in his charge. */
 const quiet = Object.freeze({ report() {}, refresh() {} });
 export const likelyNext = (w, m) => likely(w, m, context(w, quiet));
+const caseOf = (w, id) => w.desk.cases.find(c => c.id === id);
+/** How whoever decides a matter leans: the odds of each answer that he may give. */
+export const leaning = (w, id) => inclination(w, caseOf(w, id), context(w, quiet));
+/** Why an answer cannot be given as things are, whoever decides; null where it can. */
+export const hindrance = (w, id, option) => optionIssue(w, caseOf(w, id), option, context(w, quiet))?.message ?? null;
+/** In a copy of the town: a matter settled by whoever decides it. */
+export const settleFor = (w, id, option) => settleCase(w, caseOf(w, id), option, caseOf(w, id).owner, context(w, quiet));
 export { balance, knownFor };
 export { candidates, poorFood, openDecrees, agents, phaseOf, voters, officesOf };

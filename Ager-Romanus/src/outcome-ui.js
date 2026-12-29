@@ -13,12 +13,16 @@ import { against } from './polity/bread.js';
 import { partsWord } from './polity/desk.js';
 import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SERVES, SIGNS, SKILLS, weight } from './signs.js';
 import { HOUSE, isOffice, nameOf, personOf, theTitle, you } from './polity/state.js';
+import { leaning } from './polity/index.js';
 import { INTERESTS, KINDS, feeling, tie } from './polity/people.js';
 import { KNOWN } from './polity/renown.js';
 import { PURPOSES } from './polity/purposes.js';
+import { SHOPS } from './polity/shops.js';
 import { inDays } from './polity-ui-kit.js';
 
 const PEOPLE = 3, SIDE = 2, HEARD = 2, TOLD = 4, SMALL = 3;
+/** From here on one says of somebody that he leans to an answer. */
+const SETTLED = 60;
 /** The sign behind a key of outcome.js, or null where a thing is too small to be told. */
 export function signOf(w, key) {
   if (SIGNS[key]) return SIGNS[key]; const [kind, id] = [key[0], key.slice(2)]; if (key[1] !== ':') return null;
@@ -110,22 +114,36 @@ function effects(w, o, past = false) {
   for (const m of s.people) { const t = tie(personOf(w, m.id), HOUSE), felt = x => feeling(Math.max(-100, Math.min(100, x))); list.push(row(faceHTML(m.id, nameOf(w, m.id), 'tiny'), `${named(w, m.id)} ${arrows(weight({ good: 1, steps: [6, 14] }, m.n))} <small>${past ? `${felt(t - m.n)} → ${felt(t)}` : `${felt(t)} → ${felt(t + m.n)}`}</small>`, odds(m.odds))); }
   for (const x of o.events) if (x.turn) list.push(row(ico('clasp', 20), `${named(w, x.who)} ${link(TURNS[x.turn], `<span>${{ owe: x.what === 'support' ? 'will have a good turn from you' : 'has your promise', owed: x.what === 'support' ? 'will owe you a good turn' : 'gives you his promise', quit: 'is owed nothing more', spent: 'owes you nothing more' }[x.turn]}</span>`, 'bare')}${x.what === 'support' ? '' : ` <small>${e(KINDS[x.what] ?? x.what)}</small>`}${x.days ? ` <small>${tally(x.days, 'days')}</small>` : ''}`, odds(x.odds)));
     else if (x.voice) list.push(row(ico(x.voice > 0 ? 'uti' : 'antiquo', 20), x.who === you(w) ? `<span>${x.voice > 0 ? 'You speak for it, and vote for it' : 'You speak against it, and vote against it'}</span>` : `${named(w, x.who)} <span>${x.voice > 0 ? 'speaks for it' : 'speaks against it'}</span>`, odds(x.odds)));
+    else if (x.shop) list.push(row(ico('market', 20), `<span>${upper(SHOPS[x.shop].a)} opens</span>`, odds(x.odds)));
     else if (x.matter) list.push(row(ico('warning', 20), `<span>${e(x.title)}</span>`, odds(x.odds))); else if (x.word) list.push(row(ico('uti', 20), `${named(w, x.who)} <span>gives you his word for the vote</span>`, odds(x.odds)));
   for (const g of s.groups) list.push(row(ico(GROUPS[g.id].icon, 20), `${groupTag(g.id, 'bare')} ${arrows(weight({ good: 1, steps: [4, 9] }, g.n))}`));
   for (const m of [...s.figures, ...s.quiet.filter(m => /^[sk]:/.test(m.key))]) { const x = m.sign ?? signOf(w, m.key), about = /^[sk]:/.test(m.key) ? `<span>${KIND[m.key[0]].name}</span>: ` : ''; list.push(row(ico(x.icon, 20), `${about}${link(x.ref, `<span>${e(x.name)}</span>`, 'bare')} ${arrows(weight(x, m.n) * x.good)}${x.count || /^[sk]/.test(m.key) ? '' : before(at.get(m.key), m.n, past)}`, odds(m.odds))); }
   return list;
 }
-const linesOf = list => `<ul class="about-lines">${list.join('')}</ul>`, headed = (title, under) => `<header><div><strong>${e(title)}</strong><small>${under}</small></div></header>`;
+/** Whoever decides something, by name or by what he is. */
+const decider = (w, id) => personOf(w, id) ? named(w, id) : link(`${isOffice(w, id) ? 'office' : 'body'}:${id}`, `<span>${e(upper(theTitle(w, id)))}</span>`, 'bare');
+/** What you ask of somebody else: how likely it is to be done, with your word and without, and what comes of it then. */
+function pleaHTML(w, { who, due, why, free, odds: likely, ...then }) {
+  const line = (icon, name, q) => row(ico(icon, 20), `<span>${name}</span>`, `<em class="odds">${chance(q)}</em>`), moved = effects(w, then);
+  const by = row(ico('sella', 20), `${decider(w, who)} <span>decides it</span> <small>${inDays(w, due)}</small>`); if (why) return linesOf([by, row(ico('cross', 20), `<span>${e(why)}</span>`)]);
+  return `${linesOf([by, line('uti', 'With your word', likely), line('antiquo', 'Without it', free)])}<p class="about-then">If it is done as you ask</p>${moved.length ? linesOf(moved) : UNFELT}`;
+}
+/** How whoever decides a matter leans today, in a sentence. */
+export function leansTo(w, c, options) {
+  const p = personOf(w, c.owner), [id, q] = [...leaning(w, c.id)].sort((a, b) => b[1] - a[1])[0] ?? [null, 0], who = p ? p.sex === 'f' ? 'She' : 'He' : 'They';
+  return q >= SETTLED ? `${who} lean${p ? 's' : ''} towards “${options.find(o => o.id === id).label.split(' · ')[0]}”.` : `${who} ${p ? `has not made up ${p.sex === 'f' ? 'her' : 'his'} mind` : 'have not made up their minds'}.`;
+}
+const UNFELT = '<p>Nobody thinks the better or the worse of you for it.</p>', linesOf = list => `<ul class="about-lines">${list.join('')}</ul>`, headed = (title, under) => `<header><div><strong>${e(title)}</strong><small>${under}</small></div></header>`;
 /** Everything that is known to come of an order, line by line. */
 export function outcomeCard(w, c, label = '') {
   const o = outcome(w, c); if (!o.ok && !o.locked) return `<header>${ico('cross', 40)}<div><strong>${e(label)}</strong></div></header><p>${e(o.why)}</p>`;
-  const list = [], put = PUTS[c.type] && PURPOSES[c.purpose], asked = c.type === 'polity.ask' ? o.events.find(x => x.purpose)?.odds ?? 0 : 100;
+  const list = [], moved = effects(w, o), felt = !!o.plea || c.type === 'polity.case' && c.way === 'decide', put = PUTS[c.type] && PURPOSES[c.purpose], asked = c.type === 'polity.ask' ? o.events.find(x => x.purpose)?.odds ?? 0 : 100;
   if (o.locked) list.push(row(ico('eye', 20), `<span>${e(o.why)}</span>`));
   if (o.parts) list.push(row(ico('clepsydra', 20), `<span>${upper(partsWord(o.parts))}</span>${o.day > w.day ? ` <small>${inDays(w, o.day)}: today is full</small>` : ''}`));
   if (put) for (const [icon, name, q] of [[c.fund === 'family' ? 'domus' : 'coin', c.fund === 'family' ? 'Your family’s purse' : 'The chest', c.budget], ['grain', 'The public store', c.limit]]) if (q) list.push(row(ico(icon, 20), `<span>${name}</span> <b class="down">−${n(q)}</b>`));
   if (asked < 95) list.push(row(ico('petition', 20), `${named(w, c.person)} <span>${asked > 60 ? 'will probably agree to bring it' : asked ? 'may agree to bring it' : 'will hardly agree to bring it'}</span>`));
-  list.push(...effects(w, o)); if (put) list.push(...forPurpose(w, c, PUTS[c.type](c)(w)));
-  return `${headed(label, 'What comes of it')}${list.length ? linesOf(list) : '<p>Nothing that anybody could name today.</p>'}`;
+  list.push(...moved); if (put) list.push(...forPurpose(w, c, PUTS[c.type](c)(w)));
+  return `${headed(label, 'What comes of it')}${list.length ? linesOf(list) : felt ? '' : '<p>Nothing that anybody could name today.</p>'}${o.plea ? pleaHTML(w, o.plea) : felt && !moved.length ? UNFELT : ''}`;
 }
 /** A few words that open what has moved: after an answer, a ruling or a journey. `o` in the shape of `outcome`. */
 export function changedHTML(w, o, title = 'What it changed') { const list = effects(w, o, true); return list.length ? `<button type="button" class="pl-link" data-about="here">${title}<template>${headed(title, 'Since you decided')}${linesOf(list)}</template></button>` : ''; }

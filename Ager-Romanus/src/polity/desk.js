@@ -153,15 +153,16 @@ export const caseOfDecision = (w, id) => w.desk.cases.find(c => c.state !== 'set
 // ── Choosing ──
 const CROWD = Object.freeze({ landed: 1, old: 1, traders: 1, smallholders: 0, tenants: 0, labourers: 0, new: 0, freed: 0, veterans: 0, foreigners: 0, earlier: 0, soldiers: 0, women: 2 });
 const petitionLean = (w, d, id, interest, ctx) => { const x = ctx.choice(d.kind, id), i = CROWD[interest] ?? 0; return (x?.support?.[i] ?? 0) * 2 - Math.trunc(((x?.coins ?? x?.cost?.coins ?? 0) * 12) / Math.max(200, w.treasury)) + Math.trunc((x?.influence ?? 0) / 2) + (x?.contingent || x?.men ? -1 : 0) + (x?.tribute ? -12 : 0) + (x?.defaulted ? -6 : 0); };
+/** The lot of the day in a decision: from nothing to one less than this. */
+const LOT = 9;
 /** What an owner is likely to do: his interest, his character, what it costs, and what you said to him. */
-function weigh(w, c, o, person, ctx) {
+function weigh(w, c, o, person, ctx, draw = roll(w, `lean-${c.id}-${c.step}`, o.id, LOT)) {
   const p = personOf(w, person), word = c.word?.option === o.id ? c.word.force : 0, body = !p, judges = body ? councillors(w).slice(0, 12) : [p]; let sum = 0;
   for (const j of judges) sum += c.kind === 'petition' ? petitionLean(w, petitionOf(w, c), o.id, j.interest, ctx) * 2 : (o.leans[j.interest] ?? 0) + (o.fair ?? 0) * (j.traits.includes('greedy') ? -8 : j.traits.includes('honest') ? 10 : 4);
   const price = o.weight ?? o.coins ?? 0, trust = body ? 8 : Math.trunc(tie(p, HOUSE) / 8);
-  const draw = roll(w, `lean-${c.id}-${c.step}`, o.id, 9);
   return rulesOf(w).civic_case_weight(sum, judges.length, price, w.treasury, word, trust, draw);
 }
-function optionIssue(w, c, id, ctx) {
+export function optionIssue(w, c, id, ctx) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); return !d ? no('NOT_ASKED', 'That matter is closed.') : !d.choices.some(x => x.id === id) ? no('MALFORMED', 'Nobody proposed that.') : ctx.petition(w, d, id); }
   const o = optionsOf(w, c).find(x => x.id === id); if (!o) return no('MALFORMED', 'Nobody proposed that.');
   if (o.closed) return no('NO_OFFICE', o.text);
@@ -178,9 +179,18 @@ function wanting(w, c, ctx) {
   const d = c.kind === 'petition' && DEMANDS[c.data.kind]; if (!d) return null; const coins = d.coins(w);
   return w.treasury - coins < reserve(w) && coins ? `The chest holds ${tally(w.treasury, 'coins')}, and ${coins} are asked` : optionIssue(w, c, d.meet, ctx) ? 'There are not men enough of an age to go' : null;
 }
-function choice(w, c, ctx) {
-  const plead = c.kind === 'petition' && !wanting(w, c, ctx) ? DEMANDS[c.data.kind]?.plead : null, person = c.owner, list = view(w, c).options.filter(o => o.id !== plead).filter(o => !o.present && !o.yours && !((o.family ?? 0) > 0) && !optionIssue(w, c, o.id, ctx)); if (!list.length) return null;
-  return list.map(o => ({ o, v: weigh(w, c, o, person, ctx) })).sort((a, b) => b.v - a.v || a.o.id.localeCompare(b.o.id))[0].o.id;
+/** The answers that whoever decides may give: none that needs somebody on the spot or is paid from your purse, and no plea without a reason. */
+function within(w, c, ctx) {
+  const plead = c.kind === 'petition' && !wanting(w, c, ctx) ? DEMANDS[c.data.kind]?.plead : null;
+  return view(w, c).options.filter(o => o.id !== plead && !o.present && !o.yours && !((o.family ?? 0) > 0) && !optionIssue(w, c, o.id, ctx));
+}
+const choice = (w, c, ctx) => within(w, c, ctx).map(o => ({ o, v: weigh(w, c, o, c.owner, ctx) })).sort((a, b) => b.v - a.v || a.o.id.localeCompare(b.o.id))[0]?.o.id ?? null;
+/** How likely whoever decides a matter is to give each answer that he may give, in hundredths, before any lot is drawn. */
+export function inclination(w, c, ctx) {
+  const list = within(w, c, ctx).map(o => ({ id: o.id, v: weigh(w, c, o, c.owner, ctx, 0) })), lots = [...Array(LOT).keys()];
+  /** In how many of the other's lots an answer with this lot of its own still comes first. */
+  const beats = (a, lot, b) => Math.max(0, Math.min(LOT, a.v + lot - b.v + (a.id.localeCompare(b.id) < 0))) / LOT;
+  return new Map(list.map(a => [a.id, Math.round(lots.reduce((sum, lot) => sum + list.reduce((p, b) => a === b ? p : p * beats(a, lot, b), 1), 0) * 100 / LOT)]));
 }
 /** Who minds when a group gets something: whoever lives from the same land, the same bread or the same coin. */
 const MINDS = Object.freeze({ landed: 'tenants', old: 'new', new: 'old', traders: 'smallholders', smallholders: 'traders', labourers: 'landed', tenants: 'landed', freed: 'veterans', veterans: 'freed', women: 'traders', foreigners: 'labourers', earlier: 'smallholders', soldiers: 'labourers' });

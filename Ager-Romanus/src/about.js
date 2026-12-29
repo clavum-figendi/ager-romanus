@@ -158,7 +158,7 @@ function aim(w, id) { const g = aimsFor(w).goals.find(g => g.id === id), x = AIM
 /** The sign of whatever a reference names. */
 export const signOfRef = ref => { const i = ref.indexOf(':'); return ENTRY_SIGN[ref.slice(0, i)]?.(ref.slice(i + 1)); };
 /** The sign of something that you did (traces.js). */
-export const traceIcon = t => t.kind === 'work' ? 'tools' : t.kind === 'decree' ? PURPOSE_SIGNS[t.purpose][0] : t.kind === 'sale' ? 'modius' : t.kind === 'ride' ? 'hinterland' : t.kind === 'word' ? 'region' : t.affair === 'house' ? 'door' : signOfRef(`affair:${t.affair}`) ?? 'petition';
+export const traceIcon = t => t.kind === 'work' ? 'tools' : t.kind === 'decree' ? PURPOSE_SIGNS[t.purpose][0] : t.kind === 'sale' ? 'modius' : t.kind === 'shop' ? 'market' : t.kind === 'ride' ? 'hinterland' : t.kind === 'word' ? 'region' : t.affair === 'house' ? 'door' : signOfRef(`affair:${t.affair}`) ?? 'petition';
 /** What you did somewhere, and who has not forgotten it. */
 function trace(w, id) {
   const t = traceOf(w, id); if (!t) return ''; const c = t.at.case && w.desk.cases.find(c => c.id === t.at.case);

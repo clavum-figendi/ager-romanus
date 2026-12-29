@@ -14,6 +14,7 @@ import { figureStyle } from './interior-figures.js';
 import { guiseOf } from './guise.js';
 import { mannersOf } from './local-life.js';
 import { shown } from './settlement-world-ui.js';
+import { leansTo } from './outcome-ui.js';
 
 const places = {
   gate: 'The road out', forum: 'The square', home: 'The houses', own: 'Your door', field: 'The fields',
@@ -43,7 +44,7 @@ function hearing(w, c) {
     id: c.id, step: c.step, title: v.title, where: atHome(c) ? 'own' : meetingPlace(c, v), place: c.kind === 'petition' ? null : v.place ?? c.place,
     kind: mine ? 'A hearing' : 'A word in favour', due: c.due, named: people(w, c),
     text: v.text, source: v.source, sure: v.sure, notes, choices, fallback: mine && v.fallback, warning: !mine &&
-      `${ownerName(w, c.owner)} will decide. ${look ? 'A word in person carries more weight.' : c.seen ? 'Speak for a course.' : 'Send word for a course.'}`
+      `${ownerName(w, c.owner)} will decide. ${leansTo(w, c, v.options)} ${look ? 'A word in person carries more weight.' : c.seen ? 'Speak for a course.' : 'Send word for a course.'}`
   }];
 }
 

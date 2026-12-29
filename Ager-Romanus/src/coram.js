@@ -1,12 +1,12 @@
 // Face to face. A matter on your desk becomes a scene: where it is played, who stands before you, who listens, and how what is
 // known of it is told, sentence by sentence. Read from the world and never written to it; an answer goes through the same
 // order as from the page. The words are the matter's own.
-import { HOUSE, officesOf, personOf, titleIn, you } from './polity/state.js';
+import { HOUSE, officesOf, ownerName, personOf, titleIn, you } from './polity/state.js';
 import { ageOf, feeling, tie } from './polity/people.js';
 import { atHome, isYours, openCases, seenByYou, view, worthGoing } from './polity/desk.js';
 import { jobOf } from './polity/familia.js';
 import { guiseOf } from './guise.js';
-import { saying } from './outcome-ui.js';
+import { leansTo, saying } from './outcome-ui.js';
 
 /** Where on the stage a place lies that a matter names. The first line that fits counts. */
 const PLACES = [
@@ -79,7 +79,7 @@ export function sceneOf(w, c, say = text => text) {
   const others = [...new Set([c.petitioner, ...c.witnesses])].filter(id => id && id !== who.p.id).map(id => personOf(w, id)).filter(p => standsBy(w, p)).slice(0, 2);
   const told = c.facts.filter(f => !f.seenBy && f.id.startsWith(`${c.step}.`)).map(f => f.claim);
   return {
-    id: c.id, step: c.step, set, place: v.place ?? c.place, title: v.title, grave: !!v.grave, mine, due: c.due, source: v.source ?? '', sure: v.sure, fallback: v.fallback ?? '', teller: who.teller,
+    id: c.id, step: c.step, set, place: v.place ?? c.place, title: v.title, grave: !!v.grave, mine, due: c.due, source: v.source ?? '', sure: v.sure, fallback: v.fallback ?? '', decides: mine ? '' : `${ownerName(w, c.owner)} will decide. ${leansTo(w, c, v.options)}`, teller: who.teller,
     speaker: guiseOf(w, who.p), plate: plate(w, who.p), others: others.map(p => guiseOf(w, p)),
     beats: [...beatsOf(say(v.text)), ...told.map(t => ({ text: say(t), voice: false })), ...saw.map(t => ({ text: say(t), voice: false, seen: true }))],
     // Going there is an act of its own: it takes part of the day and shows what nobody tells.
