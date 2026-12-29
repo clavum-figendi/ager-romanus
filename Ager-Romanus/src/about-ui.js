@@ -7,6 +7,8 @@ import { outcomeCard } from './outcome-ui.js';
 /** How long somebody must point before a card opens, how long it waits for a pointer that has left it, and its distance from what it is about. */
 const WAIT = 200, GRACE = 240, GAP = 8, EDGE = 8;
 const MARKED = '[data-about],[data-why],[data-face],.pl-do.opt>button:is([data-order],[data-foretold]),.coram-answer[data-command]';
+/** The button of an answer itself: pressing it gives the order. */
+const ANSWER = '[data-order],[data-command],[data-foretold]';
 const sheet = matchMedia('(max-width: 720px), (hover: none)');
 /** The reference behind an element: its own, or what an order would do; `here`: the card lies ready beside it. */
 const refOf = el => el.dataset.about || el.dataset.why || (el.dataset.face ? `person:${el.dataset.face}` : el.dataset.order || el.dataset.command ? 'outcome' : 'foretold' in el.dataset ? 'here' : '');
@@ -33,10 +35,14 @@ export function createCards({ world, paint, heard }) {
     clearTimeout(opening); for (const c of stack.splice(level)) { c.box.remove(); mark(c.el, false); if (focus && c.el.isConnected) c.el.focus({ preventScroll: true }); }
     const top = stack.at(-1); if (top) top.box.classList.remove('under');
   }
-  /** Beside what it is about: below it if there is room, else above, and within the window. */
+  /**
+   * Where a card stands: below what it is about if there is room, else above it, else beside it, and always within the window. Where the
+   * next answer lies right beneath the one that is pointed at, beside it first: the way down to the others stays free.
+   */
   function place({ box, el }) {
-    if (sheet.matches) return; const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(), below = a.bottom + GAP + b.height <= innerHeight - EDGE, above = a.top - GAP - b.height >= EDGE;
-    const side = !below && !above, x = side ? a.right + GAP + b.width <= innerWidth - EDGE ? a.right + GAP : a.left - GAP - b.width : a.left, y = below ? a.bottom + GAP : above ? a.top - GAP - b.height : (innerHeight - b.height) / 2;
+    if (sheet.matches) return; const answer = el.matches(ANSWER) ? el.closest('.pl-do,.coram-option') : null, a = (answer ?? el).getBoundingClientRect(), b = box.getBoundingClientRect(), next = answer?.nextElementSibling?.getBoundingClientRect(), column = !!next?.height && next.top >= a.bottom - 1 && next.left < a.right;
+    const spots = { below: [a.left, a.bottom + GAP], above: [a.left, a.top - GAP - b.height], right: [a.right + GAP, a.top], left: [a.left - GAP - b.width, a.top] }, room = { below: spots.below[1] + b.height <= innerHeight - EDGE, above: spots.above[1] >= EDGE, right: spots.right[0] + b.width <= innerWidth - EDGE, left: spots.left[0] >= EDGE };
+    const [x, y] = spots[(column ? ['right', 'left', 'above', 'below'] : ['below', 'above', 'right', 'left']).find(k => room[k]) ?? 'below'];
     box.style.left = `${Math.max(EDGE, Math.min(innerWidth - b.width - EDGE, x))}px`; box.style.top = `${Math.max(EDGE, Math.min(innerHeight - b.height - EDGE, y))}px`;
   }
   function open(el, pinned) {
@@ -62,7 +68,7 @@ export function createCards({ world, paint, heard }) {
     const b = ev.target.closest?.('button'); if (!b) return; const at = levelOf(b);
     if ('aboutClose' in b.dataset) { ev.stopPropagation(); drop(sheet.matches ? 0 : at, true); return; }
     if ('aboutBack' in b.dataset) { ev.stopPropagation(); drop(at, true); return; }
-    if (b.matches('[data-order],[data-command],[data-foretold]')) { drop(); return; }
+    if (b.matches(ANSWER)) { drop(); return; }
     // A name that leads to a page is followed there; its card is for the hand that rests on it.
     if (!b.matches(MARKED) || b.dataset.panel || !world() && !b.matches('.sure')) { if (at >= 0) queueMicrotask(() => drop()); return; }
     ev.stopPropagation(); ev.preventDefault(); clearTimeout(opening); const own = stack.findIndex(c => c.el === b);

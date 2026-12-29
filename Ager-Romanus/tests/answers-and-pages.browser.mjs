@@ -34,7 +34,10 @@ try {
     await page.waitForFunction(() => document.querySelector('#answer-card .face.drawn'), null, { timeout: 60000 }); await shot('answer'); assert.ok((await text('#answer-card .said p')).length > 12); assert.ok((await text('#answer-card .said b')).length > 3); await page.keyboard.press('Escape'); assert.equal(await page.locator('#answer-card').count(), 0);
     const room = await page.evaluate(() => { const m = document.querySelector('#modal-body'); return [m.scrollTop, m.scrollHeight - m.clientHeight]; }); assert.equal(room[0], Math.min(line, room[1]), 'the page has not jumped');
     // A round in the forum has its price beside it, and is answered too.
-    await open('faces'); await click('#modal-body .pl-people [data-face]'); await page.locator('.pl-face .pl-do.opt .pl-terms', { hasText: 'part of the day' }).first().waitFor(); await page.locator('.pl-face .pl-terms', { hasText: '40 coins from your purse' }).first().waitFor(); await click('.pl-face [data-order*="greet"]:not([aria-disabled])'); await page.waitForSelector('#answer-card'); assert.ok((await text('#answer-card .said p')).length > 12); await shot('greet');
+    await open('faces'); await click('#modal-body .pl-people [data-face]'); await page.locator('.pl-face .pl-do.opt .pl-terms', { hasText: 'part of the day' }).first().waitFor(); await page.locator('.pl-face .pl-terms', { hasText: '40 coins from your purse' }).first().waitFor();
+    // Whoever points at an answer is told all that comes of it. On a phone the mark at its right does the same.
+    const answer = page.locator('.pl-face .pl-do.opt').first(); await answer.scrollIntoViewIfNeeded(); await answer.locator('.pl-tell').waitFor({ state: 'attached' }); if (phone) await answer.locator('.pl-tell').tap(); else await answer.hover();
+    await page.locator('.about-card').waitFor(); assert.match(await text('.about-card'), /What comes of it/); await page.keyboard.press('Escape'); assert.equal(await page.locator('.about-card').count(), 0); await click('.pl-face [data-order*="greet"]:not([aria-disabled])'); await page.waitForSelector('#answer-card'); assert.ok((await text('#answer-card .said p')).length > 12); await shot('greet');
     assert.deepEqual(faults, []); await page.close();
   }
   console.log('PASS: pages open on today, guided field reports stay in place, answers have a face');

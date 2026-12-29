@@ -567,6 +567,7 @@ This version explains the rules on the page, joins the lessons into one course a
 | The steward’s duties; rations, wine, relish and clothing of the household | Memory | Cato, On Agriculture 5, 56–59 |
 | A man of standing pleads for his neighbours in the towns nearby | Memory | Plutarch, Cato the Elder 1 |
 | Dear years, grain bought abroad, dealers fined at Rome | Memory | Livy 2.34, 4.12, 38.35 |
+| Rome asks a Latin colony for its soldiers by the lists of the last count; the colony pays them | Memory. A coin for every three people of the town is invented | Livy 27.9–10, 29.15; Polybius 6.21, 6.39 |
 | Rome settles a boundary between towns | Memory | Judgment of the Minucii, ILLRP 517 |
 | Groups vote at once and are read out in an order drawn by lot | Memory. The note said before that they voted in that order, which was wrong | Charter of Malaca 55, 57, Flavian |
 
