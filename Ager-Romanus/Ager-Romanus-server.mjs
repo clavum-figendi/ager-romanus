@@ -68069,11 +68069,11 @@ function gate(w2, person2, c3, core5, ctx) {
   const issue2 = chest2 ? empowered(w2, look3) : under(d);
   if (!issue2) return { ok: true, decree: d, family: false };
   if (chest2 || empowered(w2, look3) !== null) return issue2;
-  const want = purposeOf(w2, c3), open9 = payers(w2, c3, affair), other = ctx.direct && want === null && !SENT.has(c3.type) ? open9.find((x) => !under(x)) : null;
+  const want = purposeOf(w2, c3), open9 = payers(w2, c3, affair), any2 = ctx.direct && want === null && !SENT.has(c3.type), other = any2 && open9.find((x) => !under(x));
   if (other) return { ok: true, decree: other, family: false };
   if (!open9.length) return no("NO_DECREE", `Public money needs a decree. ${mustAgree(w2, "spend")}`);
   if (want && !open9.some((x) => x.terms.purpose === want)) return no("OVER_BUDGET", `Nothing is decreed for this yet. ${mustAgree(w2, affair)}`);
-  const most2 = want ? d : open9.reduce((a2, b) => left2(b).coins > left2(a2).coins ? b : a2), funds = left2(most2);
+  const most2 = any2 ? open9.reduce((a2, b) => left2(b).coins > left2(a2).coins ? b : a2) : d, funds = left2(most2);
   return no("OVER_BUDGET", `The decree has ${tally(funds.coins, "coins")}${most2.terms.limit ? ` and ${funds.grain} grain` : ""} left. ${yourCall(w2, most2.affair) ? "You may propose more." : `Ask ${whoDecides(w2, most2.affair)} for more.`}`);
 }
 var AWAY = /* @__PURE__ */ new Set(["visit.go", "visit.act", "visit.home", "board.open", "board.close", "promise", "realm.house", "decide"]);
@@ -68307,8 +68307,8 @@ function changeGroupWealth(w2, id2, delta) {
   w2.cohorts[g.cohort].wealth += delta;
   w2.society.aggregate[g.cohort].wealth += delta;
 }
-function settled2(w2) {
-  const s = w2.society, held = powers2(w2);
+function settled2(w2, granted2 = false) {
+  const s = w2.society, held = granted2 ? w2.authority : powers2(w2);
   if (newContracts(w2) && s.groups.some((g) => g.hungryMonths == null || !legalPopulations(w2) && g.legalStatus == null)) return false;
   const totals = ledger(w2, false);
   return w2.population === sum(w2.cohorts, "count") && ROOT_POWERS.every((cap) => w2.authority[cap] === held[cap]) && w2.cohorts.every((c3) => {
@@ -68316,11 +68316,11 @@ function settled2(w2) {
     return old && s.groups.some((g) => g.cohort === c3.id) && ["count", "wealth", "debt", "inventory", "food", "health"].every((k, j) => c3[k] === totals[i + j] && old[k] === totals[i + j]);
   });
 }
-function projection(w2) {
-  if (settled2(w2)) return w2;
+function projection(w2, granted2 = false) {
+  if (settled2(w2, granted2)) return w2;
   const p2 = { ...w2, authority: clone(w2.authority), cohorts: clone(w2.cohorts), society: clone(w2.society) };
   reconcile(p2);
-  authority2(p2);
+  if (!granted2) authority2(p2);
   return p2;
 }
 var tenure = (w2, id2) => w2.society.tenures.find((t) => t.estate === id2);
@@ -68533,7 +68533,7 @@ function validateSocietyCommand(w2, c3, ctx = {}) {
   if (!shape(c3)) return failure("MALFORMED", "Unexpected society command shape.");
   if (!w2.society) return failure("UNAVAILABLE", "No society state.");
   if (c3.type === "society.split" && serviceGroupLocked(w2, c3.group) || c3.type === "society.merge" && (serviceGroupLocked(w2, c3.from) || serviceGroupLocked(w2, c3.into))) return failure("SERVICE", "Men of these households are away on service. Wait until they are home.");
-  w2 = projection(w2);
+  w2 = projection(w2, !!w2.constitution && c3.type !== "society.negotiate");
   if (legalPopulations(w2)) {
     const ids2 = c3.type === "society.landSale" ? [c3.buyer, w2.society.tenures.find((t) => t.estate === c3.estate)?.owner] : c3.type === "society.lease" ? [c3.tenant] : c3.type === "society.credit" ? [c3.lender, c3.borrower] : [];
     if (ids2.some((id2) => group2(w2, id2) && !populationRights(w2, group2(w2, id2)).contract)) return failure("LEGAL_CONDITION", "People held as slaves cannot own land, lease it or borrow. They can be given grain.");
@@ -86687,10 +86687,11 @@ function chooseRoute(w2, neighbor, q) {
   return { ...w2.routes[id2], travelDays: plan.days, freight: plan.cost, plan };
 }
 var tradeCost = (n2, r, q) => economy.grain_price(q, n2.price, r.freight ?? NaN, r.type === "road");
-function contractQuote(w2, i, quantity, terms2) {
+function contractQuote(w2, i, quantity, terms2, asked3 = false) {
   const n2 = w2.neighbors[i], route2 = chooseRoute(w2, i, quantity), credit = terms2 === "credit";
   if (!route2) return { reason: "No room on the route" };
-  if (!w2.authority.trade || !w2.authority.spend || !complete2(w2, "market")) return { reason: complete2(w2, "market") && notYours(w2, "market") || "Requires a market and trading authority" };
+  if (!complete2(w2, "market")) return { reason: "A working market is required." };
+  if (!asked3 && (!w2.authority.trade || !w2.authority.spend)) return { reason: notYours(w2, "market") ?? "Only an office that may trade and spend for the town can do this." };
   if (w2.journal.some((e2) => e2.day === w2.day && ["civic.bid", "civic.contract"].includes(e2.command.type))) return { reason: "Next offer tomorrow" };
   if (n2.grain < quantity) return { reason: "Insufficient stock" };
   if (credit && w2.civic.roll.notes.some((p2) => p2.balance)) return { reason: "Settle outstanding credit first" };
