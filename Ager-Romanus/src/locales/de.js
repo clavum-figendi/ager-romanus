@@ -10920,6 +10920,7 @@ export default {
   "Preserve resources; the priesthood loses some confidence.": "Die Vorräte bleiben erhalten. Die Priesterschaft verliert etwas Vertrauen.",
   "Preside from the tribunal": "Von der Tribüne aus den Vorsitz führen",
   "Press": "Pressen",
+  "Press Back once more to leave the game.": "Drücke noch einmal Zurück, um das Spiel zu verlassen.",
   "Press a key for": "Drücke eine Taste für",
   "Press a key for {0}; Escape cancels.": "Drücke eine Taste für „{0}“ oder Esc zum Abbrechen.",
   "Press olives": "Oliven pressen",

@@ -15,6 +15,8 @@ import {runContio,contioLink,contioCard} from './contio-ui.js';
 import {removableWork} from './sim.js';
 import {housingLens} from './settlement-ui.js';
 import {bindWalkStick} from './walk-stick.js';
+import { guardBack } from './back-button.js';
+import { leaveScene } from './stage/layer.js';
 import {electionForecast} from './society.js';
 import {townCoordinates} from './country-relief.js';
 import {householdPanel,rollPanel,forecast as grainForecast} from './roll-ui.js';
@@ -4174,6 +4176,36 @@ $('#placement').addEventListener('pointerdown', ev => { if (ev.button === 2) cle
 $('#placement').addEventListener('contextmenu', ev => ev.preventDefault());
 $('#modal-backdrop').addEventListener('click', ev => { if (ev.target === $('#modal-backdrop')) closePanel(); });
 
+/** Takes away what lies on top and says whether there was anything: for Escape, and for the Back button of a phone. */
+function stepBack() {
+  const fold = started ? null : $$('#welcome details[open]').at(-1), sheet = $('[data-mobile-tray] [aria-expanded="true"]');
+  if (!$('#keys').hidden) toggleKeys(false);
+  else if (!$('#palette').hidden) togglePalette(false);
+  else if ($('#answer-card')) closeAnswer();
+  else if (visit.at) visit.leave();
+  else if (walkabout.active) walkabout.close();
+  else if (matters.talking) matters.close();
+  else if (flowOpen) closeFlow();
+  else if (document.body.classList.contains('photo')) togglePhoto(false);
+  else if (panel) closePanel();
+  else if (fold) fold.open = false;
+  else if (rounds.active) rounds.close();
+  else if (indoors()) toggleIndoors();
+  else if (walking()) toggleWalk(false);
+  else if ($('#feast-card')) $('#feast-card').remove();
+  else if (keyboardTile !== null) { keyboardTile = null; renderer.canvas.focus(); }
+  else if (tool) { clearTool(); $('#construction-categories button')?.focus(); }
+  else if (category) { category = null; renderBuildTray(); }
+  else if (!$('#lens-list').hidden) action('lenses');
+  else if (sheet) sheet.click();
+  else if (viewLevel === 'hinterland') { const had = !!ruralSelection; ruralSelection = null; rural.selection = null; updateRuralInspector(); return had; }
+  else if (viewLevel === 'world') { const had = !$('#atlas-inspector').hidden; $('#atlas-inspector').hidden = true; return had; }
+  else { const had = selected !== null; selected = null; showReach(null); renderer.setSelected(null); updateInspector(); return had; }
+  return true;
+}
+// From the wider maps Back leads to the town.
+guardBack(() => leaveScene() || stepBack() || started && scaleNow() !== 'city' && (goScale('city'), true), () => notify('Press Back once more to leave the game.', false, 'door'));
+
 document.addEventListener('keydown', ev => {
   if (ev.code === 'Space' && !ev.repeat && ev.target.closest?.('[data-business-clock],dialog,#modal,#rounds,#visit-card,#answer-card') &&
       !ev.target.closest('button,input,textarea,select,summary,[contenteditable]') && reading()) {
@@ -4214,36 +4246,14 @@ document.addEventListener('keydown', ev => {
     const button = $(`#keys [data-rebind="${rebinding}"]`); button.textContent = keyLabel(key);
     $('#key-status').textContent = `${KEY_COMMANDS[rebinding][0]} bound to ${keyLabel(key)}.`; rebinding = null; button.focus(); return;
   }
+  if (ev.key === 'Escape') { stepBack(); ev.preventDefault(); ev.stopImmediatePropagation(); return; }
   if (!$('#palette').hidden) {
     const on = $('#palette-list .on'), i = Number(on?.dataset.palette ?? 0);
-    if (ev.key === 'Escape') { ev.preventDefault(); togglePalette(false); }
-    else if (ev.key === 'Enter') { ev.preventDefault(); runPalette(i); }
+    if (ev.key === 'Enter') { ev.preventDefault(); runPalette(i); }
     else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const n = (i + (ev.key === 'ArrowDown' ? 1 : paletteHits.length - 1)) % Math.max(1, paletteHits.length); selectResult(n); }
     return;
   }
   if (started && !picture && !keysOpen && ev.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); togglePalette(true); return; }
-  if (ev.key === 'Escape') {
-    if (keysOpen) toggleKeys(false);
-    else if ($('#answer-card')) closeAnswer();
-    else if (visit.at) visit.leave();
-    else if (walkabout.active) walkabout.close();
-    else if (matters.talking) matters.close();
-    else if (flowOpen) closeFlow();
-    else if (document.body.classList.contains('photo')) togglePhoto(false);
-    else if (panel) closePanel();
-    else if (rounds.active) rounds.close();
-    else if (indoors()) toggleIndoors();
-    else if (walking()) toggleWalk(false);
-    else if ($('#feast-card')) $('#feast-card').remove();
-    else if (keyboardTile !== null) { keyboardTile = null; renderer.canvas.focus(); }
-    else if (tool) { clearTool(); $('#construction-categories button')?.focus(); }
-    else if (category) { category = null; renderBuildTray(); }
-    else if (!$('#lens-list').hidden) action('lenses');
-    else if (viewLevel === 'hinterland') { ruralSelection = null; rural.selection = null; updateRuralInspector(); }
-    else if (viewLevel === 'world') $('#atlas-inspector').hidden = true;
-    else { selected = null; showReach(null); renderer.setSelected(null); updateInspector(); }
-    ev.preventDefault(); ev.stopImmediatePropagation(); return;
-  }
   // Capture before map listeners: an underlying focused canvas must not move
   // while either dialog is visible. Native controls keep Enter/Space/arrows.
   if (dialog === $('#modal') && ev.target.matches('#hub-tabs button') && ['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)) {

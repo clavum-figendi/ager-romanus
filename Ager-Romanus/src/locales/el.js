@@ -10412,6 +10412,7 @@ export default {
   "Preserve resources; the priesthood loses some confidence.": "Εξοικονομείς πόρους. Οι ιερείς χάνουν μέρος της εμπιστοσύνης τους.",
   "Preside from the tribunal": "Προέδρευσε από την εξέδρα",
   "Press": "Πίεσε",
+  "Press Back once more to leave the game.": "Πάτησε ξανά Πίσω για να βγεις από το παιχνίδι.",
   "Press a key for": "Πάτησε ένα πλήκτρο για",
   "Press a key for {0}; Escape cancels.": "Πάτησε πλήκτρο για «{0}» ή Esc για ακύρωση.",
   "Press olives": "Πίεσε τις ελιές",

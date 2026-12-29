@@ -10412,6 +10412,7 @@ export default {
   "Preserve resources; the priesthood loses some confidence.": "Opes serva. Sacerdotes paulo minus confidunt.",
   "Preside from the tribunal": "Pro tribunali praeside",
   "Press": "Urge",
+  "Press Back once more to leave the game.": "Preme iterum Retro, ut e ludo exeas.",
   "Press a key for": "Clavem preme ad",
   "Press a key for {0}; Escape cancels.": "Clavem preme ad {0}. Esc revocat.",
   "Press olives": "Olivas preme",
