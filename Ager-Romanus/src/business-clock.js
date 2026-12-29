@@ -43,9 +43,10 @@ export function elapsedOrder(w, fraction) {
 // Time runs slowly enough to read, with a manual step available even on pause.
 export const readingRate = 1 / 120;
 export const livePage = name => ['day','desk','council','society','journeys','people','government','faces','decrees'].includes(name);
-export function clockHTML(date, part, running, reading) {
+/** The clock on a page. `beside` tells that the clock of the town stands on the same screen: that one says whether time runs, and stops it. */
+export function clockHTML(date, part, running, reading, beside = false) {
   const action = running ? 'Pause' : 'Resume';
-  return `<span><b>${escapeHTML(part)}</b> · <small>${running ? reading ? '2 min / day' : 'Time running' : 'Paused'}</small><br>${escapeHTML(date)}</span>
-    <button type="button" aria-label="${action} calendar" title="${action} calendar" data-clock="toggle">${ico(running ? 'pause' : 'play', 20)}</button>
+  return `<span><b>${escapeHTML(part)}</b>${beside ? '' : ` · <small>${running ? reading ? '2 min/day' : 'Time running' : 'Paused'}</small>`}<br>${escapeHTML(date)}</span>
+    ${beside ? '' : `<button type="button" aria-label="${action} calendar" title="${action} calendar" data-clock="toggle">${ico(running ? 'pause' : 'play', 20)}</button>`}
     <button type="button" data-clock="next" aria-label="Advance to tomorrow">Tomorrow ${ico('forward', 16)}</button>`;
 }

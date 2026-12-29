@@ -703,6 +703,8 @@ export class Renderer{
   if(id!==this.hovered||this.hoverOffer!==counter?.info){this.hovered=id;this.hoverOffer=counter?.info;this.updateMarkers();this.onHover(id);}}
  landmarkExtents(){return (this.landscape?.landmarkBounds||[]).map(({id,visual,bounds})=>{const points=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){const p=new THREE.Vector3(x,y,z).project(this.eye);points.push({x:(p.x+1)*this.width/2,y:(1-p.y)*this.height/2});}const left=Math.min(...points.map(p=>p.x)),top=Math.min(...points.map(p=>p.y));return {id,visual,left,top,width:Math.max(...points.map(p=>p.x))-left,height:Math.max(...points.map(p=>p.y))-top,parcelBounds:{minX:bounds.min.x,maxX:bounds.max.x,minZ:bounds.min.z,maxZ:bounds.max.z}};});}
  screenForPoint(x,z){if(!this.world?.map)return null;const v=new THREE.Vector3(x,this.ground(x,z),z).project(this.eye);return{x:(v.x+1)/2*this.width,y:(1-v.y)/2*this.height};}
+ /** What stands by the wayside on a parcel that is open to the rules (wayside.js). */
+ waysideAt(id){return this.landscape?.wayside?.get(id);}
  screenForTile(id){const t=this.world?.map.tiles[id];return t?this.screenForPoint(t.x+.5,t.y+.5):null;}
  /** The view from the map as four numbers and a point, to go somewhere and come back. */
  view(){return this.rig.state;}

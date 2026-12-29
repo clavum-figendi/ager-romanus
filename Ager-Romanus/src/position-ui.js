@@ -3,6 +3,7 @@
 import { lower } from './kernel.js';
 import { tally } from './number-words.js';
 import { escapeHTML as e, number as n } from './view.js';
+import { faceHTML } from './face-picture.js';
 import { date, fold, inDays, mark, none, order, line, person, section, why } from './polity-ui-kit.js';
 import { nameOf, officeDef, personOf, theTitle, titleOf } from './polity/state.js';
 import { among, changed, dangers, falling, mandate, own, paths, standing, steps, town, who } from './polity/position.js';
@@ -10,12 +11,12 @@ import { entry, index } from './polity/entries.js';
 
 const link = (panel, label) => `<button type="button" class="secondary" data-panel="${panel}">${e(label)}</button>`;
 /** An act on the page: an order, a page to open or a person to see. */
-const act = (w, a) => a.command ? order(w, a.command, e(a.label), { hint: a.hint ?? '' }) : a.face ? `<span class="pl-do"><button type="button" class="secondary" data-face="${e(a.face)}">${e(a.label ?? nameOf(w, a.face))}</button></span>` : a.panel ? `<span class="pl-do">${link(a.panel, a.label)}</span>` : '';
+const act = (w, a) => a.command ? order(w, a.command, e(a.label), { hint: a.hint ?? '' }) : a.face ? `<span class="pl-do"><button type="button" class="secondary" data-face="${e(a.face)}">${faceHTML(a.face, nameOf(w, a.face), 'small')}<span>${e(a.label ?? nameOf(w, a.face))}</span></button></span>` : a.panel ? `<span class="pl-do">${link(a.panel, a.label)}</span>` : '';
 const acts = (w, list) => list.length ? `<div class="pl-choices">${list.map(a => act(w, a)).join('')}</div>` : '';
-/** One entry, to be opened in place. */
-export function entryCard(w, ref) {
+/** One entry, to be opened in place. `pageTitle` gives the page it leads to its name. */
+export function entryCard(w, ref, pageTitle) {
   const x = entry(w, ref); if (!x) return '';
-  return `<strong>${e(x.title)}</strong><p>${e(x.what)}</p>${x.why ? `<p><b>For you.</b> ${e(x.why)}</p>` : ''}${x.moves ? `<p><b>What moves it.</b> ${e(x.moves)}</p>` : ''}${x.source ? `<p class="fine-print">${e(x.source)}</p>` : ''}${x.evidence ? `<p>${mark(x.evidence, w)}</p>` : ''}${x.go ? link(x.go, x.label) : ''}`;
+  return `<strong>${e(x.title)}</strong><p>${e(x.what)}</p>${x.why ? `<p><b>For you.</b> ${e(x.why)}</p>` : ''}${x.moves ? `<p><b>What moves it.</b> ${e(x.moves)}</p>` : ''}${x.source ? `<p class="fine-print">${e(x.source)}</p>` : ''}${x.evidence ? `<p>${mark(x.evidence, w)}</p>` : ''}${x.go ? link(x.go, pageTitle(x.go)) : ''}`;
 }
 
 function whoYouAre(w) {
@@ -43,7 +44,7 @@ function whatYouCan(w) {
     rest.length ? folded('What you cannot do', `<ul class="pl-list">${rest.map(m => `<li><strong>${e(m.name)}.</strong> ${e(settledBy(w, m))}${affairLine(w, m, false).replace(/<summary>.*?<\/summary>/s, '<summary>Ways round it</summary>')}</li>`).join('')}</ul>`) : ''].join('');
 }
 const SIGN = new Map([[true, ['✓', 'met']], [false, ['✗', 'missing']], [null, ['·', '']]]);
-const path = (w, p) => `<details class="pl-path" id="path-${p.id}"><summary>${e(p.title)}</summary><ul class="pl-list">${p.lines.filter(l => l.text).map(l => { const [sign, word] = SIGN.get(l.ok); return `<li class="${word}"><span aria-hidden="true">${sign}</span>${word ? `<span class="sr-only">${word}: </span>` : ''} ${e(l.text)}</li>`; }).join('')}</ul>${acts(w, [...p.acts, ...(p.face ? [{ face: p.face }] : []), ...(p.panel ? [{ panel: p.panel, label: 'Go there' }] : [])])}<p>${line(p.ref, 'How it works')}</p></details>`;
+const path = (w, p, pageTitle) => `<details class="pl-path" id="path-${p.id}"><summary>${e(p.title)}</summary><ul class="pl-list">${p.lines.filter(l => l.text).map(l => { const [sign, word] = SIGN.get(l.ok); return `<li class="${word}"><span aria-hidden="true">${sign}</span>${word ? `<span class="sr-only">${word}: </span>` : ''} ${e(l.text)}</li>`; }).join('')}</ul>${acts(w, [...p.acts, ...(p.face ? [{ face: p.face }] : []), ...(p.panel ? [{ panel: p.panel, label: pageTitle(p.panel) }] : [])])}<p>${line(p.ref, 'How it works')}</p></details>`;
 const nextSteps = w => section('Your next three steps', `<ol class="pl-steps">${steps(w).map(s => `<li><p>${e(s.text)}</p>${act(w, s)}</li>`).join('')}</ol>`), folded = (title, body, note = '') => fold(title, body, note);
 /** Who you are, in two lines. */
 const lead = w => { const x = who(w); return `<p class="pl-lead"><strong>${e(x.name)}.</strong> ${x.offices.length ? x.offices.map(o => `You are ${e(lower(o.title))}${o.until ? ` until ${date(w, o.until)}` : ''}. ${why(`office:${o.id}`, o.title)}`).join(' ') : `You hold no office. ${why('badge:office', 'What an office is')}`}</p>`; };
@@ -61,12 +62,12 @@ export function changedBlock(w, alone = true, put = section) {
   return put(`What changed on ${date(w, c.day)}`, `<p>${e(words)}</p><div class="pl-two">${rows('You can now', c.can)}${rows('You can no longer', c.cannot)}</div>${alone && c.first ? `<h4>First of all</h4><p>${e(c.first.text)}</p>${act(w, c.first)}` : ''}`);
 }
 const everything = w => `<details class="pl-index"><summary>Everything explained</summary>${index(w).map(([title, refs]) => `<h4>${title}</h4><ul class="pl-words">${refs.map(ref => `<li><button type="button" class="pl-link" data-why="${e(ref)}" aria-expanded="false">${e(entry(w, ref)?.title ?? ref)}</button></li>`).join('')}</ul>`).join('')}</details>`;
-export function positionPanel(w) {
+export function positionPanel(w, { pageTitle = key => key }) {
   const cost = dangers(w);
   const soon = cost.filter(x => x.day !== null && x.day - w.day <= 30)[0], first = changed(w) && w.day - changed(w).day < 30;
   return `<div class="pl pl-position">${lead(w)}${soon ? `<p class="pl-soon"><b>Soon.</b> ${e(soon.text)} <small>${inDays(w, soon.day)}</small>${soon.panel ? ` ${link(soon.panel, 'See to it')}` : ''}</p>` : ''}${first ? changedBlock(w, false) : ''}${nextSteps(w)}
     ${folded('How you stand', `<ul class="pl-list pl-standing">${standing(w).map(x => stand(w, x)).join('')}</ul>`)}${whatYouCan(w)}
-    ${folded('Ways to more', paths(w).map(p => path(w, p)).join(''), 'Only those that exist in this town. ✓ is met, ✗ is missing.')}
+    ${folded('Ways to more', paths(w).map(p => path(w, p, pageTitle)).join(''), 'Only those that exist in this town. ✓ is met, ✗ is missing.')}
     ${folded(`What can cost you: ${cost.length}`, cost.length ? `<ul class="pl-list">${cost.map(x => `<li>${line(x.ref, e(x.text))}${x.day !== null ? ` <small>${date(w, x.day)}, ${inDays(w, x.day)}</small>` : ''}${x.panel ? ` ${link(x.panel, 'See to it')}` : ''}</li>`).join('')}</ul>` : none('Nothing that you know of.'))}
     ${first ? '' : changedBlock(w, false, folded)}${folded('Your offices', whoYouAre(w))}${folded('If you fall', falling(w).map(t => `<p>${e(t)}</p>`).join(''))}${folded('How this town is governed', picture(w))}${everything(w)}</div>`;
 }

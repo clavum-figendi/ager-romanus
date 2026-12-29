@@ -72,10 +72,10 @@ try {
     assert.ok(await page.evaluate(c => __AGER__.snapshot().constitution.motions.find(m => m.id === c.motion).pledges[c.person] < 0, appeal));
     const voter = await position();
     const day = await page.evaluate(() => __AGER__.snapshot().day);
-    for (const control of ['toggle', 'toggle', 'next']) {
-      const selector = '#rounds [data-clock="' + control + '"]';
+    assert.equal(await page.locator('#rounds [data-clock="toggle"]').count(), 0, 'the clock of the town stands beside the card: one button stops the time');
+    for (const selector of ['#pause', '#pause', '#rounds [data-clock="next"]']) {
       await click(selector);
-      if (control === 'next') await page.waitForFunction(d => __AGER__.snapshot().day > d, day);
+      if (selector !== '#pause') await page.waitForFunction(d => __AGER__.snapshot().day > d, day);
       await page.waitForFunction(s => document.activeElement.matches(s), selector);
       assert.deepEqual(await position(), voter, 'the clock leaves the player at the last stop');
     }

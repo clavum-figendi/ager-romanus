@@ -88,6 +88,13 @@ export function placementBenefit(world, type, id) {
 /** Ground of its own kind says so before what grows on it. */
 const GROUND = { marsh: 'Wet ground. Summer fever comes out of it until it is drained.', shore: 'Low ground by the water.' };
 const TERRAIN = { grass: 'Open grassland, easy to build on.', field: 'On the edge of town. The wider holdings are on the Country map.', forest: 'Timber for woodcutters, cover for game.', hill: 'Quarries and mines must stand on hills.' };
+/** What the country people have put up on open ground (wayside.js), in a sentence each. */
+export const WAYSIDE = Object.freeze({
+  tumulus: 'An old burial mound.', tombs: 'Graves, outside the town as the law requires.', stelai: 'Gravestones by the road.', tophet: 'An old Punic burial ground.', pillar: 'A pillar over an Iberian grave.', barrow: 'The burial mound of a Gaul.',
+  limekiln: 'A kiln where limestone is burned for mortar.', clamp: 'A charcoal burner’s pile, smouldering under earth.', threshing: 'A threshing floor.', stacks: 'Haystacks.', beehives: 'Beehives.', fold: 'A sheepfold.', terraces: 'Old terraces, held by dry walls.', hayrack: 'A rack for drying hay.', sawpit: 'Here trunks are sawn into boards.', quarry: 'An old quarry.', nets: 'Fishing nets, hung up to dry.', reedhut: 'A fisherman’s hut of reeds.', saltstacks: 'Heaps of sea salt, left to dry.',
+  wayaltar: 'An altar by the road.', milestone: 'A milestone.', herm: 'A pillar with the head of Hermes, who looks after travellers.', spring: 'A spring in a stone basin.',
+  talayot: 'A talayot: a stone tower older than anybody remembers.', nuraghe: 'A nuraghe: a stone tower older than anybody remembers.', statuestele: 'Stones carved as people, older than anybody remembers.', menhir: 'Standing stones, older than anybody remembers.', ruin: 'Ruins of the old city.', fumarole: 'Steam and sulphur come out of the ground here.', snag: 'A dead tree.'
+});
 
 /** A fact sheet for a parcel: a lead sentence and lines of live facts, each with an icon. */
 // The worth of a hill's iron, against the town's average share: poor, fair, good or rich (logistics.js, LODE_WEIGHTS).
@@ -98,7 +105,7 @@ function lodeOf(world, id) {
   const mean = ores.reduce((n, o) => n + o.capacity, 0) / ores.length, k = d.capacity / mean, worth = k >= 2 ? 'a rich lode' : k >= 1.25 ? 'a good lode' : k >= .75 ? 'a fair lode' : 'a poor lode';
   return `Iron: ${worth}, ${d.remaining.toLocaleString('en')} of ${d.capacity.toLocaleString('en')} ore left.`;
 }
-export function parcelFacts(world, id) {
+export function parcelFacts(world, id, wayside) {
   const map = world.map, t = map.tiles[id]; if (!t) return null;
   const defs = getBuildings(world), b = t.building, d = b ? defs[b.type] : null, role = d?.role, lines = [];
   const add = (icon, text, tone = '') => lines.push({ icon, text, tone });
@@ -119,7 +126,7 @@ export function parcelFacts(world, id) {
       if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
       if (supply && role === 'granary') add('granary', `The town has dry room for ${supply.room.toLocaleString('en')}. What lies beyond that loses a tenth each month.`, world.grain > supply.room ? 'bad' : 'ok');
       if (supply && ['market', 'macellum'].includes(role)) add('bread', road ? `${supply.served} of ${plural(supply.homes, 'home')} are within ${tally(MARKET_WALK, 'parcels')} of a market and on a street.` : 'No street joins it to the forum, so no bread is sold here.', !road ? 'bad' : supply.market < 100 ? 'warn' : 'ok');
-      if (supply && role === 'farm') add('road', road ? 'Its grain goes to town by cart.' : 'No road to the forum. Its grain goes on men’s backs.', road ? 'ok' : 'warn');
+      if (supply && role === 'farm') add('road', road ? 'Its grain goes to town by cart.' : 'No road to the forum. Only mules carry its grain, a little each month.', road ? 'ok' : 'warn');
       if (role === 'housing') {
         const capacity = world.settlement ? houseCapacity(world, b.level) : 28;
         // The comfort card below gives the house's own room where houses grow; the sheet gives the town's.
@@ -146,7 +153,7 @@ export function parcelFacts(world, id) {
       if (['tower', 'barracks'].includes(role) && world.settlement?.world) add('fort', `Adds ${role === 'tower' ? 15 : 10} to the town’s defence against raiders.`);
     }
   } else {
-    lead = t.road ? GUIDE.road : t.terrain === 'water' ? (seaParcels(map).has(t.id) ? 'Sea water: boats and ships only.' : 'River water: boats only.') : GROUND[t.ground] ?? TERRAIN[t.terrain] ?? 'Open ground.';
+    lead = t.road ? GUIDE.road : t.terrain === 'water' ? (seaParcels(map).has(t.id) ? 'Sea water: boats and ships only.' : 'River water: boats only.') : [WAYSIDE[wayside], GROUND[t.ground] ?? (wayside && t.terrain === 'grass' ? null : TERRAIN[t.terrain] ?? 'Open ground.')].filter(Boolean).join(' ');
     if (t.owner === 'public' && t.terrain !== 'water' && !t.road) add('ownership', 'Public land: a public work may stand here.', 'ok');
     if (t.terrain === 'hill' && world.logistics) add('mine', lodeOf(world, id), /rich|good/.test(lodeOf(world, id)) ? 'ok' : '');
     else if (t.owner === 'private') add('coin', t.terrain === 'field' ? 'Part of a private estate; not for sale.' : 'A private parcel: buy it for 120 coins to build on it, or leave it for owners to add houses.');

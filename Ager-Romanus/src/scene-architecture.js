@@ -4,14 +4,14 @@ import {streetMarks} from './street-business.js';
 import {naturalGroundMesh} from './natural-terrain.js';
 import {annexe,waysOf,dwelling,premises,temple,lesser,life} from './building-ways.js';
 import {fabricOf,gardensOf} from './town-fabric.js';
-import {strew} from './wayside.js';
+import {gravesOf,strew} from './wayside.js';
 import {JARS,CLOTHS,mannersOf} from './local-life.js';
 import {forumCourt,forumPlan,tower,gate,doricTemple} from './scene-civic.js';
 import {plantLandscape,streamFlora} from './scene-flora.js';
 import * as THREE from 'three';
 import {value} from './landform.js';
 import {localTrees,lookFor,treeFor} from './place-look.js';
-import {stances,townMask,townWalls,wallPieces} from './town-circuit.js';
+import {stances,townMask,townWalls,wallPieces,withinWalls} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
 import {scaffoldStage,houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,templeOrder,masonryOf,reliefTower} from './scene-model.js';
 import {coastGrid,addTuscanTemple,furnishYard} from './city-art.js';
@@ -877,13 +877,14 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  const yielded=t=>{if(!loose(t))return null;const own=cover(t),at=(dx,dz)=>{const n=tileAt(t.x+dx,t.y+dz);return n&&n.terrain!=='water'?cover(n):null;},w=at(-1,0),e=at(1,0),n=at(0,-1),s=at(0,1);
   for(const [a,b,c,d,index]of[[w,n,e,s,0],[e,s,w,n,1],[e,n,w,s,2],[w,s,e,n,3]])if(a&&a===b&&a!==own&&c===own&&d===own)return {index,name:a};return null;};
  // What the country people have put up by the roads and on the hills (wayside.js).
- const strewn=new Set();
+ const strewn=new Map(),lie=(t,r)=>{const y=[-r,r].flatMap(a=>[-r,r].map(c=>ground(t.x+.5+a,t.y+.5+c)));return Math.max(...y)-Math.min(...y);};
+ const wayside=(name,seed,x,z,turn,id)=>{
+  const key=`${name}#${seed}`;b.geometries[key]??=art.wayside(name,seed,{core:ways.core});strewn.set(id,name);
+  b.add(key,'edifice',x,Math.min(ground(x,z),...[-.35,.35].flatMap(u=>[-.35,.35].map(v=>ground(x+u,z+v)+.045)))-.005,z,1,.9+noise(id,888)*.25,1,0,turn,0,life(id,2+id%3));
+ };
  if(ways&&quality!=='low'){
-  const walled=townMask(map),lie=(t,r)=>{const y=[-r,r].flatMap(a=>[-r,r].map(c=>ground(t.x+.5+a,t.y+.5+c)));return Math.max(...y)-Math.min(...y);};
-  strew(map,world.geography?.placeId,t=>!stalls.has(t.id)&&!t.building&&!t.road&&!walled[t.id]&&t.terrain!=='water'&&t.terrain!=='field'&&lie(t,.45)<(t.terrain==='hill'?.2:.14)&&!(forumTile&&Math.hypot(t.x-forumTile.x,t.y-forumTile.y)<4),(name,seed,x,z,turn,id)=>{
-   const key=`${name}#${seed}`;b.geometries[key]??=art.wayside(name,seed,{core:ways.core});strewn.add(id);
-   b.add(key,'edifice',x,Math.min(ground(x,z),...[-.35,.35].flatMap(u=>[-.35,.35].map(v=>ground(x+u,z+v)+.045)))-.005,z,1,.9+noise(id,888)*.25,1,0,turn,0,life(id,2+id%3));
-  });
+  const walled=withinWalls(map,world.geography?.placeId);
+  strew(map,world.geography?.placeId,t=>!stalls.has(t.id)&&!t.building&&!t.road&&!walled[t.id]&&t.terrain!=='water'&&t.terrain!=='field'&&lie(t,.45)<(t.terrain==='hill'?.2:.14)&&!(forumTile&&Math.hypot(t.x-forumTile.x,t.y-forumTile.y)<4),wayside);
  }
  for(const t of map.tiles){
   if(!(t.id%64)||t.building)yield;
@@ -1059,7 +1060,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  // Exposed earth cut around the edge; the city rests on land, not a floating grid.
  // Small changes at street level, on the same grade as the walking camera.
  if(world.civic){
-  const mask=townMask(map),edges=[],wet=[];
+  const walled=withinWalls(map,world.geography?.placeId),edges=[],wet=[];
   for(const t of map.tiles){
    const x=t.x+.5,z=t.y+.5,y=ground(x,z),v=t.building?.type;
    if(t.terrain==='water')continue;
@@ -1079,13 +1080,13 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
      put('cylinder','stone',x,y+.087,z+.18,.086,.38,.086,1.57,.56,0);
     }
    }
-   if(v==='housing'&&t.building.private&&t.building.progress===100&&!mask[t.id]){
+   if(v==='housing'&&t.building.private&&t.building.progress===100&&!walled[t.id]){
     // Fenced kitchen plots mark new private building on the outgoing roads.
     for(let i=-3;i<=3;i++)box('wood',x+i*.125,y+.09,z-.46,.023,.18,.024);
     for(const h of [.065,.14])box('timber',x,y+h,z-.46,.86,.016,.015);
     for(const d of [-.28,0,.28])sphere('leaf',x+d,y+.07,z-.39,.1,.066,.07);
    }
-   if(!v&&!t.road&&!mask[t.id]&&t.terrain==='grass'&&[-1,1,-map.width,map.width].some(d=>map.tiles[t.id+d]?.road&&Math.abs(map.tiles[t.id+d].x-t.x)<=1))edges.push(t);
+   if(!v&&!t.road&&!walled[t.id]&&t.terrain==='grass'&&!strewn.has(t.id)&&noise(t.id,71)<=.9&&lie(t,.45)<.14&&[-1,1,-map.width,map.width].some(d=>map.tiles[t.id+d]?.road&&Math.abs(map.tiles[t.id+d].x-t.x)<=1))edges.push(t);
    if(t.building?.progress!==100||v==='annex')continue;
    if(v==='housing'&&t.id%7===2){
     for(const d of [-.32,.32])box('timber',x+d,y+.2,z+.43,.015,.4,.015);
@@ -1123,11 +1124,10 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    }else if(i<camps+stakes){
     for(const d of [-.3,.3]){box('timber',x+d,y+.21,z,.041,.42,.04);box('red',x+d,y+.38,z,.044,.052,.044);}
     box('linen',x,y+.26,z,.64,.008,.008);
-   }else{
-    box('stone',x,y+.06,z,.43,.12,.38);
-    box('plaster',x,y+.24,z,.32,.3,.27);
-    box('stone',x,y+.42,z,.39,.06,.33);
-    for(const h of [.25,.29])box('dark',x,y+h,z+.137,.18,.009,.004);
+   }else if(ways&&quality!=='low')wayside(gravesOf(world.geography?.placeId),1+i%3,x,z,[[0,1],[1,0],[0,-1],[-1,0]].findIndex(([dx,dz])=>tileAt(t.x+dx,t.y+dz)?.road)*Math.PI/2,t.id);
+   else{
+    strewn.set(t.id,'tombs');
+    box('stone',x,y+.025,z,.2,.05,.17);box('plaster',x,y+.12,z,.15,.14,.12);box('stone',x,y+.2,z,.18,.03,.15);
    }
   }
  }
@@ -1187,5 +1187,5 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  const tiers=b.tiers;
  b.entries.clear();
  const updateView=(camera,walker=null,at=LEVELS[0])=>{flora?.(camera,walker);tiers.view(camera,walker,at);};
- return {group,lots,stalls,updateView,overview:flora?.overview,visualCounts,artCounts,landmarkBounds,instances:bake?[]:instances,dispose(){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose();});for(const m of ownedMaterials)m.dispose();}};
+ return {group,lots,stalls,wayside:strewn,updateView,overview:flora?.overview,visualCounts,artCounts,landmarkBounds,instances:bake?[]:instances,dispose(){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose();});for(const m of ownedMaterials)m.dispose();}};
 }

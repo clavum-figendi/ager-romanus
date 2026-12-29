@@ -41,5 +41,7 @@ export const section = (title, body, note = '') => `<section class="pl-block"><h
 export const fold = (title, body, note = '', open = false) => `<details class="pl-block pl-fold"${open ? ' open' : ''}><summary><h3>${title}</h3></summary>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</details>`;
 /** Leaves the first `keep` sections of a page open, which is what needs you today, and folds the others under their headings. */
 export function foldRest(html, keep) { let n = 0; return html.replace(/<section class="pl-block"><h3>([\s\S]*?)<\/h3>([\s\S]*?)<\/section>/g, (all, title, body) => ++n <= keep ? all : fold(title, body)); }
+/** The vow that the town owes: who spoke it, before whom, and by when it must be paid. */
+export function vowOwed(w) { const owed = w.settlement.realm?.vow, by = w.constitution?.vowed; return owed && by ? `<strong>A vow is owed.</strong> ${e(by.name)} spoke the words on ${date(w, by.day)}, before ${e(by.witness)}: games and a gift, by ${date(w, owed.due)}.` : ''; }
 export const days = q => q === 1 ? 'one day' : `${tally(n(q), 'days')}`;
 export const none = text => `<p class="pl-none">${text}</p>`;

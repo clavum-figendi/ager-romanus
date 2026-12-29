@@ -8,6 +8,7 @@ import { startCampaign } from '../tools/start-campaign.mjs';
 import { openings } from './helpers/openings.mjs';
 import { pages } from './helpers/pages.mjs';
 import { advance, getBuildings } from '../src/sim.js';
+import { entry, index } from '../src/polity/entries.js';
 import { role } from '../src/polity/asking.js';
 import { purposeOfWork, worksOf } from '../src/polity/purposes.js';
 import { siteSearch } from '../src/works-impact.js';
@@ -42,6 +43,10 @@ test('nothing that a page offered has gone', async () => {
   if (process.env.AGER_RECORD) await writeFile(LIST, `${JSON.stringify(now, null, 1)}\n`);
   const before = JSON.parse(await readFile(LIST, 'utf8')); assert.ok(before.pages.length > 100 && before.tabs.length > 30);
   for (const k of Object.keys(before)) assert.deepEqual(before[k].filter(x => !now[k].includes(x)), [], `${k}: gone. If that was meant, write the list anew (see the top of this file)`);
+});
+test('an explanation that leads to a page leads to one that has a name', async () => {
+  const main = await read('../src/main.js'), names = ['TOWN_HUBS', 'LOOSE_PAGES'].flatMap(k => { const from = main.indexOf(`const ${k}`); return all(main.slice(from, main.indexOf('\n};', from)), /(?:\['|\b)([\w:]+)(?:', '|: \[')/g); }); assert.ok(names.length > 40);
+  for (const w of openings()) for (const [, refs] of index(w)) for (const ref of refs) { const go = entry(w, ref)?.go; if (go) assert.ok(names.includes(go), `${ref} leads to ${go}`); }
 });
 test('no slider or list stands without the button that uses it', () => {
   const USES = { 'realm-temple': 'realm-dedicate', 'realm-garrison': 'realm-garrison', 'realm-sally': 'realm-sally' };

@@ -89,7 +89,7 @@ import { Soundscape } from './audio.js';
 import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
 import { languages, languageOptions } from './languages.js';
 import { ahead, CIVIL_MONTHS } from './civil-calendar.js';
-import { dateLabel as calendarDate, season, number as n, escapeHTML as e, shown as readable, onward, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
+import { dateLabel as calendarDate, season, number as n, escapeHTML as e, shown as readable, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
 import { panelContent } from './panels.js';
 import { HISTORY, historyFor } from './history.js';
 import { exportObject, loadObject, exportWorld, loadWorldPackage } from './portable.js';
@@ -110,7 +110,7 @@ import { pickTile as canvasPick } from './renderer.js';
 import { bindLogisticsForms, logisticsCommandFromFields } from './logistics-ui.js';
 import { publicProjectsPanel, publicProjectInspector, bindConstructionForms } from './construction-ui.js';
 import { HinterlandView } from './hinterland-view.js';
-import { parcelFacts, placementBenefit } from './parcel-info.js';
+import { WAYSIDE, parcelFacts, placementBenefit } from './parcel-info.js';
 import { StreetNews } from './street-news.js';
 import { happeningNear } from './happenings.js';
 import { answersHTML } from './answer-ui.js';
@@ -143,7 +143,7 @@ import { inspectorHTML, bindHinterlandInspector } from './hinterland-ui.js';
 import { hinterlandModel } from './hinterland-model.js';
 import { atlasBounds } from './atlas-view.js';
 import { RegionalView } from './regional-view.js';
-import { atlasPlace, placeForWorld, ATLAS_NEIGHBOR_LINKS } from './atlas-data.js';
+import { atlasPlace, placeForWorld } from './atlas-data.js';
 import { civilopediaPanel, CivilopediaHints } from './civilopedia-ui.js';
 import { ico, workIcon } from './icons.js';
 import { doneWords } from './done-words.js';
@@ -548,14 +548,16 @@ function selectRural(s) {
   if (viewLevel === 'city' && s) { selected = null; renderer.setSelected(null); $('#inspector').hidden = true; foldLenses(); }
   ruralSelection = s; rural.selection = s; updateRuralInspector();
 }
+/** The folds that stand open on a card, by their headings, so that the card can be drawn anew without closing them. */
+const openFolds = box => [...box.querySelectorAll('details[open] > summary')].map(s => s.textContent);
+const reopenFolds = (box, headings) => { for (const s of box.querySelectorAll('details > summary')) if (headings.includes(s.textContent)) s.parentElement.open = true; };
 function updateRuralInspector() {
   const box = $('#rural-inspector');
   box.hidden = !started || viewLevel === 'world' || walking() || !ruralSelection;
   if (box.hidden) return;
-  const key = JSON.stringify(ruralSelection), open = box.dataset.selection === key && !!box.querySelector('details[open]'), focus = box.contains(document.activeElement) ? document.activeElement.dataset.ruralAction : null, scroll = box.scrollTop;
+  const key = JSON.stringify(ruralSelection), same = box.dataset.selection === key, open = same ? openFolds(box) : [], focus = box.contains(document.activeElement) ? document.activeElement.dataset.ruralAction : null, scroll = same ? box.scrollTop : 0;
   box.innerHTML = inspectorHTML(world, ruralSelection); paintIcons(box);
-  box.dataset.selection = key;
-  if (open) box.querySelector('details').open = true;
+  box.dataset.selection = key; reopenFolds(box, open);
   if (focus) box.querySelector(`[data-rural-action="${focus}"]`)?.focus({ preventScroll: true });
   box.scrollTop = scroll;
 }
@@ -609,7 +611,7 @@ function setViewLevel(level) { patrolStart=null; clearance=null;
 
 function showAtlasPlace(place) {
   if (!place) return;
-  const box = $('#atlas-inspector'), home = world.geography?.placeId === place.id, link = world.geography ? ATLAS_NEIGHBOR_LINKS.find(l => l.placeId === place.id) : null;
+  const box = $('#atlas-inspector'), home = world.geography?.placeId === place.id;
   box.hidden = false;
   // What the town can do with this place: a neighbour on its own roads, a distant port its ships can reach, or neither.
   const town = TOWNS[world.options.scenario], origin = placeForWorld(world), realm = world.settlement?.realm, year = world.startYearBCE - Math.floor(world.day / 360);
@@ -618,12 +620,15 @@ function showAtlasPlace(place) {
   const sea = !home && town?.harbour ? emporium ? emporium.days[world.options.scenario] ?? emporium.days.default : sailingDays(town.harbour, portAt([place.lon, place.lat])) : 0;
   const shut = emporium?.closed.find(([from, to]) => year <= from && year >= to);
   const travel = home ? '' : `<dl class="place-travel">${miles && miles <= 400 && !emporium ? `<div><dt>${ico('road', 18)}By road</dt><dd>${n(miles)} Roman miles in a straight line · about ${daysOf(Math.max(1, Math.ceil(miles * 1.25 / 20)))} on foot, ${daysOf(Math.max(1, Math.ceil(miles * 1.25 / 40)))} by mounted courier</dd></div>` : miles ? `<div><dt>${ico('milestone', 18)}Distance</dt><dd>${n(miles)} Roman miles in a straight line</dd></div>` : ''}${sea ? `<div><dt>${ico('ship', 18)}By sea</dt><dd>${daysOf(sea)} from your harbour by the sea lanes, with ordinary winds</dd></div>` : ''}</dl>`;
-  const dealings = home ? '' : neighbour ? `<p class="place-deal">${ico('amphora', 18)}One of the towns on your own roads. You can buy its grain, send it gifts and letters, open a route and ask it for men (Trade, Neighbours & supply).</p>`
+  const rome = place.id === 'roma' && !!realm;
+  const dealings = home ? '' : rome ? `<p class="place-deal">${ico('rome', 18)}The senate sits here and answers when it chooses. A town needs a friend who brings it in.</p>` : neighbour ? `<p class="place-deal">${ico('amphora', 18)}One of the towns on your own roads. You can buy its grain, send it gifts and letters, open a route and ask it for men.</p>`
     : emporium ? `<p class="place-deal">${ico('ship', 18)}${shut ? `No Roman ship can put in here now (${shut[0]}–${shut[1]} BCE). ` : realm ? 'Your ships can trade here. ' : ''}It sells ${e(emporium.offers.join(' and '))} and pays well for ${e(emporium.seeks.join(', '))}. ${e(emporium.note)}</p>`
-    : `<p class="place-deal">${ico('info', 18)}Your town has no standing business here. A colony’s magistrate deals with the towns on his own roads, the peoples on his borders, the great ports his ships can reach, and Rome. News of this place comes with the traders.</p>`;
-  box.innerHTML = `<button class="x" data-action="close-atlas-place" aria-label="Close" data-ico-btn="close"></button><div class="ins-head bare"><span class="ins-glyph">${ico(home ? 'forum' : link || emporium ? 'landing' : 'region', 30)}</span><h3>${e(place.name)}</h3></div><p class="sub">${e(place.region)}</p>${travel}${dealings}
-   <div class="act-row">${home ? `<button class="act primary" data-action="atlas-city">${ico('city', 26)}<span>Enter city</span></button>` : link || neighbour ? `<button class="act primary" data-panel="region" data-origin="${neighbour?.id??0}">${ico('amphora', 26)}<span>Trade</span></button>` : emporium && realm ? `<button class="act primary" data-panel="realm:trade" ${shut ? 'disabled' : ''}>${ico('ship', 26)}<span>Send a ship</span></button>` : ''}${home ? '' : `<button class="act" data-action="atlas-locate">${ico('target', 26)}<span>Locate</span></button>`}<button class="act" data-history="${home ? 'scenario' : 'neighbors'}" data-quote="${home ? 'scenario' : 'neighbors'}">${ico('history', 26)}<span>Compendium</span></button></div>
-   <details class="more"><summary>Sources</summary><p>${e(place.modernName || place.name)}</p><a href="${e(place.sourceUrl)}" target="_blank" rel="noopener noreferrer">Pleiades gazetteer ↗</a></details>`;
+    : `<p class="place-deal">${ico('info', 18)}Your town has no standing business here. News of it comes with the traders.</p>`;
+  // Only the home town has a painting that is sure to be of its own year.
+  const painting = home && settingPicture(world);
+  box.innerHTML = `<button class="x" data-action="close-atlas-place" aria-label="Close" data-ico-btn="close"></button>${painting ? `<div class="portrait unit"><img class="painted" src="${painting}" alt=""></div>` : ''}<div class="ins-head${painting ? '' : ' bare'}">${painting ? '' : `<span class="ins-glyph">${ico(home ? 'forum' : rome ? 'rome' : neighbour || emporium ? 'landing' : 'region', 30)}</span>`}<h3>${e(place.name)}</h3></div><p class="sub">${e(place.region)}</p>${travel}${dealings}
+   <div class="act-row">${home ? `<button class="act" data-action="atlas-city">${ico('city', 26)}<span>Enter city</span></button>` : ''}${rome ? `<button class="act" data-panel="realm:rome">${ico('rome', 26)}<span>${e(pageTitle('realm:rome'))}</span></button>` : ''}${neighbour ? `<button class="act" data-panel="region" data-origin="${neighbour.id}">${ico('amphora', 26)}<span>Trade</span></button>` : emporium && realm ? `<button class="act" data-panel="realm:trade" ${shut ? 'disabled' : ''}>${ico('ship', 26)}<span>Send a ship</span></button>` : ''}${home ? '' : `<button class="act" data-action="atlas-locate">${ico('target', 26)}<span>Show on the map</span></button>`}<button class="act" data-history="${home ? 'scenario' : 'neighbors'}" data-quote="${home ? 'scenario' : 'neighbors'}">${ico('history', 26)}<span>Compendium</span></button></div>
+   <details class="more"><summary>${ico('info', 18)}Sources</summary><p>${e(place.modernName || place.name)}</p><a href="${e(place.sourceUrl)}" target="_blank" rel="noopener noreferrer">Pleiades gazetteer ↗</a></details>`;
   paintIcons(box);
   atlas.selected = place.id;
 }
@@ -971,7 +976,7 @@ function updateBusinessClock() {
   for (const el of $$('[data-business-clock]')) {
     if (el.dataset.businessClock === key) continue;
     const focus = el.contains(document.activeElement) && document.activeElement.dataset.clock;
-    el.innerHTML = clockHTML(dateLabel(world.day), part, !paused, !quiet);
+    el.innerHTML = clockHTML(dateLabel(world.day), part, !paused, !quiet, 'beside' in el.dataset);
     el.dataset.businessClock = key;
     if (focus) el.querySelector('[data-clock="' + focus + '"]')?.focus({preventScroll:true});
   }
@@ -1208,7 +1213,7 @@ function paintHUD(redraw, effects) {
 }
 
 const FLOW_TITLES = { treasury: 'Treasury', grain: 'Public grain', population: 'Residents', timber: 'Timber', stone: 'Stone' };
-const FLOW_PANEL = { treasury: ['economy', 'Open accounts'], grain: ['economy', 'Open accounts'], population: ['people', 'Open households'], timber: ['resources', 'Open materials'], stone: ['resources', 'Open materials'] };
+const FLOW_PANEL = { treasury: 'economy', grain: 'economy', population: 'people', timber: 'resources', stone: 'resources' };
 const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n).toLocaleString('en')}`;
 /** Keeps one snapshot per day for 30 days and redraws an open flow popover. The newest snapshot that is at least
  * 30 days old stays as the base: a fast calendar can pass a month between two refreshes, and with every older
@@ -1255,7 +1260,7 @@ function renderFlow(kind) {
    ${now.context ? days ? `<p class="flow-net">${tally(signed(now.net), 'residents')}</p>` : '' : days || now.rows.length ? flowTable(now) : ''}
    ${now.context ? `<ul class="flow-context">${now.context.map(([label, value, icon, tone]) => `<li class="${tone}">${ico(icon, 18)}<span>${e(label)}<b>${e(value)}</b></span>${ico(tone === 'warn' ? 'warning' : 'check', 18)}</li>`).join('')}</ul>` : ''}
    ${kind === 'timber' && world.logistics?.wildlife?.length ? `<p class="small">${world.conserve ? 'Conservative land use has stopped public hunting.' : 'Every 90 days hunters spend 1 timber per animal for 6 meat. Conservative land use stops these hunts.'}</p>` : ''}
-   <button class="secondary" data-panel="${FLOW_PANEL[kind][0]}">${FLOW_PANEL[kind][1]} →</button>`;
+   <button class="secondary" data-panel="${FLOW_PANEL[kind]}">${e(pageTitle(FLOW_PANEL[kind]))}</button>`;
   paintIcons(pop);
 }
 function openFlow(kind, anchor) {
@@ -1606,7 +1611,7 @@ function hoverLine(t, def, status) {
   if (t.building?.progress < 100) return 'Being built';
   if (status?.blocker) return status.blocker;
   if (def) return t.owner === 'private' ? def.role === 'housing' ? 'Private home' : governed(world) && shopAt(world, t.id) ? `Kept by ${shopAt(world, t.id).name}` : 'Private holding' : t.owner === 'sacred' ? 'Sacred ground' : 'Public work';
-  return t.road ? 'Open to all' : OWNER_WORDS[t.owner] ?? '';
+  return t.road ? 'Open to all' : WAYSIDE[renderer.waysideAt?.(t.id)] ?? OWNER_WORDS[t.owner] ?? '';
 }
 /** At the pointer, while a work is being placed: whether it may stand here, and what is in the way. Nothing is ever pulled down. */
 function showVerdict(id, check, text) {
@@ -1638,7 +1643,7 @@ document.addEventListener('pointerdown', ev => { if (flowOpen && !ev.target.clos
 const OWNER = { public: ['ownership', 'Public land'], private: ['coin', 'Private holding'], sacred: ['temple', 'Sacred ground'] };
 
 function factsCard(id) {
-  const f = parcelFacts(world, id);
+  const f = parcelFacts(world, id, renderer.waysideAt?.(id));
   return f ? `<div class="facts"><p class="lead">${e(f.lead)}</p><ul>${f.lines.map(l => `<li class="${l.tone}">${ico(l.icon, 18)}<span>${e(l.text)}</span></li>`).join('')}</ul></div>` : '';
 }
 
@@ -1685,7 +1690,7 @@ function updateInspector() {
   // control below reports the real allocation, not the legacy 12-hand warning.
   if (newContracts(world) && t.building?.progress < 100 && status) status.blocker = '';
   const construction = tool ? siteCheck(world, tool, t.id) : null;
-  const openDetails = box.dataset.tile === String(t.id) ? [...box.querySelectorAll('details[open]>summary')].map(s => s.textContent) : [];
+  const openDetails = box.dataset.tile === String(t.id) ? openFolds(box) : [];
   box.dataset.tile = String(t.id);
   const title = parcelName(world, t);
   const [ownIco, ownTip] = OWNER[t.owner] || ['land', t.owner];
@@ -1778,7 +1783,7 @@ function updateInspector() {
     box.append(more);
   }
   paintIcons(box);
-  for (const summary of box.querySelectorAll('details>summary')) if (openDetails.includes(summary.textContent)) summary.parentElement.open = true;
+  reopenFolds(box, openDetails);
 }
 
 function selectTile(id) { if (id != null && battleLive()) { const t = world.map.tiles[id]; battleLive().press(t.x * 100 + 50, t.y * 100 + 50); return; }
@@ -2531,7 +2536,7 @@ function renderPanelBody() {
     setHeader('milestone', lesson ? lesson.title : 'Goals',
       lesson ? 'Lesson ' + (LESSONS.indexOf(lesson) + 1) : campaignGoals(world) ? 'Your years in public life' : 'Your standing');
     const verdict = guideRecord()?.judged && world.day < 720 ? yearVerdict(world) : '';
-    const honours = lesson ? '' : `<p><button class="text-button" data-panel="timeline">Timeline ${onward}</button></p>
+    const honours = lesson ? '' : `<p><button class="text-button" data-panel="timeline">Timeline</button></p>
       ${governed(world) ? rememberedPanel(world) : ''}<details class="honours-book"><summary><h3 class="goals-honours">${governed(world) ? 'The history of the real town' : 'Honours and deeds'}</h3></summary>
       ${panelHero(world, 'honours')}${storyPanel(world)}</details>`;
     body.innerHTML = verdict + (remote.view || guided() ? '' : storyLink(world)) + goalsPanel(world, { seen: uiSeen, shared: !!remote.view }, progress) + honours;
@@ -2629,7 +2634,7 @@ function renderPanelBody() {
   if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', (ruled() ? publicProjectsPanel(world) : '') + shopsPanel(world) + tradesPanel(world) + animalsPanel(world));
   if (panel === 'region') {
     const register = body.querySelector('.register');
-    if (world.logistics) register.insertAdjacentHTML('afterbegin', (world.civic?.roll && !remote.view ? brokerPanel(world) : '') + `<p class="ledger-link"><button class="secondary with-ico" data-panel="society" data-goto-ledger="letters">${ico('sella', 20)} Letters & agreements ${onward}</button>${renderer.trackGrain && !remote.view && !lessonOf(world) ? `<button class="secondary with-ico" data-action="grain-cart">${ico('cart', 20)} Follow grain from farm to oven</button>` : ''}</p>`);
+    if (world.logistics) register.insertAdjacentHTML('afterbegin', (world.civic?.roll && !remote.view ? brokerPanel(world) : '') + `<p class="ledger-link"><button class="secondary with-ico" data-panel="society" data-goto-ledger="letters">${ico('sella', 20)} Letters & agreements</button>${renderer.trackGrain && !remote.view && !lessonOf(world) ? `<button class="secondary with-ico" data-action="grain-cart">${ico('cart', 20)} Follow grain from farm to oven</button>` : ''}</p>`);
     if (!world.settlement?.realm) register.insertAdjacentHTML('afterbegin', defenceWatch(world));
     if (world.logistics) {
       const desk = document.createElement('section'); desk.className = 'itinerary'; register.prepend(desk);
@@ -2650,13 +2655,13 @@ function renderPanelBody() {
   const ledger = { people: 'Household registers', council: appointed(world)?'Command review':'Offices & votes' }[panel];
   // Each of these opens the Civic registers at its own ledger, and says so: one page under four names read as four pages.
   const ledgerAt = { people: 'households', council: 'office' }[panel];
-  if (ledger) body.querySelector('.register').insertAdjacentHTML(panel === 'council' ? 'beforeend' : 'afterbegin', `<p class="ledger-link"><button class="secondary with-ico" data-panel="society" data-goto-ledger="${ledgerAt}" data-tip="Open this ledger in the Civic registers">${ico('sella', 20)} ${ledger} ${onward}</button></p>`);
+  if (ledger) body.querySelector('.register').insertAdjacentHTML(panel === 'council' ? 'beforeend' : 'afterbegin', `<p class="ledger-link"><button class="secondary with-ico" data-panel="society" data-goto-ledger="${ledgerAt}" data-tip="Open this ledger in the Civic registers">${ico('sella', 20)} ${ledger}</button></p>`);
 }
 
 /** A screen of the governed town, redrawn in place: the focus stays where it was. */
 function renderPolity(body) {
   const at = document.activeElement, field = body.contains(at) && at.name, caret = field && at.selectionStart;
-  body.innerHTML = panel === 'journeys' ? leavingPanel(world, placesToGo(world)) : panel === 'phase' ? phasePanel(world) : panel === 'fate' ? fatePanel(world) : polityPanel(world, panel, polityState) + (panel === 'desk' && !remote.view ? inquestBanner : '');
+  body.innerHTML = panel === 'journeys' ? leavingPanel(world, placesToGo(world)) : panel === 'phase' ? phasePanel(world) : panel === 'fate' ? fatePanel(world) : polityPanel(world, panel, { ...polityState, pageTitle }) + (panel === 'desk' && !remote.view ? inquestBanner : '');
   if (panel === 'day' && !remote.view && !guided() && !lessonOf(world)) {
     const rounds = renderer.enterWalk ? `<button type="button" class="rounds-link" data-action="rounds"><img alt="" src="${sceneArtURL('market-day')}">${ico('walk', 28)}<span><strong>Make the rounds</strong><small>Meet people in the streets</small></span>${ico('forward', 18)}</button>` : '', hearing = hearingLink(world);
     if (rounds || hearing) body.querySelector('.pl-parts').insertAdjacentHTML('afterend', `<div class="day-scenes">${hearing}${rounds}</div>`);
@@ -2671,7 +2676,7 @@ const marksFor = ref => $$(`[data-why="${CSS.escape(ref)}"]`);
 function explain(mark, show = true) {
   const same = mark.getAttribute('aria-expanded') === 'true';
   document.querySelector('[data-why][aria-expanded="true"]')?.setAttribute('aria-expanded', 'false'); document.getElementById('why-entry')?.remove(); explained = null; if (same || !ruled()) return;
-  const card = entryCard(world, mark.dataset.why); if (!card) return;
+  const card = entryCard(world, mark.dataset.why, pageTitle); if (!card) return;
   const host = mark.closest('li, td, th, dd, .pl-do, .pl-stand-row') ?? mark.closest('p, h3, h4, summary, header') ?? mark.parentElement, aside = document.createElement('aside');
   Object.assign(aside, { id: 'why-entry', className: 'why-entry', innerHTML: card }); aside.setAttribute('role', 'note'); explained = { panel, ref: mark.dataset.why, at: marksFor(mark.dataset.why).indexOf(mark) };
   if (host.matches('p, h3, h4, header, summary, .pl-stand-row')) host.after(aside); else host.append(aside);
@@ -2731,7 +2736,7 @@ function hubTabs(hub) {
 }
 function openHub(hub) { const tabs = hubTabs(hub); if (tabs.length) openPanel(tabs.some(([k]) => k === lastTab[hub]) ? lastTab[hub] : tabs[0][0]); }
 /** The name of a page, as its tab and its heading give it. */
-const pageTitle = key => Object.values(hubs()).flatMap(([, tabs]) => tabs).find(([k]) => k === key)?.[1] ?? LOOSE_PAGES[key]?.[1];
+const pageTitle = key => { const page = ruled() && REPLACED[key] || key; return Object.values(hubs()).flatMap(([, tabs]) => tabs).find(([k]) => k === page)?.[1] ?? LOOSE_PAGES[page]?.[1]; };
 function renderHubTabs() {
   const nav = $('#hub-tabs'), key = panelKey(), office = Object.keys(hubs()).find(h => hubs()[h][1].some(([k]) => k === key)), hub = started && office, tabs = hub ? hubTabs(hub) : [];
   // Every page of an office stands under the office's name with the name and the sign of its own tab, and its tabs keep one place on the screen from page to page.

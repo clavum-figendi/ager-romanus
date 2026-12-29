@@ -30,7 +30,7 @@ export function civilopediaPanel(key=null,w=null){
  const h=historyFor(key),id=h.id,claims=claimsFor(id);
  return `<button class="text-button" data-action="all-history">← Compendium</button><div class="codex-cover">${picture(id,true)||ico(id,112)}<div><h3>${e(titleOf(h))}</h3><p>${e(h.text)}</p></div></div>
  ${id==='scenario'?placeNote(town):''}<p class="codex-rule"><strong>In the game.</strong> ${e(h.mechanic)}</p>
- ${h.panel&&w?.constitution?`<button class="secondary" data-panel="${h.panel}">Open the page →</button>`:''}
+ ${h.panel&&w?.constitution?`<button class="secondary" data-panel="${h.panel}">Open the page</button>`:''}
  ${id==='scenario'&&town?'':passagesFor(id).map(passage).join('')}${id==='art'?creditsHTML():''}
  <details class="source-details"><summary>How sure is this?</summary><p><span class="tag">${e(h.evidence)}</span></p>${h.source?`<p class="source">${e(h.source.label)}<a href="${e(h.source.url)}" target="_blank" rel="noopener noreferrer">${e(h.source.url)}</a></p><p>${e(h.source.bias)}</p>`:''}${claimRegister(claims)}</details>`;
 }

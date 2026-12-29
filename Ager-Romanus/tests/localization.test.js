@@ -196,7 +196,7 @@ test('composed reports preserve names, numbers and references while translating 
     const results = t('Undecided: By the gate (they listen to Gaius Allius), The upper streets (they listen to Gaius Carvilius) and The lower streets (they listen to Gaius Orbius).');
     for (const name of ['Gaius Allius', 'Gaius Carvilius', 'Gaius Orbius']) assert.ok(results.includes(name), results);
     assert.doesNotMatch(results, /listen to|streets|By the gate|Undecided/);
-    const decree = t('This is for the chief magistrate; the chief magistrate Publius Sestius and the council decide. Ask Publius Sestius to bring it.');
+    const decree = t('This is for the chief magistrate; Publius Sestius and the council decide. Ask Publius Sestius to bring it.');
     assert.ok(decree.includes('Publius Sestius'), decree);
     assert.doesNotMatch(decree, /the chief|the council|to bring it/);
     const note = t('Worked out from other towns or later sources. From Venusia, 200 BCE. A consul named three men for Narnia in 199. Livy names none for Cosa. The three-year command is recorded for the colonies of 194.');

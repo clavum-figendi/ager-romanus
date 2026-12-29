@@ -10,9 +10,9 @@ import { PURPOSES } from './polity/purposes.js';
 /** What to propose so that such an order may be given. */
 const OPENS = Object.freeze({ alarm: 'watch', market: 'running', spend: 'running', works: 'yards', rites: 'feast', lease: 'plots', foreign: 'treaty', levy: 'contingent' });
 /** Orders for which the first decree of their affair would be an odd thing to ask. */
-const SPECIAL = Object.freeze({ 'realm.rome': 'embassy', 'realm.dedicate': 'vow', 'realm.vow': 'vow', 'realm.vessel': 'trade' });
+const SPECIAL = Object.freeze({ 'realm.rome': 'embassy', 'realm.dedicate': 'vow', 'realm.vow': 'vow', 'realm.vessel': 'trade', 'diplomacy.road': 'streets' });
 /** What one would propose so that this order may be given. */
-export const purposeFor = (w, command) => SPECIAL[command.type] ?? OPENS[affairOf(w, command)];
+export const purposeFor = (w, command) => SPECIAL[command.type] ?? SPECIAL[`${command.type}.${command.action}`] ?? OPENS[affairOf(w, command)];
 const BY_OFFICE = new Set(['NO_OFFICE', 'NO_DECREE', 'OVER_BUDGET', 'ENVOYS']);
 /** Whether an order is somebody else's to give: a page says once whose, and leaves out the buttons. */
 export const othersToGive = (w, command) => !!w.constitution && BY_OFFICE.has(validateCommand(w, command).code);

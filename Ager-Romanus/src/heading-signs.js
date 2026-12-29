@@ -23,7 +23,7 @@ const SIGNS = Object.freeze({
   'Work to be had': 'tools', 'Closed': 'check', 'Vineyards and olive groves': 'grapes', 'Animals': 'pasture', 'Worksites, stores, crops & trade': 'mine', 'Herds & pasture': 'pasture',
   // The books
   'Who eats': 'bread', 'The chest': 'coin', 'What it was spent on': 'economy', 'The public store': 'granary', 'Since the beginning': 'chronicle', 'Your family': 'domus', 'On the way': 'caravan', 'Merchants': 'emporium',
-  'What grain has cost': 'market', 'Cargoes remembered': 'album', 'Promised already': 'tabula', 'The coming harvest': 'grain', 'Keep food within reach': 'bread', 'Next month’s public works': 'tools', 'Accounts to date': 'economy',
+  'What grain has cost': 'market', 'Journeys and works': 'route', 'Reports': 'album', 'Cargoes remembered': 'album', 'Promised already': 'tabula', 'The coming harvest': 'grain', 'Keep food within reach': 'bread', 'Next month’s public works': 'tools', 'Accounts to date': 'economy',
   'Governing': 'curia', 'People': 'people', 'Land and bread': 'grain', 'The town': 'city', 'The world outside': 'world', 'About this game': 'dice', 'Claim register': 'album',
   // The game itself
   'Sound & music': 'sound', 'Play & display': 'eye', 'The game': 'laurel', 'Illustrations': 'brush', 'Typefaces': 'chronicle', 'Music and sound': 'music', 'Field recordings and Foley': 'sound', 'Maps and geographic data': 'region',

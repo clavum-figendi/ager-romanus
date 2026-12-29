@@ -174,7 +174,7 @@ export function mountDispatch(root,w,issue,initial=0){
   const price=observed(active,'price'),stock=observed(active,'grain');
   const sight=canLook&&sightline(home,PLACE_COORDINATES[w.neighbors[active].name]);
   const facing=canLook?`Toward ${e(w.neighbors[active].name)} · ${quarters[Math.round(sight.bearing/45)%8]} · ${Math.round(sight.km/1.48)} Roman miles in a straight line`:'';
-  root.innerHTML=`<div class="it-title"><b>Grain convoys</b><span>${e(dayLabel(w,w.day))} · ${e(w.weather)} · ${rows.filter(r=>r.capacity).length} ways open</span></div>
+  root.innerHTML=`<div class="it-title"><b>${ico('caravan',22)} Grain convoys</b><span>${e(dayLabel(w,w.day))} · ${e(w.weather)} · ${rows.filter(r=>r.capacity).length} ways open</span></div>
   <div class="it-desk"><div class="it-side">
    ${canLook?`<div class="it-switch"><button class="secondary" data-look aria-pressed="${view}">${view?'Show the roads':'View from the town'}</button><span>${facing}</span></div>`:''}
    ${view?`<div class="it-horizon"><canvas width="1000" height="500" aria-label="${facing}"></canvas>

@@ -6,7 +6,7 @@ import { invitation } from './seal-ui.js';
 import { tally } from './number-words.js';
 import { counted, listed, lower, upper } from './kernel.js';
 import { escapeHTML as e, number as n } from './view.js';
-import { date, dotKey, days, fold, foldRest, inDays, line, mark, none, order, owner, person, personRow, section, why as ask } from './polity-ui-kit.js';
+import { date, dotKey, days, fold, foldRest, inDays, line, mark, none, order, owner, person, personRow, section, vowOwed, why as ask } from './polity-ui-kit.js';
 import { estatePanel, fieldLine } from './estate-ui.js';
 import { changedBlock, positionPanel } from './position-ui.js';
 import { ico } from './icons.js';
@@ -84,7 +84,7 @@ function troubles(w) {
   if (c?.status === 'away') lines.push(`<strong>${n(c.count)} voters</strong> are away at Rome, home by ${date(w, c.returns)}.`);
   const g = w.constitution, m = g.muster;
   if (w.activeLevy) lines.push(`<strong>${tally(n(w.activeLevy), 'men')}</strong> are serving with the army${m ? `, ${n(m.away.reduce((a, b) => a + b, 0))} of them from the farms. Among them ${m.named.filter(s => s.state === 'serving').slice(0, 4).map(s => e(s.name)).join(', ')}${m.lost ? `. Dead: ${m.named.filter(s => s.state === 'dead').map(s => e(s.name)).join(', ')}` : ''}` : ''}. ${link.replace('See to it', 'The roll')}`);
-  if (g.vowed && w.settlement.realm.vow) lines.push(`<strong>A vow is owed.</strong> ${e(g.vowed.name)} spoke the words on ${date(w, g.vowed.day)}, before ${e(g.vowed.witness)}: games and a gift, by ${date(w, w.settlement.realm.vow.due)}.`);
+  if (vowOwed(w)) lines.push(vowOwed(w));
   if (g.sacred) lines.push(`<strong>The temple is owed</strong> ${tally(n(g.sacred.coins), 'coins')} by ${date(w, g.sacred.due)}.`);
   return lines.length ? section('Over the town', `<ul class="pl-list">${lines.map(x => `<li>${x}</li>`).join('')}</ul>`) : '';
 }

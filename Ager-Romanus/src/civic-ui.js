@@ -44,6 +44,7 @@ export function watchPanel(w){
 const DISPUTE_ART={channel:'dyeworks',lane:'housing',scales:'market',herds:'pasture',debtor:'smithy',porters:'warehouse',freedman:'pottery',ruts:'road',pyre:'necropolis',gleaners:'tenant-harvest',granary:'granary',camp:'generated-colony',survey:'lesson-4'};
 import {sceneArtURL} from './city-sprites.js';
 import {streetCase,caseIssue,streetOrder,patrol,walkers} from './street-business.js';
+import {watchAvailable} from './watch-ui.js';
 export function docketPanel(w){
  const h=streetCase(w);
  if(!h)return '';
@@ -58,7 +59,7 @@ function gatePanel(w){
  const barred=streetOrder(w,'civic.gates'),active=barred?.command.barred,route=patrol(w);
  const order={type:'civic.gates',barred:!active},why=refusal(w,order),paid=!why&&paidFrom(w,order);
  return `<p class="pl-row"><button class="secondary" data-action="gate-watch" data-watch="${!active}" ${shut(w,order,why)}>${active?'Stand down the extra watch':'Double the gate watch'}</button><small>${active?barred.day+60-w.day+' days left':'60 coins · 60 days'} · +10 defence</small></p>
- ${why?askInstead(w,order):''}<small>${paid?paid+'. ':''}${route.length?'Patrol from the street '+whereabouts(w.map,w.map.tiles[route[0]])+' to the one '+whereabouts(w.map,w.map.tiles[route.at(-1)])+' · '+((walkers(w)?.day??streetOrder(w,'civic.patrol').day+60)-w.day)+' days left. ':''}Select two streets on the town map to post a fire patrol.</small>`;
+ ${why?askInstead(w,order):''}<small>${[paid&&paid+'.',route.length&&'Patrol from the street '+whereabouts(w.map,w.map.tiles[route[0]])+' to the one '+whereabouts(w.map,w.map.tiles[route.at(-1)])+' · '+((walkers(w)?.day??streetOrder(w,'civic.patrol').day+60)-w.day)+' days left.',!watchAvailable(w)&&'Select two streets on the town map to post a fire patrol.'].filter(Boolean).join(' ')}</small>`;
 }
 /** Eight prices ask eight ways over the same roads: the roads are drawn up once for all of them. */
 export const brokerPanel=w=>graphPass(w,()=>bargains(w));

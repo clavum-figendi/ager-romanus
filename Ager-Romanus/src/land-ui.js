@@ -4,7 +4,7 @@ import { loadCanvasArt } from './city-sprites.js';
 import { ico } from './icons.js';
 import { townSheet } from './market-map.js';
 import { OWNERS, parcelIcon, parcelName } from './parcel-name.js';
-import { escapeHTML as e, forumOf, number as n, onward, whereabouts } from './view.js';
+import { escapeHTML as e, forumOf, number as n, whereabouts } from './view.js';
 
 const vacant = t => !t.building && !t.road && t.terrain !== 'water';
 const VIEWS = Object.freeze({
@@ -31,7 +31,7 @@ export function landHTML(w, state) {
   return `<section class="fo lr"><div class="fo-layout">
     <div class="fo-desk"><div class="fo-layers">${Object.entries(VIEWS).map(([k, [name, icon]]) => `<button type="button" data-view="${k}" aria-pressed="${k === view}">${ico(icon, 22)} ${name}</button>`).join('')}</div>
       <canvas width="1120" height="960" aria-label="Plan of the town. Select a parcel to read whose it is."></canvas>
-      <p class="fo-orders"><button type="button" data-overlay="ownership">${ico('ownership', 20)} Map: ownership</button><button type="button" data-panel="society" data-goto-ledger="land">${ico('sella', 20)} Deeds, leases & credit ${onward}</button></p></div>
+      <p class="fo-orders"><button type="button" data-overlay="ownership">${ico('ownership', 20)} Map: ownership</button><button type="button" data-panel="society" data-goto-ledger="land">${ico('sella', 20)} Deeds, leases & credit</button></p></div>
     <div class="fo-detail">${here ? `<div class="lr-here">${ico(kind.icon, 44)}<div><b class="fo-count">${e(kind.name)}</b><span>${OWNERS[kind.owner]} · ${whereabouts(w.map, here)}</span></div></div>
       <div class="fo-orders"><button type="button" data-step="-1" aria-label="Previous parcel">‹</button><span>${n(at + 1)} / ${n(kind.tiles.length)}</span><button type="button" data-step="1" aria-label="Next parcel">›</button><button type="button" data-tile="${here.id}">Show on the map</button></div>` : '<p>No such land.</p>'}
       <ul class="lr-kinds">${kinds.map(k => `<li><button type="button" data-kind="${e(k.key)}" aria-pressed="${k === kind}">${ico(k.icon, 24)}<span>${e(k.name)}</span><small>${OWNERS[k.owner]}</small><b>${n(k.tiles.length)}</b></button></li>`).join('')}</ul></div>

@@ -220,6 +220,15 @@ export function townExtent(map, place) {
 }
 /** Wall runs as { points, closed }: none where the town had no walls. */
 export const townWalls = (map, place) => UNWALLED.has(place) ? [] : once(map, `walls ${place}`, () => traced(map, place));
+/** The ground out to the line of the walls, one byte a parcel: they run straight past the notches of the town and out along a brow. Render-only. */
+export const withinWalls = (map, place) => once(map, `within ${place}`, () => {
+  const { width: W, height: H } = map, held = Uint8Array.from(enceinte(map));
+  for (const { points } of townWalls(map, place)) for (let y = 0; y < H; y++) {
+    const v = y + .5, cuts = points.flatMap(([a, b], i) => { const [c, d] = points[(i + 1) % points.length]; return b > v === d > v ? [] : a + (v - b) * (c - a) / (d - b); }).sort((a, b) => a - b);
+    for (let i = 1; i < cuts.length; i += 2) held.fill(1, y * W + Math.max(0, Math.ceil(cuts[i - 1] - .5)), y * W + Math.min(W, Math.ceil(cuts[i] - .5)));
+  }
+  return held;
+});
 function traced(map, place) {
   const { width: W, height: H, tiles } = map, mask = enceinte(map), out = new Map(), into = new Map(), key = (x, y) => y * (W + 1) + x;
   const edge = (x0, y0, x1, y1) => { const k = key(x0, y0); if (!out.has(k)) out.set(k, []); out.get(k).push([x1, y1]); into.set(key(x1, y1), (into.get(key(x1, y1)) ?? 0) + 1); };

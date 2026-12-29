@@ -117,7 +117,7 @@ export class StreetNews {
     const row = (data, icon, text, state) => `<button class="news-row" ${data}>${badge(icon, text)}<b>${state}</b></button>`;
     const lines = [this.delivery && row(`data-tile="${this.delivery.source}"`, 'grain', this.delivery.text, 'Distribution'),
       ...this.trips.map(trip => row(`data-trip="${e(String(trip.id))}"`, iconFor(trip), trip.label, `${trip.out ? 'Outbound' : 'Inbound'} · ${eta(trip)}`)),
-      ...[...this.sites].map(([id, type]) => row(`data-tile="${id}"`, 'construction', defs[type].name, `${w.map.tiles[id].building.progress}% · Locate`))].filter(Boolean);
+      ...[...this.sites].map(([id, type]) => row(`data-tile="${id}"`, 'construction', defs[type].name, `${w.map.tiles[id].building.progress}% · Show on the map`))].filter(Boolean);
     return lines.length ? `<h3>Journeys and works</h3>${lines.join('')}<h3>Reports</h3>` : '';
   }
 

@@ -1,5 +1,5 @@
 import {renderTrade} from './panel-engine.js';
-import {escapeHTML as e,number as n,dayLabel,onward,whereabouts} from './view.js';
+import {escapeHTML as e,number as n,dayLabel,whereabouts} from './view.js';
 import {getBuildings,getContent} from './content.js';
 import {readSociety} from './society.js';
 import {regionalGraph,publicStock,commodityBalance} from './logistics.js';
@@ -76,7 +76,7 @@ export function resourcePanel(w){
  <h4>Outlying stores</h4><p class="small">A store on a road sends what it holds at the end of the month, if there are coins and carts for it. You can have it hauled sooner.</p>${waiting||'<p class="empty">Nothing waits outside the town.</p>'}
  <h4>Your family’s crops</h4>${fields.length?`<p class="small">Another crop takes 20 grain of that farm as seed and 5 coins of the family. The harvest is the family’s, not the town’s.</p>${form('crop',select('estate','Your farm',fields.map(t=>[t.estate,`${w.estates[t.estate].name} · ${cropName(db.crops[cropOf(t.estate)]).toLowerCase()}`]))+select('crop','Crop',Object.entries(db.crops).map(([id,c])=>[id,`${cropName(c)} · next harvest ${dayLabel(w,nextHarvest(w,c))}`]),other),'Plant it')}`:'<p>Your family has no farm.</p>'}<details><summary>What each household sows</summary><div class="table-scroll"><table><thead><tr><th>Household</th><th class="num">Farms</th><th class="num">Crops</th></tr></thead><tbody>${sown}</tbody></table></div></details>
  ${animalPanel(w,ownerOf)}<h4>Herds & pasture</h4>${herds}<p class="small">Healthy cattle pull the ploughs and carts. Too many animals leave a pasture bare.</p><div class="button-row">${work(w,'pasture')}</div>
- <div class="policy"><div><strong>Rest the commons</strong><p>No public hunting, so that the woods recover. Each animal hunted costs 1 timber and gives 6 meat.</p></div><label><input type="checkbox" data-policy="conserve" ${shut(w,{type:'conserve',enabled:!w.conserve})} ${w.conserve?'checked':''}> ${w.conserve?'Active':'Off'}</label></div><p><button class="text-button" data-panel="region">Neighbours & supply ${onward}</button></p>`;
+ <div class="policy"><div><strong>Rest the commons</strong><p>No public hunting, so that the woods recover. Each animal hunted costs 1 timber and gives 6 meat.</p></div><label><input type="checkbox" data-policy="conserve" ${shut(w,{type:'conserve',enabled:!w.conserve})} ${w.conserve?'checked':''}> ${w.conserve?'Active':'Off'}</label></div><p><button class="text-button" data-panel="region">Neighbours & supply</button></p>`;
 }
 function animalPanel(w,ownerOf){
  const l=w.logistics,sum=k=>l.wildlife.reduce((a,z)=>a+z[k],0),busy=l.wildlife.filter(z=>z.cropLoss||z.herdLoss);

@@ -106,7 +106,7 @@ export function createRounds({ renderer, world, definitions, reduced, notify, cu
     const details = keep && card.querySelector('details')?.open;
     card.innerHTML = `<header>${stop && !stop.parcel ? action('list', '‹ All stops') : `<b>${stop ? 'On foot' : 'In the streets'}</b>`}
       ${timeLeft(w)}${action('close', '×', 'aria-label="End the rounds"')}</header>
-      <div data-business-clock></div>
+      <div data-business-clock data-beside></div>
       <section>${screen === 'list' ? itinerary(w, stops) : screen === 'road' ? enRoute(stop, guided, hurry) : hearing(w, stop, against)}</section>`;
     clock();
     if (details) card.querySelector('details')?.setAttribute('open', '');

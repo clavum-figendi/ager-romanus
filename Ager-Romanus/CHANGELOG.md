@@ -22,12 +22,19 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * Why an order is refused is said in plain words, once for all the ways to do it. What it would cost stays readable.
 * “Works & trades” and the civic registers are written anew in plain words. Goods have their signs, farms and places their names instead of numbers, and the roll of residents no longer sets a number behind a name that read like an age.
 * A link to another page says which. An arrow to the right stays in the game, a slanting one leads out of it.
+* A vow that the town still owes stands on “Feasts & vows” until it is paid.
+* Folded parts of a page follow one another without gaps, and lists begin at one line.
 
 **On the map**
 
 * The floating list of news is gone. One button tells the newest alarm, report or arrival, and opens the reports. What the season brings stands in the account of a figure, no longer in small print under it.
 * Closing the card of a farm leads back to where you stood. The street marks its own step beside the town, the country and the world.
 * A parcel, a street, a house or a hill has the same name and picture under the pointer, on its card, in the register and on foot.
+* **The country and the wide maps have the cards of the town**: the same frame, facts and buttons. A holding shows its farm, says who owns it and who rents it, and offers what can be done there. What cannot be done is folded away, each reason said once. A hamlet compares its five holdings in one table, where it had listed them twice.
+* A farm without a track says who carries its harvest, and why the town can lay none.
+* Graves, altars and milestones by the roads say what they are. The graves lie outside the walls, as the law of the Twelve Tables asks, and are no larger than people.
+* On foot there is one clock with one button to let the day run.
+* The tray of works stands between the small map and the clock. On a narrow screen the small map gives way while you build.
 * Carts, sentries, envoys and builders say in one sentence what they are doing, with a painting that fits.
 * The road inspector stays on the roads. A round of the night watch begins on its own page, “Walk from here to another street”, and the map asks where it turns back.
 * In an alarm your steward speaks of nothing else.
@@ -39,7 +46,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 
 * Orders are red, quiet ways are plain, and what is chosen is marked in one way: on the pages, over the scenes, at the races, on the boards and in battle. Every plan over a scene has the same head with its emblem, and closes at the same place.
 * Battle orders have signs, and so have the tools at the edge of every game and scene and the way back from it. Picture mode has the buttons of the town.
-* **Everybody in a list has his face**, the same as in the street: on Faces, in your household, among your kin, with the merchants and your friends at Rome. Young men look young.
+* **Everybody in a list has his face**, the same as in the street: on Faces, in your household, among your kin, with the merchants and your friends at Rome. So have the heads of the leading houses. Young men look young.
 * Peoples on the border send envoys in the dress of their own country.
 
 **Out of its time**
@@ -68,6 +75,9 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * During a battle the cards of parcels no longer open under the pointer. Raiders on their way to a farm or the coast were said to make for a gate. The line that calls you to the men was dark red on dark green.
 * On open ground inside the walls the line at the foot of the screen said “outside the town”.
 * The far farms of Thurii and Luna had lost the capital of their river.
+* On the maps Caere, Capua and Athens lay in “Mediterranean”, and Rome was a town without business, with a button that led to a neighbour. Each place names its region, and Rome leads to its own page.
+* The tenant of a farm was called “g9”.
+* One card said that men carry the grain of a farm without a road, another that mules do. Mules do.
 * Multiplayer said that a campaign cannot be shared, and now also says what to do instead.
 * The last page of a lesson did not come if another page was open at that moment.
 
