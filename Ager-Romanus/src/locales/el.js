@@ -15446,7 +15446,7 @@ export default {
   "The person before you": "Ο άνθρωπος απέναντί σου",
   "The pestilence passes": "Ο λοιμός πέρασε",
   "The petition lapses": "Λήγει η προθεσμία του αιτήματος",
-  "The pictures of the feasts": "Οι εικόνες των γιορτών",
+  "The pictures of the feasts and of the news in the streets": "Οι εικόνες των γιορτών και όσων γίνονται στους δρόμους",
   "The piece on the left weighs {0} local units. Balance the pans to earn {1} extra coins if the sale makes a profit.": "Το κομμάτι αριστερά ζυγίζει {0} τοπικές μονάδες. Ισορρόπησε τους δίσκους για {1} νομίσματα επιπλέον, αν η πώληση αποδώσει.",
   "The piles are short": "Οι πάσσαλοι είναι κοντοί",
   "The pilot leans on the rail and closes his eyes. “Now left,” he says.": "Ο πλοηγός ακουμπά στην κουπαστή και κλείνει τα μάτια. «Τώρα αριστερά», λέει.",

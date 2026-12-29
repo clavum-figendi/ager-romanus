@@ -9,10 +9,11 @@ import { SCENES, THING_NAMES, thingShape } from '../src/scene-happenings.js';
 import { FEAST_SCENES } from '../src/scene-feasts.js';
 import { feastOn } from '../src/feasts.js';
 import { createActivity } from '../src/scene-activity.js';
-import { terrainHeights } from '../src/scene-model.js';
+import { heightAt, terrainHeights } from '../src/scene-model.js';
 import { insideCircuit } from '../src/town-circuit.js';
 import { assembly } from '../src/contio-ui.js';
 import { townSeen } from '../src/stage/town-seen.js';
+import { CITY_MEDIA } from '../src/city-media.js';
 
 const campaign = (id = 'harbor') => { const w = startCampaign(id); return [w, getBuildings(w)]; };
 let serial = 1e6;
@@ -76,7 +77,20 @@ test('every scene can be put up, with people on dry land, and fewer of them on a
   w.startYearBCE = 120; w.day = w.society.offices[0].nextElection; drawn(w, defs, 'high', art).dispose();
   for (const name of THING_NAMES) if (!pieces.has(name)) assert.fail(name + ' is drawn nowhere');
 });
-const PROBES = ['Damp and rats in the stores', 'Dealers hold back grain', 'Brigands in the hills', 'The last sheaf', 'A country shrine needs a roof', 'Hail flattens the fields', 'Locusts on the wind', 'Wolves among the flocks', 'A wreck on the shore', 'Storm-bound ships', 'Players at the gate', 'An army will winter here', 'The earth shakes', 'The river is over its banks', 'Pestilence in the town', 'The tributum is due', 'Rome calls for the colony’s contingent', 'Convoy safely arrived', 'Settlers ask for a place', 'Households leave', 'A caravan from Sora', 'A Greek schoolmaster', 'Boundary stones moved', 'Envoys of the Aequi', 'Moneylenders call in their loans', 'Labourers down tools', 'The fullers ask for a collegium', 'Captives for sale', 'A prodigy', 'Harvest gathered', 'No burial ground', 'The road to Sora is cut', 'A son is born to the house'];
+const PROBES = ['Damp and rats in the stores', 'Dealers hold back grain', 'Brigands in the hills', 'The last sheaf', 'A country shrine needs a roof', 'Hail flattens the fields', 'Locusts on the wind', 'Wolves among the flocks', 'A wreck on the shore', 'Storm-bound ships', 'Players at the gate', 'An army will winter here', 'The earth shakes', 'The river is over its banks', 'Pestilence in the town', 'The tributum is due', 'Rome calls for the colony’s contingent', 'Convoy safely arrived', 'Settlers ask for a place', 'Households leave', 'A caravan from Sora', 'A Greek schoolmaster', 'Boundary stones moved', 'Envoys of the Aequi', 'Moneylenders call in their loans', 'Labourers down tools', 'The fullers ask for a collegium', 'Captives for sale', 'A prodigy', 'Harvest gathered', 'No burial ground', 'The road to Sora is cut', 'A son is born to the house', 'Families from Sora are at the gate'];
+test('the picture of a report is of a scene that some report calls for, and no two are alike', () => {
+  const pictures = Object.entries(CITY_MEDIA).filter(([key]) => key.startsWith('scene-event-')); assert.equal(pictures.length, 26); assert.equal(new Set(pictures.map(([, url]) => url)).size, 26);
+  for (const [key] of pictures) assert.ok(PROBES.some(t => 'scene-event-' + ruleOf(t)?.[1] === key), key);
+});
+test('whoever stands on the landing stands on its boards', () => {
+  let landings = 0;
+  for (const id of ['puteoli-194', 'tarraco-218', 'brundisium-244']) {
+    const [w, defs] = campaign(id); bare(w); report(w, 'Storm-bound ships'); const found = happenings(w, defs).find(h => h.scene === 'ships'), t = w.map.tiles[found.tile]; if (t.building?.type !== 'landing') continue; landings++;
+    const heights = terrainHeights(w.map, w.geography), scene = drawn(w, defs), folk = scene.actors.filter(a => a.happening?.scene === 'ships' && (a.kind === 'bystander' || a.kind === 'porter')); assert.ok(folk.length > 3);
+    scene.update(0); for (const a of folk) assert.ok(Math.abs(a.matrix.elements[13] - heightAt(a.matrix.elements[12], a.matrix.elements[14], w.map, heights) - .12) < .02, id); scene.dispose();
+  }
+  assert.ok(landings > 0);
+});
 test('every thing put up has a shape, and a plainer twin', () => {
   for (const name of THING_NAMES) { const g = thingShape(name, { hues: ['red', 'cream'] }, 2), n = g.attributes.position; assert.ok(n.array.every(Number.isFinite), name); assert.ok(g.userData.plain.attributes.position.count <= n.count, name); }
 });

@@ -183,12 +183,15 @@ export const SCENES = {
   family(k) { k.man(-.5, 6.1, 0, { as: 'citizen', clip: 'sermo' }); k.man(.4, 6.1, 0, { as: 'woman' }); for (let i = 0; i < 6; i++) k.man(-1.8 + i * .72, 7.9 + (i % 2) * .6, Math.PI, { clip: i % 2 ? 'clap' : 'acclaim', as: i % 3 === 1 ? 'woman' : 'man' }); }
 };
 
+/** How far the boards of a landing and the top of a mole lie over the ground, in metres: they are walked on, not under. */
+const DECK = { landing: 1.2, harbor: 1.25 };
 /** The kit a scene is built with, for `h` in the town of a `town` of tools lent by scene-activity.js. */
 export function stageHappening(h, town) {
   const { actor, person, beast, part, ground, tile, economy, hues, homes, away } = town, M = .1, share = economy ? .28 : 1;
   let x0 = h.x, z0 = h.z, turn0 = h.turn;
   const r = n => noise(h.seed + 17, Math.round(n * 10)), at = (x, z) => { const c = Math.cos(turn0), s = Math.sin(turn0); return [x0 + (x * c + z * s) * M, z0 + (-x * s + z * c) * M]; };
   const stood = (x, z) => { const [u, v] = at(x, z), t = tile(u, v); return t && t.terrain !== 'water' && !(t.building && !['forum', 'market', 'pasture', 'necropolis'].includes(t.building.type) && t.id !== h.tile) ? [u, v] : null; };
+  const deck = (u, v) => { const t = tile(u, v); return t && Math.max(Math.abs(u - t.x - .5), Math.abs(v - t.y - .5)) < .45 ? DECK[t.building?.type] ?? 0 : 0; };
   const about = { happening: h }; let folk = 0;
   const load = (a, holds) => { if (a.small) return; if (holds === 'pot') part(a, 'pot', 'pot', .072, .16, .02, .2, .2, .2); else if (holds === 'sack') part(a, 'sphere', 'crop', .03, .285, -.05, .04, .05, .034); else if (holds === 'sheaf') part(a, 'cone', 'crop', 0, .33, -.03, .06, .2, .05, 1.3); else if (holds === 'pole') part(a, 'cylinder', 'timber', .06, .22, 0, .006, .5, .006); else if (holds === 'pipes') for (const s of [-1, 1]) part(a, 'cylinder', 'timber', s * .012, .27, .07, .003, .09, .003, 1.1, 0, s * .16); };
   const DRESS = ['linen', 'ochre', 'wool', 'red', 'sage', 'tunicBlue'], stand = (kind, u, v, { as = 'man', of = null, holds = null, ...more }) => {
@@ -198,9 +201,9 @@ export function stageHappening(h, town) {
   };
   const k = {
     r, day: town.day, most: n => Math.max(6, Math.round(n * share)),
-    put(name, x, z, turn = 0, style = {}, seed = 0) { const [u, v] = at(x, z), t = tile(u, v); if (t) town.put(name, { hues, ...style }, 1 + (h.seed + seed) % 3, u, ground(u, v), v, turn0 + turn, life(h.seed + folk++, 2, 100, .5)); },
-    man(x, z, turn, how = {}) { const p = stood(x, z); return p && stand('bystander', p[0], p[1], { face: turn0 + turn, clip: how.clip ?? 'stand', ...how }); },
-    walk(x, z, u, v, how = {}) { const a = stood(x, z), b = stood(u, v); return a && b && stand('porter', a[0], a[1], { ax: b[0], az: b[1], ...how }); },
+    put(name, x, z, turn = 0, style = {}, seed = 0) { const [u, v] = at(x, z), t = tile(u, v); if (t) town.put(name, { hues, ...style }, 1 + (h.seed + seed) % 3, u, ground(u, v) + deck(u, v) * M, v, turn0 + turn, life(h.seed + folk++, 2, 100, .5)); },
+    man(x, z, turn, how = {}) { const p = stood(x, z); return p && stand('bystander', p[0], p[1], { face: turn0 + turn, clip: how.clip ?? 'stand', ...how, lift: (how.lift ?? 0) + deck(...p) }); },
+    walk(x, z, u, v, how = {}) { const a = stood(x, z), b = stood(u, v); return a && b && stand('porter', a[0], a[1], { ax: b[0], az: b[1], lift: Math.min(deck(...a), deck(...b)), ...how }); },
     beast(kind, x, z, turn, pack = false) { const p = stood(x, z); if (!p) return; const a = actor('bystander', p[0], p[1], { ...about, face: turn0 + turn, moving: false, scale: town.figure }); beast(a, kind); if (typeof pack === 'string') { a.decked = pack; part(a, 'foliage', 'leaf', 0, .24, .1, .075, .05, .075).body = true; } else if (pack) for (const s of [-1, 1]) part(a, 'box', 'linen', s * .09, .27, 0, .05, .07, .18); },
     flock(kind, n, x, z, spread) { for (let i = 0; i < Math.ceil(n * share); i++) { const p = stood(x + (r(i + 400) - .5) * 2 * spread, z + (r(i + 420) - .5) * 2 * spread); if (p) beast(actor(kind, p[0], p[1], about), kind); } },
     smoke(x, z, y, puffs = 4) { const [u, v] = at(x, z), a = actor('smoke', u, v, { base: y * M }); for (let i = 0; i < puffs; i++) part(a, 'sphere', 'smoke', 0, i * .13, 0, .05, .045, .05); },

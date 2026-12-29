@@ -1,6 +1,6 @@
 // The feasts of the year (feasts.js) as they stand in the town: what is put up for them and what is done. Drawn with the builder's tools and
 // peopled with the kit of scene-happenings.js, in metres about a spot whose -z looks at the house, the shrine or the square. The pictures of the
-// feasts are taken of these same scenes (tools/render-feast-plates.mjs). What each rests on is said in feasts.js and PERIOD-AUDIT.md.
+// feasts are taken of these same scenes (tools/render-street-plates.mjs). What each rests on is said in feasts.js and PERIOD-AUDIT.md.
 import { spar } from './works.js';
 import { audience, bench, bowl, heap, ring, table } from './scene-kit.js';
 

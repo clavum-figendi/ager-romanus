@@ -66,7 +66,7 @@ The twelve feasts that a council votes money for stay as they were (`FERIAE` in 
 | Violets, salt and bread in wine on a tile at a tomb; the nine black beans at midnight | Ovid, *Fasti* 2.533–570 and 5.429–444. | Attested. |
 | At Agyrium: the games of Heracles, with boys’ hair for Iolaus and slaves at the common table; the homecoming of Kore; ten days of jests at the sowing | Diodorus 4.24 and 5.4, who was born there. | The customs are attested, the days are chosen by the season and invented. |
 | How many wear a wreath, a cap or white | | Invented. |
-| The pictures of the feasts | Taken of the scenes in the game itself (`tools/render-feast-plates.mjs`) and worked into brushwork. | They show what the game shows, and nothing more. |
+| The pictures of the feasts, and of players, settlers, soldiers, wrecks, wolves and the other news | Taken of the scenes in the game itself (`tools/render-street-plates.mjs`) and worked into brushwork. | They show what the game shows, and nothing more. |
 
 ### Pigs, hens and geese
 

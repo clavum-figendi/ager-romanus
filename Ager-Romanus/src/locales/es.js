@@ -16228,7 +16228,7 @@ export default {
   "The person before you": "La persona que tienes delante",
   "The pestilence passes": "Remite la peste",
   "The petition lapses": "La petición caduca",
-  "The pictures of the feasts": "Las imágenes de las fiestas",
+  "The pictures of the feasts and of the news in the streets": "Las imágenes de las fiestas y de lo que ocurre en las calles",
   "The piece on the left weighs {0} local units. Balance the pans to earn {1} extra coins if the sale makes a profit.": "La pieza de la izquierda pesa {0} unidades locales. Equilibra los platillos y ganas {1} monedas más si la venta deja beneficio.",
   "The pieces carry an old potter’s stamp. You find a different stamp on every tile above the store.": "Las piezas llevan un sello de alfarero viejo. Encuentras un sello diferente en cada ficha que hay encima de la tienda.",
   "The piles are short": "Los pilotes son demasiado cortos",

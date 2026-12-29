@@ -115,7 +115,7 @@ import { publicProjectsPanel, publicProjectInspector, bindConstructionForms } fr
 import { HinterlandView } from './hinterland-view.js';
 import { parcelFacts, placementBenefit } from './parcel-info.js';
 import { StreetNews } from './street-news.js';
-import { happeningNear } from './happenings.js';
+import { happeningNear, ruleOf } from './happenings.js';
 import { answersHTML } from './answer-ui.js';
 import { answersSince } from './polity/answers.js';
 import { faceHTML, paintFaces, schedulePortraits } from './face-picture.js';
@@ -870,6 +870,10 @@ const SCENES = [
   [/market|caravan|cargo|voyage/i, 'market-day', 'market-day'],
   [/^An errand comes to nothing/, null],
 ];
+/** The picture of what is to be seen in the town on account of a report (happenings.js), or null. */
+const sightOf = event => { const scene = 'event-' + ruleOf(event.title)?.[1]; return sceneArtURL(scene) ? scene : null; };
+/** Pictures that serve for many occasions: a report with a sight of its own is shown with that. */
+const COMMON = new Set(['caravan', 'festival-procession', 'market-day']);
 /** The occasion an event is, as [plate, wide scene]: a listed one, or the completion of a public work. */
 function occasionOf(event) {
   if (event.category === 'construction' && event.title.endsWith(' completed')) {
@@ -879,8 +883,12 @@ function occasionOf(event) {
     return scene || plateFor(type, def) ? [type, scene] : null;
   }
   const listed = SCENES.find(([test]) => test.test(event.title));
-  return listed?.slice(1) ?? null;
+  return listed ? [listed[1], COMMON.has(listed[2]) ? sightOf(event) ?? listed[2] : listed[2]] : null;
 }
+/** The painting of an occasion: the wide scene, or the plate where there is none. */
+const paintingOf = (plate, scene) => sceneArtURL(scene) ?? PLATES[plate] ?? plateFor(plate, BUILDINGS[plate]);
+/** The painting a report is illustrated with in the chronicle, or null. */
+const pictureOf = event => paintingOf(...occasionOf(event) ?? [null, sightOf(event)]);
 /** A picture card for an occasion: the painting, the title and the account of it; opens the chronicle. */
 function festivalCard(title,text,scene,opens) {
   if(settings.feastCards===false || !diary.admit(title,performance.now())) return;
@@ -894,7 +902,7 @@ function showScene(event, plate, scene, opens = 'chronicle') {
   if(plate==='festival-procession' && event.severity!=='urgent' && opens!=='council') {
     festivalCard(event.title,event.text,scene,opens);return;
   }
-  const box = $('#toasts'), t = document.createElement('button'), wide = sceneArtURL(scene), picture = wide ?? PLATES[plate] ?? plateFor(plate, BUILDINGS[plate]);
+  const box = $('#toasts'), t = document.createElement('button'), wide = sceneArtURL(scene), picture = paintingOf(plate, scene);
   t.className = `toast scene${wide ? ' lavish' : ''}`; t.dataset.panel = opens; t.dataset.day = world.day; t.dataset.shown = performance.now();
   // A finished work is announced by what it does for the town.
   const text = event.category === 'construction' && BUILDINGS[plate] ? BUILDINGS[plate].description : event.text;
@@ -1224,6 +1232,7 @@ function paintHUD(redraw, effects) {
     if (occasion && !panel && !honour) showScene(event, occasion[0], occasion[1], petition ? 'council' : 'chronicle');
     // A report pinned to its building on the map and listed beside the lenses needs no third copy in the middle of the screen.
     else if (event.severity === 'significant' && !honour && !news.button.hidden && news.anchors.has(event.id)) { /* seen on the map */ }
+    else if (['urgent', 'significant'].includes(event.severity) && !panel && !honour && sightOf(event)) showScene(event, null, sightOf(event), petition ? 'council' : 'chronicle');
     else if (['urgent', 'significant'].includes(event.severity) && !panel) notify(honour ? event.title.slice(8) : event.title, false, eventIcon(event), honour ? 'honour' : '');
     // What is announced is also heard: the horn for the levy, beaten bronze for an alarm, the drum for a feast.
     if (announced && occasion?.[0] !== 'festival-procession') sound.cue(honour ? 'news' : eventCue(event));
@@ -2707,7 +2716,7 @@ function renderPanelBody() {
   if (ruled() && (POLITY_PANELS.includes(panel) || ['journeys', 'phase', 'fate'].includes(panel))) { renderPolity(body); return; }
   const scroll = body.scrollTop;
   setHeader(panel, SHORT_TITLES[panel] || PANEL_TITLES[panel] || panel, PANEL_TITLES[panel] && SHORT_TITLES[panel] ? PANEL_TITLES[panel] : '');
-  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, historyKey, logFilter, landFilter, settings, saveStatus})}</div>`;
+  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, historyKey, logFilter, landFilter, settings, saveStatus, pictureOf})}</div>`;
   if (panel === 'people') { const r = body.querySelector('.register'); r.insertAdjacentHTML('afterbegin', householdPanel(world)); (r.querySelector('.settlers') ?? r.lastElementChild).insertAdjacentHTML('afterend', healthPanel(world)); }
   if(panel==='region'&&world.civic?.roll&&!remote.view)body.querySelector('.register').insertAdjacentHTML('afterbegin',brokerPanel(world));
   if (panel === (ruled() ? 'resources' : 'economy')) body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));

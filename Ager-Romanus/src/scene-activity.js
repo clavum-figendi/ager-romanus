@@ -597,7 +597,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     bob=travel*Math.abs(Math.sin(time*7))*.005;y=ground(x,z)+.022;
    }
    else if(a.kind==='shopper'){x+=Math.sin(time*.3+a.seed)*.06;z+=Math.cos(time*.27+a.seed)*.06;heading=a.heading+Math.sin(time*.5+a.seed)*.5;y=ground(x,z);}
-   else if(a.kind==='guard'||a.kind==='porter'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z);}
+   else if(a.kind==='guard'||a.kind==='porter'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z)+(a.lift??0)*.1;}
    else if(a.kind==='bystander'){heading=a.face+Math.sin(time*.35+a.seed)*.1;y=ground(x,z)+(a.lift??0)*.1;}
    else if(a.kind==='racer'){const t=time*a.pace+a.start;[x,z]=a.lane(t);heading=a.bend(t);a.moving=true;y=ground(x,z)+.01;}
    else if(a.kind==='drill'){const k=Math.sin(time*.5);x+=k*.3;heading=Math.cos(time*.5)>0?Math.PI/2:-Math.PI/2;a.moving=true;bob=Math.abs(Math.sin(time*7))*.006;y=ground(x,z);}

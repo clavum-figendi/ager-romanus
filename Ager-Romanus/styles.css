@@ -832,6 +832,8 @@ dialog.campaign-briefing .briefing-caption { font-size: calc(max(12px, var(--lea
 .log-entry time .ico{flex: none;}
 .log-entry h4{font: calc(17px * var(--ts, 1)) var(--display); margin: 0 0 5px;}
 .log-entry p{margin: 0; font-size: calc(max(12px, var(--least)) * var(--ts, 1)); color: #626953;}
+.log-entry > div{display: flow-root;}
+.log-entry > div > img{float: right; width: min(13rem, 38%); aspect-ratio: 9 / 5; object-fit: cover; margin: 0 0 4px 14px; border-radius: 8px; box-shadow: 0 1px 4px #3c281440;}
 .log-entry.urgent h4{color: var(--red);}
 .history-item{border-top: 1px solid var(--border); padding: 18px 0;}
 .history-item h3{margin: 0 0 8px;}

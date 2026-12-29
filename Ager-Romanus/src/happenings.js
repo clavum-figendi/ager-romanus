@@ -116,12 +116,12 @@ function placesOf(w, defs) {
     // What a scene outside the walls stands near, and looks at.
     outside: { gate, country: gate, acre, meadow: role.pasture && !mask[role.pasture.id] ? role.pasture : acre, waterside: abroad(banks) }, crossing: crossing && { tile: crossing, closed: ways(crossing).findIndex(r => !r) } };
 }
-/** The nearest free piece of open ground `wide` by `deep` to a parcel, one without a tree or a bench rather than with one, and for the town one within the walls: from two tables of sums, so that each trial costs eight sums. */
+/** The nearest free piece of open ground `wide` by `deep` to a parcel, one without a tree or a bench rather than with one, and for the town one within the walls and not right under them: from two tables of sums, so that each trial costs eight sums. */
 function room(p, from, wide, deep, ground, taken, clear = 0) {
   const { width: W, height: H, tiles } = p.map, outside = ground === 'country';
   if (!p.rooms.has(ground)) {
     const sums = new Int32Array((W + 1) * (H + 1)), trees = new Int32Array((W + 1) * (H + 1));
-    for (let y = 0; y < H; y++) for (let x = 0, row = 0, wild = 0; x < W; x++) { const t = tiles[y * W + x], i = (y + 1) * (W + 1) + x + 1; if (p.open(t) && (outside ? !p.mask[t.id] : ground === 'gardens' || !p.gardens.has(t.id))) row++; if (noise(t.id, 71) > (p.mask[t.id] ? WILD.town : WILD.country) || p.benched(t)) wild++; if (!outside && !p.mask[t.id]) wild += 2; sums[i] = sums[i - W - 1] + row; trees[i] = trees[i - W - 1] + wild; }
+    for (let y = 0; y < H; y++) for (let x = 0, row = 0, wild = 0; x < W; x++) { const t = tiles[y * W + x], i = (y + 1) * (W + 1) + x + 1; if (p.open(t) && (outside ? !p.mask[t.id] : ground === 'gardens' || !p.gardens.has(t.id))) row++; if (noise(t.id, 71) > (p.mask[t.id] ? WILD.town : WILD.country) || p.benched(t)) wild++; if (!outside) wild += !p.mask[t.id] ? 2 : +[1, -1, W, -W].some(n => !p.mask[t.id + n]); sums[i] = sums[i - W - 1] + row; trees[i] = trees[i - W - 1] + wild; }
     p.rooms.set(ground, [sums, trees]);
   }
   const [sums, trees] = p.rooms.get(ground), limit = outside ? 60 : 9, count = (s, x, y, w, d) => s[(y + d) * (W + 1) + x + w] - s[y * (W + 1) + x + w] - s[(y + d) * (W + 1) + x] + s[y * (W + 1) + x]; let best = null, least = Infinity;

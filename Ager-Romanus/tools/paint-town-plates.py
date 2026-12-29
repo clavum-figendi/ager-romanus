@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Paint a town plate from a capture of the game's own 3D town (tools/render-town-plates.mjs), or a feast's picture (tools/render-feast-plates.mjs).
+"""Paint a town plate from a capture of the game's own 3D town (tools/render-town-plates.mjs), or a feast or an event of its streets (tools/render-street-plates.mjs).
 
 The town in the picture is the town as the game builds it. Above it this script paints what the flat view cannot show:
 a sky and the far country each place is known for (the horned mountain across the gulf from Carthage, the Rock above
 Carteia, Acrocorinth, the snow of the Alps beyond Lugdunum), then works the whole into brushwork.
-Requires NumPy and OpenCV with the contrib modules (cv2.xphoto). Usage: paint-town-plates.py <captures dir> [place | feast-name ...]
+Requires NumPy and OpenCV with the contrib modules (cv2.xphoto). Usage: paint-town-plates.py <captures dir> [place | feast-name | event-name ...]
 """
 import sys
 from pathlib import Path
@@ -13,7 +13,7 @@ import numpy as np
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 OUT, ART = ASSETS / 'plates', ASSETS / 'city/art'
-FEAST = (720, 400)  # the size of a feast's picture
+WIDE = (720, 400)  # the size of a scene
 SIZE, HORIZON = 627, 288  # plate edge, and the row where the far country meets the near
 
 # Far country by place: sky (zenith, horizon), sea beyond the town or none, and ridges from far to near as
@@ -107,11 +107,11 @@ def brushwork(plate, rng):
     return np.clip(plate + grain, 0, 255).astype(np.uint8)
 
 
-def feast(name, captures):
-    """A feast is painted as it was seen, evened in its light so that nothing is lost in the shade."""
+def street(name, captures):
+    """What was to be seen in the street is painted as it was, evened in its light so that nothing is lost in the shade."""
     shot = cv2.imread(str(captures / f'{name}.png'))
     if shot is None: raise SystemExit(f'No capture for {name} in {captures}')
-    lab = cv2.cvtColor(cv2.resize(shot, FEAST, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2LAB)
+    lab = cv2.cvtColor(cv2.resize(shot, WIDE, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2LAB)
     level = lab[..., 0].mean()
     lab[..., 0] = cv2.LUT(lab[..., 0], (255 * (np.arange(256) / 255) ** np.clip(np.log(.5) / np.log(level / 255), .55, 1.1)).astype(np.uint8))
     cv2.imwrite(str(ART / f'scene-{name}.webp'), brushwork(cv2.cvtColor(lab, cv2.COLOR_LAB2BGR), np.random.default_rng(sum(map(ord, name)))), [cv2.IMWRITE_WEBP_QUALITY, 74])
@@ -149,4 +149,4 @@ def paint(place, captures):
 if __name__ == '__main__':
     if len(sys.argv) < 2: raise SystemExit(__doc__)
     folder = Path(sys.argv[1])
-    for name in sys.argv[2:] or [*PLACES]: (feast if name.startswith('feast-') else paint)(name, folder)
+    for name in sys.argv[2:] or [*PLACES]: (street if name.startswith(('feast-', 'event-')) else paint)(name, folder)

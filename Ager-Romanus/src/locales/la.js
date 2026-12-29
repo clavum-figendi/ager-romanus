@@ -15399,7 +15399,7 @@ export default {
   "The person before you": "Qui ante te stat",
   "The pestilence passes": "Pestilentia cessat",
   "The petition lapses": "Petitio cadit",
-  "The pictures of the feasts": "Feriarum imagines",
+  "The pictures of the feasts and of the news in the streets": "Feriarum imagines et eorum quae in viis geruntur",
   "The piece on the left weighs {0} local units. Balance the pans to earn {1} extra coins if the sale makes a profit.": "Aes sinistrum {0} pondera loci pendet. Lances aequa: {1} nummos amplius accipies, si venditio lucrum fert.",
   "The piles are short": "Pali breviores sunt",
   "The pilot leans on the rail and closes his eyes. “Now left,” he says.": "Gubernator lateri navis innititur et oculos claudit. «Nunc ad sinistram», inquit.",
