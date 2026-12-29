@@ -8,6 +8,7 @@ import { POSTERS } from './stage-plates.js';
 import { ico } from './icons.js';
 import { translate } from './localization.js';
 import { dateLabel, escapeHTML as e } from './view.js';
+import { disc } from './surety.js';
 
 const GROUPS = ['Households', 'Council', 'Priests'], signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
 /** Words a second, and how long a sentence may take before the crowd stops waiting for its end. */
@@ -41,7 +42,7 @@ export function assembly(w) {
 
 export async function runContio(w, { issue, settings, sound, onDone, host = null }) {
   if (speechIssue(w)) return;
-  const layer = openLayer('contio', 'Speaking in the forum'), { ui, held } = layer, noise = new StageSound(sound);
+  const layer = openLayer('contio', 'Speaking in the forum'), { ui, held } = layer, noise = new StageSound(sound, 'forum');
   ui.innerHTML = '<p class="stage-wait">The herald calls the people together<small>They come by the streets, and stand</small></p>';
   await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
   let scene = null;
@@ -123,7 +124,7 @@ export async function runContio(w, { issue, settings, sound, onDone, host = null
     const done = issue({ type: SPEECH_ORDER, ...said });
     page(`<div class="contio-say"><p class="stage-kicker">Contio dimissa est</p><h2>${sum >= 12 ? 'They will tell their children' : sum >= 6 ? 'A good day in the forum' : sum >= 0 ? 'They have heard worse' : 'You should have stayed at home'}</h2>
       <p>${done.ok ? GROUPS.map((g, i) => `${g} ${signed(total[i])}`).join(' · ') : e(done.message ?? 'The speech could not be entered in the record.')}</p>
-      <details class="stage-source"><summary>What this rests on</summary><p>The parts of a speech, and the three voices with their gestures, are those of the <i>Rhetorica ad Herennium</i> (1.4 and 3.19–27), written in the 80s BCE. A contio was called by a magistrate, heard standing, and decided nothing. How much a colony’s forum copied Rome’s is not recorded; the words, the numbers and the duel with the crowd are the game’s.</p></details>
+      ${disc('partly', `<p>The parts of a speech, and the three voices with their gestures, are those of the <i>Rhetorica ad Herennium</i> (1.4 and 3.19–27), written in the 80s BCE. A contio was called by a magistrate, heard standing, and decided nothing. How much a colony’s forum copied Rome’s is not recorded; the words, the numbers and the duel with the crowd are the game’s.</p>`)}
       <button class="cta" data-end>${ico('laurel', 22)} Return to the town</button></div>`);
     ui.querySelector('[data-end]').focus();
   }

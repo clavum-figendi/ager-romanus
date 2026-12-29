@@ -1,5 +1,86 @@
 # Ager Romanus · Changelog
 
+## 6.0.0 · Seen before you press
+
+Under every answer now stands what it asks of you. Rest on it and a card tells everything that comes of it; every name, figure and underlined word explains itself in the same way; and one course leads through the first year.
+
+**Answers one can judge**
+
+* Under each answer stands its price in a few words: coins and from which chest, grain, parts of the day, a good turn that you will owe, who is against it.
+* **Rest on an answer, or press the ⓘ beside it on a phone, and a card tells the rest:** what each figure is and will be, who takes it to heart and how he will feel, which groups shift, what is promised. What is not certain is told with its odds. Nothing is shown that you could not know.
+* **Of a matter that somebody else decides you read how he leans.** The card of an answer says how likely it is with a word from you and without it, and what comes of it then.
+* A proposal tells who brings it, who speaks well of it and who does not, how many voices are for it and against it, and how likely it is to pass. Behind that stand those who speak loudest.
+* An answer that is open only to somebody who has gone to see stands there all the same, and says so.
+* **Any name, figure or underlined word opens a card too:** who somebody is, what he can bring before the council, why he likes or dislikes you, what a group wants, what a good turn is, how much a modius holds, where a thing comes from and what it is spent on. Cards open further cards.
+* The chest, the store, your purse and your day stand at the head of every page, and move when you spend.
+* **The groups of the town** have a page: who sides with whom, what they want, whom they listen to. The register of faces shows the faces, and who is well disposed to you.
+* A verdict, an answer and a day’s work say afterwards what they have changed.
+* What lowers or raises you with somebody is told as a sentence: “You answered ‘Pay for our soldiers’ with ‘Pay them’”.
+
+**One course**
+
+* The six lessons and the guide of the first year are one course in eleven chapters, played in your own town: somebody at your door, your day, your people, what the town needs, bread and money, your land, right and wrong, works, the wider world, a watch, an office. Each opens the parts of the game that it is about. The control to press next is lit.
+* A full day no longer blocks a step: it is set down for tomorrow, and the course says so.
+* Every town has a public work to ask for or to bring, also where others let the contracts. What somebody builds because you asked for it counts as yours.
+* The prepared mornings remain, to practise one thing.
+
+**People with business of their own**
+
+* The first cases of a campaign, a private dispute, a bargain and the short measure, had stood on the opening page and then waited in a corner of the day. **They now come to you like everybody else:** two households wait by the farm track, a broker is at your door before the stalls open, a seller and a buyer cannot agree on seven sacks. You hear them face to face, and your first answer leads on to the hearing, the goods or the store.
+* The disputes, nine to twelve of them in each town, the wares of the market and the four sales are spread over the years of a campaign. Each has its season: a lamb is quarrelled over when lambs are born, a cistern in the dry months, a cargo while ships sail, a debt at the beginning of the month. The town’s own bargain and its own dispute come first, in the opening weeks. No two games bring them on the same days.
+* Whoever is sent away remembers it. Whoever waits in vain goes to somebody else. Nobody who looks after your house can answer for you.
+* Your judgements stand among the things you have left behind.
+
+**What you do leaves its mark**
+
+* **What you have left behind:** matters settled, works, decrees, shops on your money, rides and promises stand in one list, on the map under “Your mark”, in the street before the house or work, on the page of your position, in the annals and at the end of the year.
+* Aims have a bar that moves, and the answers that bring you nearer say so on their cards. One that counts only from a later day says so, and how it stands meanwhile.
+* **One country:** the hamlets on the map are the districts of the books, by the same names and with the same farms. Press one, and you read how its people live and ride out to them from there.
+* **A charge occupies whoever has it.** One to each. You see beforehand how much of your instructions somebody will follow, and later on what terms he has them and what he settled for you. He is not free to be sent elsewhere.
+* “Leave the land to somebody” and “Write to the steward” lead to the page where it is done, and so does everything the steward advises.
+* **Bread at a glance:** who eats, where the grain lies, and the months ahead up to the harvest.
+
+**The short measure**
+
+* Who sold what to whom, with the measures drawn and explained: 16 sextarii to a modius, eight sacks to a delivery. Fill the seller’s vessel yourself and see where it stops.
+* You first say what happened and how much is missing, then rule. Each ruling says who pays, and the seller can be made to deliver and lose his false measure. A wrong finding says which evidence spoke against it.
+
+**Marks in place of words**
+
+* One small disc tells everywhere whether a thing is attested, attested in part, inferred or invented. The words and sources stand in the card behind it and in the Compendium. Every person has one too, and every report that used to name its authors in brackets.
+* Lines that said nothing, or could not be understood where they stood, are gone.
+
+**Music**
+
+* Forty-five pieces instead of twenty-four: fourteen more from 0 A.D. and seven written for the game. Every town has its own, and the title page plays them as you turn the towns over.
+* The music changes with the place: town, street, house, forum, temple, tavern, granary, country, sea and world, and goes on where it was when you come back.
+
+**Five more colonies**
+
+* Copia in the streets of Thurii (193 BCE, and again in the winter of Spartacus, 72), Luna on the Macra (177), Aleria under Sulla’s soldiers (81), Buthrotum, which nobody wanted (43), and Turris Libisonis among the towers of Sardinia (41). Each has its paintings, its music and matters of its own, thirty in all. Their texts are in English for now.
+
+* **Buthrotum has its long bridge.** Most of its fields lie beyond the channel, and no road had led there. The bridge that carried the road to the plain is dated to the colony’s first decades; here it stands from the start, in timber, and every road reaches the forum. The ferryman has an opinion about it. A campaign already begun keeps the map it has.
+
+**Put right**
+
+* **The page could stand still for good** when two faces came to lie over one another on the map, at one place in fifty: rounding put one a hair over the other again and again. On phones the way out into the country often did it. They now stand side by side at once.
+* **The names of the hamlets stand where they belong.** The shore of the lagoon had been written inland and the farms across the channel on the near side. A hamlet is now five farms that lie together, and bears the name that fits its ground.
+* Where nothing is to move, in a quiet setting of the game or of the device, the names in what people say to your face could not be seen.
+* What a card calls certain is tried more often before it says so.
+* The card of a hamlet or farm no longer has its way out under the button of the town reports, and keeps it in sight while you read on.
+* At Malaca the voting groups voted at once and were read out by lot. The note had said that they voted one after another.
+* On a phone no page is wider than the screen, in any language. The desk had run far over the edge in Greek, German and French.
+* What Rome asks for a colony’s soldiers is what the petition says, and goes by the lists of the new year. It had grown with every family that arrived while the letter lay on the desk.
+* A landed family that sets up a shop pays for it alone. Yours had paid a share of every one.
+* A small grumble no longer counts as an unfair judgement: whoever pays the soldiers loses nothing by it. Seeing to public money makes a man of business of you, not a farmer.
+* A soldier comes “from the river fields”, seed goes “to the hill farms”, and several farms “are raided”.
+* A ride out on the very first day is remembered.
+* The prepared mornings tell you where to press by the names that the pages now bear, and where ▶ really stands.
+* Where nobody in town may bring a proposal, the page says who may, instead of offering people who always refuse. Those who can be asked stand in the order of how willing they are.
+* A name from an extension can no longer put markup into the page of the wider world.
+* **A sentence is said in one language.** Names of offices, groups, buildings and places, dates, lists and sums are put into a sentence as that language would have them. Where a piece of it has no words yet, the whole sentence stays in English instead of half of it.
+* The private hearings, the bargains, the board games and the round of the forum are written anew in French and German, the hearings and the board games in Spanish as well, and some 570 messages that stayed in English are translated.
+
 ## 5.2.0 · Gladiators, knucklebones, flashing fingers
 
 Three more pastimes on the title page, under “Games and pastimes”. They have nothing to do with a campaign yet.

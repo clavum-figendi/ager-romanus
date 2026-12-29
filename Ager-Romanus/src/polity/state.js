@@ -2,6 +2,7 @@
 // who holds what, since when, and under which decree. No town's politics are written in code.
 import DATA from '../../content/constitutions/constitutions.json' with { type: 'json' };
 import NAMED from '../../content/constitutions/holders.json' with { type: 'json' };
+import { lower } from '../kernel.js';
 import { affairsIn, AFFAIRS } from './check.js';
 
 export { AFFAIRS };
@@ -86,6 +87,8 @@ export const voters = w => phaseOf(w).bodies.find(b => ['assembly', 'meeting'].i
 /** Whether the leading men sit in council. Where they do not, and a meeting decides, the pages name the meeting. */
 export const inCouncil = w => !w.constitution || !!councilId(w) || !voters(w);
 export const assembled = w => inCouncil(w) ? 'the council' : titleIn(w, voters(w));
+/** What one of the leading men is called there, and what several are. */
+export const notables = w => inCouncil(w) ? ['councillor', 'councillors'] : ['leading man', 'leading men'];
 /** What an actor may do in an affair: any one name in `propose`, `carryOut` or `block` may act, every name in `decide` must agree. */
 export function rights(w, person, affair) {
   const a = affairs(w)[affair], held = officesOf(w, person), has = list => list.some(x => held.includes(x));
@@ -112,13 +115,17 @@ export function whoDecides(w, affair) {
   if (!ids.length) return 'nobody here';
   return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${theTitle(w, id)} ${nameOf(w, holdersOf(w, id)[0].holder)}` : theTitle(w, id)).join(' and ');
 }
+/** The name of a district after another word: “river farms”, but “Crathis farms”. */
+export const afterWord = name => /^(?:Trebia|Natiso|Arar|Iberian|Crathis|Sybaris|Macra)\b/.test(name) ? name : lower(name);
 /** The name of a district inside a sentence: “the river farms”, “the farms beyond the lagoon”, “Val d’Oro”. */
-export const placeIn = name => name.startsWith('The ') ? `the ${name.slice(4)}` : name.startsWith('Beyond ') ? `the farms b${name.slice(1)}` : name.startsWith('Val ') ? name : `the ${/^(?:Trebia|Natiso|Arar|Iberian)\b/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}`;
+export const placeIn = name => name.startsWith('The ') ? `the ${name.slice(4)}` : name.startsWith('Beyond ') ? `the farms b${name.slice(1)}` : name.startsWith('Val ') ? name : `the ${afterWord(name)}`;
 /** Whoever has a matter on his table, in words. */
 export const ownerName = (w, id) => personOf(w, id)?.name ?? (isOffice(w, id) || bodyDef(w, id) ? theTitle(w, id) : 'somebody else');
 /** Whether a verb after `whoDecides` is in the plural: several who must agree, or a body named in the plural (the decurions, the colonists). */
 const several = (w, affair) => { const ids = affairs(w)[affair].decide; return ids.length > 1 || ids.length === 1 && !isOffice(w, ids[0]) && many(theTitle(w, ids[0])); };
 /** Whether a body is named in the plural. */
+/** A district and its verb, as a sentence begins: “The hill slopes are”, “Val d’Oro is”. */
+export const placeIs = name => { const n = name.startsWith('Beyond ') ? `The farms b${name.slice(1)}` : name; return `${n} ${/^(?:The (?:far )?)?farms\b|s$/i.test(n) ? 'are' : 'is'}`; };
 export const many = title => /^the .*s$/i.test(title.split(/ (?:of|in|at) /)[0]);
 /** The same as a clause: "the council decides", "the decurions decide", or "you decide" where it is your office alone. */
 export const settles = (w, affair, verb = 'decide') => { const [id, more] = affairs(w)[affair].decide; return id && !more && isOffice(w, id) && holdersOf(w, id)[0]?.holder === you(w) ? `you ${verb}` : `${whoDecides(w, affair)} ${verb}${several(w, affair) ? '' : 's'}`; };

@@ -27,7 +27,7 @@ try {
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   await page.locator('[data-panel="council"]').first().click();
   const petition = page.locator('article.petition').filter({ hasText: 'The Liris bridge lies broken' });
-  assert.match(await petition.textContent(), /Livy 26\.9/);
+  assert.match(await petition.textContent(), /Hannibal/); assert.doesNotMatch(await petition.textContent(), /Livy|undefined/); assert.match(await petition.locator('.sure').first().innerHTML(), /Livy 26\.9/, 'the source stands behind the disc');
   await petition.locator('[data-choice="ferry"]').click();
   await page.waitForFunction(() => __AGER__.snapshot().settlement.story.arcs[0].stage === 1);
   w = await page.evaluate(() => __AGER__.snapshot());

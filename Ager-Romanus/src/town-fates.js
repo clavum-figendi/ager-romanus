@@ -185,7 +185,7 @@ export const FATES = Object.freeze({
     town: 'Buthrotum',
     text: [
       'Cicero was dead within eighteen months of his last letter about it, and the settlers were still there. The colony struck coins with the names of its first magistrates. Atticus, who had paid to be rid of it, lived to see his daughter marry Marcus Agrippa, and it was Agrippa’s friend, after Actium, who founded the colony a second time as Colonia Augusta.',
-      'Virgil gave the place another past: in the third book of the Aeneid, Aeneas finds Helenus and Andromache at Buthrotum, living in a little Troy they have built to remember the real one. The town got an aqueduct and a bridge, kept its Greek theatre, and lasted through Byzantium and Venice until the water rose round it. An Italian mission began to dig in 1928; it has been a World Heritage site since 1992.'
+      'Virgil gave the place another past: in the third book of the Aeneid, Aeneas finds Helenus and Andromache at Buthrotum, living in a little Troy they have built to remember the real one. The town got an aqueduct and a stone bridge, kept its Greek theatre, and lasted through Byzantium and Venice until the water rose round it. An Italian mission began to dig in 1928; it has been a World Heritage site since 1992.'
     ],
     sources: 'Cicero, Letters to Atticus 15.29, 16.1, 16.4, 16.16A–F; Nepos, Atticus 12, 19, 22; Strabo 7.7.5; Virgil, Aeneid 3.291–505; the excavations at Butrint (L. M. Ugolini; the Butrint Foundation).'
   },

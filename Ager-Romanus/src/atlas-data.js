@@ -10,7 +10,7 @@ export const ATLAS_PLACES = Object.freeze([...places.map(p => p.period.toBCE ===
 /** The outline was cut off at 46° N, through Gaul and the neck of Crimea. The land beyond is joined on along the cut, so that no map draws a sea there. */
 function carriedNorth(world) {
   const [first, ...others] = world.land.features, polygons = first.geometry.coordinates, holding = lon => polygons.findIndex(([ring]) => ring.some(p => p[0] === lon && p[1] === 46));
-  const main = holding(-1.102852), crimea = holding(34.852571), [coast] = polygons[main], [round] = polygons[crimea], { west, east, islands } = NORTHERN_LAND, [w, s, e] = world.bounds;
+  const main = holding(-1.10285), crimea = holding(34.85257), [coast] = polygons[main], [round] = polygons[crimea], { west, east, islands } = NORTHERN_LAND, [w, s, e] = world.bounds;
   const joined = [...coast.slice(0, -1), ...west, round.at(-2), ...round.slice(0, -2), ...east, coast[0]], coordinates = [...polygons.map((p, i) => i === main ? [joined] : p).filter((_, i) => i !== crimea), ...islands.map(ring => [ring])];
   return { ...world, bounds: [w, s, e, 48.5], land: { ...world.land, features: [{ ...first, geometry: { ...first.geometry, coordinates } }, ...others] } };
 }

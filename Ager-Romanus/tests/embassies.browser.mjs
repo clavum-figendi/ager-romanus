@@ -16,7 +16,7 @@ try {
   const hash=()=>page.evaluate(()=>__AGER__.hash());
   const day=()=>page.evaluate(()=>__AGER__.snapshot().day);
   await page.locator('#towns button').first().waitFor();
-  assert.equal(await page.locator('#towns button').count(),18);
+  assert.equal(await page.locator('#towns button').count(),23);
   await click('[data-turn="1"]');
   await click('[data-town="fregellae"]');
   assert.equal(await page.locator('#scenario').inputValue(),'fregellae-209');

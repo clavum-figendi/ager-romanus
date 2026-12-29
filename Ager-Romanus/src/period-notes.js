@@ -21,7 +21,7 @@ const plans={
  luna:'The shore lay about two kilometres further in than today, and the harbour lies under silt. The forum, theatre and amphitheatre at the site belong to later generations. The camp here is a hypothesis.',
  copia:'The colony used part of the great Greek plan of Thurii. How much of it was inhabited in the first years is uncertain. The theatre and the baths at the site are later.',
  turris:'No building of the first colony has been identified for certain. The bridge, the baths, the aqueduct and the wall came long after. The stone towers in the country are more than a thousand years older.',
- buthrotum:'The theatre, the stoas and the sanctuary of Asclepius are older than the colony. The Roman forum, the aqueduct and the bridge came later. Where the first settlers lived is uncertain.',
+ buthrotum:'The theatre, the stoas and the sanctuary of Asclepius are older than the colony. The Roman forum and the aqueduct came later. The long bridge over the channel is dated to the colony’s first decades; here it stands from the start, in timber. Where the first settlers lived is uncertain.',
  aleria:'The wall along the south side is older than the colony. How much of it stood in 81 BCE, and what closed the other sides, is uncertain. The forum with its arcades, the two temples, the baths and the amphitheatre belong to later generations.',
  equestris:'The streets are drawn on the grid of the town that followed a generation later. What the first settlers built has hardly been found, and no town wall is known. The forum hall, the market, the baths, the aqueduct and the amphitheatre belong to the empire.',
  muranum:'Where on the rock the village stood is not known, and the lanes are only an arrangement. The castle at the top is Norman, with older walls under it. The houses that climb the whole cone today are of the Middle Ages and after.'
@@ -39,7 +39,7 @@ const crossings={
  luna:'The little bridge on the road to Pisae is plausible. How one got over the Macra is not known.',
  copia:'The bridge over the Sybaris is plausible, for the Greek city had a road that way. Nothing is known of one over the Crathis.',
  turris:'The road waits at the river for a ford.',
- buthrotum:'A ferry took people over the channel. The little bridge in the plain beyond is plausible.',
+ buthrotum:'A wooden bridge over the channel in the first year is plausible, and no more. So is the little one in the plain beyond.',
  aleria:'How the road to Mariana got over the river is not known. The little bridge in the south is plausible.',
  equestris:'The road along the lake is older than the colony. That it had wooden bridges over the streams is inferred, and those on the lanes are plausible.',
  muranum:'The stone at Polla says that its author built all the bridges of the road. The one over the stream here is taken from that. Those of the two village lanes are plausible.'

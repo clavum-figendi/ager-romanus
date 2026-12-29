@@ -38,15 +38,6 @@ export function sheet(seed) {
   const id = (x, y) => y * SIZE + x, warnings = [];
   const each = f => { for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) f(x, y, id(x, y)); };
   const paint = (kind, test, over = null) => each((x, y, i) => { if (!road[i] && !work[i] && !urban[i] && !estate[i] && (over === null || over.includes(land[i])) && test(x, y)) land[i] = kind; });
-  const lay = (points, over) => {
-    for (let p = 1; p < points.length; p++) {
-      let [x, y] = points[p - 1].map(Math.round); const [ex, ey] = points[p].map(Math.round), dx = Math.abs(ex - x), dy = Math.abs(ey - y), sx = x < ex ? 1 : -1, sy = y < ey ? 1 : -1; let error = dx - dy;
-      const mark = () => { if (!inside(x, y)) return; const i = id(x, y); if (land[i] === WATER && !over || work[i] || estate[i]) return; road[i] = 1; if (land[i] === FIELD || land[i] === FOREST) land[i] = GRASS; };
-      mark();
-      while (x !== ex || y !== ey) { const e = 2 * error; if (e > -dy && x !== ex) { error -= dy; x += sx; mark(); } if (e < dx && y !== ey) { error += dx; y += sy; mark(); } }
-    }
-    return s;
-  };
   const s = {
     seed, land, work, warnings, n: (x, y, scale, amp, k = 0) => rough(x, y, scale, seed * 31 + k) * amp,
     is: (x, y, kind) => inside(x, y) && land[id(x, y)] === LAND.indexOf(kind),
@@ -92,9 +83,18 @@ export function sheet(seed) {
       return s;
     },
     /** A road through the given points, stepping parcel by parcel; it stops at water and takes up again beyond. */
-    road: (...points) => lay(points, false),
-    /** A road that goes over the water in its way on a bridge. */
-    bridge: (...points) => lay(points, true),
+    road(...points) { return s.way(points, false); },
+    /** A road that goes over the water it meets on a bridge. */
+    bridge(...points) { return s.way(points, true); },
+    way(points, spans) {
+      for (let p = 1; p < points.length; p++) {
+        let [x, y] = points[p - 1].map(Math.round); const [ex, ey] = points[p].map(Math.round), dx = Math.abs(ex - x), dy = Math.abs(ey - y), sx = x < ex ? 1 : -1, sy = y < ey ? 1 : -1; let error = dx - dy;
+        const mark = () => { if (!inside(x, y)) return; const i = id(x, y); if (land[i] === WATER && !spans || work[i] || estate[i]) return; road[i] = 1; if (land[i] === FIELD || land[i] === FOREST) land[i] = GRASS; };
+        mark();
+        while (x !== ex || y !== ey) { const e = 2 * error; if (e > -dy && x !== ex) { error -= dy; x += sx; mark(); } if (e < dx && y !== ey) { error += dx; y += sy; mark(); } }
+      }
+      return s;
+    },
     /**
      * A planned town: `cols`×`rows` blocks (insulae) of `bw`×`bh` lots with streets between and a street inside the
      * walls all round. `shape(x, y)` may cut the plan to the ground (a hilltop, a headland). The forum takes the block

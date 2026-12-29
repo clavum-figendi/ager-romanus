@@ -8,6 +8,7 @@ import {getBuildings} from './content.js';
 import {ico} from './icons.js';
 import {dayLabel,escapeHTML as e,number as num} from './view.js';
 import {loadCanvasArt} from './city-sprites.js';
+import {disc} from './surety.js';
 
 export function openFair(body,w,state,issue,town){
  const scroll=body.scrollTop;
@@ -35,7 +36,7 @@ export function openFair(body,w,state,issue,town){
  <p>Pay now for one lot at the next market. Three offers change every eight days.</p>
  <button class="fo-job" data-pay="cash" ${cash?'disabled':''}><b>Seal order</b><strong>${tally(q.fee, 'coins')}</strong><small>${e(cash||['Supplier brings all materials',paidFrom(w,{type:'fair',slot,supply:false})].filter(Boolean).join(' · '))}</small></button>
  <button class="fo-job" data-pay="kind" ${kind?'disabled':''}><b>Give ${q.units} ${q.input}</b><strong>${tally(barter.fee, 'coins')}</strong><small>${kind?e(kind):'Save '+q.credit+' coins'} · ${publicStock(w,q.input)} held</small></button>${askInstead(w,{type:'fair',slot,supply:false})}`}
- <details><summary>About these markets</summary><p>The eight-day rhythm comes from the Roman calendar. We extend it across the campaigns. These trades are plausible reconstructions. Prices reflect today’s market, working premises and cart access.</p></details>
+ <p class="fo-basis">Prices reflect today’s market, working premises and cart access. ${disc('inferred', '<p>The market every eighth day belongs to the Roman calendar. The trades and their prices are worked out from it.</p>')}</p>
  </div></div></section>`;
  const root=body.querySelector('.fair'),canvas=root.querySelector('canvas');
  loadCanvasArt(()=>{

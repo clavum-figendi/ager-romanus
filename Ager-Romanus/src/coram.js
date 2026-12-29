@@ -1,11 +1,12 @@
 // Face to face. A matter on your desk becomes a scene: where it is played, who stands before you, who listens, and how what is
 // known of it is told, sentence by sentence. Read from the world and never written to it; an answer goes through the same
 // order as from the page. The words are the matter's own.
-import { HOUSE, inCouncil, officesOf, personOf, titleIn, you } from './polity/state.js';
+import { HOUSE, inCouncil, notables, officesOf, ownerName, personOf, titleIn, you } from './polity/state.js';
 import { ageOf, feeling, tie } from './polity/people.js';
 import { atHome, isYours, openCases, seenByYou, view, worthGoing } from './polity/desk.js';
 import { jobOf } from './polity/familia.js';
 import { guiseOf } from './guise.js';
+import { leansTo, saying } from './outcome-ui.js';
 
 /** Where on the stage a place lies that a matter names. The first line that fits counts. */
 const PLACES = [
@@ -18,6 +19,8 @@ const PLACES = [
 ];
 /** The petitions of the older books are brought to the council house; some are plainly about somewhere else. */
 const PETITIONS = Object.freeze({ harvest: 'field', woodland: 'field', 'foreign-ship': 'shore', washout: 'field', wolves: 'field', 'grain-fleet': 'shore', wreck: 'shore', omen: 'temple', portent: 'temple', players: 'forum', earthquake: 'forum', flood: 'shore', tempest: 'shore', locusts: 'field', threat: 'gate', murrain: 'field', 'peer-refugees': 'gate', 'army-winter': 'gate', 'army-march': 'gate', 'crop-damage': 'field', sanctuary: 'field', colonists: 'gate', captives: 'forum', festival: 'temple', 'caravan-arrives': 'forum', 'grain-dealers': 'forum' });
+/** Where those are heard who wait for you at a place of their own and not at your house. */
+const VENUES = Object.freeze({ field: 'field', market: 'forum', workshop: 'forum', granary: 'forum', gate: 'gate', quay: 'shore', temple: 'temple' });
 export const SETS = Object.freeze(['atrium', 'curia', 'forum', 'temple', 'shore', 'gate', 'field']);
 export const setFor = place => PLACES.find(([re]) => re.test(place))?.[1] ?? 'field';
 /**
@@ -25,7 +28,7 @@ export const setFor = place => PLACES.find(([re]) => re.test(place))?.[1] ?? 'fi
  * (Horace, Epistles 2.1.103-105; the custom is older). Once you have gone, it is where it is.
  */
 export function placeOf(w, c) {
-  const place = view(w, c)?.place ?? c.place ?? '';
+  const v = view(w, c), place = v?.place ?? c.place ?? ''; if (v?.where) return VENUES[v.where] ?? 'atrium';
   if (c.kind === 'petition') { const hall = inCouncil(w) ? 'curia' : 'forum'; return c.seen ? PETITIONS[c.data.kind] ?? hall : hall; }
   return c.seen ? setFor(place) : ['curia', 'temple'].includes(setFor(place)) ? setFor(place) : 'atrium';
 }
@@ -56,11 +59,11 @@ export function beatsOf(text) {
 }
 
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-const RANKS = [['council', 'councillor'], ['candidate', 'candidate'], ['priest', 'priest'], ['priestess', 'priestess'], ['boatman', 'boatman'], ['broker', 'known to everybody'], ['steward', 'steward']];
+const RANKS = [['candidate', 'candidate'], ['priest', 'priest'], ['priestess', 'priestess'], ['boatman', 'boatman'], ['broker', 'known to everybody'], ['steward', 'steward']];
 /** Who he is, in the fewest words: his office, or his place, or his trade; and how he stands with you. */
 export function plate(w, p) {
   const office = officesOf(w, p.id)[0], house = p.household === HOUSE;
-  const role = house ? jobOf(p) || 'of your house' : office ? titleIn(w, office) : RANKS.find(([r]) => p.roles.includes(r))?.[1] ?? { landed: 'landowner', old: 'old settler', smallholders: 'smallholder', tenants: 'tenant', labourers: 'day labourer', traders: 'trader', freed: 'freed', new: 'new settler', veterans: 'veteran', soldiers: 'soldier', foreigners: 'foreigner', women: 'of the town', earlier: 'of the older people' }[p.interest] ?? 'of the town';
+  const role = house ? jobOf(p) || 'of your house' : office ? titleIn(w, office) : p.roles.includes('council') ? notables(w)[0] : RANKS.find(([r]) => p.roles.includes(r))?.[1] ?? { landed: 'landowner', old: 'old settler', smallholders: 'smallholder', tenants: 'tenant', labourers: 'day labourer', traders: 'trader', freed: 'freed', new: 'new settler', veterans: 'veteran', soldiers: 'soldier', foreigners: 'foreigner', women: 'of the town', earlier: 'of the older people' }[p.interest] ?? 'of the town';
   return { name: p.name, role, age: ageOf(w, p), feeling: house ? '' : feeling(tie(p, HOUSE)), tie: house ? 0 : tie(p, HOUSE) };
 }
 const standsBy = (w, p) => p && p.where === 'town' && p.id !== you(w);
@@ -71,8 +74,6 @@ function speaker(w, c) {
   const steward = mine.find(p => p.roles.includes('steward')) ?? mine[0], others = w.people.filter(p => p.household !== HOUSE && standsBy(w, p) && !p.roles.includes('roman') && ageOf(w, p) >= 18);
   const p = home ? steward ?? others[0] : others.length ? others[hash(`${w.seed}/${c.id}`) % others.length] : steward; return p ? { p, teller: true } : null;
 }
-/** What an answer costs, in a word or two; the label may have said it already. */
-const cost = o => o.label.includes('·') ? '' : [o.coins > 0 && `${o.coins} from the chest`, o.coins < 0 && `brings the chest ${-o.coins}`, o.grain > 0 && `${o.grain} grain`, o.family > 0 && `${o.family} from your family`].filter(Boolean).join(', ');
 /** The scene of a matter as it stands, or null when there is nothing to play. `say` puts a text into the player’s language before it is cut into beats. */
 export function sceneOf(w, c, say = text => text) {
   const v = c && c.state !== 'settled' ? view(w, c) : null, who = v && speaker(w, c); if (!who) return null;
@@ -80,12 +81,12 @@ export function sceneOf(w, c, say = text => text) {
   const others = [...new Set([c.petitioner, ...c.witnesses])].filter(id => id && id !== who.p.id).map(id => personOf(w, id)).filter(p => standsBy(w, p)).slice(0, 2);
   const told = c.facts.filter(f => !f.seenBy && f.id.startsWith(`${c.step}.`)).map(f => f.claim);
   return {
-    id: c.id, step: c.step, set, place: v.place ?? c.place, title: v.title, grave: !!v.grave, mine, due: c.due, source: v.source ?? '', fallback: v.fallback ?? '', teller: who.teller,
+    id: c.id, step: c.step, set, place: v.place ?? c.place, title: v.title, grave: !!v.grave, mine, due: c.due, source: v.source ?? '', sure: v.sure, fallback: v.fallback ?? '', decides: mine ? '' : `${ownerName(w, c.owner)} will decide. ${leansTo(w, c, v.options)}`, teller: who.teller,
     speaker: guiseOf(w, who.p), plate: plate(w, who.p), others: others.map(p => guiseOf(w, p)),
     beats: [...beatsOf(say(v.text)), ...told.map(t => ({ text: say(t), voice: false })), ...saw.map(t => ({ text: say(t), voice: false, seen: true }))],
     // Going there is an act of its own: it takes part of the day and shows what nobody tells.
     look: look ? { label: atHome(c) ? 'Have a word with him alone'.replace('him', who.p.sex === 'f' ? 'her' : 'him') : 'Go and see for yourself', parts: atHome(c) ? 1 : 2 } : null,
-    options: v.options.map(o => { const [label, price = ''] = o.label.split(' · '); return { id: o.id, label, price: price || cost(o), hint: o.text ?? '', here: !!o.present, closed: !!o.closed }; })
+    options: v.options.map(o => ({ id: o.id, label: saying(o, mine), hint: o.text ?? '', here: !!o.present, closed: !!o.closed }))
   };
 }
 /** Those who wait for your answer, the most pressing first. */

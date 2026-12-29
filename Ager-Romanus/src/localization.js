@@ -1,4 +1,5 @@
 import { LATIN_NAMES, latinize } from './latin-names.js';
+import { bare as unbracketed } from './citations.js';
 
 // The simulation, saves and replays use the same source messages in every language.
 // Translate only at the point of display. Templates can reorder their arguments.
@@ -11,9 +12,49 @@ const articles = {
     di: { il: 'del', lo: 'dello', la: 'della', i: 'dei', gli: 'degli', le: 'delle', l: 'dell' }
   }
 };
-const quotes = { fr: ['«\u00a0', '\u00a0»'], de: ['„', '“'] }, word = /[a-zA-Z]+/g;
-const sentenceEnd = /[.!?] [A-Z“]/;
+const QUOTES = { fr: '«\u00a0…\u00a0»', es: '«…»', it: '«…»', de: '„…“', la: '«…»', el: '«…»' };
+const word = /[a-zA-Z]+/g;
+/** Where one sentence ends and the next begins; before a figure only after a word that is no abbreviation. */
+const FIGURE_NEXT = '(?<=\\p{Ll}{2}[.!?])(?<!\\b(?:vol|fig|chap|cap|sect|no|pp|ca|cf|ch|nr|bk|ff|ed|col)\\.) (?=\\d)';
+const sentenceEnd = new RegExp(`[.!?] [A-Z“(]|${FIGURE_NEXT}`, 'u'), between = new RegExp(`(?<=[.!?][”’)]?) (?=[A-Z“(])|${FIGURE_NEXT}|(?<=\\d\\.) (?=\\d+ \\p{Ll}{4})`, 'u');
+/** A template of a few letters, or of words that only join, says little by itself: “{0}, and {1}.”, “{0} behind {1}”. “Ask {0}: {1}” says more. */
+const JOINING = new Set('a an and at behind between by from in into is of on or the to under with'.split(' '));
+const FIGURE = /^[±+−-]?[\d.,]+%?$/;
+function isLight(parts) {
+  const own = parts.join(' ');
+  return own.length < parts.length + 6 && !own.includes(':') || parts.length < 4 && own.length < 20 && !/\d/.test(own) && (own.match(word) ?? []).every(w => JOINING.has(w));
+}
 const names = new Set(Object.values(LATIN_NAMES));
+// “The council” opens a sentence and “the council” stands inside one. German nouns keep their capital, articles do not.
+const turned = s => (/^\p{Lu}/u.test(s) ? s[0].toLowerCase() : s[0].toUpperCase()) + s.slice(1);
+const GERMAN_SMALL = /^(?:Der|Die|Das|Den|Dem|Des|Eine?|Eine[mnrs]|Kein|Keine) /;
+const cased = (text, like, code) => /^\p{Lu}/u.test(like) ? text[0].toUpperCase() + text.slice(1) : code === 'de' && !GERMAN_SMALL.test(text) ? text : text[0].toLowerCase() + text.slice(1);
+
+/** The fields of a label, such as “Hire guards · 40 coins”, by themselves. */
+function fieldsOf(messages) {
+  const fields = new Map();
+  for (const [source, target] of Object.entries(messages)) {
+    if (!source.includes(' · ') || source.includes('{0}')) continue;
+    const from = source.split(' · '), to = target.split(' · ');
+    if (from.length === to.length) for (const [i, part] of from.entries()) if (!fields.has(part)) fields.set(part, to[i]);
+  }
+  return fields;
+}
+
+/** The dictionary and, for every message that names a passage in brackets, the same without it, as pages show it, and the passage by itself. */
+function withPassages(messages) {
+  const more = {}, brackets = /\s*\(([^()]*)\)/g;
+  for (const [source, target] of Object.entries(messages)) {
+    const { text, found } = unbracketed(source);
+    // Whatever stands in brackets keeps its order in every language.
+    const from = found.length ? [...source.matchAll(brackets)] : [], to = found.length ? [...target.matchAll(brackets)] : [];
+    if (!from.length || from.length !== to.length) continue;
+    let rest = target;
+    for (const [i, [, passage]] of from.entries()) if (found.includes(passage)) { more[passage] ??= to[i][1]; rest = rest.replace(to[i][0], ''); }
+    more[text] ??= rest.trimStart();
+  }
+  return { ...more, ...messages };
+}
 
 function indexTemplates(messages) {
   const index = new Map();
@@ -24,8 +65,9 @@ function indexTemplates(messages) {
     const parts = source.split(/\{\d+\}/);
 
     if (!index.has(anchor)) index.set(anchor, []);
-    const numeric = source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source);
-    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length });
+    // Which texts a figure and its unit can stand for: never “Wood” for “{0}d”.
+    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^[+±−-]?[\d.,]+ /;
+    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length, light: isLight(parts), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
   }
   return index;
 }
@@ -46,12 +88,50 @@ function argumentsOf(text, parts, messages) {
   return values;
 }
 
-export function translator(code, messages, useLatin = false) {
+/** What tells an English piece of a sentence from a name, a figure or a word of Latin. */
+const ENGLISH = /\b(?:the|of|and|or|an?|to|in|is|are|was|were|has|have|had|for|with|at|on|by|from|its?|his|her|he|she|they|their|you|your|not|no|be|who|that|this|which|will|as|than|more|less)\b|\b[a-z]{3,} [a-z]{3,} [a-z]{3,}\b/;
+/** The name of a person or a place: every word of it has a capital. */
+const NAME = /^\p{Lu}[\p{L}’'.-]*(?: \p{Lu}[\p{L}’'.-]*)*$/u;
+
+export function translator(code, dictionary, useLatin = false) {
   if (code === 'en') return useLatin ? latinize : s => s;
-  const patterns = indexTemplates(messages);
+  const messages = withPassages(dictionary), patterns = indexTemplates(messages), labels = fieldsOf(messages);
   const number = new Intl.NumberFormat(code === 'la' ? 'fr' : code, { maximumFractionDigits: 4 });
   const cache = new Map();
   const lookup = s => Object.hasOwn(messages, s) ? messages[s] : undefined;
+  /** A message, or the same one at the other end of a sentence: “The traders” there, “the traders” here. */
+  function known(s) {
+    const exact = lookup(s) ?? labels.get(s); if (exact !== undefined || !/^[a-z]/i.test(s)) return exact;
+    const other = lookup(turned(s)); if (other || /[.!?,:;]$/.test(s)) return other && cased(other, s, code);
+    if (/^(?:the|an?) /i.test(s)) return bare(s);
+    // “in the {0}” with “hill slopes”: the dictionary has the name with its article.
+    const place = /^\p{Ll}\S* /u.test(s) ? lookup(`The ${s}`) : undefined; return place && cased(place, s, code);
+  }
+  /** “the honorific statue”, “an aedile”: a thing known by its name alone goes without its article. */
+  function bare(s) { const thing = s.replace(/^(?:the|an?) /i, ''), name = known(thing) ?? (NAME.test(thing) ? thing : undefined); return name === undefined || /^[a-z]/.test(s) ? name : name[0].toUpperCase() + name.slice(1); }
+  /** “The traders, the veterans and the freed people”, “the duovir or Marcus Allius”: things that each have a name here, or need none; with `figures`, sums of them too. */
+  function list(s, inner, figures) {
+    // “Streets and bridges, wells and cisterns”: at the commas first, since a thing may have an “and” in its name.
+    for (const cut of [/(, (?:and |or )?)/, /(, (?:and |or )?| and | or )/]) {
+      const parts = s.split(cut); if (parts.length < 3 || parts.length > 19) continue;
+      if (parts.every((x, i) => i % 2 || NAME.test(x) || known(x) !== undefined || figures && counted(x) !== undefined || titled(x, inner) !== undefined))
+        return parts.map((x, i) => i % 2 ? x.replace(/and|or/, word => lookup(word) ?? word) : inner(x)).join('');
+    }
+    return undefined;
+  }
+  /** “480 grain”, “72% of what they need”, “common households +2”: a figure before or after a thing that has a name here. */
+  function counted(s) {
+    const m = /^[+−-]?(\d[\d,.]*)(%? .+)$/.exec(s); if (m) return lookup(`{0}${m[2]}`) ?? known(m[2].replace(/^%? /, ''));
+    const after = /^(.+) [+−-]?\d[\d,.]*%?$/.exec(s); return after && !JOINING.has(after[1].toLowerCase()) ? known(after[1]) : undefined;
+  }
+  /** “the praetor Lucius Canuleius”: an office that has a name here, and whoever holds it. “Statius of Telamon”: a man and his town. */
+  function titled(s, inner) {
+    const native = /^(\p{Lu}[\p{L}’'-]+) of (\p{Lu}.+)$/u.exec(s);
+    if (native && NAME.test(native[2])) return interpolate(lookup('{0} of the town {1}') ?? '{0} of {1}', native.slice(1), inner);
+    if (!/^(?:the|a|an) /i.test(s)) return undefined;
+    for (const { index } of s.matchAll(/ (?=\p{Lu})/gu)) if (NAME.test(s.slice(index + 1)) && known(s.slice(0, index)) !== undefined) return `${inner(s.slice(0, index))} ${s.slice(index + 1)}`;
+    return undefined;
+  }
 
   function interpolate(pattern, values, inner) {
     return pattern.replace(slot, (_, preposition, i, stop) => {
@@ -70,15 +150,43 @@ export function translator(code, messages, useLatin = false) {
     });
   }
 
+  /** The templates that can stand for a text, with what each would fill in, the most specific first. */
+  function fitting(s) {
+    const found = [], long = sentenceEnd.test(s);
+    for (const token of new Set(s.match(word))) for (const entry of patterns.get(token) ?? []) {
+      if (entry.numeric && !entry.numeric.test(s)) continue;
+      if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
+      const args = argumentsOf(s, entry.parts, messages);
+      // “{0} days” counts something, and so does “{0} of {1}” inside a longer message.
+      if (args && (entry.numeric && args.length === 1 && !FIGURE.test(args[0]) || entry.ratio > 0 && !/\d/.test(args[entry.ratio - 1]))) continue;
+      // A general prefix such as “Ask {0}” must not consume the first sentence of a longer note. At a sentence boundary
+      // the capital letter may be inside the next argument, as in a farm report ending in "in its barn. {3}".
+      if (args && (!long || entry.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) || args.some(arg => sentenceEnd.test(arg)))) found.push({ entry, args });
+    }
+    return found.sort((a, b) => b.entry.weight - a.entry.weight);
+  }
+
   function phrase(s, depth) {
-    if (!s || depth > 9 || /^https?:\/\//.test(s)) return s;
+    if (!s || /^https?:\/\//.test(s)) return s;
+    if (depth > 9) { if (ENGLISH.test(s)) lost++; return s; }
+    const held = cache.get(s); if (held) { lost += held.lost; kept += held.kept; return held.said; }
+    const missing = lost, english = kept, said = compose(s, depth);
+    if (cache.size >= 8192) cache.clear();
+    // At the bottom of a long sentence the pieces below are no longer looked at: that is no answer for another sentence.
+    if (depth < 7) cache.set(s, { said, lost: lost - missing, kept: kept - english });
+    return said;
+  }
+
+  function compose(s, depth) {
     // Rendered fragments often include a leading space in their last argument.
     // Keep that space outside the lookup, including in nested messages.
     if (/^\s|\s$/.test(s)) return s.replace(/\S[\s\S]*\S|\S/, part => phrase(part, depth));
     if (useLatin && Object.hasOwn(LATIN_NAMES, s)) return LATIN_NAMES[s];
     if (useLatin && names.has(s)) return s;
-    const exact = lookup(s);
+    const exact = known(s);
     if (exact !== undefined) return exact;
+    // The days before the Kalends, Nones and Ides are written in Latin everywhere.
+    if (/^(?:a\.d\.|pr(?:id)?\.) ?(?:[IVXL]+ |$)/.test(s)) return s;
     // A reference alone is a title and section number. Never localize the
     // dots or commas as decimal separators. Full source notes can be translated.
     if (/^Livy, History of Rome [\d., –—;-]+$/.test(s)) return s;
@@ -92,14 +200,15 @@ export function translator(code, messages, useLatin = false) {
       return prefix + phrase(title, depth + 1) + ' · ' + section;
     }
     // The dot separates independent fields of a ledger, date or tooltip.
-    if (s.includes(' · ')) return s.split(' · ').map(part => phrase(part, depth + 1)).join(' · ');
+    if (s.includes(' · ')) return s.split(' · ').map(part => whole(part, depth + 1)).join(' · ');
     if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+\.\d+$/.test(s))
       return number.format(Number(s.replaceAll(',', '')));
-    if (!/[a-zA-Z]/.test(s)) return s;
+    // “2,981 → 2,927” has no words, and its figures are written as the language writes them.
+    if (!/[a-zA-Z]/.test(s)) return s.includes(' → ') ? s.split(' → ').map(x => phrase(x, depth + 1)).join(' → ') : s;
     const inner = x => phrase(x, depth + 1);
     // In a full date, the day and month form one phrase. The year takes
     // the era suffix. Let each use the same forms as the calendar.
-    const date = s.match(/^(\d{1,2} [A-Z][a-z]+) (\d+ (?:BCE|CE))$/);
+    const date = s.match(/^(\d{1,2} [A-Z][a-z]+) (\d+(?: (?:BCE|CE))?)$/);
     if (date && lookup('{0} ' + date[1].split(' ')[1]))
       return inner(date[1]) + (code === 'es' ? ' de ' : ' ') + inner(date[2]);
     // Sources can have an attribution ahead of their text.
@@ -112,51 +221,48 @@ export function translator(code, messages, useLatin = false) {
       if (label !== s.slice(0, -1)) return label + (code === 'fr' ? '\u00a0:' : ':');
     }
     if (/[.!?,:;]$/.test(s)) {
-      const label = lookup(s.slice(0, -1));
+      const label = known(s.slice(0, -1)) ?? list(s.slice(0, -1), inner);
       if (label) return label + s.at(-1);
     }
-    // Inspect only templates indexed by a word present in this message. Prefer the
-    // most specific match, e.g. "Enter {0} with everything open" over "Enter {0}".
-    let best, args;
-    for (const token of new Set(s.match(word))) {
-      for (const entry of patterns.get(token) ?? []) {
-        if (entry.numeric && !/^[+±−-]?[\d.,]+ /.test(s)) continue;
-        if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
-        if (best && entry.weight <= best.weight) continue;
-        const match = argumentsOf(s, entry.parts, messages);
-        if (match) { best = entry; args = match; }
-      }
-    }
-    // A general prefix such as “Ask {0}” must not consume the first
-    // sentence of a longer note or override a more specific standalone message.
-    // At a sentence boundary the capital letter may be inside the next
-    // argument, as in a farm report ending in "in its barn. {3}".
-    if (best && (!sentenceEnd.test(s) || best.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) ||
-      args.some(arg => sentenceEnd.test(arg))))
-      return interpolate(best.target, args, inner);
+    // What follows a label begins with its colon: “: House-plots and seed for 10 households cost 40 coins.”
+    if (/^[,:;] /.test(s)) return s.slice(0, 2) + inner(s.slice(2));
+    const all = list(s, inner); if (all !== undefined) return all;
+    // A matter with its answer, or a head with what it is about: “A wreck on the shore: Shelter the crew”.
+    const pair = /^(.+?)(: | — )(.+)$/.exec(s), both = () => inner(pair[1]) + (code === 'fr' && pair[2] === ': ' ? '\u00a0' : '') + pair[2] + inner(pair[3]);
+    if (pair && known(pair[1]) !== undefined && known(pair[3].replace(/[.!?]$/, '')) !== undefined) return both();
+    // Inspect only templates indexed by a word present in this message, the most specific first: “Enter {0} with
+    // everything open” before “Enter {0}”. The first whose arguments can all be said here is the one.
+    // “You answered {0} with {1}” at the head of a sentence, “you answered …” inside one: `other` holds the templates of the other case.
+    const found = fitting(s), other = /^\p{Lu}\p{Ll}/u.test(s) ? fitting(turned(s)).filter(f => f.entry.parts[0]) : [];
+    const fill = ({ entry, args }) => interpolate(entry.target, args, inner), either = f => cased(fill(f), s, code);
+    /** The first of these templates that says the text whole. */
+    const first = (list, say, light) => { for (const f of list) if (f.entry.light === light) { const said = sure(() => say(f)); if (said !== undefined) return said; } return undefined; };
+    // A report of many sentences is told sentence by sentence: a template that ends in a slot would swallow the rest of it.
+    const sentences = s.split(between), direct = sentences.length > 6 ? undefined : first(found, fill, false) ?? first(other, either, false); if (direct !== undefined) return direct;
+    if (s.includes(' → ')) return s.split(' → ').map(x => whole(x, depth + 1)).join(' → ');
+    const times = s.match(/^(.+)( ×[\d,]+)$/); if (times) return inner(times[1]) + times[2];
+    if (sentences.length > 1) { const said = sure(() => together(sentences).map(inner).join(' ')); if (said !== undefined) return said; }
+    // A message that says little itself gives way to a list of known things and to an office with its holder.
+    const several = list(s, inner, true) ?? titled(s, inner) ?? (pair && sure(both));
+    if (several) return several;
+    // Of a template that is all but a bare preposition only a figure is a safe argument: “by {0}” is meant for days, not for the family By the Gate.
+    const slight = first(found, fill, true) ?? first(other.filter(f => f.entry.weight > 4 || /\d/.test(f.args[0])), either, true); if (slight !== undefined) return slight;
+    // A stop may belong to the message around this one: “Sell him {0} grain”, “Sell him 200 grain.”
+    if (/[^.][.!?]$/.test(s)) { const said = sure(() => inner(s.slice(0, -1))); if (said !== undefined) return said + s.at(-1); }
+    // What cannot be said whole is said sentence by sentence.
+    if (sentences.length > 1) return together(sentences).map(x => whole(x, depth + 1)).join(' ');
     // A book number can be a translated argument in the title itself.
     // Only strip the citation number if no complete title matched.
     const reference = s.match(/^(\[\d+\] )(.+)$/);
     if (reference) return reference[1] + inner(reference[2]);
     // Quotation marks and parentheses can belong to a template. Only strip
     // punctuation if no complete template, such as “{0}” waits …, matched.
-    // A remark standing alone is known without its quotation marks.
-    const said = s.match(/^“([^“”]+)”$/)?.[1], heard = said && inner(said);
-    if (said && heard !== said) { const [open, close] = quotes[code] ?? ['«', '»']; return open + heard + close; }
-    const lead = s.match(/^[,.:;!?()“”•✓✕→+−]+\s*/);
+    // “Pay for our soldiers” by itself: what is quoted is a message of its own, in the quotation marks of the language.
+    const quoted = s.match(/^“([^“”]+)”$/); if (quoted) return QUOTES[code].replace('…', () => inner(quoted[1]));
+    const lead = s.match(/^[,.:;!?()“”•✓✕→+−·◆]+\s*/);
     if (lead && !s.startsWith('(')) return lead[0] + inner(s.slice(lead[0].length));
-    // Keep multi-sentence summaries together when embedded in a longer report.
-    const sentences = s.split(/(?<=[.!?]) (?=[A-Z“])/);
-    if (sentences.length > 1) {
-      const blocks = [];
-      for (let i = 0; i < sentences.length;) {
-        let end = Math.min(i + 6, sentences.length);
-        while (end > i + 1 && !lookup(sentences.slice(i, end).join(' '))) end--;
-        blocks.push(inner(sentences.slice(i, end).join(' ')));
-        i = end;
-      }
-      return blocks.join(' ');
-    }
+    const tail = s.match(/[)”]+$/);
+    if (tail && !/[(“]/.test(s)) return inner(s.slice(0, tail.index)) + tail[0];
     // Election tallies use a final conjunction between names or voting groups.
     const last = s.lastIndexOf(' and ');
     if (last > 0 && (s.includes('(they listen to ') || /^[A-Z][a-z]+ [A-Z][a-z]+(?:, | and )/.test(s))) {
@@ -170,26 +276,38 @@ export function translator(code, messages, useLatin = false) {
     if (aside) return inner(aside[1]) + ' ' + aside[2];
     // Break ledger fields before an initial number can swallow the unit of
     // its quantity. Numbers with grouping commas are still one field.
-    const fields = s.split(/([:;] +|\n+| +[—|/] +)/);
+    const fields = s.split(/([:;] +|\n+| +[–—|/] +)/);
     if (fields.length > 1) return fields.map((x, i) => {
       if (!(i % 2)) return inner(x);
       return code === 'fr' && /^[:;]/.test(x) ? '\u00a0' + x : x;
     }).join('');
-    const count = s.match(/^([±+−-]?[\d,.]+%?) (.+)$/);
+    const count = s.match(/^([±+−-]?[\d,.]+%?) (?![A-Z][a-z]+ \d)(.+)$/);
     if (count) return inner(count[1]) + ' ' + inner(count[2]);
+    const sum = s.match(/^(.+) ([±+−-]?\d[\d,.]*%?)$/);
+    if (sum && known(sum[1]) !== undefined) return inner(sum[1]) + ' ' + inner(sum[2]);
     const edge = s.match(/^([\s,.:;!?()“”•✓✕→+−]*)(.*?)([\s,.:;!?()“”]+)$/);
     if (edge) return edge[1] + inner(edge[2]) + edge[3];
     if (s.includes(', ')) return s.split(', ').map(inner).join(', ');
+    if (ENGLISH.test(s)) lost++;
     return useLatin ? latinize(s) : s;
   }
-  return source => {
-    if (!source || typeof source !== 'string') return source;
-    if (cache.has(source)) return cache.get(source);
-    const text = source.replace(/\S[\s\S]*\S|\S/, s => phrase(s, 0));
-    if (cache.size >= 4096) cache.clear();
-    cache.set(source, text);
-    return text;
-  };
+  /** Pieces of a sentence without words here, and sentences left in English for it: a sentence is said in one language. */
+  let lost = 0, kept = 0;
+  /** What is said without anything missing, or nothing. */
+  function sure(say) { const missing = lost, english = kept, said = say(); if (lost === missing && kept === english) return said; lost = missing; kept = english; return undefined; }
+  /** A sentence in one language, and of several each by itself. */
+  function whole(s, depth) { const missing = lost, said = phrase(s, depth); if (lost === missing) return said; lost = missing; kept++; return s; }
+  /** Sentences that have one message among them stay together: the longest that is known word for word, else the fewest that one template says. */
+  function together(sentences) {
+    const blocks = [], block = (from, to) => sentences.slice(from, to).join(' ');
+    for (let i = 0, end; i < sentences.length; i = end) {
+      const last = Math.min(i + 6, sentences.length); end = last; while (end > i + 1 && !lookup(block(i, end))) end--;
+      if (end === i + 1) for (let to = i + 2; to <= last && to - i < sentences.length; to++) if (fitting(block(i, to)).some(f => !f.entry.light)) { end = to; break; }
+      blocks.push(block(i, end));
+    }
+    return blocks;
+  }
+  return source => !source || typeof source !== 'string' ? source : source.replace(/\S[\s\S]*\S|\S/, s => { lost = 0; const said = phrase(s, 0); return lost ? s : said; });
 }
 
 let language = 'en', catalog = {}, latin = false, observer, revision = 0;

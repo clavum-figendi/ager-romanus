@@ -54,7 +54,11 @@ try {
     assert.ok(await $('.briefing-art').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
       [...document.querySelectorAll('.arrival-trade svg')].every(svg => svg.clientHeight <= 38 && svg.clientWidth <= 38)));
     await shot('door');
-    await click('[data-invite]');
+    // The offer is on the page of the first day.
+    await page.getByRole('button', { name: /^Enter / }).first().click();
+    await page.waitForSelector('dialog.arrival', { state: 'detached' });
+    await page.keyboard.press('d');
+    await click('.pl-day .seal-invite');
     await shot('offer');
     await click('[data-weigh]');
     const confirm = $('.witness');

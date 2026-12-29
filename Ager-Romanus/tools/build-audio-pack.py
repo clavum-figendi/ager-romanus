@@ -18,6 +18,20 @@ ITEMS = [
     ('celtica', 'music/Celtica.ogg', 'Celtica', 'music'),
     ('hellespont', 'music/The_Hellespont.ogg', 'The Hellespont', 'music'),
     ('atlas', 'music/Peaks_of_Atlas.ogg', 'Peaks of Atlas', 'music'),
+    ('honor', 'music/Honor_Bound.ogg', 'Honor Bound', 'music'),
+    ('mediterranean', 'music/Mediterranean_Waves.ogg', 'Mediterranean Waves', 'music'),
+    ('elysian', 'music/Elysian_Fields.ogg', 'Elysian Fields', 'music'),
+    ('waters-edge', 'music/Waters_Edge.ogg', 'Water’s Edge', 'music'),
+    ('sunrise', 'music/Sunrise.ogg', 'Sunrise', 'music'),
+    ('cisalpine', 'music/Cisalpine_Gaul.ogg', 'Cisalpine Gaul', 'music'),
+    ('pillars', 'music/The_Pillars_of_Hercules.ogg', 'The Pillars of Hercules', 'music'),
+    ('harsh-lands', 'music/Harsh_Lands_Rugged_People.ogg', 'Harsh Lands, Rugged People', 'music'),
+    ('city-state', 'music/Forging_a_City-State.ogg', 'Forging a City-State', 'music'),
+    ('warhorse', 'music/An_old_Warhorse_goes_to_Pasture.ogg', 'An Old Warhorse Goes to Pasture', 'music'),
+    ('every-corner', 'music/From_Every_Corner.ogg', 'From Every Corner', 'music'),
+    ('harvest-moon', 'music/Harvest_Moon.ogg', 'Harvest Moon', 'music'),
+    ('expedition', 'music/Expedition.ogg', 'Expedition', 'music'),
+    ('northern-frontier', 'music/Northern_Frontier.ogg', 'Northern Frontier', 'music'),
     ('waves', 'ambient/water/wave_21.ogg', 'Waves on a beach', 'ambience'),
     ('river', 'ambient/water/river_slow_21.ogg', 'Slow river', 'ambience'),
     ('farmyard', 'ambient/building/amb_farm_10.ogg', 'Farmyard ambience', 'ambience'),
@@ -37,10 +51,10 @@ def main():
     for key, path, title, bus in ITEMS:
         data = (SOURCE / path).read_bytes()
         if not data.startswith(b'OggS') or hashlib.sha256(data).hexdigest() != records[path]['sha256']:
-            raise ValueError(f'Original asset bytes do not match pinned intake: {path}')
+            raise ValueError(f'Asset bytes do not match the intake record: {path}')
         assets[key] = {'title': title, 'bus': bus, 'path': path, 'sha256': records[path]['sha256'],
                        'url': 'data:audio/ogg;base64,' + base64.b64encode(data).decode('ascii')}
-    notice = '// Audio DATA: Copyright (C) 2009 Wildfire Games, CC BY-SA 3.0.\n// https://www.wildfiregames.com/ https://creativecommons.org/licenses/by-sa/3.0/\n// Unmodified Ogg bytes; base64 embedding only. See assets/audio-0ad/LICENSE.txt and intake.json.\n'
+    notice = '// Audio DATA: Copyright (C) 2009 Wildfire Games, CC BY-SA 3.0.\n// https://www.wildfiregames.com/ https://creativecommons.org/licenses/by-sa/3.0/\n// Music encoded again as Opus (tools/build-score.py); every other recording is the original Ogg file. Base64 embedded for the offline game.\n'
     output = ROOT / 'src/audio-pack-data.js'
     output.write_text(notice + 'export const AUDIO_PACK=' + json.dumps(assets, separators=(',', ':')) + ';\n')
     print(json.dumps({'assets': len(assets), 'bytes': output.stat().st_size, 'output': str(output),

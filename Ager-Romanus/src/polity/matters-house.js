@@ -3,7 +3,7 @@
 import { tally } from '../number-words.js';
 import { abroad } from '../founding.js';
 import { roll } from '../kernel.js';
-import { HOUSE, YEAR, fit, personOf, recordOf, yearNow, you } from './state.js';
+import { HOUSE, YEAR, fit, personOf, placeIn, recordOf, yearNow, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { doy, shipIn, o, pick, rome, seldom, who, year } from './kit.js';
 import { divorce, heirOf } from '../house.js';
@@ -78,7 +78,7 @@ export const HOUSE_MATTERS = Object.freeze({
       o('speak', 'Speak of it yourself, at supper', 'You ask them what they have heard, and wait for the answer.', { effect: w => kitchen(w, -8) }),
       o('lock', 'Have the inner door barred at night', '', { effect: w => { kitchen(w, 9); } }),
       o('promise', 'Name the year in which the eldest goes free', 'It is recorded as your debt.', { effect: w => { const m = [...w.familia.members].filter(x => !x.promise).sort((a, b) => a.since - b.since)[0]; kitchen(w, -5); if (m) { const d = owe(w, you(w), m.person, 'freedom', { open: true, due: w.day + 4 * YEAR }); m.promise = { kind: 'year', amount: w.day + 4 * YEAR, debt: d.id }; } } })] },
-  'freed-rich': { affair: 'house', opens: w => w.constitution.estate.shops.some(s => s.worth >= 400) && seldom('freed-rich', 8, 900)(w), days: 12, place: 'The crossroads', title: (w, c) => `${who(w, c, 'man')} wants to pay for something`, data: w => ({ man: w.constitution.estate.shops.filter(s => s.worth >= 400).sort((a, b) => b.worth - a.worth)[0]?.person ?? null }), source: 'Freedmen appear by name as presidents of cult associations, paying for walls and games at Capua (from 112 or 111) and Minturnae. Town office was closed to them, except in some of Caesar’s colonies, as Strabo’s Corinth suggests.',
+  'freed-rich': { affair: 'house', opens: w => w.constitution.estate.shops.some(s => s.worth >= 400) && seldom('freed-rich', 8, 900)(w), days: 12, place: 'The crossroads', title: (w, c) => `${who(w, c, 'man')} wants to pay for something`, data: w => ({ man: w.constitution.estate.shops.filter(s => s.worth >= 400).sort((a, b) => b.worth - a.worth)[0]?.person ?? null }), source: 'Worked out from Capua and Minturnae, where freedmen appear by name as presidents of cult associations, paying for walls and games (at Capua from 112 or 111). Town office was closed to them, except in some of Caesar’s colonies, as Strabo’s Corinth suggests.',
     text: () => 'The man who used to carry your lamp has more in his strong-box than you have. He cannot sit in the council. He would like to pave the crossroads, and he would like people to be able to read who did it.', fallback: 'He waits, and is a little less polite.', options: [
       o('own', 'Under his own name', '', { fair: 1, leans: { freed: 14, labourers: 4, landed: -4 }, effect: (w, c) => { w.settlement.world.repute = fit(w.settlement.world.repute + 3, 0, 100); changeTie(personOf(w, c.data.man), HOUSE, 14); const s = w.constitution.estate.shops.find(x => x.person === c.data.man); if (s) s.worth -= 120; } }),
       o('both', 'Under his name and yours', 'His in smaller letters.', { leans: { freed: 4 }, effect: (w, c) => { name(w, 3); changeTie(personOf(w, c.data.man), HOUSE, -4); const s = w.constitution.estate.shops.find(x => x.person === c.data.man); if (s) s.worth -= 120; } }),
@@ -122,6 +122,6 @@ export function countRead(w, censor, ctx) {
   if (roll(w, 'hidden-field', w.day, 100) >= 35 - Math.trunc(tie(c, HOUSE) / 2)) return;
   const d = w.country.find(x => x.fields.some(f => f.tenure === 'yours')), f = d?.fields.find(x => x.tenure === 'yours'); if (!f) return;
   f.tenure = 'farms'; f.planted = null; f.plan = 'careful'; f.kept = true; g.estate.loans = g.estate.loans.filter(l => l.district !== d.id || d.fields[l.field] !== f); name(w, -14);
-  ctx.report('politics', 'A field that nobody had declared', `${c.name} reads out the boundary stones one by one. The field in ${d.name} is public now, and the whole forum has counted it with him.`, 'urgent');
+  ctx.report('politics', 'A field that nobody had declared', `${c.name} reads out the boundary stones one by one. The field in ${placeIn(d.name)} is public now, and the whole forum has counted it with him.`, 'urgent');
 }
 export { SIDES, RISINGS };

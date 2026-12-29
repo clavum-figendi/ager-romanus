@@ -4,6 +4,7 @@ import {placeObject} from './portable.js';
 import {commissionRoute} from './construction-planner.js';
 import {canonicalHash} from './kernel.js';
 import {RELEASE} from './credits.js';
+import {withoutCallers} from './polity/private-matters.js';
 import {parcel} from './save-shelf.js';
 const MAX=1000,SEAL=30,LIMIT=4000000;
 function applyOperation(w,op){
@@ -70,7 +71,8 @@ export class LocalRecovery{
     const baseDay=w.day,base=j?stateHash(w):null;
     if(j&&j.base===base){
      matched=true;
-     try{this.replay(text,j.entries,strict,w);entries=j.entries;}
+     const again=()=>this.replay(text,j.entries,strict,w);
+     try{strict?again():withoutCallers(w,again);entries=j.entries;}
      catch(e){this.error('journal replay',e);w=loadWorld(text);}
     }
     if(!best||w.day>best.w.day||w.day===best.w.day&&entries.length>best.entries.length)

@@ -5,9 +5,10 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {AUDIO_PACK} from '../src/audio-pack-data.js';
 
-test('twenty embedded recordings are exact pinned Ogg bytes with retained licenses',async()=>{
+test('thirty-four embedded recordings are the bytes of the intake record, with their licences',async()=>{
  const intake=JSON.parse(await readFile(new URL('../assets/audio-0ad/intake.json',import.meta.url),'utf8'));
- assert.equal(Object.keys(AUDIO_PACK).length,20);
+ assert.equal(Object.keys(AUDIO_PACK).length,34);
+ for(const f of intake.files)if(f.path.startsWith('music/')){assert.match(f.original.sha256,/^[0-9a-f]{64}$/);assert.ok(f.bytes<f.original.bytes&&f.encoding&&f.lufs<0,f.path);}
  for(const asset of Object.values(AUDIO_PACK)){const raw=await readFile(new URL('../assets/audio-0ad/'+asset.path,import.meta.url)),embedded=Buffer.from(asset.url.split(',')[1],'base64'),entry=intake.files.find(f=>f.path===asset.path);assert.equal(raw.subarray(0,4).toString(),'OggS');assert.deepEqual(embedded,raw);assert.equal(createHash('sha256').update(raw).digest('hex'),entry.sha256);assert.equal(asset.sha256,entry.sha256);assert.ok(entry.url.includes(intake.commit));}
  const notice=await readFile(new URL('../docs/licenses/0ad-audio.txt',import.meta.url),'utf8');assert.match(notice,/Wildfire Games/);assert.match(notice,/creativecommons.org\/licenses\/by-sa\/3.0/);
 });

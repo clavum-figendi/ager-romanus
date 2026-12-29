@@ -354,15 +354,18 @@ function turris(s, works) {
 // Buthrotum. A wooded hill at the end of a long peninsula, with Lake Pelodes behind it on the north and east and the
 // channel that drains the lake to the sea curling round its foot on the south. The channel is tidal and runs both ways.
 // The theatre, the healing sanctuary and the old market lie under the south side of the hill; the citadel is on top.
-// Across the water is the only wide ground the town has, a wet plain reached by ferry (the bridge is later), with
-// mountains behind it. Carts can reach the forum only from the shelf along the west side of the peninsula. Westward the bay opens on the strait, and Corcyra shuts the horizon.
+// Across the water is the only wide ground the town has, a wet plain with mountains behind it. A long bridge led over to it from
+// the gate below the forum: its piers lie in the channel, the coins of Augustus’ time seem to show it, and it is put in the first
+// decades of the colony (Leppard in Butrint 4, 2013; Hodges, Groma 2019). Here a bridge of timber stands from the first day. Beyond it
+// one road goes east along the foot of the hills and up the far side of the lake to Phoenice, and one south over the Pavllas, whose
+// ancient name is not known, to the Thyamis and Ambracia. Westward the bay opens on the strait, and Corcyra shuts the horizon.
 function buthrotum(s, works) {
   s.water((x, y) => x < 13 + s.n(x, y, 11, 1.6) + 9 * bump(y, 64, 6)).blob('hill', 0, 20, 4.5, 15, .3, [4])
     .blob('water', 58, 20, 18, 27, .1).river([[54, 44], [51, 52], [42, 57], [31, 60], [18, 64]], 3.4, .3).blob('hill', 70, 36, 5, 4.4, .2)
     .band('hill', [[29, 0], [30, 20], [31, 30]], 8, .3).band('hill', [[91, 0], [94, 44], [87, 95]], 13, .35).blob('hill', 28, 93, 13, 5, .4)
     .river([[95, 62], [76, 66], [58, 74], [38, 70], [20, 68]], 2.2).blob('hill', 39, 44, 10, 5.4, .12);
   const t = s.town({ x: 31, y: 42, cols: 4, rows: 3, forum: [1, 2], shape: (x, y) => ((x - 39) / 9.6) ** 2 + ((y - 47.5) / 7.2) ** 2 <= 1.1 });
-  s.road(t.gate('w', .3), [25, 40], [19, 30], [19, 0]).road([39, 53], [40, 55]).road([41, 61], [44, 67]).bridge([44, 67], [44, 76]).road([44, 76], [58, 85], [66, 95]).road([44, 67], [62, 66], [77, 57], [80, 40], [79, 0]);
+  s.road(t.gate('w', .3), [25, 40], [19, 30], [19, 0]).road([39, 53], [40, 55]).bridge([39, 54], [39, 61], [43, 65]).road([43, 65], [58, 67], [72, 62], [78, 56], [80, 40], [79, 0]).road([43, 65], [44, 67]).bridge([44, 67], [44, 76]).road([44, 76], [58, 85], [66, 95]);
   s.woods((x, y) => (x > 20 && x < 37 + s.n(x, y, 9, 4) && y < 40) || x > 82, .55).fields((x, y) => y > 60 && x > 22, { fallow: .24 }).fields((x, y) => x > 74 && x < 86, { fallow: .3 }).fields((x, y) => x > 15 && x < 25 && y < 40, { fallow: .3 }).woods(all, .12);
   s.allot(undefined, 46).hold([33, 47], [32, 48], [33, 48]).settle(works, { temple: [[34, 51]], theatre: [[32, 47]], landing: [[41, 55]], fishery: [[25, 61]], farm: [[20, 10], [18, 22], [23, 37]] });
 }
@@ -378,7 +381,7 @@ function aleria(s, works) {
   s.band('hill', [[0, 0], [5, 40], [0, 95]], 15, .35).cover('hill', (x, y) => ((x - 48.5) / 15) ** 4 + ((y - 40.5) / 11) ** 4 + s.n(x, y, 7, .16) < 1).band('hill', [[48, 44], [43, 57], [38, 66]], 17, .16)
     .water((x, y) => x > 87 + s.n(x, y, 12, 1.3)).blob('water', 77, 16.5, 6.4, 11.5, .14).river([[80, 9], [89, 5]], 1.6, .1)
     .river([[0, 13], [12, 19], [25, 20], [37, 24], [51, 24], [63, 28], [70, 38], [77, 47], [92, 49]], 2.8)
-    .river([[0, 92], [22, 86], [38, 83], [55, 76], [69, 64], [78, 49]], 2.1).blob('water', 81.4, 70, 3.4, 6.5, .4);
+    .river([[0, 92], [22, 86], [38, 83], [55, 76], [69, 64], [78, 49]], 1.8).blob('water', 81.4, 70, 3.4, 6.5, .4);
   const t = s.town({ x: 38, y: 34, cols: 5, rows: 3, forum: [2, 1], shape: (x, y) => !(x < 42 && y < 38) && !(x > 54 && y > 42) });
   s.road(t.gate('n', .4), [47, 15], [53, 0]).road(t.gate('s', .4), [45, 58], [51, 70], [53, 73]).bridge([53, 73], [53, 82]).road([53, 82], [50, 95]).road(t.gate('e', .7), [61, 42], [69, 40]).road(t.gate('w', .7), [28, 40], [14, 30], [0, 26]).road([47, 15], [69, 17]);
   s.band('forest', [[85, 54], [85, 92]], 3, .4, [0]).band('forest', [[4, 9], [26, 16], [42, 21]], 2.4, .4, [0]).woods((x, y) => x < 21 + s.n(x, y, 11, 6), .55)

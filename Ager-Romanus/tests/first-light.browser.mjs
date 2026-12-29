@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
 import { openingList } from '../tools/start-campaign.mjs';
+import { answerTo, enter, waitFor } from './helpers/welcome.mjs';
 
 const file = new URL('../dist/Ager Romanus.html', import.meta.url).href;
 const catalogue = openingList();
@@ -47,12 +48,14 @@ try {
     await fits('dialog.arrival');
     assert.equal(await page.evaluate(() => __AGER__.snapshot().constitution.id), 'agyrium-73');
     const state = () => page.evaluate(() => __AGER__.hash());
-    const before = await state();
-    await click('.arrival .hearing-link');
+    await enter(page);
+    // The dispute that belongs to this opening is brought to the desk within the first weeks, and the first answer leads on to the hearing.
+    const came = await waitFor(page, 'two-stories', 40), before = await state();
+    assert.match(await page.locator('#modal-body').innerText(), /Seven measures for eight/);
+    await answerTo(page, 'first').click();
+    await page.waitForSelector('dialog.hearing[open]');
     await fits('dialog.hearing');
     assert.match(await page.locator('dialog.hearing').innerText(), /Agyrium/);
-    assert.equal(await state(), before, 'looking is free');
-    await click('[data-hear="0"]');
     const witness = await state();
     assert.notEqual(witness, before);
     await click('.hearing [data-leave]');
@@ -66,33 +69,35 @@ try {
     await click('[data-hear="0"]');
     await click('[data-wait]');
     await page.waitForSelector('dialog.hearing[open] [data-hear]');
-    assert.equal(await page.evaluate(() => __AGER__.snapshot().day), 8);
+    assert.equal(await page.evaluate(() => __AGER__.snapshot().day), came + 8);
     assert.equal(await page.locator('dialog.hearing [aria-current]').textContent(), 'Return');
     await click('[data-hear="2"]');
     await click('.hearing-book summary');
     assert.match(await page.locator('.hearing-book').innerText(), /Seven measures for eight/);
     await fits('dialog.hearing');
-    // Let the next family arrive without leaving the hearing. The archive
-    // survives the change, and an independent witness can open a fourth offer.
-    const tomorrow = page.locator('.hearing [data-clock=next]');
-    for (let day = 0; day < 29; day++) await tomorrow.evaluate(b => b.click());
-    assert.equal(await page.locator('#hearing-title').textContent(), 'Seven measures for eight');
-    await tomorrow.click();
-    assert.equal(await page.locator('#hearing-title').textContent(), 'The tenth behind the door');
-    await click('[data-hear="0"]');
-    await click('[data-hear="1"]');
-    assert.equal(await page.locator('[data-hear]').count(), 4);
-    await fits('dialog.hearing');
-    await click('[data-hear="3"]');
-    const cases = await page.evaluate(() => __AGER__.snapshot().constitution.hearings);
-    assert.equal(cases[0].closed, 8);
-    assert.equal(cases[1].plea, 'accord');
-    assert.equal(cases[1].kind, 'tithe');
-    for (let day = 38; day < cases[1].due; day++) await tomorrow.evaluate(b => b.click());
-    await click('[data-hear="2"]');
-    assert.equal(await page.locator('.hearing-book summary').count(), 2);
+    await click('.hearing [data-leave]');
+    // Others come in their season. The archive survives the change, and an independent witness can open a fourth way.
+    let ways = 0;
+    for (let n = 1; ways < 4; n++) {
+      assert.ok(n < 7, 'some dispute can be reconciled');
+      await waitFor(page, 'two-stories', 260);
+      await answerTo(page, 'second').click();
+      await page.waitForSelector('dialog.hearing[open]');
+      assert.notEqual(await page.locator('#hearing-title').textContent(), 'Seven measures for eight', 'nobody comes twice');
+      const tomorrow = page.locator('.hearing [data-clock=next]');
+      await click('[data-hear="1"]');
+      ways = await page.locator('[data-hear]').count();
+      await fits('dialog.hearing');
+      await click(`[data-hear="${ways - 1}"]`);
+      const { due, plea } = await page.evaluate(() => __AGER__.snapshot().constitution.hearings.at(-1)), day = await page.evaluate(() => __AGER__.snapshot().day);
+      assert.equal(plea, ways === 4 ? 'accord' : 'split');
+      for (let d = day; d < due; d++) await tomorrow.evaluate(b => b.click());
+      await click('[data-hear="2"]');
+      assert.equal(await page.locator('.hearing-book summary').count(), n + 1);
+      assert.match(await page.locator('.hearing-book').innerText(), /Seven measures for eight/);
+      if (ways < 4) await click('.hearing [data-leave]');
+    }
     assert.match(await page.locator('.hearing-book').innerText(), /Agreement/);
-    assert.match(await page.locator('.hearing-book').innerText(), /Seven measures for eight/);
     await page.keyboard.press('Escape');
     await page.waitForSelector('dialog.hearing', {state:'detached'});
     await page.close();

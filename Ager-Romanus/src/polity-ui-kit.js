@@ -4,17 +4,13 @@ import { tally } from './number-words.js';
 import { escapeHTML as e, number as n, dateLabel } from './view.js';
 import { validateCommand } from './sim.js';
 import { personOf, sourceOf, theTitle, titleOf } from './polity/state.js';
+import { disc } from './surety.js';
 
-const LABEL = Object.freeze({ attested: ['Attested', 'A source says so for this town and time'], partly: ['Attested in part', 'A source says so for this town and time, but not all of it'], inferred: ['Inferred', 'Worked out from other towns or later sources'], invented: ['Invented', 'Made up for the game'] });
-/** The sign itself, a disc as full as the thing is certain. Drawn, because every machine has these characters in another size. */
-export const dot = kind => `<i class="pl-dot ${kind}" aria-hidden="true"></i>`;
-/** The signs with their names, for the head of a page. */
-export const dotKey = Object.keys(LABEL).map(k => `${dot(k)} ${LABEL[k][0].toLowerCase()}`).join(' · ');
 /** The mark of how firmly something is known, with its source behind it. */
 export function mark(ev, w) {
-  if (!ev) return ''; const kind = ev.attests ? 'partly' : ev.label, [word, text] = LABEL[kind], from = ev.from ? ` From ${ev.from.town}, ${ev.from.yearBCE} BCE${ev.from.why ? `: ${ev.from.why}` : ''}` : '';
-  const sources = (ev.sources ?? []).map(id => sourceOf(w, id)).filter(Boolean), parts = ev.attests ? `On record: ${ev.attests} Beyond that: ` : '';
-  return `<details class="pl-mark ${kind}"><summary aria-label="${word}${ev.disputed ? ', disputed' : ''}: show why">${dot(kind)}${ev.disputed ? '<b title="Disputed">?</b>' : ''}</summary><p><strong>${word}${ev.disputed ? ', and disputed' : ''}.</strong> ${text}.${e(from)} ${e(parts + (ev.note ?? ''))} ${sources.map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.cite)}</a>`).join('; ')}</p></details>`;
+  if (!ev) return ''; const kind = ev.attests ? 'partly' : ev.label, part = (label, text) => text ? `<p>${label ? `<b>${label}</b> ` : ''}<span>${e(text)}</span></p>` : '';
+  const sources = (ev.sources ?? []).map(id => sourceOf(w, id)).filter(Boolean);
+  return disc(kind, `${ev.from ? `<p><b>From</b> <span translate="no">${e(ev.from.town)}</span>, ${ev.from.yearBCE} BCE</p>${part('', ev.from.why)}` : ''}${part('On record:', ev.attests)}${part(ev.attests ? 'Beyond that:' : '', ev.note)}${sources.length ? `<ul class="about-sources">${sources.map(s => `<li><a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.cite)}</a></li>`).join('')}</ul>` : ''}`, !!ev.disputed);
 }
 /** Day and month; the year too when the day is most of a year away. Under a heading that names the year, `short` leaves it out. */
 export const date = (w, day, short = false) => { const [text, year] = dateLabel(day, w.startYearBCE).split(' · '); return e(short || Math.abs(day - w.day) <= 300 ? text : `${text} ${year}`); };
@@ -23,16 +19,21 @@ export const inDays = (w, day) => { const d = day - w.day; return d <= 0 ? 'toda
 export const why = (ref, name) => `<button type="button" class="why-mark" data-why="${e(ref)}" aria-expanded="false" aria-label="What is this: ${e(name)}">?</button>`;
 /** A line that opens the entry about what it says, wherever it is pressed: `html` is what stands in it. */
 export const line = (ref, html) => `<button type="button" class="why-line" data-why="${e(ref)}" aria-expanded="false"><span>${html}</span></button>`;
-/** A button that gives an order. Refused orders stay visible, grey, with the reason beneath. */
-export function order(w, command, label, { kind = 'secondary', hint = '' } = {}) {
-  const r = validateCommand(w, command);
-  return `<span class="pl-do"><button type="button" class="${kind}" data-order="${e(JSON.stringify(command))}" ${r.ok ? '' : `aria-disabled="true" data-refused="${e(r.message ?? r.code)}"`}>${label}</button>${!r.ok ? `<small class="pl-why">${line(`refusal:${r.code}`, e(r.message ?? r.code))}</small>` : hint ? `<small>${hint}</small>` : ''}</span>`;
+/** Orders that arrange something and cost nothing by themselves: nothing is said beneath them. */
+const BARE = new Set(['polity.custom', 'polity.revoke', 'polity.mandate', 'polity.stand', 'polity.fate', 'polity.elapsed', 'build']);
+/**
+ * A button that gives an order, with `hint` beneath it and room for what it asks of you (outcome-ui.js writes it there). Refused
+ * orders stay visible, grey, with the reason beneath; `seen` is one that only somebody on the spot may choose.
+ */
+export function order(w, command, label, { kind = 'secondary', hint = '', seen = false } = {}) {
+  const r = validateCommand(w, command), priced = !BARE.has(command.type) && (r.ok || seen);
+  return `<span class="pl-do${priced ? ' opt' : ''}${r.ok ? '' : ' shut'}"><button type="button" class="${kind}" data-order="${e(JSON.stringify(command))}" ${r.ok ? '' : `aria-disabled="true" data-refused="${e(r.message ?? r.code)}"`}>${label}</button>${!r.ok ? `<small class="pl-why">${line(`refusal:${r.code}`, e(r.message ?? r.code))}</small>` : hint ? `<small>${hint}</small>` : ''}${priced ? '<small class="pl-terms"></small>' : ''}</span>`;
 }
 export const person = (w, id) => { const p = personOf(w, id); return p ? `<button type="button" class="pl-name" data-face="${e(id)}">${e(p.name)}</button>` : e(titleOf(w, id)); };
 export const owner = (w, id) => personOf(w, id) ? person(w, id) : e(theTitle(w, id));
 export const section = (title, body, note = '') => `<section class="pl-block"><h3>${title}</h3>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</section>`;
-/** A heading under which the rest of a page is folded away until it is wanted. */
-export const fold = (title, body, note = '', open = false) => `<details class="pl-block pl-fold"${open ? ' open' : ''}><summary><h3>${title}</h3></summary>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</details>`;
+/** A heading under which the rest of a page is folded away until it is wanted. `brief`: what one knows without unfolding it. */
+export const fold = (title, body, note = '', open = false, brief = '') => `<details class="pl-block pl-fold"${open ? ' open' : ''}><summary><h3>${title}</h3>${brief ? `<small>${brief}</small>` : ''}</summary>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</details>`;
 /** Leaves the first `keep` sections of a page open, which is what needs you today, and folds the others under their headings. */
 export function foldRest(html, keep) { let n = 0; return html.replace(/<section class="pl-block"><h3>([\s\S]*?)<\/h3>([\s\S]*?)<\/section>/g, (all, title, body) => ++n <= keep ? all : fold(title, body)); }
 export const days = q => q === 1 ? 'one day' : `${tally(n(q), 'days')}`;

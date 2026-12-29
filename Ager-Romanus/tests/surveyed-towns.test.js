@@ -126,7 +126,11 @@ test('each town stands on its own ground', () => {
   // Buthrotum: the lake north-east, the channel south, the plain beyond it, the strait and Corcyra west, mountains east.
   const buth = w('buthrotum-43');
   assert.ok(waterToward(buth, 0, 1, 10) && waterToward(buth, 1, -1, 24) && waterToward(buth, -1, 0, 30) && hillToward(buth, 1, 0, 40, 58)); assert.equal(at(buth, 1, 20).terrain, 'hill', 'Corcyra');
-  assert.ok(buth.map.tiles.some(t => t.building?.type === 'theatre') && !buth.map.tiles.some(t => t.building?.type === 'bridge'), 'a theatre, and no bridge yet');
+  assert.ok(buth.map.tiles.some(t => t.building?.type === 'theatre'), 'a theatre');
+  // The long bridge: the fields beyond the channel are joined to the town by road.
+  const joined = new Set([forumOf(buth).id]), next = [forumOf(buth)];
+  for (const { x, y } of next) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = at(buth, x + dx, y + dy); if (t?.road && !joined.has(t.id)) { joined.add(t.id); next.push(t); } }
+  assert.ok(next.some(t => t.terrain === 'water') && buth.map.tiles.every(t => !t.road || joined.has(t.id)), 'every road of Buthrotum leads to its forum');
   // Aleria: the river north and east of its plateau with the landing in the bend, the harbour of Diana north-east, the sea beyond, a second river south, the mountains west.
   const aleria = w('aleria-81'), af = forumOf(aleria);
   assert.ok(waterToward(aleria, 0, -1, 18) && waterToward(aleria, 1, 0, 26) && waterToward(aleria, 0, 1, 46) && !waterToward(aleria, -1, 0, 46) && hillToward(aleria, -1, 0, 36, 48) && hillToward(aleria, 0, 1, 8, 20));
