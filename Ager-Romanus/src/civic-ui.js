@@ -1,5 +1,5 @@
 import { tally } from './number-words.js';
-import {askInstead,othersToGive,paidFrom,refusal,shut} from './ask-instead.js';
+import {askInstead,beside,othersToGive,paidFrom,refusal,shut} from './ask-instead.js';
 import {testimony} from './residents.js';
 import {appraisal,hearing,epilogue,objection,effectText} from './civic-year.js';
 import {formations} from './encounter.js';
@@ -30,12 +30,12 @@ export function hearingPanel(w){
 }
 export function watchPanel(w){
  const g=w.civic?.watch;if(!g)return '';
- const locked=w.settlement.world.threats.some(t=>t.arrives-w.day<=4),issues=Object.fromEntries(Object.keys(formations).map(k=>[k,k===g.formation?'Standing order already in effect.':refusal(w,{type:'civic.watch',formation:k})])),shut=[...new Set(Object.entries(issues).filter(([k,x])=>x&&k!==g.formation).map(([,x])=>x))];
+ const locked=w.settlement.world.threats.some(t=>t.arrives-w.day<=4),issues=Object.fromEntries(Object.keys(formations).map(k=>[k,k===g.formation?'Standing order already in effect.':refusal(w,{type:'civic.watch',formation:k})])),shut=[...new Set(Object.entries(issues).filter(([k,x])=>x&&k!==g.formation).map(([,x])=>x))],way=askInstead(w,{type:'civic.watch',formation:g.formation==='line'?'reserve':'line'});
  const notes={line:'Normal strength and risk.',reserve:'10 percentage points less strength; roughly half the losses among men sent out.',withdraw:'Cede the encounter. Men sent out return safely; the target remains exposed.'};
  return `<section class="petition watch-orders"><h4>${ico('shield',22)} Town watch · ${formations[g.formation]} · Morale ${g.morale}/100</h4>
  ${g.last?`<p>Last raid · ${dateLabel(g.day,w.startYearBCE)} · ${{held:'The men held',retreat:'The men were driven back',withdraw:'The men withdrew'}[g.last]}</p>`:''}
  <div class="button-row">${Object.entries(formations).map(([k,name])=>`<button class="secondary" aria-pressed="${k===g.formation}" data-formation="${k}" ${issues[k]?`disabled title="${e(issues[k])}"`:''}>${name}</button>`).join('')}</div>
- ${shut.map(x=>`<p class="small pl-why">${e(x)}</p>`).join('')}${askInstead(w,{type:'civic.watch',formation:g.formation==='line'?'reserve':'line'})}
+ ${shut.map(x=>`<p class="small pl-why">${e(beside(way,x))}</p>`).join('')}${way}
  <p class="small">${notes[g.formation]} ${locked?'Orders locked during contact.':'Standing orders last until changed.'} Morale shifts strength by one point per two above or below 60 and tends back to 60 in quiet months.</p>
  ${gatePanel(w)}<details><summary>Compare orders</summary>${Object.keys(notes).map(k=>`<p><b>${formations[k]}</b> · ${notes[k]}</p>`).join('')}</details></section>`;
 }
@@ -67,7 +67,7 @@ const LOWER=Object.freeze({type:'civic.bid',neighbor:0,discount:5});
 function bargains(w){
  if(!w.civic)return '';
  const reasons=new Map(),closed=(seller,why)=>{if(!why)return '';reasons.set(why,(reasons.get(why)??new Set()).add(seller));return `disabled title="${e(why)}"`;};
- if(othersToGive(w,LOWER))return `<details class="street-bid"><summary>${ico('grain', 20)}Bargain for grain</summary><p class="pl-why">${e(refusal(w,LOWER))}</p>${askInstead(w,LOWER)}</details>`;
+ if(othersToGive(w,LOWER)){const way=askInstead(w,LOWER);return `<details class="street-bid"><summary>${ico('grain', 20)}Bargain for grain</summary><p class="pl-why">${e(beside(way,refusal(w,LOWER)))}</p>${way}</details>`;}
  const sellers=w.neighbors.map((n,i)=>{
   const q=brokerQuote(w,i),load=(size,terms)=>{
    const {now,balance,reason}=contractQuote(w,i,size,terms);

@@ -22,7 +22,7 @@ import { escapeHTML as esc, personHTML, dayLabel, familyOf, number as n, whereab
 import { greekCity, sitsIn, houseRunner, mayStand, standing, ageOf, incolae, enrolLeave, ENROL_FEE, civicStatus, feriaeAhead, termStart, SACRA, SACRA_COST, SACRA_DAYS, FERIAE, MAJORITY, OFFICE_AGE, SERVICE_YEARS, SERVICE_COST, DOWRY, BRIDE_AGE, ADOPTION, ALLIANCE_YEARS, PER_MAGISTRATUM, successorOrder, SERVED_AGE } from './house.js';
 import { appointed } from './civic-year.js';
 import { HOUSE, nameOf, officeDef, personOf, phaseOf, recordOf, settles, titleIn, titleOf } from './polity/state.js';
-import { askInstead, purposeFor } from './ask-instead.js';
+import { askInstead, beside, purposeFor } from './ask-instead.js';
 import { eligible, nextPoll, yourCandidate } from './polity/government.js';
 import { entry } from './polity/entries.js';
 import { person } from './polity-ui-kit.js';
@@ -69,7 +69,7 @@ function button(w, cmd, attributes, inner, cls, v = validateCommand(w, cmd)) {
 }
 /** For each reason why something is not yours: what it is, and one order for each decree that would open it. */
 let OTHERS = new Map();
-const othersBusiness = w => [...OTHERS].map(([why, { names, ways }]) => { const way = [...ways.values()].map(cmd => askInstead(w, cmd)).join(''); return `<div class="pl-others"><p>${ico('council', 20)} <span><b>${[...names].map(esc).join('</b> · <b>')}.</b> ${esc(way ? why.replace(/ Ask [^.]+ to bring it\.$/, '') : why)}</span></p>${way}</div>`; }).join('');
+const othersBusiness = w => [...OTHERS].map(([why, { names, ways }]) => { const way = [...ways.values()].map(cmd => askInstead(w, cmd)).join(''); return `<div class="pl-others"><p>${ico('council', 20)} <span><b>${[...names].map(esc).join('</b> · <b>')}.</b> ${esc(beside(way, why))}</span></p>${way}</div>`; }).join('');
 /** Draws a form. What in it is somebody else's to order, the form says itself, where its buttons would stand. */
 function apart(w, draw) { const page = OTHERS; OTHERS = new Map(); const drawn = draw() + othersBusiness(w); OTHERS = page; return drawn; }
 function act(w, cmd, icon, label, cls = 'secondary') {

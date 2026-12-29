@@ -10,7 +10,7 @@ import {readSociety} from './society.js';
 import {escapeHTML as e,number as n,dayLabel,reportLine} from './view.js';
 import {ico} from './icons.js';
 import {validateCommand} from './sim.js';
-import {askInstead,othersToGive,refusal} from './ask-instead.js';
+import {askInstead,beside,othersToGive,refusal} from './ask-instead.js';
 
 const quarters=['north','north-east','east','south-east','south','south-west','west','north-west'];
 const mode={road:'Road',river:'River',sea:'Sea'};
@@ -131,7 +131,7 @@ export function mountDispatch(root,w,issue,initial=0){
  let active=initial, loads=empty(w),target=200,limit='';
  const order=(load=loads)=>({type:'convoy',limit:Number(limit),...load});
  // One measure by the first open way tells whether you may hire anybody at all.
- const way=rows.find(r=>r.capacity),probe=way&&order({...loads,[key(way)]:1}),gate=probe&&validateCommand(w,probe),barred=gate&&(gate.code==='AUTHORITY'||othersToGive(w,probe))?gate.message:'';
+ const way=rows.find(r=>r.capacity),probe=way&&order({...loads,[key(way)]:1}),gate=probe&&validateCommand(w,probe),barred=gate&&(gate.code==='AUTHORITY'||othersToGive(w,probe))?gate.message:'',ask=barred&&askInstead(w,probe);
  const observed=(id,subject)=>reports.findLast(o=>o.neighbor===id&&o.subject===subject);
  const find=selector=>root.querySelector(selector);
  function refresh(){
@@ -196,7 +196,7 @@ export function mountDispatch(root,w,issue,initial=0){
   <label>Coin limit <input type="number" placeholder="None" min="1" max="1000000000" value="${limit}" data-limit></label>
   <button class="secondary" data-clear>Clear</button></div>
   <div class="it-order"><output aria-live="polite"></output><button class="primary" data-hire>Hire carriers</button></div>
-  ${barred?`<p class="pl-why">${e(barred)}</p>${askInstead(w,probe)}`:''}
+  ${barred?`<p class="pl-why">${e(beside(ask,barred))}</p>${ask}`:''}
   ${receipts(w,cargo)}
   <details><summary>How the carriers travel</summary><p>Suggestions replace the manifest and fill up to the available space. Estimates use letters. The limit covers today’s purchase and freight. Later diversions may cost extra. The order succeeds or fails as a whole.</p><p>Heavy loads often went by water when a navigable river or harbour was close. Unloading, finding carts and changing carriers could erase the saving. Cato, <i>On Agriculture</i> 1.3, values access to a good road, navigable river or sea. In 135 he includes cartage in buying an olive mill. The painted towns, freight rates and transit times here illustrate the game’s network.</p></details>`;
   if(view)panorama(find('canvas'),w,active);

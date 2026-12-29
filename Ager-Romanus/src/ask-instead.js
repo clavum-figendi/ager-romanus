@@ -28,6 +28,8 @@ export function askInstead(w, command) {
   const order = way.self ? { type: 'polity.propose', ...terms } : { type: 'polity.ask', ...terms, person: way.through.id }; if (!validateCommand(w, order).ok) return '';
   return `<button type="button" class="secondary ask-instead" data-order="${e(JSON.stringify(order))}">${way.self ? 'Bring it yourself' : `Ask ${e(way.through.name)}`}: ${e(lower(p.name))}</button>`;
 }
+/** A reason as it stands beside such a button: whom to ask, the button says itself. */
+export const beside = (way, why) => way ? why.replace(/ Ask [^.]+ to bring it\.$/, '') : why;
 /** Who pays for an order that the town would accept: a decree, and what is left in it (“From running costs, 98 left”), or your own house. */
 export function paidFrom(w, command) {
   if (!w.constitution || !validateCommand(w, command).ok) return ''; const affair = affairOf(w, command); if (affair === null) return 'Your family pays';
@@ -39,6 +41,6 @@ export function paidFrom(w, command) {
  * use today. What shuts them all is said once above them, and below stands the way to whoever may give the order.
  */
 export function ways(w, offers) {
-  const why = offers.map(o => refusal(w, o.command) || o.why || ''), all = why.every(x => x === why[0]) ? why[0] : '';
-  return (all ? `<p class="pl-why">${e(all)}</p>` : '') + offers.map((o, i) => `<button class="fo-job" ${o.does} ${why[i] ? 'disabled' : ''}><b>${o.name}</b><strong>${o.price}</strong><small>${e(!all && why[i] || [o.terms, paidFrom(w, o.command)].filter(Boolean).join(' · '))}</small></button>`).join('') + askInstead(w, offers[0].command);
+  const why = offers.map(o => refusal(w, o.command) || o.why || ''), all = why.every(x => x === why[0]) ? why[0] : '', way = askInstead(w, offers[0].command);
+  return (all ? `<p class="pl-why">${e(beside(way, all))}</p>` : '') + offers.map((o, i) => `<button class="fo-job" ${o.does} ${why[i] ? 'disabled' : ''}><b>${o.name}</b><strong>${o.price}</strong><small>${e(!all && why[i] || [o.terms, paidFrom(w, o.command)].filter(Boolean).join(' · '))}</small></button>`).join('') + way;
 }

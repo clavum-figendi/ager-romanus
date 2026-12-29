@@ -1,7 +1,7 @@
 // Giving the games: the programme, the purse, the benches, and then the race itself or an afternoon at the play.
 import { tally } from './number-words.js';
 import { GAMES_ORDER, PALM_ORDER, SHOWS, GRANT, BREAD, gamesQuote, gamesDuty, palms, hasGames } from './games.js';
-import { askInstead, othersToGive, refusal } from './ask-instead.js';
+import { askInstead, beside, othersToGive, refusal } from './ask-instead.js';
 import { runRace, teamCards } from './race-ui.js';
 import { runPlay } from './play-ui.js';
 import { POSTERS } from './stage-plates.js';
@@ -29,9 +29,9 @@ const PLAN = Object.freeze({ type: GAMES_ORDER, show: 'circus', purse: 0, grant:
 /** What the page of the forum says about the games. */
 export function gamesCard(w) {
   if (!hasGames(w)) return '';
-  const duty = gamesDuty(w), won = palms(w), yours = w.constitution ? !othersToGive(w, PLAN) : w.authority.spend;
-  return `<section class="stage-invite"><img src="${POSTERS.circus}" alt=""><div><h3>The games</h3><p>${duty ? duty.given ? 'You have given your games this term.' : `Your office owes the town a show for Jupiter, Juno and Minerva within ${tally(Math.max(0, duty.due - w.day), 'days')}.` : !w.constitution ? 'Only the magistrate in office gives the games.' : yours ? 'Nobody requires them of you here. A magistrate who gives them pays most of it himself, and is remembered for it.' : e(refusal(w, PLAN))}${won ? ` Your colours have won ${won === 1 ? 'one palm' : won + ' palms'}.` : ''}</p>
-   ${yours ? `<button class="act primary" data-action="games">${ico('quadriga', 24)}<span>Plan the games</span></button>` : askInstead(w, PLAN)}</div></section>`;
+  const duty = gamesDuty(w), won = palms(w), yours = w.constitution ? !othersToGive(w, PLAN) : w.authority.spend, way = askInstead(w, PLAN);
+  return `<section class="stage-invite"><img src="${POSTERS.circus}" alt=""><div><h3>The games</h3><p>${duty ? duty.given ? 'You have given your games this term.' : `Your office owes the town a show for Jupiter, Juno and Minerva within ${tally(Math.max(0, duty.due - w.day), 'days')}.` : !w.constitution ? 'Only the magistrate in office gives the games.' : yours ? 'Nobody requires them of you here. A magistrate who gives them pays most of it himself, and is remembered for it.' : e(beside(way, refusal(w, PLAN)))}${won ? ` Your colours have won ${won === 1 ? 'one palm' : won + ' palms'}.` : ''}</p>
+   ${yours ? `<button class="act primary" data-action="games">${ico('quadriga', 24)}<span>Plan the games</span></button>` : way}</div></section>`;
 }
 export function showGames(w, { issue, settings, sound, onDone, host = null }) {
   const d = stagePlan('games'), c = { ...PLAN, grant: w.treasury > 900 }, race = { team: 'rosea', colour: 1, laps: 3 };

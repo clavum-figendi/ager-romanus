@@ -4,7 +4,7 @@ import { callers, answerTo, limitOf, DEAL_ORDER, AUDIENCE_ORDER, MANNERS, TRIES,
 import { MOODS, breadOf, stateOf, armiesNear } from './peers.js';
 import { difficultyOf, strictInformation } from './settlement-world.js';
 import { readSociety } from './society.js';
-import { askInstead, othersToGive, refusal, shut } from './ask-instead.js';
+import { askInstead, beside, othersToGive, refusal, shut } from './ask-instead.js';
 import { PEOPLE } from './cities.js';
 import { atTheWall } from './battle.js';
 import { arrived, away, homeOf, placesToGo, go, LINGER } from './visit.js';
@@ -112,7 +112,7 @@ function townCard(w, x, i, reports) {
 }
 /** What is somebody else's to give for the town, said once: whose it is, and how he is asked. */
 const notYours = w => [...Map.groupBy(FAVOURS.filter(([action]) => w.neighbors.every((_, neighbor) => othersToGive(w, { type: 'diplomacy', neighbor, action }))), ([action]) => refusal(w, { type: 'diplomacy', neighbor: 0, action }))]
-  .map(([why, list]) => { const way = askInstead(w, { type: 'diplomacy', neighbor: 0, action: list[0][0] }); return `<div class="pl-others"><p>${ico('council', 20)} <span><b>${list.map(f => f[2]).join(', ')}.</b> ${e(way ? why.replace(/ Ask [^.]+ to bring it\.$/, '') : why)}</span></p>${way}</div>`; }).join('');
+  .map(([why, list]) => { const way = askInstead(w, { type: 'diplomacy', neighbor: 0, action: list[0][0] }); return `<div class="pl-others"><p>${ico('council', 20)} <span><b>${list.map(f => f[2]).join(', ')}.</b> ${e(beside(way, why))}</span></p>${way}</div>`; }).join('');
 /** Where you are when you are not at home, and the ways out when you are. */
 function journey(w) {
   const v = w.peers.visit, turn = label => `<button class="secondary" data-action="turn-home">${label}</button>`;
