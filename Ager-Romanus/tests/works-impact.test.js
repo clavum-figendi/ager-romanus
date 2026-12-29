@@ -205,7 +205,7 @@ test('real client placement handlers stage touch, retain preview on leave, reval
   // Exercise the actual main.js handlers in Node without starting a browser,
   // renderer or release build. Simulation commands remain real, DOM is a sink.
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  const names = ['foldLenses', 'selectTile', 'commissionWork', 'confirmWorkPlacement', 'worksContext', 'showReach', 'workDetails', 'hoverTile', 'chooseTool', 'clearTool'];
+  const names = ['foldLenses', 'selectTile', 'commissionWork', 'confirmWorkPlacement', 'worksContext', 'showReach', 'letGo', 'workDetails', 'hoverTile', 'chooseTool', 'clearTool'];
   const handlers = names.map(name => {
     const found = main.match(new RegExp(`function ${name}\\([^]*?\\n}\\n`));
     assert.ok(found, `client handler ${name} exists`);

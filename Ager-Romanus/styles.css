@@ -215,7 +215,7 @@ body.photo [data-ui], body.photo #city-landmarks, body.photo .vignette, body.pho
 .more { margin-top: 8px; border-top: 1px solid #ffffff14; padding-top: 6px; }
 :is(.more, .homes, .inspector .street-bid) > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; padding: 6px 4px; font-size: calc(13px * var(--ts, 1)); color: #cdbb98; border-radius: 8px; }
 :is(.more, .homes, .inspector .street-bid) > summary::-webkit-details-marker { display: none; }
-.homes { display: grid; gap: 6px; } .homes[open] > summary { margin-bottom: 4px; } .homes .act + .act { margin-top: 4px; } :is(.more, .homes, .inspector .street-bid) > summary::after { content: ''; width: 8px; height: 8px; margin-left: auto; border: solid var(--fold, #d9b877); border-width: 0 2px 2px 0; transform: rotate(-45deg); } :is(.more, .homes, .inspector .street-bid)[open] > summary::after { transform: rotate(45deg); }
+.homes { display: grid; gap: 6px; } .homes[open] > summary { margin-bottom: 4px; } .homes .act + .act { margin-top: 4px; } :is(.more, .homes, .inspector .street-bid, .walk-over .street-bid) > summary::after { content: ''; width: 8px; height: 8px; margin-left: auto; border: solid var(--fold, #d9b877); border-width: 0 2px 2px 0; transform: rotate(-45deg); } :is(.more, .homes, .inspector .street-bid, .walk-over .street-bid)[open] > summary::after { transform: rotate(45deg); }
 .more > summary:hover, .homes > summary:hover { color: #fff; background: #ffffff0a; }
 .more-body { font-size: calc(13px * var(--ts, 1)); color: #e6d9bb; }
 .more-body dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0; }
@@ -461,7 +461,7 @@ kbd { font: 600 calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans); paddin
 .cta { color: #fff4de; background: var(--do); box-shadow: var(--do-edge); }
 .cta:hover:not(:disabled) { background: var(--do-h); }
 .cta:disabled { opacity: .5; }
-.cta .ico g { stroke: #ffe9c4; }
+.cta:not(:disabled, [aria-disabled="true"]) .ico g { stroke: #ffe9c4; }
 .cta-quiet { color: #f3e7c9; background: #2a2119cc; box-shadow: inset 0 0 0 1px #c99a4599; }
 .cta-quiet:hover:not(:disabled) { background: #43352599; box-shadow: inset 0 0 0 1px #e4c687; }
 .welcome-minor { display: flex; align-items: center; gap: 4px; margin-top: 22px; flex-wrap: wrap; }
@@ -489,7 +489,7 @@ kbd { font: 600 calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans); paddin
 :is(#town-atlas, .openings, .seal-scene, .civic-story, .hearing, .campaign-briefing, #inquest, .stage-plan)::backdrop { background: #120d08c7; }
 #panel-emblem, .emblem { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #fbf1d8; box-shadow: 0 0 0 2px var(--gilt), 0 3px 8px #0006; }
 .modal-header > div, :is(.stage-plan, .founding) > header > div { flex: 1; }
-.kicker { font-size: calc(max(12px, var(--least)) * var(--ts, 1)); color: #f6d9c4cc; }
+.kicker { font-size: calc(max(12px, var(--least)) * var(--ts, 1)); color: #f6d9c4; }
 .kicker:empty { display: none; }
 .modal-header h2, #town-atlas h2, .openings > header h2, :is(.stage-plan, .founding) > header h2 { flex: 1; margin: 0; font: 600 calc(25px * var(--ts, 1))/1.1 var(--display); letter-spacing: .01em; }
 .modal-close { width: 40px; height: 40px; display: grid; place-items: center; color: #fbf1d8; border-radius: 50%; }
@@ -563,7 +563,7 @@ input[type=checkbox]:disabled { opacity: .5; cursor: default; }
 .primary:hover { background: var(--do-h); }
 .secondary { background: #fff8e8; box-shadow: inset 0 0 0 1px #cdbd9a; color: var(--ink); }
 .secondary:hover { box-shadow: inset 0 0 0 1px var(--gilt); }
-.inspector .secondary { background: #ffffff10; color: var(--parch); box-shadow: inset 0 0 0 1px #ffffff26; }
+:is(.inspector, .walk-over) .secondary { background: #ffffff10; color: var(--parch); box-shadow: inset 0 0 0 1px #ffffff26; }
 .wide { width: 100%; }
 .with-ico { margin-bottom: 8px; } :is(h4, p).with-ico { display: flex; align-items: center; gap: 8px; }
 :is(.table-scroll, details) + h4 { margin-top: 22px; }
@@ -1367,7 +1367,7 @@ body.photo #hover-card {display:none;}
 .rl-market { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 2px 8px; padding: 9px 12px; border: 0; border-radius: 12px; background: #fffaf0; box-shadow: inset 0 0 0 1px var(--border); text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
 .rl-market strong { font: 600 1.02rem var(--display); } .rl-market small { color: var(--muted); grid-column: 1 / -1; }
 .rl-market.on { background: var(--chosen); color: var(--chosen-ink); box-shadow: none; } .rl-market.on small { color: inherit; } .rl-market.on .rl-offers i { background: #ffffff1c; }
-.rl-market.shut { opacity: .6; } .rl-market:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.rl-market.shut { opacity: .78; } .rl-market:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .rl-offers { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
 .rl-offers i { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 3px; border-radius: 999px; background: #4f8a6f22; font-style: normal; font-size: max(.8rem, var(--least)); }
 .rl-plan { display: grid; gap: 10px; padding: 14px 16px; border-radius: 14px; background: #fffaf0; box-shadow: inset 0 0 0 1px var(--border); position: sticky; top: 0; }
@@ -1883,7 +1883,7 @@ button.town-pin { pointer-events:auto; }
  .playing .inspector {left:6px;right:6px;max-height:min(42vh,calc(100vh - var(--maps) - 248px));}
  .playing #guide {left:6px;right:6px;max-height:40vh;overflow:auto;padding-right:54px;min-height:110px;}
  .playing #guide button,.playing .inspector .x {min-width:44px;min-height:44px;}
- .playing .inspector .portrait {height:76px;} .playing .inspector .portrait img {width:118px;height:118px;transform:translateY(-16px);}
+ .playing .inspector .portrait {height:76px;} .playing .inspector .portrait .building-thumbnail:not(.painted) {width:118px;height:118px;transform:translateY(-16px);}
  .playing #guide .guide-picture,.playing #guide .guide-picture img {width:44px;height:44px;}
  .playing:not([data-sheet=guide]) #guide,.playing:not([data-sheet=time]) .speeds,.playing:not([data-sheet=build]) .works,
  .playing[data-sheet] .chart-room,.playing[data-sheet] .inspector {display:none;}
@@ -2064,8 +2064,9 @@ body.photo .picture-tools { display: grid; grid-template-columns: auto auto; }
 .start-options .check > span { display: grid; gap: 1px; min-width: 0; }
 .start-options .check b { font: 600 calc(14px * var(--ts, 1))/1.2 var(--sans); color: #f3e7c8; }
 .start-options .check small { font-size: calc(max(12px, var(--least)) * var(--ts, 1)); line-height: 1.3; color: #ad9d7c; padding: 0; }
-.start-options:has(#surveyed-plans:checked) .check:has(#approach-streets) { opacity: .45; }
-.start-options:has(#rules-mode option[value=classic]:checked) .check:has(#local-chronicle, #civic-year, #towns-trades) { opacity: .45; }
+/* A choice without effect is dimmed; the line under it says why, and stays readable. */
+.start-options:has(#surveyed-plans:checked) .check:has(#approach-streets) :is(input, b),
+.start-options:has(#rules-mode option[value=classic]:checked) .check:has(#local-chronicle, #civic-year, #towns-trades) :is(input, b) { opacity: .45; }
 .start-options .compat { grid-column: 1 / -1; padding: 2px 4px; }
 .start-options .compat > summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; font-weight: 600; color: #cdbb98; cursor: pointer; }
 .start-options .compat > summary:hover { background: #ffffff10; }
@@ -2078,7 +2079,7 @@ body.photo .picture-tools { display: grid; grid-template-columns: auto auto; }
 .welcome-options { min-width: 0; max-width: 100%; }
 .welcome-options > summary { width: fit-content; }
 .start-options { box-sizing: border-box; width: 100%; }
-.start-options .opt-group > label:not(.check) > select { text-overflow: ellipsis; }
+.start-options select { text-overflow: ellipsis; }
 /* The sun on the dial: a small disc that rides round the play button with the hour of the town's light. */
 .sundial { position: relative; }
 .sundial.hour::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff8d8, #f3c55a 60%, #d98e2b); box-shadow: 0 0 0 1.5px #1f1813, 0 0 9px 2px #f6cf6a99; transform: rotate(var(--sun, 0deg)) translateY(-35px); pointer-events: none; }
@@ -2104,12 +2105,10 @@ body:has(#modal-backdrop:not([hidden])) :is(.walk-bar, .walk-house) { visibility
 .walk-stone .titulus span.first { font-size: calc(16.5px * var(--ts, 1)); }
 .walk-stone figcaption { max-width: 440px; padding: 5px 12px; border-radius: 10px; background: #16231fe6; font: 500 calc(max(12.5px, var(--least)) * var(--ts, 1))/1.35 var(--sans); color: #e9dcbb; text-align: center; }
 /* Within doors: the way in, shown at a door; and the card of the house, which reads like a page of the register. */
-.walk-door { pointer-events: auto; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 10px; border-radius: 12px; background: var(--do); color: #fbf1d8; font: 600 calc(14px * var(--ts, 1))/1 var(--sans); box-shadow: 0 4px 14px #0007, inset 0 0 0 1px #f3d58a66; cursor: pointer; transition: background .15s, transform .15s; }
-.walk-door:hover { background: var(--do-h); }
+.walk-door { pointer-events: auto; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--plate-bg); color: #fbf1d8; font: 600 calc(14px * var(--ts, 1))/1 var(--sans); box-shadow: var(--plate-edge); cursor: pointer; transition: background .15s, transform .15s; }
+.walk-door:hover { background: var(--plate-on); }
 .walk-door:focus-visible { outline: 2px solid #f3d58a; outline-offset: 2px; }
 .walk-door[hidden] { display: none; }
-.walk-call { background: var(--plate-bg); box-shadow: var(--plate-edge); padding: 0 16px; }
-.walk-call:hover { background: var(--plate-on); }
 .walk-house { position: fixed; z-index: 40; left: 18px; top: 18px; width: min(340px, calc(100vw - 36px)); max-height: calc(100vh - 150px); overflow: auto; padding: 16px 18px 14px; font: 500 calc(13px * var(--ts, 1))/1.45 var(--sans); }
 .walk-house[hidden], body.photo .walk-house, body:not(.indoors) .walk-house { display: none; }
 .walk-house header { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid #ffffff1f; }
@@ -2146,7 +2145,7 @@ body.indoors .weather-veil { display: none !important; }
 .walk-keys summary:hover, .walk-keys[open] summary { background: #ffffff26; }
 /* Beside the bar, and clear of the widest row of orders over it. */
 .walk-keys p { position: absolute; right: max(100% + 10px, 50% + 290px); bottom: 0; display: grid; gap: 6px; width: max-content; max-width: calc(50vw - 310px); margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--plate-bg); box-shadow: var(--plate-edge); color: #e6d9bb; }
-.walk-bar kbd { display: inline-block; min-width: 17px; margin: 0 1.5px; padding: 1px 4px; border-radius: 4px; background: #ffffff1c; box-shadow: inset 0 -1px 0 #0006; font: 600 calc(max(10.5px, var(--least)) * var(--ts, 1))/1.4 var(--sans); text-align: center; color: #f3e6c8; }
+.walk-bar kbd { min-width: 17px; margin: 0 1.5px; padding: 1px 4px; border-radius: 4px; background: #ffffff1c; box-shadow: inset 0 -1px 0 #0006; font: 600 calc(max(10.5px, var(--least)) * var(--ts, 1))/1.4 var(--sans); text-align: center; color: #f3e6c8; }
 .walk-buttons { display: flex; align-items: center; gap: 8px; flex: none; }
 .walk-buttons button { height: 40px; border-radius: 11px; color: #f3e6c8; font: 600 calc(13.5px * var(--ts, 1))/1 var(--sans); background: #ffffff14; transition: background .15s; }
 .walk-buttons button:hover { background: #ffffff26; }
@@ -2160,7 +2159,8 @@ body.indoors .weather-veil { display: none !important; }
 /* A narrow screen has no room for the clock beside the bar, and no keys to tell of: the bar has a button of its own. */
 @media (max-width: 1100px), (max-height: 500px) { body.walk .clock { display: none !important; } #walk-time { display: grid; } } @media (max-width: 1040px) { .walk-keys p { right: 50%; bottom: calc(100% + 64px); transform: translateX(50%); } } @media (max-width: 900px) { .walk-keys { display: none; } }
 @media (min-width: 1101px) and (min-height: 501px) { body.walk .walk-bar { bottom: 12px; } }
-@media (max-width: 560px) { .walk-bar { left: 8px; right: 8px; bottom: 10px; width: auto; flex-wrap: wrap; gap: 8px; padding: 10px; } .walk-where { flex: 1 1 100%; padding: 0 4px; } .walk-where b { font-size: calc(14px * var(--ts, 1)); } .walk-where span { white-space: normal; flex-wrap: wrap; } .walk-buttons { flex: 1 1 100%; } .walk-leave { flex: 1; justify-content: center; } .walk-leave kbd { display: none; } }
+@media (max-width: 560px) { .walk-bar { left: 8px; right: 8px; bottom: 10px; width: auto; flex-wrap: wrap; gap: 8px; padding: 10px; } .walk-where { flex: 1 1 100%; padding: 0 4px; } .walk-where b { font-size: calc(14px * var(--ts, 1)); } .walk-where span { white-space: normal; flex-wrap: wrap; } .walk-buttons { flex: 1 1 100%; } .walk-leave { flex: 1; justify-content: center; } }
+@media (hover: none), (max-width: 560px) { :is(.walk-door, .walk-leave) kbd { display: none; } }
 
 /* The sky card of the almanac: the moon of tonight and the farmer's star signs. */
 .vsky { margin: 14px 0 18px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(160deg, #232a44, #161a2c); color: #e8e3d2; box-shadow: inset 0 0 0 1px #56618a; }
@@ -2201,7 +2201,7 @@ body.indoors .weather-veil { display: none !important; }
 .grain-row {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
 .grain-row span,#grain-help,#inquest footer {color:#67503a;font-size: calc(13px * var(--ts, 1));}
 #inquest section button:not([data-clock]), #grain-trail {padding:11px 15px;border:1px solid #b7925b; border-radius:var(--r); background:#fff8e6;text-align:left;color:#452611;font:600 calc(14px * var(--ts, 1))/1.4 var(--sans);}
-#inquest button:disabled {opacity:.55;}
+#inquest button:disabled:not([aria-pressed=true]) {opacity:.55;}
 #inquest button[disabled]:has(small) {opacity:1;font-weight:400;background:#eaddc1;}
 #inquest section button:not([data-clock], .seal):enabled:hover {background:#fff;border-color:var(--gilt);}
 #inquest section button[aria-pressed=true] {background:var(--chosen);color:var(--chosen-ink);border-color:var(--chosen);}
@@ -2313,7 +2313,8 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
 .fo-job { display: grid; grid-template-columns: 1fr auto; gap: 4px; width: 100%; margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--do); box-shadow: var(--do-edge); color: #fff; font-size: calc(15px * var(--ts, 1)); text-align: left; transition: transform .1s; }
 .fo-job:not(:disabled):hover { background: var(--do-h); } .fo-job:not(:disabled):active { transform: translateY(1px); }
 .fo-job small { grid-column: 1 / -1; color: inherit; }
-.fo-job:disabled { background: #ded2b5; box-shadow: none; color: #5f4d33; opacity: 1; }
+/* An order that is shut has lost its red on a page, and its words stay readable. */
+.fo-job:disabled, .modal-body :is(.cta, .primary):is(:disabled, [aria-disabled="true"]) { background: #ded2b5; box-shadow: none; color: #5f4d33; opacity: 1; }
 .fo-active { padding: 9px 12px; border-radius: 10px; background: #f3dfb0; }
 .fo-note { margin: 7px 0; font: italic calc(15px * var(--ts, 1))/1.35 var(--display); }
 .fo summary { font-weight: 600; }
@@ -2584,7 +2585,7 @@ body.local-sky[data-weather="storm"] .weather-veil {background-color:#19233b25}
 .bids { width: 100%; border-collapse: collapse; } .bids :is(th, td) { padding: 3px 4px; border: 0; text-align: left; } .bids thead th { color: var(--muted); font-weight: 500; font-size: calc(13px * var(--ts, 1)); }
 .bids tbody tr:first-child th { padding-top: 10px; border-top: 1px solid var(--border); } .bids tbody tr:not(:first-child) th { font-weight: 500; }
 .bids button { width: 100%; min-height: 36px; padding: 4px 8px; }
-.inspector .bids thead th, .inspector .bids small { color: #cdbb98; }
+:is(.inspector, .walk-over) .bids :is(thead th, small) { color: #cdbb98; }
 .era-context { display:block; padding-inline:6px; font:normal calc(max(12px, var(--least)) * var(--ts, 1))/1.25 var(--sans); white-space:normal }
 
 /* Household and credit ledgers */
@@ -2635,7 +2636,7 @@ body[data-view]:not([data-view="city"]) .chart-tools [data-action="civic"] { dis
 #street-business { pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 28vh; overflow: auto; font-size: calc(14px * var(--ts, 1)); }
 #street-business > * { padding: 8px 12px; border-radius: 10px; }
 #street-business > button, #street-business > details > summary { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; font-weight: 600; }
-#street-business > details { padding-block: 0; } #street-business > details > summary { padding-block: 0; } #street-business > details[open] { flex: 1 0 100%; }
+#street-business > details { padding-block: 0; } #street-business > details > summary { padding-block: 0; } #street-business > details[open] { flex: 1 0 100%; padding-bottom: 10px; }
 /* how to play */
 .howto-part { margin-top: 14px; } .howto-part > summary { padding: 10px 0; min-height: 44px; font: calc(21px * var(--ts, 1)) var(--display); cursor: pointer; }
 .howto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
@@ -3076,7 +3077,7 @@ div:has(> #release-quantity) { display: flex; flex-wrap: wrap; justify-content: 
 .stage-card p { margin: 8px 0; font: 400 calc(18px * var(--ts, 1))/1.4 var(--display); }
 .stage-keys { display: grid; grid-template-columns: auto 1fr; gap: 9px 14px; margin: 16px 0 0; font-size: calc(14.5px * var(--ts, 1)); }
 .stage-keys dt { white-space: nowrap; } .stage-keys dd { margin: 0; }
-.stage kbd { color: #f4e3b8; display: inline-block; padding: 1px 7px; margin-right: 3px; border-radius: 3px; background: #3c3025; box-shadow: inset 0 -2px #0006; font: 600 max(12px, var(--least))/1.6 var(--sans); }
+.stage kbd { color: #f4e3b8; padding: 1px 7px; margin-right: 3px; border-radius: 3px; background: #3c3025; box-shadow: inset 0 -2px #0006; font: 600 max(12px, var(--least))/1.6 var(--sans); }
 #modal-body .story-link.alarm { color: #a3271c; } .story-link.alarm { font-weight: 600; }
 @media (pointer: fine) and (min-width: 900px) { .race-pad { display: none; } }
 
@@ -3103,7 +3104,7 @@ div:has(> #release-quantity) { display: flex; flex-wrap: wrap; justify-content: 
 
 .stage-plan { width: min(1000px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); --pad: 32px; padding: 0 var(--pad) 22px; background: #1d1610 linear-gradient(#2a2018, #17110c); color: #f1e4c6; overflow: auto; }
 .stage-plan > header, .founding > header { position: sticky; top: 0; z-index: 2; margin: 0 calc(-1 * var(--pad, 0px)) 16px; }
-:is(.stage-plan, .founding) > header .stage-kicker { margin: 0; color: #f6d9c4cc; font-weight: 400; letter-spacing: 0; text-transform: none; }
+:is(.stage-plan, .founding) > header .stage-kicker { margin: 0; color: #f6d9c4; font-weight: 400; letter-spacing: 0; text-transform: none; }
 :is(.stage-plan, .founding) .stage-close { width: 44px; height: 44px; flex: none; display: grid; place-content: center; color: inherit; }
 /* What starts it stays in sight, however long the page. */
 .stage-plan > .stage-choices { position: sticky; bottom: -22px; z-index: 1; margin: 14px 0 0; padding: 10px 0 14px; background: linear-gradient(#1b151000, #1b1510 14px); }
@@ -3279,7 +3280,7 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl .cta { box-shadow: var(--do-edge); }
 .pl .cta.plain { width: 100%; }
 .pl [aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
-.pl-why { color: var(--cinnabar) !important; }
+.pl-why { color: var(--cinnabar) !important; } :is(.inspector, .walk-over) .pl-why { color: #ffc9b8 !important; }
 .pl-card { scroll-margin-top: 76px; background: #fffaf0; border-radius: 12px; padding: 14px 16px 12px; margin-bottom: 14px; box-shadow: inset 0 0 0 1px var(--border); }
 .pl-card.grave { box-shadow: inset 0 0 0 2px var(--cinnabar); }
 .pl-card header { margin-bottom: 8px; }
@@ -3517,7 +3518,7 @@ button:disabled, button[aria-disabled="true"] { cursor: help; }
 @media (max-width: 560px) {
   /* In the street the town is what one came to see: deeds in one row that slides, words in small print. */
   .walk-over { width: calc(100vw - 20px); max-width: none; gap: 6px; }
-  #street-business { flex-wrap: nowrap; justify-content: flex-start; width: 100%; overflow-x: auto; scrollbar-width: none; } #street-business > button { flex: none; } #street-business > button:only-child { margin-inline: auto; } #street-business > :not(button) { flex: 0 0 82%; }
+  #street-business { flex-wrap: nowrap; justify-content: flex-start; align-items: flex-end; width: 100%; overflow-x: auto; scrollbar-width: none; } #street-business > button { flex: none; } #street-business > button:only-child { margin-inline: auto; } #street-business > :not(button) { flex: 0 0 82%; }
   .walk-stone { gap: 0; } .walk-stone .titulus { padding: 7px 14px; } .walk-stone figcaption { max-width: none; border-radius: 0 0 10px 10px; }
   .walk-seen { padding: 6px 12px; }
 }

@@ -545,7 +545,7 @@ function selectRural(s) {
   if (!started || viewLevel !== 'hinterland' && !(oneWorld() && viewLevel === 'city')) return;
   // A village of a subject or allied people: its dealings are with the town's envoys.
   if (s?.kind === 'people') { openPanel('realm:peoples'); return; }
-  if (viewLevel === 'city' && s) { selected = null; renderer.setSelected(null); $('#inspector').hidden = true; foldLenses(); }
+  if (viewLevel === 'city' && s) { letGo(); $('#inspector').hidden = true; foldLenses(); }
   ruralSelection = s; rural.selection = s; updateRuralInspector();
 }
 /** The folds that stand open on a card, by their headings, so that the card can be drawn anew without closing them. */
@@ -1654,7 +1654,7 @@ function privateTrade(look = 'class="act wide"', size = 26) {
 }
 function showUnit(info) {
   if (!info) { updateInspector(); return; }
-  selected = null; showReach(null); renderer.setSelected(null); foldLenses();
+  letGo(); foldLenses();
   renderUnit(info);
 }
 
@@ -1853,6 +1853,10 @@ function showReach(id, key, existing = false) {
   }
   return p;
 }
+/** Lets go of the parcel that was chosen, and of the colours of its reach. */
+function letGo() {
+  selected = null; showReach(null); renderer.setSelected(null);
+}
 function workDetails(p) {
   if (!p) return '';
   const label = p.basis === 'inactive' ? 'Inactive work — no service' : p.basis === 'nominal' ? 'Reach while supplied' : p.basis === 'fire' ? 'Protects from fire' : 'Reach';
@@ -1907,13 +1911,13 @@ function chooseTool(key) { patrolStart=null; clearance=null;
   if (!BUILDINGS[key]?.placeable) return;
   if (viewLevel !== 'city') setViewLevel('city');
   foldLenses();
-  cancelRoadPlan(); worksPlacement.cancel(); $('#placement').classList.remove('works-preview');
+  cancelRoadPlan(); worksPlacement.cancel(); showReach(null); $('#placement').classList.remove('works-preview');
   $('#placement').workMarkup = null;
   roadMode = ['road', 'bridge'].includes(BUILDINGS[key].role) && !remote.view && !remote.joining && !remote.token;
   blueprint = null; blueprintContext = null;
   if (panel) closePanel();
   tool = key;
-  if (tipTouch && isServiceWork(world, key)) { selected = null; renderer.setSelected(null); }
+  if (tipTouch && isServiceWork(world, key)) letGo();
   category = null;
   renderBuildTray();
   renderer.setTool(key);
@@ -2131,7 +2135,7 @@ function makeRoom(open) {
   document.body.classList.toggle('talking', open);
   if (open) {
     if (panel) closePanel(); if (tool) clearTool(); if (viewLevel !== 'city') setViewLevel('city');
-    selected = null; renderer.setSelected(null); $('#inspector').hidden = true;
+    letGo(); $('#inspector').hidden = true;
   }
   updateHUD(true);
 }
@@ -2240,7 +2244,7 @@ function startGame(candidate, generation, earlyScene) {
     prepareCountry(candidate, () => started && world === candidate && viewLevel === 'city' && !rural.model)
       .catch(error => recovery.error('countryside', error));
   }, 50);
-  paused = true; selected = null; tool = null;
+  paused = true; letGo(); tool = null;
   trend = { day: -1, samples: [] }; series = keptSeries(candidate);
   seenYears = candidate.living?.years.length || 0; dismissedTips.clear();
   lastEvent = world.events[0]?.id ?? -1; feastDay = world.day; comitiaSeen = lastPoll(world)?.day ?? 0;
@@ -2300,10 +2304,10 @@ const developmentInspection = new URLSearchParams(location.search).get('dev') ==
 recovery.joining = !developmentInspection;
 /** Puts another state of the same campaign in the place of the one on screen: after an undo, or after a fault. */
 function resume(restored) {
-  beginCampaignIntent(); world = restored; budget = phaseAt(booked(world)); selected = null;
+  beginCampaignIntent(); world = restored; budget = phaseAt(booked(world)); letGo();
   news.reset(world); renderer.distribution = null; lastEvent = world.events[0]?.id ?? -1; comitiaSeen = lastPoll(world)?.day ?? 0;
   $('#toasts').replaceChildren(); guideAt.key = null;
-  renderer.setSelected(null); renderer.setWorld(world); updateHUD(); paintGuide();
+  renderer.setWorld(world); updateHUD(); paintGuide();
 }
 /** Everything that changes a local campaign. A fault half way through leaves the town half changed: it is taken up again as the journal has it. */
 function journaled(w, op) {
@@ -3022,7 +3026,7 @@ function toggleWalk(on = !walking()) {
   document.body.classList.toggle('walk', on); document.body.classList.remove('indoors'); houseShown = '';
   $('#walk-bar').hidden = !on;
   $('.scales [data-action="walk"]').setAttribute('aria-pressed', String(on)); markScale();
-  selected = null; renderer.setSelected?.(null); if (!on) updateInspector();
+  letGo(); if (!on) updateInspector();
   hideTip(); hideHoverCard(); updateLandmarks(); walkShown = ''; updateWalk();
   if (on) { renderer.canvas.focus(); notify(`On foot — ${keyLabel(keyBindings.walk)} or Esc returns to the map`, false, 'walk'); }
 }
@@ -3179,9 +3183,9 @@ function updateWalk() {
   business.hidden=!lines.length;business.innerHTML=lines.join(' ');
   // Those with petitions wait at the magistrate's house by day, but for those who stand here: the street says so, and takes him there.
   const call = $('#walk-call'), waiting = !night && !at.raised && !lessonOf(world) && !remote.view && ownHouse(world, BUILDINGS) !== null ? petitionsToYou(world).filter(d => d.id !== by?.petition).length : 0; call.hidden = !waiting;
-  if (waiting) call.textContent = waiting === 1 ? 'A petitioner waits at your house' : `${waiting} petitioners wait at your house`;
+  if (waiting) call.innerHTML = ico('petition', 20) + (waiting === 1 ? 'A petitioner waits at your house' : `${waiting} petitioners wait at your house`);
   const way = $('#walk-door'); way.hidden = !door;
-  if (door) { const kind = door.kind === 'house' ? 'this house' : door.kind === 'horreum' ? 'the granary' : door.kind === 'templum' ? 'the sanctuary' : 'the tavern'; way.innerHTML = `<kbd>Enter</kbd> Go into ${kind}`; }
+  if (door) { const kind = door.kind === 'house' ? 'this house' : door.kind === 'horreum' ? 'the granary' : door.kind === 'templum' ? 'the sanctuary' : 'the tavern'; way.innerHTML = `${ico('door', 20)}Go into ${kind}<kbd>Enter</kbd>`; }
   $('#walk-keys p').innerHTML = WALK_HELP; $('.walk-leave').innerHTML = 'Back to the map<kbd>Esc</kbd>'; $('.walk-leave').dataset.action = 'walk';
   const seen = $('#walk-seen'); seen.hidden = !told; if (told) seen.innerHTML = `<b>${at.following?.fairSlot!==undefined ? 'At the stall · ' : at.following ? 'Walking with: ' : ''}${e(told.title)}</b>${e(told.text ?? '')}`;
   const stone = $('#walk-stone'); stone.hidden = !cut;
@@ -3614,7 +3618,7 @@ async function action(name, el = null) {
     case 'quiet-days': watched = marksOf(world); closePanel(); quiet = true; paused = false; updateHUD(); break;
     case 'close': closePanel(); break;
     case 'cancel-tool': clearTool(); break;
-    case 'deselect': patrolStart=null; clearance=null; selected = null; showReach(null); renderer.setSelected(null); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
+    case 'deselect': patrolStart=null; clearance=null; letGo(); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
     case 'unit-place': { const tile = Number(el.dataset.tile); renderer.selectUnit(null); selectTile(tile); break; }
     case 'confirm-work': confirmWorkPlacement(); break;
     case 'build-selected': if (worksPlacement.pending) confirmWorkPlacement(); else if (tool && selected !== null) commissionWork(selected); break;
@@ -4189,7 +4193,7 @@ document.addEventListener('keydown', ev => {
     else if (!$('#lens-list').hidden) action('lenses');
     else if (ruralSelection) action('close-rural');
     else if (viewLevel === 'world') $('#atlas-inspector').hidden = true;
-    else { selected = null; showReach(null); renderer.setSelected(null); updateInspector(); }
+    else { letGo(); updateInspector(); }
     ev.preventDefault(); ev.stopImmediatePropagation(); return;
   }
   // Capture before map listeners: an underlying focused canvas must not move

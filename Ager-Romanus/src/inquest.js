@@ -117,7 +117,7 @@ export function createInquest({ visit, cue, clock, world, issue }) {
       <section>
       <div data-business-clock></div>
       ${page ? `<p><b>${escapeHTML(page.district ?? 'Household accounts')}</b> · ${page.context}</p>
-        <div class="grain-row">${serial.map((n, i) => button('file-' + i, 'File ' + n, i === round || i > page.next ? 'disabled' : '')).join('')}</div>
+        <div class="grain-row">${serial.map((n, i) => button('file-' + i, 'File ' + n, i === round ? 'aria-pressed="true" disabled' : i > page.next ? 'disabled' : '')).join('')}</div>
         ${done ? '' : `<p>New evidence and a verdict each take one part of your day. Review and calculation are free.</p>
           ${blocked ? `<p role="status">${page.reason}</p>` : ''}`}` : ''}
       <p class="grain-lead">“Eight loads of <b>${file.size} modii</b> each,” swears the supplier. The clerk claims <b>${file.full}</b>. Your men find only <b>${file.sound}</b> sound modii.</p>

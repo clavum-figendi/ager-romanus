@@ -35,18 +35,19 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * **The country and the wide maps have the cards of the town**: the same frame, facts and buttons. A holding shows its farm, says who owns it and who rents it, and offers what can be done there. What cannot be done is folded away, each reason said once. A hamlet compares its five holdings in one table, where it had listed them twice.
 * A farm without a track says who carries its harvest, and why the town can lay none.
 * Graves, altars and milestones by the roads say what they are. The graves lie outside the walls, as the law of the Twelve Tables asks, and are no larger than people.
-* On foot there is one clock with one button to let the day run.
+* On foot there is one clock with one button to let the day run. The colours of a lens or of a building’s reach stay on the map, where they had hung across the street, and they go when you turn to a farm, a person or a road.
 * The tray of works stands between the small map and the clock. On a narrow screen the small map gives way while you build.
 * Carts, sentries, envoys and builders say in one sentence what they are doing, with a painting that fits.
 * The road inspector stays on the roads. A round of the night watch begins on its own page, “Walk from here to another street”, and the map asks where it turns back.
 * In an alarm your steward speaks of nothing else.
+* On a phone the painting on the card of a building fills its frame.
 * At every size of window nothing lies on anything else. On tablets and on phones held sideways the key of a lens, the finder of a farm, the card of a building and the clock had crowded one another.
 * The list of lenses gives way to the card of a parcel. Buttons, choices and fields are large enough for a thumb.
 * On foot, the keys are explained once and fold away at the first step, and what you can do where you stand is one row of equal buttons, each thing once. On a phone that lies on its side the pages have room for their text.
 
 **One look**
 
-* Orders are red, quiet ways are plain, and what is chosen is marked in one way: on the pages, over the scenes, at the races, on the boards and in battle. Every plan over a scene has the same head with its emblem, and closes at the same place.
+* Orders are red, quiet ways are plain, an order that is shut loses its red and keeps its words readable, and what is chosen is marked in one way: on the pages, over the scenes, at the races, on the boards and in battle. Every plan over a scene has the same head with its emblem, and closes at the same place.
 * Battle orders have signs, and so have the tools at the edge of every game and scene and the way back from it. Picture mode has the buttons of the town.
 * **Everybody in a list has his face**, the same as in the street: on Faces, in your household, among your kin, with the merchants and your friends at Rome. So have the heads of the leading houses. Young men look young.
 * Peoples on the border send envoys in the dress of their own country.
