@@ -48,7 +48,7 @@ const LONG = new Set([0, 2, 4, 7]); // March, May, Quinctilis, October keep None
 
 const ADJ = ['Martiae', 'Apriles', 'Maiae', 'Iuniae', 'Quinctiles', 'Sextiles', 'Septembres', 'Octobres', 'Novembres', 'Decembres', 'Ianuariae', 'Februariae', 'Intercalares', 'Intercalares priores', 'Intercalares posteriores'];
 const ABBR = ['Mart.', 'Apr.', 'Mai.', 'Iun.', 'Quinct.', 'Sext.', 'Sept.', 'Oct.', 'Nov.', 'Dec.', 'Ian.', 'Feb.', 'Interc.', 'Interc. pr.', 'Interc. post.'];
-const numeral = n => 'X'.repeat(Math.floor(n / 10)) + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n % 10];
+export const numeral = n => 'X'.repeat(Math.floor(n / 10)) + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n % 10];
 /** The month that follows in this civil year: the intercalary month after a shortened February, Caesar's two after November 46. */
 const following = c => c.month === 11 ? (c.added && !c.julian ? INTERCALARIS : 0) : c.month === INTERCALARIS ? 0 : c.month === 8 && c.added > 60 ? 13 : c.month === 13 ? 14 : c.month === 14 ? 9 : c.month + 1;
 

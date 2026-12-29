@@ -9,7 +9,7 @@ import { publicStock } from './logistics.js';
 import { HONOURS, dignitas, CHRONICLE, harvestDayOf, deedsFor, deedProgress, honourOf } from './living.js';
 import { personOf, titleIn } from './polity/state.js';
 import { regardWord } from './polity/regard.js';
-import { MONTHS, almanacForWorld } from './almanac.js';
+import { MONTHS, almanacDate, almanacForWorld } from './almanac.js';
 import { feria, feriaeAhead } from './house.js';
 import { calendarDisclosure } from './evidence-ui.js';
 import { moonOf, moonIcon } from './moon.js';
@@ -143,6 +143,10 @@ function skyCard(w) {
    <p class="vnote">The moon’s phase is the real one for this season of ${e(yearLabel((w.startYearBCE ?? 240) - Math.floor(w.day / 360)))}. The star signs are worked out for this town’s latitude, with the stars where the precession of the equinoxes had them then; the farm calendars give rounder dates, taken from Greek and Egyptian observers. See both from the street: <b>Street</b> in the map switch, after dark.</p></figure>`;
 }
 
+/** The day in full: as the town writes it, whose consulship it is at Rome, who is archon at Athens, and the Gregorian date. */
+export function dayCard(w, icon) {
+  const { roman, auc } = almanacDate(w.day, w.startYearBCE ?? 240); return `<div class="valm-now">${ico(icon, 56)}<span><strong>${e(roman)} ${auc} AUC</strong>${dateLinesOf(w).map(line => `<small>${e(line)}</small>`).join('')}</span></div>`;
+}
 function almanac(w) {
   const seasonal = almanacForWorld(w), now = seasonal.date, evidenced = seasonal.calendar.profile === 'mediterranean-v1';
   const harvestMonths = new Set((evidenced ? seasonal.calendar.crops.filter(c => (w.logistics?.crops || []).some(x => x.crop === c.id)).map(c => c.harvestDay) : (w.logistics?.crops || []).map(c => w.content?.crops?.[c.crop]).filter(Boolean).map(c => harvestDayOf(w, c))).map(d => Math.floor(d % 360 / 30)));
@@ -151,7 +155,7 @@ function almanac(w) {
   for (let d = first; d < first + 360; d++) { const f = feria(w, d); if (f) feasts[Math.floor((d - first) / 30)].push(f[2].replace(/^the /, '')); }
   const soon = feriaeAhead(w, 30), midway = MONTHS.map((_, i) => civilShort(civil(first + i * 30 + 15, w.startYearBCE, !w.options.constitutionRevision).month));
   const c = now.civil, feast = i => feasts[i].length ? feasts[i].join(', ') : 'No public feast';
-  return `<div class="valm-now">${ico(seasonal.month.icon, 56)}<span><strong>${e(now.roman)} ${now.auc} AUC</strong>${dateLinesOf(w).map(line => `<small>${e(line)}</small>`).join('')}</span></div>
+  return `${dayCard(w, seasonal.month.icon)}
   <p class="intro">${e(seasonal.month.work)}</p><p class="vfeast">${ico('festival', 18)}In the next 30 days: ${e(soon.length ? soon.map(([day, name]) => `${name.replace(/^the /, '')}, ${dayLabel(w, day)}`).join('; ') : 'no public feast')}.</p>
   ${evidenced ? cropYear(w, seasonal.calendar.crops) : ''}${skyCard(w)}
   <div class="valm">${MONTHS.map((m, i) => `<div class="vmon ${i === now.month ? 'now' : ''} ${harvestMonths.has(i) ? 'reap' : ''}">${ico(m.icon, 34)}<strong>${monthNames()[i].startsWith(midway[i].replace('.', '')) ? monthNames()[i] : `${midway[i]} <small>by the sun, ${monthNames()[i]}</small>`}</strong><p>${e(m.work)}</p><small>${ico('festival', 14)}${e(feast(i))}</small>${harvestMonths.has(i) ? `<b class="vreap">${ico('grain', 14)}Your estates reap</b>` : ''}</div>`).join('')}</div>

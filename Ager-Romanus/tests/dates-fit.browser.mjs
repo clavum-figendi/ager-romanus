@@ -1,6 +1,6 @@
 // A Roman date does not break in the middle, so it needs its room: every page of a town under its constitution and of one under the older
-// rules, new and after five hundred days, on two phones and a desk. No date sticks out of the box it stands in, and no page is wider than
-// the screen. What scrolls sideways by itself (a table) is let be.
+// rules, new and after five hundred days, on two phones and a desk. No date sticks out of the box it stands in, no page is wider than the
+// screen, and none says “undefined”. What scrolls sideways by itself (a table) is let be.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -13,6 +13,7 @@ const look = async key => {
     const n = walk.currentNode; if (!n.data.includes('\u00a0') || !n.parentElement.offsetParent) continue; const r = document.createRange(); r.selectNodeContents(n); const lines = [...r.getClientRects()].filter(q => q.width);
     for (let p = n.parentElement; p !== modal; p = p.parentElement) { if (inline(p)) continue; if (/auto|scroll/.test(getComputedStyle(p).overflowX)) break; const box = p.getBoundingClientRect(); if (lines.some(q => q.right > box.right + 1.5 || q.left < box.left - 1.5)) { out.push(`“${n.data.trim()}” sticks out of ${p.tagName.toLowerCase()}.${p.className}`); break; } }
   }
+  const slip = /.{0,40}(\b(undefined|NaN)\b|\[object).{0,20}/i.exec(modal.innerText); if (slip) out.push(`it says “${slip[0]}”`);
   if (body.scrollWidth > body.clientWidth + 1) out.push(`the page is ${body.scrollWidth - body.clientWidth} pixels too wide`); return out;
 };
 const browser = await chromium.launch(), found = [];

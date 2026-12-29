@@ -7,6 +7,7 @@ import { LESSONS } from '../src/lessons.js';
 import { hearingDue, hearingParts, hearingVenue, hearingView, settledHearings, HEARING_INTERVAL } from '../src/polity/hearing.js';
 import { hearingList, ORIGINAL_HEARINGS } from '../src/polity/local-testimony.js';
 import { HEARINGS } from '../src/polity/hearing-stories.js';
+import { hearingHTML, hearingLink } from '../src/hearing-ui.js';
 import { HOUSE, personOf, purse, you } from '../src/polity/state.js';
 import { tie } from '../src/polity/people.js';
 import { book, freeParts } from '../src/polity/desk.js';
@@ -63,7 +64,7 @@ test('each case can be heard once, a late answer waits, and the next hearing ope
   const total = hearingView(w).total;
   for (let n = 1; n <= total; n++) {
     const h = hearingView(w);
-    assert.equal(h.number, n);
+    assert.equal(h.number, n); for (const html of [hearingLink(w, h), hearingHTML(w, h)]) assert.match(html, /Private hearing · [IVX]+ (\/|of) [IVX]+</, 'numbered to the last');
     assert.ok(!kinds.has(h.kind));
     kinds.add(h.kind);
     const stale = h.choices[0].command;
@@ -92,7 +93,7 @@ test('each case can be heard once, a late answer waits, and the next hearing ope
     advance(w, 1);
     assert.equal(command(w, stale).ok, false);
   }
-  assert.equal(hearingView(w).stage, 'end');
+  assert.equal(hearingView(w).stage, 'end'); assert.doesNotMatch(hearingHTML(w, hearingView(w)), /undefined/);
   assert.equal(validateWorld(w), true);
   assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
 });

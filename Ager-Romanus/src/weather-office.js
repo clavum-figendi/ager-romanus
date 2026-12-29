@@ -9,6 +9,7 @@ import {dayLength} from './roman-day.js';
 import {latitudeOf} from './scene-scale.js';
 import {dayLabel,escapeHTML as e} from './view.js';
 import {ico} from './icons.js';
+import {dayCard} from './panel-visuals.js';
 
 export const skyName=d=>d.snow?'Snow':d.frost?'Frost':({fair:'Fair',dry:'Dry',rain:'Rain',storm:'Storm'})[d.sky];
 const wind=d=>['Light','Steady','Brisk','Strong'][d.breeze]+' '+windNames[d.wind];
@@ -36,6 +37,7 @@ export function openWeather(body,w,state,issue,town){
  <b>${skyName(today)} today</b>
  <span>${wind(today)} wind · ${hourLength(daylight.hourMinutes)}</span>
  </header>
+ ${dayCard(w,'clepsydra')}
  <div class="wf-days" aria-label="Select first working day">${weather.map((d,i)=>`<button data-delay="${i}" aria-pressed="${i===delay}" title="${wind(d)} wind · Begin work ${when(w.day+i+1)}">
  ${ico(d.sky==='dry'?'drought':d.sky,29)}<span>${tile(w,w.day+1+i)}<small>${skyName(d)} · ${windNames[d.wind]}</small></span></button>`).join('')}</div>
  <div class="fo-layout">

@@ -2541,6 +2541,8 @@ body.local-sky[data-weather="storm"] .weather-veil {background-color:#19233b25}
 .wf .fo-key {gap:6px 12px}
 .wf .fo-facts {margin:4px 0}
 .wf-note {font:italic calc(16px * var(--ts, 1))/1.35 var(--display);margin:6px 0}
+/* A tap on the date opens this page: a finger has no hover to ask whose consulship it is. */
+.wf .valm-now {margin:10px 0 0} @media (hover: hover) {.wf .valm-now {display:none}}
 .wf-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
 .wf-days button {display:grid;justify-items:center;align-content:start;text-align:center;gap:1px;padding:7px 2px;border-radius:5px;color:#51301c;background:#fff0d3;border:1px solid #ae9363;font:bold calc(15px * var(--ts, 1)) var(--display)}
 .wf-days small {display:block;font:calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans)}
