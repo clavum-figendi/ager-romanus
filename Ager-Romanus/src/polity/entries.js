@@ -7,7 +7,7 @@ import { AFFAIRS, AFFAIR_NAMES, affairIn, affairs, bodyDef, holdersOf, isOffice,
 import { listed, lower, upper } from '../kernel.js';
 import { PURPOSES } from './purposes.js';
 import { FATES } from './fates.js';
-import { MATTERS } from './matters.js';
+import { matterOf } from './desk.js';
 import { TALK } from './regard.js';
 import { INTERESTS } from './people.js';
 
@@ -55,8 +55,8 @@ function decree(w, id) {
 /** Matters of the older modules, by what they are about. */
 const PETITION = 'Somebody has come with a request, and somebody has to answer it.';
 function matter(w, id) {
-  const m = Object.hasOwn(MATTERS, id) ? MATTERS[id] : null, whose = m?.affair === 'house' || m?.home;
-  return { ...e('A matter', m ? whose ? 'It is yours, and nobody else can settle it for you unless you have told him to.' : `It belongs to ${Object.hasOwn(AFFAIR_NAMES, m.affair) ? affairIn(m.affair) : 'the town'}, and goes to whoever holds that affair.` : PETITION, 'Each answer has its price and its friends. Some can only be given by somebody who has gone to look.', m?.steps ? 'It comes in several steps, and each remembers the one before.' : 'If nobody does anything, it takes its course on the day that is written above it.', 'desk', 'The desk'), source: m?.source ?? null };
+  const m = matterOf(id) ?? null, whose = m?.affair === 'house' || m?.home;
+  return { ...e('A matter', m ? m.personal ? 'It is no business of the town. They want you, and nobody who looks after your house for you.' : whose ? 'It is yours, and nobody else can settle it for you unless you have told him to.' : `It belongs to ${Object.hasOwn(AFFAIR_NAMES, m.affair) ? affairIn(m.affair) : 'the town'}, and goes to whoever holds that affair.` : PETITION, 'Each answer has its price and its friends. Some can only be given by somebody who has gone to look.', m?.steps ? 'It comes in several steps, and each remembers the one before.' : 'If nobody does anything, it takes its course on the day that is written above it.', 'desk', 'The desk'), source: typeof m?.source === 'string' ? m.source : null };
 }
 
 // ── What can be ordered ──

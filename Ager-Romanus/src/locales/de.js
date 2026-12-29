@@ -7796,6 +7796,7 @@ export default {
   "It is moved by need, by interest, and by who is a friend of whoever speaks.": "Entscheidend sind die Notlage, der eigene Vorteil und die Freunde des Redners.",
   "It is night, and your door is shut. They come again at daybreak.": "Es ist Nacht, und deine Tür ist zu. Bei Tagesanbruch kommen sie wieder.",
   "It is no business of the army’s": "Das geht das Heer nichts an",
+  "It is no business of the town. They want you, and nobody who looks after your house for you.": "Die Stadt geht es nichts an. Sie wollen dich und niemanden, der für dich nach deinem Haus sieht.",
   "It is not enough.": "Das reicht nicht.",
   "It is not for sale": "Es steht nicht zum Verkauf",
   "It is not her son’s hand. The writer has pressed hard where he did not know how to put it.": "Das ist nicht die Handschrift ihres Sohnes. Wo der Schreiber nicht wusste, wie er es ausdrücken sollte, hat er fest aufgedrückt.",

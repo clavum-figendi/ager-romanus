@@ -19,10 +19,17 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 
 **One course**
 
-* The six lessons, the guide of the first year and the first cases are one course in eleven chapters, played in your own town: somebody at your door, your day, your people, what the town needs, bread and money, your land, right and wrong, works, the wider world, a watch, an office. Each opens the parts of the game that it is about. The control to press next is lit.
+* The six lessons and the guide of the first year are one course in eleven chapters, played in your own town: somebody at your door, your day, your people, what the town needs, bread and money, your land, right and wrong, works, the wider world, a watch, an office. Each opens the parts of the game that it is about. The control to press next is lit.
 * A full day no longer blocks a step: it is set down for tomorrow, and the course says so.
 * Every town has a public work to ask for or to bring, also where others let the contracts. What somebody builds because you asked for it counts as yours.
 * The prepared mornings remain, to practise one thing.
+
+**People with business of their own**
+
+* The first cases of a campaign, a private dispute, a bargain and the short measure, had stood on the opening page and then waited in a corner of the day. **They now come to you like everybody else:** two households wait by the farm track, a broker is at your door before the stalls open, a seller and a buyer cannot agree on seven sacks. You hear them face to face, and your first answer leads on to the hearing, the goods or the store.
+* The disputes, nine to twelve of them in each town, the wares of the market and the four sales are spread over the years of a campaign. Each has its season: a lamb is quarrelled over when lambs are born, a cistern in the dry months, a cargo while ships sail, a debt at the beginning of the month. The town’s own bargain and its own dispute come first, in the opening weeks. No two games bring them on the same days.
+* Whoever is sent away remembers it. Whoever waits in vain goes to somebody else. Nobody who looks after your house can answer for you.
+* Your judgements stand among the things you have left behind.
 
 **What you do leaves its mark**
 
@@ -52,15 +59,21 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 
 * Copia in the streets of Thurii (193 BCE, and again in the winter of Spartacus, 72), Luna on the Macra (177), Aleria under Sulla’s soldiers (81), Buthrotum, which nobody wanted (43), and Turris Libisonis among the towers of Sardinia (41). Each has its paintings, its music and matters of its own, thirty in all. Their texts are in English for now.
 
+* **Buthrotum has its long bridge.** Most of its fields lie beyond the channel, and no road had led there. The bridge that carried the road to the plain is dated to the colony’s first decades; here it stands from the start, in timber, and every road reaches the forum. The ferryman has an opinion about it.
+
 **Put right**
 
 * **The page could stand still for good** when two faces came to lie over one another on the map, at one place in fifty: rounding put one a hair over the other again and again. On phones the way out into the country often did it. They now stand side by side at once.
+* **The names of the hamlets stand where they belong.** The shore of the lagoon had been written inland and the farms across the channel on the near side. A hamlet is now five farms that lie together, and bears the name that fits its ground.
+* Where nothing is to move, in a quiet setting of the game or of the device, the names in what people say to your face could not be seen.
+* What a card calls certain is tried more often before it says so.
 * The card of a hamlet or farm no longer has its way out under the button of the town reports, and keeps it in sight while you read on.
 * At Malaca the voting groups voted at once and were read out by lot. The note had said that they voted one after another.
 * On a phone no page is wider than the screen, in any language. The desk had run far over the edge in Greek, German and French.
 * What Rome asks for a colony’s soldiers is what the petition says, and goes by the lists of the new year. It had grown with every family that arrived while the letter lay on the desk.
 * A landed family that sets up a shop pays for it alone. Yours had paid a share of every one.
 * A small grumble no longer counts as an unfair judgement: whoever pays the soldiers loses nothing by it. Seeing to public money makes a man of business of you, not a farmer.
+* A soldier comes “from the river fields”, seed goes “to the hill farms”, and several farms “are raided”.
 * A ride out on the very first day is remembered.
 * Where nobody in town may bring a proposal, the page says who may, instead of offering people who always refuse. Those who can be asked stand in the order of how willing they are.
 * A name from an extension can no longer put markup into the page of the wider world.

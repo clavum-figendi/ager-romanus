@@ -119,12 +119,11 @@ function step(w, m, ctx) {
 }
 /** What the town says of a thing that was put, when nobody counted heads. */
 const inTheStreet = (w, m) => voicesOn(w, m, w.people.filter(p => p.where === 'town' && !p.roles.includes('roman') && (p.roles.includes('council') || p.roles.includes('broker'))).map(p => ({ person: p.id, weight: opinion(w, p, m) })));
-const yours = ofYours;
 function refuse(w, m, id, ctx, result = null, silent = false) {
   motionOver(w, m); const p = PURPOSES[m.terms.purpose];
-  if (yours(w, m)) voted(w, m, { passed: false, result, judge: isOffice(w, id) ? actorFor(w, [id]) ?? id : id, voices: result ? m.voices : inTheStreet(w, m) });
-  if (yours(w, m) && silent) ctx.report('politics', `No answer: ${lower(p.name)}`, `${upper(isOffice(w, id) ? nameOf(w, actorFor(w, [id]) ?? id) : theTitle(w, id))} ${isOffice(w, id) ? 'says' : 'say'} nothing about it, and the messenger has stopped asking. Another man will sit there next year. A friend at Rome might be heard sooner, and what you pay for yourself needs no answer.`, 'significant');
-  else if (yours(w, m)) ctx.report('politics', `Refused: ${lower(p.name)}`, `${upper(theTitle(w, id))} will not have it.${result ? ` ${result.against} against, ${result.for} for. ${voices(w, result, -1)}`.trimEnd() : ''}`, 'significant');
+  if (ofYours(w, m)) voted(w, m, { passed: false, result, judge: isOffice(w, id) ? actorFor(w, [id]) ?? id : id, voices: result ? m.voices : inTheStreet(w, m) });
+  if (ofYours(w, m) && silent) ctx.report('politics', `No answer: ${lower(p.name)}`, `${upper(isOffice(w, id) ? nameOf(w, actorFor(w, [id]) ?? id) : theTitle(w, id))} ${isOffice(w, id) ? 'says' : 'say'} nothing about it, and the messenger has stopped asking. Another man will sit there next year. A friend at Rome might be heard sooner, and what you pay for yourself needs no answer.`, 'significant');
+  else if (ofYours(w, m)) ctx.report('politics', `Refused: ${lower(p.name)}`, `${upper(theTitle(w, id))} will not have it.${result ? ` ${result.against} against, ${result.for} for. ${voices(w, result, -1)}`.trimEnd() : ''}`, 'significant');
 }
 /** The people whose voices settled a vote, in words. */
 export function voices(w, result, side) { const names = result.names.filter(n => n.side === side).slice(0, 3).map(n => personOf(w, n.person)?.name).filter(Boolean); return names.length ? `${names.join(', ')} spoke ${side > 0 ? 'for' : 'against'} it.` : ''; }
@@ -135,7 +134,7 @@ function decree(w, m, ctx) {
   gov(w).decrees.push(d); drop(gov(w).decrees, 64, x => x.closed);
   const who = affairs(w)[affair].carryOut.map(x => theTitle(w, x)).join(' or ');
   log(w, proposer, affair, terms.purpose);
-  if (yours(w, m)) { deed(w, `${p.name}: it was decreed because you ${proposer === you(w) ? 'brought it' : 'had it brought'}.`, true, 6 + budget / 60); const last = table(w, affair, fund).at(-1); voted(w, m, { passed: true, result: m.last ?? null, judge: isOffice(w, last) ? actorFor(w, [last]) ?? last : last, voices: m.last ? m.voices : inTheStreet(w, m) }); }
+  if (ofYours(w, m)) { deed(w, `${p.name}: it was decreed because you ${proposer === you(w) ? 'brought it' : 'had it brought'}.`, true, 6 + budget / 60); const last = table(w, affair, fund).at(-1); voted(w, m, { passed: true, result: m.last ?? null, judge: isOffice(w, last) ? actorFor(w, [last]) ?? last : last, voices: m.last ? m.voices : inTheStreet(w, m) }); }
   if (proposer === you(w) || rights(w, you(w), affair).carry) ctx.report('politics', `Decreed: ${lower(p.name)}`, `${budget ? `Up to ${tally(budget, 'coins')}` : 'No money'}${terms.limit ? ` and ${terms.limit} grain` : ''}, until ${dayText(w, d.until)}.${who ? ` It is for ${who} to carry out.` : ''}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ''}`, 'significant');
   return d;
 }

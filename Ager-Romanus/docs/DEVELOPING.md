@@ -7,7 +7,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 | | |
 |---|---|
 | `src/sim.js` | The rules’ front door: `createWorld`, `command`, `advance`, `saveWorld`, `stateHash` |
-| `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `hearing*.js` private disputes, `seal*.js` bargains, `walkabout.js` the forum before a vote |
+| `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `private-matters.js` when people bring their own disputes, bargains and short sales to your door, `hearing*.js`, `seal*.js` and `inquest.js` what comes of them, `walkabout.js` the forum before a vote |
 | `src/polity/shops.js`, `src/private-trade.js` | Shops of the townspeople: who opens one, where and why, and what the traders buy, make and sell with their own purse (`TRADE`) beside the town’s (`TOWN`) |
 | `src/outcome.js`, `src/prospect.js` | What an order would do, tried in copies of the town; who would vote how. Nothing is moved, and nothing told that the player cannot know |
 | `src/signs.js`, `src/outcome-ui.js`, `src/about.js`, `src/about-ui.js` | One sign for each thing that an answer can move, the words under an answer, and the card behind every answer, name, figure and measure |

@@ -7445,6 +7445,7 @@ export default {
   "It is moved by need, by interest, and by who is a friend of whoever speaks.": "Multum valent necessitas, utilitas et amicitiae eius qui verba facit.",
   "It is night, and your door is shut. They come again at daybreak.": "Nox est, et ianua tua clausa est. Prima luce redibunt.",
   "It is no business of the army’s": "Nihil ad exercitum pertinet",
+  "It is no business of the town. They want you, and nobody who looks after your house for you.": "Ad oppidum non pertinet. Te volunt, neque quemquam qui domum tuam pro te curat.",
   "It is not enough.": "Non satis est.",
   "It is not for sale": "Non est venale",
   "It is not her son’s hand. The writer has pressed hard where he did not know how to put it.": "Manus filii eius non est. Qui scripsit gravius stilum pressit ubi nesciebat quo pacto diceret.",

@@ -5,7 +5,7 @@ The town, its country and the street are one scene, in parcels, seen through one
 ## The land
 
 * `landform.js` lays the measured relief of each real town (`content/geography/landforms.js`, made by `tools/build-landforms.mjs`) round the 96 × 96 parcels of the rules, and gives one height for every point out to the horizon. Bearings are true. Distances are drawn together: near the town a parcel stands for 26 to 110 metres, at `r` parcels for `1 + (r/330)²` times as much. Heights are 1.75 times natural.
-* `country-land.js` cuts it into rings that grow coarser with distance, with water, rivers, roads, woods, farms and neighbouring towns. `land-names.js` names what is seen. `country-life.js` puts ships and carts on it.
+* `country-land.js` cuts it into rings that grow coarser with distance, with water, rivers, roads, woods, farms and neighbouring towns. `land-names.js` names what is seen, and `hamlet-plan.js` settles which hamlet bears which name of the books. `country-life.js` puts ships and carts on it.
 * **Nothing in the simulation may read `landform.js`.** Its shape may not depend on houses or roads, or the ground would move under them.
 
 ## A picture

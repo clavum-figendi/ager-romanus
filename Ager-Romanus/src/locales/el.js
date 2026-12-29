@@ -7445,6 +7445,7 @@ export default {
   "It is moved by need, by interest, and by who is a friend of whoever speaks.": "Επηρεάζεται από την ανάγκη, το συμφέρον και τις φιλίες του ομιλητή.",
   "It is night, and your door is shut. They come again at daybreak.": "Είναι νύχτα και η πόρτα σου είναι κλειστή. Θα ξανάρθουν τα χαράματα.",
   "It is no business of the army’s": "Δεν πέφτει λόγος στον στρατό",
+  "It is no business of the town. They want you, and nobody who looks after your house for you.": "Δεν αφορά την πόλη. Θέλουν εσένα, και όχι κάποιον που φροντίζει το σπίτι σου για λογαριασμό σου.",
   "It is not enough.": "Δεν είναι αρκετό.",
   "It is not for sale": "Δεν είναι προς πώληση",
   "It is not her son’s hand. The writer has pressed hard where he did not know how to put it.": "Δεν είναι τα γράμματα του γιου της. Όποιος έγραψε πίεζε δυνατά τη γραφίδα όπου δεν ήξερε πώς να το πει.",

@@ -7796,6 +7796,7 @@ export default {
   "It is moved by need, by interest, and by who is a friend of whoever speaks.": "Les besoins, les intérêts et les amitiés de celui qui prend la parole pèsent dans la balance.",
   "It is night, and your door is shut. They come again at daybreak.": "Il fait nuit et votre porte est fermée. Ils reviendront au lever du jour.",
   "It is no business of the army’s": "Cela ne regarde pas l’armée",
+  "It is no business of the town. They want you, and nobody who looks after your house for you.": "Cela ne regarde pas la ville. C’est vous qu’ils veulent, et non celui qui s’occupe de votre maison à votre place.",
   "It is not enough.": "Ce n’est pas assez.",
   "It is not for sale": "Il n’est pas à vendre",
   "It is not her son’s hand. The writer has pressed hard where he did not know how to put it.": "Ce n’est pas l’écriture de son fils. Le scribe a appuyé fort aux endroits où les mots lui manquaient.",

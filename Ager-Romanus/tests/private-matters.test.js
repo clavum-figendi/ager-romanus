@@ -57,6 +57,7 @@ test('a dispute is heard from the first answer on, and whoever is sent away reme
   assert.ok(traces(w).some(t => t.title === hearingView(w).title), 'the judgement itself is remembered');
   const before = [man, other].map(id => tie(personOf(sent, id), HOUSE)), no = reply(sent, sent.desk.cases.find(x => x.id === c.id), 'away');
   assert.equal(sceneAfter(sent, no), null); assert.equal(hearingView(sent), null);
+  for (const other of [{ type: 'polity.inspect', district: 0 }, { type: 'polity.case', case: 'case-999', way: 'decide', option: 'first', person: '' }, { type: 'polity.case', case: c.id, way: 'go', option: '', person: '' }]) assert.equal(sceneAfter(w, other), null, 'every other order leads nowhere');
   assert.deepEqual([man, other].map(id => tie(personOf(sent, id), HOUSE)), before.map(n => n - 3));
 });
 

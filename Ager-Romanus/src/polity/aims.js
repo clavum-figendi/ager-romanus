@@ -11,7 +11,7 @@ const aim = (id, text, today, goal, from = 0) => { const now = w => w.day >= fro
 const homes = w => FACTS['settler-households'](w);
 /** Everyone's: bread, a name, people. */
 const COMMON = [
-  aim('bread', 'After the first year, see that the poorest eat at least four fifths of what they need', poorFood, 80, 360),
+  aim('bread', 'After the first year, see that the poorest eat at least four fifths of what they need', w => poorFood(w), 80, 360),
   aim('name', 'Be respected: a standing of 55', w => personOf(w, you(w))?.standing ?? 0, 55),
   aim('friends', 'Have five friends, or people who owe you something', w => w.people.filter(p => p.household !== HOUSE && (tie(p, HOUSE) >= 25 || debtsOf(w, p.id).some(o => o.creditor === you(w)))).length, 5),
 ];

@@ -3,7 +3,7 @@
 // They bring their dispute to your door (private-matters.js); what is written here begins when you hear them.
 import { dice } from '../kernel.js';
 import { dayText } from '../civil-calendar.js';
-import { lessonOf } from '../lessons.js';
+import { isLesson } from '../lesson-seeds.js';
 import { HOUSE, inTown, personOf, purse, you } from './state.js';
 import { changeTie, owe } from './people.js';
 import { mood } from './kit.js';
@@ -32,7 +32,7 @@ const truth = (w, c) => dice(w, 'hearing-' + c.kind, 0, 2);
 const verdict = (w, c) => c.plea === 'split' || c.plea === 'accord' ? 0 : PLEA.indexOf(c.plea) === truth(w, c) ? 1 : -1;
 const last = w => w?.constitution?.hearings?.at(-1);
 /** The dispute that you are hearing, or have closed in the last days. */
-const begun = w => { const c = lessonOf(w) ? null : last(w); return c && (!c.reply || w.day < c.closed + HEARING_INTERVAL) ? c : null; };
+const begun = w => { const c = isLesson(w) ? null : last(w); return c && (!c.reply || w.day < c.closed + HEARING_INTERVAL) ? c : null; };
 export const hearingDue = w => {
   const c = last(w);
   return c && !c.reply ? c.due : null;
@@ -76,7 +76,7 @@ function sequence(w, revision, previous) {
 
 // The first visit is an ordinary read. Only an answer writes a record to the campaign.
 function current(w, revision = 2) {
-  if (!w?.constitution || lessonOf(w)) return null;
+  if (!w?.constitution || isLesson(w)) return null;
   const prev = last(w), chain = w.constitution.hearings ?? [];
   if (prev && (!prev.reply || w.day < prev.closed + HEARING_INTERVAL)) return prev;
   const kind = sequence(w, revision, prev).find(k => !chain.some(c => c.kind === k));

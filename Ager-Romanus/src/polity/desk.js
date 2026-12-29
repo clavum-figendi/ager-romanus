@@ -27,7 +27,7 @@ import { callToArms, partSource } from './raids.js';
 import { deed, fades, suffers, thanked } from './absence.js';
 import { PURPOSES } from './purposes.js';
 import { TOWN_MATTERS } from './matters-town.js';
-import { privateDay } from './private-matters.js';
+import { PRIVATE_MATTERS, privateDay } from './private-matters.js';
 
 const gov = w => w.constitution;
 // ── The day ── four parts: dawn, morning, afternoon, evening. Costs are whole parts, taken when something begins.
@@ -67,7 +67,9 @@ const TALES = Object.entries({ ...CALLERS, ...TOWN_MATTERS });
 // Tales are scheduled by tell(), and their opens() always returns false.
 const DATED = TALES.filter(([, m]) => m.dated);
 const DAILY = Object.entries(MATTERS).filter(([, m]) => !m.tale);
-export const matter = c => c.kind === 'petition' ? null : MATTERS[c.kind];
+/** A matter by its kind, out of the catalogue of the town or of what people bring for themselves; undefined where there is none. */
+export const matterOf = kind => (Object.hasOwn(MATTERS, kind) ? MATTERS : Object.hasOwn(PRIVATE_MATTERS, kind) ? PRIVATE_MATTERS : {})[kind];
+export const matter = c => c.kind === 'petition' ? null : matterOf(c.kind);
 const stepOf = c => matter(c)?.steps?.[c.step] ?? matter(c);
 const petitionOf = (w, c) => c.kind === 'petition' ? w.decisions.find(d => d.id === c.data.decision) ?? null : null;
 /** What can be done: a fixed list, or one made from the matter itself (the bids for a contract). */
@@ -127,7 +129,7 @@ export const isYours = (w, c) => c.owner === you(w);
 /** Matters another settles and you may speak to. */
 export const mayspeak = (w, c) => { const a = affairNow(w, c); return a !== 'house' && !isYours(w, c) && (personOf(w, you(w))?.roles.includes('council') || rights(w, you(w), a).propose || gov(w).phase === 'roman-rule'); };
 export function open(w, kind, data, ctx, scene = null) {
-  const m = MATTERS[kind], cause = `${kind}:${w.day}`; if (w.desk.cases.some(c => c.state !== 'settled' && c.kind === kind)) return null;
+  const m = matterOf(kind), cause = `${kind}:${w.day}`; if (w.desk.cases.some(c => c.state !== 'settled' && c.kind === kind)) return null;
   const c = { id: `case-${gov(w).nextCase++}`, kind, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: '', place: '', opened: w.day, due: w.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: '', households: [], witnesses: [], facts: [], state: 'open', outcome: null, step: 0, seen: false, word: null, data: { ...(m.data?.(w) ?? {}), ...data, ...scene } };
   c.place = placeName(w, c); note(w, kind, scene?.stage);
   c.petitioner = Object.values(c.data).find(v => typeof v === 'string' && personOf(w, v)) ?? null; c.witnesses = Object.values(c.data).filter(v => typeof v === 'string' && personOf(w, v)).slice(0, 4);

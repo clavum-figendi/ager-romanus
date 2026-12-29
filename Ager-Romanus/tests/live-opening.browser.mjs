@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
-import { firstHearing } from './helpers/welcome.mjs';
+import { enter } from './helpers/welcome.mjs';
 const browser = await chromium.launch({ args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
 const errors = [];
 try {
@@ -26,11 +26,13 @@ try {
   await page.locator('.openings input').fill('Tarraco 197');
   await click('.openings [data-choose]');
   await click('[data-action=new]');
-  await firstHearing(page);
+  await enter(page);
   assert.equal(await page.evaluate(()=>__AGER__.snapshot().constitution.id), 'tarraco-197');
-  await click('[data-hear="0"]');
+  await page.evaluate(()=>__AGER__.open('desk'));
+  await click('#modal-body [data-action=inquest]');
+  await click('[data-inquest=read-1]');
   assert.equal(await page.evaluate(()=>__AGER__.clock().part), 'Morning');
-  await click('.hearing [data-leave]');
+  await click('[data-inquest=close]');
   await page.waitForSelector('#opening-vista canvas');
   await click('.scales [data-action=walk]');
   await page.waitForFunction(()=>__AGER__.walk() !== null);
@@ -49,5 +51,5 @@ try {
   const at = await page.evaluate(()=>__AGER__.walk());
   assert.deepEqual([at.x,at.z,at.heading],[after.x,after.z,after.heading]);
   assert.deepEqual(errors,[]);
-  console.log('PASS Hearing, clock and street controls before the GPU completes, same position in 3D.');
+  console.log('PASS Inquest, clock and street controls before the GPU completes, same position in 3D.');
 } finally { await browser.close(); }

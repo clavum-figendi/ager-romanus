@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
-import { pickCampaign, firstHearing } from './helpers/welcome.mjs';
+import { answerTo, enter, pickCampaign, waitFor } from './helpers/welcome.mjs';
 import { stateHash } from '../src/sim.js';
 import { startCampaign } from '../src/new-campaign.js';
 
@@ -25,12 +25,15 @@ try {
   await click('[data-action=new]');
   await page.waitForSelector('dialog.arrival');
   assert.equal(await page.evaluate(()=>__AGER__.hash()),stateHash(startCampaign('sinope-45',{seed:417})));
-  await firstHearing(page);
+  await enter(page);
+  const came = await waitFor(page,'two-stories',40);
   assert.equal((await clock()).part,'Dawn');
-  await click('.hearing [data-clock=toggle]');
+  await click('#modal [data-clock=toggle]');
   const running = await clock();
   await page.waitForFunction(t=>__AGER__.clock().fraction>t,running.fraction);
-  await click('[data-hear="0"]');
+  // The answer at the desk leads on to the hearing, on the same clock.
+  await answerTo(page,'first').click();
+  await page.waitForSelector('dialog.hearing[open]');
   assert.equal((await clock()).part,'Morning');
   assert.equal((await clock()).paused,false);
   await click('.hearing [data-leave]');
@@ -49,7 +52,7 @@ try {
   assert.equal(await page.locator('dialog.hearing [aria-current]').textContent(),'Inquiry');
   assert.equal(await page.locator('[data-hear="0"]').getAttribute('aria-disabled'),'true');
   await click('.hearing [data-clock=next]');
-  assert.equal((await clock()).day,1);
+  assert.equal((await clock()).day,came+1);
   assert.equal((await clock()).paused,true);
   await click('[data-hear="0"]');
   await click('[data-hear="0"]');
@@ -57,7 +60,7 @@ try {
   await click('.hearing [data-clock=toggle]');
   // A return while already reading updates the open leaf, without forced
   // pause or a second dialog. No user request to fast-forward was made.
-  for (let i=1;i<due;i++) await click('.hearing [data-clock=next]');
+  for (let i=came+1;i<due;i++) await click('.hearing [data-clock=next]');
   assert.equal(await page.locator('dialog.hearing[open]').count(),1);
   assert.equal(await page.locator('dialog.hearing [aria-current]').textContent(),'Return');
   assert.equal((await clock()).paused,false);

@@ -2,7 +2,7 @@
 // the town's stock and its officers; what you rule stays with those whom it concerns. Only a new examination or a ruling uses time.
 import { dice } from '../kernel.js';
 import { grainCase, priceOf, rulings, verdictPoints, findings } from '../grain-case.js';
-import { lessonOf } from '../lessons.js';
+import { isLesson } from '../lesson-seeds.js';
 import { HOUSE, fit, inTown, nameOf, personOf, you } from './state.js';
 import { changeTie, owe } from './people.js';
 import { known } from './tale-kit.js';
@@ -67,7 +67,7 @@ const change = score => score || -2;
 /** Recover all progress from successful orders, including the last signed file
  * after a save. A requested file may be reviewed but never sealed twice. */
 export function inquestView(w, requested) {
-  if (!w?.constitution || lessonOf(w)) return null;
+  if (!w?.constitution || isLesson(w)) return null;
   const records = Array.from({ length: 4 }, (_, round) => ({
     round, file: consignment(w, round), clues: new Set(), verdict: null, amount: null, ruling: null, score: 0,
   }));
