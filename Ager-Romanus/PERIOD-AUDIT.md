@@ -68,6 +68,13 @@ The twelve feasts that a council votes money for stay as they were (`FERIAE` in 
 | How many wear a wreath, a cap or white | | Invented. |
 | The pictures of the feasts | Taken of the scenes in the game itself (`tools/render-feast-plates.mjs`) and worked into brushwork. | They show what the game shows, and nothing more. |
 
+### Pigs, hens and geese
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Pigs by the farms and gardens, geese by the water, hens at the doors | Varro, *On Farming* 2.4, 3.9 and 3.10; Cato 89 on fattening hens and geese, 162 on salting hams. | Attested on farms. That they walked about in the streets of a town is inferred. |
+| Dark and bristled, not pink | Varro 2.4.4 asks for beasts of one colour, Columella 7.9.2 for thick black bristles where it is cold. | Attested. |
+
 ### Six more callers
 
 | In the game | What it rests on | Attested, inferred or invented |

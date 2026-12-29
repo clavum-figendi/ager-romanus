@@ -102,6 +102,7 @@ function unitInfo(a,world,definitions,picture){
  if(a.kind==='cargo'&&a.cargo)return {kind:'cart',icon:'cattle',title:`Ox cart · ${a.cargo.quantity} ${commodity(a.cargo.commodity)}`,progress:a.cargo.progress,rows:[['Going to','The town stores at the forum','forum']],text:'A real haul from an estate or deposit. The load joins public stores when the cart arrives.'};
  if(a.kind==='sheep'||a.kind==='cattle'){const h=(world.herds||[]).find(h=>h.species===a.kind),g=world.logistics?.grazing?.find(g=>world.herds?.[g.herd]?.species===a.kind);
   return {kind:'herd',icon:'pasture',title:a.kind==='sheep'?'Flock of sheep':'Herd of cattle',rows:[['Animals in the herd',h?String(h.count):'—','pasture'],['Pasture grass',g?`${g.grass}%`:'—','farm'],['Disease',g?.disease?'Present':'None','health']],text:a.kind==='sheep'?'Privately owned sheep give wool and meat to their owners’ estates.':'Plough oxen and cattle. Twenty or more healthy beasts make ploughing faster at harvest.'};}
+ if(a.kind==='yard'||a.kind==='hen')return {kind:'herd',icon:'pasture',...YARD_FOLK[a.keeps??'hen']};
  if(a.trav){const t=a.trav,place=placeName(world,t.to);return {kind:'traveller',icon:t.kind==='envoy'?'route':t.kind==='soldiers'?'tower':'cattle',title:t.label,
   rows:[[t.out?'Bound for':'Coming home from',place,'route'],[t.out?'Back in':'Home in',`${Math.max(0,t.left)} day${t.left===1?'':'s'}`,'clepsydra'],...(t.good?[['Carrying',`${t.quantity} ${commodity(t.good)}`,'coin']]:[])],
   text:t.kind==='voters'?'Citizens travel to Rome to vote in the assembly.':t.kind==='funeral'?'The house carries its dead out to the tombs along the road beyond the walls, the masks of the ancestors worn by men walking before the bier.':t.kind==='wedding'?'Torches, flute players and the bride’s friends lead her through the streets to her new house.':t.kind==='envoy'?'The town’s messengers ride with letters and gifts. What they bring back is read out in the council.':t.kind==='soldiers'?'Men of the town called to serve with Rome’s legions. Their fields wait for them and their families do the work.':'Pack mules with the town’s goods. The price is settled at the market and the return cargo comes back with them.'};}
@@ -115,6 +116,12 @@ function unitInfo(a,world,definitions,picture){
  if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'tower',title:f.title,rows:[['Seen for',days(f.days),'clepsydra']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
  return null;
 }
+/** What is said of the animals about the yards. */
+const YARD_FOLK=Object.freeze({
+ hen:{title:'Hens',rows:[],text:'They scratch where people live. Cato says how hens and geese are fattened, shut up and fed on balls of barley meal (On Agriculture 89).'},
+ goose:{title:'Geese',rows:[],text:'They wake sooner than a dog. On the Capitol at Rome it was the geese of Juno that gave the alarm when the Gauls were climbing up (Livy 5.47).'},
+ pig:{title:'A pig',rows:[],text:'People say that nature gave the pig to be feasted on, and gave it a soul instead of salt, to keep the meat (Varro, On Agriculture 2.4.10).'},
+});
 /** The least size in parcels of what casts a shadow among figures seen from high up. */
 const SHADE=.03;
 /** `near`: the figures are looked at from close by or on foot, and every part of them counts. */
@@ -266,6 +273,11 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  // Cattle and sheep, and the mules and oxen that work: a barrel, a head carried low, four legs, ears, muzzle and tail.
  const beast=(a,kind,ox=0,oz=0)=>{
   (a.beasts??=[]).push({kind,x:ox,z:oz});const start=a.parts.length;
+  if(kind==='hen'||kind==='goose'){
+   const hen=kind==='hen',s=hen?1:1.7,m=!hen||a.seed%2?'linen':'hairBrown';part(a,'sphere',m,ox,.04*s,oz,.032*s,.03*s,.045*s);part(a,'sphere',m,ox,(hen?.07:.085)*s,oz+.04*s,.014*s,(hen?.02:.032)*s,.016*s);
+   if(hen)part(a,'cone','red',ox,.095,oz+.04,.006,.012,.012);if(detailed){part(a,'cone','ochre',ox,(hen?.075:.108)*s,oz+.062*s,.008*s,.016*s,.008*s,Math.PI/2);for(const x of [-.012,.012])part(a,'cylinder','ochre',ox+x*s,.01*s,oz,.003*s,.03*s,.003*s);}
+   for(const p of a.parts.slice(start))p.body=true;return;
+  }
   if(detailed){quadruped(a,kind,part,ox,oz);for(const p of a.parts.slice(start))p.body=true;return;}
   const cow=kind==='cattle'||kind==='ox',mule=kind==='mule',s=cow?1.4:mule?1.25:1,hide=cow?'cattle':mule?'leather':'wool',face=cow?'cattle':mule?'leather':'dark',from=a.parts.length;
   part(a,'sphere',hide,0,.17*s,0,(mule?.085:.105)*s,.09*s,.16*s);part(a,'sphere',face,0,(mule?.27:.22)*s,.17*s,.05*s,.06*s,.065*s);
@@ -311,6 +323,13 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    const t=grazing[Math.floor(noise(i,herd.species==='sheep'?87:88)*grazing.length)],cow=herd.species==='cattle';
    beast(actor(cow?'cattle':'sheep',t.x+.5,t.y+.5),herd.species);
   }
+ }
+ // Pigs root about the farms and the gardens, and geese keep to the water.
+ const beside=(t,test)=>[-1,1,-map.width,map.width].some(d=>test(map.tiles[t.id+d])),dwelt=n=>!!n?.building&&visualFor(n.building.type,definitions)==='housing',farmed=n=>!!n?.building&&['farm','pasture'].includes(visualFor(n.building.type,definitions));
+ const yards=map.tiles.filter(t=>t.terrain==='grass'&&!t.building&&!t.road&&beside(t,n=>dwelt(n)||farmed(n)));
+ for(let i=0,n=yards.length?quality==='low'?2:10:0;i<n;i++){
+  const t=yards[Math.floor(noise(i,921)*yards.length)],keeps=beside(t,n=>n?.terrain==='water')||noise(i,922)>(beside(t,farmed)?.8:.55)?'goose':'pig',u=t.x+.5+(noise(i,923)-.5)*.5,v=t.y+.5+(noise(i,924)-.5)*.5;
+  for(let k=0,flock=keeps==='pig'?1+Math.floor(noise(i,925)*2):2+Math.floor(noise(i,925)*4);k<flock;k++)beast(actor('yard',u+(noise(i*9+k,926)-.5)*.32,v+(noise(i*9+k,927)-.5)*.32,{keeps,scale:keeps==='pig'?.33:.5,face:noise(i*9+k,928)*6.28}),keeps);
  }
  // The country at work, by the season: most of an ancient town's people are in its fields, not its streets.
  // Spring and winter, hoeing and weeding; summer, reaping with the sickle; autumn, ox teams at the plough and sowers behind them.
@@ -397,7 +416,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   for(let i=0;i<Math.min(12,Math.floor(water.length/30));i++){const t=water[Math.floor(noise(i,240)*water.length)],a=actor('fish',t.x+.5,t.y+.5);part(a,'sphere','iron',0,0,0,.028,.02,.07);part(a,'cone','iron',0,0,-.07,.02,.04,.006,Math.PI/2,0,0);}
   const homes=map.tiles.filter(t=>visualFor(t.building?.type,definitions)==='housing');
-  for(let i=0;i<Math.min(16,homes.length);i++){const t=homes[Math.floor(noise(i,250)*homes.length)];for(let j=0;j<2;j++){const a=actor('hen',t.x+.18+noise(i,j+260)*.64,t.y+.86);part(a,'sphere',j?'hairBrown':'linen',0,.035,0,.028,.028,.04);part(a,'sphere',j?'hairBrown':'linen',0,.06,.03,.016,.018,.016);part(a,'cone','red',0,.082,.032,.006,.012,.012);}}
+  for(let i=0;i<Math.min(16,homes.length);i++){const t=homes[Math.floor(noise(i,250)*homes.length)];for(let j=0;j<2;j++)beast(actor('hen',t.x+.18+noise(i,j+260)*.64,t.y+.86),'hen');}
  }
  // Burning parcels: licking flames, sparks and a dark smoke column; a bucket
  // chain of neighbours runs from the nearest street.
@@ -538,6 +557,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
 
    if(a.kind==='boat'){if(a.traffic==='fishing'){const t=time*.18+a.seed;x+=Math.cos(t)*.32;z+=Math.sin(t)*.32;heading=-t;}else if(a.traffic==='moored')heading=a.heading+Math.sin(time*.4+a.seed)*.08;else heading=a.heading;y=.01+Math.sin(time+a.seed)*.015;}
    else if(a.kind==='citizen'&&a.moving)bob=Math.sin(time*8+a.seed)*.007;
+   else if(a.kind==='yard'){heading=a.face+Math.sin(time*.23+a.seed)*1.4;x+=Math.sin(time*.11+a.seed)*.045;z+=Math.cos(time*.13+a.seed)*.045;y=ground(x,z);}
    else if(a.kind==='sheep'||a.kind==='cattle'){heading=Math.sin(time*.13+a.seed)*.7;x+=Math.sin(time*.15+a.seed)*.14;z+=Math.cos(time*.17+a.seed)*.13;y=ground(x,z);}
    else if(a.kind==='smoke')y+=a.base;
    else if(a.kind==='worker')heading=Math.sin(time*2)*.15;

@@ -89,6 +89,10 @@ export function vehicleFor(m, a) {
 export function beastFor(m, kind, seed) {
   const d = n => noise(seed, n); if (kind === 'sheep') return d(641) < m.goats ? { kind: 'goat', dress: pick([['#2f2822', '#1c1613'], ['#8a6a48', '#4a3626'], ['#d8cdb8', '#8f8474'], ['#a5896a', '#2e2620'], ['#6a4a34', '#d0c4ae']], d(642)), size: .92 + .2 * d(643) } : { kind, dress: [pick(m.fleeces, d(642)), pick(['#4a3d33', '#8a7a66', '#3f342b', '#cfc2a2'], d(644))], size: .84 + .26 * d(643) };
   if (kind === 'cattle' || kind === 'ox') return { kind, dress: pick(m.herd.coats, d(642)), size: m.herd.size * (kind === 'ox' ? 1 : .8 + .28 * d(643)) };
+  // Bristled and dark, or reddish; hens of no breed; geese white, or grey as the wild ones (Varro, On Agriculture 2.4, 3.9, 3.10).
+  if (kind === 'pig') return { kind, dress: pick([['#4a3a30', '#2a201a'], ['#6e4a35', '#3f2a1e'], ['#8b6f60', '#5a4438'], ['#38302b', '#1d1815']], d(642)), size: .82 + .3 * d(643) };
+  if (kind === 'hen') return { kind, dress: pick([['#9a5a2c', '#6b3a1c', '#b87a3c'], ['#3a302a', '#241d1a', '#6b4a2c'], ['#d9cdb4', '#b9a98a', '#e6dcc6'], ['#7a5a3c', '#4a3524', '#a8845a']], d(642)), size: .85 + .25 * d(643) };
+  if (kind === 'goose') return { kind, dress: pick([['#e9e4d8', '#d8d0c0', '#f0ece2'], ['#e9e4d8', '#8d8578', '#efe9dc'], ['#9a9082', '#6b6257', '#a89e90']], d(642)), size: .88 + .2 * d(643) };
   if (kind === 'wolf') return { kind, dress: ['#6f655a', '#4a4038', '#8d8378'], size: .95 + .15 * d(643) };
   return { kind, dress: pick(kind === 'ass' ? [['#8f867a', '#5a5048', '#cfc6b8'], ['#6f655a', '#3f3731', '#b8ae9e'], ['#4a4038', '#2a231e', '#a89c8a']] : [['#6b5140', '#2a201a', '#3a2c24'], ['#54443a', '#1e1714', '#2a211c'], ['#8a7a68', '#4a4038', '#5a4e44'], ['#a08a6c', '#3a2f26', '#6a5a48']], d(642)), size: .92 + .14 * d(643) };
 }

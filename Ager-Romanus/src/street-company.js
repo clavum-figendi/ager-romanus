@@ -22,6 +22,7 @@ const DOING = { seller: 'sermo', customer: 'listen', candidate: 'contentio', pet
 /** How each load is carried, and how much slower. */
 const GAIT = { baiulus: ['bear', .85], saccarius: ['stoop', .72], aquaria: ['balance', .8], corbularia: ['basket', .95], senex: ['lean', .62] };
 const GRACES = 'stand walk listen sermo contentio clap acclaim cheer fist scorn haul hoe ride guard march strike bear stoop balance basket lean run sit fallen'.split(' '), FESTIVE = new Set(FESTIVE_KINDS);
+const GRAZING = new Set(['sheep', 'cattle', 'goat', 'pig']);
 const ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
 /**
  * `fine` asks for the smoother bodies; `crowd` is how many people may be shown at once; `world` gives the place its people and
@@ -138,9 +139,9 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
       const draught = stock?.team ? stock.team.map(([kind, x]) => ({ kind, x: x * adult / scale, z: 3.75 * adult / scale })) : a.beasts ?? [];
       for (const [k, b] of draught.entries()) {
         if (strides >= HERD) break;
-        const { kind, dress, size: own } = stock?.team ? beastFor(manners, b.kind, s * 3 + k) : team[k], [, modelled, stands] = BEASTS[kind], i = strides, graze = kind === 'sheep' || kind === 'cattle' || kind === 'goat';
+        const { kind, dress, size: own } = stock?.team ? beastFor(manners, b.kind, s * 3 + k) : team[k], [, modelled, stands] = BEASTS[kind], i = strides, graze = GRAZING.has(kind), pecks = kind === 'hen' || kind === 'goose';
         place(b.x, 0, b.z, stands / modelled * adult * own);
-        if (put(kind, i, dress)) { if (a.decked) put(a.decked, i, dress); strides++; gait.set(i, graze ? { ...amble(time * .3 + s, .35), 1: [.62 + .4 * Math.sin(time * .21 + s * 1.7), .14 * Math.sin(time * .5 + s), 0], 2: [.25, 0, 0] } : amble(time * 1.05 + s + k * .4, walking ? 1 : 0)); }
+        if (put(kind, i, dress)) { if (a.decked) put(a.decked, i, dress); strides++; gait.set(i, pecks ? { ...amble(time * 1.3 + s, .4), 1: [.95 * Math.max(0, Math.sin(time * (kind === 'hen' ? 1.9 : .9) + s * 1.3)) - .06, .22 * Math.sin(time * .7 + s), 0], 2: [.3 * Math.max(0, Math.sin(time * 1.9 + s * 1.3)), .3 * Math.sin(time * 2.6 + s), 0], 15: [.05 * Math.sin(time * 3 + s), 0, 0] } : graze ? { ...amble(time * .3 + s, .35), 1: [.62 + .4 * Math.sin(time * .21 + s * 1.7), .14 * Math.sin(time * .5 + s), 0], 2: [.25, 0, 0] } : amble(time * 1.05 + s + k * .4, walking ? 1 : 0)); }
       }
       // A dog goes with the flock.
       if (a.kind === 'sheep' && s % 7 === 2 && strides < HERD) { const i = strides, dog = beastFor(manners, 'ass', s); place(.32, 0, .1, .58 / 1.3 * adult * (.85 + .3 * (s % 5) / 5)); if (put('dog', i, [dog.dress[0], dog.dress[2]])) { strides++; gait.set(i, amble(time * .9 + s, .5)); } }
