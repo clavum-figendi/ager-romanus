@@ -108,7 +108,9 @@ function placesOf(w, defs) {
   const forum = by.get('forum')?.[0], traders = exchangePlan(w, forum), gardens = gardensOf(w, defs);
   const counters = t => !!forum && t.id % 3 === 1 && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) <= 1;
   const open = t => !!t && !t.building && !t.road && t.terrain === 'grass' && t.ground !== 'marsh' && !counters(t) && !traders.has(t.id);
-  return known = { map, sign, mask, at, heart, far, role, homes: by.get('housing') ?? [], open, gardens, door: doorsOf(w, defs), gate: nearest(gates) ?? nearest(verge) ?? heart,
+  // What goes on at a house goes on before its door, so there has to be room there.
+  const door = doorsOf(w, defs), homes = (by.get('housing') ?? []).filter(t => { const { x, z, turn } = door(t), yard = at(Math.floor(x + Math.sin(turn)), Math.floor(z + Math.cos(turn))); return yard && !yard.building && yard.terrain !== 'water'; });
+  return known = { map, sign, mask, at, heart, far, role, homes, open, gardens, door, gate: nearest(gates) ?? nearest(verge) ?? heart,
     field: nearest(tiles.filter(t => t.terrain === 'field' && !t.building && !t.road)), bank: nearest(banks), shore: nearest(sea) ?? nearest(banks), rooms: new Map() };
 }
 /** The nearest free piece of open ground `wide` by `deep` to a parcel: from a table of sums, so that each trial costs four sums. */
