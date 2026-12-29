@@ -6,7 +6,7 @@ import { tally } from '../number-words.js';
 import { lower, roll, upper } from '../kernel.js';
 import { civil, dayText } from '../civil-calendar.js';
 import { comitial } from '../house.js';
-import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, instead, isOffice, nameOf, notYours, officeDef, personOf, phaseOf, recordOf, rights, table, theTitle, titleIn, whoDecides, withArticle, you } from './state.js';
+import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, instead, isOffice, nameOf, notYours, officeDef, personOf, phaseOf, recordOf, rights, table, theTitle, titleIn, whoDecides, withArticle, you, yourCall } from './state.js';
 import { changeTie, owe, standBy, tie } from './people.js';
 import { PURPOSES, purposeOfWork } from './purposes.js';
 import { fromTheLine } from '../battle.js';
@@ -268,22 +268,27 @@ export function byFamily(w, ctx, run) {
 }
 /** Whether a decree of its own waits for this workshop on this plot. */
 const ownPlot=(w,c)=>gov(w).decrees.some(d=>!d.closed&&d.terms.purpose==='yards'&&d.terms.place?.tile===c.tile&&d.terms.place.building===c.building);
-/** The decree an order may be charged to. */
-export function decreeFor(w, c, affair) {
-  const want=purposeOf(w,c);
-  let fallback=null,running=null;
-  for(const d of gov(w).decrees){
-    if(d.closed)continue;
-    if(d.affair==='spend'&&d.terms.purpose==='running')running??=d;
-    if(d.affair!==affair)continue;
+/** Who has to agree before a thing is done. Nobody is told to ask himself. */
+export const mustAgree = (w, affair, what = 'to it') => yourCall(w, affair) ? 'You may propose it.' : `${upper(whoDecides(w, affair))} must agree ${what} first.`;
+/** The decrees in force that may pay for an order: whatever was voted for it, then others of its affair, then the running costs. */
+function payers(w, c, affair) {
+  const want = purposeOf(w, c), named = [], others = [], running = [];
+  for (const d of gov(w).decrees) {
+    if (d.closed) continue;
+    if (d.affair === 'spend' && d.terms.purpose === 'running') running.push(d);
+    if (d.affair !== affair) continue;
     // A workshop voted for a plot is paid by that decree, which pays for nothing else.
-    if(want==='yards'&&c.type==='build'&&(d.terms.place?d.terms.place.tile!==c.tile||d.terms.place.building!==c.building:ownPlot(w,c)))continue;
-    if(d.terms.purpose===want&&(d.fund==='public'||d.budget>d.spent||!d.budget))return d;
-    if(d.fund==='public')fallback??=d;
+    if (want === 'yards' && c.type === 'build' && (d.terms.place ? d.terms.place.tile !== c.tile || d.terms.place.building !== c.building : ownPlot(w, c))) continue;
+    if (d.terms.purpose === want && (d.fund === 'public' || d.budget > d.spent || !d.budget)) named.push(d);
+    else if (d.fund === 'public') others.push(d);
   }
-  if(want==='store'||want==='embassy'||want&&affair==='works')return null;
-  return fallback??(affair==='market'||affair==='alarm'||affair==='rites'?running:null);
+  if (want === 'store' || want === 'embassy' || want && affair === 'works') return named;
+  return [...named, ...others, ...['market', 'alarm', 'rites'].includes(affair) ? running : []];
 }
+/** The decree an order is charged to, if it has the money. */
+export const decreeFor = (w, c, affair) => payers(w, c, affair)[0] ?? null;
+/** Orders that a messenger carries: they are weighed again when he arrives, by the first decree alone, as in games begun before. */
+const SENT = new Set(['errand', 'realm.people', 'realm.rome', 'society.negotiate', 'diplomacy', 'festival']);
 const FREE = new Set(['construction.set', 'construction.cancel', 'civic.watch', 'conserve', 'settlement.exports', 'settlement.transhumance', 'society.resolveDispute', 'civic.answer', 'civic.case', 'realm.sacra', 'realm.dedicate', 'society.calendar', 'battle.fight', 'battle.pursue', 'settlement.sally']);
 /** The household that is yours, and whether a farm belongs to it. */
 const yourHouse = w => w.society.actors.find(a => a.id === w.society.player).group, yourFarm = (w, estate) => w.society.tenures.find(t => t.estate === estate)?.owner === yourHouse(w);
@@ -296,13 +301,13 @@ function ownBargain(w, c) {
 export const OUTSIDE = 'outside';
 /**
  * Whether a person may give an order, and out of what. Returns `{ ok, decree, family }` or a refusal that names who can.
- * `core` is the order's own check, run with the powers and the money the decree allows.
+ * `core` is the order's own check, run with the powers and the money the decree allows. `ctx.direct` marks an order that you give yourself.
  */
 export function gate(w, person, c, core, ctx) {
   if (c.type === 'tax') return no('TAX', 'There is no standing tax. Money comes from rents, dues, fines and contracts; a special levy needs a decree.');
   if (c.type === 'ration') return no('NO_DECREE', 'There is no standing ration. A decree can open the store for a stated amount and time.');
   // Nobody draws men, money or grain from Rome by a letter of his own: the senate hears envoys who bring the town's words.
-  const sent = c.type === 'errand' ? c.command : c; if (sent.type === 'realm.rome' && !['gift', 'envoy'].includes(sent.act)) return no('ENVOYS', `Only the senate gives that, and it hears envoys who carry the town’s letters. ${upper(whoDecides(w, 'spend'))} must agree to send them first.`);
+  const sent = c.type === 'errand' ? c.command : c; if (sent.type === 'realm.rome' && !['gift', 'envoy'].includes(sent.act)) return no('ENVOYS', `Only the senate gives that, and it hears envoys who carry the town’s letters. ${mustAgree(w, 'spend', 'to send them')}`);
   // The right is the principal's; whoever acts for him must be on the spot.
   const affair = affairOf(w, c), family = paidByFamily(c), here = ctx.proxy === OUTSIDE || inTown(w, ctx.proxy ?? person);
   if (affair === null) {
@@ -320,14 +325,21 @@ export function gate(w, person, c, core, ctx) {
   const ruling=economy.order_gate(!!r.carry,!!r.alone,!!agent,!!here,c.type==='visit.act',!!d,FREE.has(c.type),!!shared);
   if(ruling===1)return no('NO_OFFICE',notYours(w,affair));
   if(ruling===2)return no('NOT_PRESENT','You are away from the town. A fellow holder may act for you.');
-  if(ruling===3)return no('NO_DECREE',`This needs a decree. ${upper(whoDecides(w, affair))} must agree to it first.`);
-  const chest=ruling===4,funds=d?left(d):{coins:0,grain:0};
+  if(ruling===3)return no('NO_DECREE',`This needs a decree. ${mustAgree(w, affair)}`);
+  const chest = ruling === 4;
   if (d?.fund === 'family') { const issue = empowered(w, () => byFamily(w, { ...ctx, pay: () => {} }, core)); return issue ?? { ok: true, decree: d, family: true }; }
-  const look = contractable(w, c, d) ? () => supplied(w, c.building, core) : core, issue = empowered(w, chest ? look : () => within(w, funds.coins, d?.terms.limit ? funds.grain : ['release', 'society.charity'].includes(c.type) ? 0 : w.grain, look));
+  const look = contractable(w, c, d) ? () => supplied(w, c.building, core) : core;
+  const under = x => { const funds = x ? left(x) : { coins: 0, grain: 0 }; return empowered(w, () => within(w, funds.coins, x?.terms.limit ? funds.grain : ['release', 'society.charity'].includes(c.type) ? 0 : w.grain, look)); };
+  const issue = chest ? empowered(w, look) : under(d);
   if (!issue) return { ok: true, decree: d, family: false };
-  // The chest could pay, the decree does not allow it.
-  if (!chest && empowered(w, look) === null) return no(d ? 'OVER_BUDGET' : 'NO_DECREE', d ? `The decree has ${tally(funds.coins, 'coins')}${d.terms.limit ? ` and ${funds.grain} grain` : ''} left. Ask ${whoDecides(w, affair)} for more.` : `Public money needs a decree. ${upper(whoDecides(w, 'spend'))} must agree to it first.`);
-  return issue;
+  if (chest || empowered(w, look) !== null) return issue;
+  // The chest could pay, and this decree does not allow it. What you order yourself, and no decree names, is paid by another that has the money left.
+  const want = purposeOf(w, c), open = payers(w, c, affair), other = ctx.direct && want === null && !SENT.has(c.type) ? open.find(x => !under(x)) : null;
+  if (other) return { ok: true, decree: other, family: false };
+  if (!open.length) return no('NO_DECREE', `Public money needs a decree. ${mustAgree(w, 'spend')}`);
+  if (want && !open.some(x => x.terms.purpose === want)) return no('OVER_BUDGET', `Nothing is decreed for this yet. ${mustAgree(w, affair)}`);
+  const most = want ? d : open.reduce((a, b) => left(b).coins > left(a).coins ? b : a), funds = left(most);
+  return no('OVER_BUDGET', `The decree has ${tally(funds.coins, 'coins')}${most.terms.limit ? ` and ${funds.grain} grain` : ''} left. ${yourCall(w, most.affair) ? 'You may propose more.' : `Ask ${whoDecides(w, most.affair)} for more.`}`);
 }
 /** Business that goes on while a man is on the road. */
 const AWAY = new Set(['visit.go', 'visit.act', 'visit.home', 'board.open', 'board.close', 'promise', 'realm.house', 'decide']);

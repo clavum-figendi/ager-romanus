@@ -24,6 +24,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 * Same seed, same orders, same history. No clocks, no `Math.random`, no page (`tests/core-purity.test.js`). A draw is named by what it is for, so looking at something never changes what follows.
 * One record for each fact. Pages, map, people and reports read it; none keeps its own.
+* An order is charged to a decree: the one voted for it, then another of its affair, then the running costs (`payers` in `polity/decrees.js`). Only what the player orders on the spot looks further than the first, so that older games replay as they were played.
 * A new order needs an entry in `src/polity/entries.js`, which is what every “?” and “Why?” opens. `npm run validate` asks for it.
 * Nothing here may read `landform.js` or anything that draws.
 * The gladiators’ fight (`pastimes/duel.js`) is a model in steps of a sixtieth: the same seed and the same hands give the same fight. After a change to its numbers run `tests/pastimes.test.js`, which holds the balance.

@@ -17,8 +17,8 @@ export function openFair(body,w,state,issue,town){
  const marker=(t,letter)=>t?`<button data-tile="${t.id}">${letter} · ${e(getBuildings(w)[t.building.type].name)}</button>`:'';
  body.innerHTML=`<section class="fo fair">
  <header style="background-image:linear-gradient(90deg,#231507ef,transparent 65%),url(${scene})">
- <small>Nundinae · ${e(town)}</small><b>${region}</b>
- <span>Next market · ${e(dayLabel(w,nextFair(w)))} · ${nextFair(w)-w.day}d</span></header>
+ <small>${e(town)}</small><b>${region}</b>
+ <span>Next market · ${e(dayLabel(w,nextFair(w)))} · in ${tally(nextFair(w)-w.day,'days')}</span></header>
  <div class="fo-layers">${lots.map((a,i)=>`<button data-lot="${i}" aria-pressed="${i===slot}" ${pending&&i!==slot?'disabled':''}>${ico(a.good,39)}<span>${a.name}<small>${tally(a.qty, 'units')} · ${tally(a.fee, 'coins')}</small></span></button>`).join('')}</div>
  <div class="fo-layout">
  <div class="fo-desk">

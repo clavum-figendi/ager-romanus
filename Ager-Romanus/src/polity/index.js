@@ -361,8 +361,10 @@ export function check(w, c, run, base) {
   if (w.fate.over || w.fate.house || w.fate.town) return no('BLOCKED', 'First decide whether to go on.');
   if (c.type === 'decide') { const k = caseOfDecision(w, c.id), d = w.decisions.find(x => x.id === c.id); if (!d) return no('DECISION', 'That petition is closed.'); if (k && k.owner !== me) return no('NOT_ASKED', `This is for ${ownerName(w, k.owner)}. Write, or go and speak.`); if (!d.choices.some(x => x.id === c.choice)) return no('DECISION', 'That answer is not open.'); return ctx.petition(w, d, c.choice) ?? time(w, c); }
   if (c.type === 'civic.speech' && !yourOffices(w).length && !personOf(w, me)?.roles.includes('council')) return no('NO_OFFICE', 'Somebody with the right must call the people together.');
-  const pass = gate(w, me, c, run, ctx); return pass.ok ? time(w, c) : pass;
+  const pass = gate(w, me, c, run, { ...ctx, direct: true }); return pass.ok ? time(w, c) : pass;
 }
+/** The decree that would pay for an order of yours that the town accepts, or null. */
+export const payerOf = (w, c, run, base) => gate(w, you(w), c, run, { ...context(w, base), direct: true }).decree ?? null;
 function time(w, c) { const n = hoursOf(w, c); return n && inTown(w, you(w)) && slot(w, you(w), w.day, n) < 0 ? no('NO_TIME', `This takes ${partsWord(n)}. ${freeParts(w) ? 'What is left of today is too short.' : 'Today is spent.'}`) : null; }
 export function perform(w, c, apply, run, base) { const mark = w.nextEvent, first = w.constitution.nextAnswer; return because(w, () => headline(w, mark) ?? 'something you did', () => reckoned(w, account, () => performed(w, c, apply, run, base)), moved => { for (const a of answersSince(w, first)) a.heard ||= heard(w, moved, a.who); }); }
 function performed(w, c, apply, run, base) {
@@ -376,7 +378,7 @@ function performed(w, c, apply, run, base) {
   const n = hoursOf(w, c); if (n && inTown(w, me)) book(w, me, w.day, n, c.type);
   let r;
   if (c.type === 'decide') { const k = caseOfDecision(w, c.id); if (k) { settleCase(w, k, c.choice, me, ctx); r = { ok: true }; } else r = privately(w, w.decisions.find(d => d.id === c.id), ctx, apply); }
-  else { const pass = gate(w, me, c, run, ctx); r = !pass.ok ? pass : contractable(w, c, pass.decree) ? tender(w, me, c, pass.decree, ctx) : carry(w, me, c, pass, apply, ctx); }
+  else { const pass = gate(w, me, c, run, { ...ctx, direct: true }); r = !pass.ok ? pass : contractable(w, c, pass.decree) ? tender(w, me, c, pass.decree, ctx) : carry(w, me, c, pass, apply, ctx); }
   // Whoever takes poor men to Rome at his own cost is thanked for it by those who speak for them.
   if (r.ok) { const affair = affairOf(w, c); if (affair) seenAt(w, affair, inTown(w, me)); if (['field', 'furrow'].includes(c.type)) seen(w, 'farmer', 2); if (['battle.fight', 'realm.garrison'].includes(c.type)) seen(w, 'soldier', 2); }
   if (r.ok && c.type === 'governance.comitia' && c.fund === 'family') for (const p of w.people) if (p.roles.includes('broker')) changeTie(p, HOUSE, 4);

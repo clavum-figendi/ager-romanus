@@ -177,6 +177,10 @@ test('campaign panels translate assembled dates, directions, moods and estate re
     const water = t('The worst off fetch their water from 13 parcels’ walk, north-east of the forum.');
     assert.ok(water.includes('13') && water.includes(messages['north-east of the forum']), water);
     assert.equal(t('1 of 5 still missing'), messages['1 of 5 still missing']);
+    // Whoever opens an English sentence may stand inside the other one, with his article and without its capital.
+    const agree = t('This needs a decree. The chief magistrate Publius Sestius must agree to it first.'), council = t('Public money needs a decree. The council must agree to it first.');
+    assert.doesNotMatch(agree + council, /\b(?:The|must|needs) /, code); assert.match(agree, /Publius Sestius/);
+    if (code === 'fr') { assert.match(agree, /l’accord du premier magistrat Publius Sestius\.$/); assert.match(council, /l’accord du conseil\.$/); } if (code === 'de') assert.match(council, /muss der Rat zustimmen\.$/);
     const decree = t('The decree has 30 coins left. Ask the chief magistrate Publius Sestius for more.');
     assert.ok(decree.includes('Publius Sestius'), decree);
     if (code === 'fr') assert.match(decree, /au premier magistrat/);

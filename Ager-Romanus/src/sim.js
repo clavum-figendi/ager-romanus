@@ -2,7 +2,7 @@ import {economy} from './economy-engine.js';
 import {atWork,civicCore} from './civic-engine.js';
 import {agree} from './number-words.js';
 import { roofState, waterState } from './river.js';
-import {governed,connect,completePolity,wordKept,beginPolity,polityDay,scaleTown,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
+import {governed,connect,completePolity,wordKept,beginPolity,polityDay,scaleTown,isPolityOrder,politySyntax,check as polityCheck,payerOf as polityPayer,perform as polityPerform,validatePolity} from './polity/index.js';
 import {SHOPS} from './polity/shops.js';
 import {romeTravelDays} from './republican-governance.js';
 import {prepareGround} from './polity/ground.js';
@@ -494,6 +494,8 @@ function validateOrder(w,c) {
  }
 }
 export function validateCommand(w,c) {return validate(w,c)??{ok:true}; }
+/** The decree that would pay for an order the town accepts, or null where none does. */
+export const paidBy=(w,c)=>governed(w)?polityPayer(w,c,()=>validateOrder(w,c),polityBase(w)):null;
 export function command(w,c) {
  if(w.civic&&!atWork(w))return civicCore().civic.withWorld(w,{},()=>applyCommand(w,c));
  return applyCommand(w,c);

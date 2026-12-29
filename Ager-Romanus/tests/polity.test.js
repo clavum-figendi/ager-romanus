@@ -10,6 +10,8 @@ import { agents, openCases, slot, view } from '../src/polity/desk.js';
 import { PURPOSES, standing } from '../src/polity/purposes.js';
 import { tie } from '../src/polity/people.js';
 import { fateMonth, sack } from '../src/polity/fates.js';
+import { askInstead, paidFrom, refusal } from '../src/ask-instead.js';
+import { quote } from '../src/market-day.js';
 
 const town = (scenario, more) => startCampaign(scenario, more), order = (w, c) => { const r = command(w, c); assert.ok(r.ok, `${c.type}: ${r.message}`); return r; };
 const code = (w, c) => validateCommand(w, c).code ?? 'ok';
@@ -27,6 +29,24 @@ test('at Cosa a quaestor spends nothing without a decree, and a decree lets him 
   advance(w, 2); const d = w.constitution.decrees.find(x => x.terms.purpose === 'store'); assert.ok(d, 'the council agreed');
   const before = w.grain; order(w, { type: 'release', quantity: 50 }); assert.equal(before - w.grain, 50); assert.equal(d.terms.used >= 50, true);
   assert.equal(code(w, { type: 'release', quantity: 390 }), 'OVER_BUDGET');
+});
+test('what you buy on market day is paid by the first decree that has the money, and nobody is told to ask himself', () => {
+  const lot = { type: 'fair', slot: 0, supply: false }, left = (w, purpose) => { const d = w.constitution.decrees.find(x => x.terms.purpose === purpose); return d.budget - d.spent; };
+  for (const [scenario, ask] of [['cosa-218', 'Ask the council for more.'], ['tarraco-218', 'Ask the quaestor of the army Sextus Nautius for more.']]) {
+    const w = town(scenario), { fee } = quote(w, 0, false), had = left(w, 'running'); assert.ok(left(w, 'measures') < fee && had >= fee, scenario);
+    assert.equal(paidFrom(w, lot), `From running costs, ${had} coins left`);
+    // Where the decree for the stalls has enough, it pays, as in games begun before.
+    const rich = town(scenario); rich.constitution.decrees.find(x => x.terms.purpose === 'measures').budget = fee; order(rich, lot); assert.equal(left(rich, 'measures'), 0); assert.equal(left(rich, 'running'), had);
+    order(w, lot); assert.equal(left(w, 'running'), had - fee); assert.equal(left(w, 'measures'), 30); assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
+    assert.ok(refusal(w, { type: 'settlement.mules', count: 20 }).endsWith(ask), refusal(w, { type: 'settlement.mules', count: 20 }));
+  }
+  const w = town('tarraco-218'); for (const d of w.constitution.decrees) if (d.terms.purpose === 'running') d.spent = d.budget;
+  assert.equal(refusal(w, lot), 'The decree has 30 coins left. You may propose more.');
+});
+test('grain from abroad waits for a decree of its own, and the page offers to bring it', () => {
+  const load = { type: 'import', neighbor: 0, quantity: 200 }, cosa = town('cosa-218'), tarraco = town('tarraco-218');
+  assert.equal(refusal(cosa, load), 'Nothing is decreed for this yet. The chief magistrate Publius Sestius must agree to it first.'); assert.match(askInstead(cosa, load), />Ask Publius Sestius: buy grain abroad</);
+  assert.equal(refusal(tarraco, load), 'Nothing is decreed for this yet. You may propose it.'); assert.match(askInstead(tarraco, load), />Bring it yourself: buy grain abroad</);
 });
 test('the officer at Tarraco can neither declare war, nor make an alliance, nor stand for election', () => {
   for (const era of [0, 1]) {

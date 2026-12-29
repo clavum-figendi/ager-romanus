@@ -119,8 +119,10 @@ export const ownerName = (w, id) => personOf(w, id)?.name ?? (isOffice(w, id) ||
 const several = (w, affair) => { const ids = affairs(w)[affair].decide; return ids.length > 1 || ids.length === 1 && !isOffice(w, ids[0]) && many(theTitle(w, ids[0])); };
 /** Whether a body is named in the plural. */
 export const many = title => /^the .*s$/i.test(title.split(/ (?:of|in|at) /)[0]);
+/** Whether an affair is settled by one office, and you hold it. */
+export const yourCall = (w, affair) => { const [id, more] = affairs(w)[affair].decide; return !!id && !more && isOffice(w, id) && holdersOf(w, id)[0]?.holder === you(w); };
 /** The same as a clause: "the council decides", "the decurions decide", or "you decide" where it is your office alone. */
-export const settles = (w, affair, verb = 'decide', named) => { const [id, more] = affairs(w)[affair].decide; return id && !more && isOffice(w, id) && holdersOf(w, id)[0]?.holder === you(w) ? `you ${verb}` : `${whoDecides(w, affair, named)} ${verb}${several(w, affair) ? '' : 's'}`; };
+export const settles = (w, affair, verb = 'decide', named) => yourCall(w, affair) ? `you ${verb}` : `${whoDecides(w, affair, named)} ${verb}${several(w, affair) ? '' : 's'}`;
 /** Why somebody without the office cannot do a thing: whose it is. Null in a town that one magistrate rules by himself, which keeps its own words. */
 export function notYours(w, affair) {
   if (!w.constitution) return null;

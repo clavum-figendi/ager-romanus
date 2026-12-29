@@ -53,9 +53,12 @@ export function translator(code, messages, useLatin = false) {
   const cache = new Map();
   const lookup = s => Object.hasOwn(messages, s) ? messages[s] : undefined;
 
-  function interpolate(pattern, values, inner) {
+  function interpolate({ target: pattern, parts }, values, inner) {
     return pattern.replace(slot, (_, preposition, i, stop, at) => {
-      let value = inner(values[i]);
+      // “The council” at the head of an English sentence may stand inside the other one: it is read as “the council”, and has its capital only where it opens.
+      const headed = values[i].startsWith('The ') && /(?:^|[.!?] )$/.test(parts[i]);
+      let value = inner(headed ? 't' + values[i].slice(1) : values[i]);
+      if (headed) value = value[0][!preposition && /(?:^|[.!?] )$/.test(pattern.slice(0, at)) ? 'toLocaleUpperCase' : code === 'de' && !/^D(?:er|ie|as) /.test(value) ? 'toString' : 'toLocaleLowerCase'](code) + value.slice(1);
       // Greek sentences have the article of a name in them: “ο {0}” with “ο ταμίας” is “ο ταμίας”.
       if (code === 'el' && /(?:^|[ («])(?:ο|η|το|οι|τα|του|της|των|τον|την|τους|τις|στον|στην|στο|στους|στις|στα) $/i.test(pattern.slice(0, at))) value = value.replace(/^(?:ο|η|το|οι|τα) /i, '');
       // Contract only at a slot boundary. Names or quotes inside an
@@ -161,7 +164,7 @@ export function translator(code, messages, useLatin = false) {
     // argument, as in a farm report ending in "in its barn. {3}".
     if (best && (!sentenceEnd.test(s) || best.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) ||
       args.some(arg => sentenceEnd.test(arg)))) {
-      const text = interpolate(best.target, args, inner);
+      const text = interpolate(best, args, inner);
       // An office that now opens the sentence takes its capital.
       return /^[A-Z]/.test(s) && best.target.startsWith('{') ? text[0].toLocaleUpperCase(code) + text.slice(1) : text;
     }

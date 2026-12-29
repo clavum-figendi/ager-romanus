@@ -18,6 +18,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * After an order a page stays as you were reading it: the same notes open, at the same line.
 * On the title page the seed and the earlier rules stand side by side, and choices that are dimmed say what they need.
 * On more pages a button that cannot be pressed says why, and whom to ask. What belongs to another office is named once, with its reason. Explanations that you need once are folded.
+* **Market day, cargoes and pack animals can be used in a town with a council.** The first decree for the market holds thirty coins, meant for stalls and measures, and no lot costs so little, so these pages had been shut in nearly every opening. What you order yourself is paid by the first decree that has the money, the running costs last, and the button says which. Grain from abroad still waits for a decree of its own, and the page offers to bring it.
 * **What the rules allow you, the pages now let you do.** Night crews, signal fires, convoys, the double watch at the gates, speeches and games had stayed shut for officers who may order them, at Tarraco for one, and stood open to some who may not. Your family can have its own fields manured, worked and covered with straw.
 * Why an order is refused is said in plain words, once for all the ways to do it. What it would cost stays readable.
 * “Works & trades” and the civic registers are written anew in plain words. Goods have their signs, farms and places their names instead of numbers, and the roll of residents no longer sets a number behind a name that read like an age.
@@ -68,8 +69,11 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * A schoolroom, an arch, a fountain, an aqueduct and four more works were described in the words of another. The sentence about a work stands above the tray, not over the next card.
 * Bread for 21 of 22 homes was given as 100% and water for as many as 95%, in red. Both give the share of homes, and red means too little.
 * “Where do you go?” named places where there was nothing to see.
+* “The country” drew bars and a key where all farms are of one kind, and they said nothing.
 * Four streets paved in one year showed the same inscription four times. It is cut once, with the number of works.
 * The advice of the steward repeated the line above it.
+* The officer at Tarraco was told to ask the officer at Tarraco for more money.
+* An office and its holder at the head of a sentence stayed in English in the six other languages.
 * A mule that stood by itself was larger than the people beside it.
 * On a stall an apple was as large as a head, and the jars beside it had four corners. Sacks on carts look like sacks.
 * During a battle the cards of parcels no longer open under the pointer. Raiders on their way to a farm or the coast were said to make for a gate. The line that calls you to the men was dark red on dark green.
