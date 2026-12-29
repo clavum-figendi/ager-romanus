@@ -3,7 +3,6 @@
 // (panels.js, society-ui.js, logistics-ui.js) remain the authoritative views.
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
-import { latinNames } from './localization.js';
 import { escapeHTML as e, number as n, foodSummary, civilMonths, civilShort, dayLabel, monthNames } from './view.js';
 import { advisorNotes } from './advisor-notes.js';
 import { publicStock } from './logistics.js';
@@ -17,14 +16,13 @@ import { moonOf, moonIcon } from './moon.js';
 import { starSigns, campaignYear } from './night-sky.js';
 import { latitudeOf } from './scene-scale.js';
 import { civil, yearLabel } from './civil-calendar.js';
+import { dateLinesOf } from './date-lines.js';
 import { titleMapCrop, placeOf } from './title-map.js';
 import { hinterlandModel } from './hinterland-model.js';
 import { worksCount, harborCapacityBp, securityBonusBp, levyShareBp } from './maritime.js';
 import { getBuildings } from './content.js';
 
 const FACTION_ICON = { people: 'housing', landowners: 'curia', priests: 'temple' };
-/** 21 → 21st, 112 → 112th. */
-const ordinal = v => v + (Math.floor(v / 10) % 10 === 1 ? 'th' : ['th', 'st', 'nd', 'rd'][v % 10] ?? 'th');
 const tone = v => (v >= 75 ? 'good' : v >= 45 ? 'fair' : 'poor');
 const tile = (icon, value, label, extra = '') =>
   `<div class="vt" title="${e(label)}">${ico(icon, 44)}<strong>${value}</strong><small>${e(label)}</small>${extra}</div>`;
@@ -153,11 +151,11 @@ function almanac(w) {
   for (let d = first; d < first + 360; d++) { const f = feria(w, d); if (f) feasts[Math.floor((d - first) / 30)].push(f[2].replace(/^the /, '')); }
   const soon = feriaeAhead(w, 30), midway = MONTHS.map((_, i) => civilShort(civil(first + i * 30 + 15, w.startYearBCE, !w.options.constitutionRevision).month));
   const c = now.civil, feast = i => feasts[i].length ? feasts[i].join(', ') : 'No public feast';
-  return `<div class="valm-now">${ico(seasonal.month.icon, 56)}<span><strong>${latinNames() ? '' : `${e(dayLabel(w, w.day))} · `}${e(now.roman)}</strong><small>${e(now.yearLabel)} · the ${ordinal(now.auc)} year of the city</small></span></div>
+  return `<div class="valm-now">${ico(seasonal.month.icon, 56)}<span><strong>${e(now.roman)} ${now.auc} AUC</strong>${dateLinesOf(w).map(line => `<small>${e(line)}</small>`).join('')}</span></div>
   <p class="intro">${e(seasonal.month.work)}</p><p class="vfeast">${ico('festival', 18)}In the next 30 days: ${e(soon.length ? soon.map(([day, name]) => `${name.replace(/^the /, '')}, ${dayLabel(w, day)}`).join('; ') : 'no public feast')}.</p>
   ${evidenced ? cropYear(w, seasonal.calendar.crops) : ''}${skyCard(w)}
   <div class="valm">${MONTHS.map((m, i) => `<div class="vmon ${i === now.month ? 'now' : ''} ${harvestMonths.has(i) ? 'reap' : ''}">${ico(m.icon, 34)}<strong>${monthNames()[i].startsWith(midway[i].replace('.', '')) ? monthNames()[i] : `${midway[i]} <small>by the sun, ${monthNames()[i]}</small>`}</strong><p>${e(m.work)}</p><small>${ico('festival', 14)}${e(feast(i))}</small>${harvestMonths.has(i) ? `<b class="vreap">${ico('grain', 14)}Your estates reap</b>` : ''}</div>`).join('')}</div>
-  <p class="vnote">The months above are the sun’s: the farmer’s year after Cato, Varro and Columella, in twelve even months from the spring. The town’s calendar is the Roman civil one, of 355 days with a month put in when the pontifices choose. ${c.julian ? 'Since Caesar’s reform it keeps step with the sun.' : c.ahead > 20 ? `It stands ${tally(c.ahead, 'days')} ahead of the sun this year, so each feast falls that much early in the season.` : 'This year it stands close to the sun.'}</p>${calendarDisclosure(w)}`;
+  <p class="vnote">The months above are the sun’s: the farmer’s year after Cato, Varro and Columella, in twelve even months from the spring. The town’s calendar is the Roman civil one, of 355 days with a month put in when the pontifices choose. ${c.julian ? 'Since Caesar’s reform it keeps step with the sun.' : c.ahead > 20 ? `It stands ${tally(c.ahead, 'days')} ahead of the sun this year, so each feast falls that much early in the season.` : 'This year it stands close to the sun.'} Every date is therefore given twice: as the town wrote it, and in the Gregorian calendar carried back, which tells you the season.</p>${calendarDisclosure(w)}`;
 }
 
 function chronicleHero(w) {

@@ -1,3 +1,4 @@
+import { ROMAN_DAY } from './civil-calendar.js';
 import { LATIN_NAMES, latinize } from './latin-names.js';
 
 // The simulation, saves and replays use the same source messages in every language.
@@ -14,6 +15,8 @@ const articles = {
 const quotes = { fr: ['«\u00a0', '\u00a0»'], de: ['„', '“'] }, word = /[a-zA-Z]+/g;
 const sentenceEnd = /[.!?] [A-Z“]/;
 const names = new Set(Object.values(LATIN_NAMES));
+/** A Roman date, with or without the year of the city and the Gregorian date in brackets. */
+const ROMAN = new RegExp(`^(${ROMAN_DAY})( \\d+ AUC)?(?: \\((.+)\\))?$`);
 
 function indexTemplates(messages) {
   const index = new Map();
@@ -91,12 +94,17 @@ export function translator(code, messages, useLatin = false) {
       const section = /^[\d., –—;-]+$/.test(passage) ? passage : phrase(passage, depth + 1);
       return prefix + phrase(title, depth + 1) + ' · ' + section;
     }
+    // Each line of a tooltip stands alone.
+    if (s.includes('\n')) return s.split('\n').map(line => phrase(line, depth + 1)).join('\n');
     // The dot separates independent fields of a ledger, date or tooltip.
     if (s.includes(' · ')) return s.split(' · ').map(part => phrase(part, depth + 1)).join(' · ');
     if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+\.\d+$/.test(s))
       return number.format(Number(s.replaceAll(',', '')));
     if (!/[a-zA-Z]/.test(s)) return s;
     const inner = x => phrase(x, depth + 1);
+    // A Roman date stays as the Romans wrote it; the Gregorian one beside it is told in the reader’s language.
+    const roman = s.match(ROMAN);
+    if (roman) return roman[1] + (roman[2] ? ' ' + inner(roman[2].slice(1)) : '') + (roman[3] ? ` (${inner(roman[3])})` : '');
     // In a full date, the day and month form one phrase. The year takes
     // the era suffix. Let each use the same forms as the calendar.
     const date = s.match(/^(\d{1,2} [A-Z][a-z]+) (\d+ (?:BCE|CE))$/);

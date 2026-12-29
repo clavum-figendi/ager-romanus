@@ -1,7 +1,8 @@
 // The parts that every page of a governed town is written with: a date, a name that opens a face, a button that asks the
 // rules whether it may be pressed, a mark of how firmly something is known.
+import { dayText } from './civil-calendar.js';
 import { tally } from './number-words.js';
-import { escapeHTML as e, number as n, dateLabel } from './view.js';
+import { escapeHTML as e, number as n, dayLabel } from './view.js';
 import { validateCommand } from './sim.js';
 import { personOf, sourceOf, theTitle, titleOf } from './polity/state.js';
 
@@ -17,7 +18,7 @@ export function mark(ev, w) {
   return `<details class="pl-mark ${kind}"><summary aria-label="${word}${ev.disputed ? ', disputed' : ''}: show why">${dot(kind)}${ev.disputed ? '<b title="Disputed">?</b>' : ''}</summary><p><strong>${word}${ev.disputed ? ', and disputed' : ''}.</strong> ${text}.${e(from)} ${e(parts + (ev.note ?? ''))} ${sources.map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.cite)}</a>`).join('; ')}</p></details>`;
 }
 /** Day and month; the year too when the day is most of a year away. Under a heading that names the year, `short` leaves it out. */
-export const date = (w, day, short = false) => { const [text, year] = dateLabel(day, w.startYearBCE).split(' · '); return e(short || Math.abs(day - w.day) <= 300 ? text : `${text} ${year}`); };
+export const date = (w, day, short = false) => e((short ? dayLabel : dayText)(w, day));
 export const inDays = (w, day) => { const d = day - w.day; return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${tally(n(d), 'days')}`; };
 /** A small mark that opens the entry about one thing where it stands. */
 export const why = (ref, name) => `<button type="button" class="why-mark" data-why="${e(ref)}" aria-expanded="false" aria-label="What is this: ${e(name)}">?</button>`;

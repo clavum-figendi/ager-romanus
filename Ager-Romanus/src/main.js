@@ -88,8 +88,9 @@ import { skyOf, pavedStreets } from './scene-model.js';
 import { Soundscape } from './audio.js';
 import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
 import { languages, languageOptions } from './languages.js';
-import { ahead, CIVIL_MONTHS } from './civil-calendar.js';
-import { dateLabel as calendarDate, season, number as n, escapeHTML as e, shown as readable, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
+import { ahead } from './civil-calendar.js';
+import { dateLinesOf, dateUnder } from './date-lines.js';
+import { dateLabel as calendarDate, fullDate, season, number as n, escapeHTML as e, shown as readable, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
 import { PANEL_TITLES, panelContent } from './panels.js';
 import { HISTORY, historyFor } from './history.js';
 import { exportObject, loadObject, exportWorld, loadWorldPackage } from './portable.js';
@@ -294,15 +295,32 @@ function showTip(el) {
   const binding = keyBindings[el.dataset.shortcut];
   const shortcut = binding ? keyLabel(binding) : el.dataset.action === 'palette' ? '/' : '';
   const label = tipTouch ? el.dataset.tip.replace(/ · (Ctrl\+Z|drag)$/, '') : el.dataset.tip;
-  tipFor = el; tip.textContent = readable(label) + (!tipTouch && shortcut ? ' · ' + shortcut : ''); tip.hidden = false;
-  const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+  tipFor = el; const r = el.getBoundingClientRect();
+  plate(readable(label) + (!tipTouch && shortcut ? ' · ' + shortcut : ''), r, r.left < 90, !!el.closest('#build-tray'));
+}
+/** Sets the plate beneath a place on the page, above it near the foot of the window (or when `above`), or to its right when `beside`. */
+function plate(text, r, beside = false, above = false) {
+  tip.textContent = text; tip.classList.toggle('lines', text.includes('\n')); tip.hidden = false;
+  const t = tip.getBoundingClientRect();
   let x = r.left + r.width / 2 - t.width / 2, y = r.bottom + 8;
-  if (r.left < 90) { x = r.right + 10; y = r.top + r.height / 2 - t.height / 2; }
-  else if (r.bottom > innerHeight - 140 || el.closest('#build-tray')) y = r.top - t.height - 8;
+  if (beside) { x = r.right + 10; y = r.top + r.height / 2 - t.height / 2; }
+  else if (above || r.bottom > innerHeight - 140) y = r.top - t.height - 8;
   tip.style.left = `${Math.max(6, Math.min(innerWidth - t.width - 6, x))}px`;
   tip.style.top = `${Math.max(6, Math.min(innerHeight - t.height - 6, y))}px`;
 }
 function hideTip(el) { if (!el || el === tipFor) { tip.hidden = true; tipFor = null; } }
+// A Roman date says more under the pointer wherever it is written: whose consulship it was, and who was archon at Athens. No page has to
+// mark its dates for this. A finger asks with a tap, and has longer to read.
+let datePlace = null, dateFrame = 0;
+function readDate(ev) {
+  const found = started && world && !document.body.classList.contains('photo') && !ev.target.closest?.('[data-tip],canvas,input,textarea') ? dateUnder(world, ev.clientX, ev.clientY) : null;
+  if (!found) { if (datePlace) { datePlace = null; if (!tipFor) hideTip(); } return; }
+  const place = `${found.day}/${found.rect.left}/${found.rect.top}`; if (place === datePlace && !tip.hidden) return;
+  datePlace = place; clearTimeout(tipTimer); if (ev.pointerType === 'touch') tipTimer = setTimeout(hideTip, 7000);
+  plate(dateLinesOf(world, found.day).join('\n'), found.rect);
+}
+document.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' && !ev.buttons) { cancelAnimationFrame(dateFrame); dateFrame = requestAnimationFrame(() => readDate(ev)); } }, { passive: true });
+document.addEventListener('click', ev => { if (ev.pointerType === 'touch' && !ev.target.closest?.('button,a,summary,label,select')) readDate(ev); });
 document.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch') { mouseX = ev.clientX; mouseY = ev.clientY; } }, { capture: true, passive: true });
 document.addEventListener('pointerover', ev => {
   // The page has moved beneath a mouse that lies still: nobody is pointing at anything.
@@ -1121,12 +1139,14 @@ function paintHUD(redraw, effects) {
   updateTrends();
   const when = almanacDate(world.day, world.startYearBCE ?? 240);
   const nundinae = world.settlement && world.day % NUNDINAE === 0;
-  // The same English date the chronicle and every panel use; the Roman reckoning is in the tooltip and the almanac.
-  $('#date-label').textContent = dayLabel(world, world.day);
+  // The Roman date with the year of the city, and the Gregorian one beneath it; the consuls and the archon are in the tooltip and the almanac.
+  const [romanDate, gregorianDate] = dateLabel(world.day).split(' · ');
+  $('#date-label').textContent = romanDate;
   const drift=$('#civil-drift');
   drift.hidden=when.civil.julian||!(when.civil.ahead>20);
   drift.textContent=drift.hidden?'':'Calendar '+when.civil.ahead+' days ahead';
-  $('#year-label').textContent = nundinae ? `Nundinae · ${when.yearLabel}` : world.settlement?.realm && comitial(world, world.day) ? `Comitial day · ${when.yearLabel}` : when.yearLabel;
+  const dayKind = nundinae ? 'Nundinae' : world.settlement?.realm && comitial(world, world.day) ? 'Comitial day' : '';
+  $('#year-label').innerHTML = `${dayKind && `<span>${dayKind}</span>`}${e(gregorianDate)}`;
   const s = season(world.day);
   if ($('#season-ico').dataset.s !== s) { $('#season-ico').dataset.s = s; $('#season-ico').innerHTML = ico(s.toLowerCase(), 34); }
   // The icon is today's sky; the year's outlook, which the harvest follows, is in the label.
@@ -1135,7 +1155,7 @@ function paintHUD(redraw, effects) {
   document.body.classList.toggle('local-sky',local);
   $('#date').dataset.panel=local&&!lessonOf(world)?'weather':'economy';
   if ($('#weather-ico').dataset.w !== sky) { $('#weather-ico').dataset.w = sky; $('#weather-ico').innerHTML = ico(sky === 'dry' ? 'drought' : sky, 26); }
-  $('#date').dataset.tip = `${latinNames() ? `${when.day} ${CIVIL_MONTHS[when.civil.month]}` : when.roman} · ${when.auc} AUC · ${s} by the sun${when.civil.julian ? '' : when.civil.ahead > 20 ? `: the calendar runs ${tally(when.civil.ahead, 'days')} ahead` : ''}${when.civil.added && !when.civil.julian ? ` · a year of ${tally(when.civil.days, 'days')}, with an intercalary month` : ''} · ${conditions?skyName(conditions)+' today · '+windNames[conditions.wind]+' wind':SKY_TIP[sky]} · ${WEATHER_TIP[world.weather] || world.weather}${nundinae ? ' · Market day: stall-holders pay fees at each working market' : ''}`;
+  $('#date').dataset.tip = `${dateLinesOf(world).join('\n')}\n${s} by the sun${when.civil.julian ? '' : when.civil.ahead > 20 ? `: the calendar runs ${tally(when.civil.ahead, 'days')} ahead` : ''}${when.civil.added && !when.civil.julian ? ` · a year of ${tally(when.civil.days, 'days')}, with an intercalary month` : ''} · ${conditions?skyName(conditions)+' today · '+windNames[conditions.wind]+' wind':SKY_TIP[sky]} · ${WEATHER_TIP[world.weather] || world.weather}${nundinae ? ' · Market day: stall-holders pay fees at each working market' : ''}`;
   const L = world.living, ribbon = $('#war-ribbon');
   ribbon.hidden = !started || !L?.war;
   if (L?.war) { ribbon.querySelector('span').textContent = readable(L.war); ribbon.dataset.tip = `At war: ${readable(L.war)}`; }
@@ -1266,7 +1286,7 @@ function renderFlow(kind) {
   const pop = $('#flow-pop'), base = flowHistory[0], now = flowReport(world, base, kind), days = world.day - base.day;
   const projection = forecast(base, world, kind);
   pop.innerHTML = `<header><strong>${FLOW_TITLES[kind]}</strong><button class="x" data-action="close-flow" aria-label="Close" data-ico-btn="close"></button></header>
-   <p class="flow-when">${days ? `Last ${days} day${days === 1 ? '' : 's'}, since ${e(dateLabel(base.day))}` : 'Let time pass to see what moves it.'}</p>
+   <p class="flow-when">${days ? `Last ${days} day${days === 1 ? '' : 's'}, since ${e(fullDate(world, base.day))}` : 'Let time pass to see what moves it.'}</p>
    ${projection ? `<p class="projection"><b>${signed(projection.monthly)} per 30 days</b>${projection.days !== null && kind !== 'population' ? projection.days > 360 ? ' · More than a year in hand' : ' · About ' + projection.days + ' days left' : ''}<br>At the recent pace, including one-off orders. Future deliveries and harvests may change this.</p>` : ''}
    ${(kind === 'treasury' || kind === 'grain') && series.filter(x => Number.isFinite(x[kind])).length > 2 ? `<div class="flow-spark">${sparkline(series.map(x => x[kind]), FLOW_TITLES[kind], 260, 44)}<small>Month by month</small></div>` : kind === 'population' && world.stats.populationHistory.length > 1 ? `<div class="flow-spark">${sparkline(world.stats.populationHistory.map(h => h.count), 'Residents', 260, 44)}<small>Month by month</small></div>` : ''}
    ${now.context ? days ? `<p class="flow-net">${tally(signed(now.net), 'residents')}</p>` : '' : days || now.rows.length ? flowTable(now) : ''}
@@ -2315,7 +2335,7 @@ function journaled(w, op) {
   } catch (err) {
     if (!err.recover) throw err;
     console.error(err); const { world: whole } = recovery.recover(); paused = true; quiet = false; budget = 0; drawn(() => resume(whole));
-    throw new Error(`A fault stopped this halfway (${err.message}). The town stands again as it was before, on ${dateLabel(whole.day)}, and nothing else is lost.`, { cause: err });
+    throw new Error(`A fault stopped this halfway (${err.message}). The town stands again as it was before, on ${fullDate(world, whole.day)}, and nothing else is lost.`, { cause: err });
   }
 }
 function placeObject(w,object,tile){if(remote.view)throw new Error('Local blueprints disabled in multiplayer');return journaled(w,{kind:'blueprint',object,tile});}
@@ -2331,7 +2351,7 @@ function saveLocal(silent = false) {
  if(!started)return false;
  // Leaving the page re-saves only when something changed since the last checkpoint.
  if(silent&&recovery.unchanged(world))return true;
- try{recovery.checkpoint(world);saveStatus=`Saved locally at ${dateLabel(world.day)}.`;if(!silent)notify('Saved.',false,'save');return true;}
+ try{recovery.checkpoint(world);saveStatus=`Saved locally at ${fullDate(world, world.day)}.`;if(!silent)notify('Saved.',false,'save');return true;}
  catch(err){saveStatus=`This browser did not keep the save (${err.name}). Use Download to keep your game.`;if(!silent)notify(saveStatus,true);return false;}
 }
 /** The save one asks for: by the background script where there is one, so that the page does not stand still, and it says when it is done. */
@@ -2339,13 +2359,13 @@ async function saveNow() {
   if (remote.view || !started || !backgroundReady() || !recovery.active) return saveLocal();
   const day = world.day;
   try { if (!recovery.unchanged(world) && !await recovery.checkpointAway(world, w => inBackground('save', w))) return saveLocal(); } catch { return saveLocal(); }
-  saveStatus = `Saved locally at ${dateLabel(day)}.`; notify('Saved.', false, 'save'); return true;
+  saveStatus = `Saved locally at ${fullDate(world, day)}.`; notify('Saved.', false, 'save'); return true;
 }
 /** The save of the clock: proved, hashed and packed by the background script, so that the town does not stand still for it. */
 function autosave(){
  if(remote.view||!backgroundReady())return saveLocal(true);
  if(recovery.unchanged(world))return true;
- const day=world.day;return recovery.checkpointAway(world,w=>inBackground('save',w)).then(done=>{if(done)saveStatus=`Saved locally at ${dateLabel(day)}.`;},()=>saveLocal(true));
+ const day=world.day;return recovery.checkpointAway(world,w=>inBackground('save',w)).then(done=>{if(done)saveStatus=`Saved locally at ${fullDate(world, day)}.`;},()=>saveLocal(true));
 }
 /** While a raid stands before the town, the coming day is fought beforehand, so that the page does not stop for it (combat.js). */
 function rehearseRaid(){
@@ -2419,7 +2439,7 @@ function simpleSettings() {
    ${toggle('guide-setting', 'Guide & advice', 'howto', settings.guide !== false, 'First-year steps and advice as conditions change. Turn on to restore skipped steps.')}
    ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false, 'A small card naming whatever the pointer rests on')}
    ${toggle('sources-setting', 'Sources', 'history', !!settings.sources, 'Show where names and rules come from')}
-   ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods, crops and dates in Latin', currentLanguage() === 'la')}
+   ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods and crops in Latin', currentLanguage() === 'la')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
   </div>
   ${renderer.software ? `<p class="slow-hint">${ico('info', 22)}<span>${UNAIDED}</span></p>` : ''}
@@ -3644,7 +3664,7 @@ async function action(name, el = null) {
     case 'lesson': beginCampaignIntent(); remote.disconnect(); if (panel) closePanel(); startLesson(el?.dataset.lesson); break;
     case 'continue': {
       beginCampaignIntent(); remote.disconnect();
-      try { const found=recovery.recover();if(!await begin(found.world))return;notify(found.errors.length ? 'The last save was damaged. This is the newest one that could be read; Advanced settings hold the details.' : `Welcome back. It is ${dateLabel(world.day)}.`, found.errors.length > 0); }
+      try { const found=recovery.recover();if(!await begin(found.world))return;notify(found.errors.length ? 'The last save was damaged. This is the newest one that could be read; Advanced settings hold the details.' : `Welcome back. It is ${fullDate(world, world.day)}.`, found.errors.length > 0); }
       catch(err){notify(err.message,true);}
       break;
     }

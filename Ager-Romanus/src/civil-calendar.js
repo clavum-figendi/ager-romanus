@@ -13,6 +13,7 @@
 // of the game need the extra month less often than the real ones did, and the drift before 190 starts a little early.
 
 import {economy} from './economy-engine.js';
+import {campaignDay,gregorian,julianDay} from './day-count.js';
 /** The market cycle: every eighth day is nundinae. */
 export const NUNDINAE = 8;
 export const INTERCALARIS = 12;
@@ -30,8 +31,6 @@ export function civil(dayIndex,startYearBCE=240,even=false){
   return {yearBCE,kalends,days:buffer[2],added:buffer[3],ahead:buffer[4],of:buffer[5],
     julian:yearBCE<=45,month:buffer[6],day:buffer[7],length:buffer[8]};
 }
-/** Day and month in English, as the reports of a campaign write them; the year too when the day is most of a year away. */
-export function dayText(w, day) { const c = civil(day, w.startYearBCE); return `${c.day} ${CIVIL_MONTHS[c.month].replace(/ \(.*/, '')}${Math.abs(day - w.day) > 300 ? ` ${yearLabel(civilYear(c))}` : ''}`; }
 /** Length in days of the civil year in which a day falls: what a year's term of office, begun that day, lasts. */
 export const civilYearDays = (dayIndex, startYearBCE, even = false) => { economy.civil(dayIndex,startYearBCE,!!even); return buffer[2]; };
 
@@ -53,16 +52,49 @@ const numeral = n => 'X'.repeat(Math.floor(n / 10)) + ['', 'I', 'II', 'III', 'IV
 /** The month that follows in this civil year: the intercalary month after a shortened February, Caesar's two after November 46. */
 const following = c => c.month === 11 ? (c.added && !c.julian ? INTERCALARIS : 0) : c.month === INTERCALARIS ? 0 : c.month === 8 && c.added > 60 ? 13 : c.month === 13 ? 14 : c.month === 14 ? 9 : c.month + 1;
 
-/** A civil date counted inclusively to the next Kalends, Nones or Ides, as the Romans wrote it. */
-export function romanDay(c) {
+/** A civil date counted inclusively to the next Kalends, Nones or Ides, as the Romans wrote it. `short` abbreviates the three named days as well, the form that fits any sentence: Kal. Mart., Id. Mart. */
+export function romanDay(c, short = false) {
   const nones = LONG.has(c.month) ? 7 : 5, ides = nones + 8;
   const before = (target, mark, m) => (target - c.day === 1 ? `pridie ${mark} ${ABBR[m]}` : `a.d. ${numeral(target - c.day + 1)} ${mark} ${ABBR[m]}`);
-  if (c.day === 1) return `Kalendae ${ADJ[c.month]}`;
-  if (c.day === nones) return `Nonae ${ADJ[c.month]}`;
-  if (c.day === ides) return `Idus ${ADJ[c.month]}`;
+  const on = (mark, name) => short ? `${mark} ${ABBR[c.month]}` : `${name} ${ADJ[c.month]}`;
+  if (c.day === 1) return on('Kal.', 'Kalendae');
+  if (c.day === nones) return on('Non.', 'Nonae');
+  if (c.day === ides) return on('Id.', 'Idus');
   if (c.day < nones) return before(nones, 'Non.', c.month);
   if (c.day < ides) return before(ides, 'Id.', c.month);
   return before(c.length + 1, 'Kal.', following(c));
 }
+
+/** Any date that romanDay writes, as the source of a regular expression. */
+export const ROMAN_DAY = '(?:(?:(?:a\\.d\\.\\s[IVX]+|pridie)\\s)?(?:Kal|Non|Id)\\.|Kalendae|Nonae|Idus)\\s[A-Z][a-z]+\\.?(?:\\s(?:pr\\.|post\\.|priores|posteriores))?';
+
+/** The year BCE whose consuls are in office on a civil date. They entered on 1 May, probably, down to 223, on the Ides of March from 222 to 154, and on 1 January from 153 (see consularEntry in republican-governance.js for the sources). */
+export function consularYear(c) {
+  if (civilYear(c) <= 153) return civilYear(c);
+  return (c.yearBCE > 222 ? c.month >= 2 : c.month > 0 || c.day >= 15) ? c.yearBCE : c.yearBCE + 1;
+}
+/** The year of the city, *ab urbe condita*, as Varro counted: one number for each pair of consuls, 753 BCE being the first. It changes when new consuls enter office. */
+export const cityYear = c => 754 - consularYear(c);
+
+const GREGORIAN_MONTHS = Object.freeze(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+/**
+ * The same day in the Gregorian calendar, carried back as historians do: `{ yearBCE, month, day, short, text }`. Under the Republic the civil date says little about the
+ * season, and the day is found by its place in the sun's year, which Livy's eclipses tie to the civil dates (above). From 1 January 45 the civil date is Caesar's, and is converted as it stands.
+ */
+export function gregorianDate(dayIndex, startYearBCE = 240) {
+  const c = civil(dayIndex, startYearBCE), y = civilYear(c), [year, month, day] = gregorian(y <= 45 ? julianDay(1 - y, (c.month + 2) % 12 + 1, c.day) : campaignDay(dayIndex, startYearBCE));
+  const short = `${day} ${GREGORIAN_MONTHS[month - 1]}`; return { yearBCE: 1 - year, month, day, short, text: `${short} ${yearLabel(1 - year)}` };
+}
+/** A Roman date set so that no line ends inside it. */
+const unbroken = date => date.replaceAll(' ', '\u00a0');
+/** A day at the head of a page or in a ledger: the Roman date with the year of the city, and beside it the Gregorian date. */
+export function dateHeading(day, startYearBCE = 240) { const c = civil(day, startYearBCE); return `${unbroken(romanDay(c))} ${cityYear(c)} AUC · ${gregorianDate(day, startYearBCE).text}`; }
+/** A day within a sentence: the Roman date with the Gregorian one in brackets, both with their years when `years` is asked for. */
+export function dateText(day, startYearBCE = 240, years = false) {
+  const c = civil(day, startYearBCE), g = gregorianDate(day, startYearBCE), roman = unbroken(romanDay(c, true));
+  return years ? `${roman} ${cityYear(c)} AUC (${g.text})` : `${roman} (${g.short})`;
+}
+/** A day as the reports of a campaign write it, with the years when it is most of a year away. */
+export const dayText = (w, day) => dateText(day, w.startYearBCE, Math.abs(day - w.day) > 300);
 /** So many days from now, as one says it. */
 export const ahead = d => d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d.toLocaleString('en')} days`;

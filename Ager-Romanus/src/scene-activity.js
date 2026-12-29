@@ -10,7 +10,7 @@ import {stageHappening} from './scene-happenings.js';
 import {mannersOf,CLOTHS} from './local-life.js';
 import {stances,townMask} from './town-circuit.js';
 import {dressFigure,quadruped} from './scene-figures.js';
-import {dateLabel,whereabouts} from './view.js';
+import {dateLabel,dayLabel,whereabouts} from './view.js';
 import * as THREE from 'three';
 import {noise,heightAt,visualFor} from './scene-model.js';
 import {patrol,canvasser} from './street-business.js';
@@ -33,7 +33,7 @@ function unitInfo(a,world,definitions,picture){
  const toward=id=>{const name=work(id);return name.startsWith('the ')?name:'the '+name[0].toLowerCase()+name.slice(1);};
  if(a.happening&&a.kind!=='smoke'){
   const h=a.happening,left=h.until-world.day;
-  return {kind:'happening',icon:'people',title:h.title,text:h.text,tile:h.tile,rows:[['Since',dateLabel(h.from,world.startYearBCE).split(' · ')[0],'clepsydra'],...(h.petition?[['Before the council',left+(left===1?' day':' days')+' left','council']]:[])],audience:h.petition?'council':undefined};
+  return {kind:'happening',icon:'people',title:h.title,text:h.text,tile:h.tile,rows:[['Since',dayLabel(world,h.from),'clepsydra'],...(h.petition?[['Before the council',left+(left===1?' day':' days')+' left','council']]:[])],audience:h.petition?'council':undefined};
  }
  if(a.kind==='petitioner'){
   const d=world.decisions?.[a.slot];
@@ -64,7 +64,7 @@ function unitInfo(a,world,definitions,picture){
    const concern=m?.why|| (m?.loan?'We borrowed to eat.':g?.health<80?'There is illness at home.':'We have enough for now.');
    return {kind:a.kind,icon:'people',title:person.name.replace(/ · \d+$/,''),text:errand+'. '+concern,house:h.id,
     rows:[['House '+h.id,g?.name??'Residents','housing'],['In town since',dateLabel(person.since,world.startYearBCE),'clepsydra'],
-     ...(m?[['Grain',m.fed+' / '+m.need+' · '+dateLabel(m.day,world.startYearBCE).split(' · ')[0],'grain']]:[]),...(plea?[['Council',plea.answer,'council']]:[])]};
+     ...(m?[['Grain',m.fed+' / '+m.need+' · '+dayLabel(world,m.day),'grain']]:[]),...(plea?[['Council',plea.answer,'council']]:[])]};
   }
  }
  if(['citizen','shopper','worker'].includes(a.kind)){

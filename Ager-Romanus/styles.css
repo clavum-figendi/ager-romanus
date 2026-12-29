@@ -401,7 +401,8 @@ body.talking::before { content: ""; position: fixed; inset: 0; z-index: 4; point
 .hover-card strong { font: 600 calc(15px * var(--ts, 1)) var(--display); color: #fbf1d8; white-space: nowrap; }
 .hc-tags { display: flex; align-items: center; gap: 3px; margin-left: 4px; }
 .hc-tags b { font-size: calc(max(11px, var(--least)) * var(--ts, 1)); color: var(--gilt-l); }
-.tip { position: fixed; z-index: 30; padding: 5px 10px; font-size: calc(13px * var(--ts, 1)); pointer-events: none; max-width: min(320px, calc(100vw - 12px)); overflow-wrap: anywhere; line-height: 1.35; border-radius: 8px; animation: fade .12s; }
+.tip { position: fixed; z-index: 30; white-space: pre-line; padding: 5px 10px; font-size: calc(13px * var(--ts, 1)); pointer-events: none; max-width: min(320px, calc(100vw - 12px)); overflow-wrap: anywhere; line-height: 1.35; border-radius: 8px; animation: fade .12s; }
+.tip.lines { max-width: min(480px, calc(100vw - 12px)); }
 @keyframes fade { from { opacity: 0; } }
 
 /* finders (countryside / atlas) */
@@ -539,7 +540,7 @@ kbd { font: 600 calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans); paddin
 .opt.slider input[type=range] { width: 92px; accent-color: #8a5f1c; }
 .opt output { width: 30px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 .opt select { padding: 5px 8px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin: 6px 0 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 6px 0 12px; }
 .tiles.big .tile-btn { padding: 18px 10px; font-size: calc(16px * var(--ts, 1)); }
 .legacy { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 8px; }
 .legacy > summary { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--muted); padding: 6px 0; }
@@ -671,7 +672,7 @@ kbd { font: 600 calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans); paddin
 .vdeed b { color: var(--gilt); letter-spacing: 2px; font-size: calc(max(11px, var(--least)) * var(--ts, 1)); align-self: start; }
 .valm-now { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; background: linear-gradient(120deg, #fff8e8, #efe3c5); box-shadow: inset 0 0 0 1px var(--gilt); margin-bottom: 12px; }
 .valm-now strong { display: block; font: 600 calc(24px * var(--ts, 1)) var(--display); }
-.valm-now small { color: var(--muted); }
+.valm-now small { display: block; color: var(--muted); }
 .valm { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 @media (max-width: 1000px) { .valm { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 700px) { .valm { grid-template-columns: repeat(2, 1fr); } }
@@ -1487,7 +1488,7 @@ body.photo #hover-card {display:none;}
 .vyear { margin: 14px 0 18px; padding: 14px 16px; border-radius: 16px; background: #fff8e8; box-shadow: inset 0 0 0 1px #dccfb2; }
 .vyear figcaption { font: 600 calc(17px * var(--ts, 1)) var(--display); margin-bottom: 8px; }
 .vfeast { display: flex; align-items: center; gap: 6px; }
-.vyear-months, .vyear-row { display: grid; grid-template-columns: 170px 1fr 124px; gap: 10px; align-items: center; }
+.vyear-months, .vyear-row { display: grid; grid-template-columns: 170px 1fr 150px; gap: 10px; align-items: center; }
 .vyear-months > div { display: flex; font-size: calc(max(12px, var(--least)) * var(--ts, 1)); color: var(--muted); }
 .vyear-months b { font-weight: 500; text-align: center; min-width: 0; }
 .vyear-months b.now { color: var(--link); font-weight: 700; }
@@ -1499,7 +1500,7 @@ body.photo #hover-card {display:none;}
 .vyear-row i.reap, .vkey i.reap { background: #d9a441; }
 .vyear-row u { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #6e2219; }
 .vyear-row s { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--cinnabar); }
-.vyear-row small { font-size: calc(max(12px, var(--least)) * var(--ts, 1)); color: var(--muted); text-align: right; white-space: nowrap; }
+.vyear-row small { font-size: calc(max(12px, var(--least)) * var(--ts, 1)); color: var(--muted); text-align: right; line-height: 1.2; }
 .vyear .vkey { margin-top: 10px; }
 .vkey i.in { background: #6e2219; width: 3px; }
 .vkey i.today { background: var(--cinnabar); width: 2px; }
@@ -1972,7 +1973,7 @@ button.town-pin { pointer-events:auto; }
  
  .watch-orders button,.civic-case button {min-height:44px;}
 }
-@media(max-width:370px){.playing .rail{width:100%;}.playing .hud #date small{display:none;}}
+@media(max-width:370px){.playing .rail{width:100%;}.playing .hud #year-label{line-height:1;}.playing .hud #year-label span{display:none;}}
 /* Public-works placement only. */
 /* Keep the active placement controls above the parcel inspector. */
 #placement.works-preview {
@@ -2800,6 +2801,9 @@ dialog.campaign-briefing .briefing-ways .cta.plain { background: none; box-shado
 #street-business button { color:#ffdfa4; background:#4d3226; border:1px solid #957252; padding:6px; cursor:pointer }
 /* A phone has two lines for the date: how far the calendar runs ahead is said when the date is pressed. */
 @media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {#civil-drift { display:none }}
+#year-label span::after { content:' · ' }
+/* On the narrowest phones the year of the city takes a line of its own. */
+@media (max-width: 379px) { .almanac-text strong { white-space:normal; font-size:calc(14px * var(--ts, 1)); line-height:1 } }
 
 /* Household and credit ledgers */
 .grain-roll, .street-bid { line-height: 1.48; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -3731,7 +3735,7 @@ button:disabled, button[aria-disabled="true"] { cursor: help; }
 .table-scroll, .pl-scroll { background: linear-gradient(90deg, #efe6d0 30%, #efe6d000) 0 0 / 40px 100% no-repeat local, linear-gradient(270deg, #efe6d0 30%, #efe6d000) 100% 0 / 40px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, #6b4a2355, #0000) 0 0 / 14px 100% no-repeat, radial-gradient(farthest-side at 100% 50%, #6b4a2355, #0000) 100% 0 / 14px 100% no-repeat; }
 .only-here { font-size: max(.8em, var(--least)); }
 @media (max-width: 560px) { .rl-pair:not(:has(select + select)) { grid-template-columns: minmax(0, 1.9fr) minmax(74px, 1fr); } .rl-pair select { text-overflow: ellipsis; } }
-@media (max-width: 380px) { .hub-pick small { display: none; } .wf-days { grid-template-columns: repeat(3, 1fr); } .fair .fo-layers { grid-template-columns: 1fr; } .vyear-months { letter-spacing: -.06em; } }
+@media (max-width: 380px) { .hub-pick small { display: none; } .wf-days { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .fair .fo-layers { grid-template-columns: 1fr; } .vyear-months { letter-spacing: -.06em; } }
 /* On a wide screen the plan of what is to be built stands at the side, so that the town stays in sight while a place is chosen. */
 @media (min-width: 1100px) and (min-height: 640px) {
   body.playing #placement, body.playing #placement.works-preview { left: auto; right: 12px; top: 196px; bottom: auto; transform: none; width: 318px; max-width: 318px; min-width: 0; max-height: calc(100dvh - 350px); grid-template-columns: 58px minmax(0, 1fr); padding: 12px; animation-name: none; }
