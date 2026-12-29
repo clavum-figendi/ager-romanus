@@ -1,3 +1,5 @@
+import { dice } from '../kernel.js';
+
 // The circumstances of the dispute belong to the opening, even if the player leaves
 // it for a later year. A citation supports the setting only. The dispute, witnesses,
 // evidence and terms of settlement are fiction. Keys are stable constitution IDs.
@@ -63,6 +65,12 @@ const parallels = {
   boundary: ['A footpath and a cart road are different claims. Ask how wide a passage the witnesses actually remember.', 'The reconstructed Twelve Tables, table VII, give widths for a road.'],
   measure: ['A vessel can be filled level or heaped. Ask who saw the grain struck level at the sale.', 'Cato, On Agriculture 146, specifies whose weights and measures to use in an olive sale.'],
   cart: ['The oxen, wagon and driver can all come from different farms. Who took the risk on this journey?', 'Cato, On Agriculture 10–11, lists teams and carts among the equipment of a farm.'],
+  rain: ['Water that has always come that way is nobody’s fault. Look for the mark of a spade.', 'The Twelve Tables already spoke of rainwater that does harm (Digest 40.7.21 pr.).'],
+  oxen: ['A beast cannot break the law. Its owner can still be asked to pay for what it did.', 'Digest 9.1.1 traces the rule to the Twelve Tables.'],
+  lantern: ['It was dark, and nobody saw it begin. Look for what a whip leaves and a hand does not.', 'This is a private settlement. No court has a part in it.'],
+  letters: ['A boy learns his letters from a line that is set for him to copy. The tablets say how often he was there.', 'Quintilian, Education of the Orator 1.1.27, on following letters cut in a board, is later.'],
+  trunk: ['The sea is common to everybody. A chest with a mark on it is not.', 'By the later law goods thrown over to lighten a ship still belong to their owner (Digest 14.2.2.8 and 41.1.9.8).'],
+  snakes: ['Snakes are fed in many houses, and thought to bring luck. Ask what was said before the money changed hands.', 'Pliny, Natural History 29.72, on snakes kept in houses. Marcus Cato judged that a seller who knew of a fault and kept silent must make it good (Cicero, On Duties 3.66).'],
   surety: ['A friend may answer for a debt. The very words spoken when he agreed to do so could matter.', 'For a later Roman account of verbal guarantees see Gaius, Institutes 3.115–116.'],
 };
 
@@ -97,9 +105,13 @@ const shipping = /^(luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ost
 const votives = /^(luna|copia|buthrotum|aleria|cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
 export const ORIGINAL_HEARINGS = ['boundary', 'measure', 'cart', 'surety'];
 
+/** What was added in the third revision, and where each can arise. A school that asks for a fee is not older than the 230s. */
+const LATER = { rain: () => true, oxen: () => true, lantern: () => true, letters: (id, year) => year <= 230, trunk: id => shipping.test(id + '-'), snakes: () => true };
+export const HEARING_REVISION = 3;
+
 /** Use opening data only. Leaving a matter unanswered through a new year or
  * a change of government must never give it a different answer. */
-export function hearingList(w) {
+export function hearingList(w, revision = HEARING_REVISION) {
   const id = w.constitution.id, year = w.startYearBCE;
   const rural = year > 200 ? ['flock', 'water', 'wine', 'tiles'] : ['tiles', 'wine', 'water', 'flock'];
   const first = firstHearing(w);
@@ -113,5 +125,10 @@ export function hearingList(w) {
   for (let i = 0; i < rural.length; i++) {
     local.push(ORIGINAL_HEARINGS[(shift + i) % ORIGINAL_HEARINGS.length], rural[i]);
   }
-  return [...new Set(local)];
+  const known = [...new Set(local)], later = Object.keys(LATER).filter(k => LATER[k](id, year));
+  // A campaign that began under the older list keeps its order, and hears the new matters after the old.
+  if (revision < 3) return [...known, ...later];
+  // The first two belong to the place. What follows them is drawn for each campaign.
+  const drawn = [...known.slice(2), ...later].map(k => [dice(w, 'hearing-order-' + k, 0, 1e6), k]).sort(([a, x], [b, y]) => a - b || (x < y ? -1 : 1));
+  return [...known.slice(0, 2), ...drawn.map(([, k]) => k)];
 }

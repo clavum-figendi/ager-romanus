@@ -10,7 +10,7 @@ import { known } from './tale-kit.js';
 import { judged } from './regard.js';
 import { freeParts } from './desk.js';
 import { no } from './decrees.js';
-import { firstHearing, localTestimony, ORIGINAL_HEARINGS, hearingList } from './local-testimony.js';
+import { firstHearing, localTestimony, ORIGINAL_HEARINGS, hearingList, HEARING_REVISION } from './local-testimony.js';
 import { HEARINGS } from './hearing-stories.js';
 
 const KINDS = Object.keys(HEARINGS);
@@ -21,7 +21,7 @@ const PLEA = ['left', 'right', 'split', 'accord'], REPLY = ['support', 'repay', 
 const ACTS = [...WITNESS, ...INQUIRY, ...PLEA, ...REPLY];
 // The three-key orders in the old journal used a different calendar.
 const takes = id => Number(id === 'first' || id === 'second' || id === 'inspect');
-export const hearingParts = (w, c) => c.revision === 2 ? Number(!['brief', 'enough'].includes(c.act)) : takes(c.act);
+export const hearingParts = (w, c) => c.revision >= 2 ? Number(!['brief', 'enough'].includes(c.act)) : takes(c.act);
 export function hearingVenue(w) {
   const c = current(w);
   return c ? HEARINGS[c.kind].venue : null;
@@ -47,15 +47,18 @@ function party(w, kind, i) {
 // Unversioned replays must still see the same four requests, in the same order,
 // on the same days. A player resuming a save can hear all remaining matters.
 function sequence(w, revision, previous) {
+  if (revision === 3) return hearingList(w);
   // Honour the request already announced by an old save before changing the order.
-  if (revision === 2 && (!previous || previous.revision === 2)) return hearingList(w);
+  if (revision === 2 && (!previous || previous.revision === 2)) return hearingList(w, 2);
   const i = ORIGINAL_HEARINGS.indexOf(firstHearing(w));
   const old = ORIGINAL_HEARINGS.slice(i).concat(ORIGINAL_HEARINGS.slice(0, i));
-  return revision === 2 ? [...old, ...hearingList(w).filter(k => !old.includes(k))] : old;
+  return revision === 2 ? [...old, ...hearingList(w, 2).filter(k => !old.includes(k))] : old;
 }
 
+/** A campaign goes on in the order in which it began. */
+const revisionOf = w => { const c = last(w); return !c ? HEARING_REVISION : c.revision ?? 2; };
 // The first visit is an ordinary read. Only an answer writes a record to the campaign.
-function current(w, revision = 2) {
+function current(w, revision = revisionOf(w)) {
   if (!w?.constitution || lessonOf(w)) return null;
   const prev = last(w), chain = w.constitution.hearings ?? [];
   if (prev && (!prev.reply || w.day < prev.closed + HEARING_INTERVAL)) return prev;
@@ -64,7 +67,7 @@ function current(w, revision = 2) {
   const parties = [party(w, kind, 0), party(w, kind, 1)];
   if (parties.some(p => !p) || !w.country.length) return null;
   const district = dice(w, 'hearing-country', chain.length, w.country.length);
-  return { kind, ...(revision === 2 ? { revision } : {}), parties, district, witness: null, inquiry: null, plea: null, due: null, reply: null, closed: null };
+  return { kind, ...(revision >= 2 ? { revision } : {}), parties, district, witness: null, inquiry: null, plea: null, due: null, reply: null, closed: null };
 }
 
 const stageOf = (w, c) => !c.witness ? 'witness' : !c.inquiry ? 'inquiry' : !c.plea ? 'plea'
@@ -82,7 +85,7 @@ function evidence(w, c, s) {
   return clues;
 }
 
-function refusal(w, c, act, revision = 2) {
+function refusal(w, c, act, revision = HEARING_REVISION) {
   if (w.fate.over || w.fate.town || w.fate.house) return no('BLOCKED', 'The fate of your house must be settled first.');
   if (!inTown(w, you(w))) return no('NOT_PRESENT', 'You must be in town to hear this.');
   if (hearingParts(w, { act, revision }) && !freeParts(w)) return no('NO_TIME', 'Today is spent. Come back tomorrow.');
@@ -123,21 +126,29 @@ function options(w, c, s, stage) {
 }
 
 function ending(w, c, s) {
-  const party = c.parties[truth(w, c)];
+  const party = c.parties[truth(w, c)], [promised, repaid, released] = s.after;
   const winner = personOf(w, party.id) ? party.name : `The house of ${party.name}`;
   switch (c.reply) {
-    case 'support': return `${winner} has given your house a promise of support. Both families heard it.`;
-    case 'repay': return `${winner} takes the money. You admit your mistake in front of both households. People remember that too.`;
+    case 'support': return `${winner} has given your house a promise of support. ${promised}`;
+    case 'repay': return `${winner} takes the money. ${repaid}`;
     case 'benefit': return s.epilogue;
-    case 'release': return 'No money changes hands. They part on better terms with your house.';
+    case 'release': return `No money changes hands. ${released}`;
   }
 }
+
+// How the town takes it: mistaken, a compromise, upheld, and an agreement of the two.
+const TAKEN = [
+  ['The wrong household bore the loss. People think less of your judgement.', 'You had believed the better talker. People think less of your judgement.', 'The wrong people have paid, and everybody knows on whose word. People think less of your judgement.'],
+  ['Your compromise kept the peace.', 'Nobody has lost much, and so nobody has much to say.', 'It cost you something, and the two houses still greet each other.'],
+  ['Your word has held up. Your standing has risen.', 'People say that they had thought so all along. Your standing has risen.', 'Even the other side nods. Your standing has risen.'],
+  ['The neighbours praise the agreement. Other families want to follow it.', 'Two other families have asked how it was done. People speak well of it.', 'It is the first quarrel in years that ended at one table. People speak well of it.'],
+];
 
 function scene(w, c, s, stage) {
   const i = truth(w, c), me = c.parties[WITNESS.indexOf(c.witness)];
   const decision = PLEA.indexOf(c.plea);
   switch (stage) {
-    case 'witness': return [1, s.heading, s.opening(...c.parties.map(p => p.name)), c.parties[0]];
+    case 'witness': return [1, s.heading, (s.also && dice(w, 'hearing-onset-' + c.kind, 0, 2) ? s.also : s.opening)(...c.parties.map(p => p.name)), c.parties[0]];
     case 'inquiry': return [2, 'Whose word is enough?', me ? s.brief : 'The two accounts differ. Take time to check them or decide now.', me];
     case 'plea': return [3, s.question, `Both households agree to abide by your word. They will bring what they learn on ${dayText(w, w.day + (s.delay ?? DELAY))}.`, me];
     case 'wait': {
@@ -145,8 +156,7 @@ function scene(w, c, s, stage) {
       return [4, s.terms[decision], `${s.result[decision]} They will be back on ${dayText(w, c.due)}.`, c.parties[decision]];
     }
     case 'return': {
-      const result = c.plea === 'accord' ? 'The neighbours praise the agreement. Other families want to follow it.'
-        : ['The wrong household bore the loss. People think less of your judgement.', 'Your compromise kept the peace.', 'Your word has held up. Your standing has risen.'][verdict(w, c) + 1];
+      const result = TAKEN[c.plea === 'accord' ? 3 : verdict(w, c) + 1][dice(w, 'hearing-taken-' + c.kind, 0, 3)];
       return [4, `${c.parties[i].name} was right`, `${s.reveal[i]} ${result}`, c.parties[i]];
     }
     case 'end': {
@@ -179,7 +189,7 @@ export function hearingView(w) {
   const number = (w.constitution.hearings?.length ?? 0) + Number(!c.witness);
   const clues = evidence(w, c, s);
   const choices = options(w, c, s, stage).map(([id, label, hint]) => {
-    const coins = cost(s, id), command = { type: 'polity.hearing', kind, act: id, revision: 2 };
+    const coins = cost(s, id), command = { type: 'polity.hearing', kind, act: id, revision: c.revision ?? 2 };
     return { id, label, hint: coins ? `${coins} family coins · ${hint}` : hint, parts: hearingParts(w, command), coins,
       reason: refusal(w, c, id)?.message ?? null, command };
   });
@@ -202,7 +212,7 @@ function answer(w, c, act, ctx) {
     if (act !== 'brief') lean(WITNESS.indexOf(act), 6);
   } else if (!c.inquiry) {
     c.inquiry = act;
-    if (act === 'hire' && c.revision === 2) { lean(0, 3); lean(1, 3); }
+    if (act === 'hire' && c.revision >= 2) { lean(0, 3); lean(1, 3); }
   } else if (!c.plea) {
     c.plea = act; c.due = w.day + (s.delay ?? DELAY);
     const i = PLEA.indexOf(act);
@@ -222,20 +232,20 @@ function answer(w, c, act, ctx) {
 }
 
 export const HEARING_ORDER = {
-  syntax: c => ACTS.includes(c.act) && (c.revision === 2
+  syntax: c => ACTS.includes(c.act) && (c.revision === 2 || c.revision === 3
     ? Object.keys(c).length === 4 && KINDS.includes(c.kind)
     : Object.keys(c).length === 3 && ORIGINAL_HEARINGS.includes(c.kind) && c.act !== 'accord'),
   parts: hearingParts,
   issue(w, cmd) {
     const c = current(w, cmd.revision ?? 1);
-    if (cmd.revision !== 2 && last(w)?.revision === 2) return no('NOT_ASKED', 'That account has been superseded.');
+    if (last(w) && (cmd.revision ?? 1) < (last(w).revision ?? 1) || cmd.revision === 3 && revisionOf(w) !== 3) return no('NOT_ASKED', 'That account has been superseded.');
     if (!c || c.kind !== cmd.kind || !options(w, c, HEARINGS[c.kind], stageOf(w, c)).some(([id]) => cmd.act === id))
       return no('NOT_ASKED', 'That question is no longer before you.');
     return refusal(w, c, cmd.act, cmd.revision ?? 1);
   },
   run(w, cmd, ctx) {
     const c = current(w, cmd.revision ?? 1);
-    if (cmd.revision === 2) c.revision = 2;
+    if (cmd.revision) c.revision = cmd.revision;
     answer(w, c, cmd.act, ctx);
   },
 };
@@ -261,7 +271,7 @@ export function hearingDay(w, ctx) {
     const next = current(w, c.revision ?? 1);
     if (next) {
       const story = HEARINGS[next.kind];
-      const message = c.revision === 2 ? `${story.place} · Two households ask you to hear their dispute.` : 'Two households ask to be heard. Their account is on your desk.';
+      const message = c.revision >= 2 ? `${story.place} · Two households ask you to hear their dispute.` : 'Two households ask to be heard. Their account is on your desk.';
       ctx.report('politics', story.title, message, 'significant');
     }
   }
@@ -274,7 +284,7 @@ export function validateHearings(w, must, record, int) {
   const seen = new Set();
   for (const [i, c] of chain.entries()) {
     record(c, 'kind parties district witness inquiry plea due reply closed', 'revision');
-    must(c.revision === 2 || (c.revision === undefined && !chain[i - 1]?.revision), 'hearing revision');
+    const before = chain[i - 1]?.revision; must(c.revision === 3 ? i === 0 || before === 3 : c.revision === 2 ? before !== 3 : c.revision === undefined && !before, 'hearing revision');
     const next = sequence(w, c.revision, chain[i - 1]).find(k => !seen.has(k));
     must(next && c.kind === next && int(c.district, 0, w.country.length - 1), 'hearing place');
     seen.add(c.kind);

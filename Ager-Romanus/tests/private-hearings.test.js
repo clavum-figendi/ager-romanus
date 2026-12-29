@@ -162,7 +162,7 @@ test('a busy day, an empty purse, a journey and malformed records do not permit 
   act(w, 'enough');
   act(w, 'right');
   assert.equal(validateWorld(w), true);
-  for (const fields of [{ district: 999 }, { due: 0 }, { inquiry: null }, { reply: 'support', closed: 0 }, { kind: 'pretend' }, { revision: 3 }, { plea: 'accord' }]) {
+  for (const fields of [{ district: 999 }, { due: 0 }, { inquiry: null }, { reply: 'support', closed: 0 }, { kind: 'pretend' }, { revision: 4 }, { plea: 'accord' }]) {
     const bad = structuredClone(w);
     Object.assign(bad.constitution.hearings[0], fields);
     assert.throws(() => validateWorld(bad), /hearing/);
@@ -241,4 +241,30 @@ test('legacy orders preserve the original calendar and order and saves can take 
   assert.equal(hearingDue(w), w.day + 12);
   assert.ok(validateWorld(w));
   assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
+});
+
+test('each campaign draws its own order after the two matters of the place; an older one keeps the order in which it began', () => {
+  const orders = new Set();
+  for (let seed = 240; seed < 246; seed++) {
+    const w = start('cosa-218', seed), list = hearingList(w), old = hearingList(w, 2);
+    assert.deepEqual(list.slice(0, 2), old.slice(0, 2)); assert.deepEqual([...list].sort(), [...old].sort());
+    orders.add(list.join());
+  }
+  assert.ok(orders.size > 4);
+  const w = start('cosa-218'), old = hearingList(w, 2);
+  for (const kind of old.slice(0, 4)) {
+    for (const act of ['brief', 'enough', 'split']) { purse(w).wealth += 100; while (!freeParts(w)) advance(w, 1); const x = command(w, { type: 'polity.hearing', kind, act, revision: 2 }); assert.equal(x.ok, true, `${kind} ${act} ${x.message}`); }
+    advance(w, HEARINGS[kind].delay ?? 8); while (!freeParts(w)) advance(w, 1);
+    assert.equal(command(w, { type: 'polity.hearing', kind, act: 'release', revision: 3 }).ok, false);
+    assert.equal(command(w, { type: 'polity.hearing', kind, act: 'release', revision: 2 }).ok, true); advance(w, HEARING_INTERVAL);
+  }
+  assert.equal(validateWorld(w), true); assert.equal(hearingView(w).kind, old[4]); assert.equal(choice(w, 'brief').command.revision, 2);
+  assert.ok(!old.slice(0, -6).some(k => ['rain', 'oxen', 'lantern', 'snakes'].includes(k)), 'the new matters come after the old');
+});
+test('a matter reaches you in one of two ways, and each has an end of its own', () => {
+  const told = new Set(), ends = Object.values(HEARINGS).flatMap(s => s.after);
+  for (let seed = 240; seed < 260; seed++) told.add(hearingView(start('cosa-218', seed)).text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+( [A-Z][a-z]+)?\b/g, 'N'));
+  assert.equal(told.size, 2); assert.equal(new Set(ends).size, ends.length); assert.equal(ends.length, 3 * Object.keys(HEARINGS).length);
+  for (const [kind, s] of Object.entries(HEARINGS)) for (const list of [s.terms, s.result, s.after]) assert.equal(list.length, 3, kind);
+  assert.ok(!hearingList(start('alba-303')).includes('letters'), 'no school asked for a fee yet'); assert.ok(hearingList(start('cosa-218')).includes('trunk') === hearingList(start('cosa-218')).includes('cargo'));
 });
