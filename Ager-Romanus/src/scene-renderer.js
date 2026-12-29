@@ -16,6 +16,7 @@ import {countryLife} from './country-life.js';
 import {namesOf} from './land-names.js';
 import {Pace,chipName} from './pace.js';
 import {createCompany,COMPANY_REACH} from './street-company.js';
+import {wearWeather} from './local-weather.js';
 import {createWalk} from './scene-walk.js';
 import {createInterior} from './scene-interior.js';
 import {moonOf} from './moon.js';
@@ -641,7 +642,7 @@ export class Renderer{
   if(!this.company){this.companyArt=this.art;this.companyHome=home;this.company=createCompany(this.scene,this.budget!=='economy',120,{world:this.world,art:this.art,redraw:()=>{if(!this.destroyed)this.touch();}});}
   this.company.group.visible=true;
   // From the map a face is made out only when the view is brought right down to the street.
-  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime,this.walk?.camera,feastNow(this.world));
+  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime,this.walk?.camera,feastNow(this.world),this.world?wearWeather(this.world):null);
  }
  leaveWalk(){if(!this.walk)return;this.leaveInterior();const at=this.walk.info();if(this.unit)this.selectUnit(null);this.walk.leave();this.walk=null;this.streetBusy=false;this.lastDraw=undefined;this.resize();this.landscape?.updateView?.(this.camera,null,this.pace.at);this.rig.set({x:at.x,z:at.z});this.updateCamera();this.updateMarkers();this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
  /** Movement keys of the walk: forward, back, left, right, turn-left, turn-right, run. */

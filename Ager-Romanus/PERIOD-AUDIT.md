@@ -387,6 +387,7 @@ The towns differ by what is known of each or, where little is, by what is known 
 | Mallorca | The talayots and dry-stone houses of the island; Strabo 3.5.1 for the colonies. | Towers stand oftener on the map than on the ground. |
 | Tophet, pillar tombs, tumuli, barrows | Burial customs of Carthage, Iberia, Etruria and Latium, Gaul. | Placed at random by the roads. Some were centuries old by the game's dates. |
 | Dress | Toga and tunic; Greek himation; long ungirt Punic tunics (Plautus, *Poenulus*); Gallic breeches and cloaks (Polybius 2.28; Diodorus 5.30); white Spanish tunics with bright borders (Livy 22.46). | About half of a colony's people keep Italian dress wherever it is. Complexions are a range, not a rule. |
+| Hooded cloaks in rain and cold, straw hats in summer | The *paenula* is a joke in Plautus (*Mostellaria* 991); Cato has hoods and patched cloaks mended on wet days (*On Agriculture* 2.3); the Lusitanians went in black cloaks (Strabo 3.3.7). | The garments are attested. How many wear them (seven in ten in rain, four in ten from December to February, hats for some from June to August) is invented. |
 | Arms | Polybius 6.22–23 for the lines before Marius; tomb paintings at Paestum and bronzes for the Italians' three-disc breastplates. | The change to one kit is put at 107 BCE. |
 | Flocks and herds | Pliny 8.190–191 and Columella 6.1 on fleeces and cattle by region. | Modern colours stand for the ancient words. |
 | Boats | Strabo 2.3.4 on the *hippoi* of Gades; towed barges on the Tiber. | One hull of each kind, painted differently. |

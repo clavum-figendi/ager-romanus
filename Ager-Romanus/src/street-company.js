@@ -10,7 +10,7 @@ import { shapeQueue } from './stage/shape-queue.js';
 import { faceMap, sheetMap } from './portrait-mesh.js';
 import { STREET_MEDIA } from './street-media.js';
 import { ADULT_HEIGHT } from './scene-scale.js';
-import { mannersOf, mannersFrom, bodyFor, burdenFor, dressFor, greyOf, headFor, vehicleFor, beastFor } from './local-life.js';
+import { mannersOf, mannersFrom, bodyFor, burdenFor, weathered, dressFor, greyOf, headFor, vehicleFor, beastFor } from './local-life.js';
 import { life } from './building-ways.js';
 import { FESTIVE_KINDS, dyed, festive } from './stage/festive.js';
 import { noise } from './scene-model.js';
@@ -67,8 +67,8 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   };
   /** What an actor is and wears is settled once: the same man keeps his hat. */
   const settled = a => {
-    let it = known.get(a), sign = `${a.traffic ?? ''}/${a.loaded ?? ''}/${day?.name ?? ''}`; if (it?.sign === sign) return it;
-    const stock = a.stock && art?.house ? vehicleFor(manners, a) : null, ways = a.speech ? mannersFrom(manners, a.speech) : manners, people = (a.bodies ?? []).map((b, k) => { const free = a.moving !== false && a.kind !== 'seller' && !DOING[a.kind] && !a.clip && !a.stock && !a.beasts?.length && !a.military && !a.speech && !(b.y > .05), kind = free && burdenFor(b.v, a.seed * 5 + k) || bodyFor(ways, b.v, a.seed * 5 + k, a.culture); return { kind, wear: dressFor(ways, kind, a.seed * 5 + k, k), head: headFor(ways, kind, b.v, a.seed * 5 + k, greyOf(kind, a.seed * 5 + k, k)) }; });
+    let it = known.get(a), sign = `${a.traffic ?? ''}/${a.loaded ?? ''}/${day?.name ?? ''}/${sky ?? ''}`; if (it?.sign === sign) return it;
+    const stock = a.stock && art?.house ? vehicleFor(manners, a) : null, ways = a.speech ? mannersFrom(manners, a.speech) : manners, people = (a.bodies ?? []).map((b, k) => { const free = a.moving !== false && a.kind !== 'seller' && !DOING[a.kind] && !a.clip && !a.stock && !a.beasts?.length && !a.military && !a.speech && !(b.y > .05), body = free && burdenFor(b.v, a.seed * 5 + k) || bodyFor(ways, b.v, a.seed * 5 + k, a.culture), kind = day && sky !== 'rain' ? body : weathered(ways, body, b.v, a.seed * 5 + k, sky); return { kind, wear: dressFor(ways, kind, a.seed * 5 + k, k), head: headFor(ways, kind, b.v, a.seed * 5 + k, greyOf(kind, a.seed * 5 + k, k)) }; });
     // What the day asks for: a colour for so many in a hundred, and something on the head for so many of those who bear no arms.
     people.forEach((p, k) => {
       const chance = n => noise(a.seed * 5 + k, n) * 100, common = !a.speech && !ARMED.has(p.kind), hue = a.dress ?? (common && day ? ['white', 'gay', 'dark'].find(c => chance(881) < (day.wear[c] ?? 0)) : null); if (hue) p.wear = dyed(p.wear, hue, a.seed + k);
@@ -84,10 +84,10 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   let strides = 0;
   /** `actors` are the town's (scene-activity.js); those with `near` set are drawn here. Nobody has a face from `eye` further off than CLOSE. */
   const frustum = new THREE.Frustum(), bounds = new THREE.Sphere();
-  let day = null;
-  /** `feast` is what the town is keeping (feasts.js), or null. */
-  function update(actors, eye, time, camera, feast = null) {
-    day = feast;
+  let day = null, sky = null;
+  /** `feast` is what the town is keeping (feasts.js), or null; `weather` what people have to dress for (local-weather.js), or null. */
+  function update(actors, eye, time, camera, feast = null, weather = null) {
+    day = feast; sky = weather;
     if (camera) frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const key of Object.keys(counts)) counts[key] = 0;
     contact.count = 0; strides = 0; for (const mesh of fleet.values()) mesh.count = 0;
