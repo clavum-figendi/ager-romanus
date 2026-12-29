@@ -11,8 +11,8 @@ import { escapeHTML as e } from './view.js';
 import { CHAPTERS, learnt } from './first-year.js';
 import { settlerConditions, daysToSettlers } from './town-feedback.js';
 
-/** The entries behind a chapter: the guide points to them and does not say them again. */
-const asks = (w, chapter) => `<div class="tags">${chapter.refs.map(ref => link(ref, `<span>${e(entry(w, ref).title)}</span>`)).join('')}</div>`;
+/** The entries behind a chapter: the guide points to them and does not say them again. A town that is being founded has no council to tell of yet. */
+const asks = (w, chapter) => `<div class="tags">${chapter.refs.map(ref => [ref, entry(w, ref)]).filter(([, x]) => x).map(([ref, x]) => link(ref, `<span>${e(x.title)}</span>`)).join('')}</div>`;
 const days = n => `${n} day${n === 1 ? '' : 's'}`;
 /** One chapter as a row of pictures: what comes from where, and what it does. */
 export const flowHTML = flow => `<ol class="fy-flow">${flow.map(([icon, label]) => `<li>${ico(icon, 28)}<span>${e(label)}</span></li>`).join('')}</ol>`;

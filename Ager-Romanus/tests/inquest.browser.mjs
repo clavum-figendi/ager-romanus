@@ -46,6 +46,7 @@ try {
   } else await click('read-0');
   await click('pour-8');
   await click('pour-8');
+  await page.locator('#inquest [data-about="case:laurels"]').click(); assert.match(await page.locator('#inquest .about-card').innerText(), /two pieces of evidence/); await page.keyboard.press('Escape'); assert.equal(await page.locator('.about-card').count(), 0);
   await shot('measure');
   assert.match(await page.locator('.grain-test').innerText(),/fourteen|sixteen/i);
   await click('find-0');

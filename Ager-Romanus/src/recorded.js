@@ -13,9 +13,11 @@ const HOUSES = Object.freeze({
   aquileia: { Barbius: 'The Barbii are known at Aquileia from inscriptions.', Caesernius: 'The Caesernii are known at Aquileia from inscriptions.' }, brundisium: { Laenius: 'Laenius Flaccus of Brundisium sheltered Cicero in 58 BCE (For Plancius 97).' },
   corinth: { Babbius: 'Gnaeus Babbius Philinus built at Corinth under Augustus and Tiberius.' }, ostia: { Lucilius: 'The Lucilii are known at Ostia from the first century BCE (CIL XIV 375).', Cartilius: 'The Cartilii are known at Ostia from the first century BCE.' }
 });
+/** One of the Romans whom the chronicle names, or the leading man of Agyrium: a townsman who only bears such a name is made up. */
+const real = p => (p.roles.includes('roman') || p.name === 'Apollodorus Pyragrus') && isRealPerson(p.name);
 /** The disc beside a person: on record, of a family on record, or made up. */
 export function personMark(w, p) {
-  if (HOLDERS.get(w.constitution?.id)?.has(p.name) || isRealPerson(p.name)) return disc('attested');
+  if (HOLDERS.get(w.constitution?.id)?.has(p.name) || real(p)) return disc('attested');
   const known = HOUSES[w.geography?.placeId], gens = known && Object.keys(known).find(g => p.name.includes(` ${g}`));
   return gens ? basis(`${known[gens]} This member of the family is invented.`, 'partly') : disc('invented');
 }

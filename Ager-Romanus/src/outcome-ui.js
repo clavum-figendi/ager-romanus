@@ -57,6 +57,12 @@ const PUTS = Object.freeze({ 'polity.propose': () => you, 'polity.ask': c => () 
 /** What can leave your hands or come into them: what it is, whence it comes and where it goes. */
 const GOODS = Object.freeze({ chest: ['coins', 'from the chest', 'to the chest'], store: ['grain', 'from the store', 'to the store'], purse: ['coins', 'from your purse', 'to your purse'], timber: ['timber'], stone: ['stone'], labour: ['days of labour'] });
 function goods(key, q) { const [what, from = '', to = ''] = GOODS[key], sum = tally(n(Math.abs(q)), what); return q < 0 ? `${sum} ${from}`.trim() : `brings ${sum} ${to}`.trim(); }
+/**
+ * What an answer says. Its bare price stands beneath it, but only where it is yours to give; what you ask of somebody else takes the price
+ * along. What no figure tells, “a favour used up at Rome”, stays in either.
+ */
+export const saying = (o, mine) => mine ? o.label.replace(/ · (?:brings )?\+?[\d,]+(?: (?:coins|grain|(?:from|to) the family))?(?:, [\d,]+ (?:grain|timber|stone|from the family))*$/, '')
+  : [o.label, ...o.label.includes(' · ') ? [] : [['chest', o.coins], ['store', o.grain], ['purse', o.family]].filter(([, q]) => q).map(([k, q]) => goods(k, -q))].join(' · ');
 /** What a decree would cost, in words. */
 export const costOf = ({ budget = 0, limit = 0, fund = 'public' }) => [budget && goods(fund === 'family' ? 'purse' : 'chest', -budget), limit && goods('store', -limit)].filter(Boolean);
 /** Money, goods, the day, what you would owe and, for a proposal, who is against it: the rest is told on the card. */
@@ -123,8 +129,8 @@ export function outcomeCard(w, c, label = '') {
 }
 /** A few words that open what has moved: after an answer, a ruling or a journey. `o` in the shape of `outcome`. */
 export function changedHTML(w, o, title = 'What it changed') { const list = effects(w, o, true); return list.length ? `<button type="button" class="pl-link" data-about="here">${title}<template>${headed(title, 'Since you decided')}${linesOf(list)}</template></button>` : ''; }
-/** The card of an answer that is no order, such as a ruling: what would come of it if one were right. */
-export const foretold = (w, o, label) => `<template>${headed(label, 'What comes of it')}${linesOf([...(o.parts ? [row(ico('clepsydra', 20), `<span>${upper(partsWord(o.parts))}</span>`)] : []), ...effects(w, o)])}</template>`;
+/** The card of an answer that is no order, a ruling: what would come of it if one were right. */
+export const foretold = (w, o, label) => `<template>${headed(label, 'If your finding and your figure are right')}${linesOf([...(o.parts ? [row(ico('clepsydra', 20), `<span>${upper(partsWord(o.parts))}</span>`)] : []), ...effects(w, o)])}</template>`;
 
 // ── Under every answer of a page ──
 const EMPTY = '.pl-terms:empty', SPARE = 4, SOON = 140;

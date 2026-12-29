@@ -49,7 +49,7 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
     });
   } };
   const loose = { name: 'loose-media', setup(b) { b.onLoad({ filter: /\.js$/ }, async ({ path }) => MEDIA_SOURCES.test(path) ? undefined : { contents: lift(await readFile(path, 'utf8'), put), loader: 'js' }); } };
-  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [languages, loose, lean.plugin] });
+  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', target: 'es2022', write: false, minify: true, charset: 'utf8', legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [languages, loose, lean.plugin] });
   const script = Buffer.from(result.outputFiles[0].contents), app = name(script, 'js').replace(/bin$/, 'js'); files.set(app, script);
   const [html, sheet, newest, { version }] = await Promise.all([readFile(resolve(ROOT, 'index.html'), 'utf8'), readFile(resolve(ROOT, 'styles.css'), 'utf8'), readFile(resolve(ROOT, 'tools/hosted-page.js'), 'utf8'), readFile(resolve(ROOT, 'package.json'), 'utf8').then(JSON.parse)]);
   const helper = await backgroundScript(ROOT), background = name(helper, 'js').replace(/bin$/, 'js'); files.set(background, helper);

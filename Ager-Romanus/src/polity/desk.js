@@ -16,6 +16,8 @@ import { judged } from './regard.js';
 import { contingent } from '../settlement-world.js';
 import { monthlyUpkeep } from '../civic-costs.js';
 import { sources } from './voice.js';
+import { vouches } from '../citations.js';
+import { REALM_PETITIONS } from '../realm.js';
 import { because } from './reasons.js';
 import { hearing, persuaded, reckoned, record, sentTo, wordTaken } from './answers.js';
 import { answered, note, stale, tell, words } from './tales.js';
@@ -77,8 +79,10 @@ const paid = o => { const leans = paysFor(o.leans); return leans === o.leans ? o
  */
 const KNOWN = new Set(('guardian/near guardian/far legacy/fight divorce/end divorce/keep own-count/less creditors/field creditors/patron temple-loan/borrow last-gate/leave last-gate/buy coinage/light river-moves/black cistern-contract/cheap audit/open approval/back spokesman/promise receipts/send billets/receipt hearing/settlers hearing/men hearing/guard dry-week/hire charge/exile command-gap/marcius command-gap/fonteius tithe/go tithe/write exemption/senate refuse-rome/speak consul-orders/slow members-or-tenants/enrol accusation/deny accusation/first false-wreck/rich serapis/let who-reads/self who-reads/haruspex who-reads/priest kiln-smoke/move muster/stand ships-owed/ships ships-owed/old empty-farm/buy rising/promise seed-ship/shed seed-ship/beach seed-ship/usual seed-ship/surety seed-ship/advance chest-short/favour taken/wait fevers/move plot/plough two-waters/plan last-gate/praetor dry-week/own audit/summary taken/pay seed-ship/decline').split(' '));
 const untold = o => o.closed ? o : { ...o, text: '', after: o.text };
+/** How firmly a petition stands: its passages tell part of it, unless it may come to any town or they only tell of something like it. */
+const firmness = (kind, source) => { const p = REALM_PETITIONS[kind]; return p && !p.town && !p.yearBCE || !vouches(source) ? 'inferred' : 'partly'; };
 export function view(w, c) {
-  if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: 'The council house', source: source || null, fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
+  if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: 'The council house', source: source || null, sure: firmness(d.kind, source), fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
   const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(x => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN.has(`${c.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
 }
 /** Somebody who has come to you: you need not go anywhere to hear him. */
@@ -221,9 +225,9 @@ function settled(w, c, id, by, ctx) {
   if (m?.steps && c.step + 1 < m.steps.length) { c.step++; c.seen = false; c.word = null; c.due = w.day + m.steps[c.step].days; place(w, c); announce(w, c, ctx); return; }
   c.state = 'settled'; answered(w, c.kind, id, c.data.man ?? c.petitioner); m?.close?.(w, c, ctx);
 }
-/** Whether one of your people looks after an affair. */
 /** What keeps one of your people from anything else today: a standing charge, or an errand. Null when he is free. */
 export const taken = (w, id) => w.desk.mandates.find(m => m.to === id)?.scope[0] ?? (w.agenda.some(a => a.person === id && a.day === w.day) ? 'errand' : null);
+/** Whether one of your people looks after an affair. */
 const mandateFor = (w, affair) => w.desk.mandates.find(m => m.scope.includes(affair) && personOf(w, m.to)) ?? null;
 const presets = Object.freeze({ 'after': 'reports after', 'above-loss': 'asks you above the ceiling', ask: 'asks you first' });
 
@@ -368,17 +372,17 @@ export const orders = {
   'polity.revoke': { syntax: c => Object.keys(c).length === 2 && int(c.id, 0, 1e9), parts: () => 0, issue: (w, c) => w.desk.mandates.some(m => m.id === c.id) ? null : no('NOT_ASKED', 'That mandate has ended.'), run(w, c) { w.desk.mandates = w.desk.mandates.filter(m => m.id !== c.id); } },
   'polity.mandate': {
     syntax: c => Object.keys(c).length === 6 && text(c.to) && SCOPES.includes(c.scope) && int(c.ceiling, 0, 10000) && int(c.reserve, 0, 100000) && Object.hasOwn(presets, c.report), parts: () => 1,
-    issue: (w, c) => !agents(w).some(p => p.id === c.to) ? no('NOT_ASKED', 'You cannot leave anything to that person.') : !['estate', 'house'].includes(c.scope) && personOf(w, c.to).condition === 'enslaved' ? no('NOT_ASKED', `The town would not take orders from ${nameOf(w, c.to)}, who is not free. Choose somebody else for a public affair.`) : !['estate', 'house'].includes(c.scope) && !rights(w, you(w), c.scope).carry && !rights(w, you(w), c.scope).decides ? no('NO_OFFICE', 'That affair is not yours to leave to anybody.') : w.desk.mandates.some(m => m.to === c.to && !m.scope.includes(c.scope)) ? no('BLOCKED', `${nameOf(w, c.to)} has a charge already. Relieve him of it first.`) : w.desk.mandates.length >= 32 ? no('BLOCKED', 'Too many people are acting for you.') : null,
+    issue: (w, c) => !agents(w).some(p => p.id === c.to) ? no('NOT_ASKED', 'You cannot leave anything to that person.') : !['estate', 'house'].includes(c.scope) && personOf(w, c.to).condition === 'enslaved' ? no('NOT_ASKED', `The town would not take orders from ${nameOf(w, c.to)}, who is not free. Choose somebody else for a public affair.`) : !['estate', 'house'].includes(c.scope) && !rights(w, you(w), c.scope).carry && !rights(w, you(w), c.scope).decides ? no('NO_OFFICE', 'That affair is not yours to leave to anybody.') : w.desk.mandates.some(m => m.to === c.to && !m.scope.includes(c.scope)) ? no('BLOCKED', `${nameOf(w, c.to)} has a charge already. End that one first.`) : w.desk.mandates.length >= 32 ? no('BLOCKED', 'Too many people are acting for you.') : null,
     run(w, c, ctx) {
-      w.desk.mandates = w.desk.mandates.filter(m => !m.scope.includes(c.scope)); const p = personOf(w, c.to);
-      w.desk.mandates.push({ id: gov(w).nextMandate++, by: you(w), to: c.to, scope: [c.scope], fund: ['estate', 'house'].includes(c.scope) ? 'family' : 'public', ceiling: c.ceiling, reserve: c.reserve, except: [], report: c.report, review: w.day + 90, successor: null, log: [] });
+      const p = personOf(w, c.to), old = w.desk.mandates.find(m => m.to === c.to); // New terms for whoever has it already: he goes on.
+      w.desk.mandates = w.desk.mandates.filter(m => !m.scope.includes(c.scope));
+      w.desk.mandates.push({ id: gov(w).nextMandate++, by: you(w), to: c.to, scope: [c.scope], fund: ['estate', 'house'].includes(c.scope) ? 'family' : 'public', ceiling: c.ceiling, reserve: c.reserve, except: [], report: c.report, review: old?.review ?? w.day + 90, successor: null, log: old?.log ?? [] });
       ctx.report('politics', `${p.name} will see to it`, sentence(w, w.desk.mandates.at(-1)));
     },
   },
 };
-const DUTY = Object.freeze({ spend: 'pay out what has been decreed, and sell from the open store on market days', works: 'see the works through', lease: 'see to the public land', market: 'see to stalls, measures and purchases', levy: 'call the roll', alarm: 'keep the watch', justice: 'hear small suits', rites: 'see that the feasts are kept', census: 'keep the rolls', estate: 'run the land', house: 'answer the door' });
+export const DUTY = Object.freeze({ spend: 'pay out what has been decreed, and sell from the open store on market days', works: 'see the works through', lease: 'see to the public land', market: 'see to stalls, measures and purchases', levy: 'call the roll', alarm: 'keep the watch', justice: 'hear small suits', rites: 'see that the feasts are kept', census: 'keep the rolls', estate: 'run the land', house: 'answer the door' });
 /** A mandate in one plain sentence. */
-export { DUTY };
 export const sentence = (w, m) => `Have ${nameOf(w, m.to)} ${m.scope.map(s => DUTY[s]).join(', and ')}. Spend up to ${tally(m.ceiling, 'coins')} at a time.${m.reserve ? ` Leave ${m.reserve} grain untouched.` : ''} ${{ after: 'Show me the account afterwards.', 'above-loss': 'Bring me anything grave, and anything dearer.', ask: 'Ask me first, while there is time.' }[m.report]}`;
 /** What a delegate would most likely do next, for the page that shows his instructions. Null when nothing of his is open. */
 export function likely(w, m, ctx) {

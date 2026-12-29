@@ -214,9 +214,10 @@ export function translator(code, dictionary, useLatin = false) {
       if (label !== answer[1]) return `${label}${code === 'fr' ? '\u00a0' : ''}: ${said}${answer[3]}`;
     }
     if (whole) return interpolate(best.target, args, inner);
-    // “You answered {0} with {1}” at the head of a sentence, “you answered …” inside one.
+    // “You answered {0} with {1}” at the head of a sentence, “you answered …” inside one. Of a template that is all but a bare
+    // preposition only a figure is a safe argument: “by {0}” is meant for days, not for the family By the Gate.
     const inside = /^\p{Lu}\p{Ll}/u.test(s) && fitting(turned(s));
-    if (inside?.whole && inside.best.parts[0]) return cased(interpolate(inside.best.target, inside.args, inner), s, code);
+    if (inside?.whole && inside.best.parts[0] && (inside.best.weight > 4 || /\d/.test(inside.args[0]))) return cased(interpolate(inside.best.target, inside.args, inner), s, code);
     if (s.includes(' → ')) return s.split(' → ').map(inner).join(' → ');
     const times = s.match(/^(.+)( ×[\d,]+)$/);
     if (times) return inner(times[1]) + times[2];

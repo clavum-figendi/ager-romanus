@@ -11,10 +11,10 @@ const MONTH = 30, YEAR = 360, SHOWN = 13, FED = 75;
 /** Where the grain of the country lies, by who holds it. */
 const HELD = Object.freeze({ store: 'The public store', farms: 'The farms', estates: 'The estates', jars: 'Houses in town' });
 
-/** Everybody who eats in the town, with how much of what they need they get. */
+/** Everybody who eats in the town, with how much of what they need they get. Of the hungry, whether it is the money that they lack. */
 function eaters(w, { text }) {
   const groups = w.society.groups.filter(g => g.count).sort((a, b) => a.food - b.food), short = groups.filter(g => g.food < FED);
-  const row = g => `<li class="${g.food < FED ? 'short' : ''}"><span>${e(g.name)} <small>${n(g.count)}</small></span><i class="eats" role="img" aria-label="${g.food}%"><b style="width:${Math.min(100, g.food)}%"></b></i><strong>${g.food}%</strong></li>`;
+  const row = g => `<li class="${g.food < FED ? 'short' : ''}"><span>${e(g.name)} <small>${n(g.count)}</small>${g.food < FED ? `<small class="means"><span>${tally(n(Math.floor(g.wealth / g.count)), 'coins')} a head</span>${g.debt ? ` · <span>${n(g.debt)} owed</span>` : ''}</small>` : ''}</span><i class="eats" role="img" aria-label="${g.food}%"><b style="width:${Math.min(100, g.food)}%"></b></i><strong>${g.food}%</strong></li>`;
   return `<p>${e(text)}</p>${short.length ? `<ul class="bread-eaters">${short.map(row).join('')}</ul>` : ''}<details class="bread-all"><summary>All groups</summary><ul class="bread-eaters">${groups.map(row).join('')}</ul></details>`;
 }
 /**

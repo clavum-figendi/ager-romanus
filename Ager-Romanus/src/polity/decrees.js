@@ -51,6 +51,13 @@ export function propose(w, person, { purpose, budget, limit, days, place = null,
 }
 /** Those who may bring an affair before the ones who decide it, and are in town: holders first, then the council where it has the right. */
 export const bringers = (w, affair) => [...new Set(affairs(w)[affair].propose.flatMap(id => isOffice(w, id) ? holdersOf(w, id).map(h => h.holder) : bodyDef(w, id).kind === 'council' && bodyDef(w, id).filledBy !== 'own-custom' ? councillors(w).map(p => p.id) : []))].filter(id => id !== you(w) && inTown(w, id));
+/** Whom you asked for something not long ago does not want to be asked again. */
+export const askedLately = (w, id) => gov(w).asked?.[id] > w.day - 20;
+/** Those of them who can be asked for a purpose, the most willing first: for their own interest, or for you. */
+export function inclined(w, purpose) {
+  const { affair, wanted } = PURPOSES[purpose], will = p => tie(p, HOUSE) / 2 + (wanted[p.interest] ?? 0);
+  return bringers(w, affair).map(id => personOf(w, id)).sort((a, b) => askedLately(w, a.id) - askedLately(w, b.id) || will(b) - will(a) || a.id.localeCompare(b.id));
+}
 /** You ask somebody with the right to bring a thing. He does it for the town’s need, his own interest or your friendship, and you owe him a good turn. */
 export function ask(w, p, terms, ctx) {
   const q = PURPOSES[terms.purpose], will = (q.wanted[p.interest] ?? 0) + q.need(w) + Math.trunc(tie(p, HOUSE) / 2) + Math.trunc((personOf(w, you(w)).skills.speech - 40) / 4) - (terms.budget > w.treasury / 2 ? 15 : 0) + roll(w, `ask-${terms.purpose}`, w.day, 15);
@@ -61,7 +68,7 @@ export function ask(w, p, terms, ctx) {
 /** Whether a thing can be put at all, by you or through somebody: `{ self }`, `{ through }` or the refusal. */
 export function wayToPut(w, terms) {
   const mine = proposalIssue(w, you(w), terms); if (!mine) return { self: true };
-  const { affair, wanted } = PURPOSES[terms.purpose], through = bringers(w, affair).filter(id => !(gov(w).asked?.[id] > w.day - 20) && !proposalIssue(w, id, terms)).map(id => personOf(w, id)).sort((a, b) => tie(b, HOUSE) / 2 + (wanted[b.interest] ?? 0) - tie(a, HOUSE) / 2 - (wanted[a.interest] ?? 0) || a.id.localeCompare(b.id))[0];
+  const through = inclined(w, terms.purpose).find(p => !askedLately(w, p.id) && !proposalIssue(w, p.id, terms));
   return through ? { through } : { issue: mine };
 }
 /** Puts it that way. */

@@ -10,6 +10,8 @@ const MARKED = '[data-about],[data-why],[data-face],.pl-do.opt>button:is([data-o
 /** The button of an answer itself: pressing it gives the order. */
 const ANSWER = '[data-order],[data-command],[data-foretold]';
 const sheet = matchMedia('(max-width: 720px), (hover: none)');
+/** What is the same in every town, and is explained before one has been entered. */
+const COMMON = /^(?:sure|unit|case):/;
 /** The reference behind an element: its own, or what an order would do; `here`: the card lies ready beside it. */
 const refOf = el => el.dataset.about || el.dataset.why || (el.dataset.face ? `person:${el.dataset.face}` : el.dataset.order || el.dataset.command ? 'outcome' : 'foretold' in el.dataset ? 'here' : '');
 /** The button that gives the order to which a sign belongs. */
@@ -22,7 +24,7 @@ const orderNear = el => el.matches('[data-order],[data-command]') ? el : el.clos
 export function createCards({ world, paint, heard }) {
   const stack = []; let opening = 0, closing = 0, touched = false;
   function html(el) {
-    const w = world(), ref = refOf(el); if (!ref || !w && !ref.startsWith('sure:')) return '';
+    const w = world(), ref = refOf(el); if (!ref || !w && !COMMON.test(ref)) return '';
     const here = ref === 'here', own = (el.querySelector(':scope > template') ?? (here ? el.closest('.pl-do')?.querySelector(':scope > template') : null))?.innerHTML ?? ''; if (here) return own;
     // What a disc rests on is told by the disc itself: it stands at the head of its card.
     if (ref !== 'outcome') { const body = about(w, ref); return body && own ? body.replace('</header>', `</header><div class="about-note">${own}</div>`) : body; }
@@ -70,7 +72,7 @@ export function createCards({ world, paint, heard }) {
     if ('aboutBack' in b.dataset) { ev.stopPropagation(); drop(at, true); return; }
     if (b.matches(ANSWER)) { drop(); return; }
     // A name that leads to a page is followed there; its card is for the hand that rests on it.
-    if (!b.matches(MARKED) || b.dataset.panel || !world() && !b.matches('.sure')) { if (at >= 0) queueMicrotask(() => drop()); return; }
+    if (!b.matches(MARKED) || b.dataset.panel || !world() && !COMMON.test(refOf(b))) { if (at >= 0) queueMicrotask(() => drop()); return; }
     ev.stopPropagation(); ev.preventDefault(); clearTimeout(opening); const own = stack.findIndex(c => c.el === b);
     if (own >= 0 && !stack[own].pinned) { stack[own].pinned = true; stack[own].box.classList.add('pinned'); } else if (own >= 0) drop(own); else if (open(b, true) && !touched) stack.at(-1).box.focus({ preventScroll: true });
   }, true);

@@ -17,7 +17,7 @@ const serial = ['I', 'II', 'III', 'IV'];
 const WITNESSES = ['the measure', 'the tablet', 'the porter', 'the bin'];
 export const inquestBanner = `<button class="grain-banner" data-action="inquest"><small>Horreum</small><strong>The short measure</strong><span>One sack of grain is missing →</span></button>`;
 /** What a ruling would do if the finding holds, in the shape of `outcome`. */
-const foreseen = (w, x) => ({ ok: true, locked: false, parts: 1, day: w.day, moves: [...x.ties.map(([id, n]) => [`p:${id}`, n]), ['name', x.name], ['justice', x.justice], ['purse', -x.pays]].filter(([, n]) => n).map(([key, n]) => ({ key, n, lo: n, hi: n, odds: 100 })), events: x.owes ? [{ turn: 'owed', who: x.owes, what: 'support', odds: 100 }] : [] });
+const foreseen = (w, x, standing) => ({ ok: true, locked: false, parts: 1, day: w.day, moves: [...x.ties.map(([id, n]) => [`p:${id}`, n]), ['name', x.name + standing], ['justice', x.justice], ['purse', -x.pays]].filter(([, n]) => n).map(([key, n]) => ({ key, n, lo: n, hi: n, odds: 100 })), events: x.owes ? [{ turn: 'owed', who: x.owes, what: 'support', odds: 100 }] : [] });
 const laurels = n => `<span class="gm-laurels" role="img" aria-label="${n} of 3 laurels">${[0, 1, 2].map(i => `<i class="${i < n ? 'won' : ''}">${ico('laurel', 16)}</i>`).join('')}</span>`;
 
 // A cutaway shows the rise of the grain, never the hidden floor beneath it.
@@ -115,9 +115,9 @@ export function createInquest({ visit, cue, clock, world, issue, paint }) {
   }
   reset();
 
-  /** A ruling with whom it pleases and whom it angers, if the finding is right; all of it stands on its card. */
+  /** A ruling with whom it pleases and whom it angers, if the finding and the figure are right; all of it stands on its card. */
   function verdictOption(w, k, [label, text], blocked) {
-    const told = w && foreseen(w, effects(w, round, file, finding, k, true)), of = s => listed(told.moves.filter(m => m.key.startsWith('p:') && m.n * s > 0).map(m => nameOf(w, m.key.slice(2)))), glad = told && of(1), cross = told && of(-1);
+    const told = w && foreseen(w, effects(w, round, file, finding, k, true), verdictPoints(file, file.cause, file.size * 16, clues.size)), of = s => listed(told.moves.filter(m => m.key.startsWith('p:') && m.n * s > 0).map(m => nameOf(w, m.key.slice(2)))), glad = told && of(1), cross = told && of(-1);
     return `<span class="pl-do opt"><button type="button" class="cta plain" data-inquest="judge-${k}" ${told ? 'data-foretold' : ''} ${blocked ? 'disabled' : ''}>${label}</button><small>${text}</small>${told ? `<small class="pl-terms"><span>${e([glad && `pleases ${glad}`, cross && `angers ${cross}`].filter(Boolean).join(' · '))}</span><button type="button" class="pl-tell" data-about="here" aria-label="All that comes of it">${ico('info', 16)}</button></small>${foretold(w, told, label)}` : ''}</span>`;
   }
   /** What the evidence that has been seen says of each finding. */
@@ -138,13 +138,13 @@ export function createInquest({ visit, cue, clock, world, issue, paint }) {
     const result = () => `<article class="gm-result ${correct ? 'held' : 'fell'}"><small>${correct ? 'Your finding holds' : 'Your finding is overturned'}</small>${laurels(points)}<h3>${findings[file.cause][1]}</h3><p>${findings[file.cause][2]}</p>
         ${correct ? '' : `<p><span>You had found: “${findings[verdict][1]}”.</span> <span>Against it stood:</span></p><ul>${contrary.map(([[, , , icon], i]) => `<li>${ico(icon, 24)}<span>${file.clues[i]}${clues.has(i) ? '' : ' <small>You had not looked.</small>'}</span></li>`).join('')}</ul>`}
         <p>${file.full} − ${file.sound} = ${file.size} modii. ${file.size} × 16 = <b>${file.size * 16} sextarii</b>.${amount === file.size * 16 ? '' : ` You had written ${amount}.`}</p>
-        ${ruling ? `<p><b>${rulings[verdict][ruling][0]}.</b></p>` : ''}${page && ruling ? `<p>${changedHTML(w, { ...foreseen(w, (x => ({ ...x, name: x.name + page.standing }))(effects(w, round, file, verdict, ruling, correct))), parts: 0 })}</p>` : ''}
+        ${ruling ? `<p><b>${rulings[verdict][ruling][0]}.</b></p>` : ''}${page && ruling ? `<p>${changedHTML(w, { ...foreseen(w, effects(w, round, file, verdict, ruling, correct), page.standing), parts: 0 })}</p>` : ''}
         ${page && round === 3 ? button('close', 'Close the accounts', 'class="seal"') : button('next', round === 3 ? 'New series' : 'The next sale →', 'class="seal"')}</article>`;
     dialog.innerHTML = `<header><small lang="la">Horreum</small><h2 id="grain-title">The short measure</h2><nav class="gm-files" aria-label="The four sales">${serial.map((n, i) => page ? button('file-' + i, `<b>${n}</b>${laurels(page.scores[i])}`, `aria-pressed="${i === round}" ${i > page.next ? 'disabled' : ''}`) : `<span class="${i === round ? 'on' : ''}"><b>${n}</b></span>`).join('')}</nav>${button('close', '×', 'aria-label="Close casebook" class="gm-close"')}</header>
       <section><div data-business-clock></div>
       <div class="gm-claim">${party('seller', 'The seller')}<p><span>Sold eight sacks, with ${file.size} modii in each.</span></p>${sacks}<p><span>Seven were counted by</span></p>${party('buyer', 'The buyer')}</div>${units}
       ${blocked && !done ? `<p role="status" class="gm-wait">${page.reason}</p>` : ''}${done ? result() : ''}
-      <div class="gm-head"><h3>The evidence</h3>${done ? '' : button('visit', `${ico('walk', 22)}${field ? 'Go back to the search' : 'Look for it in the store'}`, 'class="gm-visit"')}</div><p id="grain-help" role="status"></p><div class="gm-clues">${evidence}</div>
+      <div class="gm-head"><h3>The evidence</h3><button type="button" class="gm-key" data-about="case:laurels" aria-label="How the laurels are won">${laurels(3)}</button>${done ? '' : button('visit', `${ico('walk', 22)}${field ? 'Go back to the search' : 'Look for it in the store'}`, 'class="gm-visit"')}</div><p id="grain-help" role="status"></p><div class="gm-clues">${evidence}</div>
       ${!done && clues.has(0) ? vessel(file, poured) : ''}${done ? '' : settle()}
       <footer><button type="button" class="sure partly" data-about="case:measure" aria-label="What this rests on"><i class="pl-dot partly" aria-hidden="true"></i></button></footer></section>`;
     clock?.(); paint?.(dialog);

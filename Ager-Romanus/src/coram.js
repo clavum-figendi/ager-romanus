@@ -6,6 +6,7 @@ import { ageOf, feeling, tie } from './polity/people.js';
 import { atHome, isYours, openCases, seenByYou, view, worthGoing } from './polity/desk.js';
 import { jobOf } from './polity/familia.js';
 import { guiseOf } from './guise.js';
+import { saying } from './outcome-ui.js';
 
 /** Where on the stage a place lies that a matter names. The first line that fits counts. */
 const PLACES = [
@@ -71,8 +72,6 @@ function speaker(w, c) {
   const steward = mine.find(p => p.roles.includes('steward')) ?? mine[0], others = w.people.filter(p => p.household !== HOUSE && standsBy(w, p) && !p.roles.includes('roman') && ageOf(w, p) >= 18);
   const p = home ? steward ?? others[0] : others.length ? others[hash(`${w.seed}/${c.id}`) % others.length] : steward; return p ? { p, teller: true } : null;
 }
-/** What an answer costs, in a word or two; the label may have said it already. */
-const cost = o => o.label.includes('·') ? '' : [o.coins > 0 && `${o.coins} from the chest`, o.coins < 0 && `brings the chest ${-o.coins}`, o.grain > 0 && `${o.grain} grain`, o.family > 0 && `${o.family} from your family`].filter(Boolean).join(', ');
 /** The scene of a matter as it stands, or null when there is nothing to play. `say` puts a text into the player’s language before it is cut into beats. */
 export function sceneOf(w, c, say = text => text) {
   const v = c && c.state !== 'settled' ? view(w, c) : null, who = v && speaker(w, c); if (!who) return null;
@@ -80,12 +79,12 @@ export function sceneOf(w, c, say = text => text) {
   const others = [...new Set([c.petitioner, ...c.witnesses])].filter(id => id && id !== who.p.id).map(id => personOf(w, id)).filter(p => standsBy(w, p)).slice(0, 2);
   const told = c.facts.filter(f => !f.seenBy && f.id.startsWith(`${c.step}.`)).map(f => f.claim);
   return {
-    id: c.id, step: c.step, set, place: v.place ?? c.place, title: v.title, grave: !!v.grave, mine, due: c.due, source: v.source ?? '', fallback: v.fallback ?? '', teller: who.teller,
+    id: c.id, step: c.step, set, place: v.place ?? c.place, title: v.title, grave: !!v.grave, mine, due: c.due, source: v.source ?? '', sure: v.sure, fallback: v.fallback ?? '', teller: who.teller,
     speaker: guiseOf(w, who.p), plate: plate(w, who.p), others: others.map(p => guiseOf(w, p)),
     beats: [...beatsOf(say(v.text)), ...told.map(t => ({ text: say(t), voice: false })), ...saw.map(t => ({ text: say(t), voice: false, seen: true }))],
     // Going there is an act of its own: it takes part of the day and shows what nobody tells.
     look: look ? { label: atHome(c) ? 'Have a word with him alone'.replace('him', who.p.sex === 'f' ? 'her' : 'him') : 'Go and see for yourself', parts: atHome(c) ? 1 : 2 } : null,
-    options: v.options.map(o => { const [label, price = ''] = o.label.split(' · '); return { id: o.id, label, price: price || cost(o), hint: o.text ?? '', here: !!o.present, closed: !!o.closed }; })
+    options: v.options.map(o => ({ id: o.id, label: saying(o, mine), hint: o.text ?? '', here: !!o.present, closed: !!o.closed }))
   };
 }
 /** Those who wait for your answer, the most pressing first. */

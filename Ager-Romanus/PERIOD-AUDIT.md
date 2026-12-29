@@ -557,22 +557,22 @@ This version explains the rules on the page, joins the lessons into one course a
 | Three quarters of the council for a senator as patron; fines of 10,000 and 100,000 | Opened | Charter of Urso 129, 130 |
 | Placentia after the Trebia: the survivors, supplies by boat, the trading post, 8,000 foot and 1,000 horse | Opened, in Wikisource | Livy 21.56–57, 61 |
 | Whoever sold by a false measure could be sued for the rest; Trebatius gave an action for fraud against a man who lent false weights | Opened in Latin | Digest 19.1.32, 4.3.18.3 |
-| Aediles broke false measures | One of three passages by quotation, two from memory | Persius 1.129–130; Juvenal 10.100–102; ILS 5607 and the like |
+| Aediles broke false measures | Persius opened, in Kline’s translation; the other two from memory | Persius 1.129–130; Juvenal 10.100–102; ILS 5607 and the like |
 | Sixteen sextarii to a modius, a little under nine litres | Checked again in 4.x | Volusius Maecianus; see “Household grain accounts” |
 | A soldier’s grain, about four modii a month | By quotation | Polybius 6.39: two thirds of an Attic medimnus |
-| Three sesterces a day for a labourer | Memory | Cicero, For Roscius the Comedian 28: twelve asses |
-| A iugerum is a day’s ploughing for a yoke of oxen, about a quarter of a hectare | Memory | Pliny, Natural History 18.9; Varro 1.10 |
+| Three sesterces a day for a labourer | Opened. “Duodecim aeris” is usually read as twelve asses; an older English version has twelve sesterces | Cicero, For Roscius the Comedian 28 |
+| A iugerum is a day’s ploughing for a yoke of oxen, about a quarter of a hectare | By quotation. Varro 1.10, named here before, says it of the Spanish *iugum* | Pliny, Natural History 18.9 |
 | The Twelve Tables named only sunrise and sunset; noon was cried out later | By quotation | Pliny, Natural History 7.212 |
-| Callers in the morning, and who comes | Memory | Handbook on Electioneering 34–35 |
-| The steward’s duties; rations, wine, relish and clothing of the household | Memory | Cato, On Agriculture 5, 56–59 |
-| A man of standing pleads for his neighbours in the towns nearby | Memory | Plutarch, Cato the Elder 1 |
-| Dear years, grain bought abroad, dealers fined at Rome | Memory | Livy 2.34, 4.12, 38.35 |
-| Rome asks a Latin colony for its soldiers by the lists of the last count; the colony pays them | Memory. A coin for every three people of the town is invented | Livy 27.9–10, 29.15; Polybius 6.21, 6.39 |
-| Rome settles a boundary between towns | Memory | Judgment of the Minucii, ILLRP 517 |
-| Groups vote at once and are read out in an order drawn by lot | Memory. The note said before that they voted in that order, which was wrong | Charter of Malaca 55, 57, Flavian |
+| Callers in the morning, and who comes | Opened, in the edition of Tyrrell and Purser | Handbook on Electioneering 34–35 |
+| The steward’s duties; rations, wine, relish and clothing of the household | Opened, on LacusCurtius | Cato, On Agriculture 5, 56–59 |
+| A man of standing pleads for his neighbours in the towns nearby | Opened, in Perrin’s translation | Plutarch, Cato the Elder 1 |
+| Dear years, grain bought abroad, dealers fined at Rome | 2.34 and 4.12 opened, in Roberts’s translation; 38.35 from memory | Livy 2.34, 4.12, 38.35 |
+| Rome asks a Latin colony for its soldiers by the lists of the last count; the colony pays them | Opened. A coin for every three people of the town is invented | Livy 27.9–10, 29.15, 29.37; Polybius 6.21, 6.39 |
+| Rome settles a boundary between towns | By quotation | Judgment of the Minucii, ILLRP 517 |
+| Groups vote at once and are read out in an order drawn by lot | Opened, in Hardy’s translation. The note said before that they voted in that order, which was wrong | Charter of Malaca 52–57, Flavian |
 
-**Families on record.** The card of a person now says whether his family is known in that town. The Sestii of Cosa rest on amphora stamps, Marcus Sextilius of Fregellae on Livy 27.10.3, the Granii of Puteoli on Plutarch, Sulla 37, Vestorius and Cluvius on Cicero’s letters (to Atticus 14.12, to friends 13.56), Laenius Flaccus of Brundisium on For Plancius 97, the Lucilii and Cartilii of Ostia and the Barbii and Caesernii of Aquileia on inscriptions, Babbius of Corinth on his own building inscriptions. All of these are from memory. Every individual in the game who bears such a name is invented and is marked “attested in part”. Holders of office whom a source names, and Apollodorus Pyragrus, are marked “attested”.
+**Families on record.** The card of a person now says whether his family is known in that town. The Sestii of Cosa rest on amphora stamps, Marcus Sextilius of Fregellae on Livy 27.10.3, the Granii of Puteoli on Plutarch, Sulla 37, Vestorius and Cluvius on Cicero’s letters (to Atticus 14.12, to friends 13.56), Laenius Flaccus of Brundisium on For Plancius 97, the Lucilii and Cartilii of Ostia and the Barbii and Caesernii of Aquileia on inscriptions, Babbius of Corinth on his own building inscriptions. The passages on Sextilius, the Granii and Cluvius were opened, the one on Laenius Flaccus was read by quotation; Vestorius and the inscriptions are from memory. Every individual in the game who bears such a name is invented and is marked “attested in part”. Holders of office whom a source names, and Apollodorus Pyragrus, are marked “attested”.
 
-**The marks.** A full disc: a source says it for this town and this time. A disc three quarters full: a source says part of it. Half full: inferred from other towns or later sources. Empty: invented. Where a note says of itself how firm it is, the mark follows the note (`src/surety.js`); the words of the note stand in the card behind the mark, and in the Compendium.
+**The marks.** A full disc: a source says it for this town and this time. A disc three quarters full: a source says part of it. Half full: inferred from other towns or later sources. Empty: invented. Where a note says of itself how firm it is, the mark follows the note (`src/surety.js`). A bare reference, such as “Livy 21.25”, counts as part of it. A petition is never marked “attested”: one that may come to any town is inferred, whatever passage it names, and of one that belongs to this town or year the passage tells a part. A townsman who only bears the name of a Roman of the chronicle is invented; the words of the note stand in the card behind the mark, and in the Compendium.
 
 **Music.** Which piece is heard in which town is a choice made for the mood. None of the pieces is ancient except the Epitaph of Seikilos and the First Delphic Hymn, both later than most openings. The credits name every composer.

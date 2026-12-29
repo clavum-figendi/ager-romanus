@@ -28,7 +28,7 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 * **What you have left behind:** matters settled, works, decrees, rides and promises stand in one list, on the map under “Your mark”, in the street before the house or work, on the page of your position, in the annals and at the end of the year.
 * Aims have a bar that moves, and the answers that bring you nearer say so on their cards. One that counts only from a later day says so, and how it stands meanwhile.
 * **One country:** the hamlets on the map are the districts of the books, by the same names and with the same farms. Press one, and you read how its people live and ride out to them from there.
-* **A charge occupies whoever has it.** One to each. You see beforehand how much of your instructions somebody will follow, and he is not free to be sent elsewhere.
+* **A charge occupies whoever has it.** One to each. You see beforehand how much of your instructions somebody will follow, and later on what terms he has them and what he settled for you. He is not free to be sent elsewhere.
 * “Leave the land to somebody” and “Write to the steward” lead to the page where it is done, and so does everything the steward advises.
 * **Bread at a glance:** who eats, where the grain lies, and the months ahead up to the harvest.
 
@@ -56,6 +56,8 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 * What Rome asks for a colony’s soldiers is what the petition says, and goes by the lists of the new year. It had grown with every family that arrived while the letter lay on the desk.
 * A small grumble no longer counts as an unfair judgement: whoever pays the soldiers loses nothing by it. Seeing to public money makes a man of business of you, not a farmer.
 * A ride out on the very first day is remembered.
+* Where nobody in town may bring a proposal, the page says who may, instead of offering people who always refuse. Those who can be asked stand in the order of how willing they are.
+* A name from an extension can no longer put markup into the page of the wider world.
 * In the other languages offices, groups and lists of names keep their words inside a sentence, and a hundred and fifty sentences that stayed in English are translated.
 
 ## 5.0.2 · Leaves on the trees

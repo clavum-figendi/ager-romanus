@@ -42,7 +42,7 @@ function hearing(w, c) {
   return [{
     id: c.id, step: c.step, title: v.title, where: atHome(c) ? 'own' : meetingPlace(c, v), place: c.kind === 'petition' ? null : v.place ?? c.place,
     kind: mine ? 'A hearing' : 'A word in favour', due: c.due, named: people(w, c),
-    text: v.text, source: v.source, notes, choices, fallback: mine && v.fallback, warning: !mine &&
+    text: v.text, source: v.source, sure: v.sure, notes, choices, fallback: mine && v.fallback, warning: !mine &&
       `${ownerName(w, c.owner)} will decide. ${look ? 'A word in person carries more weight.' : c.seen ? 'Speak for a course.' : 'Send word for a course.'}`
   }];
 }

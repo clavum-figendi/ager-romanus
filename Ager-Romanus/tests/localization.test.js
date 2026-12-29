@@ -96,6 +96,8 @@ test('composed lines: a name in either case, a list, an office with its holder, 
     ['Ask Sextus Ligustius: a public festival', 'S’adresser à Sextus Ligustius\u00a0: une fête publique']
   ]) assert.equal(t(said), heard);
   assert.equal(translator('de', de)('traders'), 'Händler', 'a German noun keeps its capital');
+  // “by {0}” is meant for days: the group By the gate is no “at the latest the gate”.
+  for (const [code, words] of [['fr', fr], ['de', de]]) { const t = translator(code, words); assert.equal(t('By the gate (they listen to Gaius Allius)'), `${t('By the gate')} ${t('(they listen to Gaius Allius)')}`); assert.notEqual(t('By the gate'), 'By the gate'); }
 });
 
 test('all twelve hours and four night watches use their own ordinal forms', async () => {

@@ -2575,7 +2575,7 @@ function renderGuideStrip() {
 let unfolded = '';
 /** What a step asks for may lie far down the page, or in a fold of it: the page opens on it, once. */
 function unfoldStep(step) {
-  const find = () => step.panel === panel && targetsOf(world, step).map(s => $(s)).find(Boolean), el = unfolded !== step.id && find(); if (!el) return;
+  const find = () => step.panel === panel ? targetsOf(world, step).map(s => $(s)).find(Boolean) : null, el = unfolded !== step.id && find(); if (!el) return;
   unfolded = step.id; for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
   // What the answers ask is written beneath them a moment later and makes the page longer: it is looked at again, unless the reader has moved it himself.
   const began = performance.now(); let looks = 4;
@@ -3183,7 +3183,7 @@ function updateHouse(inside) {
   // The card folds to its heading so that it does not stand between the player and the room: folded at first on a
   // narrow screen, open on a wide one, and after that as the player last left it.
   houseFolded ??= innerWidth <= 560; card.classList.toggle('folded', houseFolded);
-  card.innerHTML = `<header><button type="button" class="walk-fold" data-action="house-fold" aria-expanded="${!houseFolded}" aria-label="${houseFolded ? 'Show' : 'Hide'} the account of this house"><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></button>${basis(now.source)}</header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}`;
+  card.innerHTML = `<header><button type="button" class="walk-fold" data-action="house-fold" aria-expanded="${!houseFolded}" aria-label="${houseFolded ? 'Show' : 'Hide'} the account of this house"><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></button>${basis(now.source, 'inferred')}</header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}`;
   if (ruled() && !remote.view && partOpen('rounds')) card.querySelector('header').insertAdjacentHTML('afterend', rounds.interiorLinks(inside, now.people.map(p => p.matter)));
   if (now.type === 'horreum') card.insertAdjacentHTML('beforeend', inquestBanner);
   card.hidden = false;

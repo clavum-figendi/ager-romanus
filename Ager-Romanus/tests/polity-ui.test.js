@@ -8,6 +8,8 @@ import { phaseOf, recordOf, titleOf } from '../src/polity/state.js';
 import { change } from '../src/polity/government.js';
 import { placesToGo } from '../src/visit.js';
 import { goalsPanel } from '../src/lessons-ui.js';
+import { chargeCard } from '../src/charges-ui.js';
+import { agents, sentence } from '../src/polity/desk.js';
 
 const TOWNS = [['cosa-218', 1], ['tarraco-218', 0], ['colony', 0], ['sicily-agyrium', 0], ['palma-123', 0], ['wartime-218', 0]];
 const decode = s => s.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
@@ -27,3 +29,9 @@ test('a change of government gets one page that says what ended and what began',
   assert.match(html, /is over/); assert.doesNotMatch(html, /undefined/); assert.match(html, /ahead of the record/);
 });
 test('a button for a farm visit is the order it says it is', () => { const w = startCampaign('cosa-218', { era: 1 }), html = polityPanel(w, 'country', {}), c = JSON.parse(decode(/data-order="([^"]*)"/.exec(html)[1])); assert.equal(c.type, 'polity.inspect'); assert.ok(command(w, c).ok); });
+test('a charge that is held says on what terms and what was settled lately, and takes new terms for the same person', () => {
+  const w = startCampaign('cosa-218', { era: 1, seed: 5 }), who = agents(w).find(p => p.condition !== 'enslaved').id, order = terms => ({ type: 'polity.mandate', to: who, scope: 'house', ceiling: 300, reserve: 0, report: 'after', ...terms }); assert.ok(command(w, order({})).ok);
+  while (!w.desk.mandates[0].log.length && w.day < 720) advance(w, 5); const [old] = w.desk.mandates; assert.ok(old.log.length, 'something was settled'); const html = decode(chargeCard(w, 'house'));
+  assert.ok(html.includes(sentence(w, old))); assert.match(html, /<summary>Lately<\/summary><ul class="pl-list"><li>/); assert.match(html, new RegExp(`name="to" value="${who}" checked`)); assert.match(html, /name="ceiling"[^>]*value="300"/); assert.match(html, /value="after" selected/);
+  assert.ok(command(w, order({ ceiling: 50, report: 'ask' })).ok); const [now] = w.desk.mandates; assert.equal(w.desk.mandates.length, 1); assert.deepEqual([now.ceiling, now.report, now.review, now.log], [50, 'ask', old.review, old.log], 'he goes on');
+});

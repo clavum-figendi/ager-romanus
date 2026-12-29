@@ -139,7 +139,7 @@ export const CHAPTERS = Object.freeze([
     id: 'right', opens: ['hearing'], refs: ['bar:talk-justice', 'order:polity.inquest', 'order:polity.hearing'], title: 'Right and wrong', icon: 'council', flow: [['petition', 'Two stories'], ['eye', 'The evidence'], ['council', 'Your ruling'], ['people', 'Both remember it']],
     lesson: 'People bring you their quarrels. Look at the evidence before you rule: a wrong finding wrongs somebody.',
     source: 'Plutarch, Cato the Elder 1, on pleading for neighbours in the towns nearby. Digest 4.3.18.3 and 19.1.32, on false measures.',
-    steps: [{ id: 'measure', kind: 'order', act: 'inquest', types: ['polity.inquest'], label: 'Find the missing sack', text: () => 'A sack of grain is missing. The seller and the buyer each say that the other is wrong. Find out what happened, and rule.', done: w => orders(w, 'polity.inquest', c => c.act === 'judge') > 0 }],
+    steps: [{ id: 'measure', kind: 'order', act: 'inquest', types: ['polity.inquest'], label: 'Find the missing sack', target: ['#inquest:not(:has(.gm-clue.read)) .gm-clues'], text: () => 'A sack of grain is missing. The seller and the buyer each say that the other is wrong. Find out what happened, and rule.', done: w => orders(w, 'polity.inquest', c => c.act === 'judge') > 0 }],
   },
   {
     id: 'works', opens: ['works', 'lenses'], practice: 'lesson-3', refs: ['decree:water', 'thing:contract'], title: 'A work by contract', icon: 'tools', flow: [['uti', 'Decree'], ['target', 'Site'], ['people', 'Bids'], ['check', 'Approval']],
@@ -177,7 +177,7 @@ export const CHAPTERS = Object.freeze([
     more: 'Before a vote, names are given in forty days ahead, men walk round asking, and two may stand together. Losing is an ordinary year. You watch the first three things the winner does.',
     source: 'Law of Bantia on the order of offices; Handbook on Electioneering, ascribed to Quintus Cicero, on the canvass.',
     steps: [
-      page('goals', 'See what your life here may come to.', 'Aim at one or two of these. The others come and go.', 'See your aims', ['.goal-list']),
+      page('goals', 'See what your life here may come to.', 'Aim at one or two of these. The others come and go.', 'See your aims', ['.aims']),
       { id: 'stand', kind: 'order', panel: 'government', types: ['polity.stand'], label: 'Stand for office', target: ['#modal[data-panel="government"] .pl-stand'], skip: w => !votes(w) || !Object.keys(w.constitution.offices).some(o => eligible(w, personOf(w, you(w)), o)) && !mine(w), text: w => `The next vote is for ${titleIn(w, nextPoll(w).office)}, in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Say who of your house is to stand.`, done: w => orders(w, 'polity.stand') > 0 },
       { id: 'canvass', kind: 'order', panel: 'faces', types: ['polity.canvass'], label: 'Ask for votes', skip: w => !votes(w) || !mine(w) || nextPoll(w).day - w.day > 60, text: () => 'The names are known. Call on somebody who brings others to the vote.', done: w => done(w, 'polity.canvass') },
       { id: 'close', kind: 'time', text: w => votes(w) ? `The town votes in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Until then the year is yours.` : 'Nobody votes here. Your year is judged by whoever gave you the post.', done: w => w.constitution.polls.length > 0 || w.day >= 360 },
@@ -188,8 +188,8 @@ export const CHAPTERS = Object.freeze([
 // ── Where the player stands ──────────────────────────────────────────────────
 /** A new guide: nothing finished, the card open, and only that much of the page shown which the first chapter needs. */
 export const newGuide = () => ({ done: [], skipped: [], folded: false, all: false, ended: false, judged: false });
-/** Reads a stored guide, tolerating damage. */
-export const readGuide = g => g && Array.isArray(g.done) ? { ...Object.fromEntries(['done', 'skipped'].map(k => [k, (Array.isArray(g[k]) ? g[k] : []).filter(x => typeof x === 'string')])), ...Object.fromEntries(['folded', 'all', 'ended', 'judged'].map(k => [k, !!g[k]])) } : null;
+/** Reads a stored guide, tolerating damage. One begun before the page opened part by part has had all of it open. */
+export const readGuide = g => g && Array.isArray(g.done) ? { ...Object.fromEntries(['done', 'skipped'].map(k => [k, (Array.isArray(g[k]) ? g[k] : []).filter(x => typeof x === 'string')])), ...Object.fromEntries(['folded', 'ended', 'judged'].map(k => [k, !!g[k]])), all: g.all !== false } : null;
 
 const keyOf = (chapter, i) => `${chapter.id}/${chapter.steps[i]?.id}`;
 function settled(w, guide, seen, chapter, i) {

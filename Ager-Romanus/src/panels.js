@@ -114,8 +114,47 @@ const HOWTO={
   ['laurel','Keep your office','The town votes every year. Bread, answered petitions and patronage win it. Out of office you keep your estates and can still build from the family purse.','society'],
   ['shield','Watch the horizon','War bands and pirates are seen before they strike. Raise a watch, pay them or shelter the country under <strong>Council, Defence</strong>. <kbd>X</kbd> takes you to the next alarm.','realm:arms'],
   WALK]]],
- // What is taught step by step in the course, or stands in a card or an entry, is not told here again.
- ruled:()=>[
+ ruled:harvest=>[
+  ['How it works',[
+   ['laurel','Where you stand','You are one person in a town, and most things are done by asking, going or waiting. <strong>Your position</strong> says what you may do, whom to ask for the rest, and the three things most worth doing next. Point at a name, a sign or an answer, and a card explains it; on a phone press the name, or the small <strong>i</strong> beside an answer. A grey button says why it is shut when you press it.','position','badge:office'],
+   ['clepsydra','A day has four parts','Reading is free. A word, a proposal or a decision takes one part; going to look takes two; a lawsuit or a long ride takes all four; a harvest takes two whole days. <strong>Let the days pass</strong> runs on until somebody needs you. You are not meant to answer everything.','day','badge:parts'],
+   ['petition','Matters come to the desk','Each says who began it, who must agree, who pays, who can stop it and who will answer for it, and what happens if you do nothing. Decide it, go and look, write, send somebody, or leave it. Beneath an answer stands what it costs and whom it pleases, and the rest of it on its card.','desk','order:polity.case'],
+   ['eye','Going yourself','What you are told is somebody’s version. The page closes, and you stand there. You see one thing that nobody mentioned, and are sometimes given an answer that nobody else has. Where there is nothing new to see, nothing is charged.','desk','thing:visit'],
+   ['people','Everybody answers','Whatever you decide, say, promise or give, somebody tells you what comes of it: who is glad, who is not, and what it did to your name.','desk','thing:answer'],
+   ['milestone','Rules of your own','When you settle a matter, <strong>And always so</strong> makes it your rule: the next one like it is settled the same way without you, until you strike the rule out. People get used to rules, and adapt to them.','desk','order:polity.custom'],
+   ['sella','People who act for you','Leave an affair to somebody in one plain sentence: what, how much, and when to ask you. Each can have one charge, and no time for anything else. Whom you choose shows in the work, and you can always see what he will do next.','charges','order:polity.mandate'],
+  ]],
+  ['Governing',[
+   ['council','Money waits for a decree','Public coin and grain move only when they have been voted. Bring a proposal, see who could be moved, then let the council decide. What you brought stays yours to carry out.','government','refusal:NO_DECREE'],
+   ['well','Ask for it on the map','If you do not build, the same trays let you ask. Choose a work and a place: the page then says who must bring it, who decides, and what it would cost if you paid for it yourself.','government','order:polity.propose'],
+   ['petition','Where Rome decides','What the leading men agree goes to a Roman as a petition. He grants it, says nothing, or lets it be known what he would like. A friend at Rome can put in a word. What you pay for yourself needs nobody there.','government','thing:petition'],
+   ['tools','Works are let by contract','The engineer names a site: whose ground it is, how many doors it serves, what it takes in coins and hands and who will thank you. Take his plan, mend what stands already, or choose the ground yourself on the map. Bids come in on the next market day; half is paid at once, half when you approve the work. Streets are laid by the town’s own people.','government','affair:works'],
+   ['laurel','Office is a year, a name lasts','Names are given in forty days before the vote. The others go round for months, ask for words and speak against whoever is in front. Greet those who bring friends, promise only what you can keep, and find somebody to stand beside you. Losing leaves you your seat, your land and your friends.','government','thing:rivals'],
+   ['shield','When they come','A raid stops the clock when it is seen, when it is there and when it is over. The chief magistrate arms the men, with the council’s yes, and leads them. A quaestor feeds them and looks after the chest, an aedile the gates and the water. Without an office you still have people, a purse, and a place in the line.','raid','thing:raid'],
+   ['milestone','What is left lying','The town goes on without you, but not for nothing: whoever had relied on you pays for it, and whoever sees to it has the thanks. At the end of the year three things are named.','desk','thing:absence'],
+   ['basilica','Judge, advocate, accused','You may be asked to judge, to speak for somebody, or to answer for what you did. Accusations point at something real. Proof, character and whoever sits on the bench decide.','desk','affair:justice'],
+   ['rostra','Speeches','You speak in five parts, in one of three voices. The crowd knows how things stand, and so does your rival. Whatever you promise is given a date.','stage','order:civic.speech'],
+  ]],
+  ['Bread and land',[
+   ['bread','Bread',`Farms sell what they can spare on market days, and dealers come when the price is worth the voyage. If somebody goes hungry, the books say who, whether money or supply is missing, and what could be proposed.${harvest}`,'books','bar:price'],
+   ['estate','Your own land','You live from three fields, not from the town. Write to the steward before the sowing, decide what becomes of the crop, and look at the reasons when a field disappoints.','estate','order:polity.field'],
+   ['hinterland','The country','Most people live outside the wall. What you hear from there is old and a little kinder than the truth. Ride out and see. In the week before the harvest you may stay for it: more comes in where you stand by.','country','bar:mood'],
+   ['health','Sickness','People see where it is and guess why. Go and look before you spend money: low ground, a bad well and a lodged army are cured differently.','people','bar:health'],
+  ]],
+  ['People',[
+   ['people','Faces','About sixty people are known by name: what they want, whom they owe, what they think of your house. A favour given can be called in once.','faces','bar:tie'],
+   ['domus','Your house','Each of your kin is good at something. A son can stand for office or go to the army, a marriage joins two houses, and somebody has to be named in the will.','realm:house','path:family'],
+   ['workshop','People you hold as slaves','How they live is your decision, and what they do is their answer to it. You may let them save, promise them freedom, and keep the promise.','familia','bar:resentment'],
+   ['forum','What is said of the town','Water, bread, justice, quiet and good streets give a town its name. Families come to a good one and leave a bad one. The worst is listed first, with the decree that would mend it.','government','bar:regard'],
+  ]],
+  ['The world outside',[
+   ['region','Next door','Each neighbour has somebody who speaks for it, a rival, and a wish. Learn them, keep your word, and they will help you in a bad year.','region','order:polity.neighbour'],
+   ['ship','Your own trade','Lend on somebody’s voyage, take up to a third of a cargo, or let one of your people run a small ship or a string of mules. A loan is lost with the ship, and a share is as good as the sale.','business','thing:trade'],
+   ['amphora','Contracts for your house','Somebody lets a work, and you may bid for it: a price, a day, a surety. Then you find lime and hands, and somebody comes with a plumb line. Whoever lets a work, approves it or pays for it cannot bid.','business','thing:contract'],
+   ['rome','Rome','Rome is as far away as it was. You need letters from the town, a man to bring you in, and time to wait.','realm:rome','bar:rome'],
+   ['route','Leaving town','Before you go, read who acts for you and what falls due while you are away. Not every road is safe. An officer at a post needs orders before he goes far.','journeys','order:visit.go'],
+   ['shield','Watch and wall','Bands and pirates are seen before they come. They like the hour before dawn, carry no ladders and make for a gate. Look at who would stand there, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','posts','affair:alarm'],
+  ]],
   ['Reading the page',[
    ['search','Finding a page','Each button on the rail opens one register; its other pages are along the top, or in the list on a phone. <kbd>/</kbd> finds any page, building or person by name.'],
    ['eye','Maps','The eye, at the top right, opens the lenses: whose ground is whose, where water reaches, who eats, what could burn.'],
@@ -123,8 +162,9 @@ const HOWTO={
    WALK]]]};
 function howto(w,{started,course}={}){
  const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'',row=LESSON(started,w),civic=started&&!w.constitution;
- return `${civic?'':`<h3>Learning the game</h3>${courseHTML(course?.guide,course?.now,course?.practised)}<h3>The signs</h3>${signsKey()}${started?`<h3>Everything explained</h3>${index(w).map(([title,refs])=>`<details class="howto-part"><summary>${title}</summary><div class="tags">${refs.map(ref=>link(ref,`<span>${e(entry(w,ref)?.title??ref)}</span>`)).join('')}</div></details>`).join('')}`:''}`}
- ${HOWTO[started&&!w.constitution?'civic':'ruled'](harvest).map(([title,rows],i)=>`<details class="howto-part" ${i<2?'open':''}><summary>${title}</summary><div class="howto-grid">${rows.map(row).join('')}</div></details>`).join('')}`;
+ return `${civic?'':`<h3>Learning the game</h3>${courseHTML(course?.guide,course?.now,course?.practised)}`}
+ ${HOWTO[civic?'civic':'ruled'](harvest).map(([title,rows],i)=>`<details class="howto-part" ${i?'':'open'}><summary>${title}</summary><div class="howto-grid">${rows.map(row).join('')}</div></details>`).join('')}
+ ${civic?'':`<h3>The signs</h3>${signsKey()}${started?`<h3>Everything explained</h3>${index(w).map(([title,refs])=>`<details class="howto-part"><summary>${title}</summary><div class="tags">${refs.map(ref=>link(ref,`<span>${e(entry(w,ref)?.title??ref)}</span>`)).join('')}</div></details>`).join('')}`:''}`}`;
 }
 // The register lists at most this many entries, nearest the forum first: the whole map is thousands of parcels.
 const LAND_LIMIT=60;

@@ -49,7 +49,7 @@ function hearing(w, stop, against) {
     }).join('')}</div>
     ${stop.fallback ? `<p class="round-warning"><b>If you do nothing</b><br>${e(stop.fallback)}</p>` : ''}
     ${stop.warning ? `<p class="round-warning">${e(stop.warning)}</p>` : ''}
-    <footer class="round-basis">${stop.source ? basis(stop.source) : disc('invented')}</footer>`;
+    <footer class="round-basis">${basis(stop.source, stop.sure) || disc('invented')}</footer>`;
 }
 
 const compass = `<svg width="48" height="48" viewBox="-25 -25 50 50" fill="none" stroke="currentColor" aria-hidden="true">

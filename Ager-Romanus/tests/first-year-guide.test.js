@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, command, getBuildings, loadWorld, saveWorld, stateHash, validateCommand, validateWorld } from '../src/sim.js';
 import { CHAPTERS, PARTS_OF_PAGE, currentStep, markedGround, newGuide, opened, readGuide, recordSteps, sight, tomorrow } from '../src/first-year.js';
-import { courseHTML, guideCard, settlersHTML, stakesLines, yearPanel, yearVerdict } from '../src/first-year-ui.js';
+import { courseHTML, guideCard, guideStrip, settlersHTML, stakesLines, yearPanel, yearVerdict } from '../src/first-year-ui.js';
 import { siteCheck } from '../src/works-impact.js';
 import { ownerPlots, settlerConditions } from '../src/town-feedback.js';
 import { readProgress } from '../src/lessons-ui.js';
 import { campaignNames, startCampaign } from '../src/new-campaign.js';
 import { startCampaign as freeTown } from './helpers/free-town.mjs';
+import { pages } from './helpers/pages.mjs';
 import { TOWNS } from '../src/towns.js';
 import { LESSONS } from '../src/lessons.js';
 import { lessonWorld } from '../src/lesson-worlds.js';
@@ -92,8 +93,24 @@ test('a guide leaves the campaign as it was, keeps what is done and survives a d
   assert.match(yearPanel(guide, now, {}), /Learning the game.*Practise/s); assert.doesNotMatch(courseHTML(null, null), /class="done"/, 'nobody has learnt what he was not taught'); assert.match(yearVerdict(w), /Your first year is over/);
   for (let i = 0; i < 60; i++) { const next = currentStep(w, guide, seen); if (next) guide.skipped.push(`${next.chapter.id}/${next.step.id}`); }
   assert.equal(currentStep(w, guide, seen), null, 'every step can be skipped'); recordSteps(w, guide, seen); assert.equal(courseHTML(guide, null).match(/class="done"/g).length, CHAPTERS.length);
-  assert.deepEqual(readProgress(JSON.stringify({ guides: { a: { done: ['day/go', 3], ended: 1 }, b: null, c: { done: 'x' } } })).guides, { a: { done: ['day/go'], skipped: [], folded: false, all: false, ended: true, judged: false } });
-  assert.equal(readGuide(undefined), null); assert.equal(stateHash(loadWorld(saveWorld(w))), hash);
+  assert.deepEqual(readProgress(JSON.stringify({ guides: { a: { done: ['day/go', 3], ended: 1 }, b: null, c: { done: 'x' } } })).guides, { a: { done: ['day/go'], skipped: [], folded: false, all: true, ended: true, judged: false } }, 'a guide begun in 5.0.2 has the whole page open');
+  assert.equal(readGuide(undefined), null); assert.deepEqual(readGuide(newGuide()), newGuide()); assert.equal(stateHash(loadWorld(saveWorld(w))), hash);
+});
+
+test('in every opening the course can be followed to its end, and its card is drawn at every step', () => {
+  for (const id of campaignNames()) for (let era = 0; era <= (TOWNS[id]?.eras?.length ?? 0); era++) {
+    const w = startCampaign(id, { seed: 240, era }), guide = newGuide(), seen = new Set(), met = new Set();
+    for (let now; now = currentStep(w, guide, seen);) {
+      const key = `${now.chapter.id}/${now.step.id}`, at = { ground: markedGround(w, now.step), speaker: w.people[0], paused: true, compact: false, folded: false }; assert.ok(!met.has(key), `${id}: ${key} comes again`); met.add(key);
+      for (const html of [guideCard(w, now, at), guideStrip(w, now, { ...at, here: false }), yearPanel(guide, now, {})]) assert.doesNotMatch(html, /undefined|NaN|\[object/, `${id}: ${key}`); guide.skipped.push(key);
+    }
+    assert.ok(met.size > 12, `${id}: ${met.size} steps`);
+  }
+});
+
+test('what a page is opened for stands on it, so that it can be lit', () => {
+  const html = new Map(pages(startCampaign('cosa-218', { seed: 240, era: 1 })));
+  for (const s of CHAPTERS.flatMap(c => c.steps).filter(s => s.kind === 'page')) for (const target of s.target) assert.match(html.get(s.panel), new RegExp(`class="(?:[^"]* )?${target.match(/\.([\w-]+)[^.]*$/)[1]}[ "]`), `${s.id}: ${target}`);
 });
 
 test('every step names what the player should do, and every chapter says what it rests on', () => {

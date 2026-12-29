@@ -141,18 +141,19 @@ function told(w, ref) {
     ${holders.length ? tags(holders.map(h => personTag(w, h.holder))) : ''}${x.moves && !a ? `<p><b>What moves it.</b> ${e(x.moves)}</p>` : ''}${x.evidence && x.source ? `<p class="fine-print">${e(x.source)}</p>` : ''}${x.go ? `<footer>${go(x.go, x.label)}</footer>` : ''}`;
 }
 
-/** What a scene of its own rests on: how firmly, and on which sources. */
+/** What a scene of its own rests on, how firmly and on which sources, and by what rule it is played. */
 const CASE = Object.freeze({
   measure: ['modius', 'The short measure', 'partly', ['The measures are Roman: a modius holds sixteen sextarii.', 'Whoever sold by a false measure could be sued for the rest. Trebatius, in Cicero’s time, also gave an action for fraud against a man who lent false weights.', 'Aediles broke false measures in the market.', 'The four sales are made up, between people of this town.'], 'Digest 4.3.18.3; 19.1.32. Persius 1.129–130; Juvenal 10.100–102. Volusius Maecianus, Distributio. Varro, On Agriculture 1.57, on storage.'],
+  laurels: ['laurel', 'Three laurels', 'invented', ['One is for the right finding.', 'One is for the right quantity.', 'One is for whoever needed no more than two pieces of evidence.', 'In your own town your name gains as many, and an overturned finding costs it two.']],
 });
-const rests = (w, id) => { const c = CASE[id]; return c ? `${head(ico(c[0], 44), c[1], SURE[c[2]][0], disc(c[2]))}${lines(c[3].map(t => line(c[0], `<span>${t}</span>`)))}<p class="fine-print">${c[4]}</p>` : ''; };
+const rests = (w, id) => { const c = CASE[id]; return c ? `${head(ico(c[0], 44), c[1], SURE[c[2]][0], disc(c[2]))}${lines(c[3].map(t => line(c[0], `<span>${t}</span>`)))}${c[4] ? `<p class="fine-print">${c[4]}</p>` : ''}` : ''; };
 /** What may help towards an aim, each a way to its card: with its sign on a card, `bare` in the text of a page. */
 export function helpTag(w, ref, bare = false) {
   const [kind, key] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)], name = kind === 'turn' ? 'A good turn' : e(entry(w, ref)?.title ?? '');
   return bare ? link(ref, `<span>${name}</span>`, 'bare') : kind === 'decree' ? purposeTag(key) : link(ref, `${ico(kind === 'turn' ? 'clasp' : ENTRY_SIGN[kind]?.(key) ?? 'info', 22)}<span>${name}</span>`);
 }
 /** How far one has come with an aim: a bar with the figure and the goal. */
-export function aimBar(w, g) { const now = g.today(w), all = g.goal, early = w.day < g.from; return `<span class="aim-bar${early ? ' later' : now >= all ? ' full' : ''}"><i style="width:${Math.min(100, Math.round(now * 100 / all))}%"></i><b>${n(now)} / ${n(all)}</b>${early ? `<small>counts from ${date(w, g.from)}</small>` : ''}</span>`; }
+export function aimBar(w, g) { const now = g.today(w), all = g.goal, early = w.day < g.from; return `<span class="aim-bar${early ? ' later' : now >= all ? ' full' : ''}"><i style="width:${Math.min(100, Math.round(now * 100 / all))}%"></i><b>${n(now)} / ${n(all)}</b></span>${early ? `<small class="aim-when">counts from ${date(w, g.from)}</small>` : ''}`; }
 function aim(w, id) { const g = aimsFor(w).goals.find(g => g.id === id), x = AIMS[id]; return g ? `${head(ico(x.icon, 44), x.title, 'one of your aims')}<p>${e(g.text)}.</p>${aimBar(w, g)}${lines([line('milestone', `<span>What brings you nearer</span> ${tags(x.helps.map(r => helpTag(w, r)))}`)])}<footer>${go('goals', 'All your aims')}</footer>` : ''; }
 /** The sign of whatever a reference names. */
 export const signOfRef = ref => { const i = ref.indexOf(':'); return ENTRY_SIGN[ref.slice(0, i)]?.(ref.slice(i + 1)); };

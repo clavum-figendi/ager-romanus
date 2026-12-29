@@ -5,20 +5,22 @@ import assert from 'node:assert/strict';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { advance, command, getBuildings, stateHash, validateCommand } from '../src/sim.js';
 import { figures, moves, outcome } from '../src/outcome.js';
-import { changedHTML, outcomeCard, sidesOf, termsHTML, termsOf } from '../src/outcome-ui.js';
+import { changedHTML, outcomeCard, saying, sidesOf, termsHTML, termsOf } from '../src/outcome-ui.js';
 import { chance, loudest, road } from '../src/prospect.js';
 import { about, agreement, groupsOf } from '../src/about.js';
 import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SERVES, SIGNS, SKILLS, weight } from '../src/signs.js';
 import { ico } from '../src/icons.js';
 import { hinterlandModel } from '../src/hinterland-model.js';
 import { traces } from '../src/traces.js';
+import { findings, rulings } from '../src/grain-case.js';
+import { inquestView } from '../src/polity/inquest.js';
 import { traceSpot, tracesHTML } from '../src/traces-ui.js';
 import { basis, disc, suretyOf } from '../src/surety.js';
 import { personMark } from '../src/recorded.js';
 import { breadHTML } from '../src/bread-ui.js';
 import { hunger } from '../src/polity-ui.js';
 import { foresight } from '../src/polity/foresight.js';
-import { openCases, view } from '../src/polity/desk.js';
+import { isYours, openCases, view } from '../src/polity/desk.js';
 import { PURPOSES } from '../src/polity/purposes.js';
 import { personOf, purse, you } from '../src/polity/state.js';
 import { pages } from './helpers/pages.mjs';
@@ -66,6 +68,21 @@ test('under an answer stands its price in words, on its card everything else, an
   for (const c of answers(w)) assert.deepEqual(outcome(hidden, c).moves, outcome(w, c).moves);
 });
 
+test('the price of an answer is told: beneath your own, and in the words of what you ask of somebody else', () => {
+  const figures = s => s.replace(/<[^>]+>/g, ' ').match(/\d[\d,]*/g)?.map(n => +n.replaceAll(',', '')) ?? [], told = { true: 0, false: 0 };
+  for (const town of TOWNS) {
+    const w = start(town);
+    for (let day = 0; day < 240; day += 12) {
+      for (const c of openCases(w)) for (const o of view(w, c).options) {
+        const mine = isYours(w, c), order = { type: 'polity.case', case: c.id, way: mine ? 'decide' : 'write', option: o.id, person: '' }, r = validateCommand(w, order), said = `${saying(o, mine)} ${termsHTML(w, order)} ${r.message ?? ''}`, price = [...figures(o.label), ...[o.coins, o.grain, o.family].filter(Boolean).map(Math.abs)];
+        for (const n of price) { told[mine]++; assert.ok(figures(said).includes(n), `${c.kind}/${o.id} ${mine}: ${n} in “${said}”`); }
+      }
+      advance(w, 12);
+    }
+  }
+  assert.ok(told.true > 5 && told.false > 5, JSON.stringify(told)); assert.equal(saying({ label: 'Ask Rome to arbitrate · a favour used up at Rome' }, true), 'Ask Rome to arbitrate · a favour used up at Rome');
+});
+
 test('a proposal shows who has to agree, who is for it and who against it', () => {
   for (const town of TOWNS) {
     const w = start(town); advance(w, 20);
@@ -104,19 +121,35 @@ test('what you have done stands in one list, the newest first, each at its place
   assert.deepEqual(traces(JSON.parse(JSON.stringify(w))), list, 'a kept town remembers it');
 });
 
+test('a ruling is remembered with what became of the finding, and the rule of the laurels stands on a card in any town', () => {
+  for (const right of [true, false]) {
+    const w = start(TOWNS[0]), give = c => { const r = command(w, { type: 'polity.inquest', file: 0, ...c }); assert.ok(r.ok, r.message); }; give({ act: 'read', index: 0 });
+    const { file } = inquestView(w), index = right ? file.cause : (file.cause + 1) % 4, [ruling, [label]] = Object.entries(rulings[index])[0]; give({ act: 'judge', index, amount: file.size * 16, ruling });
+    const t = traces(w).find(t => t.kind === 'sale'); assert.equal(t.title, findings[index][1]); assert.equal(t.text, right ? label : 'Your finding is overturned');
+  }
+  assert.match(about(null, 'case:laurels'), /right quantity[\s\S]*two pieces of evidence/); assert.match(about(null, 'unit:modius'), /<header>/);
+});
+
 test('how firmly a thing is known: one disc, with the source behind it', () => {
-  for (const [note, kind] of [['Livy 33.24 gives the number of settlers.', 'attested'], ['The office is attested (Livy 27.10); the man is invented.', 'partly'], ['Worked out from the charter of Urso.', 'inferred'], ['Invented for the game.', 'invented'], ['No source says how many.', 'invented']]) assert.equal(suretyOf(note), kind, note);
+  for (const [note, kind] of [['Livy 33.24 gives the number of settlers.', 'attested'], ['The office is attested (Livy 27.10); the man is invented.', 'partly'], ['Worked out from the charter of Urso.', 'inferred'], ['Invented for the game.', 'invented'], ['No source says how many.', 'invented'], ['Livy 21.25; Polybius 3.40.', 'partly']]) assert.equal(suretyOf(note), kind, note);
   assert.match(basis('Livy 33.24 & others.'), /class="sure attested"[\s\S]*<template><p>Livy 33\.24 &amp; others\.<\/p><\/template>/); assert.equal(basis(''), ''); assert.doesNotMatch(disc('invented'), /<template>/); assert.match(disc('inferred', '', true), /disputed/);
+});
+
+test('no petition is given out as attested: a passage tells part of it, or only of something like it elsewhere', () => {
+  const met = new Map(); for (const town of [['alba-fucens-303', 0], ['fregellae-209', 0], ...TOWNS]) { const w = start(town); for (let d = 0; d < 720; d += 10) { for (const c of openCases(w)) if (c.kind === 'petition') { const v = view(w, c); if (v.source) met.set(`${w.decisions.find(d => d.id === c.data.decision).kind}/${v.sure}`, v.source); } advance(w, 10); } }
+  assert.ok(met.has('open-alba/partly'), [...met.keys()].join()); assert.ok([...met.keys()].some(k => k.endsWith('/inferred'))); assert.ok([...met.keys()].every(k => /\/(partly|inferred)$/.test(k)));
 });
 
 test('people of a family that is on record in the town are marked so, and all others are invented', () => {
   const w = start(TOWNS[0]), marks = w.people.map(p => [p.name, personMark(w, p).match(/class="sure (\w+)/)[1]]);
   assert.ok(marks.some(([n, m]) => / Sestius/.test(n) && m === 'partly')); assert.ok(marks.every(([n, m]) => m === (/ Sestius/.test(n) ? 'partly' : 'invented')), JSON.stringify(marks.filter(([, m]) => m !== 'invented')));
   const greek = start(['sicily-agyrium', 0]); assert.match(personMark(greek, personOf(greek, you(greek))), /sure attested/, 'whom Cicero names');
+  const [roman] = w.people.filter(p => p.roles.includes('roman')), namesake = { ...roman, name: 'Lucius Manlius' }; assert.match(personMark(w, namesake), /sure attested/, 'whom the chronicle names'); assert.match(personMark(w, { ...namesake, roles: [] }), /sure invented/, 'a townsman of the same name');
 });
 
 test('bread at a glance adds up to what lies in the stores', () => {
   for (const town of TOWNS) { const w = start(town); advance(w, 30); const html = breadHTML(w, hunger(w)), { held } = foresight(w); assert.doesNotMatch(html, /undefined|NaN/); for (const [k, q] of Object.entries(held)) if (q) assert.match(html, new RegExp(`class="${k}" style="flex-grow:${q}"`)); assert.equal(html.match(/<li class="(?:has|lacks)/g).length, 13); }
+  const w = start(TOWNS[0]), g = w.society.groups.find(g => g.count); Object.assign(g, { food: 40, wealth: g.count * 3, debt: 12 }); assert.match(breadHTML(w, hunger(w)), /3 coins a head[\s\S]*12 owed/, 'whether the hungry lack money');
 });
 
 test('a district of the books is a hamlet of the map by the same name, and a ride there is found again on both', () => {
