@@ -16,7 +16,7 @@ import {noise} from './scene-model.js';
 import {strategicMarkers} from './settlement-world.js';
 import {stateOf} from './peers.js';
 import {PLACE_COORDINATES} from './settlement-catalog.js';
-import {landBetween} from './hinterland-geo.js';
+import {landBetween,landGrid} from './hinterland-geo.js';
 import {marketOf,passage} from './realm.js';
 import {seaRoute} from './sea-lanes.js';
 import {townOf} from './towns.js';
@@ -67,10 +67,10 @@ function toSea(course){
 // to any near the other. Returns [lon, lat] points from town to town, or null when the element does not join them.
 // The grid reaches as far as the farther town, or a lane would leave the water where the sheet ends.
 function gridCourse(from,to,{lakes,sea,bounds,relief}){
- const [x,y]=to,[w,s,e,n]=x<bounds[0]||x>bounds[2]||y<bounds[1]||y>bounds[3]?[Math.min(bounds[0],x-.3),Math.min(bounds[1],y-.3),Math.max(bounds[2],x+.3),Math.max(bounds[3],y+.3)]:bounds,land=landBetween(s,n),cols=150,cell=(e-w)/cols,rows=Math.ceil((n-s)/cell),N=cols*rows;
+ const [x,y]=to,[w,s,e,n]=x<bounds[0]||x>bounds[2]||y<bounds[1]||y>bounds[3]?[Math.min(bounds[0],x-.3),Math.min(bounds[1],y-.3),Math.max(bounds[2],x+.3),Math.max(bounds[3],y+.3)]:bounds,cols=150,cell=(e-w)/cols,rows=Math.ceil((n-s)/cell),N=cols*rows;
  const at=i=>[w+(i%cols+.5)*cell,n-(Math.floor(i/cols)+.5)*cell],index=([x,y])=>Math.min(rows-1,Math.max(0,Math.floor((n-y)/cell)))*cols+Math.min(cols-1,Math.max(0,Math.floor((x-w)/cell)));
  const inLake=([x,y])=>lakes.some(([,lon,lat,rx,ry])=>Math.hypot((x-lon)/rx,(y-lat)/ry)<1.1);
- const ok=new Uint8Array(N);for(let i=0;i<N;i++){const p=at(i);ok[i]=sea?!land(...p):land(...p)&&!inLake(p)?1:0;}
+ const ok=landGrid(w,n,cell,cols,rows);for(let i=0;i<N;i++)ok[i]=sea?1-ok[i]:ok[i]&&!inLake(at(i));
  // Cells of the element within a few miles of a town (the walk down to its harbour).
  const near=p=>{const out=[],c=index(p),r=Math.ceil((sea?.14:.03)/cell);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=c%cols+dx,y=Math.floor(c/cols)+dy;if(x>=0&&y>=0&&x<cols&&y<rows&&ok[y*cols+x]&&dx*dx+dy*dy<=r*r)out.push(y*cols+x);}return out;};
  const starts=near(from),goals=new Set(near(to));if(!starts.length||!goals.size)return null;

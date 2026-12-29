@@ -21,8 +21,9 @@ export const ARMIES = Object.freeze([
     [211, 211, 17.24, 40.47], [211, 211, 14.25, 41.08, 95], [211, 211, 12.55, 41.9, 115], [211, 211, 15.65, 38.11, 135], [210, 208, 15.8, 40.6], [207, 203, 17.12, 39.08], [203, 203, 10.6, 35.8, 220], [202, 202, 10.6, 35.8], [202, 202, 9, 35.9, 195]]),
   // Before Placentia in the spring, and dead on the Metaurus on 22 June (Livy 27.39, 27.46–49; Ovid, Fasti 6.770).
   at('Hasdrubal’s army', 'army', [[207, 207, 9.7, 45.05, 45], [207, 207, 12.95, 43.73, 95], gone(207, 112)]),
-  // Hanno was left north of the Ebro in the summer of 218 and beaten at Cissa in the autumn; Hasdrubal went back behind the river (Polybius 3.35, 3.76).
-  at('Carthaginians in Spain', 'army', [[218, 218, -.98, 37.6], [218, 218, 1.1, 41.35, 150], [218, 218, .7, 40.75, 250], [217, 216, .9, 40.7], [215, 213, .52, 40.81], [212, 209, -3.3, 38], [208, 207, -3.6, 38], [206, 206, -5.98, 37.52], gone(206, 180)]),
+  // Hannibal left Hasdrubal the command in Spain when he marched. Hanno stayed north of the Ebro and was beaten at Cissa in the autumn; Hasdrubal
+  // went back behind the river (Polybius 3.33–35, 3.76).
+  at('Carthaginians in Spain', 'army', [[218, 218, -.98, 37.6, 100], [218, 218, 1.1, 41.35, 150], [218, 218, .7, 40.75, 250], [217, 216, .9, 40.7], [215, 213, .52, 40.81], [212, 209, -3.3, 38], [208, 207, -3.6, 38], [206, 206, -5.98, 37.52], gone(206, 180)]),
   at('King Philip', 'army', [[214, 205, 19.45, 40.7], [200, 199, 20.9, 40.9, 60], [198, 198, 20, 40.3], [197, 197, 22.4, 39.4], gone(197, 120)]),
   at('King Antiochus', 'army', [[192, 192, 22.95, 39.36, 230], [191, 191, 22.54, 38.8], [191, 191, 27.34, 37.94, 60], [190, 190, 27.45, 38.6]]),
   // Mutina taken in the winter of 177, the mountains Ballista and Letum, and the fields of Luna (Livy 41.14–19).

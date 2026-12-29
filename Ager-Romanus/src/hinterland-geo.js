@@ -36,6 +36,22 @@ export function landBetween(south, north) {
     return inside && !ancientWater(lon, lat);
   };
 }
+/**
+ * The same test for the middle of every cell of a grid, row by row from its north-western corner: 1 on dry land. Along a row the
+ * land begins and ends only where a ring edge crosses it, so each edge is looked at once and not once for each cell.
+ */
+export function landGrid(west, north, cell, cols, rows) {
+  const dry = new Uint8Array(cols * rows), shores = Array.from({ length: rows }, () => []), row = lat => Math.floor((north - lat) / cell - .5);
+  for (const ring of LAND) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j], last = Math.min(rows - 1, row(Math.min(yi, yj)));
+    for (let r = Math.max(0, row(Math.max(yi, yj)) + 1); r <= last; r++) shores[r].push((xj - xi) * (north - (r + .5) * cell - yi) / (yj - yi) + xi);
+  }
+  for (const [r, shore] of shores.entries()) {
+    shore.sort((a, b) => a - b);
+    for (let k = 0; k < shore.length; k += 2) for (let c = Math.max(0, Math.ceil((shore[k] - west) / cell - .5)); c < cols && west + (c + .5) * cell < shore[k + 1]; c++) if (!ancientWater(west + (c + .5) * cell, north - (r + .5) * cell)) dry[r * cols + c] = 1;
+  }
+  return dry;
+}
 
 // Reserve complete groups of five. On a headland a simple list of the
 // closest plots can split a hamlet between opposite sides of a bay.
