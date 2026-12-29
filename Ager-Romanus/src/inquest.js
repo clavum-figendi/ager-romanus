@@ -1,19 +1,22 @@
 // The short measure: eight sacks were sold and seven were counted. The evidence is looked at in the store or on this page, then
 // one says what happened, how much is missing and what is to be done, and whom it concerns remembers it. Every measure on the
-// page is drawn beside its name, and every ruling carries its signs like any other answer.
+// page is drawn beside its name, and under every ruling stands whom it pleases and whom it angers.
 import { escapeHTML as e } from './view.js';
 import { effects, inquestView } from './polity/inquest.js';
+import { listed } from './kernel.js';
 import { nameOf } from './polity/state.js';
 import painting from './inspection-art.js';
 import { findings, grainCase, rulings, speaks, stations, verdictPoints } from './grain-case.js';
-import { signsHTML } from './outcome-ui.js';
+import { changedHTML, foretold } from './outcome-ui.js';
 import { faceHTML } from './face-picture.js';
 import { ico } from './icons.js';
 
 const button = (cmd, name, extra = '') => `<button type="button" data-inquest="${cmd}" ${extra}>${name}</button>`;
 const serial = ['I', 'II', 'III', 'IV'];
+/** What speaks for a finding or against it, in the order of the stations. */
+const WITNESSES = ['the measure', 'the tablet', 'the porter', 'the bin'];
 export const inquestBanner = `<button class="grain-banner" data-action="inquest"><small>Horreum</small><strong>The short measure</strong><span>One sack of grain is missing →</span></button>`;
-/** What a ruling would do if the finding holds, in the shape in which the signs are drawn. */
+/** What a ruling would do if the finding holds, in the shape of `outcome`. */
 const foreseen = (w, x) => ({ ok: true, locked: false, parts: 1, day: w.day, moves: [...x.ties.map(([id, n]) => [`p:${id}`, n]), ['name', x.name], ['justice', x.justice], ['purse', -x.pays]].filter(([, n]) => n).map(([key, n]) => ({ key, n, lo: n, hi: n, odds: 100 })), events: x.owes ? [{ turn: 'owed', who: x.owes, what: 'support', odds: 100 }] : [] });
 const laurels = n => `<span class="gm-laurels" role="img" aria-label="${n} of 3 laurels">${[0, 1, 2].map(i => `<i class="${i < n ? 'won' : ''}">${ico('laurel', 16)}</i>`).join('')}</span>`;
 
@@ -112,25 +115,30 @@ export function createInquest({ visit, cue, clock, world, issue, paint }) {
   }
   reset();
 
+  /** A ruling with whom it pleases and whom it angers, if the finding is right; all of it stands on its card. */
+  function verdictOption(w, k, [label, text], blocked) {
+    const told = w && foreseen(w, effects(w, round, file, finding, k, true)), of = s => listed(told.moves.filter(m => m.key.startsWith('p:') && m.n * s > 0).map(m => nameOf(w, m.key.slice(2)))), glad = told && of(1), cross = told && of(-1);
+    return `<span class="pl-do opt"><button type="button" class="cta plain" data-inquest="judge-${k}" ${told ? 'data-foretold' : ''} ${blocked ? 'disabled' : ''}>${label}</button><small>${text}</small>${told ? `<small class="pl-terms"><span>${e([glad && `pleases ${glad}`, cross && `angers ${cross}`].filter(Boolean).join(' · '))}</span><button type="button" class="pl-tell" data-about="here" aria-label="All that comes of it">${ico('info', 16)}</button></small>${foretold(w, told, label)}` : ''}</span>`;
+  }
   /** What the evidence that has been seen says of each finding. */
-  const marks = (j, all = false) => stations.map(([, , , icon], i) => all || clues.has(i) ? [icon, speaks(file, i, j)] : [icon, null]).map(([icon, n]) => `<i class="gm-mark ${n === null ? '' : n > 0 ? 'for' : n < 0 ? 'against' : 'open'}">${ico(icon, 18)}${n ? n > 0 ? '✓' : '✗' : ''}</i>`).join('');
+  const marks = j => [['for', 'For it', 1], ['against', 'Against it', -1]].map(([kind, word, side]) => { const list = WITNESSES.filter((_, i) => clues.has(i) && (i || poured >= file.capacity) && speaks(file, i, j) * side > 0); return list.length ? `<span class="${kind}"><span>${word}</span>: ${list.map(x => `<span>${x}</span>`).join(', ')}</span>` : ''; }).join('');
   function show() {
     const page = sync(), blocked = !!page?.reason, w = campaign, done = verdict !== null, correct = verdict === file.cause, points = done ? verdictPoints(file, verdict, amount, clues.size) : 0;
     const party = (part, word) => { const id = page?.parties[part]; return id ? `<button type="button" class="gm-party" data-about="person:${e(id)}">${faceHTML(id, nameOf(w, id), 'small')}<span><b translate="no">${e(nameOf(w, id))}</b><small>${word}</small></span></button>` : `<span class="gm-party"><span><b>${word}</b></span></span>`; };
     const evidence = stations.map(([latin, action, , icon], i) => {
       const read = clues.has(i) || done, text = i === 0 && read && !done && poured < file.capacity ? 'Fill it below, and see how much it takes.' : file.clues[i];
-      return button('read-' + i, `${ico(icon, 34)}<span><small lang="la">${latin}</small>${read ? text : `<b>${action}</b>`}</span>${read || !page ? '' : `<em class="gm-cost">${ico('clepsydra', 18)}1</em>`}`, `class="gm-clue${read ? ' read' : ''}" ${read || blocked ? 'disabled' : ''}`);
+      return button('read-' + i, `${ico(icon, 34)}<span><small lang="la">${latin}</small>${read ? text : `<b>${action}</b>${page ? '<em>One part of the day</em>' : ''}`}</span>`, `class="gm-clue${read ? ' read' : ''}" ${read || blocked ? 'disabled' : ''}`);
     }).join('');
     const sacks = `<div class="gm-sacks" role="img" aria-label="Eight sacks were sold and seven were counted">${Array.from({ length: 8 }, (_, i) => `<i class="${i === 7 ? 'gone' : ''}">${ico('sack', 38)}</i>`).join('')}</div>`;
     const units = `<div class="gm-units"><button type="button" data-about="unit:modius">${ico('modius', 34)}<span><b>1 modius</b><small>a bucket of grain</small></span></button><span aria-hidden="true">=</span><button type="button" data-about="unit:sextarius">${ico('sextarius', 34)}<span><b>16 sextarii</b><small>large cups</small></span></button></div>`;
     const settle = () => `<h3>What happened to the sack?</h3><div class="gm-findings">${findings.map(([icon, name], i) => button('find-' + i, `${ico(icon, 30)}<span><b>${name}</b><span class="gm-marks">${marks(i)}</span></span>`, `aria-pressed="${finding === i}"`)).join('')}</div>
         <h3>How much is missing?</h3><div class="gm-amounts">${quantitiesOrder.map(n => button('amount-' + n, `<b>${n * file.size}</b> sextarii`, `aria-pressed="${amount === n * file.size}"`)).join('')}<p>${file.full} modii were sold, and ${file.sound} were counted.</p></div>
-        <h3>What do you rule?</h3>${finding === null || !amount || !clues.size ? `<p class="gm-wait">${!clues.size ? 'Look at one piece of evidence first.' : finding === null ? 'First say what happened.' : 'First say how much is missing.'}</p>` : `<div class="pl-choices">${Object.entries(rulings[finding]).map(([k, [label, text]]) => `<span class="pl-do opt"><button type="button" class="cta plain" data-inquest="judge-${k}" ${blocked ? 'disabled' : ''}>${label}</button><small>${text}</small><span class="sigs">${page ? signsHTML(w, { type: 'polity.inquest' }, foreseen(w, effects(w, round, file, finding, k, true)), false) : ''}</span></span>`).join('')}</div>`}`;
+        <h3>What do you rule?</h3>${finding === null || !amount || !clues.size ? `<p class="gm-wait">${!clues.size ? 'Look at one piece of evidence first.' : finding === null ? 'First say what happened.' : 'First say how much is missing.'}</p>` : `<div class="pl-choices">${Object.entries(rulings[finding]).map(([k, ruling]) => verdictOption(page && w, k, ruling, blocked)).join('')}</div>`}`;
     const contrary = done && !correct ? stations.map((s, i) => [s, i]).filter(([, i]) => speaks(file, i, verdict) < 0) : [];
     const result = () => `<article class="gm-result ${correct ? 'held' : 'fell'}"><small>${correct ? 'Your finding holds' : 'Your finding is overturned'}</small>${laurels(points)}<h3>${findings[file.cause][1]}</h3><p>${findings[file.cause][2]}</p>
         ${correct ? '' : `<p><span>You had found: “${findings[verdict][1]}”.</span> <span>Against it stood:</span></p><ul>${contrary.map(([[, , , icon], i]) => `<li>${ico(icon, 24)}<span>${file.clues[i]}${clues.has(i) ? '' : ' <small>You had not looked.</small>'}</span></li>`).join('')}</ul>`}
         <p>${file.full} − ${file.sound} = ${file.size} modii. ${file.size} × 16 = <b>${file.size * 16} sextarii</b>.${amount === file.size * 16 ? '' : ` You had written ${amount}.`}</p>
-        ${ruling ? `<p><b>${rulings[verdict][ruling][0]}.</b></p>` : ''}${page && ruling ? `<div class="gm-moved">${signsHTML(w, { type: 'polity.inquest' }, { ...foreseen(w, (x => ({ ...x, name: x.name + page.standing }))(effects(w, round, file, verdict, ruling, correct))), parts: 0 }, false)}</div>` : ''}
+        ${ruling ? `<p><b>${rulings[verdict][ruling][0]}.</b></p>` : ''}${page && ruling ? `<p>${changedHTML(w, { ...foreseen(w, (x => ({ ...x, name: x.name + page.standing }))(effects(w, round, file, verdict, ruling, correct))), parts: 0 })}</p>` : ''}
         ${page && round === 3 ? button('close', 'Close the accounts', 'class="seal"') : button('next', round === 3 ? 'New series' : 'The next sale →', 'class="seal"')}</article>`;
     dialog.innerHTML = `<header><small lang="la">Horreum</small><h2 id="grain-title">The short measure</h2><nav class="gm-files" aria-label="The four sales">${serial.map((n, i) => page ? button('file-' + i, `<b>${n}</b>${laurels(page.scores[i])}`, `aria-pressed="${i === round}" ${i > page.next ? 'disabled' : ''}`) : `<span class="${i === round ? 'on' : ''}"><b>${n}</b></span>`).join('')}</nav>${button('close', '×', 'aria-label="Close casebook" class="gm-close"')}</header>
       <section><div data-business-clock></div>

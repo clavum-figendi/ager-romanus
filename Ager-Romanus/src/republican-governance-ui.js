@@ -33,10 +33,11 @@ function comitiaSection(w,date){
  // Citizens overseas cannot walk to Rome for the day.
  if(townOf(w.options.scenario)?.italy===false)return '<h4>Comitia at Rome</h4><p>Romans vote only in person at Rome. It lies across the sea, and nobody goes for the vote.</p>';
  const rows=voters.map(g=>{const k=censusClass(w,g);return `<tr><td>${e(g.name)}</td><td>${e(k.name)}</td><td>${n(censusRating(w,g))}</td><td>${n(g.count)}</td></tr>`;}).join('')+countryCitizens(w).map(x=>`<tr><td>${FARMS[x.kind]}</td><td>${e(x.klass.name)}</td><td>—</td><td>${n(x.count)}</td></tr>`).join('');
- const cal=comitiaCalendar(w,w.day),last=w.governance.rome.at(-1);
- const status=!c||c.status==='returned'?`<p>The next comitia is called on ${e(date(cal.notice))}; voters leave on ${e(date(cal.depart))} and are home ${e(date(cal.returns))}, ${romeTravelDays(w)} day${romeTravelDays(w)>1?'s':''} on the road each way.</p>`
-  :c.status==='announced'?`<p>Comitia called. Voters leave on ${e(date(c.depart))}.</p>${journeys(w,c)}`
-  :`<p>${tally(n(c.count), 'citizens')} are at Rome (${tally(n(c.clients), 'clients')} with their patrons), home ${e(date(c.returns))}. Their weight in the centuries: ${n(c.influence)} of the ${comitiaFavour(w)} that earns the consuls' notice.</p>`;
+ // Inside a sentence a date is one phrase.
+ const on=day=>date(day).replace(' · ',' '),cal=comitiaCalendar(w,w.day),last=w.governance.rome.at(-1);
+ const status=!c||c.status==='returned'?`<p>The next comitia is called on ${e(on(cal.notice))}; voters leave on ${e(on(cal.depart))} and are home ${e(on(cal.returns))}, ${romeTravelDays(w)} day${romeTravelDays(w)>1?'s':''} on the road each way.</p>`
+  :c.status==='announced'?`<p>Comitia called. Voters leave on ${e(on(c.depart))}.</p>${journeys(w,c)}`
+  :`<p>${tally(n(c.count), 'citizens')} are at Rome (${tally(n(c.clients), 'clients')} with their patrons), home ${e(on(c.returns))}. Their weight in the centuries: ${n(c.influence)} of the ${comitiaFavour(w)} that earns the consuls' notice.</p>`;
  return `<h4>Comitia at Rome</h4><p>Romans vote only in person at Rome, in the comitia centuriata where the equites and first class vote first and usually decide. Each year the propertied set out to elect the consuls; patrons take their clients. If the town's voters carry weight (${comitiaFavour(w)} or more), the new consuls lighten its recruitment assessment by a tenth.${last?.influence?` Last year's weight: ${n(last.influence)}.`:''}</p>${status}<table class="census-table"><caption>Census of Roman households (Livy 1.43, property scaled to coins)</caption><thead><tr><th>Households</th><th>Class</th><th>Rating</th><th>Count</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 export function governancePanel(w,open=false){

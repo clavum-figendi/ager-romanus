@@ -1,4 +1,4 @@
-// The key to the signs: every one that stands beside an answer or at the head of a page, with its name, and its card behind it.
+// The key to the signs: every one that stands on a card or at the head of a page, with its name, and its card behind it.
 import { ico } from './icons.js';
 import { groupTag, link } from './about.js';
 import { SURE, disc } from './surety.js';

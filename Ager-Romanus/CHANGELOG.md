@@ -2,17 +2,19 @@
 
 ## 6.0.0 · Seen before you press
 
-Every answer now shows its price, who is pleased and who is not before you give it, every sign and name explains itself where it stands, and one course leads through the first year.
+Under every answer now stands what it asks of you. Rest on it and a card tells everything that comes of it; every name, figure and underlined word explains itself in the same way; and one course leads through the first year.
 
 **Answers one can judge**
 
-* Beside each answer stand signs: parts of the day, coins, grain, your name, faces, groups of the town, good turns owed and owing. Three arrows are more than one. What is not certain is told with its odds. Nothing is shown that you could not know.
-* A proposal shows who brings it, how many voices are for it and against it, who they are, and how likely it is to pass.
-* An answer with an eye is open only to somebody who has gone to see. It stands there all the same, with what it would do.
-* **Rest on any sign, name or underlined word, or press it on a phone, and a card explains it:** who somebody is, what he can bring before the council, why he likes or dislikes you, what a group wants, what a good turn is, how much a modius holds, where a thing comes from and what it is spent on. Cards open further cards.
+* Under each answer stands its price in a few words: coins and from which chest, grain, parts of the day, a good turn that you will owe, who is against it.
+* **Rest on an answer, or press the ⓘ beside it on a phone, and a card tells the rest:** what each figure is and will be, who takes it to heart and how he will feel, which groups shift, what is promised. What is not certain is told with its odds. Nothing is shown that you could not know.
+* A proposal tells who brings it, who speaks well of it and who does not, how many voices are for it and against it, and how likely it is to pass. Behind that stand those who speak loudest.
+* An answer that is open only to somebody who has gone to see stands there all the same, and says so.
+* **Any name, figure or underlined word opens a card too:** who somebody is, what he can bring before the council, why he likes or dislikes you, what a group wants, what a good turn is, how much a modius holds, where a thing comes from and what it is spent on. Cards open further cards.
 * The chest, the store, your purse and your day stand at the head of every page, and move when you spend.
 * **The groups of the town** have a page: who sides with whom, what they want, whom they listen to. The register of faces shows the faces, and who is well disposed to you.
-* A verdict, an answer and a day’s work say afterwards what they have moved, with the same signs.
+* A verdict, an answer and a day’s work say afterwards what they have changed.
+* What lowers or raises you with somebody is told as a sentence: “You answered ‘Pay for our soldiers’ with ‘Pay them’”.
 
 **One course**
 
@@ -24,7 +26,7 @@ Every answer now shows its price, who is pleased and who is not before you give 
 **What you do leaves its mark**
 
 * **What you have left behind:** matters settled, works, decrees, rides and promises stand in one list, on the map under “Your mark”, in the street before the house or work, on the page of your position, in the annals and at the end of the year.
-* Aims have a bar that moves, on the map and in the answers that bring you nearer. One that counts only from a later day says so, and how it stands meanwhile.
+* Aims have a bar that moves, and the answers that bring you nearer say so on their cards. One that counts only from a later day says so, and how it stands meanwhile.
 * **One country:** the hamlets on the map are the districts of the books, by the same names and with the same farms. Press one, and you read how its people live and ride out to them from there.
 * **A charge occupies whoever has it.** One to each. You see beforehand how much of your instructions somebody will follow, and he is not free to be sent elsewhere.
 * “Leave the land to somebody” and “Write to the steward” lead to the page where it is done, and so does everything the steward advises.
@@ -48,7 +50,9 @@ Every answer now shows its price, who is pleased and who is not before you give 
 **Put right**
 
 * At Malaca the voting groups voted at once and were read out by lot. The note had said that they voted one after another.
-* On a phone no page is wider than the screen, and a group is shown by its sign.
+* On a phone no page is wider than the screen.
+* What Rome asks for a colony’s soldiers is what the petition says, and goes by the lists of the new year. It had grown with every family that arrived while the letter lay on the desk.
+* A small grumble no longer counts as an unfair judgement: whoever pays the soldiers loses nothing by it. Seeing to public money makes a man of business of you, not a farmer.
 * A ride out on the very first day is remembered.
 * In the other languages offices, groups and lists of names keep their words inside a sentence, and a hundred and fifty sentences that stayed in English are translated.
 

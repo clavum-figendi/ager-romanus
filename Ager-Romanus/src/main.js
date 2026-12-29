@@ -133,7 +133,7 @@ import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
 import { colleagueOf, comitial, feriaOn } from './house.js';
 import { createCards } from './about-ui.js';
-import { fillSigns, movedHTML, stockHTML } from './outcome-ui.js';
+import { changedHTML, fillTerms, stockHTML } from './outcome-ui.js';
 import { since, snapshot } from './outcome.js';
 import { linkWords } from './about-words.js';
 import { TraceMarks, traceSpot } from './traces-ui.js';
@@ -1242,9 +1242,10 @@ function updateFlows() {
       stat.classList.remove('depleting');
       if (stat.dataset.baseTip) stat.dataset.tip = stat.dataset.baseTip;
     }
-    return;
+    const line = $('#outlook-line'); line.replaceChildren(); delete line.dataset.now; return;
   }
-  const seasonal = lessonOf(world) ? {} : seasonalOutlook(world);
+  // What runs out and what is to come stands under each account; on a phone all of it is one line across the bar.
+  const seasonal = lessonOf(world) ? {} : seasonalOutlook(world), ending = [], line = $('#outlook-line');
   if (world.day < flowHistory.at(-1).day) flowHistory = [];
   if (world.day !== flowHistory.at(-1)?.day) { flowHistory.push(flowSnapshot(world)); while (flowHistory.length > 2 && flowHistory[1].day <= world.day - 30) flowHistory.shift(); }
   for (const key of ['treasury','grain','timber','stone','population']) {
@@ -1255,17 +1256,18 @@ function updateFlows() {
     stat.dataset.tip = stat.dataset.baseTip + (projection ? ' · Recent pace ' + signed(projection.monthly) + ' per 30 days' + (projection.days !== null ? ' · At this pace, depleted in ' + projection.days + ' days' : '') : '');
     let outlook = stat.querySelector('.outlook');
     if (seasonal[key]) {
-      if (!outlook) { outlook = document.createElement('small'); outlook.className = 'outlook'; outlook.innerHTML = `<span>${e(stat.dataset.label)}</span><span></span><span class="outlook-signs" role="img"></span>`; stat.append(outlook); }
-      const [, words, signs] = outlook.children, [sign, what] = seasonal.signs[key];
-      words.textContent = seasonal[key]; signs.setAttribute('aria-label', seasonal[key]); signs.innerHTML = ico(sign, 14) + (/^\d/.test(what) ? `<b>${what}</b>` : ico(what, 14));
+      if (!outlook) { outlook = document.createElement('small'); outlook.className = 'outlook'; outlook.innerHTML = `<span>${e(stat.dataset.label)}</span><span></span>`; stat.append(outlook); }
+      outlook.lastChild.textContent = seasonal[key];
       stat.dataset.tip += ' · ' + (key === 'grain' ? `${seasonal.grain} · Regional estimate ${world.harvestForecast}%, not a guaranteed delivery` : seasonal.migration);
     } else outlook?.remove();
     let cue = stat.querySelector('.runway');
     if (warn) {
       if (!cue) { cue = document.createElement('small'); cue.className = 'runway'; stat.append(cue); }
-      cue.textContent = '≈ ' + projection.days + ' d';
+      cue.textContent = '≈ ' + projection.days + ' d'; ending.push(`<b><span>${e(stat.dataset.label)}</span> ${cue.textContent}</b>`);
     } else cue?.remove();
   }
+  const words = [...ending, ...[seasonal.grain, seasonal.population].filter(Boolean).map(x => `<span>${x}</span>`)].join(' · ');
+  if (line.dataset.now !== words) { line.dataset.now = words; line.innerHTML = words; }
   if (flowOpen) renderFlow(flowOpen);
 }
 function flowTable(report) {
@@ -2111,7 +2113,7 @@ function issue(cmd) {
     if (told) result.said = `${told.title}. ${told.text}`;
     // The next leaf of a hearing carries its own account. A second answer card
     // under the native dialog would intercept the first click back in town.
-    if (!['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event, was ? movedHTML(world, since(world, was)) : '')) showMoves(cmd, moves, result.said);
+    if (!['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event, was ? changedHTML(world, since(world, was)) : '')) showMoves(cmd, moves, result.said);
     // Whoever gave the order may say it better: only when nobody has spoken is it confirmed here.
     setTimeout(() => { if (spoken === heard && !$('#answer-card,.stage,dialog[open]') && !visit.at && !(cmd.way === 'go' && rounds.hearing === cmd.case)) notify(doneWords(world, cmd, label)); });
     if (panel && ['import','convoy'].includes(cmd.type) && news.trips.length) {
@@ -2575,7 +2577,7 @@ let unfolded = '';
 function unfoldStep(step) {
   const find = () => step.panel === panel && targetsOf(world, step).map(s => $(s)).find(Boolean), el = unfolded !== step.id && find(); if (!el) return;
   unfolded = step.id; for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-  // The signs beside the answers come in a moment later and make the page longer: it is looked at again, unless the reader has moved it himself.
+  // What the answers ask is written beneath them a moment later and makes the page longer: it is looked at again, unless the reader has moved it himself.
   const began = performance.now(); let looks = 4;
   requestAnimationFrame(function bring() {
     const it = find(), box = it?.getBoundingClientRect(), page = $('#modal-body').getBoundingClientRect(); if (!box || movedPage > began) return;
@@ -2784,10 +2786,12 @@ function renderPolity(body) {
   if (field) { const el = body.querySelector(`[name="${CSS.escape(field)}"]`); el?.focus({ preventScroll: true }); if (caret !== null && el?.type === 'search') el.setSelectionRange(caret, caret); }
   paintPeople(body); body.scrollTop = scroll;
 }
-/** The town as the cards and the signs read it: only a governed one, and not while others share it. */
+/** The town as the cards read it: only a governed one, and not while others share it. */
 const told = () => started && ruled() ? world : null;
-/** Pictures, faces and the signs beside each answer. */
-function paintPeople(el) { paintIcons(el); paintFaces(el, world); fillSigns(el, told, box => paintFaces(box, world)); if (told()) queueMicrotask(() => linkWords(el, world)); }
+/** Names and terms open their cards wherever they stand in a sentence, once it is in the player's language. */
+const linkIn = el => queueMicrotask(() => linkWords(el, world));
+/** Pictures, faces, and what each answer asks of you. */
+function paintPeople(el) { paintIcons(el); paintFaces(el, world); fillTerms(el, told, linkIn); if (told()) linkIn(el); }
 /** What you have, at the head of an open page. A figure that has moved since it was last shown says so. */
 let stockWas = null;
 function paintStock() {
@@ -2798,7 +2802,7 @@ function paintStock() {
 }
 const cards = createCards({ world: told, paint: paintPeople });
 // What was folded away is worked out when it is unfolded.
-document.addEventListener('toggle', ev => { if (ev.target.open && ev.target.querySelector?.('.sigs')) fillSigns(ev.target, told, box => paintFaces(box, world)); }, true);
+document.addEventListener('toggle', ev => { if (ev.target.open && ev.target.querySelector?.('.pl-terms')) fillTerms(ev.target, told, linkIn); }, true);
 /** What stops the clock under a constitution: a new matter for you, an ending, a change of government, a vote just taken in which your house stood. */
 let watched = null;
 const marksOf = w => ({ cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, turned: w.constitution.turned?.day ?? -1, seen: new Set(w.desk.cases.filter(c => c.seen).map(c => `${c.id}:${c.step}`)), end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
@@ -4019,7 +4023,7 @@ function orderOf(form) {
 // What a form would order is told while it is filled in.
 document.addEventListener('input', ev => {
   const form = ev.target.closest?.('form[data-order-form]'), button = form?.querySelector('[data-command]'); if (!button) return;
-  const command = JSON.stringify(orderOf(form)); if (button.dataset.command === command) return; button.dataset.command = command; const spot = button.parentElement.querySelector('.sigs'); spot.replaceChildren(); clearTimeout(spot.timer); spot.timer = setTimeout(() => fillSigns(form, told, box => paintFaces(box, world)), 160);
+  const command = JSON.stringify(orderOf(form)); if (button.dataset.command === command) return; button.dataset.command = command; const spot = button.parentElement.querySelector('.pl-terms'); spot.replaceChildren(); clearTimeout(spot.timer); spot.timer = setTimeout(() => fillTerms(form, told, linkIn), 160);
 });
 // A link to a part of the page that is folded away unfolds it first.
 document.addEventListener('click', ev => { const a = ev.target.closest?.('#modal-body a[href^="#"]'), to = a && document.getElementById(a.getAttribute('href').slice(1)); if (!to) return; ev.preventDefault(); for (let d = to; d; d = d.parentElement?.closest('details')) if (d.tagName === 'DETAILS') d.open = true; to.scrollIntoView({ block: 'start' }); });

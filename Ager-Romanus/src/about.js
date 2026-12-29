@@ -46,7 +46,7 @@ const roleOf = (w, p) => { const held = officesOf(w, p.id).map(o => titleIn(w, o
 function person(w, id) {
   const p = personOf(w, id); if (!p) return ''; const own = p.household === HOUSE, t = tie(p, HOUSE), why = own ? [] : reasonsFor(w, id).slice(0, 2), debts = debtsOf(w, id).filter(o => o.debtor === you(w) || o.creditor === you(w)), brings = canBring(w, id), word = w.constitution.agreements[id], best = Object.entries(p.skills).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2);
   return `${head(faceHTML(id, p.name, 'large'), p.name, `${e(roleOf(w, p))} · ${tally(ageOf(w, p), 'years')} old`, personMark(w, p), true)}
-    ${own ? '' : `<div class="about-tie">${scale(t, -100, 100, feeling(t))}<p><b>${upper(feeling(t))}</b>${why[0] ? ` <span class="${why[0].n > 0 ? 'up' : 'down'}">since ${e(why[0].why)}</span>` : ''}</p></div>`}
+    ${own ? '' : `<div class="about-tie">${scale(t, -100, 100, feeling(t))}<p><b>${upper(feeling(t))}</b>${why[0] ? ` <span class="${why[0].n > 0 ? 'up' : 'down'}">${e(upper(why[0].why))}</span>` : ''}</p></div>`}
     ${lines([
       GROUPS[p.interest] && line(GROUPS[p.interest].icon, `<span>Speaks for</span> ${groupTag(p.interest)}`),
       brings.length && line('petition', `<span>May bring before the council</span> ${tags(brings.slice(0, 6).map(a => link(`affair:${a}`, `<span>${e(affairIn(a))}</span>`)))}`),
@@ -146,8 +146,11 @@ const CASE = Object.freeze({
   measure: ['modius', 'The short measure', 'partly', ['The measures are Roman: a modius holds sixteen sextarii.', 'Whoever sold by a false measure could be sued for the rest. Trebatius, in Cicero’s time, also gave an action for fraud against a man who lent false weights.', 'Aediles broke false measures in the market.', 'The four sales are made up, between people of this town.'], 'Digest 4.3.18.3; 19.1.32. Persius 1.129–130; Juvenal 10.100–102. Volusius Maecianus, Distributio. Varro, On Agriculture 1.57, on storage.'],
 });
 const rests = (w, id) => { const c = CASE[id]; return c ? `${head(ico(c[0], 44), c[1], SURE[c[2]][0], disc(c[2]))}${lines(c[3].map(t => line(c[0], `<span>${t}</span>`)))}<p class="fine-print">${c[4]}</p>` : ''; };
-/** What may help towards an aim, each a way to its card. */
-export const helpTag = (w, ref) => { const [kind, key] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)]; return kind === 'decree' ? purposeTag(key) : link(ref, `${ico(kind === 'turn' ? 'clasp' : ENTRY_SIGN[kind]?.(key) ?? 'info', 22)}<span>${kind === 'turn' ? 'A good turn' : e(entry(w, ref)?.title ?? '')}</span>`); };
+/** What may help towards an aim, each a way to its card: with its sign on a card, `bare` in the text of a page. */
+export function helpTag(w, ref, bare = false) {
+  const [kind, key] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)], name = kind === 'turn' ? 'A good turn' : e(entry(w, ref)?.title ?? '');
+  return bare ? link(ref, `<span>${name}</span>`, 'bare') : kind === 'decree' ? purposeTag(key) : link(ref, `${ico(kind === 'turn' ? 'clasp' : ENTRY_SIGN[kind]?.(key) ?? 'info', 22)}<span>${name}</span>`);
+}
 /** How far one has come with an aim: a bar with the figure and the goal. */
 export function aimBar(w, g) { const now = g.today(w), all = g.goal, early = w.day < g.from; return `<span class="aim-bar${early ? ' later' : now >= all ? ' full' : ''}"><i style="width:${Math.min(100, Math.round(now * 100 / all))}%"></i><b>${n(now)} / ${n(all)}</b>${early ? `<small>counts from ${date(w, g.from)}</small>` : ''}</span>`; }
 function aim(w, id) { const g = aimsFor(w).goals.find(g => g.id === id), x = AIMS[id]; return g ? `${head(ico(x.icon, 44), x.title, 'one of your aims')}<p>${e(g.text)}.</p>${aimBar(w, g)}${lines([line('milestone', `<span>What brings you nearer</span> ${tags(x.helps.map(r => helpTag(w, r)))}`)])}<footer>${go('goals', 'All your aims')}</footer>` : ''; }
@@ -158,7 +161,7 @@ export const traceIcon = t => t.kind === 'work' ? 'tools' : t.kind === 'decree' 
 /** What you did somewhere, and who has not forgotten it. */
 function trace(w, id) {
   const t = traceOf(w, id); if (!t) return ''; const c = t.at.case && w.desk.cases.find(c => c.id === t.at.case);
-  return `${head(ico(traceIcon(t), 44), t.title, `${date(w, t.day)}`)}<p><b>${e(t.text)}.</b></p>${lines([...t.people.map(id => { const r = reasonsFor(w, id, t.day)[0], p = personOf(w, id); return line('people', `${personTag(w, id)} <small>${feeling(tie(p, HOUSE))}</small>${r ? ` <small class="${r.n > 0 ? 'up' : 'down'}">since ${e(r.why)}</small>` : ''}`); }), c && w.constitution.answers.filter(a => a.mine && a.title === t.title).slice(-1).map(a => a.heard ? line('ring', `<span>${e(a.heard)}</span>`) : '').join('')].filter(Boolean))}<footer>${t.at.neighbor === undefined ? `<button type="button" class="about-go" data-trace="${e(t.id)}">Show it on the map${ico('target', 16)}</button>` : ''}</footer>`;
+  return `${head(ico(traceIcon(t), 44), t.title, `${date(w, t.day)}`)}<p><b>${e(t.text)}.</b></p>${lines([...t.people.map(id => { const r = reasonsFor(w, id, t.day)[0], p = personOf(w, id); return line('people', `${personTag(w, id)} <small>${feeling(tie(p, HOUSE))}</small>${r ? ` <small class="${r.n > 0 ? 'up' : 'down'}">${e(upper(r.why))}</small>` : ''}`); }), c && w.constitution.answers.filter(a => a.mine && a.title === t.title).slice(-1).map(a => a.heard ? line('ring', `<span>${e(a.heard)}</span>`) : '').join('')].filter(Boolean))}<footer>${t.at.neighbor === undefined ? `<button type="button" class="about-go" data-trace="${e(t.id)}">Show it on the map${ico('target', 16)}</button>` : ''}</footer>`;
 }
 const MADE = { aim, trace, case: rests, person, group, res, turn, unit, time, sure: (w, id) => sure(id), trait: (w, id) => TRAIT[id] ? `${head(ico(TRAIT_SIGN[id], 44), upper(id), 'a character')}<p>${TRAIT[id]}</p>` : '' };
 /** The card behind a reference as HTML, or an empty string where there is nothing to say. */

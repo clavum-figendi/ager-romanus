@@ -18,9 +18,9 @@ import { sceneArtURL } from './city-sprites.js';
 import { PHONE } from './mobile-hud.js';
 import { translate } from './localization.js';
 import { dateLabel, escapeHTML as e } from './view.js';
-import { fillSigns, movedHTML, stockHTML } from './outcome-ui.js';
+import { changedHTML, fillTerms, stockHTML } from './outcome-ui.js';
 import { outcome, since, snapshot } from './outcome.js';
-import { partsOf } from './about-words.js';
+import { linkWords, partsOf } from './about-words.js';
 import { basis } from './surety.js';
 
 /** Where nothing can be drawn in the round, a painting of the place stands behind the words. */
@@ -72,7 +72,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
 
   const crown = () => { const w = world(), rest = waiting(w).filter(x => x.id !== s.id).length; return `<header class="coram-top"><p><b>${e(s.place)}</b><span>${e(dateLabel(w.day, w.startYearBCE))}</span></p><div class="stocks">${stockHTML(w)}</div>${rest ? `<p class="coram-rest">${ico('petition', 18)}${tally(rest, 'others')} waiting</p>`.replace('1 others', 'One other') : ''}</header>`; };
   const plate = () => `<button type="button" class="coram-who" data-about="person:${e(s.speaker.id)}">${faceHTML(s.speaker.id, s.plate.name)}<div><b>${e(s.plate.name)}</b><small>${e([s.plate.role, s.teller ? 'who brings you word of it' : s.plate.feeling].filter(Boolean).join(' · '))}</small></div></button>`;
-  function page(html, kind) { stage = kind; ui.innerHTML = `${crown()}<div class="coram-page ${kind}">${html}</div>`; paintFaces(ui, world()); fillSigns(ui, world, el => paintFaces(el, world())); }
+  function page(html, kind) { stage = kind; ui.innerHTML = `${crown()}<div class="coram-page ${kind}">${html}</div>`; paintFaces(ui, world()); fillTerms(ui, world, line => queueMicrotask(() => linkWords(line, world()))); }
 
   function tell() {
     const b = s.beats[beat], last = beat === s.beats.length - 1, w = world();
@@ -84,8 +84,8 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   function choices(w) {
     const go = s.look && { type: 'polity.case', case: s.id, way: 'go', option: '', person: '' }, may = go && validateCommand(w, go), row = (o, i) => {
       const r = validateCommand(w, orderFor(o.id)), shut = o.closed || !r.ok, why = o.here && !c.seen ? 'Only for somebody who has gone to see' : o.closed ? o.hint : r.message;
-      return `<div class="coram-option${shut ? ' shut' : ''}"><button class="coram-answer" data-answer="${e(o.id)}" data-command="${e(JSON.stringify(orderFor(o.id)))}" ${shut ? 'aria-disabled="true"' : ''}>${o.here ? `<i class="only-here">${ico('eye', 18)}</i>` : `<kbd>${i + 1}</kbd>`}<span><b>${s.mine ? '' : 'Speak for it: '}${e(o.label)}</b>${shut ? `<small class="shut">${e(why ?? 'Not now')}</small>` : o.hint ? `<small>${e(o.hint)}</small>` : ''}</span></button><span class="sigs"></span></div>`; };
-    return `<div class="coram-answers" role="group" aria-label="Your answer">${s.options.map(row).join('')}${go ? `<div class="coram-option look${may.ok ? '' : ' shut'}"><button class="coram-answer" data-look data-command="${e(JSON.stringify(go))}" ${may.ok ? '' : 'aria-disabled="true"'}><i class="only-here">${ico('eye', 18)}</i><span><b>${e(s.look.label)}</b><small ${may.ok ? '' : 'class="shut"'}>${may.ok ? 'You may see what nobody tells you.' : e(may.message ?? '')}</small></span></button><span class="sigs"></span></div>` : ''}
+      return `<div class="coram-option${shut ? ' shut' : ''}"><button class="coram-answer" data-answer="${e(o.id)}" data-command="${e(JSON.stringify(orderFor(o.id)))}" ${shut ? 'aria-disabled="true"' : ''}><kbd>${i + 1}</kbd><span><b>${s.mine ? '' : 'Speak for it: '}${e(o.label)}</b>${o.here && !shut ? ' <i class="only-here">because you went to see</i>' : ''}${shut ? `<small class="shut">${e(why ?? 'Not now')}</small>` : o.hint ? `<small>${e(o.hint)}</small>` : ''}</span></button><small class="pl-terms"></small></div>`; };
+    return `<div class="coram-answers" role="group" aria-label="Your answer">${s.options.map(row).join('')}${go ? `<div class="coram-option look${may.ok ? '' : ' shut'}"><button class="coram-answer" data-look data-command="${e(JSON.stringify(go))}" ${may.ok ? '' : 'aria-disabled="true"'}><kbd>${s.options.length + 1}</kbd><span><b>${e(s.look.label)}</b><small ${may.ok ? '' : 'class="shut"'}>${may.ok ? 'You may see what nobody tells you.' : e(may.message ?? '')}</small></span></button><small class="pl-terms"></small></div>` : ''}
       <footer><button class="coram-later" data-later>${s.mine ? 'Not now' : 'Leave it to them'}</button><span>${s.mine ? 'If you do nothing' : 'If you say nothing'}: ${e(s.fallback)} <b>${upperFirst(inTime(w, s.due))}.</b></span></footer></div>`;
   }
   const upperFirst = t => t.replace(/^./, x => x.toUpperCase());
@@ -100,12 +100,12 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
     const w = world(), man = personOf(w, s.speaker.id), moved = man && !s.teller ? tie(man, HOUSE) - before : 0, list = w.constitution.answers.filter(a => a.id >= mark), a = list.find(x => x.mine) ?? list.at(-1) ?? null, option = s.options.find(o => o.id === id);
     heardToday.count++; if (r.day > w.day || !a) { close('It is set down', w.events[0]?.text ?? '', option.label); return; }
     const mood = s.teller ? moodOf(0) : moodOf(moved); scene?.mood(mood); shoot('close'); sound.cue?.(moved > 2 ? 'order' : 'open'); if (OPEN_AIR.has(s.set) || s.set === 'curia') noise.crowd(.5, .1);
-    close(a.did || option.label, a.said, '', a, mood, movedHTML(w, since(w, was)));
+    close(a.did || option.label, a.said, '', a, mood, changedHTML(w, since(w, was)));
   }
   /** What came of it, and who is next. */
-  function close(did, said, kicker = '', a = null, mood = 'calm', moved = '') {
+  function close(did, said, kicker = '', a = null, mood = 'calm', changed = '') {
     const w = world(), next = waiting(w).find(x => x.id !== s.id) ?? null, again = caseOf(w, s.id), then = next && sceneOf(w, next), who = a?.name && a.who !== s.speaker.id ? a.name : '';
-    page(`${plate()}<div class="coram-words after ${mood}"><p class="stage-kicker">${e(kicker || 'Your answer')}</p><h2>${e(did)}</h2>${said ? `<p class="coram-beat">${who ? `<i>${e(who)}</i> ` : ''}${spoken(w, translate(said))}</p>` : ''}${a?.vote && kicker !== 'The verdict' && a.vote.for + a.vote.against ? `<p class="coram-vote"><b>${a.vote.for}</b> for · <b>${a.vote.against}</b> against</p>` : ''}${a?.heard ? `<p class="coram-heard">${e(a.heard)}</p>` : ''}${moved ? `<div class="coram-moved">${moved}</div>` : a?.price ? `<p class="coram-price">${e(a.price)}</p>` : ''}${again && again.step !== s.step ? '<p class="coram-heard">It is not over. You will hear more of it.</p>' : ''}</div>
+    page(`${plate()}<div class="coram-words after ${mood}"><p class="stage-kicker">${e(kicker || 'Your answer')}</p><h2>${e(did)}</h2>${said ? `<p class="coram-beat">${who ? `<i>${e(who)}</i> ` : ''}${spoken(w, translate(said))}</p>` : ''}${a?.vote && kicker !== 'The verdict' && a.vote.for + a.vote.against ? `<p class="coram-vote"><b>${a.vote.for}</b> for · <b>${a.vote.against}</b> against</p>` : ''}${a?.heard ? `<p class="coram-heard">${e(a.heard)}</p>` : ''}${a?.price ? `<p class="coram-price">${e(a.price)}</p>` : ''}${changed ? `<p class="coram-changed">${changed}</p>` : ''}${again && again.step !== s.step ? '<p class="coram-heard">It is not over. You will hear more of it.</p>' : ''}</div>
       <div class="coram-next">${then ? `<button class="cta" data-next="${e(next.id)}">${ico('petition', 22)} Next: ${e(then.plate.name)}</button>` : ''}<button class="${then ? '' : 'cta'}" data-end>${ico('laurel', 22)} ${then ? 'Enough for now' : 'Back to the town'}</button>${basis(s.source)}</div>`, 'after');
     ui.querySelector('.cta')?.focus({ preventScroll: true });
   }
@@ -120,7 +120,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
     const w = world(); c = caseOf(w, id); const was = s, fresh = c && sceneOf(w, c, translate); if (!fresh) { leave(); return; } s = fresh; beat = 0; ui.innerHTML = '';
     if (scene && s.set === was.set) scene.next(castOf(), () => {}); else await build(); if (!open) return; enter(scene && s.set === was.set ? 2400 : 1500);
   }
-  /** What each answer would do is worked out while he comes in, one after the other, so that the signs are there when they are wanted. */
+  /** What each answer would do is worked out while he comes in, one after the other, so that it is known when it is wanted. */
   function weigh() { const w = world(), of = s, list = s.options.map(o => orderFor(o.id)), one = () => { const c = list.shift(); if (!open || of !== s || !c) return; outcome(w, c); setTimeout(one, 30); }; setTimeout(one, 60); }
   function enter(ms) { weigh(); stage = 'enter'; ui.innerHTML = `${crown()}<div class="coram-title"><p>${e(s.place)}</p></div>`; shoot('room'); later(ms, tell); }
   function leave(reason = 'done') { if (!open) return; open = false; building++; clearTimeout(wait); trial?.stop(); noise.close(); scene?.close(); layer.close(); live = null; delete window.__AGER_CORAM__; onDone?.({ reason, heard: heardToday.count }); }

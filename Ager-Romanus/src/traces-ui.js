@@ -2,9 +2,7 @@
 // way to each. Every sign opens the card that tells what you did there and who has not forgotten it (about.js).
 import { escapeHTML as e } from './view.js';
 import { ico } from './icons.js';
-import { faceHTML } from './face-picture.js';
 import { date } from './polity-ui-kit.js';
-import { nameOf } from './polity/state.js';
 import { traceIcon } from './about.js';
 import { spotOf } from './visit-ui.js';
 import { footed, overlaps, within } from './map-chrome.js';
@@ -18,10 +16,10 @@ export function traceSpot(w, definitions, t) {
   if (t.at.tile !== undefined) { const { width } = w.map; return { x: t.at.tile % width + .5, z: Math.floor(t.at.tile / width) + .5 }; }
   return t.at.case ? spotOf(w, definitions, w.desk.cases.find(c => c.id === t.at.case)) : t.at.where ? spotOf(w, definitions, { id: `trace-${t.id}`, where: t.at.where }) : null;
 }
-/** The list on a page: what, when, who, and the way there. */
+/** The list on a page: what, when, and the way there. */
 export function tracesHTML(w, most = LISTED) {
   const list = traces(w).slice(0, most); if (!list.length) return '<p class="pl-none">Nothing yet. What you decide will be found here, and on the map.</p>';
-  return `<ol class="traces">${list.map(t => `<li><button type="button" class="trace-row" data-about="trace:${e(t.id)}">${ico(traceIcon(t), 30)}<span><b>${e(t.title)}</b><small>${e(t.text)} · ${date(w, t.day)}</small></span>${t.people.slice(0, 2).map(id => faceHTML(id, nameOf(w, id), 'tiny')).join('')}</button>${t.at.neighbor === undefined ? `<button type="button" class="trace-go" data-trace="${e(t.id)}" aria-label="Show it on the map">${ico('target', 22)}</button>` : ''}</li>`).join('')}</ol>`;
+  return `<ol class="traces">${list.map(t => `<li><button type="button" class="trace-row" data-about="trace:${e(t.id)}">${ico(traceIcon(t), 30)}<span><b>${e(t.title)}</b><small>${e(t.text)} · ${date(w, t.day)}</small></span></button>${t.at.neighbor === undefined ? `<button type="button" class="trace-go" data-trace="${e(t.id)}" aria-label="Show it on the map">${ico('target', 22)}</button>` : ''}</li>`).join('')}</ol>`;
 }
 /** The signs over the town. */
 export class TraceMarks {

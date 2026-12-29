@@ -1,4 +1,4 @@
-# Ager Romanus · 5.0.2
+# Ager Romanus · 6.0.0
 
 **A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
 
@@ -10,7 +10,7 @@ You are one person in a town, not the town. You are quaestor at Cosa, an officer
 
 * **A real place.** The country round each town is measured, out to the horizon. One view leads from a doorstep to the whole province.
 * **People, not scores.** Whoever wants something comes to you with a face, a name and a reason, and answers when you have decided.
-* **Seen before you press.** Beside every answer stand its price, who is pleased and who is not. Rest on a sign or a name, or press it on a phone, and it explains itself.
+* **Seen before you press.** Under every answer stands what it asks of you. Rest on it, or press the mark beside it on a phone, and you see what it moves, whom it pleases and whom it angers. Names, figures and underlined words explain themselves in the same way.
 * **Honest history.** One small mark tells whether a thing is attested, inferred or invented, and its source is one press away. What we do not know is not hidden.
 * **Your own feet.** Walk the streets, sit in the atrium, stand on the wall, plead for yourself. Those who go and look see what nobody reports.
 * **Light.** The town stands before you in seconds, runs without a graphics card, and the offline file needs no network at all.

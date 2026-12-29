@@ -19,7 +19,7 @@ export function answerHTML(w, a, heading = 'h4') {
     ${a.said ? a.name ? speech(w, a.who, a.name, a.said, a.teller ? 'who was there' : '') : `<p>${e(a.said)}</p>` : ''}${v ? v.voices.map(x => speech(w, x.person, x.name, x.said, counted ? `spoke ${x.side > 0 ? 'for' : 'against'} it` : x.side > 0 ? 'is glad of it' : 'is not', x.side > 0 ? 'pro' : 'con')).join('') : ''}
     ${a.heard ? `<p class="said-heard">${e(a.heard)}</p>` : ''}${a.price ? `<p class="said-price">${e(a.price)}</p>` : ''}`;
 }
-/** Several answers on one card, the first on top. `moved`: what the order has changed, as signs, in place of the price in words. */
-export const answersHTML = (w, list, moved = '', trace = null) => `${list.map((a, i) => `<article>${answerHTML(w, moved ? { ...a, price: '' } : a)}${moved && !i ? `<div class="said-moved">${moved}</div>` : ''}</article>`).join('')}<div class="answer-ways">${trace ? `<button type="button" class="secondary" data-trace="${e(trace)}">Show it on the map</button>` : ''}<button type="button" class="cta" data-action="answer-close">Go on</button></div>`;
+/** Several answers on one card, the first on top. `changed`: the words that open what the order has moved; `trace`: what it has left on the map. */
+export const answersHTML = (w, list, changed = '', trace = null) => `${list.map(a => `<article>${answerHTML(w, a)}</article>`).join('')}<div class="answer-ways">${changed}${trace ? `<button type="button" class="secondary" data-trace="${e(trace)}">Show it on the map</button>` : ''}<button type="button" class="cta" data-action="answer-close">Go on</button></div>`;
 /** The other way round: what others settled while you looked elsewhere. */
 export const settledByOthers = (w, most = 5) => w.constitution.answers.filter(a => !a.mine).slice(-most).reverse();

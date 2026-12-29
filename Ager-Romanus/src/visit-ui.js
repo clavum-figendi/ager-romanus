@@ -88,7 +88,7 @@ export function createVisit(tools) {
     box.innerHTML = `<header><small>${e(v.place ?? c.place)}</small><h3>${e(v.title)}</h3>${named.length ? `<div class="visit-people">${named.map(p => `<span>${faceHTML(p.id, p.name, 'small')}<b>${e(p.name)}</b><small>${e(standing(w, p.id))}</small></span>`).join('')}</div>` : ''}</header>
       <div data-business-clock></div>
       <p class="visit-saw"><b>You saw it:</b> ${e(saw.map(f => f.claim).join(' '))}</p>
-      <div class="pl-choices">${v.options.map(o => optionRow(w, c, o, mine ? 'decide' : 'write')).join('')}</div>
+      <div class="pl-choices">${v.options.map(o => optionRow(w, c, o, mine ? 'decide' : 'write', 'only here')).join('')}</div>
       <button type="button" class="secondary" data-action="visit-leave">Answer later</button>`;
     tools.paint(box);
     const button = !previous ? box.querySelector('[data-order]:not([aria-disabled])') :

@@ -9,7 +9,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 | `src/sim.js` | The rules’ front door: `createWorld`, `command`, `advance`, `saveWorld`, `stateHash` |
 | `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `hearing*.js` private disputes, `seal*.js` bargains, `walkabout.js` the forum before a vote |
 | `src/outcome.js`, `src/prospect.js` | What an order would do, tried in copies of the town; who would vote how. Nothing is moved, and nothing told that the player cannot know |
-| `src/signs.js`, `src/outcome-ui.js`, `src/about.js`, `src/about-ui.js` | One sign for each thing that an answer can move, the row of signs beside an answer, and the card behind every sign, name and measure |
+| `src/signs.js`, `src/outcome-ui.js`, `src/about.js`, `src/about-ui.js` | One sign for each thing that an answer can move, the words under an answer, and the card behind every answer, name, figure and measure |
 | `src/first-year.js`, `src/first-year-ui.js`, `src/spotlight.js` | The one course through the game: eleven chapters, what is lit in each step, and when it counts as done |
 | `src/traces.js`, `src/traces-ui.js` | What the player has left behind: one list for map, street, pages and the end of the year |
 | `src/surety.js`, `src/recorded.js` | How firmly a thing is known, as a disc; which people and families are on record |
@@ -36,8 +36,8 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 **The pages**
 
 * A button that cannot be pressed says why and whom to ask: `order` in `polity-ui-kit.js`, or `${shut(w, command)}` from `ask-instead.js`. Never a bare `disabled`.
-* An answer shows its price and what comes of it before it is pressed. `order` puts the signs there by itself: a new figure needs a line in `figures` (`outcome.js`) and a sign in `signs.js`, and is then told everywhere. Draw a thing with its own sign and no other.
-* Whatever can be asked about carries `data-about="kind:id"`, and `about.js` answers. A card may hold further signs.
+* A page speaks in sentences. Under an answer stands only what it asks (`termsOf`): money, goods, the day, a debt, who is against it. How it works, with figures, odds, faces and groups, stands on the card that opens when one points at the answer (`outcomeCard`). `order` does both by itself: a new figure needs a line in `figures` (`outcome.js`) and a sign in `signs.js`, and is then told everywhere. Signs belong on cards, on the map and at the head of a page, not in rows between the words.
+* Whatever can be asked about carries `data-about="kind:id"`, and `about.js` answers. A card may open further cards. In running text names, groups and words of the time are linked by themselves (`about-words.js`).
 * A step of the course points at something real (`target`) and is done when the town shows it (`done`), never by a press alone. A target in a folded part is unfolded by the course.
 * A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`).
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.

@@ -3,17 +3,22 @@
 // translated; what is made of it is marked as finished.
 import { currentLanguage, translate } from './localization.js';
 import { entry } from './polity/entries.js';
+import { INTERESTS } from './polity/people.js';
 
 /** Words of the time that a reader may not know. What everybody knows is left alone. */
 const WORDS = ['aedile', 'augur', 'censor', 'centurion', 'comitia', 'contio', 'decurion', 'dilectus', 'duovir', 'incolae', 'iugera', 'kalends', 'ides', 'nones', 'legate', 'lictor', 'modii', 'nundinae', 'pontiff', 'praetor', 'prefect', 'quaestor', 'quattuorvir', 'tribune', 'tributum', 'triumvir', 'vexillum'].map(k => `latin:${k}`);
+/** What every sentence about people turns on: the groups of the town, and good turns. */
+const TALK = [...Object.entries(INTERESTS).map(([id, name]) => [name, `group:${id}`]), ['a good turn', 'turn:owe']];
 /** Measures have cards with a picture of their own, and are the same word in every language. */
 const UNITS = [['unit:modius', 'modi(?:us|i|os|o)'], ['unit:sextarius', 'sextari(?:us|i|os|o)'], ['unit:iugerum', 'iuger(?:um|a|i|o)']];
 const SKIP = 'button,a,summary,select,textarea,label,svg,.fine-print,.about-card header,[lang="la"]', plain = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** What stays on the line of the word before it. */
+const CLINGS = /^[,.;:!?)»”“’]+/;
 let made = null;
 /** One expression for everybody who is known and every word, with the card behind each. It is made anew when somebody comes or the language changes. */
 function lexicon(w) {
   const key = `${currentLanguage()}/${w.people.length}/${w.people.at(-1)?.id}`; if (made?.key === key && made.w === w.people) return made;
-  const refs = new Map(w.people.map(p => [p.name.toLowerCase(), `person:${p.id}`])), words = WORDS.flatMap(ref => { const x = entry(w, ref), word = x && translate(x.title); if (!word || refs.has(word.toLowerCase())) return []; refs.set(word.toLowerCase(), ref); return [word]; });
+  const refs = new Map(w.people.map(p => [p.name.toLowerCase(), `person:${p.id}`])), words = [...WORDS.map(ref => [entry(w, ref)?.title, ref]), ...TALK].flatMap(([title, ref]) => { const word = title && translate(title); if (!word || refs.has(word.toLowerCase())) return []; refs.set(word.toLowerCase(), ref); return [word]; });
   const names = w.people.map(p => plain(p.name)).sort((a, b) => b.length - a.length).join('|'), list = words.map(plain).sort((a, b) => b.length - a.length).join('|');
   return made = { key, w: w.people, refs, find: new RegExp(`(?<![\\p{L}\\d])(?:(${names})|(${list})(?:s|en|n|x|i)?|${UNITS.map(([, re]) => `(${re})`).join('|')})(?![\\p{L}\\d])`, 'giu') };
 }
@@ -33,6 +38,11 @@ export function linkWords(root, w) {
   }
   for (const [node, parts] of found) {
     const span = document.createElement('span'); span.translate = false;
-    span.append(...parts.map(x => { if (typeof x === 'string') return x; const b = document.createElement('button'); b.type = 'button'; b.className = x[1].startsWith('person:') ? 'pl-name' : 'word'; b.dataset.about = x[1]; b.textContent = x[0]; return b; })); node.replaceWith(span);
+    for (const [i, x] of parts.entries()) {
+      if (typeof x === 'string') { span.append(Array.isArray(parts[i - 1]) ? x.replace(CLINGS, '') : x); continue; }
+      const b = document.createElement('button'), stop = parts[i + 1]?.match?.(CLINGS)?.[0]; b.type = 'button'; b.className = x[1].startsWith('person:') ? 'pl-name' : 'word'; b.dataset.about = x[1]; b.textContent = x[0];
+      if (!stop) { span.append(b); continue; } const held = document.createElement('span'); held.className = 'clings'; held.append(b, stop); span.append(held);
+    }
+    node.replaceWith(span);
   }
 }

@@ -24,7 +24,7 @@ function button(step, { paused, sleep, idle }) {
 }
 
 /**
- * The guide's card: who speaks, one thing to do, and how it hangs together in pictures. `now` is the open step (first-year.js
+ * The guide's card: who speaks, one thing to do, why, and folded away how it hangs together. `now` is the open step (first-year.js
  * currentStep), `ground` what it marks on the map, `speaker` your steward, `paused` whether the calendar rests; `compact`
  * leaves the step alone while a tool or a tray needs the room.
  */
@@ -32,7 +32,7 @@ export function guideCard(w, now, { ground, speaker, paused, sleep, idle, compac
   const { chapter, index, step } = now, small = compact || folded;
   return `<header class="fy-head"><span class="fy-ico">${ico(chapter.icon, 30)}</span><span><small>${index + 1} of ${CHAPTERS.length}</small><strong>${e(chapter.title)}</strong></span><button class="fy-fold" data-action="guide-fold" aria-expanded="${!folded}" aria-label="${folded ? 'Open' : 'Fold'} the guide">${ico('chevron', 18)}</button></header>
    <div class="fy-say">${speaker && !small ? faceHTML(speaker.id, speaker.name, 'small') : ''}<p aria-live="polite">${e(step.text(w, ground))}</p></div>${button(step, { paused, sleep, idle })}
-   ${small ? '' : `${flowHTML(chapter.flow)}<p class="fy-lesson">${e(chapter.lesson)} ${basis(chapter.source, 'inferred')}</p><details class="fy-why"><summary>More about it</summary>${asks(w, chapter)}</details>
+   ${small ? '' : `<p class="fy-lesson">${e(chapter.lesson)} ${basis(chapter.source, 'inferred')}</p><details class="fy-why"><summary>More about it</summary>${flowHTML(chapter.flow)}${chapter.more ? `<p>${e(chapter.more)}</p>` : ''}${asks(w, chapter)}</details>
    <footer><button data-action="guide-skip">Skip this step</button>${all ? '' : '<button data-action="guide-all">Show the whole page</button>'}<button data-action="guide-end">End the guide</button></footer>`}
    <span class="guide-track" aria-label="Chapter ${index + 1} of ${CHAPTERS.length}">${CHAPTERS.map((c, i) => `<i class="${i < index ? 'done' : i === index ? 'now' : ''}" title="${e(c.title)}"></i>`).join('')}</span>`;
 }

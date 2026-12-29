@@ -73,16 +73,15 @@ export const roomAdvice = w => ownerPlots(w).length
 /** What the season brings, in words for a wide bar and in `signs` for a narrow one: a sign, then the days until it comes or the sign of what is missing. */
 export function seasonalOutlook(w) {
   if (w.options.information === 'strict') return {};
-  const next = w.queue.find(item => item.type === 'harvest'), outlook = { signs: {} };
+  const next = w.queue.find(item => item.type === 'harvest'), outlook = {};
   if (next) {
-    const days = `${next.day - w.day}d`;
-    outlook.grain = `Harvest ${days}`; outlook.signs.grain = ['sickle', days];
+    outlook.grain = `Harvest ${next.day - w.day}d`;
   }
   // Mirror living.migration before the random party size. These are conditions now,
   // not a forecast of population change or a promise that the gates stay open.
   if (w.living) {
     const days = daysToSettlers(w), missing = settlerConditions(w).find(c => !c.met);
-    outlook.population = missing?.label ?? `Settlers in ${days}d`; outlook.signs.population = ['wagon', missing?.icon ?? `${days}d`];
+    outlook.population = missing?.label ?? `Settlers in ${days}d`;
     outlook.migration = `Migration in ${tally(days, 'days')} if conditions allow · ${missing?.reason ?? 'Conditions favour new settlers at the next quarter day'}`;
   }
   return outlook;

@@ -2,14 +2,14 @@
 // its card beside it, and a card may hold others, which open in turn. A press keeps a card open; on a small screen it comes
 // up from the lower edge. No page is left for it, and what lies beneath stays as it was.
 import { about } from './about.js';
-import { moveHTML, outcomeCard } from './outcome-ui.js';
+import { outcomeCard } from './outcome-ui.js';
 
 /** How long somebody must point before a card opens, how long it waits for a pointer that has left it, and its distance from what it is about. */
 const WAIT = 200, GRACE = 240, GAP = 8, EDGE = 8;
-const MARKED = '[data-about],[data-why],[data-face],.pl-do.opt>button[data-order],.coram-answer[data-command]';
+const MARKED = '[data-about],[data-why],[data-face],.pl-do.opt>button:is([data-order],[data-foretold]),.coram-answer[data-command]';
 const sheet = matchMedia('(max-width: 720px), (hover: none)');
-/** The reference behind an element: its own, or what an order would do. */
-const refOf = el => el.dataset.about || el.dataset.why || (el.dataset.face ? `person:${el.dataset.face}` : el.dataset.order || el.dataset.command ? 'outcome' : '');
+/** The reference behind an element: its own, or what an order would do; `here`: the card lies ready beside it. */
+const refOf = el => el.dataset.about || el.dataset.why || (el.dataset.face ? `person:${el.dataset.face}` : el.dataset.order || el.dataset.command ? 'outcome' : 'foretold' in el.dataset ? 'here' : '');
 /** The button that gives the order to which a sign belongs. */
 const orderNear = el => el.matches('[data-order],[data-command]') ? el : el.closest('.pl-do,.coram-option')?.querySelector('[data-order],[data-command]');
 
@@ -21,8 +21,9 @@ export function createCards({ world, paint, heard }) {
   const stack = []; let opening = 0, closing = 0, touched = false;
   function html(el) {
     const w = world(), ref = refOf(el); if (!ref || !w && !ref.startsWith('sure:')) return '';
-    // What a disc rests on, and what a change was, are told by the sign itself: they stand at the head of its card.
-    if (ref !== 'outcome') { const body = about(w, ref), own = el.dataset.move ? moveHTML(w, el.dataset.move) : el.querySelector(':scope > template')?.innerHTML; return body && own ? body.replace('</header>', `</header>${el.dataset.move ? own : `<div class="about-note">${own}</div>`}`) : body; }
+    const here = ref === 'here', own = (el.querySelector(':scope > template') ?? (here ? el.closest('.pl-do')?.querySelector(':scope > template') : null))?.innerHTML ?? ''; if (here) return own;
+    // What a disc rests on is told by the disc itself: it stands at the head of its card.
+    if (ref !== 'outcome') { const body = about(w, ref); return body && own ? body.replace('</header>', `</header><div class="about-note">${own}</div>`) : body; }
     const button = orderNear(el); return button ? outcomeCard(w, JSON.parse(button.dataset.order ?? button.dataset.command), button.querySelector('b')?.textContent ?? button.textContent.trim()) : '';
   }
   /** What is being explained is seen and heard to be so. */
@@ -61,7 +62,7 @@ export function createCards({ world, paint, heard }) {
     const b = ev.target.closest?.('button'); if (!b) return; const at = levelOf(b);
     if ('aboutClose' in b.dataset) { ev.stopPropagation(); drop(sheet.matches ? 0 : at, true); return; }
     if ('aboutBack' in b.dataset) { ev.stopPropagation(); drop(at, true); return; }
-    if (b.matches('[data-order],[data-command]')) { drop(); return; }
+    if (b.matches('[data-order],[data-command],[data-foretold]')) { drop(); return; }
     // A name that leads to a page is followed there; its card is for the hand that rests on it.
     if (!b.matches(MARKED) || b.dataset.panel || !world() && !b.matches('.sure')) { if (at >= 0) queueMicrotask(() => drop()); return; }
     ev.stopPropagation(); ev.preventDefault(); clearTimeout(opening); const own = stack.findIndex(c => c.el === b);

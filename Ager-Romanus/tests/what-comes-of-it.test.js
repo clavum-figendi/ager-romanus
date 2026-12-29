@@ -1,11 +1,11 @@
-// What a page tells before you press: an answer does what its signs say, asking about it changes nothing, every sign opens a
-// card, and what you have done is found again where it was done.
+// What a page tells before you press: an answer does what its card says, asking about it changes nothing, every name and word
+// opens a card, and what you have done is found again where it was done.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { advance, command, getBuildings, stateHash, validateCommand } from '../src/sim.js';
 import { figures, moves, outcome } from '../src/outcome.js';
-import { outcomeCard, signsHTML } from '../src/outcome-ui.js';
+import { changedHTML, outcomeCard, sidesOf, termsHTML, termsOf } from '../src/outcome-ui.js';
 import { chance, loudest, road } from '../src/prospect.js';
 import { about, agreement, groupsOf } from '../src/about.js';
 import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SERVES, SIGNS, SKILLS, weight } from '../src/signs.js';
@@ -16,6 +16,7 @@ import { traceSpot, tracesHTML } from '../src/traces-ui.js';
 import { basis, disc, suretyOf } from '../src/surety.js';
 import { personMark } from '../src/recorded.js';
 import { breadHTML } from '../src/bread-ui.js';
+import { hunger } from '../src/polity-ui.js';
 import { foresight } from '../src/polity/foresight.js';
 import { openCases, view } from '../src/polity/desk.js';
 import { PURPOSES } from '../src/polity/purposes.js';
@@ -34,7 +35,7 @@ test('what the day itself costs or brings your house is not laid at the door of 
   assert.ok(settled > 0, 'the purse is shown as it stands once the month is paid');
 });
 
-test('an answer moves what its signs say, and asking about it changes nothing', () => {
+test('an answer moves what its card says, and asking about it changes nothing', () => {
   let certain = 0, witnesses = 0;
   for (const town of TOWNS) {
     const w = start(town);
@@ -54,9 +55,12 @@ test('an answer moves what its signs say, and asking about it changes nothing', 
   assert.ok(certain > 60, `${certain} certain changes tried`); assert.ok(witnesses, 'some answers are for those who have gone to see');
 });
 
-test('the signs show the price first, and nothing that cannot be known', () => {
-  const w = start(TOWNS[0]), c = answers(w).find(c => outcome(w, c).moves.some(m => m.key === 'chest' && m.n < 0) || outcome(w, c).moves.some(m => m.key === 'store' && m.n < 0));
-  if (c) { const html = signsHTML(w, c); assert.match(html, /class="[^"]*cost/); assert.match(html, /data-about="res:/); }
+test('under an answer stands its price in words, on its card everything else, and nothing that cannot be known', () => {
+  const w = start(TOWNS[0]); advance(w, 60); const [c] = answers(w).filter(c => outcome(w, c).ok && outcome(w, c).moves.some(m => ['chest', 'store', 'purse'].includes(m.key) && m.n < 0)); assert.ok(c, 'some answer costs something');
+  assert.match(termsOf(w, c).join(' · '), /^\d[\d,]* (?:coins?|grain) from (?:the chest|the store|your purse) · /); assert.match(termsHTML(w, c), /class="pl-tell" data-about="outcome"/); assert.doesNotMatch(termsHTML(w, c).replace(/<button.*$/, ''), /<svg|<img/, 'words, no signs');
+  for (const c of answers(w)) { const o = outcome(w, c), card = outcomeCard(w, c, 'x'); if (o.ok) for (const m of o.moves.filter(m => ['chest', 'store', 'purse'].includes(m.key))) assert.ok(card.includes(`<b class="${m.n > 0 ? 'up' : 'down'}">`), m.key); }
+  const purpose = Object.keys(PURPOSES).find(id => sidesOf(w, id).length === 2), [glad, cross] = sidesOf(w, purpose); assert.match(glad, /speak well of it\.$/); assert.match(cross, /do not like it\.$/);
+  assert.equal(changedHTML(w, { moves: [], events: [] }), '', 'nothing moved, nothing said');
   // Two towns that differ only in what nobody can see are told the same.
   const hidden = structuredClone(w); for (const x of hidden.constitution.contracts) x.flaw = !x.flaw;
   for (const c of answers(w)) assert.deepEqual(outcome(hidden, c).moves, outcome(w, c).moves);
@@ -82,10 +86,10 @@ test('the groups of a town: every one has a sign, and two of them agree with eac
   assert.equal(weight(SIGNS.price, 30), -2); assert.equal(weight(SIGNS.name, 1), 1);
 });
 
-test('every sign, person and word on every page opens a card, and so does every one in a card', () => {
+test('every name, word and figure on every page opens a card, and so does every one in a card', () => {
   for (const town of TOWNS) {
-    const w = start(town); advance(w, 60); const seen = new Set(), next = []; const read = html => { for (const [, ref] of html.matchAll(/data-about="([^"]+)"/g)) if (!seen.has(ref)) { seen.add(ref); next.push(ref); } };
-    for (const [name, html] of pages(w)) if (name !== 'news') read(html); assert.ok(seen.size > 40, `${seen.size} things to ask about`);
+    const w = start(town); advance(w, 60); const seen = new Set(), next = []; const read = html => { for (const [, ref, rest] of html.matchAll(/data-about="([^"]+)"([\s\S]{0,400})/g)) if (ref === 'here') assert.match(rest, /<template>\s*<header>/, 'its card lies ready'); else if (!seen.has(ref)) { seen.add(ref); next.push(ref); } };
+    for (const [name, html] of pages(w)) if (name !== 'news') read(html); assert.ok(seen.size > 30, `${seen.size} things to ask about`);
     while (next.length) { const ref = next.pop().replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"'), card = about(w, ref); assert.ok(card?.length > 20, `${town[0]}: ${ref}`); assert.doesNotMatch(card, /undefined|NaN|\[object/, ref); read(card); }
   }
 });
@@ -112,7 +116,7 @@ test('people of a family that is on record in the town are marked so, and all ot
 });
 
 test('bread at a glance adds up to what lies in the stores', () => {
-  for (const town of TOWNS) { const w = start(town); advance(w, 30); const html = breadHTML(w), { held } = foresight(w); assert.doesNotMatch(html, /undefined|NaN/); for (const [k, q] of Object.entries(held)) if (q) assert.match(html, new RegExp(`class="${k}" style="flex-grow:${q}"`)); assert.equal(html.match(/<li class="(?:has|lacks)/g).length, 13); }
+  for (const town of TOWNS) { const w = start(town); advance(w, 30); const html = breadHTML(w, hunger(w)), { held } = foresight(w); assert.doesNotMatch(html, /undefined|NaN/); for (const [k, q] of Object.entries(held)) if (q) assert.match(html, new RegExp(`class="${k}" style="flex-grow:${q}"`)); assert.equal(html.match(/<li class="(?:has|lacks)/g).length, 13); }
 });
 
 test('a district of the books is a hamlet of the map by the same name, and a ride there is found again on both', () => {

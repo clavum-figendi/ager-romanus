@@ -12,6 +12,7 @@ const articles = {
     di: { il: 'del', lo: 'dello', la: 'della', i: 'dei', gli: 'degli', le: 'delle', l: 'dell' }
   }
 };
+const QUOTES = { fr: '«\u00a0…\u00a0»', es: '«…»', it: '«…»', de: '„…“', la: '«…»', el: '«…»' };
 const word = /[a-zA-Z]+/g;
 const sentenceEnd = /[.!?] [A-Z“\d]/;
 const names = new Set(Object.values(LATIN_NAMES));
@@ -134,6 +135,26 @@ export function translator(code, dictionary, useLatin = false) {
     });
   }
 
+  // Inspect only templates indexed by a word present in this message. Prefer the
+  // most specific match, e.g. "Enter {0} with everything open" over "Enter {0}".
+  function fitting(s) {
+    let best, args;
+    for (const token of new Set(s.match(word))) {
+      for (const entry of patterns.get(token) ?? []) {
+        if (entry.numeric && !entry.numeric.test(s)) continue;
+        if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
+        if (best && entry.weight <= best.weight) continue;
+        const match = argumentsOf(s, entry.parts, messages);
+        if (match && (entry.counts < 1 || [match[entry.counts - 1], match[entry.counts]].every(x => /^[+±−-]?\d/.test(x)))) { best = entry; args = match; }
+      }
+    }
+    // A general prefix such as “Ask {0}” must not consume the first
+    // sentence of a longer note or override a more specific standalone message.
+    // At a sentence boundary the capital letter may be inside the next
+    // argument, as in a farm report ending in "in its barn. {3}".
+    return { best, args, whole: !!best && (!sentenceEnd.test(s) || best.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) || args.some(arg => sentenceEnd.test(arg))) };
+  }
+
   function phrase(s, depth) {
     if (!s || depth > 9 || /^https?:\/\//.test(s)) return s;
     // Rendered fragments often include a leading space in their last argument.
@@ -180,18 +201,10 @@ export function translator(code, dictionary, useLatin = false) {
       if (label) return label + s.at(-1);
     }
 
-    // Inspect only templates indexed by a word present in this message. Prefer the
-    // most specific match, e.g. "Enter {0} with everything open" over "Enter {0}".
-    let best, args;
-    for (const token of new Set(s.match(word))) {
-      for (const entry of patterns.get(token) ?? []) {
-        if (entry.numeric && !entry.numeric.test(s)) continue;
-        if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
-        if (best && entry.weight <= best.weight) continue;
-        const match = argumentsOf(s, entry.parts, messages);
-        if (match && (entry.counts < 1 || [match[entry.counts - 1], match[entry.counts]].every(x => /^[+±−-]?\d/.test(x)))) { best = entry; args = match; }
-      }
-    }
+    // What follows a label begins with its colon: “: House-plots and seed for 10 households cost 40 coins.”
+    if (/^[,:;] /.test(s)) return s.slice(0, 2) + inner(s.slice(2));
+
+    const { best, args, whole } = fitting(s);
     // “Ask Titus Hirrius: streets and bridges”: what stands after the colon is a message of its own,
     // unless a template has the words on both sides.
     const answer = s.match(/^([^:]+): (.+?)([.!?]?)$/), said = answer && !(best?.weight > answer[2].length) && noun(answer[2]);
@@ -199,13 +212,10 @@ export function translator(code, dictionary, useLatin = false) {
       const label = inner(answer[1]);
       if (label !== answer[1]) return `${label}${code === 'fr' ? '\u00a0' : ''}: ${said}${answer[3]}`;
     }
-    // A general prefix such as “Ask {0}” must not consume the first
-    // sentence of a longer note or override a more specific standalone message.
-    // At a sentence boundary the capital letter may be inside the next
-    // argument, as in a farm report ending in "in its barn. {3}".
-    if (best && (!sentenceEnd.test(s) || best.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) ||
-      args.some(arg => sentenceEnd.test(arg))))
-      return interpolate(best.target, args, inner);
+    if (whole) return interpolate(best.target, args, inner);
+    // “You answered {0} with {1}” at the head of a sentence, “you answered …” inside one.
+    const inside = /^\p{Lu}\p{Ll}/u.test(s) && fitting(turned(s));
+    if (inside?.whole && inside.best.parts[0]) return cased(interpolate(inside.best.target, inside.args, inner), s, code);
     if (s.includes(' → ')) return s.split(' → ').map(inner).join(' → ');
     const times = s.match(/^(.+)( ×[\d,]+)$/);
     if (times) return inner(times[1]) + times[2];
@@ -213,6 +223,9 @@ export function translator(code, dictionary, useLatin = false) {
     // Only strip the citation number if no complete title matched.
     const reference = s.match(/^(\[\d+\] )(.+)$/);
     if (reference) return reference[1] + inner(reference[2]);
+    // “Pay for our soldiers” by itself: what is quoted is a message of its own, in the quotation marks of the language.
+    const quoted = s.match(/^“([^“”]+)”$/);
+    if (quoted) return QUOTES[code].replace('…', () => inner(quoted[1]));
     // Quotation marks and parentheses can belong to a template. Only strip
     // punctuation if no complete template, such as “{0}” waits …, matched.
     const lead = s.match(/^[,.:;!?()“”•·✓✕→+−]+\s*/);
@@ -223,7 +236,7 @@ export function translator(code, dictionary, useLatin = false) {
       const blocks = [];
       for (let i = 0; i < sentences.length;) {
         let end = Math.min(i + 6, sentences.length);
-        while (end > i + 1 && !lookup(sentences.slice(i, end).join(' '))) end--;
+        for (let block; end > i + 1 && !lookup(block = sentences.slice(i, end).join(' ')) && !fitting(block).whole;) end--;
         blocks.push(inner(sentences.slice(i, end).join(' ')));
         i = end;
       }

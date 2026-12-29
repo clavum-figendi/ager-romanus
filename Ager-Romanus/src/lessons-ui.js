@@ -55,9 +55,7 @@ export function closeTerm(w, record) {
 }
 
 /** The aims of a governed town: each with its sign, how far one has come, and what brings one nearer. */
-const aimCards = (w, set) => `<ul class="aims">${aimsFor(w).goals.map(g => { const x = AIMS[g.id], state = set.goals.find(q => q.id === g.id)?.state; return `<li class="aim ${state === 'done' || state === 'met' ? 'done' : state === 'missed' ? 'missed' : ''}"><span class="aim-ico">${ico(x.icon, 36)}</span><div><strong>${e(x.title)}</strong><small>${e(g.text)}</small>${aimBar(w, g)}<div class="tags">${x.helps.map(r => helpTag(w, r)).join('')}</div></div></li>`; }).join('')}</ul>`;
-/** The same on the map, as small rings that fill. */
-const aimRings = w => `<span class="aim-rings">${aimsFor(w).goals.map(g => { const now = g.today(w); return `<i style="--p:${Math.min(100, Math.round(now * 100 / g.goal))}%" class="${w.day < g.from ? 'later' : now >= g.goal ? 'full' : ''}">${ico(AIMS[g.id].icon, 20)}</i>`; }).join('')}</span>`;
+const aimCards = (w, set) => `<ul class="aims">${aimsFor(w).goals.map(g => { const x = AIMS[g.id], state = set.goals.find(q => q.id === g.id)?.state; return `<li class="aim ${state === 'done' || state === 'met' ? 'done' : state === 'missed' ? 'missed' : ''}"><span class="aim-ico">${ico(x.icon, 36)}</span><div><strong>${e(x.title)}</strong><small>${e(g.text)}</small>${aimBar(w, g)}<p>${x.helps.map(r => helpTag(w, r, true)).join('')}</p></div></li>`; }).join('')}</ul>`;
 function accounts(w,set,record) {
   const final = w.day >= set.deadline && record.closing;
   // The hearing's own card above already gives the day's residents, bread and coin: the seal adds the standing.
@@ -97,7 +95,7 @@ export function goalsCard(w, ui, progress) {
   const dispute=w.authority.spend&&!w.constitution?hearing(w)??streetCase(w):null;
   const label = pledge ? (pledge.kept ? '✓ ' : '') + pledge.name : 'Choose a promise';
   const link = set && !w.constitution && mandates[w.options.scenario] && w.settlement && w.options.information !== 'strict' && (pledge || w.day < set.deadline) ? `<button class="promise" data-panel="goals">${ico('laurel',16)}${e(label)}</button>` : '';
-  return `<button class="goals-head compact" data-panel="goals">${ico('milestone', 22)}<span>${set && !w.constitution ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span>${w.constitution && set ? aimRings(w) : ''}</button>${link}${dispute && !dispute.wait ? `<button class="story-link" data-panel="council">${ico('council', 20)}${e(dispute.title)} <b>${dispute.due - w.day} d</b></button>` : ''}`;
+  return `<button class="goals-head compact" data-panel="goals">${ico('milestone', 22)}<span>${set ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span></button>${link}${dispute && !dispute.wait ? `<button class="story-link" data-panel="council">${ico('council', 20)}${e(dispute.title)} <b>${dispute.due - w.day} d</b></button>` : ''}`;
 }
 
 /** The close of a campaign: how the town remembers the house, its inscription, and what history did with the real town. */

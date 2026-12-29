@@ -68,7 +68,7 @@ export const sight = (chapter, kind, key) => `${chapter}/${kind}:${key}`;
 const see = (id, text, target) => ({ id, kind: 'see', target, text: () => text, done: (w, seen) => seen.has(`step:${id}`) });
 const look = (chapter, kind, key, text, label, target = []) => ({ id: `look-${key.replace(':', '-')}`, kind: 'look', [kind]: key, label, target, text: () => text, done: (w, seen) => seen.has(sight(chapter, kind, key)) });
 /** A page to open and to read: `text` leads there, `here` says on the page what is to be seen on it, and the player goes on when he has seen it. */
-const page = (key, text, here, label, target = []) => ({ id: `page-${key}`, kind: 'page', panel: key, label, target, text: () => text, here, done: (w, seen) => seen.has(`step:page-${key}`) });
+const page = (key, text, here, label, target = []) => ({ id: `page-${key}`, kind: 'page', panel: key, label, target, text: w => typeof text === 'string' ? text : text(w), here, done: (w, seen) => seen.has(`step:page-${key}`) });
 /** Where the light of a step may lie, the nearest first. */
 export const targetsOf = (w, { target = [] }) => typeof target === 'function' ? target(w) : target;
 const motionOf = (w, test = () => true) => w.constitution.motions.find(m => (m.proposer === you(w) || m.asked === you(w)) && test(m.terms)) ?? null;
@@ -86,10 +86,11 @@ export const CHAPTERS = Object.freeze([
   {
     id: 'door', opens: ['hub:council'], practice: 'lesson-1', refs: ['bar:name', 'bar:debts'], title: 'Somebody at your door', icon: 'door', flow: [['people', 'Somebody asks'], ['eye', 'You weigh it'], ['uti', 'You answer'], ['ring', 'It is remembered']],
     lesson: 'People come to you with what they want. Every answer costs something, and changes what somebody thinks of you.',
+    more: 'Every matter has one owner and a date. Yours are yours; those of others are settled without you, but you may write, send somebody or go. Silence is an answer too. When you have settled the same thing often enough you can say “And always so”, and it comes back only when something in it has changed.',
     source: 'Handbook on Electioneering, ascribed to Quintus Cicero, 34–35, on morning callers.',
     steps: [
-      see('signs', 'The chest and the store belong to the town, the purse to your family. Point at any sign, or press it, and it explains itself.', ['.ledger']),
-      { id: 'answer', kind: 'order', act: 'coram', label: 'Let him in', target: w => ['.coram-answers', '#talk-card .pl-choices', '#modal[data-panel="desk"] .pl-card .pl-choices', `#knock:not([hidden])[data-case="${yours(w)?.id}"]`, `.matter[data-matter="${yours(w)?.id}"]`], text: w => { const c = yours(w); return c ? `“${view(w, c).title}”. The signs beside each answer say what it costs, whom it pleases and whom it angers. Choose one.` : 'Nobody is waiting. Let the days pass until somebody knocks.'; }, idle: w => !yours(w), done: w => orders(w, 'polity.case', c => c.way !== 'go') + orders(w, 'decide') > 0 },
+      see('signs', 'The chest and the store belong to the town, the purse to your family. Point at any figure, name or underlined word, or press it, and it explains itself.', ['.ledger']),
+      { id: 'answer', kind: 'order', act: 'coram', label: 'Let him in', target: w => ['.coram-answers', '#talk-card .pl-choices', '#modal[data-panel="desk"] .pl-card .pl-choices', `#knock:not([hidden])[data-case="${yours(w)?.id}"]`, `.matter[data-matter="${yours(w)?.id}"]`], text: w => { const c = yours(w); return c ? `“${view(w, c).title}”. Beneath each answer stands what it asks of you. Point at one, or press the mark beside it, to see whom it pleases and whom it angers. Then choose.` : 'Nobody is waiting. Let the days pass until somebody knocks.'; }, idle: w => !yours(w), done: w => orders(w, 'polity.case', c => c.way !== 'go') + orders(w, 'decide') > 0 },
     ],
   },
   {
@@ -97,19 +98,21 @@ export const CHAPTERS = Object.freeze([
     lesson: 'A day has four parts. What no longer fits into it is done tomorrow. Reading costs nothing.',
     source: 'The Twelve Tables named only sunrise and sunset; noon was cried out later (Pliny, Natural History 7.212). Four parts are a rule of the game.',
     steps: [
-      page('day', 'You have used a part of today. See what is left of it.', 'Four parts: dawn, morning, afternoon, evening. An answer takes one, a visit two, a ride most of the day.', 'Open the day', ['#modal[data-panel="day"] .pl-parts']),
+      page('day', w => w.agenda.some(a => a.person === you(w) && a.day === w.day) ? 'You have used a part of today. See what is left of it.' : 'See what today has room for.', 'Four parts: dawn, morning, afternoon, evening. An answer takes one, a visit two, a ride most of the day.', 'Open the day', ['#modal[data-panel="day"] .pl-parts']),
       { id: 'go', kind: 'order', panel: 'day', types: ['polity.inspect', 'polity.case'], label: 'Ride out', target: ['#modal[data-panel="day"] .pl-do:has([data-order*="polity.inspect"])'], text: w => setDown(w, 'polity.inspect', 'polity.case') ? 'Today is full, so you ride tomorrow.' : 'Go and see something yourself: ride out to the farms. People there will know you.', done: w => done(w, 'polity.inspect') || done(w, 'polity.case', c => c.way === 'go') },
     ],
   },
   {
     id: 'hands', opens: ['hub:people'], practice: 'lesson-5', refs: ['order:polity.mandate'], title: 'Your people', icon: 'sella', flow: [['plough', 'A charge'], ['people', 'Somebody able'], ['clepsydra', 'He is taken'], ['coin', 'More comes in']],
     lesson: 'You cannot see to everything. Leave a charge to somebody who is good at it. One charge to each: whoever has one has no time for another.',
+    more: 'About sixty people in and around the town are known to you by name. What they think of your house, what they want and who owes whom decides votes, bids and testimony. Some of the people under your own roof are held as slaves. You decide how they live and whether they go free, and nothing else about them is a business here.',
     source: 'Cato, On Agriculture 5, on the duties of the steward.',
     steps: [{ id: 'charge', kind: 'order', panel: 'estate', types: ['polity.mandate'], label: 'Choose somebody for your land', target: ['#charge-estate form', '#charge-estate'], text: w => setDown(w, 'polity.mandate') ? 'Today is full. He begins tomorrow.' : 'Who runs your land while you see to the town? Choose whoever does it best, and give him the charge.', done: w => done(w, 'polity.mandate') }],
   },
   {
     id: 'decide', opens: [], practice: 'lesson-2', refs: ['affair:spend', 'body:council', 'refusal:NO_OFFICE'], title: 'Who decides', icon: 'uti', flow: [['petition', 'Somebody brings it'], ['clasp', 'You win voices'], ['uti', 'They vote'], ['coin', 'It is paid']],
     lesson: 'Nobody decides here alone. Every proposal shows who brings it, who is for it and who against it. Whoever brings yours for you has a good turn to ask.',
+    more: 'Public money and grain move only under a decree that says what for, how much and until when. For every affair you can see who begins it, who must agree, who pays, who can stop it and who answers for it. If you may not bring something yourself, ask somebody who may; you will owe him a good turn.',
     source: 'Charter of Urso, chapters 97 to 100 and 129–130, on decrees and quorums; the contract of Puteoli of 105. How Cosa voted is not recorded.',
     steps: [
       page('groups', 'What pleases one part of the town angers another. See who there is.', 'Green lines join those who want the same, red ones those who want the opposite. Point at a group, or press it, to see what it wants and whom it listens to.', 'See the groups', ['.group-ring']),
@@ -121,12 +124,14 @@ export const CHAPTERS = Object.freeze([
   {
     id: 'bread', opens: ['hub:records'], practice: 'lesson-4', refs: ['bar:price', 'decree:store'], title: 'Bread and money', icon: 'bread', flow: [['farm', 'Farms'], ['market', 'Market day'], ['coin', 'Money'], ['bread', 'Households']],
     lesson: 'Households buy their bread at the market. The public store is a reserve, and only a decree opens it.',
+    more: 'Farms sell what they can spare every eighth day; dealers bring grain when the price is worth the journey. A family without money goes hungry beside a full barn. What the bailiff tells you of the country is a month old: ride out and see.',
     source: 'Livy 2.34, 4.12 and 38.35, on dear years, purchases abroad and dealers fined for hoarding at Rome.',
     steps: [page('books', 'See what the town has, and who eats.', 'Who eats, what comes in, what goes out, and what could be done in time.', 'Open the books', ['#modal[data-panel="books"] .pl-block']), page('country', 'Most people live outside the walls. See how their barns stand.', 'What you have not seen yourself you know only from hearsay: ride out, and you know it.', 'Look at the country', ['#modal[data-panel="country"] .pl-districts'])],
   },
   {
     id: 'land', opens: [], practice: 'lesson-5', refs: ['order:polity.field'], title: 'Your own land', icon: 'plough', flow: [['plough', 'Autumn sowing'], ['rain', 'Winter'], ['sickle', 'Harvest'], ['domus', 'Your purse']],
     lesson: 'Your land pays for whatever you do as a private man. What you write today is done at the autumn sowing.',
+    more: 'You see the result in summer. Tired ground, standing water and too few hands each leave their own mark.',
     source: 'Cato, On Agriculture 1–5 and 144–150, on the master’s visit, the steward’s duties and the bargains for each crop.',
     steps: [{ id: 'write', kind: 'order', panel: 'estate', types: ['polity.field', 'polity.estate'], label: 'Write to the steward', target: ['#modal[data-panel="estate"] .pl-list details[open] .pl-choices', '#modal[data-panel="estate"] .pl-list details > summary'], text: w => `Give one instruction, for a field or for the crop. The next harvest is in ${plural((harvestDay(w) - w.day % 360 + 360) % 360 || 360, 'day')}.`, done: w => done(w, 'polity.field') || done(w, 'polity.estate') }],
   },
@@ -139,6 +144,7 @@ export const CHAPTERS = Object.freeze([
   {
     id: 'works', opens: ['works', 'lenses'], practice: 'lesson-3', refs: ['decree:water', 'thing:contract'], title: 'A work by contract', icon: 'tools', flow: [['uti', 'Decree'], ['target', 'Site'], ['people', 'Bids'], ['check', 'Approval']],
     lesson: 'The town has no builders. It lets its works by contract: half the price at once, half when the work is approved.',
+    more: 'Whoever carries out a decree for works chooses the site and calls for bids. Go and look at the last wall of a builder before you choose him, and at this one before you pay.',
     source: 'The wall contract of Puteoli, 105 BCE (CIL X 1781): sureties, half in advance, half on approval by twenty former magistrates on oath.',
     steps: [
       { id: 'work', kind: 'order', panel: 'government', types: ['polity.propose', 'polity.ask'], label: 'See what is needed', target: w => [`#modal[data-panel="government"] .pl-choices [data-order*='"purpose":"${workWanted(w)?.command.purpose}"']`], skip: w => !maySpeakUp(w) || !workWanted(w) || rights(w, you(w), 'works').carry && !!openDecrees(w, 'works', 'water').length, text: w => { const by = workWanted(w)?.command.person; return setDown(w, 'polity.propose', 'polity.ask') ? 'Today is full. It is brought tomorrow.' : by ? `You do not let works yourself. Ask ${nameOf(w, by)} for what the town needs.` : 'The council must first vote the money. Bring the work that the town needs.'; }, done: w => done(w, 'polity.propose', isWork) || done(w, 'polity.ask', isWork) },
@@ -151,6 +157,7 @@ export const CHAPTERS = Object.freeze([
   {
     id: 'beyond', opens: ['scales', 'hub:trade', 'map', 'rounds'], practice: 'lesson-8', refs: ['order:polity.neighbour', 'order:visit.go'], title: 'Street, country, neighbours', icon: 'walk', flow: [['walk', 'Street'], ['city', 'Town'], ['hinterland', 'Country'], ['region', 'Neighbours']],
     lesson: 'Street, town, country and region are one world. What you decide at the desk can be seen in all of them.',
+    more: 'Each neighbour has a man who speaks for it, another who would like to, and something it wants. A promise kept keeps a road open; one broken costs your friend there his place. War and peace belong to Rome. So does judging between two towns, unless both ask you.',
     source: 'Rome settled boundaries between towns: the judgment of the Minucii at Genua, 117 BCE (ILLRP 517).',
     steps: [
       look('beyond', 'view', 'walk', 'Go down into the street. Whoever has business with you stands where he lives.', 'Walk the town', ['.scales [data-action="walk"]']),
@@ -167,6 +174,7 @@ export const CHAPTERS = Object.freeze([
   {
     id: 'year', opens: ['goals'], practice: 'lesson-6', refs: ['bar:name', 'order:polity.stand', 'order:polity.canvass'], title: 'The vote', icon: 'laurel', flow: [['ring', 'A name'], ['clasp', 'Friends'], ['uti', 'The vote'], ['laurel', 'An office']],
     lesson: 'Office lasts a year. Most of a vote is decided by those who bring others to it. Whoever loses keeps his seat, his land and his friends.',
+    more: 'Before a vote, names are given in forty days ahead, men walk round asking, and two may stand together. Losing is an ordinary year. You watch the first three things the winner does.',
     source: 'Law of Bantia on the order of offices; Handbook on Electioneering, ascribed to Quintus Cicero, on the canvass.',
     steps: [
       page('goals', 'See what your life here may come to.', 'Aim at one or two of these. The others come and go.', 'See your aims', ['.goal-list']),
