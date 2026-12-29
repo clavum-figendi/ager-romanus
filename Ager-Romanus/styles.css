@@ -706,6 +706,7 @@ kbd { font: 600 calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans); paddin
 .title-map .pin-reach { fill: transparent; }
 .title-map .pin-dot { fill: var(--gilt-l); }
 .title-map .river { fill: none; stroke: #3f7fb0; stroke-width: 1; stroke-linecap: round; }
+.title-map .lake { fill: #3f7fb0; }
 .title-map .waves path { fill: none; stroke: #9cc4e8; stroke-width: 1; opacity: .5; }
 .title-map .sea-label { font: italic calc(max(7.5px, var(--least)) * var(--ts, 1)) var(--display); pointer-events: none; fill: #cfe1f5; opacity: .75; letter-spacing: .08em; }
 .title-map .roma path { fill: var(--cinnabar); stroke: #fff6; stroke-width: .6; }
@@ -1257,6 +1258,7 @@ dialog.campaign-briefing.founding { padding-bottom: 0; }
 .title-map .land-edge {stroke:#91835f;}
 .title-map .land-hatch {opacity:.23;}
 .title-map .river {stroke:#668b90;}
+.title-map .lake {fill:#668b90;}
 .title-map .pin-disc {fill:#384b43;stroke:#d4bb81;}
 .title-map .pin.on .pin-disc {fill:#924d38;filter:drop-shadow(0 0 3px #ddbd83);}
 .title-map .pin-label {fill:#342d20;stroke:#dbd1a8;}

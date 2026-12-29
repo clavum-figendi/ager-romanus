@@ -619,6 +619,37 @@ export const TOWNS = deepFreeze({
     patron: 'Lucius Cornelius Sulla', icon: 'shield', folk: 'Corsi and old Alerians',
     peoples: [{ name: 'Old Alerians', from: 1, strength: 15, stance: 'tributary', subject: true, note: 'The townspeople whom the settlers found here. No ancient text mentions them; the digs show that the town was lived in without a break.' }, { name: 'Syrbi', from: 1, strength: 35, stance: 'hostile', note: 'One of the peoples whom Ptolemy later lists in the interior (3.2). Strabo says that the mountain people lived by plunder (5.2.7).' }, { name: 'Macrini', from: 0, strength: 20, stance: 'truce', note: 'A people between Aleria and Mariana in Ptolemy’s list (3.2).' }, { name: 'Pirates', from: 'sea', strength: 35, stance: 'hostile', note: 'In 67 Pompey gave these waters to Publius Atilius and Lentulus Marcellinus to clear (Appian, Mithridatic Wars 95).' }],
   },
+  'equestris-45': {
+    hazards: ['flood', 'tempest'],
+    town: 'Equestris', place: 'equestris', atlas: 'equestris-terrace', founded: 45, start: 45,
+    // The broad water is Lake Geneva. Caesar calls it Lacus Lemannus and knows that the Rhône runs through it (Gallic War 1.8, 3.1).
+    openWater: 'Lacus Lemannus',
+    // The rival houses: Lucconii, Severii and Cusseii are names on the town’s later stones and bronzes. Gaius Julius is one of the Gallic
+    // horsemen who had the citizenship from Caesar, and took his name with it. Attius and Vibius are invented.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [['Gaius Lucconius', 'grain', 'colonist'], ['Quintus Severius', 'wine', 'colonist'], ['Publius Attius', 'fish', 'colonist'], ['Lucius Cusseius', 'iron', 'colonist'], ['Titus Vibius', 'cloth', 'colonist'], ['Gaius Julius', 'wool', 'native']],
+    name: 'Equestris · Caesar’s horsemen on Lake Lemannus', geography: 'Colonia Iulia Equestris · between the Jura and Lake Lemannus',
+    office: 'duumvir', officeName: null, profile: 'citizen-colony', italy: false, coastal: false, navigation: 'fluvial', romeDays: 21, fever: 0,
+    herds: [90, 30, 140], neighbors: ['Genava', 'Eburodunum', 'Vesontio', 'Octodurus'], climate: 'wet',
+    initial: { treasury: 3300, grain: 2800, timber: 580, stone: 240 }, routes: [['river', 850, 2], ['road', 420, 3], ['road', 360, 5], ['road', 300, 5]],
+    source: 'https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+4.106', authority: 'Pliny, Natural History 4.106',
+    interpretation: 'Pliny lists two Roman colonies in this part of Gaul, Equestris and Raurica, and gives no dates. The full name, Colonia Iulia Equestris, points to Caesar, and the land between the Jura and the lake had been taken from the Helvetii. Modern accounts put the founding between 50 and 44 BCE, most of them at 46 to 44. The game takes 45. Equestris means “of the horsemen”, so the first settlers are thought to have been cavalry veterans; where they came from and how many there were is nowhere recorded. The town is Nyon in Switzerland. Its Celtic name, Noviodunum, is first written down about 400 CE.',
+    map: { town: [29, 30], ops: [
+      ['sea', 's', 39, 1.2, 9, -1.1], ['blob', 'hill', 3, 2, 15, 10, 1], ['blob', 'hill', 1, 16, 5, 8, 1], ['blob', 'forest', 13, 9, 12, 5, 1], ['blob', 'forest', 5, 24, 5, 6, 1], ['blob', 'forest', 38, 5, 6, 3, 1],
+      ['river', 'x', 14, .3, 1, 9, 2, 0, 46], ['river', 'x', 31, .72, .8, 9, 2, 0, 24],
+      ['rect', 'field', 20, 10, 34, 17, .9], ['rect', 'field', 38, 9, 50, 15, .8], ['rect', 'field', 3, 48, 11, 56, .8], ['rect', 'field', 12, 27, 18, 34, .8], ['rect', 'field', 18, 43, 24, 47, .7],
+      ['hilltown', 7, 3, [[18, 31], [29, 19], [27, 41], [39, 27]], [3, 2, 3, 3], 1.2], ['core', [1, 0], [-1, -4], [-1, 0], [1, 4], [3, -1]],
+      ['lane', 18, 31, 0, 19], ['lane', 29, 19, 24, 0], ['lane', 27, 41, 8, 60], ['lane', 39, 27, 61, 2], ['lane', 35, 31, 36, 32], ['put', 36, 33, 'landing'],
+      ['farms', 21, 11, 5, 6], ['estates', 2, 9, 52, 57]] },
+    title: { region: 'Lake Lemannus · below the Jura', at: [6.239, 46.382], icon: 'shield', label: 'right', tags: [['military', 'Caesar’s old horsemen'], ['water', 'A lake like a sea'], ['mountain', 'Between the Jura and the Alps']],
+      blurb: 'Caesar has given his horsemen land that the Helvetii burnt, rebuilt at his order, and have now lost. The lake is at the door, and there is snow on both sides of it.' },
+    briefing: [['military', 'Make farmers of horsemen', 'Each man has a lot, a deed and a horse that has never pulled a plough. Somebody has to show both of them how it is done.'], ['people', 'Live on Helvetian land', 'The people who farmed here burnt their villages in 58 and were sent home by Caesar to build them again. They are your neighbours now, and your ploughmen.'], ['road', 'Hold the door to Gaul', 'One road runs between the mountain and the lake. Whoever goes from the Province to the Rhine passes under your wall, or would if you had one.']],
+    landscape: { scenery: ['lake', 'snow'], name: 'Equestris · terrace, lake and mountain', landform: 'Terrace above a lake · foot of the Jura', waterLabel: 'Lacus Lemannus', sanctuary: 'Temple on the terrace', clusters: ['Lakeside farms', 'Farms on the road to Genava', 'Farms under the mountain', 'Forest pastures'], palette: { land: '#8fa76a', roof: '#a5694a', water: '#5a8fa6' }, caption: 'Equestris on its terrace above Lake Lemannus, the long wall of the Jura behind it and the Alps across the water.' },
+    region: { bounds: [5.3, 45.8, 7.5, 47.35], rivers: [[[7.5, 46.285], [7.36, 46.23], [7.2, 46.17], [7.07, 46.11], [7.0, 46.21], [6.95, 46.28], [6.88, 46.39]], [[6.15, 46.205], [6.05, 46.17], [5.9, 46.11], [5.82, 46.06], [5.8, 45.95], [5.78, 45.87], [5.62, 45.8]], [[6.2, 46.71], [6.34, 46.9], [6.6, 47.05], [6.84, 47.15], [6.97, 47.3], [6.85, 47.35]], [[6.5, 47.35], [6.3, 47.32], [6.02, 47.24], [5.6, 47.1], [5.33, 46.96]]], riverNames: [['Rhodanus', 7.2, 46.25], ['Dubis', 6.5, 47.08]], seas: [['Lacus Lemannus', 6.5, 46.44]], peaks: [['Iura', 6.05, 46.43, 2], ['Alpes Poeninae', 7.17, 45.87, 3]] },
+    lessons: { years: 4, goals: [['residents', 620], ['fed', 85], ['works', ['warehouse', 'fishery']], ['reserve', 2800]] },
+    patron: 'Gaius Julius Caesar', icon: 'shield', folk: 'Helvetii',
+    peoples: [{ name: 'Helvetii', from: 1, strength: 40, stance: 'truce', note: 'In 58 BCE they burnt their towns and villages and set out for the ocean. Caesar beat them and sent home the third that was left, to build again (Gallic War 1.5, 1.28–29).' }, { name: 'Allobroges', from: 0, strength: 45, stance: 'friendly', note: 'Genava at the end of the lake is their last town (Gallic War 1.6).' }, { name: 'Sequani', from: 2, strength: 40, stance: 'truce', note: 'The people beyond the Jura. The best salt pork in Rome comes from them (Strabo 4.3.2).' }, { name: 'Veragri', from: 3, strength: 30, stance: 'hostile', note: 'They hold the road over the Poenine Alps, and merchants pay heavily to use it. In 57 they drove one of Caesar’s legions out of Octodurus (Gallic War 3.1–6).' }],
+  },
 });
 /**
  * The later opening a campaign was started in (`options.era`, an index into the town's `eras`), or null for the

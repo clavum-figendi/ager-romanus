@@ -58,6 +58,8 @@ export const BUILDING_WAYS = Object.freeze({
   buthrotum: way({ core: 'adobe', foot: 'polygon', damp: .6, arch: 'corinthian', stuff: { rubble: .12, stone: .1 }, plain: { pastas: 6, row: 1, hipped: 1, cottage: 1 }, rich: { pastas: 4, atrium: 1 } }, GREEK),
   // Aleria: a hill of pebbles bound in clay. Cobble footings and mud brick, timber from the mountains, and tile; the oldest wall used the same three things.
   aleria: way({ core: 'adobe', rock: 'cobble', damp: .4, cover: { tile: 7, thatch: 2, shingle: 1 }, stuff: { adobe: .16, rubble: .12 }, poor: { cottage: 5, row: 2, drystone: 1 }, plain: { row: 3, angled: 3, storeyed: 1, cottage: 1 }, rich: { atrium: 2, hipped: 2 } }, ITALIC),
+  // Equestris: field stones from the glaciers for footings, wattle and clay on timber above, and shingles split from the firs of the Jura. Tiles came with the stone town a generation later.
+  equestris: way({ core: 'daub', rock: 'cobble', damp: 1, steep: 1.35, cover: { shingle: 6, thatch: 4, tile: 1 }, stuff: { daub: .5, rubble: .1 }, dados: [NONE, NONE, NONE, OX, NONE, RED, NONE, NONE], poor: { longhouse: 5, cottage: 3 }, plain: { longhouse: 3, framed: 4, row: 2, cottage: 1 }, rich: { framed: 3, hipped: 2, atrium: 1 } }, ITALIC),
   // Sinope: a Greek city in a rainy land of timber, which shipped its red tiles all round the Black Sea.
   sinope: way({ core: 'daub', rock: 'schist', damp: .9, steep: 1.2, cover: { tile: 8, shingle: 3 }, stuff: { wood: .16 }, arch: 'laconian', plain: { pastas: 4, framed: 3, row: 2, storeyed: 1 }, poor: { cottage: 4, framed: 2 } }, GREEK)
 });

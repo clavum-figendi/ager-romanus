@@ -3,7 +3,7 @@
  "pack": "Ager-Romanus-Audio",
  "mappedAgainst": "73da11e",
  "received": "2026-12-26",
- "origin": "63 generated recordings edited for this game. Corinth's town bed is a separate mix of the Italia and Paestum recordings with courtyard, market, pottery, linen and fountain details from the same pack.",
+ "origin": "63 generated recordings edited for this game. Corinth's town bed is a separate mix of the Italia and Paestum recordings with courtyard, market, pottery, linen and fountain details from the same pack. The bed of Equestris is mixed from beds and details of this pack and the cart of assets/street.",
  "encoding": "Ogg Vorbis, 48 kHz stereo, as supplied. The original MP3 alternatives under mp3/ are for the hosted build. WAV masters are omitted.",
  "clips": {
   "ar-town-ostia": {
@@ -453,6 +453,13 @@
    "seconds": 48,
    "loop": true,
    "sha256": "82acb212942688ac9a29e1d827e69669931ed0601d6ab0d3a9e69ef3aa3eecb3"
+  },
+  "ar-town-equestris": {
+   "title": "Horses by the Water",
+   "file": "town/equestris.ogg",
+   "seconds": 48,
+   "loop": true,
+   "sha256": "f343bee659d5d789c00ac5d3246e9a6ca1d6110b9048b688d0bd7059f7b1ed5a"
   }
  }
 }

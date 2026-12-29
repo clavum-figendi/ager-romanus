@@ -14,7 +14,7 @@ const CITY_SCORE={
 };
 /** Pieces that belong to one country: heard only in the towns named, and on the title screen. A piece not listed is heard everywhere. */
 const GREEK_TOWNS=['copia','buthrotum','paestum','brundisium','agyrium','corinth','sinope','puteoli'];
-const GALLIC_TOWNS=['placentia','aquileia','narbo','lugdunum'];
+const GALLIC_TOWNS=['placentia','aquileia','narbo','lugdunum','equestris'];
 export const MUSIC_PLACES=Object.freeze({
  'five-beat-paean':['copia','buthrotum'],'three-pipes':['turris'],'two-horns':['aleria'],macra:['luna'],pelodes:['buthrotum'],
  celtica:GALLIC_TOWNS,carnyx:GALLIC_TOWNS,helen:GREEK_TOWNS,seikilos:GREEK_TOWNS,'seikilos-sung':GREEK_TOWNS,'seikilos-midi':GREEK_TOWNS,'delphic-hymn':GREEK_TOWNS,

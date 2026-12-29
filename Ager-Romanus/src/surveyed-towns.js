@@ -377,11 +377,32 @@ function aleria(s, works) {
   s.allot().settle(works, { landing: [[70, 40]], tower: [[84, 45]] });
 }
 
+// Equestris. A flat-topped hill on the north shore of Lake Lemannus, some thirty metres above the water and three hundred
+// paces from it. A stream runs in a ravine on either side: the Asse to the north and east, the Cossy to the south-west. The
+// shore runs from south-west to north-east, and across the lake stand the hills of the Allobroges with the Alps behind them.
+// To the north-west the plain climbs for two hours' walk to the foot of the Jura, which is wooded from end to end. One road
+// runs along the shore from Genava, another under the mountain, and a third goes up to the pass. The streets and the forum
+// lie where the later town had them, for of the first settlement hardly anything has been found; no town wall is known. The
+// lots are squared to a survey traced in the country towards Genava, whose date is not certain.
+const LEMANNUS = [[12, 95], [18, 93], [24, 90], [30, 87], [36, 80], [42, 67], [48, 57], [54, 48.5], [60, 41], [66, 35], [72, 31], [78, 27], [84, 25], [90, 23], [95, 21]];
+function equestris(s, works) {
+  const shore = x => { const i = Math.max(1, LEMANNUS.findIndex(([u]) => u >= x)), [[a, b], [c, d]] = [LEMANNUS[i - 1], LEMANNUS[i]]; return x < a ? 99 : b + (d - b) * (x - a) / (c - a); }, across = (x, y) => (x - 78) / 17 + (y - 94) / 20 > .15;
+  s.water((x, y) => y > shore(x) + s.n(x, y, 9, 1.1) && !across(x, y)).cover('hill', across, [0]).cover('forest', (x, y) => across(x, y) && s.n(x, y, 6, 1) > -.2, ['hill'])
+    .cover('hill', (x, y) => ((x - 43) / 10.4) ** 4 + ((y - 41.8) / 9.8) ** 4 < 1 && y < shore(x) - 1.5, [0]).cover('hill', (x, y) => x * .8 + y < 22 + s.n(x, y, 13, 5), [0])
+    .river([[0, 20], [14, 24], [26, 27], [38, 30], [50, 33], [60, 38], [66, 42]], 1.5, .3).river([[16, 41], [25, 46], [32, 52], [39, 57], [44, 62], [47, 63]], 1.8, .2).river([[0, 52], [12, 60], [22, 70], [31, 77], [36, 84]], 1.6, .4).river([[42, 0], [56, 9], [70, 16], [82, 21], [91, 25]], 1.6, .4);
+  // The roads ford the small streams; the Promenthouse has neither ford nor bridge yet.
+  s.cover('grass', (x, y) => [[57, 36], [42.5, 31], [11.5, 23.5], [34.5, 55], [25, 71]].some(([u, v]) => Math.hypot(x - u, y - v) < 1.9), ['water']);
+  const t = s.town({ x: 36, y: 36, cols: 4, rows: 3, forum: [2, 1], shape: (x, y) => ((x - 42.5) / 8.6) ** 4 + ((y - 42) / 7.4) ** 4 <= 1.1 && y < shore(x) - 3 });
+  s.road(t.gate('s', .3), [36, 54], [29, 64], [19, 79], [8, 95]).road(t.gate('e', .3), [60, 33], [71, 26], [83, 19], [95, 12]).road(t.gate('n', .4), [40, 25], [30, 13], [21, 0]).road([0, 30], [16, 18], [30, 13], [52, 0]).road(t.gate('w', .5), [27, 43], [10, 34], [4, 28]).road(t.gate('e', .7), [54, 47]);
+  s.band('forest', [[0, 24], [10, 14], [26, 0]], 9, .5, [0]).woods((x, y) => x * .8 + y < 34, .6).fields((x, y) => !across(x, y) && x * .8 + y > 30, { pitch: 7, ox: 3, oy: 4, fallow: .22, waste: .34 }).woods((x, y) => !across(x, y), .34);
+  s.allot((x, y) => !across(x, y)).settle(works, { landing: [[54, 48]], fishery: [[64, 36]] });
+}
+
 const PLANS = Object.freeze({
   colony: ostia, harbor: ostia, 'wartime-218': ostia, 'sicily-agyrium': agyrium, 'cosa-218': cosa, 'fregellae-209': fregellae, 'alba-fucens-303': albaFucens,
   'paestum-273': paestum, 'placentia-218': placentia, 'brundisium-244': brundisium, 'aquileia-181': aquileia, 'tarraco-218': tarraco, 'puteoli-194': puteoli,
   'carteia-171': carteia, 'narbo-118': narbo, 'corinth-44': corinth, 'carthage-122': carthage, 'palma-123': palma, 'sinope-45': sinope, 'lugdunum-43': lugdunum,
-  'luna-177': luna, 'copia-193': copia, 'turris-41': turris, 'buthrotum-43': buthrotum, 'aleria-81': aleria
+  'luna-177': luna, 'copia-193': copia, 'turris-41': turris, 'buthrotum-43': buthrotum, 'aleria-81': aleria, 'equestris-45': equestris
 });
 /** Openings whose ground differs from the same town’s at another date, by the year they begin. */
 const AT = Object.freeze({ 'cosa-218': { 197: cosaRefounded } });
@@ -405,7 +426,7 @@ const PURSES = {
   'fregellae-209': [90, 110, 120, 110], harbor: [110, 100, 120, 100], 'lugdunum-43': [105, 90, 110, 130], 'narbo-118': [95, 100, 130, 110],
   'paestum-273': [90, 105, 115, 100], 'palma-123': [85, 85, 100, 80], 'placentia-218': [65, 70, 60, 80], 'puteoli-194': [120, 100, 150, 90],
   'sicily-agyrium': [80, 65, 100, 130], 'sinope-45': [85, 90, 140, 90], 'tarraco-218': [80, 90, 130, 95], 'wartime-218': [60, 75, 80, 90],
-  'luna-177': [105, 110, 75, 95], 'copia-193': [95, 110, 85, 115], 'turris-41': [75, 80, 125, 75], 'buthrotum-43': [85, 90, 125, 100], 'aleria-81': [90, 100, 110, 95],
+  'luna-177': [105, 110, 75, 95], 'copia-193': [95, 110, 85, 115], 'turris-41': [75, 80, 125, 75], 'buthrotum-43': [85, 90, 125, 100], 'aleria-81': [90, 100, 110, 95], 'equestris-45': [95, 105, 85, 105],
 };
 /** Writes a town's stone, building season, purses and supply rule into a scenario's initial state, unless it sets its own. */
 export function openGround(initial, parcels, id) {

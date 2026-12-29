@@ -58,7 +58,7 @@ const UNSETTLED=new Set(['founding','headless','scipios','leaderless','commander
 export function forumPlan(place,{camp=false,years=0,phase=null}={}){
  if(['corinth','agyrium','sinope','paestum','buthrotum'].includes(place))return 'stoa';
  if(place==='carthage'||place==='carteia')return 'port';
- if(camp||(phase?UNSETTLED.has(phase):['placentia','palma','lugdunum','narbo','luna','turris','aleria'].includes(place)&&years<10))return 'camp';
+ if(camp||(phase?UNSETTLED.has(phase):['placentia','palma','lugdunum','narbo','luna','turris','aleria','equestris'].includes(place)&&years<10))return 'camp';
  if(COMITIUM_FORUM.includes(place))return 'comitium';
  return ['aquileia','puteoli','ostia','tarraco','brundisium'].includes(place)?'landing':'shops';
 }

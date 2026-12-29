@@ -32,7 +32,7 @@ test('all surveyed starts support local lots and actual cart paths',()=>{
   assert.ok(command(w,order()).ok,scenario);assert.equal(paid-w.treasury,q.fee);
   advance(w,8);validateWorld(w);assert.ok(!commission(w));assert.ok((q.good==='tools'?w.stats.resourceProduced.tools:w.stats.commodityProduced[q.good])>=q.qty);
  }
- assert.equal(seen.size,23);
+ assert.equal(seen.size,24);
 });
 test('orders lock quantities, transfer coin, consume materials once and survive save and replay',()=>{
  const w=make(),timber=w.timber,g=w.society.groups.find(g=>g.cohort===2),before=g.wealth;

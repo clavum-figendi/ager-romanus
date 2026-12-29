@@ -31,7 +31,7 @@ test('every new campaign opens with allotted lots and hills that can feed a quar
 
 test('promises to settle households need lanes, and lanes are enough', () => {
   const settling = Object.entries(mandates).flatMap(([id, [, ...paths]]) => paths.flatMap(([, ...goals], i) => { const at = goals.indexOf('homes'); return at < 0 ? [] : [[id, i + 1, at / 2]]; }));
-  assert.equal(settling.length, 7);
+  assert.equal(settling.length, 8);
   for (const [scenario, choice, goal] of settling) {
     const homes = w => pledgeStatus(w, choice).targets[goal], idle = homes(months(startCampaign(scenario), 24)), served = homes(months(lanes(startCampaign(scenario)), 24));
     assert.ok(idle.value > 0 && idle.value < idle.target, `${scenario}: ${idle.value} of ${idle.target} with nothing done`);

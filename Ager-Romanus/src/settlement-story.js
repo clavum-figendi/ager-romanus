@@ -59,6 +59,7 @@ const HEIRS = {
   // Sulla died in 78 (Appian, Civil Wars 1.105; Plutarch, Sulla 37). Faustus, still a child then, was killed after Thapsus in 46 (Suetonius, Caesar 75).
   // New settlers came under Caesar, as the colony’s later title Iulia shows; that he took over its patronage is inferred.
   'aleria-81': [[78, 'Faustus Cornelius Sulla', 'Lucius Cornelius Sulla has died at his house by Cumae. His colonies pass to his son Faustus, who is still a boy.'], [46, 'Gaius Julius Caesar', 'Faustus Sulla fought on the losing side in Africa and has been killed. The colony looks to Caesar now, like everybody else.'], [44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
+  'equestris-45': [[44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
   'carthage-122': [[44, 'Gaius Julius Caesar', 'Caesar has ordered Carthage founded again. The colony is his.'], [44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
 };
 const PRAENOMINA = ['Gaius', 'Lucius', 'Marcus', 'Publius', 'Quintus', 'Gnaeus', 'Titus', 'Aulus'];

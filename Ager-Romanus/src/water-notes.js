@@ -23,5 +23,6 @@ export const waterNotes={
  copia:['Between two rivers','Water stands close under the plain. Wells are easy to dig here and easy to foul when a river is out.'],
  turris:['River and limestone','The river runs below the town and the limestone holds rain in hollows. The aqueduct belongs to the later city.'],
  buthrotum:['Foot of the hill','Fresh water rises under the hill beside the sanctuary. The lake and the channel are too salt to drink.'],
- aleria:['Top of the plateau','The river runs below the hill and the lagoon is salt. Up here people drink from wells and cisterns.']
+ aleria:['Top of the plateau','The river runs below the hill and the lagoon is salt. Up here people drink from wells and cisterns.'],
+ equestris:['Top of the terrace','Two streams run in ravines on either side, and the lake lies below. Up here people drink from wells. The channel from the springs at Divonne belongs to the empire.']
 };

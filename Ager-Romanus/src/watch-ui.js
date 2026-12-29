@@ -31,7 +31,8 @@ export const localBrief=Object.freeze({
  copia:'The plain between the Crathis and the Sybaris is nearly flat, and both rivers flood it. The older cities lie deep under their mud.',
  turris:'The settlement faces north over the gulf, east of the river mouth. A shallow lagoon lies behind the beach towards the east.',
  buthrotum:'The town fills a low hill with water on three sides. The channel below it joins Lake Pelodes to the strait of Corcyra.',
- aleria:'The town holds the north end of a low plateau. The Rhotanus bends round its foot on two sides, and a salt lagoon lies behind the beach to the north-east.'
+ aleria:'The town holds the north end of a low plateau. The Rhotanus bends round its foot on two sides, and a salt lagoon lies behind the beach to the north-east.',
+ equestris:'The town stands on a flat-topped hill above the lake, with a stream in a ravine on either side. The Jura shuts the whole north-west.'
 });
 const labels={fire:'Fire',flood:'High water',fever:'Fever'};
 export const watchAvailable=w=>Object.keys(duties).some(k=>canPost(w,k));

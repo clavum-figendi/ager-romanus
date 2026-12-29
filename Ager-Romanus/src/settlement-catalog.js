@@ -181,6 +181,7 @@ export const PLACE_COORDINATES = Object.freeze({
   'Turris Libisonis': [8.396, 40.837], Carales: [9.11, 39.215], Olbia: [9.5, 40.923], Bosa: [8.498, 40.299], Tibula: [9.189, 41.241],
   Buthrotum: [20.021, 39.746], Phoenice: [20.059, 39.913], Corcyra: [19.907, 39.608], Ambracia: [20.985, 39.161],
   Aleria: [9.51, 42.102], Mariana: [9.496, 42.539], Venicium: [9.175, 42.237], Populonium: [10.49, 42.99],
+  Equestris: [6.24, 46.382], Eburodunum: [6.64, 46.783], Vesontio: [6.028, 47.237], Octodurus: [7.074, 46.101],
   Sinope: [35.15, 42.03], Amisus: [36.33, 41.29], Amastris: [32.38, 41.75], 'Heraclea Pontica': [31.42, 41.28], Amaseia: [35.83, 40.65],
 });
 

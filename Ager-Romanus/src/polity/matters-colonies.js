@@ -4,7 +4,7 @@ import { tale } from './tales.js';
 import { at, during, season } from './tale-kit.js';
 
 const luna = at('luna-177'), plain = at('copia-193'), war = at('copia-72');
-const gulf = at('turris-41'), ford = at('aleria-81'), lake = at('buthrotum-43');
+const gulf = at('turris-41'), ford = at('aleria-81'), lake = at('buthrotum-43'), riders = at('equestris-45');
 const choice = (id, label, result, support, oppose) =>
   o(id, label, result, { leans: { [support]: 8, [oppose]: -5 } });
 function scene(when, place, source, title, text, options, dated = false) {
@@ -139,4 +139,25 @@ export const COLONIES = Object.freeze({
     'A woman asks to have her freedom cut into the stone beside the names of the others. The stonecutter says there is room if he writes small.', [
       choice('stone', 'Find room beside the others', 'She traces each Greek letter with a finger.', 'freed', 'landed'),
       choice('roll', 'Enter her name in the new register', 'She asks the clerk to read the name back to her.', 'new', 'old')]),
+
+  'equi-meadow': scene(season(riders, 21, 200), 'The common meadow', 'Pliny 4.106. That the first settlers were horsemen is read from the name.', 'What the horse was given',
+    'A rider has sold his lot and kept his horse. He says that Caesar gave the land to the two of them, and that the horse never agreed to the sale. It is in the common meadow, eating its half.', [
+      choice('graze', 'Let the horse graze', 'By evening it has brought two friends.', 'veterans', 'smallholders'),
+      choice('hay', 'Have him buy his hay', 'He pays, and wants it written down as the horse’s money.', 'smallholders', 'veterans')]),
+  'equi-stakes': scene(season(riders, 40, 230), 'The landing', 'Caesar, Gallic War 1.8, on the wall from the lake to the Jura.', 'Old stakes',
+    'Two boats have come from Genava with oak stakes, cheap. A centurion knows them. He drove them in himself, when Caesar shut the Helvetii out with nineteen miles of wall. The buyer is one of the Helvetii, and needs a fence.', [
+      choice('sell', 'Let him have them', 'He sets them with the points up. The centurion comes to correct the spacing.', 'old', 'veterans'),
+      choice('keep', 'Buy them for the common meadow', 'The horses look over the top.', 'veterans', 'old')]),
+  'equi-hams': scene(season(riders, 100, 300), 'The road over the Jura', 'Strabo 4.3.2, on the salt pork of the Sequani.', 'Hams for Rome',
+    'Eleven mules have come down from the pass with hams for Rome. One load smells. The Sequanian says that it smelt when he left home, and that this is what the Romans pay for.', [
+      choice('pass', 'Send it on as it is', 'A month later a merchant writes for more of the same.', 'traders', 'new'),
+      choice('salt', 'Have it salted again', 'It tastes of nothing now, and is praised for keeping so well.', 'new', 'traders')]),
+  'equi-tolls': scene(season(riders, 120, 260), 'The inn by the landing', 'Caesar, Gallic War 3.1, and Strabo 4.6.7, on the tolls of the passes.', 'What the pass costs',
+    'A merchant has come over the Alps from Italy. He paid the Salassi, then the Veragri, and then a man who said that he was neither. He would like the last payment back, and has come to the first Roman town he saw.', [
+      choice('letter', 'Write to the governor for him', 'The answer asks for a description of the man.', 'traders', 'old'),
+      choice('board', 'Put the prices up on the landing', 'The next one pays the same, and is less surprised.', 'old', 'traders')]),
+  'equi-figs': scene(season(riders, 60, 280), 'The market', 'Pliny 12.5, on Helico the smith.', 'Helico’s figs',
+    'A smith has come home from Rome with dried figs, oil and wine. The old men call him Helico, after one who did the same long ago, and who is said to have set all Gaul marching on Italy. He asks for a stall.', [
+      choice('stall', 'Give him one', 'He has sold out by noon. Nobody marches.', 'traders', 'landed'),
+      choice('buy', 'Buy the figs for the riders', 'One of them bites into his and says the name of his village.', 'veterans', 'traders')]),
 });

@@ -41,6 +41,7 @@ export const OPENINGS = {
   'turris-41': ['grain', 'The river mouth', 'Three buyers', '“One Caesar, one Pompeius, one Antony, and every one of them eats bread. Buy now, and sell to whoever lands.”'],
   'buthrotum-43': ['fish', 'The channel', 'When the water turns', '“It runs in and then it thinks better of it. That’s when you want to be standing there with a net. I know the man who is.”'],
   'aleria-81': ['timber', 'The river mouth', 'Masts', '“Rome sent twenty-five ships here once to found a city. They broke their masts on the trees and went home. That’s in a book. So let’s sell them the trees.”'],
+  'equestris-45': ['oil', 'The landing on the lake', 'Figs, grapes, oil', '“A smith of the Helvetii went to work at Rome once, and came home with dried figs, oil and wine. They say that half of Gaul set out for Italy when it had tasted them. I would rather bring them the oil.”'],
   'agyrium-73': ['grain', 'The Sicilian uplands', 'After the tenth', '“The collectors have had their tenth and more. Come to the agora. There’s barley enough left for the hill farms.”'],
   'generated-citizen-194': ['timber', 'The new allotments', 'The first door', '“My daughter wants to sleep behind a door again. Every other family here will want one too. Let us buy boards.”'],
   'generated-citizen-184': ['tiles', 'At the kiln', 'A roof before the rain', '“My cousin has put his name down for Pisaurum. He can have my tent as soon as I have a roof. Will you go halves on these tiles?”'],

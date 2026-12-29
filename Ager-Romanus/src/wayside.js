@@ -91,7 +91,8 @@ const LOCAL = {
   corinth: { grass: { stelai: 2, ruin: 6, herm: 1 }, hill: { ruin: 2, quarry: 1 } }, carthage: { grass: { tophet: 2, ruin: 7 }, hill: { ruin: 4 } }, sinope: { grass: { stelai: 2, herm: 1 }, forest: { sawpit: 3 } },
   luna: { grass: { statuestele: 1, tombs: 1 }, hill: { terraces: 2, fold: 3 }, forest: { clamp: 2 }, marsh: { reedhut: 2 } }, copia: { grass: { ruin: 5, stelai: 1, tombs: 1 }, marsh: { reedhut: 3 } },
   turris: { grass: { nuraghe: 3, saltstacks: 1 }, hill: { nuraghe: 6, fold: 3 }, forest: { nuraghe: 1 }, marsh: { reedhut: 3 } }, buthrotum: { grass: { stelai: 2, herm: 1, fold: 1 }, hill: { terraces: 2, fold: 4 }, marsh: { reedhut: 4 } },
-  aleria: { grass: { beehives: 2 }, hill: { tumulus: 2, beehives: 3, fold: 4 }, forest: { clamp: 3, sawpit: 2, beehives: 1 }, shore: { saltstacks: 2 }, marsh: { reedhut: 3 } }
+  aleria: { grass: { beehives: 2 }, hill: { tumulus: 2, beehives: 3, fold: 4 }, forest: { clamp: 3, sawpit: 2, beehives: 1 }, shore: { saltstacks: 2 }, marsh: { reedhut: 3 } },
+  equestris: { grass: { hayrack: 4, barrow: 1, beehives: 1 }, hill: { hayrack: 1, fold: 2, quarry: 1 }, forest: { clamp: 3, sawpit: 3, barrow: 1 }, marsh: { reedhut: 2 } }
 };
 const pick = (shares, draw) => { let left = draw * Object.values(shares).reduce((n, w) => n + w, 0); for (const [name, w] of Object.entries(shares)) if ((left -= w) < 0) return name; return null; };
 /** Calls `put(name, seed, x, z, turn, id)` for every wayside thing of the map. `free` tells whether a parcel lies open. */

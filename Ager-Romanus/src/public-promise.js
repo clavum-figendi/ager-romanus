@@ -47,6 +47,7 @@ export const mandates = {
   'turris-41': ['Whose corn is it?', ['Fill the barns','grain',4500,'fed',92], ['Load the ships','sold',300,'received',1200]],
   'buthrotum-43': ['Two peoples, one channel', ['Share the town','people',65,'council',60], ['Work the water','sold',300,'works',14]],
   'aleria-81': ['Soldiers with ploughs', ['Settle the lots','homes',4,'grain',4500], ['Open the river port','sold',300,'works',14]],
+  'equestris-45': ['A lot for every rider', ['Settle the lots','homes',4,'grain',4500], ['Trade across the lake','sold',300,'works',14]],
 };
 
 /** The question of a town and its two ways: a governed town’s are those of its own year (aims.js), unless its house once gave its word on the older ones. */

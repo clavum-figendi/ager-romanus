@@ -13,7 +13,7 @@ const PLANTED = Object.freeze({ vines: 3, olives: 7 });
  * The day the district farms reap, counted from 1 March. Africa and Greece begin in late May, Italy in June, the Po plain at
  * the end of it, the mountains and Gaul in July (general; the days of each place are inferred from its climate).
  */
-const HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, sinope: 130, lugdunum: 134, 'alba-fucens': 142 });
+const HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, sinope: 130, lugdunum: 134, equestris: 138, 'alba-fucens': 142 });
 export const harvestDay = w => HARVEST[w.geography?.placeId] ?? 115;
 export const untilHarvest = w => { const n = harvestDay(w) - w.day % YEAR; return n > 0 ? n : n + YEAR; };
 /** What may be written to a steward: what it does this year, and what it does to the ground. */

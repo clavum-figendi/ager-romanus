@@ -12,8 +12,8 @@ import { CHARTERS, yearsOf } from '../src/founding.js';
 test('the chronology leads to every government and founding date, with its own office, place, plate and first business', () => {
   const rows = openingList(), found = [];
   assert.deepEqual(new Set(rows.map(r => r.id)), new Set(RECORDS.map(r => r.id)));
-  assert.equal(rows.filter(r => !r.founding).length, 39);
-  assert.equal(new Set(rows.filter(r => !r.founding).map(r => r.place)).size, 23);
+  assert.equal(rows.filter(r => !r.founding).length, 40);
+  assert.equal(new Set(rows.filter(r => !r.founding).map(r => r.place)).size, 24);
   for (const [i, row] of rows.entries()) {
     const { id, scenario, era, year, founding } = row, record = recordFor(row, year);
     assert.ok(row.town && row.role && row.region && row.title && row.text && openingPicture(row), id);

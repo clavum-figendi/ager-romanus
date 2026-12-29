@@ -298,7 +298,7 @@ const LOAD = [10, 60];
 const HEAVY = new Set(['clay']);
 /** What does not grow at a place. The olive freezes on the plain of the Po and at Lugdunum; vines were hardly known there before the Empire, and wine came up the river in jars (Diodorus 5.26). */
 const NORTH = 44.3;
-export const grows = (w, crop) => { const place = PLACE_COORDINATES[TOWNS[w.options.scenario]]; return !place || (crop === 'olives' || crop === 'oil' ? place[1] < NORTH : crop !== 'grapes' && crop !== 'wine' || w.options.scenario !== 'lugdunum-43'); };
+export const grows = (w, crop) => { const place = PLACE_COORDINATES[TOWNS[w.options.scenario]]; return !place || (crop === 'olives' || crop === 'oil' ? place[1] < NORTH : crop !== 'grapes' && crop !== 'wine' || !['lugdunum-43', 'equestris-45'].includes(w.options.scenario)); };
 /** Wine and oil that the farms of the territory press themselves and will sell in a month: the large ones a load, the small ones a jar here and there. Game values. */
 const pressedOnFarms = (w, k) => ['wine', 'oil'].includes(k) && grows(w, k) ? w.country.reduce((n, d) => n + d.households.estates * 2 + Math.floor(d.households.neighbours / 6), 0) : 0;
 /** Bought at a farm gate and carted in. The money stays with the families whose land it is. */

@@ -10,11 +10,11 @@ import { scenarios } from '../tools/start-campaign.mjs';
 
 const data = JSON.parse(readFileSync(RECORDS, 'utf8')), START = { colony: 240, harbor: 240, 'wartime-218': 218, 'sicily-agyrium': 73, 'generated-colony': 194 };
 
-test('all 40 openings have a constitution of their own', () => {
+test('all 41 openings have a constitution of their own', () => {
   const openings = scenarios.flatMap(s => [START[s] ?? TOWNS[s].start, ...(TOWNS[s]?.eras ?? []).map(e => e.start)].map(year => [s, year]));
-  assert.equal(openings.length, 40);
+  assert.equal(openings.length, 41);
   const ids = openings.map(([scenario, year]) => { const r = recordFor({ scenario }, year); assert.ok(r, `${scenario} in ${year}`); return r.id; });
-  assert.equal(new Set(ids).size, 40);
+  assert.equal(new Set(ids).size, 41);
   assert.equal(recordFor({ scenario: 'generated-colony', founding: { charter: 'latin' } }, 194).status, 'latin-colony', 'an imagined colony keeps the charter it was founded under');
   assert.equal(recordFor({ scenario: 'generated-colony', founding: { charter: 'citizen' } }, 194).status, 'roman-colony');
 });

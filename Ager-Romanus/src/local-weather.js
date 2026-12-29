@@ -26,7 +26,8 @@ export const climates={
  copia:place('Plain of the Crathis',[15,4,22,28],3,3,'The mountains to the west take most of the rain. Summers are long and dry, and the rivers bring down in winter what the plain missed.'),
  turris:place('Gulf of north-west Sardinia',[15,2,22,26],3,7,'The north-west wind blows here in every season. Rain comes from autumn to spring, and the summer is nearly dry.'),
  buthrotum:place('Coast of Chaonia',[22,5,34,42],2,5,'The mountains behind the coast wring heavy rain from the south-west wind in winter. From June to August there is hardly any.'),
- aleria:place('Plain of Aleria',[18,5,28,23],2,3,'Autumn storms come in from the south-east and break on the mountains behind, and both rivers rise in a night. From June to September the plain is hot and still.')
+ aleria:place('Plain of Aleria',[18,5,28,23],2,3,'Autumn storms come in from the south-east and break on the mountains behind, and both rivers rise in a night. From June to September the plain is hot and still.'),
+ equestris:place('Lake Lemannus',[30,26,30,28],1,1,'In winter a dry wind out of the north-east can blow down the whole length of the lake for days. In summer storms come over the mountain in the afternoon with little warning.')
 };
 const fallback=place('Local countryside',[22,10,25,28],2,6,'Low ground retains rain longer than exposed ridges.');
 export const profile=w=>climates[w?.geography?.placeId]??localSurvey(w)?.climate??fallback;

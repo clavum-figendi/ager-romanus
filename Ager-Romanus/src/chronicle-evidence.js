@@ -221,6 +221,14 @@ const anchors = {
   'atilius-squadron': ['plutarch', 'Pompey 26', 'Western Mediterranean', 'Plutarch gives the thirteen commands; the names are in Appian’s Mithridatic Wars (95). Florus (1.41) puts Atilius in the gulf of Liguria.'],
   'cotta-expelled': ['caesar', 'Civil War 1.30', 'Carales, Sardinia', 'Caesar does not mention Corsica, which went with Sardinia as one province.'],
   'corsica-held': ['appian', 'Civil Wars 5.67', 'Sardinia and Corsica', 'Appian names Corsica once, in passing. The month is inferred and the local effect invented.'],
+  'equestris-founded': ['pliny', '4.106', 'Nyon, Gallia Comata', 'Pliny gives the name Equestris and no date. Modern views put the founding between 50 and 44 BCE; 45 is this game’s choice, and that the settlers were cavalry is read from the name.'],
+  'gaul-stays-quiet': ['cicero', 'Letters to Atticus 14.1, 14.9', 'The Rhine and Rome', 'Cicero has it from Balbus, whose letter took three weeks. The day is reckoned back from that; the local effect is invented.'],
+  'raurica-founded': ['pliny', '4.106', 'Raurica, on the Upper Rhine', 'Pliny names the colony, and the epitaph of Plancus at Caieta (CIL X 6087) its founder. Neither gives a year; 44 BCE is the usual date. No trace of the first settlement has been found.'],
+  'plancus-marches': ['cicero', 'Letters to Friends 10.9, 10.11', 'The lower and middle Rhône', 'Plancus dates the crossing himself, to 26 April. That it closed roads near the lake is invented.'],
+  'brutus-drachma': ['strabo', '4.6.7', 'The country of the Salassi', 'Strabo gives the price and no month; the march is put after the battles of April. The effect on trade is invented.'],
+  'lugdunum-below': ['dio', '46.50', 'Lugdunum, Gaul', 'Dio makes the foundation a device to keep Lepidus and Plancus from joining Antony.'],
+  'brutus-killed': ['appian', 'Civil Wars 3.97–98', 'The country of the Sequani', 'Appian has him turn towards Aquileia. The summary of Livy (Periochae 120) has him killed by one of the Sequani, and the game follows it for the place. That men of the colony had ridden under him is inferred.'],
+  'messalla-firewood': ['strabo', '4.6.7', 'The country of the Salassi', 'Strabo gives no year; Dio puts Messalla’s command in 34 BCE. The closing of the pass is inferred.'],
   'no-tributum': ['plutarch', 'Aemilius 38; compare Pliny NH 33.56', 'Roman citizen tributum', 'The citizen tributum was suspended; provincial taxes went on.'],
 };
 freeze(anchors);

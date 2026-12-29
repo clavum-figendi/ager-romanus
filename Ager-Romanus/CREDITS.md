@@ -8,6 +8,7 @@
 
 - **Six street portraits, shop emblems and woven borders.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original AI-generated artwork made with OpenAI image generation.
 - **Ostia at dawn, painted towns, field weather, signal fires, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game, then cut, scaled and encoded for it.
+- **Views of Equestris.** [Ager Romanus contributors, with buildings and ground by Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Captured from the game’s own 3D view and worked over in code. The adapted art keeps its licence.
 - **Roman, Greek, Punic, Gallic and Iberian civilian buildings and regional ground textures.** [Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.
 
 ## Typefaces
@@ -26,7 +27,7 @@
 - **Carnyx.** [Kabuto 7](https://commons.wikimedia.org/wiki/File:Carnyx.ogg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Re-encoded as Ogg Vorbis.
 - **“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original compositions for paired strings, pipe and frame drum. Rendered with tools/render-town.py.
 - **“Song of Seikilos”.** The melody cut on the Seikilos stele (Tralles, first or second century CE) · [MIT](https://opensource.org/license/mit). The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.
-- **Twenty-four town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”).** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.
+- **Twenty-five town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”).** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.
 - **Paean in Fives, Three Pipes, Two Horns, Mist on the Macra and Pelodes at Dusk.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original instrumental music generated with OpenAI Sound. The Sardinian triple-pipe figure and Polybius 12.4 inspired the instrumentation. All melodies are invented.
 
 ## Field recordings and Foley

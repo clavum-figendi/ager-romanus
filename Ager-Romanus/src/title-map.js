@@ -37,14 +37,16 @@ function landPath() {
 const RIVERS = [
   [[12.3, 41.73], [12.45, 41.9], [12.6, 42.3], [12.5, 42.8], [12.3, 43.2]],
   [[12.5, 44.95], [11.5, 45.0], [10.5, 45.05], [9.5, 45.15], [8.0, 45.1], [7.6, 45.0]],
-  [[4.83, 43.35], [4.65, 43.9], [4.85, 44.9], [4.83, 45.75], [5.9, 46.2]],
+  [[4.83, 43.35], [4.65, 43.9], [4.85, 44.9], [4.83, 45.75], [5.9, 46.2], [6.15, 46.21]],
   [[0.8, 40.72], [0.55, 41.0], [0.3, 41.3], [0.0, 41.55], [-1.0, 41.9], [-2.4, 42.5]],
   [[-6.35, 36.8], [-6.0, 37.4], [-5.0, 37.7], [-4.0, 38.0], [-3.0, 38.0]],
   [[29.6, 45.2], [28.2, 45.3], [27.3, 44.1], [25.0, 43.7], [22.7, 44.5], [20.5, 44.8], [18.9, 45.5], [18.9, 46.9]],
   [[30.4, 31.45], [31.2, 30.1], [31.2, 29.9]], [[31.8, 31.5], [31.2, 30.1]],
 ];
+/** Lake Lemannus, out of which the Rhône runs. */
+const LAKE = [[6.15, 46.21], [6.24, 46.38], [6.42, 46.47], [6.6, 46.52], [6.84, 46.46], [6.93, 46.4], [6.7, 46.4], [6.45, 46.36], [6.25, 46.3]];
 // Lands, seas and great cities named for bearings: [text, lon, lat].
-const LANDS = [['Hispania', -4.2, 40.2], ['Gallia', 0.8, 44.7], ['Africa', 9.4, 35.2], ['Numidia', 3.0, 35.6], ['Illyricum', 17.4, 44.2], ['Macedonia', 22.3, 41.3], ['Asia', 29.3, 38.9], ['Pontus', 34.0, 40.6], ['Aegyptus', 27.2, 30.5], ['Cyrenaica', 22.6, 31.0]];
+const LANDS = [['Hispania', -4.2, 40.2], ['Gallia', 0.8, 44.7], ['Africa', 9.4, 35.2], ['Numidia', 3.0, 35.6], ['Illyricum', 18.1, 43.9], ['Macedonia', 22.3, 41.3], ['Asia', 29.3, 38.9], ['Pontus', 34.0, 40.6], ['Aegyptus', 27.2, 30.5], ['Cyrenaica', 22.6, 31.0]];
 const SEAS = [['Mare Internum', 18.6, 34.6], ['Pontus Euxinus', 33.2, 43.6], ['Mare Aegaeum', 25.6, 35.6], ['Mare Balearicum', 3.75, 37.28]];
 const CITIES = [['Massilia', 5.37, 43.3, 'above'], ['Gades', -6.29, 36.53, 'left'], ['Carthago Nova', -0.98, 37.6, 'left'], ['Syracusae', 15.29, 37.06, 'right'], ['Athenae', 23.72, 37.97, 'right'], ['Byzantium', 28.98, 41.01, 'above'], ['Ephesus', 27.34, 37.94, 'right'], ['Antiochia', 36.16, 36.2, 'left'], ['Alexandria', 29.9, 31.2, 'above'], ['Cyrene', 21.86, 32.82, 'above'], ['Rhodus', 28.22, 36.44, 'below']];
 
@@ -57,7 +59,7 @@ export const PLACES = [
   ...Object.entries(TOWNS).filter(([, t]) => t.title).map(([id, t]) => ({ id: t.place, name: t.town, scenarios: [id], ...t.title })),
 ];
 // Where each town's name stands beside its pin on this map, and a small shift (in drawing units) where two pins would touch.
-const SETTING = { cosa: ['above', [-1, -1]], ostia: ['left', [-1, 2]], fregellae: ['right', [3, 1]], 'alba-fucens': ['right', [2, -4]], agyrium: ['below'], paestum: ['below left', [1, 2]], puteoli: ['left', [-2, 1]], placentia: ['above'], brundisium: ['right'], aquileia: ['right'], tarraco: ['left'], carteia: ['below'], narbo: ['left'], corinth: ['below'], carthage: ['above'], palma: ['below'], sinope: ['above'], lugdunum: ['left'], luna: ['right', [0, -3]], copia: ['below right'], turris: ['below', [0, 2]], buthrotum: ['right'], aleria: ['left', [-1, -4]] };
+const SETTING = { cosa: ['above', [-1, -1]], ostia: ['left', [-1, 2]], fregellae: ['right', [3, 1]], 'alba-fucens': ['right', [2, -4]], agyrium: ['below'], paestum: ['below left', [1, 2]], puteoli: ['left', [-2, 1]], placentia: ['right', [3.5, 1]], brundisium: ['right'], aquileia: ['right'], tarraco: ['left'], carteia: ['below'], narbo: ['left'], corinth: ['below'], carthage: ['above'], palma: ['below'], sinope: ['above'], lugdunum: ['left'], luna: ['right', [0, -3]], copia: ['below right'], turris: ['below', [0, 2]], buthrotum: ['right'], aleria: ['left', [-1, -4]], equestris: ['below right', [-4, 2]] };
 
 export const PITCH = {
   colony: 'Govern the mouth of the Tiber. Feed the colony, build its streets and win another year in office.',
@@ -98,7 +100,7 @@ export function titleMapSVG(selectedPlace, thumbnail = false) {
   <rect width="${W}" height="${H}" rx="14" fill="url(#${prefix}sea)" pointer-events="none"/><clipPath id="${prefix}mapclip"><rect width="${W}" height="${H}" rx="14"/></clipPath><g clip-path="url(#${prefix}mapclip)">
   <g class="waves">${Array.from({ length: 14 }, (_, i) => `<path d="M${(70 + i * 149 % 420)},${(128 + i * 53 % 110)} q5,-3 10,0 t10,0"/>`).join('')}</g>
   <path d="${land}" class="land-edge"/><path d="${land}" class="land"/><path d="${land}" class="land-hatch"/>
-  ${RIVERS.map(r => `<path d="${line(r)}" class="river"/>`).join('')}
+  ${RIVERS.map(r => `<path d="${line(r)}" class="river"/>`).join('')}<path d="${line(LAKE)}Z" class="river lake"/>
   ${thumbnail ? '' : named(LANDS, 'land-label') + named(SEAS, 'sea-label') + cities}
   <g class="roma" transform="translate(${rx.toFixed(1)},${ry.toFixed(1)})"><path d="M0,-4 1.2,-1.2 4,-1.2 1.8,.6 2.6,3.6 0,1.8 -2.6,3.6 -1.8,.6 -4,-1.2 -1.2,-1.2Z"/><title>Roma</title></g>
   </g>${pins}</svg>`;

@@ -208,8 +208,8 @@ function hillCircuit(map,place,points) {
   };
   return [...arc(rim),...arc(rim.reverse())];
 }
-// Roman Carthage had no walls before 425 CE, so neither Junonia nor Caesar's colony is given any.
-const UNWALLED = new Set(['carthage', 'turris']);
+// Roman Carthage had no walls before 425 CE, so neither Junonia nor Caesar's colony is given any. At Turris and at Equestris no wall of the colony is known.
+const UNWALLED = new Set(['carthage', 'turris', 'equestris']);
 /** The first and last parcels [x0, y0, x1, y1] of the town with its walls, or null before there is a town. */
 export function townExtent(map, place) {
   const W = map.width, mask = townMask(map), out = [Infinity, Infinity, -Infinity, -Infinity], reach = (x, y, u = x, v = y) => { out[0] = Math.min(out[0], x); out[1] = Math.min(out[1], y); out[2] = Math.max(out[2], u); out[3] = Math.max(out[3], v); };

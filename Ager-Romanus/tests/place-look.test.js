@@ -21,7 +21,7 @@ test('every town has a look of its own, and every look is well formed',()=>{
  assert.equal(new Set(faces).size,faces.length);
 });
 test('what grows follows the country: no olive in the mountains or on the Po, olives in Apulia and Greece',()=>{
- for(const place of ['alba-fucens','placentia','aquileia','lugdunum']){assert.equal(PLACE_LOOK[place].trees.olive,0,place);assert.equal(PLACE_LOOK[place].scrubOlive,false,place);assert.equal(PLACE_LOOK[place].trees.cypress,0,place);}
+ for(const place of ['alba-fucens','placentia','aquileia','lugdunum','equestris']){assert.equal(PLACE_LOOK[place].trees.olive,0,place);assert.equal(PLACE_LOOK[place].scrubOlive,false,place);assert.equal(PLACE_LOOK[place].trees.cypress,0,place);}
  for(const place of ['brundisium','corinth','carthage'])assert.ok(PLACE_LOOK[place].trees.olive>=.35,place);
  assert.ok(PLACE_LOOK.sinope.trees.olive>0,'Strabo 12.3.12');
  const count={oak:0,pine:0,cypress:0,olive:0};for(let i=0;i<1000;i++)count[treeFor(PLACE_LOOK.brundisium,i/1000)]++;

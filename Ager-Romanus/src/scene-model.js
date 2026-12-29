@@ -159,8 +159,8 @@ const RAMPART = Object.freeze({ 'tarraco-218': 200, 'luna-177': 167 });
 export const masonryOf = world => { const id = world?.options?.scenario; return Object.hasOwn(RAMPART, id) && world.startYearBCE - Math.floor((world.day ?? 0) / 360) > RAMPART[id] ? 'rampart' : MASONRY[id] ?? 'ashlar'; };
 /** The tower that carries a relief: Minerva's at Tarraco, the first of the circuit. */
 export const reliefTower = world => masonryOf(world) === 'cyclopean';
-// Snow on the mountain towns in winter (Alba Fucens lies at a thousand metres in the Apennines): 0 to 1, deepest in January.
-const SNOW = Object.freeze({ 'alba-fucens-303': 1 });
+// Snow on the mountain towns in winter (Alba Fucens lies at a thousand metres in the Apennines, Equestris at four hundred below the Jura): 0 to 1, deepest in January.
+const SNOW = Object.freeze({ 'alba-fucens-303': 1, 'equestris-45': .35 });
 export function snowDepth(world) {
   const k = SNOW[world?.options?.scenario]; if (!k) return 0;
   const doy = ((world.day ?? 0) % 360 + 360) % 360, month = Math.floor(doy / 30);

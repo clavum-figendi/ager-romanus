@@ -402,6 +402,7 @@ Dates are BCE. The table covers every fixed opening and later date. Twenty fixed
 | Palma | 123 | The town faces the bay. Republican occupation beneath later Palma is difficult to map. Streets and allotments are especially uncertain. | [Strabo 3.5.1, Livy, Periochae 60, Pliny, Natural History 3.77](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3E*.html) |
 | Sinope | 45 | The colony inherits a Greek port on the neck of a peninsula. The two shores constrain movement. Interior streets simplify a much older city. | [Strabo 12.3.11, Pliny, Natural History 6.6](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/12C*.html) |
 | Lugdunum | 43 | The colony occupies the height above the Saône. River courses have shifted. The settlement begins before the great imperial monuments on Fourvière. | [Cassius Dio 46.50, CIL X 6087 (the epitaph of Plancus at Caieta)](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/46*.html) |
+| Equestris | 45 | The colony stands on a terrace above Lake Lemannus. Hardly anything of the first settlement has been found, so the streets follow the grid of the next generation. No town wall is known and none is drawn. The year is a convention: modern views run from 50 to 44. East of 6.55° E the relief is drawn from known summits and valley floors and is not measured. | [Pliny, Natural History 4.106](https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+4.106) |
 
 ### Reconstruction changes
 
