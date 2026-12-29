@@ -2440,7 +2440,8 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
 .fair .fo-job {font-size: calc(15px * var(--ts, 1))}
 @media(max-width:780px){
  .fair .fo-layers {grid-template-columns:repeat(2,minmax(0,1fr))}
- .fair .fo-layers button {font-size: calc(14px * var(--ts, 1));gap:3px}
+ .fair .fo-layers button {font-size: calc(14px * var(--ts, 1));gap:3px;white-space:normal}
+ .fair .fo-layers span {min-width:0}
  .fair .fo-layers small {font-size: calc(max(11px, var(--least)) * var(--ts, 1))}
  .fair .fo-layers svg {max-width:28px}
  .fair .fo-orders button:last-child {margin:0}
@@ -2828,7 +2829,7 @@ body[data-view]:not([data-view="city"]) .chart-tools [data-action="civic"] { dis
 .vdemo:not(:has(.vvitals)) { grid-template-columns: 1fr; }
 .vage { grid-template-columns: 150px 1fr 48px; }
 /* land register */
-.land-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--muted); }
+.land-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--muted); }
 .land-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .land-grid button { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: #fff8e8; font-size: calc(14px * var(--ts, 1)); } .land-grid button:hover { background: #fff; border-color: #b88b53; }
 .land-grid small { font-size: calc(max(12.5px, var(--least)) * var(--ts, 1)); }
@@ -3481,7 +3482,8 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-form.stacked {scroll-margin-top:84px; display: grid; gap: 10px; justify-items: start; margin-top: 8px; }
 .pl-form label { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .pl-form select, .pl-form input, .pl-find select, .pl-find input { min-height: 44px; }
-.pl-form select, .pl-form label { min-width: 0; max-width: 100%; } .pl-form.stacked { grid-template-columns: minmax(0, 1fr); }
+/* A list is as wide as its longest entry, which in some languages is wider than a phone: it shrinks to its page, and so does whatever holds it. */
+:is(.pl-row, .pl-ways) > details, .pl-form.stacked > *, :is(.pl-row, .pl-form, .pl-find) :is(label, select, input) { min-width: 0; max-width: 100%; } .pl-form.stacked { grid-template-columns: minmax(0, 1fr); }
 .pl-find { display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .pl-people > li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .pl-people > li > .pl-row { flex-basis: 100%; }
