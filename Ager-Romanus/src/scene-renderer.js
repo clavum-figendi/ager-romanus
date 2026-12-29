@@ -648,7 +648,7 @@ export class Renderer{
  /** Sets the walker's place and gaze directly, for tours and tests. */
  walkPose(to){return this.walk?.pose(to)??null;}
  /** Where the walker stands and looks, or null on the map. */
- walkInfo(){if(!this.walk)return null;if(this.indoor)return{...this.indoor.info(),following:null};const with_=this.unitInfo();return{...this.walk.info(),seen:this.walkSeen?{title:this.walkSeen.title,text:this.walkSeen.text}:null,following:with_?{title:with_.title,text:with_.text,fairSlot:with_.fairSlot}:null};}
+ walkInfo(){if(!this.walk)return null;if(this.indoor)return{...this.indoor.info(),following:null};const with_=this.unitInfo();return{...this.walk.info(),seen:this.walkSeen?{title:this.walkSeen.title,text:this.walkSeen.text}:null,following:with_?{title:with_.title,text:with_.text,fairSlot:with_.fairSlot,said:with_.said}:null};}
  /**
   * Goes in at a door (scene-interior.js): `plan` is the interior of a parcel (interior-plan.js). Only from the street.
   * While inside, the interior stands in for the walker, so the same keys, drags and strip serve.

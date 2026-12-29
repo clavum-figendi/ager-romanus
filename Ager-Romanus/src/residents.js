@@ -103,6 +103,8 @@ export function identity(w,[id,since,born]){
 /** The family name of a house on the roll, or an empty string where its people have none. */
 export const familyIn=(w,h)=>!w.constitution||institutionalProfile(w)==='provincial-city'||groupOf(w,h)?.legalCondition==='enslaved'?'':familyName(placeOf(w),draws(w,h.id,'house-of'));
 const groupOf=(w,h)=>w.society.groups.find(g=>g.id===h.group);
+/** What is spoken in his house: Greek in a Greek city, the tongue of the earlier inhabitants among those without citizenship, and Latin otherwise. */
+export const tongueAt=(w,h)=>!w.constitution?'latin':institutionalProfile(w)==='provincial-city'?'greek':groupOf(w,h)?.citizenship==='peregrine'?NATIVE[placeOf(w)]??'latin':'latin';
 /** What a resident answers to outside his house: his own name with the family’s; a freedman’s third name; one name only for a slave, a Greek or a foreigner. */
 export function calledIn(w,p,h){
  const {name,female}=identity(w,p),plain=name.replace(/ · \d+$/,''),sex=female?'f':'m',g=groupOf(w,h),draw=draws(w,p[0]);

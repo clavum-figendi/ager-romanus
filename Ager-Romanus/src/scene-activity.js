@@ -1,5 +1,8 @@
 import {stockExchange, merchantInfo} from './scene-exchange.js';
-import {calledIn,identity,testimony,minor} from './residents.js';
+import {calledIn,identity,testimony,minor,tongueAt} from './residents.js';
+import {placeKind,remark,talkToday} from './street-talk.js';
+import {greeting} from './street-calls.js';
+import {skyOf} from './scene-model.js';
 import {weatherAt} from './scene-weather.js';
 import {buildSignals} from './signal-scene.js';
 import {battleScene} from './encounter.js';
@@ -24,6 +27,15 @@ const ERRAND_SHOWN=2;
 /** Hands in a field gang. */
 const GANG=4;
 const PICK_RADIUS={merchant:17,seller:9,customer:8,petitioner:10,candidate:10,citizen:6,shopper:6,worker:7,cart:9,patrol:9,distribution:14,builder:12,voters:14,envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14,bystander:9,porter:9,racer:16};
+/** What somebody in the street says when he is stopped, and the voice he says it in. `a.asked` counts how often he has been; his words to each asking are kept, and he does not repeat himself. */
+function speech(a,world,id,tongue='latin'){
+ const asked=a.asked??0,words=a.words??=[];
+ if(!words[asked]){
+  const to=a.journey&&(a.journeyState==='return'?a.journey.origin:a.journey.destination),b=a.kind==='worker'?{progress:0}:world.map.tiles[to]?.building,talk=talkToday(world,{sky:skyOf(world)});
+  for(let nth=asked;nth<asked+400;nth+=40){words[asked]=remark(world,talk,{id,woman:!!a.woman,at:placeKind(b),tongue,nth});if(!words.slice(0,asked).some(w=>w?.text===words[asked].text))break;}
+ }
+ return {said:words[asked],voice:greeting(tongue,a.woman?'f':'m')};
+}
 const OWNERS={public:'The town (public account)',private:'A landed family',trade:'Merchants trading with the town'};
 /** Plain-language facts for a selectable figure on the town map. */
 function unitInfo(a,world,definitions,picture){
@@ -62,7 +74,7 @@ function unitInfo(a,world,definitions,picture){
    const m=roll.market.find(m=>m.id===h.id),plea=roll.pleas.findLast(q=>q.home===h.id);
    const errand=a.kind==='seller'?'Selling '+a.goods:a.kind==='customer'?'Shopping for '+a.goods:j?'Walking to '+toward(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'At the building site':'Buying provisions';
    const concern=m?.why|| (m?.loan?'We borrowed to eat.':g?.health<80?'There is illness at home.':'We have enough for now.');
-   return {kind:a.kind,icon:'people',title:calledIn(world,p,h),text:errand+'. '+concern,house:h.id,
+   return {kind:a.kind,icon:'people',title:calledIn(world,p,h),text:errand+'. '+concern,house:h.id,...speech(a,world,p[0],tongueAt(world,h)),
     rows:[['House '+h.id,g?.name??'Residents','housing'],['In town since',dateLabel(person.since,world.startYearBCE),'clepsydra'],
      ...(m?[['Grain',m.fed+' / '+m.need+' · '+dayLabel(world,m.day),'grain']]:[]),...(plea?[['Council',plea.answer,'council']]:[])]};
   }
@@ -72,7 +84,7 @@ function unitInfo(a,world,definitions,picture){
   const names=a.woman?['Tertia','Prima','Secunda','Fausta','Thais','Daphne']:['Felix','Dama','Agatho','Dion','Primus','Rufus'];
   const errand=j?'Walking to '+toward(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'Working on a building site':'Buying provisions';
   const concern=g?.food<98?'There is too little to eat.':g?.debt?'We owe money.':g?.health<80?'Illness is keeping us from work.':world.decisions?.[0]?.title??'No pressing complaint.';
-  return {kind:a.kind,icon:'people',title:names[a.seed%names.length],text:errand+'. '+concern,
+  return {kind:a.kind,icon:'people',title:names[a.seed%names.length],text:errand+'. '+concern,...speech(a,world,a.seed),
     rows:[['Household',g?.name??'Town residents','housing'],['Portrait','Illustrative, based on group conditions','people']]};
  }
  if(a.kind==='distribution'&&a.order)return {kind:'cart',icon:'grain',title:'Public distribution',tile:a.order.source,rows:[],text:a.order.text+' The cart illustrates the distribution. Households have received their shares.'};

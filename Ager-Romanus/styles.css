@@ -1833,6 +1833,13 @@ button + .text-button, .primary + .text-button { margin-left: 10px; }
 }
 
 /* Reports stay attached to their source as the camera pans. */
+/* What is overheard, over the head of whoever says it. */
+.street-voice { position: absolute; left: 0; top: 0; z-index: 4; width: max-content; max-width: min(290px, 78vw); padding: 7px 13px 8px; border-radius: 14px; background: #f4ead2f2; box-shadow: 0 4px 16px #0007; color: #2b2016; text-align: center; pointer-events: none; will-change: transform; }
+.street-voice::after { content: ''; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-top-color: #f4ead2f2; border-bottom: 0; }
+.street-voice.answer { background: #e9dcc0f2; } .street-voice.answer::after { border-top-color: #e9dcc0f2; }
+.street-voice p { margin: 0; font: 500 calc(16px * var(--ts, 1))/1.25 var(--display); } .street-voice small, .said small { display: block; margin-top: 3px; font: italic 400 calc(14px * var(--ts, 1))/1.25 var(--display); } .street-voice cite, .said cite { display: block; font: 400 calc(max(11px, var(--least)) * var(--ts, 1))/1.3 var(--sans); opacity: .75; }
+.said { margin: 10px 14px 2px; padding: 2px 0 2px 12px; border-left: 3px solid #dcb765; } .said p { margin: 0; font: italic 500 calc(17px * var(--ts, 1))/1.3 var(--display); }
+html[lang="la"] :is(.said, .street-voice) p:has(+ [lang="la"]) { display: none; } html[lang="la"] :is(.said, .street-voice) small { font-size: calc(16px * var(--ts, 1)); }
 #town-signals { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
 .town-pin, #dispatch {
   display:flex; align-items:center; gap:6px; background:#281e15f5; color:#fff0ce;
@@ -2182,6 +2189,7 @@ body.walk .walk-bar:not([hidden]) { display: flex; }
 body.photo .walk-bar { display: none !important; }
 .walk-over { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: max-content; max-width: min(92vw, 560px); pointer-events: none; }
 .walk-seen { margin: 0; padding: 8px 14px; border-radius: 12px; background: #1c1612e6; box-shadow: 0 4px 14px #0006, inset 0 0 0 1px #c99a4555; font: 500 calc(13px * var(--ts, 1))/1.35 var(--sans); color: #e9dcbb; text-align: center; }
+.walk-seen q { font: italic 500 calc(15px * var(--ts, 1))/1.3 var(--display); color: #f0dcae; }
 .walk-seen b { display: block; font: 600 calc(15px * var(--ts, 1))/1.25 var(--display); color: #f6efda; }
 /* The inscription of the work one stands before, as its stone. */
 .walk-stone { margin: 0; display: grid; justify-items: center; gap: 6px; }

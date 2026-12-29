@@ -86,6 +86,8 @@ import { situationsOf } from './situations.js';
 import { nextPoll } from './polity/government.js';
 import { skyOf, pavedStreets } from './scene-model.js';
 import { Soundscape } from './audio.js';
+import { StreetVoices } from './street-voices.js';
+import { saying } from './street-talk.js';
 import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
 import { languages, languageOptions } from './languages.js';
 import { ahead } from './civil-calendar.js';
@@ -424,6 +426,7 @@ const uiSeen = new Set();
 let goalsHTML = '', lessonCelebrated = false, termReviewed = false;
 // Daily ledger snapshots for the last 30 days, so the top-bar numbers can say why they moved.
 const news = new StreetNews($('#town-signals'), $('#dispatch'));
+const voices = new StreetVoices($('#app'), { sound });
 let signalFrame = 0;
 let flowHistory = [], flowOpen = null;
 function saveProgress() { const text = JSON.stringify(progress); try { localStorage.setItem(PROGRESS_KEY, text); } catch { /* storage unavailable */ } mirror(PROGRESS_KEY, text); }
@@ -1688,9 +1691,12 @@ function privateTrade() {
   const phase = sealPhase(world)?.phase;
   return phase ? `<button class="act wide" data-action="under-seal">${ico('amphora',26)}<span>${phase === 'offer' ? 'Hear a private offer' : 'Under your seal'}</span></button>` : '';
 }
+/** Who has been greeted: a word is said once, not at every step of the way. */
+let greeted = null;
 function showUnit(info) {
   if (!info) { updateInspector(); return; }
   selected = null; showReach(null); renderer.setSelected(null);
+  if (info.said && greeted !== renderer.unit) { sound.greet(info.voice); greeted = renderer.unit; }
   renderUnit(info);
 }
 
@@ -1702,7 +1708,9 @@ function renderUnit(info) {
    <div class="portrait unit"><img class="painted" src="${PLATES[UNIT_PLATES[info.kind] ?? 'forum']}" alt=""></div>
    <div class="ins-head"><h3>${e(info.title)}</h3><span class="owner">${ico(info.kind === 'boat' ? 'landing' : info.icon, 20)}</span></div>
    ${info.progress !== undefined ? `<div class="journey" title="${Math.round(info.progress * 100)}% of the way"><i style="width:${(info.progress * 100).toFixed(1)}%"></i></div>` : ''}
+   ${info.said ? `<blockquote class="said">${saying(info.said)}</blockquote>` : ''}
    <div class="facts"><p class="lead">${e(info.text)}</p><ul>${info.rows.map(([k, v, icon]) => `<li>${ico(icon, 18)}<span><b>${e(k)}</b> ${e(v)}</span></li>`).join('')}</ul></div>
+   ${info.said?`<button class="act wide" data-action="unit-talk">${ico('people',26)}<span>Talk some more</span></button>`:''}
    ${info.house?`<button class="act wide" data-action="open-home" data-home="${info.house}">${ico('chronicle',26)}<span>Household record</span></button>`:''}
    ${info.fairSlot!==undefined&&!remote.view&&!lessonOf(world)?`<button class="act wide" data-action="counter-offer" data-slot="${info.fairSlot}">${ico('market',26)}<span>See public commission</span></button>`:''}
    ${info.fairSlot!==undefined && ruled() && !lessonOf(world) ? privateTrade() : ''}
@@ -2446,6 +2454,7 @@ function simpleSettings() {
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
    ${toggle('guide-setting', 'Guide & advice', 'howto', settings.guide !== false, 'First-year steps and advice as conditions change. Turn on to restore skipped steps.')}
    ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false, 'A small card naming whatever the pointer rests on')}
+   ${toggle('voices-setting', 'Talk in the street', 'people', settings.streetVoices !== false, 'What passers-by say stands over their heads')}
    ${toggle('sources-setting', 'Sources', 'history', !!settings.sources, 'Show where names and rules come from')}
    ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods and crops in Latin', currentLanguage() === 'la')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
@@ -3259,7 +3268,7 @@ function updateWalk() {
   const way = $('#walk-door'); way.hidden = !door;
   if (door) { const kind = door.kind === 'house' ? 'this house' : door.kind === 'horreum' ? 'the granary' : door.kind === 'templum' ? 'the sanctuary' : 'the tavern'; way.innerHTML = `<kbd>Enter</kbd> Go into ${kind}`; }
   $('#walk-keys').innerHTML = WALK_HELP; $('.walk-leave').innerHTML = 'Back to the map<kbd>Esc</kbd>'; $('.walk-leave').dataset.action = 'walk';
-  const seen = $('#walk-seen'); seen.hidden = !told; if (told) seen.innerHTML = `<b>${at.following?.fairSlot!==undefined ? 'At the stall · ' : at.following ? 'Walking with: ' : ''}${e(told.title)}</b>${e(told.text ?? '')}`;
+  const seen = $('#walk-seen'); seen.hidden = !told; if (told) seen.innerHTML = `<b>${at.following?.fairSlot!==undefined ? 'At the stall · ' : at.following ? 'Walking with: ' : ''}${e(told.title)}</b>${told.said ? `<q>${e(told.said.text)}</q>` : e(told.text ?? '')}`;
   const stone = $('#walk-stone'); stone.hidden = !cut;
   if (cut) stone.innerHTML = `<div class="titulus" role="img" aria-label="An inscription: ${e(cut.meaning)}">${cut.latin.map((l, i) => `<span class="${i ? '' : 'first'}">${e(l)}</span>`).join('')}</div><figcaption>${e(nameOf(world.map.tiles[before].building.type))}, ${e(dayLabel(world, cut.day))}: ${e(cut.meaning)}</figcaption>`;
   $('#walk-place').textContent = at.raised ? `Above the town · ${at.place.replace(/^./, c => c.toLowerCase())}` : at.place;
@@ -3695,7 +3704,8 @@ async function action(name, el = null) {
     case 'quiet-days': watched = marksOf(world); closePanel(); quiet = true; paused = false; updateHUD(); break;
     case 'close': closePanel(); break;
     case 'cancel-tool': clearTool(); break;
-    case 'deselect': patrolStart=null; clearance=null; selected = null; showReach(null); renderer.setSelected(null); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
+    case 'deselect': if (greeted) { greeted.asked = (greeted.asked ?? 0) + 1; greeted = null; } patrolStart=null; clearance=null; selected = null; showReach(null); renderer.setSelected(null); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
+    case 'unit-talk': if (renderer.unit) { renderer.unit.asked = (renderer.unit.asked ?? 0) + 1; const info = renderer.unitInfo(); renderUnit(info); sound.greet(info?.voice); $('#inspector [data-action="unit-talk"]')?.focus({ preventScroll: true }); } break;
     case 'unit-place': { const tile = Number(el.dataset.tile); renderer.selectUnit(null); selectTile(tile); break; }
     case 'confirm-work': confirmWorkPlacement(); break;
     case 'build-selected': if (worksPlacement.pending) confirmWorkPlacement(); else if (tool && selected !== null) commissionWork(selected); break;
@@ -4137,6 +4147,7 @@ document.addEventListener('change', ev => {
   } else if (el.id === 'sources-setting') { settings.sources = el.checked; persistSettings(); document.body.classList.toggle('sources', el.checked);
   } else if (el.id === 'guide-setting') { settings.guide = el.checked; if (el.checked) dismissedTips.clear(); persistSettings(); $('#guide').dataset.step = ''; applyLessonGates(); renderBuildTray(); paintGuide(); updateHUD(); }
   else if (el.id === 'year-setting') { settings.yearCards = el.checked; persistSettings(); }
+  else if (el.id === 'voices-setting') { settings.streetVoices = el.checked; persistSettings(); voices.hush(1); }
   else if (el.id === 'hover-setting') { settings.hoverCards = el.checked; persistSettings(); hideHoverCard(); }
   else if (el.id === 'text-setting') { settings.fontSize = Number(el.value); document.documentElement.style.setProperty('--font', `${settings.fontSize}px`); document.documentElement.style.setProperty('--ts', settings.fontSize === 17 ? String(17 / 15) : '1'); persistSettings(); }
   else if (el.id === 'log-filter') { logFilter = el.value; renderPanel(); }
@@ -4338,6 +4349,13 @@ document.addEventListener('keyup', ev => { if (!walking()) return; const move = 
 // A key held when the window loses focus never sends its release.
 window.addEventListener('blur', () => { if (walking()) for (const move of new Set(Object.values(WALK_KEYS))) renderer.walkKey(move, false); });
 
+/** Whoever stands together near by is overheard: on foot, or with the view brought down to the street. */
+function overhear(now) {
+  const on = started && !vista && !panel && !tool && viewLevel === 'city' && oneWorld() && (walking() || !paused) && settings.streetVoices !== false && !document.hidden && !remote.view && !indoors() && !visit.at && !rounds.active && !walkabout.active && !lessonOf(world) && !battleLive() && !document.body.classList.contains('photo');
+  if (!on && !voices.now) return;
+  const foot = on && walking() ? renderer.walkInfo?.() : null, view = foot ? null : on ? renderer.getViewContext?.() : null;
+  voices.tick(now, world, renderer, { on: on && !$('dialog[open], .stage') && !foot?.raised, afoot: !!foot, at: foot ?? view?.center, span: view?.span ?? 0, night: (renderer.hourInfo?.()?.night ?? 0) > .6, sky: skyOf(world) });
+}
 /** The works within earshot of the camera, as the soundscape wants them: nearer and closer-in is louder; far out, nothing. */
 // Whether the town's water is the sea (it reaches the edge of the map on a broad front) or a river; kept per map.
 const COASTS = new WeakMap();
@@ -4460,6 +4478,7 @@ function frame(time) {
   if (news.layer.hidden === signalsVisible) news.layer.hidden = !signalsVisible;
   // A resting picture calls for no labels; a grain cart or a fresh report still wants its own.
   if (signalsVisible && !panel && time - signalFrame > (renderer.onPicture ? 250 : 48)) pinLabels();
+  overhear(time / 1000);
   if (started && !document.hidden && time - lastDistrict > 400) {
     const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, scale = scaleNow(), inCity = scale === 'city', { district, works } = inCity ? districtSounds(context) : { district: overCountry() ? countryHeard() : scale === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);

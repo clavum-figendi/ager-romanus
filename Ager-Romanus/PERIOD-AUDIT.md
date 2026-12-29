@@ -41,6 +41,17 @@
 | Mimes play before a curtain, without masks, with women in the women’s parts | Festus 458 L; Cicero, *On the Consular Provinces* 14. | Attested. |
 | Music for two pipes with a clapper under the foot | The notices of Terence’s plays name the piper, Flaccus, slave of Claudius, and his pipes, equal or unequal; Cicero, *For Caelius* 65 for the *scabilla*. The rhythms are the trochaic septenarius and the anapaestic dimeter. | Instruments and metres attested. Every tune is invented: none survives. |
 
+### Talk in the street
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Thirty-six sayings in Latin and Greek | Plautus, Terence, Ennius, Cato, Varro, Caesar, Publilius, the boys’ verses in Gellius 4.5 and in Porphyrio on Horace, *Epistles* 1.1.59, the farmers’ rhyme in Macrobius 5.20; Epicharmus, Menander, Alcaeus and Aristotle in Greek. The place stands with each. | Attested. Those called proverbs by the author who has them may be heard in any campaign; a poet’s own line only from his year on. |
+| Bits of news: the Greek surgeon called the Butcher (219), the sundial from Catina (263), the ox that spoke (192), the ox on the third floor (218), barbers from Sicily (about 300), figs from Caunus (55), the Lyre that rose by decree (45) | Pliny 29.12–13 and 7.214; Livy 35.21 and 21.62; Varro, *On Farming* 2.11.10; Cicero, *On Divination* 2.84; Plutarch, *Caesar* 59. | Attested. That people in your town pass it on is invented. |
+| Cures and rules: cabbage before drinking, a charm for a dislocated shoulder, what good farming is | Cato, *On Farming* 156, 160 and 61. | Attested. |
+| “How goes it?” “It stands, as you see.” | Plautus, *Pseudolus* 457. | Attested. |
+| The wine and the wedding dated by consuls | Wine jars carried the consuls’ names. | The custom is attested, the jar is not. |
+| Everything without a source beside it | | Invented. |
+
 ## Shops of the townspeople (5.1)
 
 | In the game | What it rests on | Attested, inferred or invented |

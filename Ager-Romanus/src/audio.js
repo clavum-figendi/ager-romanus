@@ -242,7 +242,7 @@ export class Soundscape {
   return begun[0];
  }
  /** What a passer-by says when he is stopped: `voice` is a family of CALLS (greeting in street-calls.js), or null. */
- greet(voice,pan=0){return voice&&this.ready()&&this.effectsEnabled?this.heard(voice,{level:.5,pan}):Promise.resolve(false);}
+ greet(voice,pan=0,level=.5){return voice&&this.ready()&&this.effectsEnabled?this.heard(voice,{level,pan}):Promise.resolve(false);}
  // Many tiny, irregular impacts on wood. A larger scoop runs for longer.
  pour(sextarii){
   if(!this.ready() || !this.effectsEnabled)return;
