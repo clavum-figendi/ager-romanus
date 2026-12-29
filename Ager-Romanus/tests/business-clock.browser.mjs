@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
 import { answerTo, enter, pickCampaign, waitFor } from './helpers/welcome.mjs';
-import { stateHash } from '../src/sim.js';
+import { advance, command, saveWorld, stateHash } from '../src/sim.js';
+import { inquestView } from '../src/polity/inquest.js';
+import { rulings } from '../src/grain-case.js';
 import { startCampaign } from '../src/new-campaign.js';
 
 const browser = await chromium.launch();
@@ -66,6 +68,18 @@ try {
   assert.equal((await clock()).paused,false);
   await click('[data-hear="2"]');
   assert.equal((await clock()).part,'Morning');
+  // The sale that somebody comes about is the one that opens, though the first was the last to be looked at.
+  const later = startCampaign('sinope-45',{seed:417}), ask = order => assert.equal(command(later,{type:'polity.inquest',file:0,...order}).ok,true);
+  const {cause,size} = inquestView(later).file;
+  ask({act:'read',index:1}); ask({act:'judge',index:cause,amount:size*16,ruling:Object.keys(rulings[cause])[0]});
+  for (let i=0;i<720 && !later.desk.cases.some(c=>c.kind==='missing-sack' && c.state!=='settled');i++) advance(later,1);
+  await page.locator('#import-file').setInputFiles({name:'sale.rsave',mimeType:'application/json',buffer:Buffer.from(saveWorld(later))});
+  await page.waitForFunction(day=>__AGER__.snapshot().day===day,later.day);
+  await waitFor(page,'missing-sack',1);
+  await answerTo(page,'look').evaluate(b=>{ for(let d=b.closest('details');d;d=d.parentElement.closest('details')) d.open=true; });
+  await answerTo(page,'look').click();
+  await page.waitForSelector('#inquest[open]');
+  assert.equal(await page.locator('[data-inquest=file-1]').getAttribute('aria-pressed'),'true');
   assert.deepEqual(errors,[]);
-  console.log('PASS Dispute, account, appointments and a live return on a shared day.');
+  console.log('PASS Dispute, account, appointments, a live return on a shared day and the sale that somebody came about.');
 } finally { await browser.close(); }

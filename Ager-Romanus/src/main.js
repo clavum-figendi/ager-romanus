@@ -3509,16 +3509,16 @@ function openHearing() {
   updateHUD();
 }
 /** The short measure, in the store or on its page. */
-function openInquest() {
+function openInquest(sale) {
   if (panel) closePanel();
-  if (!remote.view) { quiet = false; markElapsed(false); inquest.show(); updateHUD(); }
+  if (!remote.view) { quiet = false; markElapsed(false); inquest.open(sale); updateHUD(); }
 }
 const LEADS = Object.freeze({ 'private-hearing': openHearing, 'under-seal': openSeal, inquest: openInquest });
 /** From an answer at the door to what it is about: once the page, the card or the room in which it was given has made way. */
 function leadOn(scene, from) {
   answered = world.constitution.nextAnswer; if (watched) watched.heard = heardSoFar(world);
   rounds.passOn(from, scene, hearingView(world));
-  setTimeout(() => { if (!started || !ruled() || $('dialog[open]')) return; matters.close(true); $('#answer-card')?.remove(); LEADS[scene](); });
+  setTimeout(() => { if (!started || !ruled() || $('dialog[open]')) return; matters.close(true); $('#answer-card')?.remove(); LEADS[scene](world.desk.cases.find(c => c.id === from)?.data.file); });
 }
 function openStory() {
   if (!mayStage(occupied() || (storyClock(world) ? '' : 'There is no embassy to hear now.'))) return;

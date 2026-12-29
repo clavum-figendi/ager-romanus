@@ -54,6 +54,13 @@ export function sceneAfter(w, order) {
   const c = order.type === 'polity.case' && order.way === 'decide' && !SENT_AWAY.includes(order.option) ? w.desk.cases.find(c => c.id === order.case) : null;
   return c?.outcome && c.outcome.option === order.option && c.outcome.day === w.day ? PRIVATE_MATTERS[c.kind]?.scene ?? null : null;
 }
+/** The orders with which one goes into a bargain or a sale by oneself, and how to know it among the matters at the door. */
+const ALONE = Object.freeze({ 'polity.seal': (d, order) => d.lot === order.id, 'polity.inquest': (d, order) => d.file === order.file });
+/** Whoever has gone there by himself has answered those who still stand at the door about it. */
+export function goneAlone(w, order) {
+  const same = ALONE[order.type], c = same && w.desk.cases.find(c => c.state !== 'settled' && PRIVATE_MATTERS[c.kind] && same(c.data, order));
+  if (c) Object.assign(c, { state: 'settled', outcome: { decidedBy: you(w), option: 'look', day: w.day } });
+}
 /** Whether a matter only led on to a scene, which leaves its own trace. */
 export const ledOn = c => !!PRIVATE_MATTERS[c.kind] && !SENT_AWAY.includes(c.outcome?.option);
 
@@ -83,6 +90,7 @@ export function withoutCallers(w, run) { older.add(w); try { return run(); } fin
  */
 export function privateDay(w, busy, open) {
   if (busy > 1 || w.day - w.constitution.lastCall < 2 || older.has(w) || isLesson(w) || w.fate.over || w.fate.town || w.fate.house || !inTown(w, you(w))) return;
+  if (w.desk.cases.some(c => c.state !== 'settled' && PRIVATE_MATTERS[c.kind])) return;
   const told = KINDS.map(kind => ({ kind, day: toldOf(w, kind)?.day ?? -1, n: toldOf(w, kind)?.n ?? 0 })), last = told.reduce((a, b) => b.day > a.day ? b : a), n = told.reduce((sum, t) => sum + t.n, 0);
   const [least, more] = WAITS[Math.min(n, WAITS.length - 1)], from = Math.max(0, last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= WAITS.length && WINTER(w) ? IN_WINTER : 0)) return;
   const ready = told.flatMap(({ kind, day }) => { const found = day >= 0 && w.day - day < APART[kind] ? null : FIND[kind](w); return found ? [{ kind, ...found }] : []; }); if (!ready.length) return;

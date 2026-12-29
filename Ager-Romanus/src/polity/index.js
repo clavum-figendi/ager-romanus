@@ -17,6 +17,7 @@ import { affairOf, alreadyPut, ask, askedLately, oathIssue, block, bridge, byFam
 import { candidates, carrier, change, cost, eligible, execute, mend, inForce, enrol, officesDay, pairIssue, programme, seedOffices, standingMonth, transitionDue } from './government.js';
 import { breadMonths, countryHarvest, countryMonth, marketDay, reaping, seedCountry, visitParts } from './country.js';
 import { reckon, validateGap } from './foresight.js';
+import { goneAlone } from './private-matters.js';
 import { SEAL_ORDER, sealDay, validateSeals } from './seal.js';
 import { FIELD_ORDER, harvestDay, sowing, validateFields } from './fields.js';
 import { mendCost, mendDays } from './plans.js';
@@ -371,7 +372,7 @@ function performed(w, c, apply, run, base) {
     const n = ORDERS[c.type].parts(w, c), day = n && inTown(w, me) ? firstFree(w, me, n) : w.day, id = c.case ?? null;
     if (n && inTown(w, me)) book(w, me, day, n, c.type, id, day > w.day ? JSON.parse(JSON.stringify(c)) : null);
     if (day > w.day) { base.report('politics', 'Set down for another day', `Today is full. It will be done on ${dayText(w, day)}.`); return { ok: true, day }; }
-    ORDERS[c.type].run(w, c, ctx); publish(w); base.refresh(); return { ok: true };
+    ORDERS[c.type].run(w, c, ctx); goneAlone(w, c); publish(w); base.refresh(); return { ok: true };
   }
   const n = hoursOf(w, c); if (n && inTown(w, me)) book(w, me, w.day, n, c.type);
   let r;

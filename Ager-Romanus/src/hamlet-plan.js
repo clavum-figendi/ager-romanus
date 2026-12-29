@@ -52,7 +52,7 @@ const plans = new Map(), KEPT = 6;
  * stands, and `order[h]` which of `names` it bears. Null where the estates have no places on the map.
  */
 export function hamletPlan(w, names) {
-  const key = `${w.contentHash}/${w.seed}/${w.options.scenario}/${names}`, kept = plans.get(key); if (kept !== undefined) return kept;
+  const key = `${w.contentHash}/${w.seed}/${w.options.scenario}/${w.startYearBCE}/${names}`, kept = plans.get(key); if (kept !== undefined) return kept;
   const { tiles, width: W } = w.map, at = []; for (const t of tiles) if (Number.isInteger(t.estateId)) at[t.estateId] = t;
   const spots = w.estates.map(e => at[e.id]); let plan = null;
   if (spots.length && spots.length % FIVE === 0 && spots.every(Boolean) && names.length === spots.length / FIVE) {

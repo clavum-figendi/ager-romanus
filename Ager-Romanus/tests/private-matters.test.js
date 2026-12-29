@@ -8,7 +8,8 @@ import { freeParts, isYours, openCases, view } from '../src/polity/desk.js';
 import { hearingList } from '../src/polity/local-testimony.js';
 import { hearingView } from '../src/polity/hearing.js';
 import { sealPhase, sealView } from '../src/polity/seal.js';
-import { inquestView } from '../src/polity/inquest.js';
+import { inquestView, nextSale } from '../src/polity/inquest.js';
+import { rulings } from '../src/grain-case.js';
 import { HOUSE, personOf, purse } from '../src/polity/state.js';
 import { tie } from '../src/polity/people.js';
 import { sceneOf } from '../src/coram.js';
@@ -68,6 +69,15 @@ test('to look at the goods or for the sack takes no part of the day, and no at t
   const money = purse(refused).wealth; assert.equal(sceneAfter(refused, reply(refused, refused.desk.cases.find(c => c.id === lot.id), 'no')), null); assert.equal(sealPhase(refused).phase, 'settled'); assert.equal(purse(refused).wealth, money);
   const sack = until(w, 'missing-sack'), free = freeParts(w), page = inquestView(w); assert.equal(sack.data.file, page.next); assert.equal(sack.data.man, page.parties.seller);
   assert.equal(sceneAfter(w, reply(w, sack, 'look')), 'inquest'); assert.equal(freeParts(w), free); validateWorld(w);
+});
+
+test('whoever goes to a bargain or into a sale by himself has answered those at the door', () => {
+  const w = startCampaign('cosa-218', { seed: 240 }), lot = until(w, 'sealed-lot'), stateOf = c => w.desk.cases.find(x => x.id === c.id).state;
+  assert.equal(command(w, { type: 'polity.seal', id: lot.data.lot, act: 'pass' }).ok, true); assert.equal(stateOf(lot), 'settled'); assert.ok(!traces(w).some(t => t.id === lot.id));
+  const sack = until(w, 'missing-sack'); assert.equal(command(w, { type: 'polity.inquest', file: sack.data.file, act: 'read', index: 1 }).ok, true); assert.equal(stateOf(sack), 'settled');
+  assert.equal(nextSale(w), null, 'nobody comes about what is in hand'); const { file: { cause, size } } = inquestView(w); advance(w, 1);
+  assert.equal(command(w, { type: 'polity.inquest', file: sack.data.file, act: 'judge', index: cause, amount: size * 16, ruling: Object.keys(rulings[cause])[0] }).ok, true); assert.equal(nextSale(w).file, sack.data.file + 1);
+  validateWorld(w); assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
 });
 
 test('they want you: nobody who looks after your house answers for you, and whoever waits in vain goes away', () => {

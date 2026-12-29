@@ -92,9 +92,9 @@ export function inquestView(w, requested) {
     standing: r.verdict === null ? 0 : change(r.score) };
 }
 
-/** What a sale was for, and the next one that nobody has settled, with those whom it concerns: null when all four are. */
+/** What a sale was for, and the next one that you have not looked into, with those whom it concerns: null while one is in hand, and when all four are settled. */
 export const saleOf = context;
-export function nextSale(w) { const { next } = inquestView(w) ?? {}; return next < 4 ? { file: next, ...parties(w, next) } : null; }
+export function nextSale(w) { const { next, round, clues } = inquestView(w) ?? {}; return next < 4 && !(round === next && clues.size) ? { file: next, ...parties(w, next) } : null; }
 
 export const INQUEST_ORDER = {
   syntax,

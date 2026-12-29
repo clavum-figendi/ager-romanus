@@ -150,6 +150,8 @@ export function createInquest({ visit, cue, clock, world, issue, paint }) {
     clock?.(); paint?.(dialog);
     if (!dialog.open) { dialog.showModal(); dialog.scrollTop = 0; }
   }
+  /** Opens the page: at the sale that somebody has come about, if there is one, else where you left off. */
+  function open(sale) { if (sale !== undefined) { campaign = world?.(); selected = sale; } show(); }
   dialog.addEventListener('civic-time', () => {
     if (!dialog.open || !campaign) return;
     const top = dialog.scrollTop, focus = document.activeElement?.dataset;
@@ -228,5 +230,5 @@ export function createInquest({ visit, cue, clock, world, issue, paint }) {
       : next < 0 ? 'You have seen everything' : stations[next][2];
     trail.innerHTML = `<small>The short measure · ${clues.size} of 4</small>${hint}`;
   }
-  return { show, reset, track, inspect };
+  return { open, reset, track, inspect };
 }
