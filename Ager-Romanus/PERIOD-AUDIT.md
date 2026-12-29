@@ -64,8 +64,8 @@ I went through every opening for who lives around the town, which places are its
 | Claim | What it rests on | Attested, inferred or plausible |
 |---|---|---|
 | A place of that name on the consul’s road, 74 miles south of the stone and 49 short of Consentia. All the bridges of the road were his, and he put ploughmen in the place of shepherds | The stone of Polla (CIL I² 638) | Attested |
-| It stood on the cone of rock | The later road book has the stop “below Muranum”. Roman masonry is reported under the castle ([V. Condino, as summarised here](https://it.wikipedia.org/wiki/Muranum)) | Inferred |
-| People farmed by the stream long before the road | Graves with Greek vases and coins of Thurii at Foce and Sant’Agada (G. Renda, on the same page) | Inferred: that the village goes back to them is not shown |
+| It stood on the cone of rock | The later road book has the stop “below Muranum”. The base of the castle is of Roman masonry, opus incertum ([Muranum](https://it.wikipedia.org/wiki/Muranum), which names no source for it) | Inferred |
+| People farmed by the stream long before the road | Graves with pottery in them and coins of Thurii at Foce and Sant’Agada (G. Renda, as summarised on the same page) | Inferred: that the village goes back to them is not shown |
 | The name comes from the estate of a Murrus | The ending -anum | Plausible |
 | The land commission of the Gracchi settled people here | Traces of old survey lines, and the law of 111 on villagers beside the roads (CIL I² 585, lines 11–13) | Plausible |
 | A Roman foundation after the consul Barbula took Nerulum in 317 | Livy 9.20 has Nerulum only | Possible, and not used |
