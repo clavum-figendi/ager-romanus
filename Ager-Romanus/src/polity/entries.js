@@ -56,7 +56,7 @@ function decree(w, id) {
 const PETITION = 'Somebody has come with a request, and somebody has to answer it.';
 function matter(w, id) {
   const m = Object.hasOwn(MATTERS, id) ? MATTERS[id] : null, whose = m?.affair === 'house' || m?.home;
-  return { ...e('A matter', m ? whose ? 'It is yours, and nobody else can settle it for you unless you have told him to.' : `It belongs to ${Object.hasOwn(AFFAIR_NAMES, m.affair) ? affairIn(m.affair) : 'the town'}, and goes to whoever holds that affair.` : PETITION, 'The signs beside each answer say what it costs and whom it pleases. An eye marks an answer that is open to somebody who has gone to see.', m?.steps ? 'It comes in several steps, and each remembers the one before.' : 'If nobody does anything, it takes its course on the day that is written above it.', 'desk', 'The desk'), source: m?.source ?? null };
+  return { ...e('A matter', m ? whose ? 'It is yours, and nobody else can settle it for you unless you have told him to.' : `It belongs to ${Object.hasOwn(AFFAIR_NAMES, m.affair) ? affairIn(m.affair) : 'the town'}, and goes to whoever holds that affair.` : PETITION, 'Each answer has its price and its friends. Some can only be given by somebody who has gone to look.', m?.steps ? 'It comes in several steps, and each remembers the one before.' : 'If nobody does anything, it takes its course on the day that is written above it.', 'desk', 'The desk'), source: m?.source ?? null };
 }
 
 // ── What can be ordered ──

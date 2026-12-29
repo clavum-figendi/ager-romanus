@@ -62,7 +62,7 @@ for (const [code, [name, load]] of Object.entries(languages)) {
     for (const prompt of [
       '“{0}” waits for your answer.',
       '“{0}” is waiting.',
-      '“{0}”. The signs beside each answer say what it costs, whom it pleases and whom it angers. Choose one.'
+      '“{0}”. Beneath each answer stands what it asks of you. Point at one, or press the mark beside it, to see whom it pleases and whom it angers. Then choose.'
     ]) {
       assert.equal(t(prompt.replace('{0}', 'Quintus Carvilius has a son')), messages[prompt].replace('{0}', title));
     }
