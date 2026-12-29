@@ -74,6 +74,8 @@ test('each situation of the town itself is read from the record, and reading it 
   assert.deepEqual(names(ship), []); assert.deepEqual(names(ship, { view: 'world' }), ['voyage'], 'a ship followed on the map');
   const visit = v => ({ peers: { visit: { to: 6, left: 98, arrive: 110, home: null, ...v } } });
   assert.equal(atSea({ ...base, ...visit() }), 10); assert.equal(atSea({ ...base, ...visit({ arrive: 100 }) }), null, 'ashore'); assert.equal(atSea({ ...base, ...visit({ arrive: 90, home: 104 }) }), 4);
+  const minerva = { ...w, day: 18 }, heard = more => Object.keys(situationsOf({ ...minerva, ...more }, { rate: .2 }));
+  assert.deepEqual(heard({}), ['festival'], 'the five days of Minerva'); assert.deepEqual(heard(visit({ left: 16, arrive: 30 })), ['voyage'], 'which nobody hears at sea');
   assert.deepEqual(situationsOf({ ...base, festivalUntil: 103 }, { rate: 40 }).festival, { seconds: 3 / 40, waits: true });
   situationsOf(w, { rate: 1, night: 30 }); assert.equal(stateHash(w), hash);
 });

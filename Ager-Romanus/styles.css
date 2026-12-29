@@ -2399,7 +2399,7 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
 .fo-facts {justify-content:space-between;border-block:1px solid #aa85555e;margin:9px 0;padding:7px 0}
 .fo-detail p {margin:6px 0 9px;line-height:1.35}
 .fo-detail small {font-size: calc(13px * var(--ts, 1))}
-.fo-phase {display:grid;align-items:center;grid-template-columns:37px 1fr 40px 103px;gap:4px;margin:6px 0;font-variant-numeric:tabular-nums}
+.fo-phase {display:grid;align-items:center;grid-template-columns:37px 1fr 40px 124px;gap:4px;margin:6px 0;font-variant-numeric:tabular-nums}
 .fo-phase progress {width:100%;min-width:0;height:12px;accent-color:#5b7036}
 .fo-job {display:grid;grid-template-columns:1fr auto;gap:4px;width:100%;padding:10px;margin:8px 0;border-radius:6px;background:#375840;color:white;text-align:left}
 .fo-job small {grid-column:1/-1;color:inherit}
@@ -2411,7 +2411,7 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
  .fo header {min-height:85px;padding:8px 12px}
  .fo header b {font-size: calc(22px * var(--ts, 1))}
  .fo-layers button {padding:9px 2px;font-size: calc(13px * var(--ts, 1))}
- .fo-phase {grid-template-columns:34px 1fr 34px 94px;font-size: calc(max(12px, var(--least)) * var(--ts, 1))}
+ .fo-phase {grid-template-columns:34px 1fr 34px 124px;font-size: calc(max(12px, var(--least)) * var(--ts, 1))}
  .fo-key {gap:5px 8px;font-size: calc(max(12px, var(--least)) * var(--ts, 1))}
  .fo-pick button {min-height:42px}
  /* Every control of an office is tall enough for a thumb. */

@@ -30,7 +30,7 @@ try {
   // ── One submenu holds the race, the boards and the rest (pastimes.browser.mjs) ──
   {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = listen(page); await page.goto(url); assert.equal(await page.locator('.welcome-actions #free-race').count(), 0); await page.locator('#pastimes').click();
-    assert.deepEqual(await page.locator('[data-pastime]').evaluateAll(bs => bs.map(b => b.dataset.pastime)), ['race', 'munus', 'latrunculi', 'scripta', 'lapilli', 'tali', 'micare']); assert.ok(await page.locator('.pastime img').evaluateAll(is => is.every(i => i.naturalWidth > 600)), 'each with its picture');
+    assert.deepEqual(await page.locator('[data-pastime]').evaluateAll(bs => bs.map(b => b.dataset.pastime)), ['race', 'play', 'munus', 'latrunculi', 'scripta', 'lapilli', 'tali', 'micare']); assert.ok(await page.locator('.pastime img').evaluateAll(is => is.every(i => i.naturalWidth > 600)), 'each with its picture');
     for (const id of ['race', 'scripta']) { await page.locator(`[data-pastime="${id}"]`).click(); await page.locator('.stage-plan [data-back]').click(); await page.locator('.pastimes').waitFor(); } await page.locator('.pastimes [data-x]').click(); assert.equal(await page.locator('dialog[open]').count(), 0); assert.deepEqual(errors, []); await page.close();
   }
   // ── Three pebbles with the mouse, by touching and by dragging; then to the end, and again ──
