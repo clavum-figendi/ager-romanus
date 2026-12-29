@@ -1,5 +1,45 @@
 # Ager Romanus · Period audit
 
+## Dates, roads, names and plays (5.3)
+
+### Dates
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Days counted back from Kalends, Nones and Ides, with *a.d.* and *pridie* | The *Fasti Antiates maiores*; Censorinus 20–21; Macrobius, *Saturnalia* 1.13–15. | Attested. Which years got the extra month is only partly known; the game puts it in where it brings the calendar nearer to the two eclipses that Livy dates (37.4, 44.37). |
+| The year of the city, AUC | Varro’s count, by which Rome was founded in 753 BCE: 754 less the consular year. | The count is late republican. Nobody dated a letter by it: people named the consuls, and so does the hover text. Polybius, Cato and the Capitoline list were a year or more apart from Varro. |
+| The Gregorian date beside it | The sun: a day of the farming year has its place between the solstices, and that place is given in the Gregorian calendar carried back before 1582. | Reckoned. It is the date by the seasons, not a converted Roman date of a historian, who would use the Julian calendar. The Roman calendar ran up to four months ahead of the sun about 190 BCE, so the two dates can lie far apart. |
+| The two consuls on hover, and who took the place of whom | `src/fasti.js`, after the Capitoline Fasti, Livy and T. R. S. Broughton, *The Magistrates of the Roman Republic*. | Attested. Consuls entered office on 15 March until 154 and on 1 January from 153 (Livy, *Periochae* 47); before 222 the day varied, and the game keeps March. |
+| The archon at Athens on hover, 304/3 to 36/5 | Osborne, Traill, Habicht, Meritt and Follet, as named in `src/archons.js`. | Attested as names; many years of the third century rest on the order of the tribal secretaries, and the hover text says so, as it does for doubtful or broken names and for years without one. The Athenian year is taken to begin at the first crescent after midsummer; the true day may lie a month off. |
+
+### Roads
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Names, builders and years of the roads under the pointer | One ancient passage or milestone for each, printed with it (`src/roman-roads.js`). | Attested where the text says so. Where maker or year is disputed (Aurelia, Clodia, Caecilia, Cassia) the text says that too. |
+| The lines on the map | Surveys of Itiner-e near Rome; elsewhere straight lines between stations at the coordinates of Pleiades. | Attested stations, schematic lines. The surveys follow the later paved road. |
+| A road is there from its year on | The same passages. | Attested or, for old tracks without a date, simply there from the start. |
+| Which road leaves the farmland by which side | The bearing of the next station. | Inferred. |
+
+### Names
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| About 770 names in lists by people, place and period | The collections named in `src/onomastics.js`: CIL I² for the magistrates of Capua, the tombs of Praeneste and the contract of Puteoli; the bronze of Asculum of 89 BCE for Iberians; Livy, Cicero’s *Verrines*, the stamps of Sinope, the manumissions of Buthrotum. | Every name was borne by somebody. Who bears it in the game is invented. |
+| Who has a third name | Freeborn commoners rarely have one on stones before the late second century (O. Salomies, *Die römischen Vornamen*). | Inferred; how often is the game’s choice. |
+| Slaves called *Marcipor*, *Lucipor* | Quintilian 1.4.26; Pliny 33.26; Festus 306 L. | Attested as an old custom. Greek and Eastern names follow H. Solin’s collections. |
+
+### Plays
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Twenty-eight plays with their authors | The surviving plays of Plautus, Terence and Euripides; for the rest the fragments quoted by Cicero, Varro, Gellius, Festus, Nonius and others, named with each line. | Attested. Every line spoken in Latin, Punic or Greek is a quotation, with its place. The English is the game’s own. |
+| The year from which each can be given | The production notices for *Stichus* (200), *Pseudolus* (191), *Andria* (166), *Hecyra* (165), *Phormio* (161) and *Adelphoe* (160); Cicero, *Brutus* 72 for 240; Gellius 17.21 for Naevius in 235; Velleius and Jerome for the lives of the others. | Attested to the year where a notice exists; “about” means a guess from the author’s life. That a town had last year’s play from Rome is invented. |
+| What happens on the stage between the quotations | The plot of the surviving play. For lost plays, the myth or the customs of the kind. | Attested or, for *Gladiolus*, *Tarentilla*, *Quintus* and the farces, invented; the note on the page says so. |
+| Greek cities see Menander and Euripides in Greek | The guilds of the artists of Dionysus; Plutarch, *Nicias* 29 for the Sicilians and Euripides. | Attested in general; for Agyrium inferred. |
+| How the afternoon goes: a rope-walker, a sleeping actor, a line aimed at somebody, an encore, a short syllable, paid applause, a quarrel over seats | Terence, *Hecyra* 1–57; Horace, *Satires* 2.3.60; Cicero, *Letters to Atticus* 2.19, *For Sestius* 118–123, *On the Orator* 3.196, *On Friendship* 24; Plautus, *Amphitruo* 65–85; the charter of Urso, chapters 125–127. | The troubles are attested at Rome. That they befall your town, and what they are worth, is invented. |
+| Mimes play before a curtain, without masks, with women in the women’s parts | Festus 458 L; Cicero, *On the Consular Provinces* 14. | Attested. |
+
 ## Shops of the townspeople (5.1)
 
 | In the game | What it rests on | Attested, inferred or invented |

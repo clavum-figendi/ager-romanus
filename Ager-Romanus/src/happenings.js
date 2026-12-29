@@ -7,7 +7,7 @@ import { exchangePlan } from './scene-exchange.js';
 import { forumFront, gardensOf } from './town-fabric.js';
 import { stances, townMask, wallPieces } from './town-circuit.js';
 import { foodSummary } from './food-summary.js';
-import { lastGames } from './games.js';
+import { lastGames, lastPlay } from './games.js';
 import { votingManner } from './election-day.js';
 import { lastSpeech } from './contio.js';
 import { gateScenes } from './gate-scenes.js';
@@ -181,8 +181,8 @@ function gather(w) {
     if (answer && answer.day >= ev.day) { if (!REFUSED.test(answer.choice)) add(then, there, answer.day, answer.day + after, ev.title, `${answer.by}: ${answer.choice}`, { event: ev.id }); }
     else add(scene, where, ev.day, pending ? Math.max(pending.expires, w.day + 1) : ev.day + days, ev.title, ev.text, { event: ev.id, petition: pending?.id, weight: (WEIGHT[scene] ?? 2) + (pending ? 1 : 0) });
   }
-  const show = w.journal && lastGames(w), speech = w.journal && lastSpeech(w);
-  if (show) show.command.show === 'circus' ? add('circus', 'country', show.day, show.day + 12, 'The games', 'The course is laid out in the field, with benches on either side.') : add('play', 'forum', show.day, show.day + 5, 'The play', 'A stage of boards and a painted front, put up for the days of the play.');
+  const show = w.journal && lastGames(w), given = show && lastPlay(w), speech = w.journal && lastSpeech(w);
+  if (show) show.command.show === 'circus' ? add('circus', 'country', show.day, show.day + 12, 'The games', 'The course is laid out in the field, with benches on either side.') : add('play', 'forum', show.day, show.day + 5, given ? given.play.english : 'The play', given ? `They are giving ${given.play.english}, by ${given.play.author}. The boards and the painted front stay up for a few days.` : 'A stage of boards and a painted front, put up for the days of the play.');
   if (speech) add('assembly', 'forum', speech.day, speech.day + 2, 'A contio', 'The people are standing where they heard you, and talk it over.');
   const office = w.society?.offices?.find(o => o.id === w.society.primaryOffice), polled = office && w.society.elections?.filter(e => e.office === office.id).at(-1);
   if (office && office.nextElection - w.day <= 1 && office.nextElection >= w.day || polled && w.day - polled.day < 2) add('poll', 'forum', w.day - 1, w.day + 1, 'The vote', votingManner(w.startYearBCE - Math.floor(w.day / 360)) === 'voice' ? 'The groups go up one after another between the ropes, and each man says his choice aloud to the teller.' : 'The groups go up one after another between the ropes and drop their tablets in the basket.', { spoken: votingManner(w.startYearBCE - Math.floor(w.day / 360)) === 'voice' });

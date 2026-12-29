@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## 5.3.0 · No two towns alike
+
+What was seen, heard and said in one town had come to be much the same in the next. This release goes through the game for that.
+
+* **Roman dates.** Every day is given as a Roman would have given it, with the year of the city, and the Gregorian date beside it: *a.d. VIII Kal. Iun. 557 AUC · 27 February 197 BCE*. Under the pointer, or at a tap, stand the consuls at Rome and the archon at Athens, with a word where the lists are in doubt.
+* **Roads have names.** On the maps of the region, the farms and the country the pointer tells which road it is, who made it, when, and who says so.
+* **Names by people, place and time.** About 770 names, each borne by somebody on a stone, a coin or in a book: families of Capua at Puteoli, Iberians of the bronze of Asculum at Tarraco, Cicero’s Sicilians at Agyrium, old slave names early and Greek ones late.
+* **Real plays.** Twenty-eight of them, from Livius Andronicus to Publilius the Syrian, and Menander and Euripides in Greek cities. You choose what the players give; each has lines of its own in Latin, Punic or Greek. The afternoon may go well, or there may be a rope-walker outside the gate. On the title page any of them can be seen for its own sake.
+
 ## 5.2.0 · Gladiators, knucklebones, flashing fingers
 
 Three more pastimes on the title page, under “Games and pastimes”. They have nothing to do with a campaign yet.

@@ -1973,7 +1973,7 @@ button.town-pin { pointer-events:auto; }
  
  .watch-orders button,.civic-case button {min-height:44px;}
 }
-@media(max-width:370px){.playing .rail{width:100%;}.playing .hud #year-label{line-height:1;}.playing .hud #year-label span{display:none;}}
+@media(max-width:370px){.playing .rail{width:100%;}.playing .hud #year-label{line-height:1;}}
 /* Public-works placement only. */
 /* Keep the active placement controls above the parcel inspector. */
 #placement.works-preview {
@@ -2803,7 +2803,9 @@ dialog.campaign-briefing .briefing-ways .cta.plain { background: none; box-shado
 @media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {#civil-drift { display:none }}
 #year-label span::after { content:' · ' }
 /* On the narrowest phones the year of the city takes a line of its own. */
-@media (max-width: 379px) { .almanac-text strong { white-space:normal; font-size:calc(14px * var(--ts, 1)); line-height:1 } }
+/* A narrow page has room for the two dates and not for the market day as well. */
+@media (max-width: 480px) { .almanac-text { min-width: 0; } .almanac-text strong { white-space: normal; font-size: calc(15px * var(--ts, 1)); line-height: 1; } .almanac-text #year-label span { display: none; } }
+@media (max-width: 379px) { .almanac-text strong { font-size: calc(14px * var(--ts, 1)); } }
 
 /* Household and credit ledgers */
 .grain-roll, .street-bid { line-height: 1.48; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -3349,6 +3351,9 @@ div:has(> #release-quantity) { display: flex; flex-wrap: wrap; justify-content: 
 .murmur { width: 100%; height: clamp(80px, 13vh, 130px); margin: 6px 0 0; background: #0f0a07b0; box-shadow: inset 0 0 0 1px #c9a45a44; } .contio-say .hint { font-size: calc(15px * var(--ts, 1)); color: #cdbb94; }
 .stage .contio-hold { min-width: min(340px, 80vw); min-height: 62px; margin-top: 8px; touch-action: none; } .stage .contio-hold.down { filter: brightness(1.35); }
 .contio-say .cta { margin-top: 10px; }
+.contio-say h2 { margin: 0 0 4px; font: 600 calc(clamp(22px, 3vw, 32px) * var(--ts, 1))/1.15 var(--display); color: #ffe9ad; }
+.play-line { margin: 10px auto 4px; max-width: 640px; padding: 10px 16px 10px 18px; border-left: 3px solid #dcb765; background: #0f0a0799; text-align: left; } .play-line p { margin: 0 0 4px; } .contio-say .play-line [lang] { font-style: italic; color: #ffe9ad; } html[lang="la"] .play-line [lang="la"] + p { display: none; } .play-line cite { display: block; font: 400 calc(14px * var(--ts, 1))/1.3 var(--sans); color: #cdbb94; }
+.stage-plan header + .played-art { margin-top: 14px; } .bill { margin-top: 16px; } .bill .colours { max-height: 268px; overflow-y: auto; } .bill .fine { margin: 10px 0 0; }
 
 .stage-plan { width: min(1000px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 26px 32px 22px; border: 0; background: #1d1610 linear-gradient(#2a2018, #17110c); color: #f1e4c6; box-shadow: inset 0 0 0 1px #c9a45a77, 0 30px 100px #000c; overflow: auto; }
 .stage-plan::backdrop { background: #0d0a07c7; }
