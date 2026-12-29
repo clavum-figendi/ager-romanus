@@ -24,7 +24,7 @@ test('the view on screen chooses the piece and unknown views are ignored',()=>{
 });
 
 test('every track and every event clip is shipped',()=>{
- assert.equal(MUSIC.length,24);
+ assert.equal(MUSIC.length,31);
  assert.ok(Object.values(SOUNDS).every(s=>s.bus==='music'&&typeof s.title==='string'));
  for(const [name,[clip,level,rest]] of Object.entries(CUES)){assert.ok(Object.hasOwn(CLIPS,clip),name);assert.match(CLIPS[clip](),/^data:audio\/ogg;base64,T2dnUw/,clip);assert.ok(level>0&&level<=1&&rest>0,name);}
  assert.ok(MUSIC.every(key=>!Object.hasOwn(CLIPS,key)),'the score is streamed, never decoded as a clip');

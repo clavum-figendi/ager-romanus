@@ -126,6 +126,384 @@
       "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/The_Hellespont.ogg",
       "bytes": 2464754,
       "sha256": "88341456c46a1b7446ab3fb4d7ece9aa3b71b611137c0ea9f1d5ccb60813b0e2"
+    },
+    {
+      "path": "actor/fauna/animal/cattle_01.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/cattle_01.ogg",
+      "bytes": 47187,
+      "sha256": "acc3cf0947cd2b91705c464334220834b2ef7ac9df0853d99f801e0e7001ca68"
+    },
+    {
+      "path": "actor/fauna/animal/cattle_02.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/cattle_02.ogg",
+      "bytes": 51261,
+      "sha256": "163100d6201c863640efb4d4d61b968f69b76032426ded7e910a8f4f8b161e51"
+    },
+    {
+      "path": "actor/fauna/animal/cattle_04.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/cattle_04.ogg",
+      "bytes": 47262,
+      "sha256": "a1be2d2d1dda78f1abbb2b55fa6211e682e5de3d816641ee1e2cbf3cfc6c437e"
+    },
+    {
+      "path": "actor/fauna/animal/cattle_05.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/cattle_05.ogg",
+      "bytes": 47233,
+      "sha256": "821e9f664f4a57f641fb498c555f3586ff48553998d2fc0c27afc2611fa01569"
+    },
+    {
+      "path": "actor/fauna/animal/cattle_07.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/cattle_07.ogg",
+      "bytes": 52551,
+      "sha256": "dc3787c9ed861c01c167a4c5b23f5c904fb5e7854d93d26c77c1c633cea263bf"
+    },
+    {
+      "path": "actor/fauna/animal/chicken_11.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/chicken_11.ogg",
+      "bytes": 33124,
+      "sha256": "070612a99030a60e4cd0b505a8edcf9d21163577fc711a39f6230907cec14a63"
+    },
+    {
+      "path": "actor/fauna/animal/chicken_12.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/chicken_12.ogg",
+      "bytes": 44266,
+      "sha256": "9a3cd6588b0ee2ac4e1ec5cf85e080489dc731005dea0d344eddbcb2ea475a85"
+    },
+    {
+      "path": "actor/fauna/animal/chicken_13.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/chicken_13.ogg",
+      "bytes": 44895,
+      "sha256": "c3bd8c7da9957da63ce57fc606458b9c0061fe0f18c7a7ee2e34c83bfb261139"
+    },
+    {
+      "path": "actor/fauna/animal/pig_10.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/pig_10.ogg",
+      "bytes": 24831,
+      "sha256": "65b86f8e5a334aa8d25c8a2f4011ce69853e6afbd438280cc1511ca1a0b6cd71"
+    },
+    {
+      "path": "actor/fauna/animal/sheep_10.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/sheep_10.ogg",
+      "bytes": 21936,
+      "sha256": "3beacdfe8fa029b2a76553f7db62de00b726c5f4138233e0a296cd4fc0707424"
+    },
+    {
+      "path": "actor/fauna/animal/sheep_11.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/sheep_11.ogg",
+      "bytes": 22062,
+      "sha256": "d7a4794ad620649bff8ba6952771a585d0c829758806355a6d28107e2fc087b2"
+    },
+    {
+      "path": "actor/fauna/animal/horse_idle1.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/horse_idle1.ogg",
+      "bytes": 14903,
+      "sha256": "0ed72c39ba1cb405e7f3b6944c1f6c4e2deff6876c0841e175074615bbbb5561"
+    },
+    {
+      "path": "actor/fauna/animal/horse_idle2.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/horse_idle2.ogg",
+      "bytes": 13017,
+      "sha256": "799265c885cbf09086b6762feea7ff43daebf5474204f9b88a36d34d64097988"
+    },
+    {
+      "path": "actor/fauna/animal/horse_idle3.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/fauna/animal/horse_idle3.ogg",
+      "bytes": 17717,
+      "sha256": "ffe4870cbe25b0481bbdb67b003ad9f3a5875b306847f7a6cc755c557230f287"
+    },
+    {
+      "path": "resource/construction/con_saw_01.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_saw_01.ogg",
+      "bytes": 36112,
+      "sha256": "5d90b44245600736947126569429978af222d753da0749494ac6e9e936386fe4"
+    },
+    {
+      "path": "resource/construction/con_saw_03.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_saw_03.ogg",
+      "bytes": 38570,
+      "sha256": "d1a41a55f97c82619b04641969b564210dc7e8447d98f9ce05f4f9a0e4dd4f9c"
+    },
+    {
+      "path": "resource/construction/con_saw_05.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_saw_05.ogg",
+      "bytes": 28197,
+      "sha256": "de4c187acbd0a50f45d98b027ff9365e04c139463a51bf97f68126f3d0082e6d"
+    },
+    {
+      "path": "resource/construction/con_saw_08.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_saw_08.ogg",
+      "bytes": 36213,
+      "sha256": "464c6ebd74e7ee7acd761eaf00869e4a47d3e30360bab8283b54a683f6bfe1a8"
+    },
+    {
+      "path": "resource/construction/con_stone_01.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_stone_01.ogg",
+      "bytes": 22850,
+      "sha256": "63316b112aed4c002dcb0bf8e69d78b8ef338192a8d63d490b8b983c4e603b4f"
+    },
+    {
+      "path": "resource/construction/con_stone_02.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_stone_02.ogg",
+      "bytes": 19867,
+      "sha256": "d27249b8b8c82f6eab2c0df0c46b7e8933b51f7567fcc7f890edc6df2a5e6538"
+    },
+    {
+      "path": "resource/construction/con_stone_03.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_stone_03.ogg",
+      "bytes": 19796,
+      "sha256": "685f44509f7b54d3b4c2e58781ee56bf9926aa661f0fa12b73153b50ee06f3dc"
+    },
+    {
+      "path": "resource/construction/con_stone_04.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_stone_04.ogg",
+      "bytes": 18789,
+      "sha256": "d999d7261237f0e150f9af249d66375c56d64400456126208aa7174de3e3589c"
+    },
+    {
+      "path": "resource/construction/con_wood_01.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_wood_01.ogg",
+      "bytes": 15508,
+      "sha256": "2d4adbb5a916f972532363b63d09d8bdc1462eef5a5996165c994f7903d687b4"
+    },
+    {
+      "path": "resource/construction/con_wood_03.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_wood_03.ogg",
+      "bytes": 14943,
+      "sha256": "19e004aca89abfb11bef258b19c556a5f8bd85bef273d33f490dd16442ce5396"
+    },
+    {
+      "path": "resource/construction/con_wood_05.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_wood_05.ogg",
+      "bytes": 20877,
+      "sha256": "5f5e92c1c03e03739e9fccb96b9ea79e8ad3575de9647c37ee6e2cb72cdd5d77"
+    },
+    {
+      "path": "resource/construction/con_wood_09.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_wood_09.ogg",
+      "bytes": 13998,
+      "sha256": "55fb485894b835efd03c5e2f600e6df458ebc013a5df7aef485812694113bf0c"
+    },
+    {
+      "path": "resource/construction/con_wood_12.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_wood_12.ogg",
+      "bytes": 12839,
+      "sha256": "5108a6c9f2b37c73f4d62d3052e2399f912baa099b93d2b499486abcda2bc742"
+    },
+    {
+      "path": "resource/construction/con_wood_14.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/construction/con_wood_14.ogg",
+      "bytes": 14320,
+      "sha256": "daa810bafbed044d473a0d9de2346b0124202d235f796914ecb5cff75f07326d"
+    },
+    {
+      "path": "resource/lumbering/lumber_tree_01.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/lumbering/lumber_tree_01.ogg",
+      "bytes": 39758,
+      "sha256": "4b65f37e87a22a275bb68ffa31296308f544f10fea2fd756de224fd24bae3604"
+    },
+    {
+      "path": "resource/lumbering/lumber_tree_05.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/lumbering/lumber_tree_05.ogg",
+      "bytes": 24645,
+      "sha256": "dc25ed5675494bd4c3973f80a64b50cfe579635ce32ceda66c01530e6fd9cdd7"
+    },
+    {
+      "path": "resource/lumbering/lumber_tree_09.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/lumbering/lumber_tree_09.ogg",
+      "bytes": 30528,
+      "sha256": "2a013be805dbb365ddb2095198a51d6d3c606b155bea9d836805f7b069863626"
+    },
+    {
+      "path": "resource/lumbering/lumber_tree_14.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/lumbering/lumber_tree_14.ogg",
+      "bytes": 21965,
+      "sha256": "f4c8091e65da282a90c3abe54183126f5a9a2c58c69443b2bd323cb490cb8007"
+    },
+    {
+      "path": "resource/lumbering/lumber_tree_21.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/lumbering/lumber_tree_21.ogg",
+      "bytes": 24783,
+      "sha256": "c882dbe8fe9ae5ff34b456017f8d6e0a83103cba164384bdaf168a67b1a96b96"
+    },
+    {
+      "path": "resource/mining/mine_stone_02.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/mining/mine_stone_02.ogg",
+      "bytes": 24292,
+      "sha256": "852f3da582d2fc20ddd33cc224c5c4eadcab944111ff26803b00272fdfc42b0e"
+    },
+    {
+      "path": "resource/mining/mine_stone_09.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/mining/mine_stone_09.ogg",
+      "bytes": 27887,
+      "sha256": "13f947adfdf0bcffd379eb54cd3c38f676f26ee61bc2f7ddc6883549760f3e25"
+    },
+    {
+      "path": "resource/mining/mine_stone_16.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/mining/mine_stone_16.ogg",
+      "bytes": 19184,
+      "sha256": "a1edfe0a16eb29ff4916737f0078cf521e1c62042085c8ae7b0780c1f5f8ade1"
+    },
+    {
+      "path": "resource/mining/mine_stone_23.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/mining/mine_stone_23.ogg",
+      "bytes": 24387,
+      "sha256": "f2dc75dd76f8c3a0e94256d8f28342c40f8824a4bbebe8cc4bbae4231e8d908d"
+    },
+    {
+      "path": "resource/gathering/gather_field_01.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/gathering/gather_field_01.ogg",
+      "bytes": 39842,
+      "sha256": "27493dcbee5d5b4a39d1b44931a7dee75ac55f3a6b7086c49b390d6c0016941d"
+    },
+    {
+      "path": "resource/gathering/gather_field_05.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/gathering/gather_field_05.ogg",
+      "bytes": 39047,
+      "sha256": "b82645b570326b4e695e29db4c9c19aacea00f2af57da8ea1ad965797fbdcc9c"
+    },
+    {
+      "path": "resource/gathering/gather_field_08.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/gathering/gather_field_08.ogg",
+      "bytes": 53484,
+      "sha256": "38b2e500a815c25b891cc944a770bacfd0318bb998afc76f60ed5957b84ff319"
+    },
+    {
+      "path": "resource/gathering/gather_field_15.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/gathering/gather_field_15.ogg",
+      "bytes": 20163,
+      "sha256": "c746bea1280b641c0171732e28037e9fef8d62a949381d35cc968845b8bd3c18"
+    },
+    {
+      "path": "resource/gathering/gather_field_22.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/gathering/gather_field_22.ogg",
+      "bytes": 43426,
+      "sha256": "b99c0a9bbfb062a7d7f5abe9bb8ecf15055bc692f1c0a0a703b20e05afdc1d68"
+    },
+    {
+      "path": "resource/gathering/gather_fruit_05.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/gathering/gather_fruit_05.ogg",
+      "bytes": 20941,
+      "sha256": "781b7337417cb30aa3a0b771e5c5a113dc2885a6963f8d8eeba54739739db8d5"
+    },
+    {
+      "path": "resource/gathering/gather_fruit_08.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/gathering/gather_fruit_08.ogg",
+      "bytes": 30643,
+      "sha256": "69847b6bd6b1eac1cdb9e98417e1d01abcca3ca779dfce4d4ba3fa91f30347c7"
+    },
+    {
+      "path": "resource/gathering/gather_fruit_12.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/resource/gathering/gather_fruit_12.ogg",
+      "bytes": 33679,
+      "sha256": "7da132c19f5bbd1f4d2faa5719cc7c10b5a4b4ee3b6176860f5afdf218c5aeb4"
+    },
+    {
+      "path": "voice/latin/civ/civ_male_hello_1.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/latin/civ/civ_male_hello_1.ogg",
+      "bytes": 9154,
+      "sha256": "a3c1274ccba99fc596b1fbe6be9860660596404fc84f8e0b1941c96172ecc3ad"
+    },
+    {
+      "path": "voice/latin/civ/civ_male_what_is_it_1.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/latin/civ/civ_male_what_is_it_1.ogg",
+      "bytes": 13045,
+      "sha256": "2981b43afa09cdf971905a87de438d28a62cee311849f0a9a83dc46ed4df1623"
+    },
+    {
+      "path": "voice/latin/civ/civ_female_hello_1.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/latin/civ/civ_female_hello_1.ogg",
+      "bytes": 8148,
+      "sha256": "7f21c2bfb6a68266306a84aae4cac4b7bdaaa96aae5209d5159c7f6d5e7db02c"
+    },
+    {
+      "path": "voice/latin/civ/civ_female_what_is_it_1.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/latin/civ/civ_female_what_is_it_1.ogg",
+      "bytes": 9174,
+      "sha256": "60a7319faec94091d47660d7af5bd69ea3817440f129fc7b1c2042b60403ac96"
+    },
+    {
+      "path": "voice/greek/civ/civ_male_yes_1.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/greek/civ/civ_male_yes_1.ogg",
+      "bytes": 24607,
+      "sha256": "38192609934bb18a32d9a40f80cf26bfb33e1a7b653dcb36c89db2948ad01cef"
+    },
+    {
+      "path": "voice/greek/civ/civ_male_Asyouwish_1.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/greek/civ/civ_male_Asyouwish_1.ogg",
+      "bytes": 18079,
+      "sha256": "55b8490770a228440c70bdd280d3950e8320915c61da8ab54e8d7731aa7b6fb3"
+    },
+    {
+      "path": "voice/greek/civ/civ_female_what_is_it_1.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/greek/civ/civ_female_what_is_it_1.ogg",
+      "bytes": 8233,
+      "sha256": "e72d58131f47f06b04e83e4617f69ecf60991e06d60fa247287a29572fcaf5d1"
+    },
+    {
+      "path": "voice/greek/civ/civ_female_what_is_it_2.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/greek/civ/civ_female_what_is_it_2.ogg",
+      "bytes": 8383,
+      "sha256": "985d1c1b5272da1428e60825e07a27edb7eb71fd4ce9dd4ebd7bc123eb0490d9"
+    },
+    {
+      "path": "voice/greek/civ/civ_female_what_is_it_3.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/greek/civ/civ_female_what_is_it_3.ogg",
+      "bytes": 9183,
+      "sha256": "a9b5d30910a805f42ee6afb13e0b088d1eb58f55274a40534059858ac6a236f6"
+    },
+    {
+      "path": "music/Cisalpine_Gaul.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Cisalpine_Gaul.ogg",
+      "bytes": 3754558,
+      "sha256": "2ed65fa9ed605dcf99fd25571d07177c6f2c1e2400efcc2c2ea75fa0d618c741"
+    },
+    {
+      "path": "music/The_Pillars_of_Hercules.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/The_Pillars_of_Hercules.ogg",
+      "bytes": 2990892,
+      "sha256": "b072989b5d89a0dae96a1cea4089ebfb597502f88e0478faee0dfac259200593"
+    },
+    {
+      "path": "music/Mediterranean_Waves.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Mediterranean_Waves.ogg",
+      "bytes": 4891823,
+      "sha256": "778ad0d62d347004b2a579e2c188bcd998c3c61324038a03fb4903e9faa1bade"
+    },
+    {
+      "path": "music/In_the_Shadow_of_Olympus.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/In_the_Shadow_of_Olympus.ogg",
+      "bytes": 4464415,
+      "sha256": "7d3d1fe055e82b78a5017e58597927c716e44eadbc3706eab5a36f5dada6462c"
+    },
+    {
+      "path": "music/Harsh_Lands_Rugged_People.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Harsh_Lands_Rugged_People.ogg",
+      "bytes": 2980455,
+      "sha256": "20e2de98401fa91c801e3b86d76dcbc7c54050a18006a1912ef6fe5db7e3ee1d"
+    },
+    {
+      "path": "music/Water's_Edge.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Water%27s_Edge.ogg",
+      "bytes": 3271155,
+      "sha256": "6258c5002428a8bfabe89754c41f3bff63d736d543baa704726ba5cbd8d97365"
+    },
+    {
+      "path": "music/Harvest_Moon.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Harvest_Moon.ogg",
+      "bytes": 1533066,
+      "sha256": "54ee63b01ef02299fad6a9fc0ce045b78fcdf08ebb16482fc2ce418444ff667a"
+    },
+    {
+      "path": "music/Dried_Tears.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Dried_Tears.ogg",
+      "bytes": 1627128,
+      "sha256": "eb582af1937562437a94bbac87ef50fe08a64bd8e3380d8025c578700e8889cb"
+    },
+    {
+      "path": "music/Forging_a_City-State.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Forging_a_City-State.ogg",
+      "bytes": 4138391,
+      "sha256": "83e749eb93c07f4ff1479fe52059e44d1e8a002e13cb717f44ad762e1f9aa477"
     }
   ]
 }

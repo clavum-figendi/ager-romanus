@@ -48,7 +48,13 @@ export class RecordedScore {
   if(this.disposed||!this.active||this.held||!this.Audio)return false;const token=++this.generation;
   try{
    if(!this.media){this.media=new this.Audio();this.media.preload='metadata';this.source=this.ctx.createMediaElementSource(this.media);this.level=this.ctx.createGain();this.level.gain.setValueAtTime(0,this.ctx.currentTime);this.source.connect(this.level);this.level.connect(this.bus);this.media.onended=()=>{this.playing=false;if(this.active&&!this.disposed){this.key=this.nextTrack();this.play();}};}
-   if(this.loadedKey!==this.key){this.media.src=SOUNDS[this.key].url;this.loadedKey=this.key;this.media.load();}
+   if(this.loadedKey!==this.key){
+    // A piece kept beside the page has first to be fetched, and may not be there: then another of the town’s takes its place.
+    const key=this.key,url=SOUNDS[key].url,address=typeof url==='string'?url:await url.catch(()=>null);
+    if(token!==this.generation||!this.active||this.disposed)return false;
+    if(!address){this.key=this.nextTrack();if(this.missing===key||this.key===key)throw new Error('No piece can be had');this.missing??=key;return this.start();}
+    this.missing=null;this.media.src=address;this.loadedKey=key;this.media.load();
+   }
    this.setStatus('loading');this.level.gain.cancelScheduledValues(this.ctx.currentTime);this.level.gain.setValueAtTime(0,this.ctx.currentTime);await this.media.play();
    if(token!==this.generation||!this.active||this.disposed){if(!this.active||this.held||this.disposed)this.media.pause();return false;}
    this.level.gain.setTargetAtTime(.5,this.ctx.currentTime,.5);this.setStatus('playing');return true;

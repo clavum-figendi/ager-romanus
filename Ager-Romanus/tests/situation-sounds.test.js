@@ -150,7 +150,7 @@ test('an emergency cuts in and never plays over another piece; what it displaced
   assert.equal(s.of('score').length, 3, 'neither the feast nor the fire begins again, and a pestilence an hour old is not queued'); leave();
 });
 test('the order of precedence is the one the pack proposes, and each lower one gives way', async () => {
-  assert.deepEqual([...SCORE.order], ['raid', 'fire', 'race', 'festival', 'senate', 'haggle', 'canvass', 'election', 'voyage', 'plague', 'harvest', 'night']); assert.deepEqual(Object.keys(SCORE.scenes).sort(), [...SCORE.order].sort());
+  assert.deepEqual([...SCORE.order], ['raid', 'fire', 'race', 'comedy', 'tragedy', 'mourning', 'vintage', 'festival', 'senate', 'haggle', 'canvass', 'election', 'voyage', 'plague', 'harvest', 'night']); assert.deepEqual(Object.keys(SCORE.scenes).sort(), [...SCORE.order].sort());
   const s = stage(), leave = [...SCORE.order].reverse().map(name => s.sound.enterScene(name)); await s.run(.2); assert.equal(s.sound.situations.playing, 'raid'); await s.run(30); assert.equal(s.of('score').length, 1); for (const f of leave) f();
 });
 test('the quieter situations wait for a running clock, and one that would flash past at speed is let go', async () => {

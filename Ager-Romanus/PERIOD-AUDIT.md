@@ -39,6 +39,7 @@
 | Greek cities see Menander and Euripides in Greek | The guilds of the artists of Dionysus; Plutarch, *Nicias* 29 for the Sicilians and Euripides. | Attested in general; for Agyrium inferred. |
 | How the afternoon goes: a rope-walker, a sleeping actor, a line aimed at somebody, an encore, a short syllable, paid applause, a quarrel over seats | Terence, *Hecyra* 1–57; Horace, *Satires* 2.3.60; Cicero, *Letters to Atticus* 2.19, *For Sestius* 118–123, *On the Orator* 3.196, *On Friendship* 24; Plautus, *Amphitruo* 65–85; the charter of Urso, chapters 125–127. | The troubles are attested at Rome. That they befall your town, and what they are worth, is invented. |
 | Mimes play before a curtain, without masks, with women in the women’s parts | Festus 458 L; Cicero, *On the Consular Provinces* 14. | Attested. |
+| Music for two pipes with a clapper under the foot | The notices of Terence’s plays name the piper, Flaccus, slave of Claudius, and his pipes, equal or unequal; Cicero, *For Caelius* 65 for the *scabilla*. The rhythms are the trochaic septenarius and the anapaestic dimeter. | Instruments and metres attested. Every tune is invented: none survives. |
 
 ## Shops of the townspeople (5.1)
 

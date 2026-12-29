@@ -26291,6 +26291,7 @@ export default {
   "“Quite,” the agent says. He looks once more at the bowl by the altar, as one looks at a thing that one will see again.": "«Ita prorsus», inquit procurator. Pateram iuxta aram rursus aspicit ut rem quam iterum visurus sit.",
   "“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”": "«Salt and Laurel», «The Potter’s Garden», «Night Ferries» et «Travertine Steps»",
   "“Second row,” he says. “Not behind the column.” By the evening there is wheat on the stall.": "«In secundo ordine», inquit. «Ne post columnam.» Sub vesperum triticum in taberna est.",
+  "“Septenarii” and “Anapaests”, for the plays": "«Septenarii» et «Anapaests», fabulis agendis",
   "“Seven carts at the yard. I went with the last one. All seven passed through this door.”": "«Septem plaustra in area. Cum ultimo ivi. Omnia septem hoc ostio transierunt.»",
   "“Ships go where there is a post to tie up to. It is as simple as that.”": "«Naves eo eunt ubi palus est cui religentur. Nihil est amplius.»",
   "“Shipwreck” is the word they use for it. You walked away.": "«Naufragium» id appellant. Tu pedibus abiisti.",

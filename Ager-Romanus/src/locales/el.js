@@ -26331,6 +26331,7 @@ export default {
   "“Quite,” the agent says. He looks once more at the bowl by the altar, as one looks at a thing that one will see again.": "«Ασφαλώς», λέει ο αντιπρόσωπος. Κοιτάζει άλλη μια φορά τη φιάλη δίπλα στον βωμό όπως κοιτάζει κανείς κάτι που ξέρει πως θα ξαναδεί.",
   "“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”": "«Salt and Laurel», «The Potter’s Garden», «Night Ferries» και «Travertine Steps»",
   "“Second row,” he says. “Not behind the column.” By the evening there is wheat on the stall.": "«Δεύτερη σειρά», λέει. «Όχι πίσω απ’ τον κίονα». Ως το βράδυ έχει σιτάρι στον πάγκο.",
+  "“Septenarii” and “Anapaests”, for the plays": "«Septenarii» και «Anapaests», για τα θεατρικά έργα",
   "“Seven carts at the yard. I went with the last one. All seven passed through this door.”": "«Εφτά κάρα στην αυλή. Πήγα με το τελευταίο. Και τα εφτά πέρασαν από τούτη την πόρτα».",
   "“Ships go where there is a post to tie up to. It is as simple as that.”": "«Τα πλοία πάνε εκεί που βρίσκουν πάσσαλο να δέσουν. Τόσο απλά».",
   "“Shipwreck” is the word they use for it. You walked away.": "«Ναυάγιο» το λένε. Εσύ έφυγες με τα πόδια.",

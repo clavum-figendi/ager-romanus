@@ -15,7 +15,7 @@ import {tmpdir} from 'node:os';
 import {deflateRawSync} from 'node:zlib';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
-export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|street-media|plates|colony-relief|landforms)\.js$/;
+export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|street-media|street-pack-data|country-music|plates|colony-relief|landforms)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
  'audio/ogg':{mime:'audio/ogg',ext:'ogg',args:['-c:a','libvorbis','-q:a','1'],settings:'ffmpeg libvorbis -q:a 1'},
  'image/png':{mime:'image/webp',ext:'webp',args:['-c:v','libwebp','-quality','90','-compression_level','6'],settings:'ffmpeg libwebp -quality 90'}
@@ -38,7 +38,7 @@ const RUNTIME=fileURLToPath(new URL('./offline-media.mjs',import.meta.url));
 const ILLUSTRATIONS=/[\\/](?:inspection-art|itinerary-art|lamps|market-art|material-images|reapers|signal-art|sky-art|stage-plates|water-art|wayfarers)\.js$/;
 // The beds of the towns, the music of a situation and the close-ups are a quarter of the single file. They lie beside it in
 // a file of their own, fetched when the first of them is to be heard; without that file the older sounds go on alone.
-const APART=/^ar-(?:town|score|detail)-/;
+const APART=/^ar-(?:town|score|detail|land)-/;
 /** The file beside the single page: every recording kept apart, by its id. */
 export const soundsBeside=apart=>`globalThis.agerSounds={${[...apart.values()].sort((a,b)=>a.id<b.id?-1:1).map(m=>`"${m.id}":"data:${m.mime};base64,${m.base64}"`).join(',\n')}};\n`;
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');

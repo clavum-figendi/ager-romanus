@@ -22,7 +22,7 @@ export async function runPlay(w, { play, turn, aimed = '' }, { settings, sound, 
   let scene;
   try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w ? w.seed + w.day : Math.floor(Math.random() * 1e6), quality: stageQuality(settings), place: w ? landscapeOf(w) : anyField(), reduced: settings.reducedMotion, play, host, ...w ? assembly(w) : {} }); layer.root.classList.toggle('live', scene.real); }
   catch (err) { console.warn(cannotStage, err); layer.close(); return; }
-  layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(.09); noise.open(); const music = sound?.enterScene?.('festival');
+  layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(.09); noise.open(); const music = sound?.enterScene?.(play.kind);
   await new Promise(done => {
     let i = -1;
     const next = () => {

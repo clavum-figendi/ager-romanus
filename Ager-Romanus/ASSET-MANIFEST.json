@@ -316,9 +316,25 @@
       "acquisitionDate": "2026-11-17",
       "originalLocation": "binaries/data/mods/public/audio at 61a3b9507d974084e6badb88a0826bd89a6d5b8b",
       "manifest": "assets/audio-0ad/intake.json",
-      "modifications": "Eight music tracks (The Governor, Roman Ingenuity, Harvest Festival, Juno Protect You, Helen Leaves Sparta, Celtica, The Hellespont, Peaks of Atlas), seven ambiences (harbour, trading, farmyard, beach, river, birdsong, wind in leaves), thunder, and four effects (forge, stone gate, ship, building collapse). The source archive and --full-media builds embed the original Ogg bytes; the default single-file build re-encodes each recording to Ogg Vorbis quality 1 and records the original SHA-256 and the transcoding in its media manifest. Playback gain, panning, scheduling and fades are applied by original program code.",
+      "modifications": "Seventeen music tracks (The Governor, Roman Ingenuity, Harvest Festival, Juno Protect You, Helen Leaves Sparta, Celtica, The Hellespont, Peaks of Atlas; since 5.3 Cisalpine Gaul, Water's Edge, The Pillars of Hercules, Harsh Lands Rugged People, Mediterranean Waves, Forging a City-State, In the Shadow of Olympus, Harvest Moon, Dried Tears), fifty-four single sounds since 5.3 (beasts, strokes of work, greetings in Latin and Greek), seven ambiences (harbour, trading, farmyard, beach, river, birdsong, wind in leaves), thunder, and four effects (forge, stone gate, ship, building collapse). The source archive and --full-media builds embed the original Ogg bytes; the default single-file build re-encodes each recording to Ogg Vorbis quality 1 and records the original SHA-256 and the transcoding in its media manifest. Playback gain, panning, scheduling and fades are applied by original program code.",
       "redistributionPermission": true,
       "attributionRequired": true
+    },
+    {
+      "id": "audio.stage-music",
+      "source": "original composition",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "tools/render-stage-music.py",
+      "license": "MIT",
+      "acquisitionDate": "2026-12-29",
+      "originalLocation": "assets/stage-music; titles and SHA-256 in assets/stage-music/intake.json",
+      "modifications": "Two pieces for two reed pipes and a foot-clapper, rendered in code: Septenarii in the rhythm of the trochaic septenarius, Anapaests in anapaestic dimeters. Embedded by tools/build-audio-pack.py.",
+      "redistributionPermission": true,
+      "attributionRequired": false,
+      "aiMetadata": {
+        "method": "AI-assisted audio-program generation",
+        "historicalReview": "One player with two pipes, the scabellum and the metres are attested (Terence's production notices; Cicero, For Caelius 65). No melody of a Roman play survives; these are invented."
+      }
     },
     {
       "id": "text.historical-commentary",

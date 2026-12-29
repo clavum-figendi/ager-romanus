@@ -5,12 +5,19 @@ import {TOWN_RECORDINGS} from './town-recordings.js';
 import {STREET_MEDIA} from './street-media.js';
 import {FIELD_RECORDINGS} from './field-recordings.js';
 import {SITUATION_CLIPS} from './sound-routing.js';
+import {COUNTRY_MUSIC} from './country-music.js';
+import {CALL_CLIPS,fieldCalls} from './street-calls.js';
 const recording=key=>TOWN_RECORDINGS[key]??CITY_MEDIA[key];
 const CITY_SCORE={
  'five-beat-paean':'Paean in Fives','three-pipes':'Three Pipes','two-horns':'Two Horns',macra:'Mist on the Macra',pelodes:'Pelodes at Dusk',
  'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
  'seikilos-sung':'Epitaph of Seikilos · Marcus Harvey','seikilos-midi':'Epitaph of Seikilos · Chinasaur','delphic-hymn':'First Delphic Hymn','carnyx':'Carnyx',
  'alba-longa':'Alba Longa Burns','etruscan-hills':'Travertine Steps','mountain-idyll':'Mountain Idyll'
+};
+/** The score of 0 A.D. by the people each piece was written for there: Gauls, Iberians, Carthaginians, Romans, Greeks, Macedonians. */
+const LANDS={
+ 'ar-land-cisalpine':'Cisalpine Gaul','ar-land-shore':'Water’s Edge','ar-land-pillars':'The Pillars of Hercules','ar-land-harsh':'Harsh Lands, Rugged People',
+ 'ar-land-waves':'Mediterranean Waves','ar-land-city':'Forging a City-State','ar-land-olympus':'In the Shadow of Olympus'
 };
 /** Pieces that belong to one country: heard only in the towns named, and on the title screen. A piece not listed is heard everywhere. */
 const GREEK_TOWNS=['copia','buthrotum','paestum','brundisium','agyrium','corinth','sinope','puteoli'];
@@ -19,12 +26,14 @@ export const MUSIC_PLACES=Object.freeze({
  'five-beat-paean':['copia','buthrotum'],'three-pipes':['turris'],'two-horns':['aleria'],macra:['luna'],pelodes:['buthrotum'],
  celtica:GALLIC_TOWNS,carnyx:GALLIC_TOWNS,helen:GREEK_TOWNS,seikilos:GREEK_TOWNS,'seikilos-sung':GREEK_TOWNS,'seikilos-midi':GREEK_TOWNS,'delphic-hymn':GREEK_TOWNS,
  hellespont:['corinth','sinope'],atlas:['turris','carthage','carteia','palma','tarraco'],
- 'alba-longa':['ostia'],'etruscan-hills':['cosa','luna','aleria'],'mountain-idyll':['fregellae','alba-fucens']
+ 'alba-longa':['ostia','fregellae','alba-fucens','cosa'],'etruscan-hills':['cosa','luna','aleria'],'mountain-idyll':['fregellae','alba-fucens'],
+ 'ar-land-cisalpine':GALLIC_TOWNS,'ar-land-shore':['narbo','lugdunum'],'ar-land-pillars':['carteia','tarraco','palma'],'ar-land-harsh':['carteia','tarraco','palma','carthage','turris','aleria'],
+ 'ar-land-waves':['ostia','cosa','puteoli','brundisium','luna','aleria','carthage'],'ar-land-city':['agyrium','copia','paestum','corinth'],'ar-land-olympus':['buthrotum','sinope','corinth','brundisium']
 });
 /** The pieces heard at a place (null or unknown: every piece). */
 export function musicFor(place){return place?MUSIC.filter(key=>!MUSIC_PLACES[key]||MUSIC_PLACES[key].includes(place)):MUSIC;}
-/** Every piece by key: {title, bus, url}. */
-export const SOUNDS=Object.freeze({...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus==='music')),...Object.fromEntries(Object.entries(CITY_SCORE).map(([key,title])=>[key,{title,bus:'music',get url(){return recording(key);}}]))});
+/** Every piece by key: {title, bus, url}. In the single page the address of a piece kept beside it is still to come: a promise. */
+export const SOUNDS=Object.freeze({...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus==='music')),...Object.fromEntries(Object.entries(CITY_SCORE).map(([key,title])=>[key,{title,bus:'music',get url(){return recording(key);}}])),...Object.fromEntries(Object.entries(LANDS).map(([key,title])=>[key,{title,bus:'music',get url(){return COUNTRY_MUSIC[key];}}]))});
 export const MUSIC=Object.freeze(Object.keys(SOUNDS));
 // Keep logical cue names stable. Only recorded material is used for effects;
 // the four original compositions still belong to the separate music player.
@@ -35,7 +44,7 @@ const crowd=()=>CITY_MEDIA['assembly-recorded'];
 export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));
 export const CLIPS=Object.freeze({
  'street-cart':()=>STREET_MEDIA.cart,'street-doves':()=>STREET_MEDIA.doves,'street-clay':()=>STREET_MEDIA.ceramic,
- ...field,...imported,...SITUATION_CLIPS,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
+ ...field,...imported,...SITUATION_CLIPS,...CALL_CLIPS,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
  'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded']
 });
 /** What is heard when something happens: [clip, level, seconds before it may sound again]. */
@@ -97,8 +106,9 @@ export function ruralSounds(view){
  for(const field of model.estates){
   offer(field,air,.89);
   if(field.grazing?.some(h=>h.species==='sheep'&&h.count>0))offer(field,'flock',.77);
+  for(const [clip,strength] of fieldCalls(field,model.region?.season))offer(field,clip,strength);
   if(field.labor>0)offer(field,'footfall',.54);
  }
- for(const yard of model.hamlets)offer(yard,'hearth',.54);
+ for(const yard of model.hamlets){offer(yard,'hearth',.54);offer(yard,'hens',.46);}
  return [...heard.values()].sort((a,b)=>b.near-a.near);
 }
