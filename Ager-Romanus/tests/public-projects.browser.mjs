@@ -41,7 +41,7 @@ try{
  assert.equal(after.map.tiles[319].building.priority,10);assert.equal(after.map.tiles[319].building.crew,24);
  assert.deepEqual([after.treasury,after.timber,after.stone],[w.treasury,w.timber,w.stone]);
  assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.constructionApply),'319','focus survives accepted rerender');
- assert.match(await page.locator('#public-project-status').innerText(),/updated/i);
+ await page.locator('.modal-notice',{hasText:'priority 10, a crew of up to 24'}).waitFor();
  assert.match(await form().locator('..').innerText(),/Workers on site: 18/);
  await form().locator('..').locator('[data-tile="319"]').click();
  assert.equal(await page.locator('#inspector form[data-construction-project="319"]').count(),1);

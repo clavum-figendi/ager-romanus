@@ -28,12 +28,12 @@ export function marketLink(w) {
   return `<button class="market-call" data-action="under-seal">${ico('amphora',22)}${phaseLabel[v.phase]} <span>›</span></button>`;
 }
 
-/** The Day and the opening page share a way in. */
-export function invitation(w, brief = false) {
+/** The way in from the page of the day. */
+export function invitation(w) {
   if (lessonOf(w)) return '';
   const v = sealView(w);
   if (!v) return '';
-  return `<button type="button" class="seal-invite" ${brief ? 'data-invite' : 'data-action="under-seal"'}>
+  return `<button type="button" class="seal-invite" data-action="under-seal">
     ${seal(v.good)}<span><small>${phaseLabel[v.phase]} · ${e(v.name)}</small>
     <strong>${e(v.title)}</strong></span><i aria-hidden="true">›</i></button>`;
 }
@@ -85,7 +85,7 @@ function table(w, v, canWait) {
         <small>${e(deadline(w,v))}</small>
         ${v.phase === 'waiting' && canWait ? '<button data-next>Wait for dawn · 1 day →</button>' : ''}
         ${!offer && v.person ? `<button data-meet>Speak to ${e(v.name)} →</button>` : ''}
-        ${!offer ? '<button data-back>Back to town</button>' : ''}
+        ${!offer ? `<button data-back>${ico('city', 22)} Back to the town</button>` : ''}
         ${history(w, v.record.slice(settled ? 1 : 0))}
         <details><summary>Historical note</summary>${e(v.source)}</details>
       </div>
@@ -131,13 +131,11 @@ export function hearOffer(w, { issue, canWait, done, sound }) {
   };
   dialog.onclose = () => {
     dialog.remove();
-    document.body.classList.remove('staged');
     done(dialog.returnValue === 'wait', dialog.returnValue === 'meet' && view.person);
   };
   document.body.append(dialog);
   paint();
   if (!view) { dialog.remove(); done(false); return; }
-  document.body.classList.add('staged');
   dialog.showModal();
   dialog.querySelector('#seal-title').focus({preventScroll:true});
 }

@@ -52,6 +52,16 @@ export function petitionOrder(w, id, choice) {
   return c ? {type:'polity.case', case:c.id, way:'decide', option:choice, person:''} : {type:'decide', id, choice};
 }
 
+/** Where a petition is answered, as the data of a button: at its card on the desk, whoever decides it, or on the council's page in a town without desks. */
+export function petitionData(w, id) {
+  const c = w.constitution && caseOfDecision(w, id);
+  return c ? {panel:'desk', openCase:c.id} : {panel:'council'};
+}
+export function petitionWay(w, id) {
+  const {panel, openCase} = petitionData(w, id);
+  return `data-panel="${panel}"${openCase ? ` data-open-case="${e(openCase)}"` : ''}`;
+}
+
 export function petitionChoices(w,d) {
   const buttons = d.choices.map(c => {
     const cmd = petitionOrder(w, d.id, c.id);

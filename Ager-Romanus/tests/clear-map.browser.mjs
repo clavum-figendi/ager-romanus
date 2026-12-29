@@ -2,7 +2,7 @@
 // cards of a work and of a parcel, on a desk, a tablet and a phone both ways, over each of the maps, in short words and long.
 import assert from 'node:assert/strict'; import { chromium } from 'playwright';
 const browser = await chromium.launch(), faults = [];
-const BARS = ['.hud', '.rail', '.scales', '#lens-toggle', '#overlay-legend', '#knock', '.finder', '#goals-card', '#dispatch', '#feed', '.chart-room', '.works', '.clock', '#placement', '#guide', '#inspector'];
+const BARS = ['.hud', '.rail', '.scales', '#lens-toggle', '#overlay-legend', '#knock', '.finder', '#goals-card', '#dispatch', '.chart-room', '.works', '.clock', '#placement', '#guide', '#inspector'];
 try {
   for (const [width, height, language = 'en'] of [[1440, 900], [1280, 720], [1024, 768], [820, 1180], [932, 430], [844, 390], [667, 375], [390, 844], [360, 740], [1440, 900, 'de'], [1280, 800, 'el'], [1180, 780, 'la'], [844, 390, 'es'], [390, 844, 'fr']]) {
     const page = await browser.newPage({ viewport: { width, height } }); page.on('pageerror', e => faults.push(e.message));

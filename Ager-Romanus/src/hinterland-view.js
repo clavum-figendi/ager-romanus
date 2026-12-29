@@ -10,7 +10,7 @@ import {ruralAsset} from './hinterland-art.js';
 import {hinterlandModel,estateLane} from './hinterland-model.js';
 import {hinterlandActions} from './hinterland-ui.js';
 import {noise} from './scene-model.js';
-import {reliefImage,fbm} from './cartography.js';
+import {cartouche,cartoucheBox,fbm,reliefImage} from './cartography.js';
 import {ANCIENT_SEA,MARSHES,ancientWater,marshAt,inRing} from './ancient-coast.js';
 import {RURAL_WIDTH,RURAL_HEIGHT} from './hinterland-geo.js';
 import {roughRing} from './landscape-edges.js';
@@ -433,7 +433,11 @@ export class HinterlandView{
   // Hamlet names last, over every house and cart.
   for(const h of this.model.hamlets){c.textAlign='center';const f=Math.min(Math.max(18,14/s),24/s);c.font=`bold ${f}px Ager Serif, Palatino, Georgia`;const summary=hamletSummary(this.model,h),status=`${summary.holdings} holdings · ${summary.connected} on a farm track`,at=this.spot(c,h.name,[[0,65],[0,105],[0,-58],[-95,30],[95,30],[0,145],[0,-98],[-95,-30],[95,-30],[0,185],[0,-138],[-190,30],[190,30]].map(([dx,dy])=>[h.x+dx,h.y+dy])),font=Math.min(Math.max(12,11/s),14/s),expanded=[this.hover,this.selection].some(q=>q?.kind==='hamlet'&&q.id===h.id),w=Math.max(c.measureText(translate(h.name)).width,expanded?c.measureText(status).width:0)+20;c.fillStyle='#25382ce8';c.beginPath();c.roundRect(at[0]-w/2,at[1]-f*1.44,w,f*(expanded?3.5:2),f*.44);c.fill();c.fillStyle='#fff0c6';lettering(c,'fillText',h.name,...at);c.font=`${font}px Ager Serif, Palatino, Georgia`;c.fillStyle='#d5d9bb';if(expanded)lettering(c,'fillText',status,at[0],at[1]+f*1.4);}
   c.restore();
-  c.textAlign='left';if(this.width>850&&!this.world.settlement?.world?.threats.length){c.font='600 19px "Ager Serif", Palatino, Georgia, serif';const left=railEnd()+18,room=this.width/2-190-left-28,full=`${this.model.region.name} · ${this.model.region.season}`,t=c.measureText(translate(full)).width<=room?full:this.model.region.name;const tw=c.measureText(translate(t)).width;if(tw<=room){c.fillStyle='#1f1813cc';c.beginPath();c.roundRect(left,96,tw+28,34,17);c.fill();c.fillStyle='#f0d38c';c.fillText(t,left+14,119);}}
+  // The plan carries its title as the sheets of the region and the world do, where nothing else needs the room.
+  if(this.width>850&&!this.world.settlement?.world?.threats.length){
+   const {name,season}=this.model.region,[title,...under]=[...name.split(' · '),season],left=railEnd()+22;
+   if(cartoucheBox(c,left,96,title,under.join(' · '))[2]<=this.width/2-190)cartouche(c,left,96,title,under.join(' · '));
+  }
  }
 }
 export default HinterlandView;

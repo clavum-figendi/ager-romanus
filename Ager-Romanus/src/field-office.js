@@ -3,10 +3,12 @@ import reapers from './reapers.js';
 import {paintSurvey,pointEstate,palette} from './field-map.js';
 import {fieldQuote,fieldJobs,tasks} from './field-work.js';
 import {fieldLabor,workOutlook} from './agriculture-work.js';
+import {cropName} from './crop-calendars.js';
 import {hinterlandModel} from './hinterland-model.js';
 import {ruralCulture} from './hinterland-detail.js';
 import {dayLabel,escapeHTML as esc} from './view.js';
 import {newContracts} from './contracts.js';
+import {ways} from './ask-instead.js';
 
 const layers={crops:'Crops',soil:'Soil',work:'Labour',access:'Access'};
 const legends={
@@ -29,8 +31,8 @@ function location(model,farm){
  const {geo}=model,dx=farm.x-geo.town.x,dy=farm.y-geo.town.y;
  const bearing=['north','north-east','east','south-east','south','south-west','west','north-west'][(Math.round(Math.atan2(dx,-dy)*4/Math.PI)+8)%8];
  const metres=Math.hypot(dx,dy)*5;
- const [lon,lat]=geo.unproject(farm.x,farm.y);
- return `${(metres/1480).toFixed(1)} Roman miles ${bearing} of town`+(geo.inDem?` · about ${Math.round(geo.elevation(lon,lat)/.296)} feet above the sea`:'');
+ const feet=geo.inDem&&Math.round(geo.elevation(...geo.unproject(farm.x,farm.y))/.296);
+ return `${(metres/1480).toFixed(1)} Roman miles ${bearing} of town`+(geo.inDem?` · ${feet<5?'at sea level':`about ${feet} feet above the sea`}`:'');
 }
 export function openFields(root,w,state,issue,visit){
  const m=hinterlandModel(w),contracts=newContracts(w);
@@ -63,20 +65,20 @@ export function openFields(root,w,state,issue,visit){
   paintSurvey(canvas,m,ruralCulture(w),state.layer,state.id,work,jobs);
   find('.fo-key').innerHTML=legends[state.layer].map(([color,label])=>`<span><i style="background:${color}"></i>${label}</span>`).join('');
   const estimate=r?workOutlook(w,a,ratio,w.day+15):null;
-  const actions=Object.entries(tasks).map(([task,label])=>{
+  const offers=Object.entries(tasks).flatMap(([task,name])=>{
    const q=fieldQuote(w,farm.id,task);
-   if(task==='seed'&&!q.seed||task==='hands'&&!r||j&&task!=='seed')return '';
-   const info=task==='manure'?`+${Math.min(6,100-farm.soil)} soil · ${q.days} days`:task==='hands'?(estimate===work[farm.id]?'15 days · no projected gain at today’s staffing':`15 days · labour forecast ${work[farm.id]}% → ${estimate}%`):'Cover the sowing shortfall';
-   return `<button class="fo-job" data-task="${task}" ${q.reason?'disabled':''}><b>${label}</b><span>${q.seed?q.seed+' grain':q.coins+' coins'}</span><small>${esc(q.reason||info)}</small></button>`;
-  }).join('');
+   if(task==='seed'&&(!q.seed||w.constitution)||task==='hands'&&!r||j&&task!=='seed')return [];
+   const terms=task==='manure'?`+${Math.min(6,100-farm.soil)} soil · ${q.days} days`:task==='hands'?(estimate===work[farm.id]?'15 days · no projected gain at today’s staffing':`15 days · labour forecast ${work[farm.id]}% → ${estimate}%`):'Cover the sowing shortfall';
+   return [{command:{type:'field',estate:farm.id,task},does:`data-task="${task}"`,name,price:q.seed?q.seed+' grain':q.coins+' coins',terms}];
+  });
   find('.fo-detail').innerHTML=`<small>${location(m,farm)}</small>
    <div class="fo-facts"><span>Soil <b>${farm.soil}/100</b></span><span>${farm.connected?'Road linked':'Cart road needed'}</span></div>
-   <b>${esc(w.content.crops[farm.crop]?.name??farm.crop)} · ${esc(farm.production.stage)}</b>
+   <b>${esc(w.content.crops[farm.crop]?cropName(w.content.crops[farm.crop]):farm.crop)} · ${esc(farm.production.stage)}</b>
    <p>${esc(farm.ownerName)} · ${farm.labor} hands</p>
    ${phases(w,farm,r)}
    ${r?`<p>Seed sown · ${r.seedSpent} of ${w.estates[farm.id].seed}<br>Labour forecast · <b>${work[farm.id]}% of potential yield</b></p>`:''}
    ${j?`<p class="fo-active">${tasks[j.data.task]} · finishes ${esc(dayLabel(w,j.day))}</p>`:''}
-   ${contracts?actions:'Seasonal contracts require the current living rules.'}
+   ${!contracts?'Seasonal contracts require the current living rules.':offers.length?ways(w,offers):''}
    <button class="secondary" data-visit>Visit holding →</button>`;
  }
  canvas.onclick=ev=>{const farm=pointEstate(canvas,m,ev);if(farm){state.id=farm.id;redraw();}};

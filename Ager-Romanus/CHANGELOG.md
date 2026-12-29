@@ -1,5 +1,76 @@
 # Ager Romanus · Changelog
 
+## 5.3.0 · One name, one sign
+
+Every page, card, plan and scene was opened in nine towns, on a desk, a tablet and a phone, by day and at night, and set beside the others. This release puts right what did not agree. Everything that could be done before can still be done.
+
+**Pages and menus**
+
+* **Each page has one name and one sign**, the same on its tab, in its heading, in Find and in the lessons, with the name of its office above it. “Posts”, “Garrison & walls” and “Defence” were one matter under three names.
+* **What belongs together is one page.** The posts of the watch stand on “Garrison & walls”, the feasts and who pays for them on “Feasts & vows”, and what is on the road or being built opens “Town reports”. Old links lead to the new place.
+* “Leave town” belongs to the day, water to the desk, works and trades to trade, and the country stands with your own land.
+* **More than thirty new signs.** Oil, wine, clay and pots shared one jar, wool, cloth and the loom one sheep, and the baths, the cistern and the aqueduct one drop. Sections have a sign on every page, where only some had one.
+* **Land register**: the parcels of each kind one after another, from the forum outwards, on a plan of the town that can be pressed. It was a list that stopped at sixty.
+* **Bargaining for grain** is one table for each seller, and says once why an offer is closed. Ports that nobody can reach are folded away.
+* “What brings settlers” gives each condition with its figures, and what would help.
+* **Settings** has large buttons with pictures, and lets you hear a sound at its new volume.
+* Find looks for pages, people and buildings.
+* After an order a page stays as you were reading it: the same notes open, at the same line.
+* On the title page the seed and the earlier rules stand side by side, and choices that are dimmed say what they need.
+* On more pages a button that cannot be pressed says why, and whom to ask. What belongs to another office is named once, with its reason. Explanations that you need once are folded.
+* **What the rules allow you, the pages now let you do.** Night crews, signal fires, convoys, the double watch at the gates, speeches and games had stayed shut for officers who may order them, at Tarraco for one, and stood open to some who may not. Your family can have its own fields manured, worked and covered with straw.
+* Why an order is refused is said in plain words, once for all the ways to do it. What it would cost stays readable.
+* “Works & trades” and the civic registers are written anew in plain words. Goods have their signs, farms and places their names instead of numbers, and the roll of residents no longer sets a number behind a name that read like an age.
+* A link to another page says which. An arrow to the right stays in the game, a slanting one leads out of it.
+
+**On the map**
+
+* The floating list of news is gone. One button tells the newest alarm, report or arrival, and opens the reports. What the season brings stands in the account of a figure, no longer in small print under it.
+* Closing the card of a farm leads back to where you stood. The street marks its own step beside the town, the country and the world.
+* A parcel, a street, a house or a hill has the same name and picture under the pointer, on its card, in the register and on foot.
+* Carts, sentries, envoys and builders say in one sentence what they are doing, with a painting that fits.
+* The road inspector stays on the roads. A round of the night watch begins on its own page, “Walk from here to another street”, and the map asks where it turns back.
+* In an alarm your steward speaks of nothing else.
+* At every size of window nothing lies on anything else. On tablets and on phones held sideways the key of a lens, the finder of a farm, the card of a building and the clock had crowded one another.
+* The list of lenses gives way to the card of a parcel. Buttons, choices and fields are large enough for a thumb.
+* On foot, the keys are explained once and fold away at the first step, and what you can do where you stand is one row of equal buttons, each thing once. On a phone that lies on its side the pages have room for their text.
+
+**One look**
+
+* Orders are red, quiet ways are plain, and what is chosen is marked in one way: on the pages, over the scenes, at the races, on the boards and in battle. Every plan over a scene has the same head with its emblem, and closes at the same place.
+* Battle orders have signs, and so have the tools at the edge of every game and scene and the way back from it. Picture mode has the buttons of the town.
+* **Everybody in a list has his face**, the same as in the street: on Faces, in your household, among your kin, with the merchants and your friends at Rome. Young men look young.
+* Peoples on the border send envoys in the dress of their own country.
+
+**Out of its time**
+
+* **People wear wool as the Republic did**: plain, some with two narrow stripes. The gold ornaments were five centuries too young.
+* Oil, wine and water stand in clay jars, not in wooden casks, and the armourer works at an open hearth, not under a chimney.
+* The paintings of the bronze foundry, the fishery and the tavern were mended: no casks, no peppers, no still.
+* The year line says “Market day”, not “Nundinae”.
+
+**In seven languages**
+
+* The names of offices, districts, farms and groups, decrees with their dates, and most sentences put together from several parts were half in English. They are translated. In long languages charts, goods and buttons were cut off on a phone.
+
+**Put right**
+
+* A petition that somebody else answers no longer “waits for you”: not at a glance, not in your atrium, not at your door. In the street and before the envoys you may have your say, and that opens the desk at the matter itself. “All that is known” had opened only the page.
+* A page opened in the street lay under the bar of the street.
+* The timeline named the magistrates of the wrong year.
+* A schoolroom, an arch, a fountain, an aqueduct and four more works were described in the words of another. The sentence about a work stands above the tray, not over the next card.
+* Bread for 21 of 22 homes was given as 100% and water for as many as 95%, in red. Both give the share of homes, and red means too little.
+* “Where do you go?” named places where there was nothing to see.
+* Four streets paved in one year showed the same inscription four times. It is cut once, with the number of works.
+* The advice of the steward repeated the line above it.
+* A mule that stood by itself was larger than the people beside it.
+* On a stall an apple was as large as a head, and the jars beside it had four corners. Sacks on carts look like sacks.
+* During a battle the cards of parcels no longer open under the pointer. Raiders on their way to a farm or the coast were said to make for a gate. The line that calls you to the men was dark red on dark green.
+* On open ground inside the walls the line at the foot of the screen said “outside the town”.
+* The far farms of Thurii and Luna had lost the capital of their river.
+* Multiplayer said that a campaign cannot be shared, and now also says what to do instead.
+* The last page of a lesson did not come if another page was open at that moment.
+
 ## 5.2.0 · Gladiators, knucklebones, flashing fingers
 
 Three more pastimes on the title page, under “Games and pastimes”. They have nothing to do with a campaign yet.

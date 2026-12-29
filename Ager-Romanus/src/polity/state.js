@@ -109,8 +109,10 @@ export function whoDecides(w, affair) {
   if (!ids.length) return 'nobody here';
   return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${theTitle(w, id)} ${nameOf(w, holdersOf(w, id)[0].holder)}` : theTitle(w, id)).join(' and ');
 }
+/** A district's name after another word; those that begin with a river or a people keep their capital. */
+export const districtIn = name => /^(?:Arar|Crathis|Iberian|Macra|Natiso|Sybaris|Trebia)\b/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
 /** The name of a district inside a sentence: “the river farms”, “the farms beyond the lagoon”, “Val d’Oro”. */
-export const placeIn = name => name.startsWith('The ') ? `the ${name.slice(4)}` : name.startsWith('Beyond ') ? `the farms b${name.slice(1)}` : name.startsWith('Val ') ? name : `the ${/^(?:Trebia|Natiso|Arar|Iberian)\b/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}`;
+export const placeIn = name => name.startsWith('The ') ? `the ${name.slice(4)}` : name.startsWith('Beyond ') ? `the farms b${name.slice(1)}` : name.startsWith('Val ') ? name : `the ${districtIn(name)}`;
 /** Whoever has a matter on his table, in words. */
 export const ownerName = (w, id) => personOf(w, id)?.name ?? (isOffice(w, id) || bodyDef(w, id) ? theTitle(w, id) : 'somebody else');
 /** Whether a verb after `whoDecides` is in the plural: several who must agree, or a body named in the plural (the decurions, the colonists). */

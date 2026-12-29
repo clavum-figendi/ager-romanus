@@ -175,12 +175,12 @@ export function validateLogisticsCommand(w,c){
  const l=w.logistics;if(!l)return failure('UNAVAILABLE','No logistics state');
  if(c.type==='logistics.crop'){
   const actor=w.society.actors.find(a=>a.id===w.society.player),family=w.society.groups.find(g=>g.id===actor.group);
-  if(!Object.hasOwn(w.content.crops,c.crop)||w.society.tenures.find(t=>t.estate===c.estate)?.owner!==family.id)return failure('OWNERSHIP','Crop assignments require the player family estate and a defined crop.');
-  if(l.crops[c.estate].crop===c.crop)return failure('CROP','That crop is already assigned.');
-  if(newContracts(w)&&!canPlant(w,l.crops[c.estate],c.crop))return failure('SEASON',w.settlement&&PERENNIAL[c.crop]?'Vines and olives are set out between the grain harvest and autumn sowing (days 121–210).':'Crop changes require an establishment window and an uncommitted field.');
-  return w.estates[c.estate].grain<20||family.wealth<5?failure('SEED','Planting needs 20 privately held grain and 5 family coins.'):{ok:true};
+  if(!Object.hasOwn(w.content.crops,c.crop)||w.society.tenures.find(t=>t.estate===c.estate)?.owner!==family.id)return failure('OWNERSHIP','Only a farm of your own family can take another crop.');
+  if(l.crops[c.estate].crop===c.crop)return failure('CROP','That is what grows there now.');
+  if(newContracts(w)&&!canPlant(w,l.crops[c.estate],c.crop))return failure('SEASON',w.settlement&&PERENNIAL[c.crop]?'Vines and olives are planted between the grain harvest and the autumn sowing.':'A field takes another crop only in the weeks when that crop is sown, and while nothing else is sown there.');
+  return w.estates[c.estate].grain<20||family.wealth<5?failure('SEED','Planting needs 20 grain of that farm and 5 coins of the family.'):{ok:true};
  }
- if(!w.authority.spend||!w.authority.trade)return failure('AUTHORITY','Public logistics requires trade and spending powers.');
+ if(!w.authority.spend||!w.authority.trade)return failure('AUTHORITY','Only an office that may trade and spend for the town can do this.');
  if(c.type==='logistics.remit'){
   if(w.options.scenario!==SICILY_ID||c.quantity>provincialDuty(w).remaining)return failure('MANDATE','Only the outstanding Agyrium annual grain mandate may be dispatched.');
   if(w.grain<c.quantity)return failure('STOCK','The civic reserve lacks this grain; private holdings are not confiscated.');
@@ -188,23 +188,23 @@ export function validateLogisticsCommand(w,c){
   return !p?failure('ROUTE','The Syracuse depot needs an open road with spare capacity.'):w.treasury<p.cost?failure('FUNDS','The treasury must cover the freight.'):{ok:true};
  }
  if(c.type==='logistics.purchaseProduct'){
-  const s=l.productStores[c.estate];if(!['wool','meat'].includes(c.commodity)||!s||s.goods[c.commodity]<c.quantity)return failure('STOCK','Purchase actual estate-owned animal goods.');
-  const p=route(w,'estate'+c.estate,'city',c.quantity);if(!p)return failure('ROUTE','The estate needs connected roads and free capacity.');
-  return w.treasury<c.quantity*l.market.prices[c.commodity]+p.cost?failure('FUNDS','Treasury must cover the owner price and freight.'):{ok:true};
+  const s=l.productStores[c.estate];if(!['wool','meat'].includes(c.commodity)||!s||s.goods[c.commodity]<c.quantity)return failure('STOCK','That farm does not have so much.');
+  const p=route(w,'estate'+c.estate,'city',c.quantity);if(!p)return failure('ROUTE','No open road with room for it leads to that farm.');
+  return w.treasury<c.quantity*l.market.prices[c.commodity]+p.cost?failure('FUNDS','The treasury cannot pay the owner and the freight.'):{ok:true};
  }
  if(c.type==='logistics.extract'){
-  const t=w.map.tiles[c.tile],r=role(w,t);if(!w.authority.construct||t.owner!=='public'||!functioning(t)||!['quarry','mine','forester'].includes(r))return failure('OWNERSHIP','Assign crews only to functioning public extraction works on owned land.');
-  if(c.workers>w.labor)return failure('LABOR','Available labor cannot cover this crew.');return {ok:true};
+  const t=w.map.tiles[c.tile],r=role(w,t);if(!w.authority.construct||t.owner!=='public'||!functioning(t)||!['quarry','mine','forester'].includes(r))return failure('OWNERSHIP','A crew works only at a finished work of the town’s.');
+  if(c.workers>w.labor)return failure('LABOR','There are not enough free hands for this crew.');return {ok:true};
  }
  if(c.type==='logistics.haul'){
-  const s=l.stores.find(s=>s.tile===c.tile);if(!s||w.map.tiles[c.tile].owner!=='public'||!Object.hasOwn(s.goods,c.commodity)||(s.goods[c.commodity]??0)<c.quantity)return failure('STOCK','Haul actual publicly owned material at this deposit.');
-  const p=route(w,s.node,'city',c.quantity);return !p?failure('ROUTE','No connected road with free capacity.'):w.treasury<p.cost?failure('FUNDS','Freight requires existing treasury coins.'):{ok:true};
+  const s=l.stores.find(s=>s.tile===c.tile);if(!s||w.map.tiles[c.tile].owner!=='public'||!Object.hasOwn(s.goods,c.commodity)||(s.goods[c.commodity]??0)<c.quantity)return failure('STOCK','There is not so much of it there.');
+  const p=route(w,s.node,'city',c.quantity);return !p?failure('ROUTE','No open road with room for it leads there.'):w.treasury<p.cost?failure('FUNDS','The treasury cannot pay the freight.'):{ok:true};
  }
- if(!Object.hasOwn(w.content.commodities,c.commodity)||c.commodity==='grain'||!['buy','sell'].includes(c.direction))return failure('TRADE','Trade a defined non-grain commodity and explicit buy/sell direction.');
+ if(!Object.hasOwn(w.content.commodities,c.commodity)||c.commodity==='grain'||!['buy','sell'].includes(c.direction))return failure('TRADE','Choose what to buy or sell. Grain has a page of its own.');
  const buy=c.direction==='buy',from=buy?'external':'city',to=buy?'city':'external',p=route(w,from,to,c.quantity),price=l.market.prices[c.commodity]*c.quantity;
- if(!p)return failure('ROUTE','No currently navigable external route with capacity.');
- if((buy?l.market.goods[c.commodity]:publicStock(w,c.commodity))<c.quantity)return failure('STOCK','Seller lacks this finite commodity stock.');
- if((buy?w.treasury:l.market.cash)<price+(buy?p.cost:0)||(!buy&&w.treasury<p.cost))return failure('FUNDS','Buyer and freight payer must hold real coins.');return {ok:true};
+ if(!p)return failure('ROUTE','No ship can sail now, or none has room for it.');
+ if((buy?l.market.goods[c.commodity]:publicStock(w,c.commodity))<c.quantity)return failure('STOCK','The seller does not have so much.');
+ if((buy?w.treasury:l.market.cash)<price+(buy?p.cost:0)||(!buy&&w.treasury<p.cost))return failure('FUNDS','There are not enough coins for it and the freight.');return {ok:true};
 }
 export function ship(w,{from,to,commodity,quantity,owner='public',plan}){
  const l=w.logistics,p={id:l.nextShipment++,commodity,quantity,owner,depart:w.day,status:'transit',node:from,to,edge:null,due:0,path:[],reroutes:0};launch(w,p,from,to,quantity,plan);l.shipments.push(p);return p;

@@ -133,7 +133,7 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
   const uniforms = { poses: { value: poses.texture } };
   const portrait=street&&!!map;
   const extra=portrait ? 'varying vec3 vThroat, vScalp;\n' : street && cloth ? 'varying float vStyle;\n' : '';
-  // Pick a stable motif from the wearer's palette once per vertex.
+  // Whether a tunic has stripes, and how broad, follows from the wearer's colours: the same for one person wherever he is met.
   const detail=portrait ? 'vThroat=wearA;vScalp=wearB;' : street && cloth ?
     'vStyle=floor(4.*fract(dot(wearA,vec3(3.,7.,13.))+dot(wearB,vec3(11.,5.,17.))));' : '';
   const pose = (shader, limbs) => {
@@ -168,39 +168,16 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
         normal=normalize(normal+normalize(cross(normal,vec3(0.,1.,0.))+1e-4)*hang*${street ? .19 : .34}*near);
         diffuseColor.rgb*=1.-.13*near*(.5-.5*hang);
         ${street ? `
-        // Softly dyed wool with yarn laid in warp and weft. The fractional
-        // dye component marks real selvedges on cuffs, collar and hem.
-        float y=vRest.y, dy=max(fwidth(y),.0001), x=abs(vRest.x);
-        float textile=1.-smoothstep(.009,.058,dy);
-
-        float selvedge=smoothstep(.04,.22,fract(vDye.a+.01));
-        float body=1.-smoothstep(.138,.18,x);
-        float axis=x+.0035*sin(46.*y+turn*3.);
-        float width=.004+.004*vStyle;
-        float edge=abs(axis-.093);
-        float aa=clamp(fwidth(axis),.00055,.025);
-        float braid=1.-smoothstep(width-aa,width+aa,edge);
-        float piping=1.-smoothstep(.0012,.0018+aa,abs(edge-width-.005));
-        float repeatAt=y*24.+.15*sin(8.*turn);
-        float medallion=abs(fract(repeatAt)-.5)*2.+edge/width;
-        float clavus=smoothstep(1.07,1.11,y)*body*(1.-step(1.5,vDye.a));
-        vec3 dye=mix(vec3(.65,.374,.108),vec3(.195,.029,.022),smoothstep(.14,.45,vDye.g));
-        vec3 thread=mix(vec3(.7,.47,.23),vec3(.955,.788,.49),smoothstep(.15,.55,vDye.r));
-        float ribbon=1.-smoothstep(.52,.63+dy*22.,medallion);
-        float key=step(1.5,vStyle)*(1.-step(2.5,vStyle));
-        float meander=abs((axis-.093)/width-.48*clamp(3.*sin(6.283*repeatAt),-1.,1.));
-        ribbon=mix(ribbon,1.-smoothstep(.12,.2+aa/width,meander),key);
-        ribbon*=step(.5,vStyle)*(1.-smoothstep(.005,.021,dy));
-        dye=mix(dye,vec3(.049,.119,.122),.69*key);
-        vec3 stitches=mix(dye,thread,ribbon);
-        float horizontal=turn*(7.63944+vStyle*1.27324);
-        float bars=abs(fract(horizontal)-.5);
-        float dash=mix(.14,smoothstep(.23,.36,bars),step(.5,vStyle));
-        dash=mix(dash,1.-smoothstep(.045,.15,abs(.31-bars)),key);
-        vec3 border=mix(dye,thread,dash*.82*(1.-smoothstep(.026,.34,fwidth(horizontal))));
-        vec3 pattern=mix(stitches,border,selvedge);
-        float ink=max(selvedge,clavus*max(braid,piping*step(.5,vStyle)));
-        diffuseColor.rgb=mix(diffuseColor.rgb,pattern,ink*.86*textile);
+        // Wool as the Republic wore it: plain, with a narrow stripe from either shoulder on some tunics (vStyle) and the closer
+        // border of the loom at cuff, collar and hem, which the fraction of the dye marks. No gold and no woven figures: those are
+        // five centuries younger. The dark fleeces of people at work show a border of their own wool, the paler ones madder.
+        float y=vRest.y, dy=max(fwidth(y),.0001), textile=1.-smoothstep(.009,.058,dy);
+        float selvedge=smoothstep(.04,.22,fract(vDye.a+.01)), axis=abs(vRest.x)+.0035*sin(46.*y+turn*3.);
+        float width=.003+.002*vStyle, aa=clamp(fwidth(axis),.00055,.025);
+        float clavus=(1.-smoothstep(width-aa,width+aa,abs(axis-.093)))*step(.5,vStyle)*smoothstep(1.07,1.11,y)*(1.-smoothstep(.138,.18,axis))*(1.-step(1.5,vDye.a));
+        float pale=smoothstep(.14,.45,vDye.g);
+        vec3 yarn=mix(vDye.rgb*1.7+.012,vec3(.195,.029,.022),pale);
+        diffuseColor.rgb=mix(diffuseColor.rgb,yarn,max(selvedge*.62,clavus*.86*pale)*textile);
         float weave=sin(y*920.)*sin(turn*153.)+.42*sin(turn*250.+.4*sin(y*13.));
         diffuseColor.rgb*=1.+.072*weave*(1.-smoothstep(.0014,.006,dy));
         ` : `float weave=sin(vRest.y*900.)*sin(turn*420.);diffuseColor.rgb*=1.+.035*weave*(1.-smoothstep(1.5,5.,length(vViewPosition)));`}

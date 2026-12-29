@@ -48,6 +48,11 @@ test('no slider or list stands without the button that uses it', () => {
   const raided = startCampaign('colony', { seed: 240 }); while (!raided.settlement.world.threats.length && raided.day < 3600) advance(raided, 5); assert.ok(raided.settlement.world.threats.length, 'somebody comes');
   for (const [name, html] of [...everyPage(), ...pages(raided)]) for (const [field, action] of Object.entries(USES)) if (html.includes(`id="${field}"`)) assert.ok(html.includes(`data-action="${action}"`), `${field} on ${name}`);
 });
+test('every key of the keyboard card does something', async () => {
+  const main = await read('../src/main.js'), cut = (from, to) => main.slice(main.indexOf(from), main.indexOf(to, main.indexOf(from))), press = cut("if (id === 'keys')", '}, true);');
+  const keys = [...cut('const KEY_COMMANDS', '};').matchAll(/(?:'([a-z0-9-]+)'|([a-z]+)): \[/g)].map(m => m[1] ?? m[2]); assert.ok(keys.length > 20);
+  for (const k of keys) assert.ok(k.startsWith('speed-') || press.includes(`'${k}'`) || main.includes(`case '${k}':`), `the key for “${k}” does nothing`);
+});
 test('every answer to a press has something that can be pressed', async () => {
   const names = (await readdir(new URL('../src', import.meta.url), { recursive: true })).filter(f => f.endsWith('.js') && !/locales|schema/.test(f)), src = (await Promise.all(names.map(f => read(`../src/${f}`)))).join('\n') + await read('../index.html') + await read('../rust/src/panel.rs');
   const main = await read('../src/main.js'), handled = new Set(all(main, /^    case '([a-z]+-[a-z-]+)':/gm)); assert.ok(handled.size > 60);

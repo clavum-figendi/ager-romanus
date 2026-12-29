@@ -8,10 +8,11 @@ import {HISTORY,PARTS,hasHistory,historyFor} from './history.js';
 import {HISTORICAL_CLAIMS,SOURCE_RECORDS,claimsFor} from './knowledge.js';
 import {townOf} from './towns.js';
 import {PLATES} from './plates.js';
+import {POSTERS} from './stage-plates.js';
 import {sceneArtURL} from './city-sprites.js';
 // The painting for each entry: a wide scene where one exists, otherwise a plate. The place entry takes its town's plate.
-const ENTRY_ART=Object.freeze({day:'office',office:'curia',decree:'senate-answer',contracts:'quarry',votes:'comitium',courts:'basilica',speech:'forum',people:'households',ties:'border-fair',house:'patron-heir',slavery:'weaver',health:'fever',agriculture:'tenant-harvest',estate:'vineyard',country:'farm',granary:'granary',pasture:'pasture',property:'rent-tablet',road:'road',well:'fountain',market:'market-day',temple:'temple',games:'festival-procession',resources:'foundry',landing:'landing',neighbors:'caravan',trade:'warehouse',levy:'levy',defence:'raid',rome:'census',models:'office',verres:'threshingfloor',art:'atlas'});
-const entryArt=(id,town,wide=false)=>{const key=id==='scenario'?town?.place??'ostia':ENTRY_ART[id];return (wide&&sceneArtURL(key))||PLATES[key]||sceneArtURL(key)||null;};
+const ENTRY_ART=Object.freeze({day:'office',office:'curia',decree:'senate-answer',contracts:'quarry',votes:'comitium',courts:'basilica',speech:'forum',people:'households',ties:'border-fair',house:'patron-heir',slavery:'weaver',health:'fever',agriculture:'tenant-harvest',estate:'vineyard',country:'farm',granary:'granary',pasture:'pasture',property:'rent-tablet',road:'road',well:'fountain',market:'market-day',temple:'temple',games:'festival-procession',resources:'foundry',landing:'landing',neighbors:'caravan',trade:'warehouse',levy:'levy',defence:'raid',rome:'census',models:'office',verres:'threshingfloor',art:'atlas',boards:'scripta'});
+const entryArt=(id,town,wide=false)=>{const key=id==='scenario'?town?.place??'ostia':ENTRY_ART[id];return (wide&&sceneArtURL(key))||PLATES[key]||sceneArtURL(key)||POSTERS[key]||null;};
 // Entries whose passages stand under an older subject.
 const QUOTED=Object.freeze({estate:'farm',country:'farm',votes:'office',contracts:'property',ties:'neighbors',defence:'levy'});
 const passagesFor=id=>quotesFor(QUOTED[id]??id);

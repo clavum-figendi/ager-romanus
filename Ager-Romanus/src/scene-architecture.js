@@ -21,6 +21,12 @@ import {artModelFor,artScaleFor} from './scene-art.js';
 import {LEVELS} from './pace.js';
 import {complete} from './scene-preparation.js';
 
+// The crops of a stall: the plain material that stands for each on machines without a graphics chip, and the two tints of its fruit.
+const CROPS=Object.freeze({
+ apples:['red','#a2402c','#bd8a40'],quinces:['flowerY','#d9ab3f','#c3b35a'],cabbages:['sage','#86a05a','#a9b87c'],
+ figs:['purple','#5d3a48','#7f5a52'],onions:['linen','#dccaa4','#b98f63'],olives:['dark','#59643a','#3f3a2c'],
+});
+
 // SwiftShader pays disproportionately for many tiny instanced primitives. Bake
 // only static landscape transforms on that backend: same triangles/materials,
 // indexed UV0/AO1 data and normals; no authored shell or foliage is removed.
@@ -187,6 +193,14 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   b.add('amphora','slipware',x,y,z,size,h,size);
   for(const side of [0,Math.PI])b.add('handle','pot',x,y,z,size,h,size,0,side);
  };
+ // Fruit and greens lie in a low heap, each piece of a size with the hand that takes it.
+ const heap=(crop,x,y,z,r,pieces)=>{
+  const [plain,...tints]=CROPS[crop],n=economy?7:pieces,size=r/Math.sqrt(n);
+  for(let i=0;i<n;i++){
+   const out=Math.sqrt((i+.5)/n);
+   b.add('round',economy?plain:'flowerW',x+r*out*Math.cos(i*2.4),y+size*.6+r*.45*(1-out*out),z+r*out*Math.sin(i*2.4),size,size*.9,size,0,0,0,economy?null:tints[noise(i,Math.round(x*50))>.68?1:0]);
+  }
+ };
  // A market counter and what is sold over it: loaves, greens and fruit, or cloth. The goods follow the lot, not the stores.
  const counter=(x,z,y,seed)=>{
   box('wood',x,y+.108,z,.27,.014,.13);
@@ -195,7 +209,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   if(goods===0)for(let i=0;i<6;i++)b.add('round','ochre',x-.1+(i%3)*.082,y+.122,z-.03+(i>2?.058:0),.03,.013,.024);
   else if(goods===1)for(let i=0;i<3;i++){
    b.add('cylinder','wood',x-.085+i*.085,y+.127,z,.03,.022,.03);
-   for(let j=0;j<4;j++)sphere(['leafLight','red','olive'][i],x-.085+i*.085+(j%2?.012:-.012),y+.139,z+(j>1?.012:-.012),.013,.011,.013);
+   heap(['cabbages','apples','olives'][i],x-.085+i*.085,y+.136,z,.027,14);
   }
   else for(let i=0;i<4;i++)box(['red','linen',economy?'sage':'tunicBlue','sage'][i],x-.09+i*.06,y+.13,z,.048,.03+noise(seed,i)*.024,.092);
  };
@@ -447,11 +461,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
        box('wood',u+sign*.046,y+.202,v,.008,.044,.096);
        box('wood',u,y+.202,v+sign*.046,.091,.044,.008);
       }
-      for(let fruit=0;fruit<13;fruit++){
-       const tier=fruit>=9,index=tier?fruit-9:fruit;
-       const px=tier?index%2-.5:index%3-1,pz=tier?Math.floor(index/2)-.5:Math.floor(index/3)-1;
-       sphere(['red','flowerY','leafLight','purple','crop','sage'][i*2+tray],u+px*.028,y+(tier?.242:.207),v+pz*.028,.015,.027,.015);
-      }
+      heap(['apples','quinces','cabbages','figs','onions','olives'][i*2+tray],u,y+.208,v,.041,26);
      }
     }else for(let j=0;j<4;j++)sphere(['crop','leafLight','red','flowerY'][(i+j)%4],xx-.09+j*.06,y+.2,zz+(j%2?.05:.026),.023,.032,.023);
     b.add('pot','linen',xx+.09,y+.18,zz-.004,.2,.29,.2);
@@ -654,8 +664,8 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    return;
   }
   if(type==='armoury'){
-   // Forge and workshop: a smoking chimney, a rack of spears and shields laid out to dry.
-   house(x-.1,z-.18,y,.66,.5,.4,t.id);box('stone',x+.34,y+.3,z-.3,.12,.6,.12);box('dark',x+.34,y+.61,z-.3,.08,.02,.08);
+   // Forge and workshop: a raised hearth in the open, a rack of spears and shields laid out to dry.
+   house(x-.1,z-.18,y,.66,.5,.4,t.id);box('stone',x+.34,y+.1,z-.24,.2,.2,.24);box('dark',x+.34,y+.205,z-.24,.14,.014,.17);box('red',x+.34,y+.216,z-.24,.08,.012,.1);
    for(let i=0;i<5;i++)b.add('cylinder','wood',x-.32+i*.07,y+.2,z+.3,.008,.4,.008);box('wood',x-.18,y+.3,z+.3,.34,.015,.02);
    for(let i=0;i<3;i++)b.add('cylinder','red',x+.12+i*.12,y+.1,z+.34,.05,.012,.05,Math.PI/2,0,0);return;
   }

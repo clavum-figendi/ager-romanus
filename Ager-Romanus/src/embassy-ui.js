@@ -2,7 +2,7 @@ import { tally } from './number-words.js';
 import { STORY_ORDER, STORY_LIMIT, storyClock, storyPage } from './embassies.js';
 import { sceneArtURL } from './city-sprites.js';
 import { ico } from './icons.js';
-import { spokesman } from './residents.js';
+import { givenName, spokesman } from './residents.js';
 import { dateLabel, escapeHTML as e, number as n } from './view.js';
 
 const numerals=['I','II','III','IV'];
@@ -45,7 +45,7 @@ function pageHTML(w,page,canWalk) {
     <div class="story-choices">${act.options.map((o,i)=>`<button data-sign="${i+1}" ${o.issue?'disabled':''}>
       <b>${numerals[i]}</b><span><strong>${e(o.name)}</strong><small>${terms(o)}</small>${o.issue?`<em>${e(o.issue)}</em>`:''}</span>
     </button>`).join('')}</div>` : done||expired ?
-    '<button class="cta" data-return>Return to town</button>' :
+    `<button class="cta" data-return>${ico('city',22)} Back to the town</button>` :
     `<button class="cta" data-resume>${ico('play',22)} Play to the next chapter · ${tally(ready-w.day, 'days')}</button>
       <small>Town life continues. Time will pause when the delegation returns.</small>`;
   return `<div class="story-scene">
@@ -58,7 +58,7 @@ function pageHTML(w,page,canWalk) {
     <div class="story-kicker">${status} · ${e(dateLabel(w.day,w.startYearBCE))}</div>
     <div data-business-clock></div>
     <h3 id="story-heading">${e(headline)}</h3>
-    ${petitioner && act?`<div class="story-voice">Speaking for the households · ${e(petitioner.name.replace(/ · [0-9]+$/,''))} · House ${petitioner.home}</div>`:''}
+    ${petitioner && act?`<div class="story-voice">Speaking for the households · ${e(givenName(petitioner.name))} · House ${petitioner.home}</div>`:''}
     <p>${e(text)}</p>
     ${page.comparison?`<p class="story-record">${e(page.comparison)}</p>`:''}
     ${supplies}${actions}

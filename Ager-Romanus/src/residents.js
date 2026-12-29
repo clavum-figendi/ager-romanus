@@ -86,6 +86,8 @@ const latin=[['Aelia','Livia','Tertia','Quarta','Vibia','Fausta','Prima','Secund
 const greek=[['Thais','Daphne','Myrto','Philista','Niko','Kleio'],['Dion','Agathon','Menon','Hermon','Glaukon','Damon']];
 /** A Greek city under a governor has Greek citizens. The names are common ones of Sicily, most of them borne by somebody in Cicero’s speeches against Verres. */
 const sicilian=[['Philista','Nymphodora','Kleio','Aristoboule','Timo','Damarete','Lysis','Archippe','Zopyra','Megallis','Artemisia'],['Apollodoros','Sosippos','Philinos','Nymphodoros','Sostratos','Eubulidas','Artemidoros','Diokles','Herakleios','Philon','Dexon','Andron','Zosippos']];
+/** What somebody is called, without the number by which the roll tells two of the same name apart. */
+export const givenName=name=>name.replace(/ · \d+$/,'');
 export function identity(w,[id,since,born]){
  const bank=w.constitution&&institutionalProfile(w)==='provincial-city'?sicilian:/corinth|sinope|agyr|paestum|copia|buthrotum/.test(w.options.scenario)&&id%3?greek:latin;
  const female=id%2===0;
@@ -125,8 +127,8 @@ export function testimony(w,d){
  const p=spokesman(w,d);
  if(!p)return '';
  const l=p.last;
- if(w.constitution)return p.name.replace(/ · \d+$/,'')+' speaks for '+['the poorer families','the owners of land','those who keep the rites'][p.faction]+'.'+(l&&l.answer!=='No reply'?' The last time they came, the answer was: “'+l.answer+'”.':'');
- return p.name.replace(/ · \d+$/,'')+' of house '+p.home+' speaks for the '+w.factions[p.faction].name[0].toLowerCase()+w.factions[p.faction].name.slice(1)+'. '+(l?'Last time you recorded “'+l.answer+'”. ':'')+'The delegation recalls your reply for '+(recalls(w,d.kind).length>1?'two years':'a year')+'.'+(['harvest','woodland'].includes(d.kind)?' Rescinding the policy before review costs 1 support instead.':'');
+ if(w.constitution)return givenName(p.name)+' speaks for '+['the poorer families','the owners of land','those who keep the rites'][p.faction]+'.'+(l&&l.answer!=='No reply'?' The last time they came, the answer was: “'+l.answer+'”.':'');
+ return givenName(p.name)+' of house '+p.home+' speaks for the '+w.factions[p.faction].name[0].toLowerCase()+w.factions[p.faction].name.slice(1)+'. '+(l?'Last time you recorded “'+l.answer+'”. ':'')+'The delegation recalls your reply for '+(recalls(w,d.kind).length>1?'two years':'a year')+'.'+(['harvest','woodland'].includes(d.kind)?' Rescinding the policy before review costs 1 support instead.':'');
 }
 export function rememberHearing(w,kind,title,option){
  const choice=option?{id:1,label:option.name}:null;
@@ -160,7 +162,7 @@ export function recallPlea(w,ctx,p,delta,reversed){
   const f=w.factions[p.faction];
   const before=f.support;
   f.support=Math.max(0,Math.min(100,before+delta));
-  ctx.report('politics',(reformed(w)?p.name.replace(/ · \d+$/,'')+' of house '+p.home:p.name)+' remembers the hearing',p.title+' · '+p.answer+'. '+(reversed?'You reversed the order. ':'')+f.name+' support '+before+' → '+f.support+'.');
+  ctx.report('politics',(reformed(w)?givenName(p.name)+' of house '+p.home:p.name)+' remembers the hearing',p.title+' · '+p.answer+'. '+(reversed?'You reversed the order. ':'')+f.name+' support '+before+' → '+f.support+'.');
 }
 export function settleNote(w,ctx,note,paid,trust,report){
   const n=w.neighbors[note.neighbor];

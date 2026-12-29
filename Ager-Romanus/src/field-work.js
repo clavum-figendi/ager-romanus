@@ -16,13 +16,13 @@ export function fieldQuote(w,id,task){
  let reason='';
  if(!newContracts(w))reason='Requires seasonal field work.';
  else if(!w.authority.spend)reason=notYours(w,'spend')??'Only the sitting magistrate can fund this.';
- else if(task==='manure'&&estate.soil>=100)reason='Soil already at full strength.';
+ else if(task==='manure'&&estate.soil>=100)reason='This soil is as good as it can be.';
  else if(task!=='manure'&&!work)reason='For grain fields only.';
- else if(task==='seed'&&(w.day>=work.sowEnd||!seed))reason='No outstanding seed shortage in this sowing season.';
- else if(task==='hands'&&(w.day>=work.harvestDay||w.day+days<work.sowStart))reason='No grain work in the next fifteen days.';
- else if(days&&jobs.some(j=>j.data.estate===id))reason='Already under contract.';
+ else if(task==='seed'&&(w.day>=work.sowEnd||!seed))reason='This farm has all the seed it needs.';
+ else if(task==='hands'&&(w.day>=work.harvestDay||w.day+days<work.sowStart))reason='There is no work on the grain in the next fifteen days.';
+ else if(days&&jobs.some(j=>j.data.estate===id))reason='Men are already at work here.';
  else if(days&&jobs.length>=3)reason='All three contractors are at work.';
- else if(w.treasury<coins||w.grain<seed)reason='Insufficient public reserves.';
+ else if(w.treasury<coins||w.grain<seed)reason='There is not enough money or grain for it.';
  return {days,coins,seed,reason,connected:!!haul?.open};
 }
 

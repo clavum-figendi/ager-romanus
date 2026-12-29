@@ -28,7 +28,7 @@ for(const cause of ['modal','day','navigation'])test(`cancelled/stale ${cause} p
 test('real nonmodal inspector command invalidates route confirmation and keeps the inspector functional',async t=>{
  const page=await city(t),w=createWorld(240),site=w.map.tiles.find(t=>t.owner==='public'&&t.terrain==='hill'&&!t.building&&!t.road);assert.ok(site);assert.equal(command(w,{type:'build',building:'quarry',tile:site.id}).ok,true);advance(w,24);assert.equal(w.map.tiles[site.id].building.progress,100);
  await page.locator('#import-file').setInputFiles({name:'repair-quarry.rsave',mimeType:'application/json',buffer:Buffer.from(saveWorld(w))});await page.waitForFunction(id=>__AGER__.snapshot().map.tiles[id].building?.type==='quarry',site.id);
- await page.locator('.rail [data-panel="settings"]').click();await (await advancedControl(page,'#modal [data-panel="land"]')).click();await page.locator('#land-filter').selectOption('built');await page.locator(`#modal [data-tile="${site.id}"]`).click();assert.equal(await page.locator('#inspector').isVisible(),true);
+ await page.locator('.rail [data-panel="settings"]').click();await (await advancedControl(page,'#modal [data-panel="land"]')).click();await page.locator('#modal [data-kind^="Stone quarry"]').click();await page.locator(`#modal [data-tile="${site.id}"]`).click();assert.equal(await page.locator('#inspector').isVisible(),true);
  await plan(page);
  // On a wide screen the plan stands where the inspector was. An order can still reach the town meanwhile, from the keyboard or a page.
  const form=page.locator('#inspector [data-logistics-command="extract"]');await form.evaluate(f=>{f.elements.workers.value='5';f.requestSubmit();});await page.waitForFunction(id=>__AGER__.snapshot().logistics.workers[id]===5,site.id);

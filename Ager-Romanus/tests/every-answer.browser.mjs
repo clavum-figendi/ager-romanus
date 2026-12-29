@@ -15,8 +15,8 @@ try {
     // An order that moves no figure and brings no report.
     await open('resources'); await press(page.locator('#modal-body [data-action="trade-exports"]')); await wait(/surplus/);
     // Saving and downloading.
-    await open('menu'); await press(page.locator('#modal-body [data-action="save"]')); await wait(/Saved/);
-    await open('menu'); const got = page.waitForEvent('download'); await press(page.locator('#modal-body [data-action="download-save"]')); await got; await wait(/Downloaded: .+\.rsave/);
+    await open('settings'); await press(page.locator('#modal-body [data-action="save"]')); await wait(/Saved/);
+    await open('settings'); const got = page.waitForEvent('download'); await press(page.locator('#modal-body [data-action="download-save"]')); await got; await wait(/Downloaded: .+\.rsave/);
     // A shut button: pressed where it stands, it gives its reason.
     for (const [panel, button, why] of [['realm:house', 'button:disabled[title*="grown men"]', /grown men/], ['editor', '[data-editor-action="undo"]', /Nothing has been painted/], ['settings', '[data-listen="effects"]', /Turn on sound/]]) {
       await open(panel); const b = page.locator(`#modal-body ${button}`).first(); if (!await b.count()) continue; await b.scrollIntoViewIfNeeded(); const box = await b.boundingBox(); if (phone) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await wait(why);

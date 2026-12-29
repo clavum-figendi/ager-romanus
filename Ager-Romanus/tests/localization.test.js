@@ -199,7 +199,7 @@ test('composed reports preserve names, numbers and references while translating 
     const decree = t('This is for the chief magistrate; the chief magistrate Publius Sestius and the council decide. Ask Publius Sestius to bring it.');
     assert.ok(decree.includes('Publius Sestius'), decree);
     assert.doesNotMatch(decree, /the chief|the council|to bring it/);
-    const note = t('Worked out from other towns or later sources. From Venusia, 200 BCE A consul named three men for Narnia in 199. Livy names none for Cosa. The three-year command is recorded for the colonies of 194.');
+    const note = t('Worked out from other towns or later sources. From Venusia, 200 BCE. A consul named three men for Narnia in 199. Livy names none for Cosa. The three-year command is recorded for the colonies of 194.');
     assert.doesNotMatch(note, /three men|From Venusia|BCE|three-year/);
     for (const year of ['200', '199', '194']) assert.ok(note.includes(year), note);
     assert.equal(t('Livy, History of Rome 21.17, 21.63; 22.35; 27.7'), 'Livy, History of Rome 21.17, 21.63; 22.35; 27.7');
@@ -246,5 +246,30 @@ test('reports agree with the speakers and keep the sign of a penalty', async () 
     }
     const captives = 'Nobody paid for the {0} people who had been carried off. They have been sold.';
     assert.equal(t(captives.replace('{0}', 7)), messages[captives].replace('{0}', 7));
+  }
+});
+
+test('what is put together from known phrases is translated part by part', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: messages } = await load();
+    const t = translator(code, messages), upper = s => s[0].toLocaleUpperCase(code) + s.slice(1);
+    // A label and its figure, with or without a sign.
+    assert.equal(t('Timber −16'), messages.Timber + ' −16');
+    assert.equal(t('Roof tiles × 16'), messages['Roof tiles'] + ' × 16');
+    assert.equal(t('◆ Tavern'), '◆ ' + messages.Tavern);
+    // A phrase that opens a sentence, and one that stands inside it.
+    assert.equal(t('The smallholders'), upper(messages['the smallholders']));
+    assert.equal(t('clay pit').toLowerCase(), messages['Clay pit'].toLowerCase());
+    assert.equal(t('the new settlers and the traders'), [messages['the new settlers'], messages.and, messages['the traders']].join(' '));
+    // An office before the name of its holder; a district far from any town in the fixtures.
+    assert.equal(t('the quaestor Lucius Titius'), messages['the quaestor'] + ' Lucius Titius');
+    for (const place of ['The far hill farms', 'the river farms', 'The far Macra farms']) assert.notEqual(t(place), place, code);
+    const report = t('It is done by the quaestor, with the yes of the commissioner from Rome.');
+    assert.doesNotMatch(report, /quaestor, with|commissioner|\bthe\b/);
+    assert.equal(report[0], report[0].toLocaleUpperCase(code), report);
+    if (code === 'el') assert.doesNotMatch(t('The praetor can recall you on any day.'), /Ο ο /i);
+    const range = t('25 September – 29 June');
+    assert.ok(range.includes(' – ') && !/June|25 September/.test(range), range);
   }
 });

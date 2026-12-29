@@ -45,7 +45,7 @@ export const readingRate = 1 / 120;
 export const livePage = name => ['day','desk','council','society','journeys','people','government','faces','decrees'].includes(name);
 export function clockHTML(date, part, running, reading) {
   const action = running ? 'Pause' : 'Resume';
-  return `<span><b>${escapeHTML(part)}</b> · ${escapeHTML(date)}<small>${running ? reading ? '2 min / day' : 'Time running' : 'Paused'}</small></span>
+  return `<span><b>${escapeHTML(part)}</b> · <small>${running ? reading ? '2 min / day' : 'Time running' : 'Paused'}</small><br>${escapeHTML(date)}</span>
     <button type="button" aria-label="${action} calendar" title="${action} calendar" data-clock="toggle">${ico(running ? 'pause' : 'play', 20)}</button>
     <button type="button" data-clock="next" aria-label="Advance to tomorrow">Tomorrow ${ico('forward', 16)}</button>`;
 }

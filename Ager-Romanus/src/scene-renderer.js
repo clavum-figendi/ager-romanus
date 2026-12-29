@@ -671,7 +671,9 @@ export class Renderer{
  updateMarkers(){
   if(!this.ghost)return;
   if(this.photoMode||this.walk){this.selection.visible=this.hoverRing.visible=this.ghost.visible=false;this.touch();return;}
-  for(const [marker,id]of [[this.selection,this.selected],[this.hoverRing,this.hovered]]){const t=this.world?.map.tiles[id];marker.visible=!!t;if(t)marker.position.set(t.x+.5,this.ground(t.x+.5,t.y+.5)+.06,t.y+.5);}
+  // In a battle the ground is marked only while a place to stand is being chosen.
+  const fight=this.battlefield?.live;
+  for(const [marker,id]of [[this.selection,fight?null:this.selected],[this.hoverRing,fight&&!fight.placing?null:this.hovered]]){const t=this.world?.map.tiles[id];marker.visible=!!t;if(t)marker.position.set(t.x+.5,this.ground(t.x+.5,t.y+.5)+.06,t.y+.5);}
   const t=this.world?.map.tiles[this.hovered],eligible=t&&this.tool?this.placementTest?.(t.id)??placementHint(t,this.tool,this.world.map,this.definitions)==='eligible':true;this.hoverMaterial.color.set(this.tool?(eligible?'#bfe59e':'#ed8066'):'#fff4c7');this.ghost.visible=!!(t&&this.tool&&eligible);
   if(this.ghost.visible){this.ghost.position.set(t.x+.5,this.ground(t.x+.5,t.y+.5)+.27,t.y+.5);this.ghost.scale.set(.7,this.tool==='road'?.04:.5,.65);}this.touch();
  }

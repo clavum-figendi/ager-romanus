@@ -156,3 +156,6 @@ export function treeFor(look, draw, extra) {
   for (const [kind,weight] of weights) { left -= weight; if (left < 0) return kind; }
   return 'oak';
 }
+/** The culture of a people on the border, by its name; null for the peoples of Italy, who have the common plate. */
+const CULTURES = [['hellenic', /Greek|Sicyon|Sinopeis|Paphlagon|Heniochi|Corcyraean|Chaonian|Thesprotian/], ['gallic', /Ligurian|Boii|Insubres|Cenomani|Anares|Carni|Volcae|Atacini|Ruteni|Allobroges|Segusiavi|Aedui|Helvetii|Galatae/], ['iberian', /Cessetani|Ilergetes|Lacetani|Turdetani|Lusitani|Bastuli|Baliares/], ['punic', /Numidae|Libyphoenices|Gaetuli|Mauri|Ebusitani/]];
+export const cultureOf = people => CULTURES.find(([, names]) => names.test(people))?.[0] ?? null;

@@ -23,12 +23,14 @@ const status = (w, page) => page.stage === 'wait' ? 'Return ' + inDays(w, page.d
   page.stage === 'end' ? 'Read past judgements' : page.stage === 'return' ? 'They have returned' :
   page.stage === 'witness' ? 'Hear the dispute' : 'Resume the hearing';
 
+const count = page => `Private hearing · ${roman[page.number - 1]} / ${roman[page.total - 1]}`;
+
 /** The same entrance on the desk and at home, with no simulation work in a frame loop. */
 export function hearingLink(w, page = hearingView(w)) {
   if (!page) return '';
   return `<button type="button" class="hearing-link" data-action="private-hearing" aria-haspopup="dialog">
     <img alt="" src="${picture(w, page)}">
-    <span><small>Private hearing · ${roman[page.number - 1]} / ${roman[page.total - 1]}</small>
+    <span><small>${count(page)}</small>
     <strong>${e(page.title)}</strong><span>${status(w, page)} ${ico('forward', 17)}</span></span></button>`;
 }
 
@@ -55,7 +57,7 @@ export function hearingHTML(w, page, { here, walk } = {}) {
   const end = page.stage === 'end', wait = page.stage === 'wait';
   return `<div class="hearing-scene">
     <img alt="" src="${picture(w, page)}">
-    <div><small>Private hearing · ${roman[page.number - 1]} of ${roman[page.total - 1]}</small>
+    <div><small>${count(page)}</small>
     <h2 id="hearing-title">${e(page.title)}</h2>
     <p>${e(here || page.place)}</p>
     ${end || wait ? '' : here ? '<p class="hearing-here">At the meeting place</p>' :
@@ -83,7 +85,7 @@ export function hearingHTML(w, page, { here, walk } = {}) {
     <p class="hearing-note">Life in town continues. Urgent news may interrupt you.</p>` : ''}
     <footer><details><summary>Historical note</summary>
       <p>${e(page.source)} The people and the dispute are invented.</p></details>
-      <button type="button" data-leave>${end || wait ? 'Return to town' : 'Leave for now'}</button>
+      <button type="button" data-leave>${ico('city', 22)} ${end || wait ? 'Back to the town' : 'Leave for now'}</button>
     </footer>
   </div>`;
 }

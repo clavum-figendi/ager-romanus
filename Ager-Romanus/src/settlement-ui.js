@@ -8,6 +8,8 @@ import { getBuildings } from './content.js';
 import { ico } from './icons.js';
 import { HOUSE_LEVELS, TRADE_GOODS, COMMODITIES, PERENNIAL } from './settlement-catalog.js';
 import { traded } from './private-trade.js';
+import { tile } from './panel-visuals.js';
+import { fold } from './polity-ui-kit.js';
 import { houseCapacity, houseOutlook, serviceSites, yearBCE, settlementLevel, DRAINAGE } from './settlement.js';
 
 import { escapeHTML as esc, supplyBar as bar } from './view.js';
@@ -59,16 +61,16 @@ export function tradesPanel(w) {
   const groves = st.groves.map(g => `<li>${ico(g.crop === 'grapes' ? 'grapes' : 'olives', 18)}${esc(w.estates[g.estate].name.replace(/ \(schematic\)$/, ''))}: ${g.mixed ? 'vines and trees among the grain' : g.bearsFrom > w.day ? `young ${g.crop === 'grapes' ? 'vineyard' : 'olive grove'}, bears in ${Math.ceil((g.bearsFrom - w.day) / 360)} year${g.bearsFrom - w.day > 360 ? 's' : ''}` : g.crop === 'grapes' ? 'vineyard' : 'olive grove'}</li>`).join('');
   return `<section class="trades"><h3>${ico('amphora', 22)}Trades &amp; comforts</h3>
    <p class="intro">${ruled ? 'Houses rise when services and goods are within reach, and fall back when they are long without. The better ones have to be paid for, and there are builders for one or two in a month. Select a house to see what it lacks; the comfort lens shows every house.' : 'Houses rise one step a month when services and goods are within reach, and fall back when they are not. Select a house to see what it lacks; the comfort lens shows every house.'}</p>
-   <div class="metric-strip">${HOUSE_LEVELS.slice(1).map((l, i) => `<span class="metric"><b>${counts[i + 1]}</b><small>${esc(l.name.replace(' house', ''))} · room ${houseCapacity(w, i + 1)}</small></span>`).join('')}</div>
+   <div class="vstrip">${COMFORT_LEGEND.map(([color, name], i) => tile('housing', counts[i + 1], `${name} · room ${houseCapacity(w, i + 1)}`, `<i class="lens-key" style="background:${color}"></i>`)).join('')}</div>
    <h4>Household goods this month</h4>
    <div class="supply">${['salt', 'oil', 'wine', 'cloth'].map(k => `<span>${ico(k, 18)}${esc(COMMODITIES[k][0])} ${bar(st.supply[k])}<small>${st.supply[k]}%</small></span>`).join('')}</div>
-   ${active.length ? `<div class="table-scroll"><table><thead><tr><th>Good</th><th class="num">In store</th>${ruled ? '<th class="num">With the traders</th>' : ''}<th class="num">Sold in town</th><th class="num">Exported</th><th class="num">Bought in</th><th class="num">Spoiled</th></tr></thead><tbody>${goods}</tbody></table></div>` : ''}
+   ${active.length ? `<div class="table-scroll"><table><thead><tr><th>Goods</th><th class="num">In store</th>${ruled ? '<th class="num">With the traders</th>' : ''}<th class="num">Sold in town</th><th class="num">Exported</th><th class="num">Bought in</th><th class="num">Spoiled</th></tr></thead><tbody>${goods}</tbody></table></div>` : ''}
    <p class="small">The stores have room for ${room} of each good.${idle.length ? ` None in store, and none moved this month: ${esc(idle.map(k => COMMODITIES[k][0].toLowerCase()).join(', '))}.` : ''}</p>
    <p>Sales to households and merchants: <b>${st.revenue.toLocaleString('en-US')}</b> coins · harvest purchases, salt and freight: <b>${st.spent.toLocaleString('en-US')}</b> coins.</p>
    <div class="button-row"><button class="secondary with-ico" data-action="trade-exports" data-enabled="${!st.exports}" aria-pressed="${st.exports}" ${shut(w, { type: 'settlement.exports', enabled: !st.exports })}>${ico(st.exports ? 'check' : 'cross', 20)}Merchants export the surplus: ${st.exports ? 'allowed' : 'forbidden'}</button></div>
    ${ruled ? '<p class="fine-print">Traders bring salt, wine, oil, cloth and roof tiles with their own money, and first from the farms round about. What they hold above 40 of a good goes abroad.</p>' : ''}<p class="fine-print">Above a reserve of 150, merchants buy wine, oil, cloth, tiles and amphorae at two-thirds of the price and cart them away. Without a farm track, hired mules bring 40 a month from an estate.</p>
-   <h4>Vineyards and olive groves</h4><ul class="groves">${groves || '<li>None yet.</li>'}</ul>
-   <p class="fine-print">In the game, vines first bear fruit after ${tally(PERENNIAL.grapes / 360, 'years')} and olives after ${PERENNIAL.olives / 360}. While presses lack fruit, one estate a year may turn from grain to vines or olives. Assign your own family’s estate in the countryside view.</p></section>`;
+   ${fold('Vineyards and olive groves', `<ul class="groves">${groves || '<li>None yet.</li>'}</ul>
+   <p class="fine-print">In the game, vines first bear fruit after ${tally(PERENNIAL.grapes / 360, 'years')} and olives after ${PERENNIAL.olives / 360}. While presses lack fruit, one estate a year may turn from grain to vines or olives. Assign your own family’s estate in the countryside view.</p>`)}</section>`;
 }
 
 const GROUND = { marsh: 'Marsh', shore: 'Shore' };

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {startCampaign} from './helpers/free-town.mjs';
 import {command,advance,saveWorld,loadWorld,playReplay,exportReplay,stateHash,getBuildings,contractQuote} from '../src/sim.js';
-import {anniversaries,testimony,identity} from '../src/residents.js';
+import {anniversaries,testimony,givenName,identity} from '../src/residents.js';
 import {projection,rollPanel,householdPanel} from '../src/roll-ui.js';
 import {townCoordinates} from '../src/country-relief.js';
 import {createActivity} from '../src/scene-activity.js';
@@ -36,7 +36,7 @@ test('forecast keeps the live journal untouched and accounts for every grain and
   }
  }
  const short=future[2].rows.find(m=>m.fed<m.need);
- assert.ok(short.why&&householdPanel(w).includes(short.name));
+ assert.ok(short.why&&householdPanel(w).includes(givenName(short.name)));
  const duplicate=structuredClone(w);
  duplicate.civic.roll.homes[0].people[0]=duplicate.civic.roll.homes[1].people[0];
  assert.throws(()=>loadWorld(saveWorld(duplicate)),/duplicate resident/);

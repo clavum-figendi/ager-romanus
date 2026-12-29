@@ -72,7 +72,7 @@ const KEYS = '<dl class="stage-keys"><dt><kbd>Enter</kbd></dt><dd>The first of t
 
 /** From the title page. */
 export const showTali = ({ settings, sound, back }) => showPlan({
-  lore: LORE, poster: 'tali', choice: { level: 'normal', room: 'home' }, back, cta: () => `${ico('tabula', 24)} Sit down`,
+  lore: LORE, poster: 'tali', icon: 'dice', choice: { level: 'normal', room: 'home' }, back, cta: () => `${ico('tabula', 24)} Sit down`,
   fields: c => `<fieldset><legend>Who has the cup</legend>${chips('level', LEVELS.map(l => [l, PARTNERS[l].name, { easy: 'Throws as he feels', normal: 'Counts what lies there', hard: 'Reckons with everybody' }[l]]), c.level)}</fieldset><fieldset><legend>Where</legend>${chips('room', [['home', 'At home, at the Saturnalia', 'Nobody minds'], ['back', 'In a back room, any other day', 'There may be a knock']], c.room)}</fieldset>`,
   play: c => playTali({ ...c, place: anyField(), settings, sound, seed: Math.floor(Math.random() * 1e6) })
 });

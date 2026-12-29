@@ -82,7 +82,7 @@ try {
   assert.equal(await select.inputValue(), 'de');
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.__AGER__.open('day'));
-  assert.equal(await page.locator('#modal-title').textContent(), 'Der Tag');
+  assert.equal(await page.locator('#modal-title').textContent(), 'Heute');
   assert.equal(await hash(), before);
   assert.deepEqual(errors, []);
   console.log('PASS language changes, accessible labels, persistence, mobile settings and campaign hash');

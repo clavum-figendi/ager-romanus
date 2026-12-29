@@ -32,9 +32,10 @@ try{
  assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
  await page.keyboard.press('Escape');await page.keyboard.press('l');
  await page.keyboard.press('Escape');
- await page.locator('.rail [data-panel="settings"]').click();
+ await page.locator('.rail [data-panel="settings"]').click();await page.locator('#modal [data-panel="advanced"]').click();
+ await page.locator('#modal-body details.legacy > summary').click();
  assert.match(await page.locator('#modal-body').innerText(),/Mediterranean evidence\) is fixed at creation/);
- await page.locator('[data-action="save"]').click();
+ await page.keyboard.press('Escape');await page.locator('.rail [data-panel="settings"]').click();await page.locator('[data-action="save"]').click();
  await page.waitForTimeout(800);await page.reload();await page.locator('[data-action="continue"]').click();
  assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
  // Import an actually advanced public-API campaign; inspect real structured report.
@@ -60,9 +61,10 @@ try{
  const legacy=createWorld(77,{rules:'living',historyMode:'chronology'}),legacyHash=stateHash(legacy);
  await page.locator('#import-file').setInputFiles({name:'legacy.rsave',mimeType:'application/json',buffer:Buffer.from(saveWorld(legacy))});
  await page.waitForFunction(h=>__AGER__.hash()===h,legacyHash);
- await page.locator('.rail [data-panel="settings"]').click();
+ await page.locator('.rail [data-panel="settings"]').click();await page.locator('#modal [data-panel="advanced"]').click();
+ await page.locator('#modal-body details.legacy > summary').click();
  {const text=await page.locator('#modal-body').innerText();assert.match(text,/farming calendar is fixed at creation/);assert.doesNotMatch(text,/Mediterranean evidence/);}
- await page.locator('[data-action="save"]').click();await page.reload();
+ await page.keyboard.press('Escape');await page.locator('.rail [data-panel="settings"]').click();await page.locator('[data-action="save"]').click();await page.reload();
  await page.locator('[data-action="continue"]').click();
  assert.equal(await page.evaluate(()=>__AGER__.hash()),legacyHash);
  assert.ok(!Object.hasOwn((await page.evaluate(()=>__AGER__.snapshot())).options,'evidenceProfile'));

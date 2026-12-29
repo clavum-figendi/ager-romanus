@@ -1,7 +1,7 @@
 import { tally } from './number-words.js';
 import {advance} from './sim.js';
 import {trialWorld} from './trial-world.js';
-import {identity,recalls} from './residents.js';
+import {givenName,identity,recalls} from './residents.js';
 import {escapeHTML as e,dayLabel,dateLabel} from './view.js';
 import {ico} from './icons.js';
 import {supplyPanel} from './town-supply-ui.js';
@@ -16,7 +16,7 @@ function results(w,rows){
  const total=gaps.reduce((n,m)=>n+m.need-m.fed,0);
  const summary=(total?`${gaps.length} of ${tally(rows.length, 'homes')} short · ${total} grain needed`:'All '+rows.length+' households fed')+' · '+borrowers.length+' borrowing';
  if(!alert.length)return '<p>All '+rows.length+' households fed without borrowing.</p>';
- return `<details><summary>${summary}</summary>${alert.map(m=>`<p><strong>House ${m.id} · ${e(m.name)}</strong><br>${meal(m)} ${w.civic.roll.homes.some(h=>h.id===m.id)?`<button class="secondary" data-action="open-home" data-home="${m.id}">View record</button>`:''}</p>`).join('')}</details>`;
+ return `<details><summary>${summary}</summary>${alert.map(m=>`<p><strong>House ${m.id} · ${e(givenName(m.name))}</strong><br>${meal(m)} ${w.civic.roll.homes.some(h=>h.id===m.id)?`<button class="secondary" data-action="open-home" data-home="${m.id}">View record</button>`:''}</p>`).join('')}</details>`;
 }
 export function projection(w){
  if(!w.civic?.roll||w.options.information==='strict')return [];
@@ -55,13 +55,14 @@ export function rollPanel(w){
   const list=r.homes.filter(h=>h.group===g.id);
   if(!list.length)return '';
   return `<details><summary>${e(g.name)} · ${g.count}</summary>${list.map(h=>{
-   const people=h.people.map(p=>identity(w,p));
-   const link=h.tile!==null&&w.map.tiles[h.tile]?.building?.type==='housing'?`<button class="secondary" data-tile="${h.tile}">Show the house</button>`:'Unhoused';
-   return `<p tabindex="-1" data-record="${h.id}"><strong>House ${h.id}</strong> · ${meal(r.market.find(m=>m.id===h.id))}<br>${people.map(p=>e(p.name)+(p.since?(p.born?' (born ':' (here since ')+since(w,p.since)+')':'')).join(', ')} ${link}</p>`;
+   const people=h.people.map(p=>identity(w,p)),came=people.find(p=>p.since&&!p.born)?.since;
+   const link=h.tile!==null&&w.map.tiles[h.tile]?.building?.type==='housing'?`<button class="secondary" data-tile="${h.tile}">Show the house</button>`:'They have no house yet.';
+   const later=people.filter(p=>p.since&&p.since!==came).map(p=>`<br><small>${e(givenName(p.name))} ${p.born?'was born':'came'} on ${since(w,p.since)}</small>`).join('');
+   return `<p tabindex="-1" data-record="${h.id}"><strong>House ${h.id}</strong> · ${meal(r.market.find(m=>m.id===h.id))}<br>${people.map(p=>e(givenName(p.name))).join(', ')}${came?`<br><small>Here since ${since(w,came)}</small>`:''}${later}<br>${link}</p>`;
   }).join('')}</details>`;
  }).join('');
- const family=r.vital.filter(v=>w.day-v.day<720).reverse().map(v=>`<p>${since(w,v.day)} · House ${v.home} · ${e(v.name)} ${v.born?'was born':'died'}</p>`).join('');
- const pleas=r.pleas.slice().reverse().map(p=>`<p>${since(w,p.day)} · ${e(p.name)}, house ${p.home}<br>${e(p.title)} — ${e(p.answer)}<br>${e(w.factions[p.faction].name)} · ${recalls(w,p.kind).map((d,i)=>`${since(w,p.day+d)} (${w.day>=p.day+d?'recalled':i?Math.sign(p.mood):p.mood})`).join(' · ')}</p>`).join('');
+ const family=r.vital.filter(v=>w.day-v.day<720).reverse().map(v=>`<p>${since(w,v.day)} · House ${v.home} · ${e(givenName(v.name))} ${v.born?'was born':'died'}</p>`).join('');
+ const pleas=r.pleas.slice().reverse().map(p=>`<p>${since(w,p.day)} · ${e(givenName(p.name))}, house ${p.home}<br>${e(p.title)} — ${e(p.answer)}<br>${e(w.factions[p.faction].name)} · ${recalls(w,p.kind).map((d,i)=>`${since(w,p.day+d)} (${w.day>=p.day+d?'recalled':i?Math.sign(p.mood):p.mood})`).join(' · ')}</p>`).join('');
  return `<section class="petition grain-roll"><h3 class="with-ico">${ico('people',22)}The resident roll</h3>
  <details><summary>Residents · ${tally(r.homes.length, 'homes')}</summary>${groups}</details>
  ${family?`<details><summary>Births and deaths · two years</summary>${family}</details>`:''}

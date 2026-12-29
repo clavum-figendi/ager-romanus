@@ -347,17 +347,17 @@ function buildIssue(w,c) {
  if(!d?.placeable||!int(d.days,1,1000)||!Object.hasOwn(getBuildings(w),c.building)||!int(c.tile,0,(w?.map?.tiles.length??784)-1)||!t) return fail('BUILDING','Choose a valid public work and parcel.');
  if(t.owner!=='public') return fail('OWNERSHIP',t.owner==='sacred'?'Sacred ground cannot be appropriated.':'Purchase private land before building.');
  if(d.role==='bridge'){if(t.terrain!=='water'||t.building||t.road||!crossing(w,t))return fail('TERRAIN','A bridge spans open water no more than three parcels across, from bank to bank.');}
- else if(t.terrain==='water'||t.building||(d.role==='road'&&t.road)) return fail('OCCUPIED','This parcel is water, occupied, or already has a road.');
- if(['quarry','mine'].includes(d.role)&&t.terrain!=='hill') return fail('TERRAIN','Extraction works require a hill parcel.');
+ else if(t.terrain==='water'||t.building||(d.role==='road'&&t.road)) return fail('OCCUPIED','There is water here, or a building, or already a street.');
+ if(['quarry','mine'].includes(d.role)&&t.terrain!=='hill') return fail('TERRAIN','A quarry or a mine needs a rocky hillside.');
  if(d.role==='forester'&&t.terrain!=='forest'&&!adjacent(w,t).some(n=>n.terrain==='forest')) return fail('TERRAIN','Woodcutters need woodland.');
  if(d.role==='landing'&&!adjacent(w,t).some(n=>n.terrain==='water')) return fail('TERRAIN','A landing needs an adjacent river parcel.');
- if((d.terrain&&t.terrain!==d.terrain)||(d.adjacentTerrain&&!adjacent(w,t).some(n=>n.terrain===d.adjacentTerrain)))return fail('TERRAIN','This work requires its declared terrain.');
+ if((d.terrain&&t.terrain!==d.terrain)||(d.adjacentTerrain&&!adjacent(w,t).some(n=>n.terrain===d.adjacentTerrain)))return fail('TERRAIN','This work cannot stand on such ground.');
  {const era=settlementBuildIssue(w,d,t);if(era)return fail(era.code,era.message);}
- for(const [key,q] of Object.entries(d.materials??{}))if(stock(w,key)<q+(key==='timber'?d.timber:key==='stone'?d.stone:0))return fail('RESOURCES','Additional commodity stores cannot cover this work.');
+ for(const [key,q] of Object.entries(d.materials??{}))if(stock(w,key)<q+(key==='timber'?d.timber:key==='stone'?d.stone:0))return fail('RESOURCES','The public stores lack goods that this work needs.');
  const issue=economy.commission(own,own?family(w).wealth:0,w.treasury,w.timber,w.stone,w.labor,d.cost,d.timber,d.stone);
  if(issue===1) return fail('FUNDS',`Out of office you build at your own cost: ${benefactionCost(d)} coins from the family purse, materials bought from the town.`);
  if(issue===2) return fail('RESOURCES',own?'The town’s yards do not hold the timber and stone to sell you.':'The treasury or material stores cannot cover this work.');
- if(issue===3) return fail('LABOR','Not enough available labor for another work crew.');
+ if(issue===3) return fail('LABOR','There are not enough free hands for another crew.');
  return null;
 }
 const polityBase=w=>({report:(...a)=>report(w,...a),refresh:()=>refresh(w)});
@@ -450,12 +450,12 @@ function validateOrder(w,c) {
  case 'build':return buildIssue(w,c);
  case 'purchase': {
   const t=w.map.tiles[c.tile];
-  if(!w.authority.spend||!int(c.tile,0,(w?.map?.tiles.length??784)-1)||!t||t.owner!=='private'||t.building||t.terrain==='field') return fail('OWNERSHIP','Only vacant private urban parcels offered for sale can be purchased.');
+  if(!w.authority.spend||!int(c.tile,0,(w?.map?.tiles.length??784)-1)||!t||t.owner!=='private'||t.building||t.terrain==='field') return fail('OWNERSHIP','Only an empty private plot in the town is for sale.');
   return w.treasury<120?fail('FUNDS','A private parcel costs 120 coins.'):null;
  }
  case 'tax':{if(!w.authority.tax)return fail('AUTHORITY','Only the sitting magistrate sets the tax.');if(!int(c.rate,0,20))return fail('TAX','Tax rate must be a whole number between 0 and 20.');const veto=colleagueVeto(w,c.rate);return veto?fail('VETO',`${veto.name}, your colleague in office, forbids so steep a rise. Raise the assessment two points at a time, or bind his house to yours by marriage.`):null;}
  case 'ration':case 'conserve':return !w.authority.spend?fail('AUTHORITY','Your office cannot set public resource policy.'):typeof c.enabled!=='boolean'?fail('MALFORMED','This policy requires true or false.'):null;
- case 'release':return !w.authority.spend||!int(c.quantity,1)||c.quantity>w.grain?fail('GRAIN','Release a positive quantity actually held in the public granary.'):null;
+ case 'release':return !w.authority.spend||!int(c.quantity,1)||c.quantity>w.grain?fail('GRAIN','The public store does not hold so much.'):null;
  case 'convoy':{
   if(!w.authority.spend||!w.authority.trade)return fail('AUTHORITY','Only a magistrate with spending and trading powers may hire carriers.');
   const loads=convoyLoads(w,c);
@@ -469,8 +469,8 @@ function validateOrder(w,c) {
  case 'import': {
   if(!w.authority.trade||!w.authority.spend||!int(c.neighbor,0,3)||!int(c.quantity,1,10000)) return fail('TRADE','Choose a community and positive whole grain quantity.');
   const n=w.neighbors[c.neighbor],route=chooseRoute(w,c.neighbor,c.quantity);
-  if(!route) return fail('CAPACITY','No open route has enough free transport capacity. Build a landing for larger cargoes.');
-  if(n.grain<c.quantity) return fail('STOCK','The neighboring community does not have that grain.');
+  if(!route) return fail('CAPACITY','No open road has room for so much. A landing takes larger cargoes.');
+  if(n.grain<c.quantity) return fail('STOCK','The neighbours do not have so much grain.');
   if(w.treasury<tradeCost(n,route,c.quantity)) return fail('FUNDS','The treasury cannot cover grain and freight.');
   return null;
  }
@@ -917,12 +917,12 @@ function petitions(w) {
 function decisionIssue(w,d,c) {
  if(d.kind==='harvest'&&c==='ration') return validateOrder(w,{type:'ration',enabled:true});
  if(d.kind==='woodland'&&c==='protect') return validateOrder(w,{type:'conserve',enabled:true});
- if(d.kind==='levy') return !w.authority.levy?fail('AUTHORITY','Your office cannot decide recruitment.'):levyIssue(w,c==='accept');
+ if(d.kind==='levy') return !w.authority.levy?fail('AUTHORITY','Your office does not decide who goes to the army.'):levyIssue(w,c==='accept');
  if(Object.hasOwn(STORY_PETITIONS,d.kind)) return storyDecisionIssue(w,d,c);
  if(Object.hasOwn(WORLD_PETITION_CHOICES,d.kind)) return worldDecisionIssue(w,d,c);
  if(Object.hasOwn(REALM_PETITION_CHOICES,d.kind)) return realmDecisionIssue(w,d,c);
  if(Object.hasOwn(PEER_CHOICES,d.kind)) return peerDecisionIssue(w,d,c);
- if(['relief','fund','credit'].includes(c)&&!w.authority.spend) return fail('AUTHORITY','Your office cannot commit public funds.');
+ if(['relief','fund','credit'].includes(c)&&!w.authority.spend) return fail('AUTHORITY','Your office cannot spend the town’s money.');
  if(d.kind==='debt'&&c==='relief'&&w.treasury<180) return fail('FUNDS','Debt relief requires 180 coins.');
  if(d.kind==='crowding'&&c==='credit'&&w.treasury<120) return fail('FUNDS','A building credit requires 120 coins.');
  if(d.kind==='festival'&&c==='fund') return validateOrder(w,{type:'festival'});
@@ -961,8 +961,8 @@ function diplomacy(w,id,action) {
 }
 function levyIssue(w,accept) {
  const governanceIssue=governanceLevyIssue(w,accept);if(governanceIssue)return governanceIssue;
- if(accept&&w.grain<200) return fail('GRAIN','Recruitment requires 200 grain to supply departing men.');
- if(!accept&&w.treasury<200) return fail('FUNDS','Refusing recruitment requires a 200-coin negotiated contribution.');
+ if(accept&&w.grain<200) return fail('GRAIN','The men need 200 grain for the march.');
+ if(!accept&&w.treasury<200) return fail('FUNDS','Rome takes 200 coins from a town that sends nobody.');
  return null;
 }
 function levy(w,accept) {

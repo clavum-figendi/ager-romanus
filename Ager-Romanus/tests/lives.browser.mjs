@@ -54,7 +54,9 @@ try {
     assert.ok(await $('.briefing-art').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
       [...document.querySelectorAll('.arrival-trade svg')].every(svg => svg.clientHeight <= 38 && svg.clientWidth <= 38)));
     await shot('door');
-    await click('[data-invite]');
+    await click('.arrival .briefing-ways button:last-child');
+    await page.evaluate(() => __AGER__.open('day'));
+    await click('#modal-body .seal-invite');
     await shot('offer');
     await click('[data-weigh]');
     const confirm = $('.witness');

@@ -26,6 +26,6 @@ try {
   await reach(a => a.name === 'scope'); await page.keyboard.type('Defence'); assert.match(await page.evaluate(() => document.activeElement.selectedOptions[0].textContent), /Defence of the town/);
   await reach(a => /Give the instruction/.test(a.text)); await press('Enter'); await page.waitForTimeout(400); assert.equal((await world()).mandates, 1); assert.ok((await world()).types.includes('polity.mandate'));
   // One Escape for what is said to it, one for the page.
-  await press('Escape', 'Escape'); assert.equal(await page.locator('#modal-backdrop').isVisible(), false); await press('d'); await page.waitForTimeout(300); assert.match(await page.locator('#modal-title').textContent(), /The day/);
+  await press('Escape', 'Escape'); assert.equal(await page.locator('#modal-backdrop').isVisible(), false); await press('d'); await page.waitForTimeout(300); assert.match(await page.locator('#modal-title').textContent(), /Today/);
   assert.deepEqual(faults, []); console.log('Keyboard only: a plot, two routes, a hearing and a mandate for the defence: OK');
 } finally { await browser.close(); }

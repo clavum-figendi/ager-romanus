@@ -17,7 +17,7 @@ try {
   assert.equal(await page.locator('.lesson-step').count(), 8);
   assert.match(await page.locator('.lesson-step.next').textContent(), /A day at Cosa/);
   await page.locator('.lesson-ladder summary').click(); await page.locator('[data-lesson="lesson-1"]').click();
-  await page.locator('#modal-title', { hasText: 'Lesson 1' }).waitFor(); assert.ok(await page.locator('#modal .lesson-painting').isVisible());
+  await page.locator('#modal-kicker', { hasText: 'Lesson 1' }).waitFor(); assert.ok(await page.locator('#modal .lesson-painting').isVisible());
   await page.locator('#modal [data-action="close"]').first().click();
   // Only the lesson's pages and views are offered, and nothing to build.
   const visible = sel => page.locator(sel).evaluateAll(es => es.filter(e => e.offsetParent !== null).map(e => e.dataset.panel || e.dataset.viewLevel || e.dataset.tool));
@@ -36,9 +36,9 @@ try {
   assert.match(await page.locator('#goals-card').textContent(), /3\/4/);
   // Time stops when somebody needs you, as the lesson says: whoever only wants the week to pass sets it going again.
   const over = page.locator('#modal .lesson-done'); await page.locator('[data-speed="5"]').click();
-  for (let i = 0; i < 180 && !await over.isVisible(); i++) { if (await page.locator('#modal-backdrop').isVisible()) await page.keyboard.press('Escape'); else if ((await page.locator('#pause').getAttribute('aria-label')) === 'Resume') await page.locator('#pause').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(500); }
+  for (let i = 0; i < 180 && !await over.isVisible(); i++) { if (await page.locator('#modal-backdrop').isVisible()) { if (!await over.isVisible()) await page.keyboard.press('Escape'); } else if ((await page.locator('#pause').getAttribute('aria-label')) === 'Resume') await page.locator('#pause').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(500); }
   await over.waitFor({ timeout: 5000 }); assert.match(await page.locator('#goals-card').textContent(), /4\/4/);
-  await page.locator('#modal [data-lesson="lesson-2"]').click(); await page.locator('#modal-title', { hasText: 'Lesson 2' }).waitFor(); await close();
+  await page.locator('#modal [data-lesson="lesson-2"]').click(); await page.locator('#modal-kicker', { hasText: 'Lesson 2' }).waitFor(); await close();
   assert.deepEqual(await rail(), ['day', 'desk', 'faces', 'goals', 'history', 'settings']);
 
   await page.waitForTimeout(2000);                                          // Chrome writes what a page of a file keeps a moment later

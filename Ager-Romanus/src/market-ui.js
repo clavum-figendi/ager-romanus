@@ -1,6 +1,6 @@
 import { tally } from './number-words.js';
 import scene from './market-art.js';
-import {askInstead,paidFrom,refusal} from './ask-instead.js';
+import {ways} from './ask-instead.js';
 import {district,quote,commission,nextFair} from './market-day.js';
 import {publicStock} from './logistics.js';
 import {marketMap} from './market-map.js';
@@ -12,7 +12,7 @@ import {loadCanvasArt} from './city-sprites.js';
 export function openFair(body,w,state,issue,town){
  const scroll=body.scrollTop;
  const pending=commission(w),slot=pending?.data.slot??state.slot??0;
- const lots=[0,1,2,3].map(i=>quote(w,i,false)),q=lots[slot],barter=quote(w,slot,true),cash=pending?'':q.issue||refusal(w,{type:'fair',slot,supply:false}),kind=pending?'':barter.issue||refusal(w,{type:'fair',slot,supply:true});
+ const lots=[0,1,2,3].map(i=>quote(w,i,false)),q=lots[slot],barter=quote(w,slot,true),order=supply=>({type:'fair',slot,supply});
  const [,region,description]=district(w),{from,to,path,local}=q.route;
  const marker=(t,letter)=>t?`<button data-tile="${t.id}">${letter} · ${e(getBuildings(w)[t.building.type].name)}</button>`:'';
  body.innerHTML=`<section class="fo fair">
@@ -33,8 +33,9 @@ export function openFair(body,w,state,issue,town){
  ${pending?`<p class="fo-active"><b>Order sealed</b> · Paid in full. Your lot goes to public stores on ${e(dayLabel(w,pending.day))}.</p>`:`
  <p>${path.length?'Cart road · '+(path.length-1)+' steps':'No cart road · porters needed'} · ${q.freight} freight included.</p>
  <p>Pay now for one lot at the next market. Three offers change every eight days.</p>
- <button class="fo-job" data-pay="cash" ${cash?'disabled':''}><b>Seal order</b><strong>${tally(q.fee, 'coins')}</strong><small>${e(cash||['Supplier brings all materials',paidFrom(w,{type:'fair',slot,supply:false})].filter(Boolean).join(' · '))}</small></button>
- <button class="fo-job" data-pay="kind" ${kind?'disabled':''}><b>Give ${q.units} ${q.input}</b><strong>${tally(barter.fee, 'coins')}</strong><small>${kind?e(kind):'Save '+q.credit+' coins'} · ${publicStock(w,q.input)} held</small></button>${askInstead(w,{type:'fair',slot,supply:false})}`}
+ ${ways(w,[
+  {command:order(false),does:'data-pay="cash"',name:'Seal order',price:tally(q.fee,'coins'),terms:'Supplier brings all materials'},
+  {command:order(true),does:'data-pay="kind"',name:`Give ${q.units} ${q.input}`,price:tally(barter.fee,'coins'),terms:`Save ${q.credit} coins · ${publicStock(w,q.input)} in store`}])}`}
  <details><summary>About these markets</summary><p>The eight-day rhythm comes from the Roman calendar. We extend it across the campaigns. These trades are plausible reconstructions. Prices reflect today’s market, working premises and cart access.</p></details>
  </div></div></section>`;
  const root=body.querySelector('.fair'),canvas=root.querySelector('canvas');

@@ -1,5 +1,5 @@
-// Neighbours, animals and obligations (settlement-v4) for Trade, Neighbours & supply; the news of the roads and the
-// town watch's standing orders for Council, Defence.
+// Animals and obligations (settlement-v4) for Works & trades and Households; the news of the roads and the town watch's
+// standing orders for Garrison & walls.
 import { tally } from './number-words.js';
 import { shut } from './ask-instead.js';
 import { ahead } from './civil-calendar.js';
@@ -14,8 +14,8 @@ import { townOf } from './towns.js';
 import { warName } from './polity/voice.js';
 import { EMPORIA } from './realm.js';
 import { institutionalProfile } from './republican-governance.js';
+import { fold } from './polity-ui-kit.js';
 const KIND = { brigands: 'Brigands', pirates: 'Pirates', foragers: 'Enemy foragers', raiders: 'A war band' };
-const word = v => v < 20 ? 'none' : v < 40 ? 'slight' : v < 60 ? 'some' : v < 80 ? 'strong' : 'intense';
 
 /**
  * What travellers and traders are saying today, read from the state of the world: raiders on a road, a neighbour's mood,
@@ -40,28 +40,15 @@ function newsOfTheRoads(w){
 /** Rounds a figure for strict information; exact otherwise. */
 export const shown = (w, v, step) => strictInformation(w) ? `≈${(Math.round(v / step) * step).toLocaleString('en')}` : v.toLocaleString('en');
 
-/** The news of the roads and the town watch's standing orders, for the Defence page. */
-export const defenceWatch = w => w.settlement?.world ? `<section class="world defence-watch">${newsOfTheRoads(w)}${watchPanel(w)}</section>` : '';
-
-const menOf = (w, t) => menAgainst(w, t).reduce((n, [, men]) => n + men, 0);
-export function worldPanel(w) {
-  const s = w.settlement?.world; if (!s) return '';
-  const strict = strictInformation(w), t = s.threats[0];
-  const level = v => strict ? `<td>${word(v)}</td>` : `<td>${bar(v)}<small>${v}</small></td>`;
-  const threat = t ? `<div class="world-threat">${ico('warning', 22)}<div><strong>${KIND[t.kind]} ${t.from === 'sea' ? 'at sea' : `on the road from ${esc(w.neighbors[t.from].name)}`}</strong>
-     <small>${strict ? 'Strength unknown' : `About ${t.strength} strong`} · ${w.peers ? `${menOf(w, t)} of ours would meet them` : `our defence ${responseStrength(w,t)}`} · expected ${ahead(t.arrives - w.day)} · ${t.prepared === 'muster' ? 'militia mustered' : t.prepared === 'tribute' ? 'paid off' : t.prepared === 'shelter' ? 'country brought inside' : 'no preparations'}</small></div></div>`
-    : `<p>${ico('check', 18)}No raiders reported. Towers and barracks strengthen the town’s defence (now ${w.peers ? `${tally(menOf(w), 'men')}` : defenceOf(w)} before mustering).</p>`;
-  // Rome is the mother city, not a rival to fear or resent the colony.
-  const rows = s.relations.map(r => w.neighbors[r.neighbor].name === 'Roma' ? `<tr><th>Roma</th><td colspan="3"><small>The mother city: it sets the dilectus and buys the grain, but is no rival.</small></td></tr>` : `<tr><th>${esc(w.neighbors[r.neighbor].name)}</th>${level(r.fear)}${level(r.dependence)}${level(r.resentment)}</tr>`).join('');
-  // Where the Council has a Defence page, raiders and the watch are read and ordered there, with the rest of the town's arms.
-  const defence = w.settlement.realm ? `${t ? threat : ''}<p><button class="secondary with-ico" data-panel="realm:arms">${ico('shield', 18)}Roads, raiders and the town watch →</button></p>` : newsOfTheRoads(w) + threat + watchPanel(w);
-  return `<section class="world"><h3>${ico('region', 22)}Neighbours</h3>
-   ${strict || difficultyOf(w).label !== 'Standard' ? `<p class="intro">${esc(difficultyOf(w).label)} difficulty${strict ? ' · strict information: figures are estimates and distant news arrives late' : ''}.</p>` : ''}
-   <div class="table-scroll"><table><thead><tr><th>Neighbour</th><th>Fears us</th><th>Depends on us</th><th>Resents us</th></tr></thead><tbody>${rows}</tbody></table></div>
-   <p class="fine-print">Aid and joint roads build dependence; gifts soften resentment; slights and refusals feed it. A strong, well-defended town is feared. Every season, grudges and favours fade a little.</p>
-   ${defence}
-  </section>`;
+/** Who is on the way to the town, as the scouts tell it, or that nobody is. */
+function threatNotice(w) {
+  const strict = strictInformation(w), t = w.settlement.world.threats[0], ours = t => menAgainst(w, t).reduce((n, [, men]) => n + men, 0);
+  return t ? `<div class="world-threat">${ico('warning', 22)}<div><strong>${KIND[t.kind]} ${t.from === 'sea' ? 'at sea' : `on the road from ${esc(w.neighbors[t.from].name)}`}</strong>
+     <small>${strict ? 'Strength unknown' : `About ${t.strength} strong`} · ${w.peers ? `${ours(t)} of ours would meet them` : `our defence ${responseStrength(w,t)}`} · expected ${ahead(t.arrives - w.day)} · ${t.prepared === 'muster' ? 'militia mustered' : t.prepared === 'tribute' ? 'paid off' : t.prepared === 'shelter' ? 'country brought inside' : 'no preparations'}</small></div></div>`
+    : `<p>${ico('check', 18)}No raiders reported. Towers and barracks strengthen the town’s defence (now ${w.peers ? `${tally(ours(), 'men')}` : defenceOf(w)} before mustering).</p>`;
 }
+/** The news of the roads and the town watch's standing orders: on the page of the garrison, or beside the neighbours under rules that have no such page. */
+export const defenceWatch = w => w.settlement?.world ? `<section class="world defence-watch">${newsOfTheRoads(w)}${w.settlement.realm ? '' : threatNotice(w)}${watchPanel(w)}</section>` : '';
 
 /** Health, and those who work without wages or serve away: for the Households page. */
 export function healthPanel(w) {
@@ -80,12 +67,9 @@ export function healthPanel(w) {
 /** Herds, public mules and the summer pastures: for Works & trades. */
 export function animalsPanel(w) {
   const s = w.settlement?.world; if (!s) return '';
-  return `<section class="world">
-   <h3 class="with-ico">${ico('pasture', 22)}Animals</h3>
-   <div class="supply">${['pigs', 'goats', 'poultry'].map(k => `<span>${ico(k, 22)}${k[0].toUpperCase() + k.slice(1)} ${bar(Math.floor(s.livestock[k] * 100 / LIVESTOCK_CAPS[k]))}<small>${shown(w, s.livestock[k], 10)}</small></span>`).join('')}</div>
+  return fold('Animals', `<div class="world"><div class="supply">${['pigs', 'goats', 'poultry'].map(k => `<span>${ico(k, 22)}${k[0].toUpperCase() + k.slice(1)} ${bar(Math.floor(s.livestock[k] * 100 / LIVESTOCK_CAPS[k]))}<small>${shown(w, s.livestock[k], 10)}</small></span>`).join('')}</div>
    <p>Private herds earn their owners a little each month. Public mules: <b>${s.mules}</b> of ${MAX_MULES}.</p>
    <div class="button-row"><button class="secondary with-ico" data-action="buy-mules" ${shut(w, { type: 'settlement.mules', count: 5 }, s.mules + 5 > MAX_MULES ? `The town can feed no more than ${MAX_MULES} mules.` : '')}>${ico('cart', 20)}Buy 5 mules · ${tally(5 * MULE_PRICE, 'coins')}</button>
     <button class="secondary with-ico" data-action="transhumance" data-enabled="${!s.transhumance}" aria-pressed="${s.transhumance}" ${shut(w, { type: 'settlement.transhumance', enabled: !s.transhumance })}>${ico(s.transhumance ? 'check' : 'cross', 20)}Summer pastures for the sheep: ${s.transhumance ? 'on' : 'off'}</button></div>
-   <p class="fine-print">Without a farm track, mules bring harvests from the estates: 40 units a month, plus 10 for each public mule. With summer pastures on, the sheep go up to the mountains from early summer to autumn along the drove roads: the home pasture rests and the flock grows, but rustlers take some on the way.</p>
-  </section>`;
+   <p class="fine-print">Without a farm track, mules bring harvests from the estates: 40 units a month, plus 10 for each public mule. With summer pastures on, the sheep go up to the mountains from early summer to autumn along the drove roads: the home pasture rests and the flock grows, but rustlers take some on the way.</p></div>`);
 }

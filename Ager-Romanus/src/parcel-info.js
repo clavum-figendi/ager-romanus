@@ -13,7 +13,7 @@ import { functioning } from './built.js';
 
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
-/** What each kind of work is for, in a sentence the player can act on. */
+/** What each kind of work is for, in a sentence the player can act on. Works that serve like another have their own words. */
 const GUIDE = {
   road: 'A street. Worksites haul their materials along it if it leads to the forum, and an owner with a vacant plot beside it may build.',
   well: 'Fresh water. A working well keeps households healthier, lowers the chance of disaster and limits fire damage.',
@@ -44,6 +44,14 @@ const GUIDE = {
   warehouse: 'Storage for trade goods: more room before surplus spoils.',
   bakery: 'A mill-bakery. Bread within reach lets houses grow.',
   monument: 'A statue in honour of somebody who did the town good.',
+  ludus: 'Boys and girls of the quarter learn letters and sums here. The best houses want one nearby.',
+  arch: 'It stands over the street and honours the town. The best houses want one nearby.',
+  porticus: 'People walk here out of the sun and the rain, and buy at the shops. The best houses want one nearby.',
+  amphitheatre: 'Gladiators fight here, and beasts are hunted. The best houses want one nearby.',
+  fountain: 'Water for everybody in the street. Like a well, it serves the houses around it.',
+  aqueduct: 'It brings a spring from the hills, and water runs to the houses all around.',
+  capitolium: 'The temple of the town itself. Common feasts are kept here.',
+  stabulum: 'Carters and travellers stay the night here. Pours wine each month; lets houses near it grow more comfortable.',
   necropolis: 'The burial ground, outside the walls as Roman law required.',
 };
 const SERVICE_RADIUS = { well: RADIUS.water, cistern: RADIUS.water, market: RADIUS.market, temple: RADIUS.temple, granary: RADIUS.granary, bakery: RADIUS.bakery, baths: RADIUS.baths, tavern: RADIUS.tavern, theatre: RADIUS.theatre, monument: RADIUS.monument, shrine: RADIUS.shrine, macellum: RADIUS.macellum };
@@ -77,13 +85,16 @@ export function placementBenefit(world, type, id) {
   return def.description;
 }
 
-const TERRAIN = { grass: 'Open grassland, easy to build on.', field: 'Cultivated land on the edge of town. The wider holdings are on the Country map.', forest: 'Woodland: timber for woodcutters, cover for game.', hill: 'Rocky hillside: quarries and mines must stand on hills.', water: 'Water: boats only.' };
+/** Ground of its own kind says so before what grows on it. */
+const GROUND = { marsh: 'Wet ground. Summer fever comes out of it until it is drained.', shore: 'Low ground by the water.' };
+const TERRAIN = { grass: 'Open grassland, easy to build on.', field: 'On the edge of town. The wider holdings are on the Country map.', forest: 'Timber for woodcutters, cover for game.', hill: 'Quarries and mines must stand on hills.' };
 
 /** A fact sheet for a parcel: a lead sentence and lines of live facts, each with an icon. */
 // The worth of a hill's iron, against the town's average share: poor, fair, good or rich (logistics.js, LODE_WEIGHTS).
 function lodeOf(world, id) {
   const ores = world.logistics.deposits.filter(d => d.commodity === 'ore'), d = ores.find(o => o.tile === id);
   if (!d) return 'No iron here.';
+  if (d.capacity < 16) return 'Iron: only traces, less than a month’s digging.';
   const mean = ores.reduce((n, o) => n + o.capacity, 0) / ores.length, k = d.capacity / mean, worth = k >= 2 ? 'a rich lode' : k >= 1.25 ? 'a good lode' : k >= .75 ? 'a fair lode' : 'a poor lode';
   return `Iron: ${worth}, ${d.remaining.toLocaleString('en')} of ${d.capacity.toLocaleString('en')} ore left.`;
 }
@@ -94,7 +105,7 @@ export function parcelFacts(world, id) {
   const houses = r => map.tiles.filter(o => functioning(o) && defs[o.building.type]?.role === 'housing' && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= r).length;
   let lead;
   if (b) {
-    lead = GUIDE[role] ?? d?.description ?? 'A work of the town.';
+    lead = GUIDE[b.type] ?? GUIDE[role] ?? d?.description ?? 'A work of the town.';
     if (b.progress < 100) add('clepsydra', `Under construction: ${b.progress}% done. A crew of six works on it each day while free hands allow.`);
     else {
       const reached = connectedRoads(map), road = hasRoadAccess(map, id, reached);
@@ -135,8 +146,8 @@ export function parcelFacts(world, id) {
       if (['tower', 'barracks'].includes(role) && world.settlement?.world) add('fort', `Adds ${role === 'tower' ? 15 : 10} to the town’s defence against raiders.`);
     }
   } else {
-    lead = t.road ? GUIDE.road : t.terrain === 'water' ? (seaParcels(map).has(t.id) ? 'Sea water: boats and ships only.' : 'River water: boats only.') : TERRAIN[t.terrain] ?? 'Open ground.';
-    if (t.owner === 'public' && t.terrain !== 'water' && !t.road) add('ownership', 'Public land: you may build a public work here.', 'ok');
+    lead = t.road ? GUIDE.road : t.terrain === 'water' ? (seaParcels(map).has(t.id) ? 'Sea water: boats and ships only.' : 'River water: boats only.') : GROUND[t.ground] ?? TERRAIN[t.terrain] ?? 'Open ground.';
+    if (t.owner === 'public' && t.terrain !== 'water' && !t.road) add('ownership', 'Public land: a public work may stand here.', 'ok');
     if (t.terrain === 'hill' && world.logistics) add('mine', lodeOf(world, id), /rich|good/.test(lodeOf(world, id)) ? 'ok' : '');
     else if (t.owner === 'private') add('coin', t.terrain === 'field' ? 'Part of a private estate; not for sale.' : 'A private parcel: buy it for 120 coins to build on it, or leave it for owners to add houses.');
     else if (t.owner === 'sacred') add('temple', 'Sacred ground: it cannot be taken for building.');

@@ -14,20 +14,31 @@ const SPECIAL = Object.freeze({ 'realm.rome': 'embassy', 'realm.dedicate': 'vow'
 /** What one would propose so that this order may be given. */
 export const purposeFor = (w, command) => SPECIAL[command.type] ?? OPENS[affairOf(w, command)];
 const BY_OFFICE = new Set(['NO_OFFICE', 'NO_DECREE', 'OVER_BUDGET', 'ENVOYS']);
+/** Whether an order is somebody else's to give: a page says once whose, and leaves out the buttons. */
+export const othersToGive = (w, command) => !!w.constitution && BY_OFFICE.has(validateCommand(w, command).code);
 /** Why the town would refuse an order today, or nothing. */
 export const refusal = (w, command) => { const r = validateCommand(w, command); return r.ok ? '' : r.message ?? r.code; };
 /** The attributes of a button that gives this order: none when the town would take it, else shut, with the reason for whoever presses it. */
 export const shut = (w, command, sooner = '') => { const why = sooner || refusal(w, command); return why ? `disabled title="${e(why)}"` : ''; };
 /** The way there is when the office is what is lacking: a button to ask somebody, or to bring it yourself. */
 export function askInstead(w, command) {
-  if (!w.constitution) return ''; const r = validateCommand(w, command); if (r.ok || !BY_OFFICE.has(r.code)) return '';
+  if (!othersToGive(w, command)) return '';
   const purpose = purposeFor(w, command), p = PURPOSES[purpose]; if (!p) return '';
   const terms = { purpose, budget: p.budget, limit: p.grain, fund: 'public' }, way = wayToPut(w, { ...terms, days: p.days }); if (!way.self && !way.through) return '';
   const order = way.self ? { type: 'polity.propose', ...terms } : { type: 'polity.ask', ...terms, person: way.through.id }; if (!validateCommand(w, order).ok) return '';
   return `<button type="button" class="secondary ask-instead" data-order="${e(JSON.stringify(order))}">${way.self ? 'Bring it yourself' : `Ask ${e(way.through.name)}`}: ${e(lower(p.name))}</button>`;
 }
-/** Which decree pays for an order that the town would accept, and what is left in it: "From running costs, 98 left". */
+/** Who pays for an order that the town would accept: a decree, and what is left in it (“From running costs, 98 left”), or your own house. */
 export function paidFrom(w, command) {
-  if (!w.constitution || !validateCommand(w, command).ok) return ''; const affair = affairOf(w, command), d = affair && decreeFor(w, command, affair); if (!d || d.fund === 'family') return '';
+  if (!w.constitution || !validateCommand(w, command).ok) return ''; const affair = affairOf(w, command); if (affair === null) return 'Your family pays';
+  const d = decreeFor(w, command, affair); if (!d || d.fund === 'family') return '';
   return d.budget ? `From ${lower(PURPOSES[d.terms.purpose].name)}, ${tally(left(d).coins, 'coins')} left` : '';
+}
+/**
+ * The ways to do a job, each a button: the attributes it `does` its work by, its `name`, `price` and `terms`, and `why` it is of no
+ * use today. What shuts them all is said once above them, and below stands the way to whoever may give the order.
+ */
+export function ways(w, offers) {
+  const why = offers.map(o => refusal(w, o.command) || o.why || ''), all = why.every(x => x === why[0]) ? why[0] : '';
+  return (all ? `<p class="pl-why">${e(all)}</p>` : '') + offers.map((o, i) => `<button class="fo-job" ${o.does} ${why[i] ? 'disabled' : ''}><b>${o.name}</b><strong>${o.price}</strong><small>${e(!all && why[i] || [o.terms, paidFrom(w, o.command)].filter(Boolean).join(' · '))}</small></button>`).join('') + askInstead(w, offers[0].command);
 }

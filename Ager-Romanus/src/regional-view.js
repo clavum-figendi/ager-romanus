@@ -38,7 +38,7 @@ const LAND=TERRITORY_LAND.map(f=>({...f,geometry:{...f.geometry,coordinates:refi
 
 // The room that the bars of the page leave the furniture of the sheet: the height of the compass rose, the scale bar from the
 // left and from below, and the credits [from the left, from below, side, width].
-const DESK={rose:()=>205,scale:[172,58],credits:w=>[w-306,12,'right',w-420]},
+const DESK={rose:()=>205,scale:[172,58],credits:w=>[w-306,12,'right',w-420]},TABLET={...DESK,credits:w=>[w-418,12,'right',w-504]},
  UPRIGHT={rose:()=>205,scale:[96,154],credits:w=>[12,120,'left',w-24]},SIDEWAYS={rose:h=>h-122,scale:[102,58],credits:w=>[86,8,'left',w-452]};
 /** Observational Canvas map. Miniatures are symbols, never simulated city stock. */
 export function travelPoint(points,fraction){
@@ -437,7 +437,7 @@ export class RegionalView extends AtlasView{
   const controls=controlBoxes(),plate=cartoucheBox(c,railEnd()+22,96,...this.sheetTitle());this.taken.push(...controls);
   // Where the map switch or the place picker would lie over it, the sheet goes without its title: the picker names it already.
   const clear=box=>!controls.some(b=>overlaps(b,box))&&!!this.taken.push(box);this.plate=clear(plate)?plate:null;
-  const media=q=>!!globalThis.matchMedia?.(q).matches;this.room=media(PHONE)?UPRIGHT:media(LYING)?SIDEWAYS:DESK;
+  const media=q=>!!globalThis.matchMedia?.(q).matches;this.room=media(PHONE)?UPRIGHT:media(LYING)?SIDEWAYS:media('(max-width:1000px)')?TABLET:DESK;
   const rose=this.room.rose(this.height);this.rose=clear([this.width-97,rose-44,this.width-30,rose+34])?rose:0;
   for(const m of this.markers)this.taken.push([m.x-m.hitWidth/2,m.y-m.hitHeight/2,m.x+m.hitWidth/2,m.y+m.hitHeight/2]);
   for(const m of [...this.markers].sort((a,b)=>score(b)-score(a))){

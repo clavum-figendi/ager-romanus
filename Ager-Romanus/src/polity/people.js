@@ -143,7 +143,7 @@ export function peopleYear(w, ctx) {
 }
 
 /** What a tie, or a name, amounts to in words. */
-export const feeling = v => v >= 45 ? 'a friend' : v >= 15 ? 'well disposed' : v > -15 ? 'neither one nor the other' : v > -45 ? 'cool' : 'an enemy';
+export const feeling = v => v >= 45 ? 'a friend' : v >= 15 ? 'well disposed' : v > -15 ? 'neither friend nor enemy' : v > -45 ? 'cool' : 'an enemy';
 export const standingWord = v => v >= 70 ? 'highly thought of' : v >= 55 ? 'respected' : v >= 40 ? 'of ordinary name' : v >= 25 ? 'talked about' : 'in bad odour';
 
 // ── Obligations: who owes whom, for what, and who knows ──

@@ -31,15 +31,20 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 **The pages**
 
 * A button that cannot be pressed says why and whom to ask: `order` in `polity-ui-kit.js`, or `${shut(w, command)}` from `ask-instead.js`. Never a bare `disabled`.
-* A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`).
+* A page asks the rules what somebody may do (`refusal`, `othersToGive`), never the six powers in `w.authority`: in a governed town they say something else. Several ways to do one job are drawn by `ways` in `ask-instead.js`, which says once what shuts them all, who pays and whom to ask.
+* A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`). `petitionWay` in `petition-ui.js` gives a button the way to a petition, whether it is yours to answer or only to speak to.
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
 * Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`).
-
+* A page has one name and one sign, whoever opens it: `TOWN_HUBS`, `CIVIC_HUBS` and `LOOSE_PAGES` in `main.js` are read by the tabs, the title and the finder. A thing on the map has one name and one sign too: `parcel-name.js`, `workIcon`.
+* Every heading of a page carries a sign, given by its words in `heading-signs.js` after the page is drawn. A new heading gets a line there.
+* What looks alike does alike, in the town, in the street and in a scene. The colours and shapes are named at the head of `styles.css`: `--do` is an order (`.cta`, `.primary`), `--chosen` whatever has been picked, `--plate-bg` with `--plate-edge` whatever floats over a picture, `--frame` and `--head` a page laid over the game, `--r` the corner of whatever is pressed. `planHead` in `stage-plan.js` makes the head of a plan for a scene. `sceneTool` makes a tool at the edge of one, and the way out of it says “Back to the town”, with the sign `city`.
+* A reason that holds for a whole group is given once, over the group, not under each button.
 * Nothing disappears without a word. What somebody may not do stays in its place, shut, with the reason; a slider or a list goes together with its button. `tests/nothing-vanishes.test.js` compares the pages with `tests/fixtures/controls.json`: write that list anew when something is added or taken away on purpose, and read the diff.
 
 **The picture**
 
 * `renderer.dirty` only when the town itself has changed; `renderer.touch()` for everything else. The other rules are in [RENDERING.md](RENDERING.md).
+* Clothes, tools and vessels belong to the Republic: plain wool with a narrow stripe at most (`stage/sculpt.js`), clay jars rather than casks, hearths rather than chimneys. A painting that shows a later age is set aside in `SCENE_INSTEAD` (`city-sprites.js`) or painted over.
 
 **Texts**
 

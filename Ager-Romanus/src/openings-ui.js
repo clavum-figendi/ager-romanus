@@ -56,7 +56,7 @@ export function browseYears(rows, start, choose) {
   const dialog = document.createElement('dialog');
   dialog.className = 'openings';
   dialog.setAttribute('aria-labelledby', 'years-name');
-  dialog.innerHTML = `<header><h2 id="years-name">Lives of the Republic</h2>
+  dialog.innerHTML = `<header><span class="emblem">${ico('fasti', 34)}</span><h2 id="years-name">Lives of the Republic</h2>
     <button class="lot" type="button" data-lot>${ico('dice',24)}Draw lots</button>
     <button type="button" data-leave aria-label="Close years">${ico('close',24)}</button></header>
     <div class="opening-filters">

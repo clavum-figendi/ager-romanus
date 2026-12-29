@@ -11,7 +11,8 @@ export function actorScale(a){
  if(a.kind==='boat'||a.kind==='raidship')return 1;
  if(Object.hasOwn(wildlife,a.kind))return wildlife[a.kind];
  if(a.human || a.kind==='cart'||a.kind==='cargo')return humanScale;
- return a.scale??1;
+ // A mule or an ox that stands by itself is drawn beside people: it takes their measure.
+ return a.scale??(a.beasts?humanScale:1);
 }
 
 // North is -Z. Follow the solar declination through the game's 360-day

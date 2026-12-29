@@ -37,7 +37,7 @@ try {
     const preset = name => page.locator('.founding input[name=' + name + ']:checked').inputValue();
     assert.equal(await preset('charter'), 'greek');
     assert.equal(await preset('year'), '60');
-    await click('[data-found=cancel]');
+    await click('dialog.founding [data-x]');
     await click('#show-years');
     await year.fill('Agyrium 73');
     assert.equal(await results.count(), 1);

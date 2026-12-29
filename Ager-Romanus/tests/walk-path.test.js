@@ -6,7 +6,7 @@ import {bundledContent} from '../src/bundled-content.js';
 import {frontierContent} from '../src/frontier-cities.js';
 import {expandedContent} from '../src/expansion.js';
 import {enlargedContent} from '../src/enlarged-content.js';
-import {wallPieces} from '../src/town-circuit.js';
+import {enceinte,wallPieces} from '../src/town-circuit.js';
 import {walkGround,obstacles,arrival,standingAt,workBefore,BODY} from '../src/walk-path.js';
 import {dedicationAt} from '../src/town-fates.js';
 
@@ -72,6 +72,8 @@ test('a line says where one stands', () => {
   const { world, definitions } = town('colony'), g = walkGround(world.map, definitions), start = arrival(world.map, definitions, g);
   assert.match(standingAt(world, definitions, start.x, start.z), /forum|street|houses/i);
   assert.match(standingAt(world, definitions, .6, .6), /outside the town|fields|wood|hillside|open ground|road/i);
+  // Whatever the walls enclose is the town, also the street along their foot.
+  const { width } = world.map; enceinte(world.map).forEach((within, i) => { if (within) assert.doesNotMatch(standingAt(world, definitions, i % width + .5, Math.floor(i / width) + .5), /outside the town/); });
   assert.equal(standingAt(world, definitions, -5, 2), '');
   assert.equal(standingAt(null, definitions, 1, 1), '');
 });

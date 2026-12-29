@@ -19,7 +19,7 @@
 //    given a group in proportion to the groups' numbers, and keeps it while the groups last.
 //  - Who is at home follows the Roman hour: clients on the bench at first light, the loom worked through the day,
 //    the men in the fields, the tavern full after the seventh hour, everyone asleep in the watches of the night.
-//    The petitions that wait for the magistrate's answer (world.decisions) wait as people in his own atrium, as
+//    The petitions that wait for the player's answer (`petitions`) wait as people in his own atrium, as
 //    those with business did at a great man's morning greeting. That greeting (the salutatio) is best known from
 //    Cicero's time; the tie of patron and client it served is far older. Answering one there is the same command
 //    as answering it at the council (main.js), so this module still changes nothing itself.
@@ -350,12 +350,12 @@ const TOGATE = new Set(['festival', 'prodigy', 'omen', 'tributum', 'requisition'
 const AUDIENCE = [[.3, 13.2], [1.5, 13.2], [-.9, 13.2], [2.7, 13.2]];
 
 /** The people in a building at an hour (see the head of this file). Each stands or sits at a point of the plan. */
-function peopleOf(world, era, type, household, body, hour, visitors = []) {
+function peopleOf(world, era, type, household, body, hour, visitors = [], pleas = world.decisions ?? []) {
   const h = hourNumber(hour), day = h <= 12, out = [], has = t => body.props.some(p => p.type === t);
   if (type === 'domus') {
     if (!day) return out;
     // Those known by name who have come to the master of the house stand first, and have the faces they have elsewhere. However many they are, one petitioner has his place.
-    const petitions = household.own ? (world.decisions ?? []).slice(0, Math.max(1, AUDIENCE.length - visitors.length)) : [], callers = household.own ? visitors.slice(0, AUDIENCE.length - petitions.length) : [];
+    const petitions = household.own ? pleas.slice(0, Math.max(1, AUDIENCE.length - visitors.length)) : [], callers = household.own ? visitors.slice(0, AUDIENCE.length - petitions.length) : [];
     callers.forEach((v, i) => out.push(person(v.id, v.role, ...AUDIENCE[i], Math.PI, v.name, v.text, { ...v, seed: world.seed })));
     out.push(person('ianitor', 'slave', 1.7, 4.5, Math.PI * .86, 'Ianitor', 'The doorkeeper, one of the household’s slaves. He knows every client by name, and who is to be let in.', { dress: 'work' }));
     if (h >= 2 && h <= 11) out.push(person('lanifica', 'woman', 3.12, 6.4, Math.PI / 2, 'Lanifica', 'A woman of the house at the loom. “She kept the house; she worked wool” is the praise cut on a Roman wife’s tomb (the epitaph of Claudia, CIL I² 1211).', { dress: 'palla', act: 'weave' }));
@@ -443,7 +443,7 @@ export function interiorPlan(world, definitions, tileId, at = {}) {
     facts.push(['Grain in store', `${Math.round(world.grain ?? 0).toLocaleString('en-US')} measures`], ['The bins stand', body.fill >= .95 ? 'full' : body.fill >= .6 ? 'well filled' : body.fill >= .3 ? 'half empty' : body.fill > .05 ? 'low' : 'empty']);
   } else if (type === 'templum') lead = 'A single room behind the porch, lit from the door, with the god’s image at the back.';
   else lead = 'Wine, hot food and dice.';
-  const h = hourNumber(at.hour), people = peopleOf(world, era, type, household ?? {}, body, at.hour, at.visitors);
+  const h = hourNumber(at.hour), people = peopleOf(world, era, type, household ?? {}, body, at.hour, at.visitors, at.petitions);
   if (household) {
     const areas = walkable(body), taken = people.map(p => [p.x, p.z]), free = (x, z) => standable(body, x, z, areas) && taken.every(([u, v]) => (u - x) ** 2 + (v - z) ** 2 > .36), use = signsOfUse(world, type, household, h, free);
     // By night the bed has people in it. In the great houses they sleep in the closed rooms.

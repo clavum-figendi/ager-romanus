@@ -2,7 +2,7 @@
 // the calendar or changes a household. The hour is a photographic override.
 import { builtTiles, functioning } from './built.js';
 import { getBuildings } from './content.js';
-import { spokesman } from './residents.js';
+import { givenName, spokesman } from './residents.js';
 import { townSupply } from './town-supply.js';
 import { planNote } from './period-notes.js';
 import { escapeHTML as e } from './view.js';
@@ -44,7 +44,7 @@ export function tourStops(w) {
   const home=w.civic?.roll?.homes.find(h=>h.id===witness?.home);
   const plot=works.find(t=>t.id===home?.tile && definitions[t.building.type]?.role==='housing');
   if (plot) {
-    const name=witness.name.replace(/ · [0-9]+$/,'');
+    const name=givenName(witness.name);
     stop(plot,'House '+home.id, name+' lives on this parcel.'+
       (witness.last?' The household remembers your ruling on “'+witness.last.title+'”. '+witness.last.answer+'.':
       ' A single roof on this plan can stand for several households. Their money and their stores of food are kept separately.'),
@@ -110,7 +110,7 @@ export function beginTour(w, renderer, box, start, exit, reduced) {
   box.querySelector('[data-prev]').onclick=()=>visit(-1);
   box.querySelector('[data-next]').onclick=()=>visit(1);
   const leave=box.querySelector('[data-leave]');
-  if (start!==undefined) leave.textContent='Back to story';
+  if (start!==undefined) leave.textContent='Back to the story';
   leave.onclick=exit;
   visit(0);
   box.querySelector('[data-next]').focus({preventScroll:true});

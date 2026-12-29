@@ -6,9 +6,8 @@ import { showTali } from './tali-ui.js';
 import { showMicare } from './micare-ui.js';
 import { showMunus } from './munus-ui.js';
 import { showFreeRace } from './games-ui.js';
-import { stagePlan } from './stage-plan.js';
+import { planHead, stagePlan } from './stage-plan.js';
 import { POSTERS } from './stage-plates.js';
-import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
 
 const RACE = { name: 'A day at the races', latin: 'Ludi circenses', kind: 'Reins and nerve', text: 'Four teams, a bank of earth and three posts at either end. You hold the reins.' };
@@ -19,7 +18,7 @@ const card = (id, { name, latin, kind, text }) => `<button class="pastime" data-
 /** `said` is a word about why the last one could not be opened. */
 export function showPastimes({ settings, sound }, said = '') {
   const d = stagePlan('pastimes'), back = why => showPastimes({ settings, sound }, why);
-  d.innerHTML = `<header><div><p class="stage-kicker" lang="la">Otium</p><h2>Games and pastimes</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header><p class="lead">No town to govern. In a campaign you give the races yourself, and play the board games with your friends.</p>${said ? `<p class="refusal" role="alert">${e(said)}</p>` : ''}
+  d.innerHTML = `${planHead('dice', 'Otium', 'Games and pastimes', true)}<p class="lead">No town to govern. In a campaign you give the races yourself, and play the board games with your friends.</p>${said ? `<p class="refusal" role="alert">${e(said)}</p>` : ''}
     ${GROUPS.map(([title, shape, games]) => `<h3>${title}</h3><div class="pastime-list ${shape}">${Object.entries(games).map(([id, g]) => card(id, g)).join('')}</div>`).join('')}`;
   d.addEventListener('click', ev => {
     if (ev.target.closest('[data-x]')) return d.close(); const id = ev.target.closest('[data-pastime]')?.dataset.pastime; if (!id) return;

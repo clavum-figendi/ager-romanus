@@ -1,6 +1,6 @@
 # Presentation extension API v1
 
-The game exposes a versioned **read-only presentation boundary**, not arbitrary mutable simulation objects. The browser extension manager is reachable at Settings → Tabularium → Lenses. The included Civic ledger demonstrates live metrics, cohort rows, a price series and a construction-progress overlay. Its `.rpanel` example can be downloaded from the panel and loaded without recompiling.
+The game exposes a versioned **read-only presentation boundary**, not arbitrary mutable simulation objects. The browser extension manager is reachable at Settings → Advanced → Extensions. No extension is loaded until the player loads one. The Civic ledger, an example with live metrics, cohort rows, a price series and a construction-progress overlay, can be downloaded there as an `.rpanel` file and loaded without recompiling.
 
 ## Declarative files
 

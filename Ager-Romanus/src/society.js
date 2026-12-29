@@ -348,68 +348,68 @@ function shape(c){
 export function validateSocietyCommand(w,c,ctx={}){
  if(!shape(c))return failure('MALFORMED','Unexpected society command shape.');
  if(!w.society)return failure('UNAVAILABLE','No society state.');
- if(c.type==='society.split'&&serviceGroupLocked(w,c.group)||c.type==='society.merge'&&(serviceGroupLocked(w,c.from)||serviceGroupLocked(w,c.into)))return failure('SERVICE','Household records with an absent service contingent remain together until its registered return.');
+ if(c.type==='society.split'&&serviceGroupLocked(w,c.group)||c.type==='society.merge'&&(serviceGroupLocked(w,c.from)||serviceGroupLocked(w,c.into)))return failure('SERVICE','Men of these households are away on service. Wait until they are home.');
  w=projection(w);
  if(legalPopulations(w)){
   const ids=c.type==='society.landSale'?[c.buyer,w.society.tenures.find(t=>t.estate===c.estate)?.owner]:c.type==='society.lease'?[c.tenant]:c.type==='society.credit'?[c.lender,c.borrower]:[];
-  if(ids.some(id=>group(w,id)&&!populationRights(w,group(w,id)).contract))return failure('LEGAL_CONDITION','Enslaved people cannot independently hold title, lease land or enter credit contracts. Relief remains available.');
-  if(c.type==='society.patronage'&&!officeEligible(w,actor(w,c.candidate)))return failure('ELIGIBILITY','This household cannot sponsor a candidate excluded from office.');
+  if(ids.some(id=>group(w,id)&&!populationRights(w,group(w,id)).contract))return failure('LEGAL_CONDITION','People held as slaves cannot own land, lease it or borrow. They can be given grain.');
+  if(c.type==='society.patronage'&&!officeEligible(w,actor(w,c.candidate)))return failure('ELIGIBILITY','He cannot stand for office, so nobody can back him.');
  }
  if(c.type==='society.split'){
   const g=group(w,c.group);
-  if(!g||!integer(c.count,1,g.count-1)||typeof c.name!=='string'||!c.name.trim()||c.name.length>80||w.society.groups.length>=128)return failure('GROUP','Choose a proper subset of a group and a bounded name.');
-  if(w.society.loans.some(l=>l.status!=='paid'&&(l.borrower===g.id||l.lender===g.id))||w.society.tenures.some(t=>t.tenant===g.id&&t.arrears>0))return failure('CREDIT','Contractual claims must be settled before this group can divide.');
+  if(!g||!integer(c.count,1,g.count-1)||typeof c.name!=='string'||!c.name.trim()||c.name.length>80||w.society.groups.length>=128)return failure('GROUP','Choose some of the group, not all of them, and a name.');
+  if(w.society.loans.some(l=>l.status!=='paid'&&(l.borrower===g.id||l.lender===g.id))||w.society.tenures.some(t=>t.tenant===g.id&&t.arrears>0))return failure('CREDIT','Its leases and debts must be settled first.');
   return {ok:true};
  }
  if(c.type==='society.merge'){
   const a=group(w,c.from),b=group(w,c.into);
-  if(!a||!b||a===b||a.cohort!==b.cohort||a.tenure!==b.tenure||(newContracts(w)&&a.legalStatus!==b.legalStatus)||(legalPopulations(w)&&(a.legalCondition!==b.legalCondition||a.citizenship!==b.citizenship||a.controller!==b.controller))||a.patron!==b.patron||a.networks.join('|')!==b.networks.join('|'))return failure('GROUP','Only compatible groups of the same stratum can merge.');
-  if(w.society.loans.some(l=>(l.borrower===a.id&&l.lender===b.id)||(l.borrower===b.id&&l.lender===a.id)))return failure('CREDIT','A merger cannot erase a creditor–debtor relationship.');
-  if(w.society.tenures.some(t=>(t.owner===a.id&&t.tenant===b.id)||(t.owner===b.id&&t.tenant===a.id)))return failure('GROUP','Merge cannot erase a lease between these groups.');
-  if(w.society.disputes.some(d=>(d.claimant===a.id&&d.respondent===b.id)||(d.claimant===b.id&&d.respondent===a.id)))return failure('GROUP','A merger cannot erase a dispute recorded between these groups.');
+  if(!a||!b||a===b||a.cohort!==b.cohort||a.tenure!==b.tenure||(newContracts(w)&&a.legalStatus!==b.legalStatus)||(legalPopulations(w)&&(a.legalCondition!==b.legalCondition||a.citizenship!==b.citizenship||a.controller!==b.controller))||a.patron!==b.patron||a.networks.join('|')!==b.networks.join('|'))return failure('GROUP','Only groups of the same standing can join.');
+  if(w.society.loans.some(l=>(l.borrower===a.id&&l.lender===b.id)||(l.borrower===b.id&&l.lender===a.id)))return failure('CREDIT','One of them owes the other. That must be settled first.');
+  if(w.society.tenures.some(t=>(t.owner===a.id&&t.tenant===b.id)||(t.owner===b.id&&t.tenant===a.id)))return failure('GROUP','One of them leases land from the other. That must end first.');
+  if(w.society.disputes.some(d=>(d.claimant===a.id&&d.respondent===b.id)||(d.claimant===b.id&&d.respondent===a.id)))return failure('GROUP','There is a dispute between them. It must be settled first.');
   return {ok:true};
  }
  if(c.type==='society.landSale'){
   const t=tenure(w,c.estate),buyer=group(w,c.buyer),e=w.estates.find(e=>e.id===c.estate);
-  if(!integer(c.estate)||!t||!buyer||buyer.id===t.owner||!integer(c.offer,1)||!e)return failure('PROPERTY','Choose a real seller, buyer and whole price.');
-  if(t.tenant===buyer.id)return failure('TENURE','The current tenant cannot acquire this title while its lease remains registered; settle the lease and its claims first.');
+  if(!integer(c.estate)||!t||!buyer||buyer.id===t.owner||!integer(c.offer,1)||!e)return failure('PROPERTY','Choose who sells, who buys and a whole number of coins.');
+  if(t.tenant===buyer.id)return failure('TENURE','The tenant cannot buy this land while he leases it.');
   const seller=group(w,t.owner),minimum=Math.max(20,e.area*12+Math.floor(e.grain/20)-Math.min(e.area*6,Math.floor(seller.debt/10)));
   if(c.offer<minimum)return failure('CONSENT','The owner refuses this price.');
-  if(w.society.loans.some(l=>l.estate===c.estate&&l.status==='active'))return failure('CREDIT','Pledged land cannot be sold out of creditor reach.');
-  if(buyer.wealth<c.offer)return failure('FUNDS','The private buyer cannot afford the negotiated price.');
-  if(w.society.disputes.some(d=>d.estate===e.id&&d.status==='open'))return failure('DISPUTE','Resolve the title dispute first.');
+  if(w.society.loans.some(l=>l.estate===c.estate&&l.status==='active'))return failure('CREDIT','This land is pledged for a debt and cannot be sold.');
+  if(buyer.wealth<c.offer)return failure('FUNDS','The buyer does not have so many coins.');
+  if(w.society.disputes.some(d=>d.estate===e.id&&d.status==='open'))return failure('DISPUTE','There is a dispute over this land. It must be settled first.');
   return {ok:true};
  }
  // No page gives this order: a governed town buys land by a decree on public land. It stays because journals and saves of
  // earlier campaigns hold it, and shared servers replay it.
  if(c.type==='society.purchaseLand'){
   const t=integer(c.tile)?w.map.tiles[c.tile]:undefined;
-  if(!w.authority.spend||!w.authority.construct)return failure('AUTHORITY','Public land acquisition needs spending and works powers.');
-  if(!integer(c.tile)||!t||t.owner!=='private'||t.building||t.terrain!=='grass'||t.estateId!==undefined||!integer(c.offer,120))return failure('OWNERSHIP','Only a consenting vacant private urban parcel is offered; sacred ground is excluded.');
-  return w.treasury<c.offer?failure('FUNDS','The treasury cannot meet the offer.'):{ok:true};
+  if(!w.authority.spend||!w.authority.construct)return failure('AUTHORITY','Only an office that may build and spend for the town can buy land for it.');
+  if(!integer(c.tile)||!t||t.owner!=='private'||t.building||t.terrain!=='grass'||t.estateId!==undefined||!integer(c.offer,120))return failure('OWNERSHIP','Only an empty private plot in the town is for sale.');
+  return w.treasury<c.offer?failure('FUNDS','The treasury cannot pay so much.'):{ok:true};
  }
  if(c.type==='society.lease'){
   const t=tenure(w,c.estate),g=group(w,c.tenant);
   if(!legalPower(w,'lease'))return failure('AUTHORITY','Your office cannot register leases.');
-  if(!integer(c.estate)||!t||!g||t.owner===g.id||t.tenant||!integer(c.rent,1,10000)||!integer(c.days,30,3600)||c.days%30)return failure('TENURE','Choose an available estate and a whole-month lease.');
+  if(!integer(c.estate)||!t||!g||t.owner===g.id||t.tenant||!integer(c.rent,1,10000)||!integer(c.days,30,3600)||c.days%30)return failure('TENURE','Choose a farm that is not let, and whole months of 30 days.');
   const e=w.estates.find(e=>e.id===t.estate);
-  if(w.society.loans.some(l=>l.estate===c.estate&&l.status==='active'))return failure('CREDIT','The creditor must release pledged land before a lease can encumber it.');
-  if(c.rent<e.area||c.rent>g.count*2+Math.floor(g.wealth/12))return failure('CONSENT','Rent must satisfy both the owner and tenant budget.');
+  if(w.society.loans.some(l=>l.estate===c.estate&&l.status==='active'))return failure('CREDIT','This land is pledged for a debt and cannot be let.');
+  if(c.rent<e.area||c.rent>g.count*2+Math.floor(g.wealth/12))return failure('CONSENT','The owner wants more, or the tenant cannot pay so much.');
   return {ok:true};
  }
  if(c.type==='society.resolveDispute'){
-  if(!legalPower(w,'adjudicate'))return failure('AUTHORITY','Your office cannot adjudicate private tenure.');
+  if(!legalPower(w,'adjudicate'))return failure('AUTHORITY','Your office does not judge between owners and tenants.');
   const d=w.society.disputes.find(d=>d.id===c.dispute&&d.status==='open');
-  if(!d||(d.kind==='debt'?!['mediate','foreclose'].includes(c.choice):!['mediate','evict'].includes(c.choice)))return failure('DISPUTE','Choose an open dispute and a lawful remedy.');
+  if(!d||(d.kind==='debt'?!['mediate','foreclose'].includes(c.choice):!['mediate','evict'].includes(c.choice)))return failure('DISPUTE','This dispute is closed, or the law does not allow that.');
   if(d.kind==='debt'){
    const loan=w.society.loans.find(l=>l.id===d.loan);
-   if(!loan||loan.status!=='active'||loan.principal<=0||group(w,loan.borrower).debt<=0)return failure('CREDIT','No enforceable pledged claim remains.');
-   if(c.choice==='foreclose'&&tenure(w,loan.estate).tenant===loan.lender)return failure('TENURE','Foreclosure cannot make the creditor its own tenant; settle the lease and its claims first.');
+   if(!loan||loan.status!=='active'||loan.principal<=0||group(w,loan.borrower).debt<=0)return failure('CREDIT','Nothing is owed on this pledge any more.');
+   if(c.choice==='foreclose'&&tenure(w,loan.estate).tenant===loan.lender)return failure('TENURE','The lender leases this land himself. That must end first.');
   }
   return {ok:true};
  }
  if(c.type==='society.platform'){
-  if(!officeEligible(w,actor(w,w.society.player)))return failure('ELIGIBILITY','Legal status excludes this household from candidacy in this scenario.');
+  if(!officeEligible(w,actor(w,w.society.player)))return failure('ELIGIBILITY','By law nobody of this household can stand for office here.');
   if(c.candidate!==w.society.player||!['tenants','owners','civic'].includes(c.policy))return failure('ELIGIBILITY','Only your candidate can adopt a recognized platform.');
   if(actor(w,c.candidate).platform===c.policy)return failure('POLICY','That platform is already adopted.');
   return {ok:true};

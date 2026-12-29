@@ -3,7 +3,7 @@
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
 import { StageSound } from './stage/stage-sound.js';
 import { faceHTML, paintFaces, paintStranger } from './face-picture.js';
-import { stagePlan } from './stage-plan.js';
+import { planHead, reword, sceneTool, stagePlan } from './stage-plan.js';
 import { POSTERS } from './stage-plates.js';
 import { PHONE } from './mobile-hud.js';
 import { ico } from './icons.js';
@@ -30,7 +30,7 @@ export async function sitDown({ lore, rivals, faces = 0, w = null, settings = {}
   } catch (err) { console.warn(cannotStage, err); layer.close(); return null; }
   const noise = new StageSound(sound); noise.open(); scene.onStrike = (what, strength) => strike(noise, what, strength);
   ui.innerHTML = `<div class="seats">${rivals.map((r, i) => `<div class="board-side rival" data-seat="${i + 1}">${faceHTML(r.id, r.name)}<div><b>${e(r.name)}</b><small data-count="${i + 1}"></small></div><p class="board-talk" role="status"></p></div>`).join('')}</div>
-   <div class="race-tools">${tools}<button data-do="rules">Rules</button><button data-do="view" aria-pressed="false">Look up</button><button data-do="pause">Get up</button></div>
+   <div class="race-tools">${tools}${sceneTool('rules', 'howto', 'Rules')}${sceneTool('view', 'eye', 'Look up', 'aria-pressed="false"')}${sceneTool('pause', 'walk', 'Get up')}</div>
    <div class="board-foot"><div class="board-dice" aria-live="polite"></div><div class="board-line"><p class="board-ask" role="status" aria-live="polite"></p><small class="board-hint"></small></div><div class="board-do"></div><div class="board-side mine"><b>You</b><small data-count="0"></small></div></div>
    <div class="stage-card board-card" hidden></div>`;
   const $ = s => ui.querySelector(s), card = $('.board-card'); rivals.forEach((r, i) => { if (!r.known) paintStranger($(`[data-seat="${i + 1}"] .face`), r.looks, faces, w); }); if (rivals.some(r => r.known)) paintFaces(ui, w);
@@ -46,10 +46,10 @@ export async function sitDown({ lore, rivals, faces = 0, w = null, settings = {}
     talk(list, always = false, seat = 1) { if (!always && (Math.random() < .45 || performance.now() - talked < 2500)) return; talked = performance.now(); const box = $(`[data-seat="${seat}"] .board-talk`); box.textContent = `“${pick(list)}”`; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on'); },
     /** True once the player has got up in the middle of it: whatever was going on stops there. */
     get left() { return gone; }, get over() { return over; }, set over(v) { over = v; }, finish: end => finish(end),
-    go: { on: () => help(false), pause: () => help('pause'), rules: () => help('rules'), leave: () => { over = gone = true; sit.onLeave?.(); finish('left'); }, end: b => finish(b.dataset.end), view: b => { const up = scene.view === 'board'; scene.lookAt(up ? 'rival' : 'board'); b.textContent = up ? 'Look down' : 'Look up'; b.setAttribute('aria-pressed', up); } },
+    go: { on: () => help(false), pause: () => help('pause'), rules: () => help('rules'), leave: () => { over = gone = true; sit.onLeave?.(); finish('left'); }, end: b => finish(b.dataset.end), view: b => { const up = scene.view === 'board'; scene.lookAt(up ? 'rival' : 'board'); reword(b, up ? 'Look down' : 'Look up'); b.setAttribute('aria-pressed', up); } },
     /** The end of a round or a game, on a card low on the page so that the table can still be seen. `more` are further buttons. */
     close_({ kicker = lore.latin, title, text, end, more = '' }) {
-      card.classList.add('low'); card.hidden = false; card.innerHTML = `<p class="stage-kicker">${e(kicker)}</p><h2>${e(title)}</h2><p>${e(text)}</p><div class="stage-choices">${end ? `<button class="cta" data-do="end" data-end="${end}">${ico('laurel', 22)} Get up from the table</button>` : ''}${more}</div>`; card.querySelector('.cta').focus();
+      card.classList.add('low'); card.hidden = false; card.innerHTML = `<p class="stage-kicker">${e(kicker)}</p><h2>${e(title)}</h2><p>${e(text)}</p><div class="stage-choices">${end ? `<button class="cta" data-do="end" data-end="${end}">${ico('walk', 22)} Get up from the table</button>` : ''}${more}</div>`; card.querySelector('.cta').focus();
     },
     /** Clears the card for another round. */
     clear() { card.hidden = true; card.classList.remove('low'); over = false; },
@@ -65,9 +65,9 @@ export async function sitDown({ lore, rivals, faces = 0, w = null, settings = {}
  * The page on which such a game is chosen, from the title page. `fields(choice)` gives the fieldsets, `choice` what is chosen before anybody touches anything;
  * `play(choice)` resolves with how it ended. `tap(element, choice)` may answer to a touch of its own fields, and says whether anything has changed. `back` returns to the other pastimes.
  */
-export function showPlan({ lore, poster, name = '', choice, fields, cta, play, back, tap = () => false }) {
-  const d = stagePlan(`board-plan ${name}`), again = () => showPlan({ lore, poster, name, choice, fields, cta, play, back, tap });
-  const paint = () => { d.innerHTML = `<header><div><p class="stage-kicker" lang="la">${e(lore.latin)}</p><h2>${e(lore.name)}</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header><img class="played-art" src="${POSTERS[poster]}" alt=""><p class="lead">${e(lore.text)}</p>
+export function showPlan({ lore, poster, icon = 'tabula', name = '', choice, fields, cta, play, back, tap = () => false }) {
+  const d = stagePlan(`board-plan ${name}`), again = () => showPlan({ lore, poster, icon, name, choice, fields, cta, play, back, tap });
+  const paint = () => { d.innerHTML = `${planHead(icon, lore.latin, lore.name, true)}<img class="played-art" src="${POSTERS[poster]}" alt=""><p class="lead">${e(lore.text)}</p>
     <div class="terms">${fields(choice)}</div><div class="stage-choices"><button class="cta" data-go>${cta(choice)}</button><button data-back>Other pastimes</button></div><h3>How it is played</h3>${rulesHTML(lore)}`; };
   d.addEventListener('change', ({ target: t }) => { choice[t.name] = typeof choice[t.name] === 'number' ? +t.value : typeof choice[t.name] === 'boolean' ? t.value === 'true' : t.value; const at = d.scrollTop; paint(); d.scrollTop = at; d.querySelector(`[name="${t.name}"][value="${t.value}"]`)?.focus({ preventScroll: true }); });
   d.addEventListener('click', async ev => {

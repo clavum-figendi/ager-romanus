@@ -54,8 +54,10 @@ export function translator(code, messages, useLatin = false) {
   const lookup = s => Object.hasOwn(messages, s) ? messages[s] : undefined;
 
   function interpolate(pattern, values, inner) {
-    return pattern.replace(slot, (_, preposition, i, stop) => {
+    return pattern.replace(slot, (_, preposition, i, stop, at) => {
       let value = inner(values[i]);
+      // Greek sentences have the article of a name in them: “ο {0}” with “ο ταμίας” is “ο ταμίας”.
+      if (code === 'el' && /(?:^|[ («])(?:ο|η|το|οι|τα|του|της|των|τον|την|τους|τις|στον|στην|στο|στους|στις|στα) $/i.test(pattern.slice(0, at))) value = value.replace(/^(?:ο|η|το|οι|τα) /i, '');
       // Contract only at a slot boundary. Names or quotes inside an
       // argument must survive verbatim.
       if (preposition) {
@@ -70,6 +72,32 @@ export function translator(code, messages, useLatin = false) {
     });
   }
 
+  /** A phrase of the catalog, whether it opens a sentence with a capital or stands inside one. German nouns keep their capital. */
+  function known(s) {
+    const exact = lookup(s);
+    if (exact !== undefined || !/^[A-Za-z][a-z]/.test(s)) return exact;
+    const inside = s[0] === s[0].toLowerCase(), first = inside ? 'toUpperCase' : 'toLowerCase', other = lookup(s[0][first]() + s.slice(1));
+    return !other || inside && code === 'de' ? other : other[0][inside ? 'toLocaleLowerCase' : 'toLocaleUpperCase'](code) + other.slice(1);
+  }
+
+  /** What is put together from known phrases: a label and its figure (“Timber −16”), a list, two joined by “and” or “or”, an office and the name of its holder. */
+  function composed(s, depth) {
+    const figure = s.match(/^(.*[^\d\s,.;:+±−×-]) ((?:× ?|[+±−-])?[\d.,]+%?)$/), label = figure && known(figure[1]);
+    if (label) return `${label} ${phrase(figure[2], depth + 1)}`;
+    const list = s.includes(', ') && s.split(', ').map(known);
+    if (list && list.every(Boolean)) return list.join(', ');
+    const pair = s.match(/^(.+) (and|or) ([^,]+)$/);
+    if (pair) {
+      const [first, second] = [pair[1], pair[3]].map(x => phrase(x, depth + 1));
+      if (first !== pair[1] && second !== pair[3]) return `${first} ${lookup(pair[2]) ?? pair[2]} ${second}`;
+    }
+    if (!s.startsWith('the ')) return;
+    for (let i = s.lastIndexOf(' '); /[A-Z]/.test(s[i + 1]); i = s.lastIndexOf(' ', i - 1)) {
+      const office = lookup(s.slice(0, i));
+      if (office) return office + s.slice(i);
+    }
+  }
+
   function phrase(s, depth) {
     if (!s || depth > 9 || /^https?:\/\//.test(s)) return s;
     // Rendered fragments often include a leading space in their last argument.
@@ -77,7 +105,7 @@ export function translator(code, messages, useLatin = false) {
     if (/^\s|\s$/.test(s)) return s.replace(/\S[\s\S]*\S|\S/, part => phrase(part, depth));
     if (useLatin && Object.hasOwn(LATIN_NAMES, s)) return LATIN_NAMES[s];
     if (useLatin && names.has(s)) return s;
-    const exact = lookup(s);
+    const exact = known(s);
     if (exact !== undefined) return exact;
     // A reference alone is a title and section number. Never localize the
     // dots or commas as decimal separators. Full source notes can be translated.
@@ -103,8 +131,8 @@ export function translator(code, messages, useLatin = false) {
     if (date && lookup('{0} ' + date[1].split(' ')[1]))
       return inner(date[1]) + (code === 'es' ? ' de ' : ' ') + inner(date[2]);
     // Sources can have an attribution ahead of their text.
-    const evidence = s.match(/^(From [^:]+?, \d+ BCE)(:? )(.+)$/);
-    if (evidence) return inner(evidence[1]) + evidence[2] + inner(evidence[3]);
+    const evidence = s.match(/^(From [^:]+? BCE[.:]) (.+)$/);
+    if (evidence) return inner(evidence[1]) + ' ' + inner(evidence[2]);
     const note = s.indexOf('. From ');
     if (note >= 0 && s.includes(' BCE', note)) return inner(s.slice(0, note + 1)) + ' ' + inner(s.slice(note + 2));
     if (s.endsWith(':')) {
@@ -132,8 +160,11 @@ export function translator(code, messages, useLatin = false) {
     // At a sentence boundary the capital letter may be inside the next
     // argument, as in a farm report ending in "in its barn. {3}".
     if (best && (!sentenceEnd.test(s) || best.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) ||
-      args.some(arg => sentenceEnd.test(arg))))
-      return interpolate(best.target, args, inner);
+      args.some(arg => sentenceEnd.test(arg)))) {
+      const text = interpolate(best.target, args, inner);
+      // An office that now opens the sentence takes its capital.
+      return /^[A-Z]/.test(s) && best.target.startsWith('{') ? text[0].toLocaleUpperCase(code) + text.slice(1) : text;
+    }
     // A book number can be a translated argument in the title itself.
     // Only strip the citation number if no complete title matched.
     const reference = s.match(/^(\[\d+\] )(.+)$/);
@@ -143,10 +174,10 @@ export function translator(code, messages, useLatin = false) {
     // A remark standing alone is known without its quotation marks.
     const said = s.match(/^“([^“”]+)”$/)?.[1], heard = said && inner(said);
     if (said && heard !== said) { const [open, close] = quotes[code] ?? ['«', '»']; return open + heard + close; }
-    const lead = s.match(/^[,.:;!?()“”•✓✕→+−]+\s*/);
+    const lead = s.match(/^[,.:;!?()“”•·◆✓✕→+−]+\s*/);
     if (lead && !s.startsWith('(')) return lead[0] + inner(s.slice(lead[0].length));
     // Keep multi-sentence summaries together when embedded in a longer report.
-    const sentences = s.split(/(?<=[.!?]) (?=[A-Z“])/);
+    const sentences = s.split(/(?<=[.!?]) (?=[A-Z“]|\d+ (?:coins?|grain|places?)\b)/);
     if (sentences.length > 1) {
       const blocks = [];
       for (let i = 0; i < sentences.length;) {
@@ -159,7 +190,7 @@ export function translator(code, messages, useLatin = false) {
     }
     // Election tallies use a final conjunction between names or voting groups.
     const last = s.lastIndexOf(' and ');
-    if (last > 0 && (s.includes('(they listen to ') || /^[A-Z][a-z]+ [A-Z][a-z]+(?:, | and )/.test(s))) {
+    if (last > 0 && (s.includes('(they listen to ') || /^[A-Z][a-z]+(?: [A-Z][a-z]+)+(?:, | and )/.test(s))) {
       return inner(s.slice(0, last)) + ' ' + (lookup('and') || 'and') + ' ' + inner(s.slice(last + 5));
     }
     if (s.includes(' (they listen to ') && s.includes('), '))
@@ -168,9 +199,11 @@ export function translator(code, messages, useLatin = false) {
     if (attribution && !attribution[1].includes(' (they listen to ') && !attribution[2].includes('),')) return inner(attribution[1]) + ' ' + inner(attribution[2]);
     const aside = s.match(/^(.+?) (\([\d/]+\))$/);
     if (aside) return inner(aside[1]) + ' ' + aside[2];
+    const joined = composed(s, depth);
+    if (joined) return joined;
     // Break ledger fields before an initial number can swallow the unit of
     // its quantity. Numbers with grouping commas are still one field.
-    const fields = s.split(/([:;] +|\n+| +[—|/] +)/);
+    const fields = s.split(/([:;] +|\n+| +[–—|/] +)/);
     if (fields.length > 1) return fields.map((x, i) => {
       if (!(i % 2)) return inner(x);
       return code === 'fr' && /^[:;]/.test(x) ? '\u00a0' + x : x;

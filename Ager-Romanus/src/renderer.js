@@ -200,7 +200,7 @@ function house(ctx,x,y,w=.68,d=.65,h=21,variant=0,workshop=false) {
     const p=P(x+w*.3,y+d+.15,9);
     polygon(ctx,[P(x+.02,y+d+.01,14),P(x+w*.8,y+d+.01,14),P(x+w*.8,y+d+.24,9),P(x+.02,y+d+.24,9)],'#b88250');
     line(ctx,[{x:p.x-6,y:p.y},{x:p.x-6,y:p.y+9}],'#7f6946',1.3);
-    barrel(ctx,x+w*.88,y+d+.10,3.1);
+    dolium(ctx,x+w*.88,y+d+.10,3.1);
   }
 }
 /**
@@ -279,7 +279,7 @@ function hut(ctx,x,y,seed) {
   polygon(ctx,[O[1],O[2],B],'#d2b873');polygon(ctx,[O[3],O[2],B,A],'#c9ad66');
   for(let k=1;k<8;k++)line(ctx,[mix(O[3],O[2],k/8),mix(A,B,k/8)],'rgba(120,96,44,.45)',.6);
   line(ctx,[A,B],'#8a7340',1.8);
-  barrel(ctx,hx+w+.1,hy+d*.7,2.2);
+  dolium(ctx,hx+w+.1,hy+d*.7,2.2);
   for(let k=0;k<3;k++){const q=P(x+.68+k*.06,y+.86);line(ctx,[q,{x:q.x+7,y:q.y+3.5}],'#8a6c42',2.2);}
   for(let k=0;k<2;k++){const q=P(x+.2+n(k+8)*.5,y+.9-k*.07);ellipse(ctx,q.x,q.y-1.5,1.7,1.2,k?'#e9dfc7':'#a0643a');ellipse(ctx,q.x+1.5,q.y-2.6,.8,.7,'#b5483a');}
 }
@@ -318,11 +318,11 @@ function beast(ctx,p,{hide='#b08d5f',step=0,pack=false,s=1.4,ox=false}={}) {
   line(ctx,[{x:p.x-4.4*s,y:p.y-4.6*s},{x:p.x-5.4*s,y:p.y-2.4*s}],'#4a3a2a',.6*s);
   if(pack){ellipse(ctx,p.x-.4*s,p.y-6.4*s,2.6*s,1.5*s,'#c9b98a');line(ctx,[{x:p.x-.4*s,y:p.y-6.4*s},{x:p.x-.4*s,y:p.y-2.6*s}],'#6f5236',.6*s);}
 }
-function barrel(ctx,x,y,r=3.2) {
-  const p=P(x,y);ellipse(ctx,p.x,p.y,r,r*.48,'rgba(66,50,29,.18)');
-  ctx.fillStyle='#a98250';ctx.fillRect(p.x-r,p.y-6,r*2,6);
-  ellipse(ctx,p.x,p.y-6,r,r*.48,'#d3b37a');ellipse(ctx,p.x,p.y-1.5,r,r*.43,'#a7804e');
-  line(ctx,[{x:p.x-r,y:p.y-4},{x:p.x+r,y:p.y-4}],'#6e684b',.8);
+/** A clay jar as wide as a man can reach, for oil, wine or water. Wooden casks belong to Gaul and the Alps (Strabo 5.1.8). */
+function dolium(ctx,x,y,r=3.2) {
+  const p=P(x,y);ellipse(ctx,p.x,p.y,r*1.15,r*.5,'rgba(66,50,29,.18)');
+  ellipse(ctx,p.x,p.y-3,r,3.6,'#b9744c');ellipse(ctx,p.x-r*.32,p.y-3.6,r*.42,2.1,'#cf9166');
+  ellipse(ctx,p.x,p.y-6.2,r*.62,r*.3,'#8a5233');ellipse(ctx,p.x,p.y-6.2,r*.42,r*.18,'#3a2418');
 }
 function amphora(ctx,x,y,color='#ba7950',size=1) {
   const p=P(x,y);ellipse(ctx,p.x+1,p.y+.5,3*size,1.2*size,'rgba(66,50,29,.16)');
@@ -456,7 +456,7 @@ function market(ctx,x,y) {
     for(const u of [0,.24])line(ctx,[P(xx+u,yy+.43),P(xx+u,yy+.43,15)],'#8b7049',1.2);
     for(let j=0;j<5;j++){const p=P(xx+.035+j*.042,yy+.29,7);ellipse(ctx,p.x,p.y,1.5,1.1,['#d9af52','#8b9b55','#d38a52'][i]);}
   }
-  amphora(ctx,x+.6,y+.85);barrel(ctx,x+.15,y+.79);
+  amphora(ctx,x+.6,y+.85);dolium(ctx,x+.15,y+.79);
 }
 function granary(ctx,x,y) {
   for(const u of [.19,.76])for(const v of [.2,.73])box(ctx,x+u,y+v,.11,.11,6,{top:'#a89a77',light:'#b1a07c',dark:'#8d8367'});
@@ -468,7 +468,7 @@ function granary(ctx,x,y) {
   }
   door(ctx,x+.92,y+.39,.16,15,'east','#79603f',6);
   roof(ctx,x+.1,y+.1,.84,.78,28,12,2);
-  barrel(ctx,x+.28,y+.94);barrel(ctx,x+.43,y+.94,2.8);
+  dolium(ctx,x+.28,y+.94);dolium(ctx,x+.43,y+.94,2.8);
 }
 function tower(ctx,x,y,watch=false) {
   shadow(ctx,x+.27,y+.25,.48,.47,51);
@@ -491,7 +491,7 @@ function quarry(ctx,x,y,mine=false) {
   if(mine) {
     const a=P(x+.50,y+.69);polygon(ctx,[{x:a.x-8,y:a.y},{x:a.x-7,y:a.y-14},{x:a.x+3,y:a.y-16},{x:a.x+9,y:a.y-10},{x:a.x+8,y:a.y+2}],'#454e44');
     line(ctx,[{x:a.x-9,y:a.y},{x:a.x-8,y:a.y-16},{x:a.x+9,y:a.y-13},{x:a.x+10,y:a.y+2}],'#93784c',3);
-    barrel(ctx,x+.74,y+.89);
+    dolium(ctx,x+.74,y+.89);
   } else {
     for(let i=0;i<4;i++)box(ctx,x+.12+i*.14,y+.85,.10,.08,4);
     const q=P(x+.78,y+.3);line(ctx,[q,{x:q.x,y:q.y-25},{x:q.x+14,y:q.y-17}],'#9a7d51',2.5);
@@ -510,7 +510,7 @@ function landing(ctx,x,y) {
   ctx.beginPath();ctx.moveTo(-13,0);ctx.quadraticCurveTo(0,-6,14,0);ctx.quadraticCurveTo(0,5,-13,0);ctx.fillStyle='#c9ae76';ctx.fill();
   line(ctx,[{x:0,y:1},{x:0,y:-24}],'#886e44',1.4);polygon(ctx,[{x:0,y:-23},{x:12,y:-10},{x:1,y:-8}],'#eadbb3');
   line(ctx,[{x:-3,y:0},{x:-12,y:12}],'#ad8d58',1.3);ctx.restore();
-  amphora(ctx,x+.3,y+.27);barrel(ctx,x+.4,y+.4);
+  amphora(ctx,x+.3,y+.27);dolium(ctx,x+.4,y+.4);
 }
 function scaffolding(ctx,tile) {
   const {x,y}=tile,p=scaffoldStage(tile.building.progress)/100;
@@ -666,7 +666,7 @@ function drawBuilding(ctx,tile) {
             box(ctx,x+.1,y+.85,.8,.14,2,STONE,12);
           }
         } else if(r%2){
-          parcel(ctx,x+.12,y+.1,.76,.3,'#d9c898');amphora(ctx,x+.7,y+.26);barrel(ctx,x+.26,y+.24,2.4);
+          parcel(ctx,x+.12,y+.1,.76,.3,'#d9c898');amphora(ctx,x+.7,y+.26);dolium(ctx,x+.26,y+.24,2.4);
           house(ctx,x+.12,y+.42,.76,.48,16,r);
         } else {
           house(ctx,x+.1,y+.44,.5,.46,16,r);house(ctx,x+.62,y+.56,.28,.34,12,r+1);
@@ -1304,7 +1304,7 @@ export class Renderer {
       person(ctx,{x:p.x,y:p.y+bob*.3},{tunic:TUNICS[i%TUNICS.length],step:animated?t*6+i:i,long:i%3===1,hat:i%4===0,carry:i%5===2?'jar':i%7===3?'basket':null});
     }
     this.drawCountry(ctx,t,animated);
-    // Chimney plumes: translucent disks rise and disperse, never affect the sim.
+    // Smoke over the hearths: translucent disks rise and disperse, never affect the sim.
     for(let i=0;i<this.worksites.length;i++) {
       const tile=this.worksites[i];if(i%3&&tile.building.type!=='smithy')continue;
       const p=P(tile.x+.72,tile.y+.27,tile.building.type==='smithy'?42:34);

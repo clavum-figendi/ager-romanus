@@ -12,6 +12,8 @@ import {standing} from './lessons.js';
 import {civil, civilYear, yearLabel} from './civil-calendar.js';
 import {holdersOf,phaseOf,officeDef,officesOf,titleIn,personOf,HOUSE} from './polity/state.js';
 import {nextPoll} from './polity/government.js';
+import {petitionsToYou} from './polity/desk.js';
+import {petitionWay} from './petition-ui.js';
 
 const MONTH = 30, KEEP = 48;
 /** What the town thinks: under a constitution its good name, in older worlds the mean support of the three groups. */
@@ -36,17 +38,17 @@ export function sparkline(values, label, width = 120, height = 30) {
 }
 export const TRENDS = [['treasury', 'Treasury', 'coin'], ['grain', 'Public grain', 'grain'], ['food', 'Households fed', 'bread'], ['support', 'Goodwill', 'laurel']];
 /** The four trend lines as a strip of tiles. */
-export const trendStrip = (series, governed) => `<div class="trend-strip">${TRENDS.map(([k, name, icon]) => { const label = k === 'support' && governed ? 'Name of the town' : name, v = series.map(s => s[k]); return `<figure>${ico(icon, 18)}<figcaption>${label}<b>${Number.isFinite(v.at(-1)) ? n(v.at(-1)) + (k === 'food' ? '%' : '') : '—'}</b></figcaption>${sparkline(v, label)}</figure>`; }).join('')}</div>`;
+export const trendStrip = (series, governed) => `<div class="trend-strip">${TRENDS.map(([k, name, icon]) => { const label = k === 'support' && governed ? 'Good name' : name, v = series.map(s => s[k]); return `<figure>${ico(icon, 18)}<figcaption>${label}<b>${Number.isFinite(v.at(-1)) ? n(v.at(-1)) + (k === 'food' ? '%' : '') : '—'}</b></figcaption>${sparkline(v, label)}</figure>`; }).join('')}</div>`;
 
 // ── What wants the magistrate now ────────────────────────────────────────────
 /** Items that need an answer, most urgent first: [icon, title, detail, button attributes, tone]. `tips` are the advisers' notes. */
 export function needsNow(w, tips = []) {
   const out = [], s = w.settlement, threat = s?.world?.threats?.[0], vote = w.governance?.comitia, realm = s?.realm;
   if (threat) out.push(['shield', `${threat.kind[0].toUpperCase() + threat.kind.slice(1)}, ${threat.strength} strong`, `${tally(Math.max(0, threat.arrives - w.day), 'days')} away. Send men out, muster, shelter or pay.`, 'data-panel="realm:arms"', 'urgent']);
-  for (const d of w.decisions.slice(0,4)) {
+  for (const d of petitionsToYou(w).slice(0,4)) {
     const cost = deadlineCost(w,d);
     const deadline = d.expires ? `Answer within ${tally(Math.max(0,d.expires-w.day), 'days')}.` : 'Waiting for your answer.';
-    out.push(['petition', d.title, deadline+(cost ? ` Delay can cost up to ${tally(cost, 'coins')}.` : ''), 'data-panel="council"', d.kind === 'threat' ? 'urgent' : '']);
+    out.push(['petition', d.title, deadline+(cost ? ` Delay can cost up to ${tally(cost, 'coins')}.` : ''), petitionWay(w, d.id), d.kind === 'threat' ? 'urgent' : '']);
   }
   if (vote?.status === 'announced') out.push(['rome', 'Comitia at Rome', `Voters leave in ${tally(Math.max(0, vote.depart - w.day), 'days')}. Pay the journey of poorer citizens?`, 'data-panel="society"', '']);
   const poll = w.constitution && nextPoll(w);
@@ -92,7 +94,7 @@ export function verdict(w) {
 export function chapterHTML(w) {
   const list = chapters(w), v = verdict(w), now = list.find(c => c.current);
   const bar = score => `<div class="verdict-bar"><span style="width:${score}%"></span><b>${score} / 100</b></div>`;
-  return `<section class="chapters"><h4>${ico('chronicle', 20)}The story of the town</h4><ol class="chapter-line">${list.map(c => `<li class="${c.current ? 'now' : c.done ? 'done' : ''}"><b>${c.from} BCE</b><span>${e(c.name)}</span></li>`).join('')}</ol>
+  return `<section class="chapters"><h3>${ico('chronicle', 22)}The story of the town</h3><ol class="chapter-line">${list.map(c => `<li class="${c.current ? 'now' : c.done ? 'done' : ''}"><b>${c.from} BCE</b><span>${e(c.name)}</span></li>`).join('')}</ol>
    ${now ? `<p class="small">Now: <strong>${e(now.name)}</strong>${now.to ? `, until ${now.to} BCE (${tally(yearOf(w) - now.to, 'years')})` : ''}.</p>` : ''}
    <div class="town-verdict"><div><h5>${ico('domus', 18)}Your house: ${e(v.house.grade)}</h5>${bar(v.house.score)}<ul>${v.house.lines.map(l => `<li>${e(l)}</li>`).join('')}</ul></div><div><h5>${ico('city', 18)}The town: ${e(v.colony.grade)}</h5>${bar(v.colony.score)}<ul>${v.colony.lines.map(l => `<li>${e(l)}</li>`).join('')}</ul></div></div></section>`;
 }
@@ -103,12 +105,12 @@ export function timelineHTML(w) {
   const start = w.startYearBCE ?? 240, years = Math.floor(w.day / 360) + 1, actors = new Map((w.society?.actors ?? []).map(a => [a.id, a.name]));
   const elections = w.society?.elections ?? [], wars = new Map((w.living?.years ?? []).map(y => [y.year, y.war]));
   // Under a constitution the names are those of the last vote for the town's first office, or of its holders before any vote.
+  // A vote at the end of a year is for the next: who sat is who was in office at its middle.
   const chief = w.constitution && (phaseOf(w).offices.find(id => ['election', 'meeting'].includes(officeDef(w, id).filledBy)) ?? phaseOf(w).offices[0]);
-  const ruling = to => { const r = w.constitution.polls.filter(x => x.office === chief && x.day < to).at(-1); return r ? r.order.slice(0, r.seats).map(o => ({ name: o.name, ours: personOf(w, o.person)?.household === HOUSE })) : holdersOf(w, chief).map(h => personOf(w, h.holder)).filter(Boolean).map(p => ({ name: p.name, ours: p.household === HOUSE })); };
-  const sat = to => { const poll = elections.filter(x => x.day < to).at(-1); return (poll ? [...poll.ballots].sort((a, b) => b.votes - a.votes || (a.actor < b.actor ? -1 : 1)).slice(0, 2).map(b => b.actor) : [w.society?.player].filter(Boolean)).map(id => ({ name: actors.get(id) ?? id, ours: id === w.society?.player })); };
+  const ruling = mid => { const r = w.constitution.polls.findLast(x => x.office === chief && x.day <= mid); return r ? r.order.slice(0, r.seats).map(o => ({ name: o.name, ours: personOf(w, o.person)?.household === HOUSE })) : holdersOf(w, chief).filter(h => h.from <= mid).map(h => personOf(w, h.holder)).filter(Boolean).map(p => ({ name: p.name, ours: p.household === HOUSE })); };
+  const sat = mid => { const poll = elections.findLast(x => x.day <= mid); return (poll ? [...poll.ballots].sort((a, b) => b.votes - a.votes || (a.actor < b.actor ? -1 : 1)).slice(0, 2).map(b => b.actor) : [w.society?.player].filter(Boolean)).map(id => ({ name: actors.get(id) ?? id, ours: id === w.society?.player })); };
   const cols = Array.from({ length: years }, (_, i) => {
-    // The two who sat that year: those of the last vote by its end, or the founding magistrate before any vote.
-    const from = i * 360, to = from + 360, pair = (w.constitution ? ruling : sat)(to).slice(0, 2), evs = w.events.filter(ev => ev.day >= from && ev.day < to && ev.severity !== 'info').slice(0, 4), war = wars.get(i + 1) ?? (i === years - 1 ? w.living?.war : null);
+    const from = i * 360, to = from + 360, pair = (w.constitution ? ruling : sat)(from + 180).slice(0, 2), evs = w.events.filter(ev => ev.day >= from && ev.day < to && ev.severity !== 'info').slice(0, 4), war = wars.get(i + 1) ?? (i === years - 1 ? w.living?.war : null);
     return `<li class="${war ? 'war' : ''}${i === years - 1 ? ' now' : ''}"><b>${yearLabel(civilYear(civil(from, start)))}</b>${pair.map(p => `<small class="${p.ours ? 'ours' : ''}">${ico('laurel', 12)}${e(p.name)}</small>`).join('')}${war ? `<small class="war-tag">${ico('military', 12)}${e(war)}</small>` : ''}${evs.map(ev => `<i title="${e(ev.title)}">${ico(ev.severity === 'urgent' ? 'warning' : ev.category === 'politics' ? 'council' : ev.category === 'region' ? 'region' : 'chronicle', 14)}<span>${e(ev.title)}</span></i>`).join('')}</li>`;
   }).join('');
   return `<ol class="timeline-strip" aria-label="Years of the town">${cols}</ol>`;
@@ -169,9 +171,13 @@ export function rivalsHTML(w, colleague) {
 // Words are parted by the interpunct, with a hidden break after it so a long line wraps on the stone.
 const cut = text => text.replaceAll(' · ', '·\u200b');
 export function inscriptionsHTML(w, buildings) {
-  const list = (w.settlement?.realm?.inscriptions ?? []).filter(x => x.names.length); if (!list.length) return '';
-  return `<h4 class="glance-h">${ico('chronicle', 18)}Inscriptions</h4><div class="inscriptions">${list.slice().reverse().map(x => {
-    const year = w.startYearBCE - Math.floor(x.day / 360), made = stoneOf(w, x, { work: (buildings[x.type]?.name ?? x.type).toLowerCase() });
-    return `<figure class="inscription"><blockquote lang="${made.lang}">${made.lines.map(cut).join(' ')}</blockquote><figcaption>${e(made.meaning)} ${year} BCE.${made.note ? ` <span class="fine-print">${e(made.note)}</span>` : ''}</figcaption></figure>`;
-  }).join('')}</div>`;
+  // Four streets paved by the same magistrates in the same year bear the same words: they are cut once here, and counted.
+  const stones = new Map();
+  for (const x of w.settlement?.realm?.inscriptions ?? []) if (x.names.length) {
+    const year = w.startYearBCE - Math.floor(x.day / 360), made = stoneOf(w, x, { work: (buildings[x.type]?.name ?? x.type).toLowerCase() }), key = `${year}/${made.lines.join('/')}`, stone = stones.get(key);
+    if (stone) stone.works++; else stones.set(key, { ...made, year, works: 1 });
+  }
+  if (!stones.size) return '';
+  return `<h3>${ico('chronicle', 22)}Inscriptions</h3><div class="inscriptions">${[...stones.values()].reverse().map(s =>
+    `<figure class="inscription"><blockquote lang="${s.lang}">${s.lines.map(cut).join(' ')}</blockquote><figcaption>${e(s.meaning)} ${s.year} BCE.${s.works > 1 ? ` <span>The same words stand on ${s.works} works.</span>` : ''}${s.note ? ` <span class="fine-print">${e(s.note)}</span>` : ''}</figcaption></figure>`).join('')}</div>`;
 }

@@ -6,7 +6,7 @@ import { frontierContent } from '../src/frontier-cities.js';
 import { bundledContent } from '../src/bundled-content.js';
 import { SETTLEMENT_REVISION } from '../src/settlement.js';
 import { WORLD_PETITION_CHOICES, defenceOf, strategicMarkers, muleLoad, DIFFICULTIES } from '../src/settlement-world.js';
-import { worldPanel, healthPanel, animalsPanel } from '../src/settlement-world-ui.js';
+import { healthPanel, animalsPanel } from '../src/settlement-world-ui.js';
 
 const content = expandedContent(frontierContent(bundledContent()));
 const RULES = { rules: 'living', contractRevision: 'contracts-v1', evidenceProfile: 'mediterranean-v1', chronicleRevision: 'local-v1' };
@@ -146,5 +146,4 @@ test('the strategic map follows the year, and strict information shows last year
   const s = town('sicily-agyrium', 1);
   assert.deepEqual(strategicMarkers(s).map(m => m.label).sort(), ['King Mithridates', 'Pirate squadrons', 'Spartacus']);
   for (const panel of [healthPanel, animalsPanel]) { assert.match(panel(strict), /≈/); assert.doesNotMatch(panel(w), /≈/); }
-  assert.doesNotMatch(worldPanel(w), /Pigs|Enslaved|epidemic/, 'the neighbours page speaks of neighbours only');
 });

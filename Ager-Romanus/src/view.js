@@ -36,6 +36,8 @@ export function whereabouts(map, tile, forum = forumOf(map)) {
   const dx = tile.x - forum.x, dy = tile.y - forum.y, d = Math.max(Math.abs(dx), Math.abs(dy));
   return d <= 1 ? 'by the forum' : `${d} lots ${WINDS[(Math.round(Math.atan2(dx, -dy) / (Math.PI / 4)) + 8) % 8]} of the forum`;
 }
+/** The arrow of a link to another page of the game; “↗” leads out of it. */
+export const onward = '<span aria-hidden="true">→</span>';
 /** The player's own household group: its coin is the family purse, apart from the town's treasury. */
 export const familyOf=w=>w.society?.groups.find(g=>g.id===w.society.actors.find(a=>a.id===w.society.player)?.group)??null;
 /** Messengers on the road, soonest first: { command, sent, due }. */

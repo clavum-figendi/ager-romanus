@@ -29,19 +29,22 @@ try {
   for (const id of ['treasury', 'grain', 'population']) assert.match(await page.locator('#' + id).textContent(), /^≈/, `${id} is an estimate`);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   await page.locator('.rail [data-hub="trade"]').click();if(await page.locator('#hub-tabs [data-panel="region"]').count())await page.locator('#hub-tabs [data-panel="region"]').click();
-  const panel = page.locator('#modal-body .world');
-  await panel.waitFor();
-  const text = await panel.textContent();
-  for (const s of ['Neighbours', 'Harsh difficulty', 'strict information', 'Fears us']) assert.ok(text.includes(s), `panel shows ${s}`);
-  assert.equal(await panel.locator('tbody tr').count(), w.neighbors.length);
-  assert.match(await panel.locator('tbody tr').first().textContent(), /none|slight|some|strong|intense/, 'feelings in words under strict information');
+  // Each neighbour has one card: how it fares and what it thinks of the town.
+  const peers = page.locator('#modal-body .peers');
+  await peers.waitFor();
+  const text = await peers.textContent();
+  for (const s of ['Harsh difficulty', 'strict information', 'Fears you']) assert.ok(text.includes(s), `panel shows ${s}`);
+  assert.equal(await peers.locator('.peer-list > article').count(), w.neighbors.length);
+  assert.match(await peers.locator('.peer-gauges dd').first().textContent(), /none|slight|some|strong|intense/, 'feelings in words under strict information');
   // Health and labour are read under Households, herds and mules under Works & trades.
   await page.evaluate(() => __AGER__.open('people'));
   const people = await page.locator('#modal-body .world').textContent();
   for (const s of ['Enslaved workers', 'Latin colonies']) assert.ok(people.includes(s), `households show ${s}`);
   await page.evaluate(() => __AGER__.open('resources'));
-  assert.match(await panel.textContent(), /Pigs/);
-  await panel.locator('[data-action="buy-mules"]').click();
+  const animals = page.locator('#modal-body details', { has: page.locator('.world') });
+  await animals.locator('summary').first().click();
+  assert.match(await animals.textContent(), /Pigs/);
+  await animals.locator('[data-action="buy-mules"]').click();
   await page.waitForFunction(() => __AGER__.snapshot().settlement.world.mules === 5);
   await page.locator('#modal-body .world [data-action="transhumance"]').click();
   await page.waitForFunction(() => __AGER__.snapshot().settlement.world.transhumance === true);

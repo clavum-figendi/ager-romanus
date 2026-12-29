@@ -11,7 +11,7 @@ import { view } from '../src/polity/desk.js';
 import { pollPanel, pollSteps, polityPanel } from '../src/polity-ui.js';
 import { commandFromFields, societyPanel } from '../src/society-ui.js';
 import { comitiaFavour, halveService } from '../src/republican-governance.js';
-import { panelContent } from '../src/panels.js';
+import { landHTML } from '../src/land-ui.js';
 import { familyOf } from '../src/view.js';
 
 const mine = w => w.society.actors.find(a => a.id === w.society.player).group;
@@ -55,7 +55,7 @@ test('the count of a vote can be read out, group by group', () => {
   for (const o of r.order) assert.equal(got[o.person] ?? 0, o.units, o.name); assert.equal(pollSteps(w), r.groups + 1); for (let i = 0; i <= pollSteps(w); i++) assert.doesNotMatch(pollPanel(w, i), /undefined|NaN/); assert.match(pollPanel(w, pollSteps(w)), /declared/);
 });
 test('settled petitions are told in words, and the books show the price and the accounts', () => {
-  const w = startCampaign('fregellae-209', { seed: 11 }); advance(w, 400); for (const k of ['desk', 'books', 'annals']) assert.doesNotMatch(polityPanel(w, k, {}), /=&gt;|=>|undefined/, k); assert.match(polityPanel(w, 'books', {}), /What grain has cost/); assert.match(panelContent(w, 'land', {}), /Vacant public land/);
+  const w = startCampaign('fregellae-209', { seed: 11 }); advance(w, 400); for (const k of ['desk', 'books', 'annals']) assert.doesNotMatch(polityPanel(w, k, {}), /=&gt;|=>|undefined/, k); assert.match(polityPanel(w, 'books', {}), /What grain has cost/); assert.match(landHTML(w, {}), /Vacant public land/);
 });
 test('every day of a campaign can be saved', () => {
   for (const [scenario, seed, days] of [['sicily-agyrium', 11, 400], ['colony', 5, 860]]) { const w = startCampaign(scenario, { seed }); for (let i = 0; i < days; i++) { advance(w, 1); validateWorld(w); } assert.equal(stateHash(loadWorld(saveWorld(w))), stateHash(w)); }

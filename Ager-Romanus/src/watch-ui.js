@@ -1,6 +1,6 @@
 import { tally } from './number-words.js';
 import lamps from './lamps.js';
-import {askInstead,paidFrom,refusal} from './ask-instead.js';
+import {ways} from './ask-instead.js';
 import {watchModel} from './watch-model.js';
 import {paintWatch} from './watch-map.js';
 import {canPost,crews,duties} from './quarter.js';
@@ -38,7 +38,7 @@ export const watchAvailable=w=>Object.keys(duties).some(k=>canPost(w,k));
 
 export function openWatch(body,w,state,issue,name){
  const available=Object.keys(duties).filter(k=>canPost(w,k));
- if(!available.length){body.textContent='Crews require current living contracts and spreading fires or Towns & trades.';return;}
+ if(!available.length){body.textContent='No crew can be posted: this campaign was begun without spreading fires, floods or fever.';return;}
  if(!available.includes(state.duty))state.duty=available[0];
  const jobs=crews(w),map=w.map,forum=forumOf(map);
  const brief=localBrief[w.geography?.placeId]??'This settlement follows the ground laid out at its foundation.';
@@ -47,11 +47,11 @@ export function openWatch(body,w,state,issue,name){
  <small>${e(dayLabel(w,w.day))} · ${e(w.weather)}</small><b>${e(name)}</b>
  <span>${jobs.length} of 2 crews posted · ${w.fires?.length??0} fires</span></header>
  <div class="fo-orders">${jobs.map(({data,day})=>`<button data-post="${data.tile}" data-work="${data.duty}">✓ ${duties[data.duty].name} · ${tally(day-w.day-1, 'days')} left</button>`).join('')}</div>
- <div class="fo-layout"><div class="nw-map">
+ <div class="fo-layout"><div>
  <div class="fo-layers">${available.map(k=>`<button data-duty="${k}">${labels[k]}</button>`).join('')}<button data-wide></button><button data-zoom aria-label="Toggle street detail"></button></div>
- <canvas width="1150" height="820" aria-label="Town watch map. Pick a station or use the parcel list."></canvas>
+ <canvas width="1150" height="820" aria-label="Town watch map. Pick a street or a building."></canvas>
  <div class="fo-key"></div>
- <p class="nw-land">${e(brief)}</p></div>
+ <p class="fo-note">${e(brief)}</p></div>
  <div class="fo-desk"><div class="fo-pick"><button data-next="-1" aria-label="Previous exposed building">‹</button><select aria-label="Watch station"></select><button data-next="1" aria-label="Next exposed building">›</button></div>
  <div class="fo-detail" aria-live="polite"></div></div></div>
  <details><summary>How the watch works · Historical notes</summary>
@@ -60,21 +60,23 @@ export function openWatch(body,w,state,issue,name){
  <p>Vitruvius, <i>On Architecture</i> 1.4, discusses siting towns near marshes. Livy 39.14 describes fire precautions in Rome in 186 BCE. The paid neighbourhood crews, care benefits and terms here are game rules. The plan follows your campaign parcels at a compressed scale. The map depicts a night inspection regardless of the hour.</p></details></section>`;
  const root=body.querySelector('.nw'),find=s=>root.querySelector(s),canvas=find('canvas'),select=find('select');
  let model,hit;
+ // The list names what is in danger; every other building and street is picked on the plan, and joins the list while it is chosen.
+ const option=id=>{
+  const t=map.tiles[id];
+  return `<option value="${id}">${model.risk.has(id)?'◆ ':''}${e(t.building?model.defs[t.building.type]?.name??t.building.type:'Street')} · ${whereabouts(map,t,forum)}</option>`;
+ };
  function change(){
   model=watchModel(w,state.duty);
-  const title=t=>t.building?model.defs[t.building.type]?.name??t.building.type:'Street';
   const ids=new Set([...model.hot,...model.posts.map(t=>t.id)]);
   if(!ids.has(state.id))state.id=(state.duty==='fire'?model.fires.keys().next().value:null)??model.best??model.hot[0]??model.posts[0]?.id;
   if(!map.tiles[state.id]){root.textContent='No watch stations remain.';return;}
-  select.innerHTML=[...ids].map(id=>{
-   const t=map.tiles[id];
-   return `<option value="${id}">${model.risk.has(id)?'◆ ':''}${e(title(t))} · ${whereabouts(map,t,forum)}</option>`;
-  }).join('');
+  select.innerHTML=model.hot.map(option).join('');
   state.focus=state.id;
   redraw();
  }
  function redraw(){
   const {id,duty}=state,t=map.tiles[id],task=duties[duty],q=model.preview(id);
+  if(!select.querySelector(`[value="${id}"]`))select.insertAdjacentHTML('afterbegin',option(id));
   select.value=String(id);
   for(const b of root.querySelectorAll('[data-duty]'))b.setAttribute('aria-pressed',String(b.dataset.duty===duty));
   for(const b of root.querySelectorAll('[data-next]'))b.disabled=!model.hot.length;
@@ -85,18 +87,18 @@ export function openWatch(body,w,state,issue,name){
   const f=model.fires.get(id),fight=f&&fightIssue(w,{tile:id});
   const risk=!t.building?'Crew station':model.risk.has(id)?duty==='fire'?'Fire score '+model.risk.get(id)+'/40':'Exposed':'Outside current exposure';
   const blazing=[...model.fires.keys()];
-  const post={type:'quarter',duty,tile:id},shut=q.issue||refusal(w,post);
   find('.fo-detail').innerHTML=`
    ${blazing.length?`<button class="secondary" data-blaze>Find fire · ${blazing.length} burning</button>`:''}
-   ${f?`<p class="fo-active">Flames · ${f.intensity}/5</p><button class="fo-job" data-fight ${fight?'disabled':''}>Send bucket chain<small>${e(fight||BUCKET_CHAIN.coins+' coins · needs '+BUCKET_CHAIN.labor+' hands')}</small></button>`:''}
-   <small>${t.building?'Condition '+t.building.condition+'%':'Street'} ${whereabouts(map,t,forum)} · ${risk}</small>
+   ${f?`<p class="fo-active">Flames · ${f.intensity}/5</p><button class="fo-job" data-fight ${fight?'disabled':''}>Send a bucket chain<small>${e(fight||BUCKET_CHAIN.coins+' coins · needs '+BUCKET_CHAIN.labor+' hands')}</small></button>`:''}
+   <small>${t.building?'Condition '+t.building.condition+'%':'Street'} · ${whereabouts(map,t,forum)} · ${risk}</small>
    <div class="fo-facts"><b>${task.name}</b><span>${tally(model.term, 'days')}</span></div>
-   <b class="nw-count">${q.count}</b> newly covered ${q.count===1?'building':'buildings'}
+   <b class="fo-count">${q.count}</b> newly covered ${q.count===1?'building':'buildings'}
    <p>${q.detail}</p>
    ${duty!=='fire'?`<small>Reviews · ${model.dates.map(d=>e(dayLabel(w,d))).join(' and ')}</small>`:''}
-   <button class="fo-job" data-hire-watch ${shut?'disabled':''}><b>Post crew</b><span>${tally(task.fee, 'coins')}</span><small>${e(shut||['Through '+dayLabel(w,w.day+model.term),paidFrom(w,post)].filter(Boolean).join(' · '))}</small></button>${askInstead(w,post)}
+   ${ways(w,[{command:{type:'quarter',duty,tile:id},does:'data-hire-watch',name:'Post crew',price:tally(task.fee,'coins'),terms:'Through '+dayLabel(w,w.day+model.term),why:q.idle}])}
+   ${duty==='fire'&&t.road&&w.civic?`<button class="secondary" data-action="patrol-start" data-station="${id}">Walk from here to another street</button>`:''}
    <button class="secondary" data-best ${model.best===null||model.best===id?`disabled title="${model.best===null?'Nothing is exposed now.':'This is the place that covers most.'}"`:''}>Find strongest coverage</button>
-   <button class="secondary" data-tile="${id}">Show on the map →</button>
+   <button class="secondary" data-tile="${id}">Show on the map</button>
    <p class="fine-print">Use the arrows to cycle through exposed buildings. A new assignment lasts two monthly reviews.</p>`;
  }
  function focus(id){state.focus=state.id=id;state.wide=false;redraw();}
@@ -111,7 +113,7 @@ export function openWatch(body,w,state,issue,name){
  };
  root.onclick=ev=>{
   const b=ev.target.closest('button');
-  if(!b||b.dataset.tile!==undefined)return;
+  if(!b||b.dataset.tile!==undefined||b.dataset.action)return;
   ev.stopPropagation();
   const d=b.dataset;
   if(d.duty||d.work){state.duty=d.duty||d.work;state.id=d.work?+d.post:undefined;state.wide=false;change();return;}

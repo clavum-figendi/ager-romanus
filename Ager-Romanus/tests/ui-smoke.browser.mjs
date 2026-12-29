@@ -32,7 +32,7 @@ try {
  assert.equal(await page.locator('#overlay').inputValue(),'ownership');
  await page.locator('[data-panel=people]').first().click();
  await (await advancedControl(page,'[data-panel=land]')).click();
- await page.locator('#land-filter').selectOption('built');
+ await page.locator('#modal [data-view="built"]').click();
  const selection=await page.locator('[data-tile]').first().getAttribute('data-tile');
  await page.locator(`[data-tile="${selection}"]`).click();
  assert.equal(await page.locator('#inspector').isVisible(),true);

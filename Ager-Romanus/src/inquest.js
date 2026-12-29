@@ -127,7 +127,7 @@ export function createInquest({ visit, cue, clock, world, issue }) {
         ${round === 3 ? `<h3>${total >= 10 ? page ? 'Trusted by the grain sellers' : 'Keeper of the public standard' : total >= 6 ? 'Trusted clerk' : 'Apprentice'} · ${total}/12</h3>` : ''}
         ${page ? `<p>Standing ${page.standing > 0 ? '+' : ''}${page.standing} · Filed in your household’s accounts.</p>` : ''}
         ${page && round === 3 ? button('close', 'Close the accounts', 'class="seal"') : button('next', round === 3 ? 'New series' : 'Next file →', 'class="seal"')}</article>` :
-      `<div class="grain-row">${button('visit', field ? 'Return to the search' : 'Search the granary in 3D', 'class="seal"')}<span>Or inspect records below · ${clues.size}/4 examined</span></div>
+      `<div class="grain-row">${button('visit', field ? 'Return to the search' : 'Search the granary yourself', 'class="seal"')}<span>Or inspect records below · ${clues.size}/4 examined</span></div>
         <p id="grain-help">Earn a laurel for the right verdict, another for the right quantity and one for solving with two clues or fewer. ${page ? 'Gain that many points of standing for a correct finding. An overturned finding costs two.' : ''}</p>`}
       <div class="grain-grid">${evidence}</div>
       ${!done && clues.has(0) ? vessel(file, poured) : ''}

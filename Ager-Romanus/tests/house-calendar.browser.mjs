@@ -66,7 +66,7 @@ try {
   // The festal year, within ten days of taking office.
   await page.locator('#hub-tabs [data-panel="realm:gods"]').click();
   assert.equal(await page.locator('.rl-feasts li').count(), 12);
-  await page.locator('.rl-plan', { hasText: 'Lavish' }).getByRole('button').click();
+  await page.locator('.rl-level', { hasText: 'Lavish' }).getByRole('button').click();
   assert.equal((await realm()).sacra, 'lavish');
   assert.equal(await page.locator('.rl-feasts li.lapsed').count(), 0, 'a lavish year keeps every feast');
   // Villages of the territory: judgment goes by envoy.

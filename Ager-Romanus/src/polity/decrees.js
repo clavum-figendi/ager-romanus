@@ -285,10 +285,12 @@ export function decreeFor(w, c, affair) {
   return fallback??(affair==='market'||affair==='alarm'||affair==='rites'?running:null);
 }
 const FREE = new Set(['construction.set', 'construction.cancel', 'civic.watch', 'conserve', 'settlement.exports', 'settlement.transhumance', 'society.resolveDispute', 'civic.answer', 'civic.case', 'realm.sacra', 'realm.dedicate', 'society.calendar', 'battle.fight', 'battle.pursue', 'settlement.sally']);
+/** The household that is yours, and whether a farm belongs to it. */
+const yourHouse = w => w.society.actors.find(a => a.id === w.society.player).group, yourFarm = (w, estate) => w.society.tenures.find(t => t.estate === estate)?.owner === yourHouse(w);
 /** A sale, a lease or a loan in which your house is a party. */
 function ownBargain(w, c) {
-  const mine = w.society.actors.find(a => a.id === w.society.player).group, loan = c.type === 'society.repay' ? w.society.loans.find(l => l.id === c.loan) : null;
-  return c.type === 'society.lease' ? w.society.tenures.find(t => t.estate === c.estate)?.owner === mine : c.type === 'society.landSale' ? c.buyer === mine || w.society.tenures.find(t => t.estate === c.estate)?.owner === mine : c.type === 'society.repay' ? !loan || loan.borrower === mine || loan.lender === mine : c.lender === mine || c.borrower === mine;
+  const mine = yourHouse(w), loan = c.type === 'society.repay' ? w.society.loans.find(l => l.id === c.loan) : null;
+  return c.type === 'society.lease' ? yourFarm(w, c.estate) : c.type === 'society.landSale' ? c.buyer === mine || yourFarm(w, c.estate) : c.type === 'society.repay' ? !loan || loan.borrower === mine || loan.lender === mine : c.lender === mine || c.borrower === mine;
 }
 /** Stands for the men whom Rome sends to a work that she has let. */
 export const OUTSIDE = 'outside';
@@ -305,6 +307,10 @@ export function gate(w, person, c, core, ctx) {
   const affair = affairOf(w, c), family = paidByFamily(c), here = ctx.proxy === OUTSIDE || inTown(w, ctx.proxy ?? person);
   if (affair === null) {
     if (['society.landSale', 'society.lease', 'society.credit', 'society.repay'].includes(c.type) && !ownBargain(w, c)) return no('NOT_ASKED', 'Other families make their own bargains.');
+    if (c.type === 'field' || c.type === 'furrow') {
+      if (!yourFarm(w, c.estate)) return no('NOT_ASKED', 'This is somebody else’s land. Your family pays for work on its own.');
+      if (c.task === 'seed') return no('NO_DECREE', 'Seed from the public store needs a decree.');
+    }
     if (!here && !AWAY.has(c.type)) return no('NOT_PRESENT', 'You are away from the town. Write to somebody who is there.');
     const issue = family ? empowered(w, () => byFamily(w, { ...ctx, pay: () => {} }, core)) : empowered(w, core);
     return issue ?? { ok: true, decree: null, family };

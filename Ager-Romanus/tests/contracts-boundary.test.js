@@ -82,7 +82,7 @@ test('network panel makes solo-only revision visible and prevents join',()=>{
  const previous=globalThis.location;globalThis.location={protocol:'http:'};
  try{
   const html=networkPanel({view:null,saved:()=>null},null,{world:createWorld(73,{contractRevision:revision})});
-  assert.match(html,/contract revisions are unsupported/i);
+  assert.match(html,/cannot be shared/);assert.ok(html.includes(revision));
   assert.match(html,/data-action="network-connect" disabled/);
   assert.match(html,/Released contracts/);
  }finally{if(previous===undefined)delete globalThis.location;else globalThis.location=previous;}

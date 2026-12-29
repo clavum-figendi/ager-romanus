@@ -1,5 +1,5 @@
 // Speaking from the platform. Choose what to say and in which voice; then say it, in the gaps the crowd leaves.
-import { SPEECH_ORDER, PARTS, VOICES, linesFor, chargeFor, weighSpeech, speechIssue, hasContio, tallies, pledgeRunning } from './contio.js';
+import { SPEECH_ORDER, PARTS, VOICES, linesFor, chargeFor, weighSpeech, mayCall, speechIssue, hasContio, tallies, pledgeRunning } from './contio.js';
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
 import { StageSound } from './stage/stage-sound.js';
 import { landscapeOf } from './stage/landscape.js';
@@ -14,13 +14,13 @@ const GROUPS = ['Households', 'Council', 'Priests'], signed = v => v > 0 ? '+' +
 const RATE = 3.5, PATIENCE = 1.95;
 
 export function contioLink(w) {
-  if (!hasContio(w) || speechIssue(w)) return '';
+  if (!hasContio(w) || speechIssue(w, mayCall(w))) return '';
   const office = w.society.offices.find(o => o.id === w.society.primaryOffice);
   return office.nextElection - w.day <= 75 ? `<button class="story-link" data-action="contio">${ico('rostra', 20)}Speak before the vote <b>${office.nextElection - w.day} d</b></button>` : '';
 }
 export function contioCard(w) {
   if (!hasContio(w)) return '';
-  const why = speechIssue(w), word = pledgeRunning(w);
+  const why = speechIssue(w, mayCall(w)), word = pledgeRunning(w);
   return `<section class="stage-invite"><img src="${POSTERS.forum}" alt=""><div><h3>Speak in the forum</h3><p>Call the people together and give them your account of the year. What you can truthfully say depends on the town.</p>
    ${word ? `<p class="fine">You have promised ${e(word.promise)}. Held to it until ${e(dateLabel(word.due, w.startYearBCE))}${word.holds ? '; so far it holds' : ''}.</p>` : ''}
    ${why ? `<p class="fine">${e(why)}</p>` : `<button class="act primary" data-action="contio">${ico('rostra', 24)}<span>Call a contio</span></button>`}</div></section>`;
@@ -40,7 +40,7 @@ export function assembly(w) {
 }
 
 export async function runContio(w, { issue, settings, sound, onDone, host = null }) {
-  if (speechIssue(w)) return;
+  if (speechIssue(w, mayCall(w))) return;
   const layer = openLayer('contio', 'Speaking in the forum'), { ui, held } = layer, noise = new StageSound(sound);
   ui.innerHTML = '<p class="stage-wait">The herald calls the people together<small>They come by the streets, and stand</small></p>';
   await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
@@ -124,7 +124,7 @@ export async function runContio(w, { issue, settings, sound, onDone, host = null
     page(`<div class="contio-say"><p class="stage-kicker">Contio dimissa est</p><h2>${sum >= 12 ? 'They will tell their children' : sum >= 6 ? 'A good day in the forum' : sum >= 0 ? 'They have heard worse' : 'You should have stayed at home'}</h2>
       <p>${done.ok ? GROUPS.map((g, i) => `${g} ${signed(total[i])}`).join(' · ') : e(done.message ?? 'The speech could not be entered in the record.')}</p>
       <details class="stage-source"><summary>What this rests on</summary><p>The parts of a speech, and the three voices with their gestures, are those of the <i>Rhetorica ad Herennium</i> (1.4 and 3.19–27), written in the 80s BCE. A contio was called by a magistrate, heard standing, and decided nothing. How much a colony’s forum copied Rome’s is not recorded; the words, the numbers and the duel with the crowd are the game’s.</p></details>
-      <button class="cta" data-end>${ico('laurel', 22)} Return to the town</button></div>`);
+      <button class="cta" data-end>${ico('city', 22)} Back to the town</button></div>`);
     ui.querySelector('[data-end]').focus();
   }
   const leave = () => { if (!open) return; open = false; noise.close(); scene?.close(); layer.close(); delete window.__AGER_CONTIO__; onDone?.(); };
