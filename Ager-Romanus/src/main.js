@@ -3300,6 +3300,9 @@ function syncGeneratedCampaign(select) {
 /** The later opening chosen on the title card for the selected town (0: its first date). */
 let chosenEra = 0, chosenFounding = null;
 let warmOpening = null, warmTimer;
+/** Every new campaign gets people, weather and disputes of its own; a number that somebody has typed stays. A browser that is driven by a check goes on with the one in the page. */
+const anySeed = () => Math.floor(Math.random() * 2147483647), freshSeed = () => { const el = $('#seed'); if (!navigator.webdriver && !('typed' in el.dataset)) el.value = anySeed(); };
+$('#seed').addEventListener('input', ev => { ev.currentTarget.dataset.typed = ''; }); freshSeed();
 $('#welcome').addEventListener('input', anticipateOpening);
 const laterOpenings = () => $('#towns-trades').checked && $('#rules-mode').value === 'living' && $('#contract-revision').value !== 'legacy';
 const hasGovernment = () => laterOpenings() && $('#civic-year').checked && !$('#civic-year').dataset.free;
@@ -3624,7 +3627,7 @@ async function action(name, el = null) {
     case 'close-rural': ruralSelection = null; rural.selection = null; updateRuralInspector(); break;
     case 'scale-world': if (viewLevel !== 'world') setViewLevel('world'); if (viewLevel === 'world' && atlas.level !== 'world') { setAtlasLevel('world'); $('#atlas-inspector').hidden = true; atlas.selected = null; $('#atlas-location').value = ''; } break;
     case 'close-atlas-place': $('#atlas-inspector').hidden = true; atlas.selected = null; $('#atlas-location').value = ''; atlas.dirty = true; break;
-    case 'random-seed': $('#seed').value = Math.floor(Math.random() * 2147483647); break;
+    case 'random-seed': $('#seed').value = anySeed(); break;
     case 'lenses': { const list = $('#lens-list'); list.hidden = !list.hidden; $('#lens-toggle').setAttribute('aria-expanded', String(!list.hidden)); syncLenses(); break; }
     case 'photo': if (panel) closePanel(); togglePhoto(true); break;
     case 'photo-save': await savePicture(); break;
@@ -3668,7 +3671,7 @@ async function action(name, el = null) {
       if (!result || intent !== campaignGeneration) return;
       const { candidate, coverageGap } = result;
       if (!await begin(candidate)) return;
-      if (coverageGap) notify(coverageGap, true);
+      freshSeed(); if (coverageGap) notify(coverageGap, true);
       // Taking office anew forgets the guide of an earlier run on the same seed.
       delete progress.guides[campaignKey(world)]; saveProgress();
       showCampaignBriefing(world, {

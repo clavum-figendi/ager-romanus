@@ -22,6 +22,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 **The simulation**
 
+* The title page draws a new seed for each campaign. A browser that is driven by a check (`navigator.webdriver`) keeps the 240 of `index.html`, so that the browser tests see the same world.
 * Same seed, same orders, same history. No clocks, no `Math.random`, no page (`tests/core-purity.test.js`). A draw is named by what it is for, so looking at something never changes what follows.
 * One record for each fact. Pages, map, people and reports read it; none keeps its own.
 * A new order needs an entry in `src/polity/entries.js`, which is what every “?” and “Why?” opens. `npm run validate` asks for it.

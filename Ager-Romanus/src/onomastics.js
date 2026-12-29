@@ -56,13 +56,15 @@ const TONGUES = Object.freeze({
   venetic: [words('Voltiomnos Kants Enno Lessa Vants Moldo Fougon Ostios Voltigenes Lemetor Egestos Fremaistos Katus Akutos Iants Hostihavos'), words('Frema Fougonta Nerka Fremaistna Vhugia Ebfa Hostiala')],
   messapic: [words('Dazos Dazimas Blatthos Plator Artas Morkos Taotor Theotor'), words('Etthis Theotorida Damatria')]
 });
+/** The names of one Greek city twice, and beside them those that were common everywhere. */
+const city = (men, women) => [[men, men, TONGUES.greek[0]], [women, women, TONGUES.greek[1]]].map(lists => Object.freeze(lists.flat()));
 /** Peoples of a tongue whose names at one place are known better than the rest. */
 const LOCAL = Object.freeze({
-  'greek agyrium': [words('Apollodoros Pyragros Sthenios Herakleios Epikrates Sopatros Nymphodoros Diokles Philinos Polemarchos Eubulidas Sositheos Artemon Dexon Kleomenes Leonidas Lyson Zosippos Pamphilos Archonidas Eupolemos Phylarchos Archagathos Andron Sosippos Artemidoros Philon Nympho Theomnastos'), words('Nike Pipa Agonis Megallis Nymphodora Damarete Philista Aristoboule Archippe Zopyra Artemisia Timo')],
-  'greek buthrotum': [words('Boiskos Kephalos Nikanor Andronikos Alexandros Lykiskos Lysanias Nikostratos Philippos Pyrrhos Simakos Sosandros Antipatros Phormiskos Aristion Kassandros Myrtilos Philotas'), words('Boiska Nikaia Phila Kleopatra Lamiska Philista Lysidika')],
-  'greek sinope': [words('Histiaios Hikesios Borys Posideios Hekataios Manes Phemios Mantitheos Theopeithes Zenis Apollodoros Kallisthenes Aischines Leomedon Protagoras Zeuxis Bakchios'), words('Nana Maa Kleopatra Aristo Eirene Theano')],
-  'greek paestum': [words('Assteas Python Nymphios Charilaos Nikon Philemenos Tragiskos Herakleides Philistion Dion Leon Aristomachos Theodoros Apollonios Nikomachos'), words('Philista Nossis Theano Damatria Myrto Nike Aristokleia')],
-  'greek copia': [words('Kleandridas Dorieus Tharsytas Nikon Philemenos Herakleides Leon Dion Theodoros Apollonios Alexis Nikostratos'), words('Philista Nossis Theano Damatria Myrto Nike')],
+  'greek agyrium': city(words('Apollodoros Pyragros Sthenios Herakleios Epikrates Sopatros Nymphodoros Diokles Philinos Polemarchos Eubulidas Sositheos Artemon Dexon Kleomenes Leonidas Lyson Zosippos Pamphilos Archonidas Eupolemos Phylarchos Archagathos Andron Sosippos Artemidoros Philon Nympho Theomnastos'), words('Nike Pipa Agonis Megallis Nymphodora Damarete Philista Aristoboule Archippe Zopyra Artemisia Timo')),
+  'greek buthrotum': city(words('Boiskos Kephalos Nikanor Andronikos Alexandros Lykiskos Lysanias Nikostratos Philippos Pyrrhos Simakos Sosandros Antipatros Phormiskos Aristion Kassandros Myrtilos Philotas'), words('Boiska Nikaia Phila Kleopatra Lamiska Philista Lysidika')),
+  'greek sinope': city(words('Histiaios Hikesios Borys Posideios Hekataios Manes Phemios Mantitheos Theopeithes Zenis Apollodoros Kallisthenes Aischines Leomedon Protagoras Zeuxis Bakchios'), words('Nana Maa Kleopatra Aristo Eirene Theano')),
+  'greek paestum': city(words('Assteas Python Nymphios Charilaos Nikon Philemenos Tragiskos Herakleides Philistion Dion Leon Aristomachos Theodoros Apollonios Nikomachos'), words('Philista Nossis Theano Damatria Myrto Nike Aristokleia')),
+  'greek copia': city(words('Kleandridas Dorieus Tharsytas Nikon Philemenos Herakleides Leon Dion Theodoros Apollonios Alexis Nikostratos'), words('Philista Nossis Theano Damatria Myrto Nike')),
   'gallic narbo': [words('Kassitalos Nertomaros Segomaros Aletinos Vebrumaros Litumaros Elouskonios Kabiros Bituitos Contoniatus Matugenos'), words('Litugena Divogena Banona Vlatucia Adiega')],
   'gallic lugdunum': [words('Litaviccus Convictolitavis Epasnactus Atectorix Eporedorix Viridomarus Cotus Surus Catugnatus Adbucillus Roucillus Egus Togirix'), words('Banona Vlatucia Adiega Litugena Suadugena')],
   'punic turris': [words('Hampsicora Hostus Bodashtart Himilco Abdeshmun Arish Mago Baalyaton Yatonbaal'), words('Arishat Batbaal Shafat Elishat')]
