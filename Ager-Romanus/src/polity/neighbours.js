@@ -4,7 +4,7 @@
 import { tally } from '../number-words.js';
 import { charterOf } from '../founding.js';
 import { roll, upper } from '../kernel.js';
-import { YEAR, fit, inTown, personOf, you } from './state.js';
+import { YEAR, fit, inTown, personOf, yearNow, you } from './state.js';
 import { TRAITS, localName } from './people.js';
 import { seen } from './renown.js';
 
@@ -16,15 +16,17 @@ export const NEEDS = Object.freeze({
   pasture: { name: 'your hill pasture in August', text: 'Their springs dry up before yours.', grain: 0, coins: 25 },
 });
 /** Whose names people bear there. A place without an entry is Latin or Roman. */
-const SPEECH = Object.freeze({ greek: ['Massalia', 'Emporiae', 'Velia', 'Neapolis', 'Cumae', 'Tarentum', 'Apollonia', 'Sicyon', 'Argos', 'Athens', 'Patrae', 'Amisus', 'Amastris', 'Heraclea Pontica', 'Amaseia', 'Herbita', 'Henna', 'Catina', 'Syracuse', 'Heraclea', 'Phoenice', 'Corcyra', 'Ambracia'], etruscan: ['Rusellae', 'Vulci', 'Graviscae', 'Tarquinii', 'Telamon', 'Populonium'], oscan: ['Aquinum', 'Fabrateria', 'Fabrateria Vetus', 'Frusino', 'Marruvium', 'Amiternum', 'Volcei', 'Nuceria', 'Capua', 'Uria', 'Lupiae', 'Consentia', 'Petelia', 'Nerulum', 'Grumentum'], gallic: ['Clastidium', 'Mutina', 'Tolosa', 'Baeterrae', 'Ruscino', 'Vienna', 'Matisco', 'Genava', 'Bibracte', 'Eburodunum', 'Vesontio', 'Octodurus'], venetic: ['Patavium', 'Opitergium', 'Ateste', 'Tergeste', 'Altinum'], iberian: ['Ilerda', 'Hibera', 'Bocchoris', 'Corduba', 'Tarraco'], punic: ['Gades', 'Malaca', 'Tingis', 'Ebusus', 'Utica', 'Tunes', 'Hippo Diarrhytus', 'Clupea', 'Carales', 'Olbia', 'Bosa'] });
+const SPEECH = Object.freeze({ greek: ['Massalia', 'Emporiae', 'Velia', 'Neapolis', 'Tarentum', 'Apollonia', 'Sicyon', 'Argos', 'Athens', 'Patrae', 'Amisus', 'Amastris', 'Heraclea Pontica', 'Amaseia', 'Herbita', 'Henna', 'Catina', 'Syracuse', 'Heraclea', 'Phoenice', 'Corcyra', 'Ambracia'], etruscan: ['Rusellae', 'Vulci', 'Graviscae', 'Tarquinii', 'Telamon', 'Populonium', 'Pisae'], oscan: ['Carsioli', 'Cumae', 'Aquinum', 'Fabrateria', 'Fabrateria Vetus', 'Frusino', 'Marruvium', 'Amiternum', 'Volcei', 'Nuceria', 'Capua', 'Consentia', 'Petelia', 'Nerulum', 'Grumentum'], messapic: ['Uria', 'Lupiae'], ligurian: ['Genua'], gallic: ['Clastidium', 'Mutina', 'Tolosa', 'Baeterrae', 'Ruscino', 'Vienna', 'Matisco', 'Genava', 'Bibracte', 'Eburodunum', 'Vesontio', 'Octodurus'], venetic: ['Patavium', 'Opitergium', 'Ateste', 'Tergeste', 'Altinum'], iberian: ['Ilerda', 'Hibera', 'Bocchoris', 'Corduba', 'Tarraco'], punic: ['Gades', 'Malaca', 'Tingis', 'Ebusus', 'Utica', 'Tunes', 'Hippo Diarrhytus', 'Clupea', 'Carales', 'Olbia', 'Bosa'] });
 const TONGUE = new Map(Object.entries(SPEECH).flatMap(([k, list]) => list.map(n => [n, k])));
-/** Mutina is a colony of Roman citizens from 183 on (Livy 39.55). */
-const tongueOf = (w, name) => name === 'Mutina' && w.startYearBCE <= 183 ? undefined : TONGUE.get(name);
-/** First names and family names, or single names, as inscriptions of each people give them. */
+/** The year from which a town is Latin: Carsioli and Mutina as colonies (Livy 10.13, 39.55), Cumae when it had leave to do its public business in Latin (Livy 40.42). */
+const LATIN_SINCE = Object.freeze({ Carsioli: 298, Mutina: 183, Cumae: 180 });
+const tongueOf = (w, name) => yearNow(w) <= LATIN_SINCE[name] ? undefined : TONGUE.get(name);
+/** First names and family names, or single names, as inscriptions of each people give them. The two Ligurians are the envoys of Genua in 117 (CIL V 7749). */
 const NAMES = Object.freeze({
   etruscan: [['Larth', 'Arnth', 'Vel', 'Avle', 'Laris', 'Sethre', 'Ramsa'], ['Vipina', 'Velcha', 'Tite', 'Seianti', 'Ane', 'Camna', 'Spurinna']], oscan: [['Pakis', 'Statis', 'Trebis', 'Numis', 'Maras', 'Upfals', 'Vibis'], ['Kluvatiis', 'Magiis', 'Blaisiis', 'Herenniis', 'Viriis', 'Sadiris']],
   greek: [['Dion', 'Philinos', 'Nikon', 'Sosias', 'Archias', 'Damon', 'Herakleides', 'Apollonios', 'Menon', 'Zopyros', 'Kallias', 'Lysis', 'Philon', 'Timon', 'Xenokles', 'Aristippos']], punic: [['Hanno', 'Bodmelqart', 'Himilco', 'Abdeshmun', 'Gisco', 'Mago', 'Bomilcar', 'Azrubaal', 'Abdmelqart', 'Bostar']],
   gallic: [['Togirix', 'Litugenos', 'Segomaros', 'Bitutos', 'Andecamulos', 'Cingetorix', 'Dannotalos', 'Lugurix', 'Matugenos', 'Vindillos']], venetic: [['Voltiomnos', 'Kants', 'Enno', 'Lessa', 'Vants', 'Moldo', 'Fougon', 'Ostios', 'Voltigenes', 'Lemetor']], iberian: [['Bilosti', 'Edekon', 'Baisebilos', 'Adimels', 'Sosimilos', 'Beles', 'Turinnus', 'Arranes', 'Balciadin', 'Umargibas']],
+  messapic: [['Dazimas', 'Blatthes', 'Platoras', 'Artas', 'Thaotor', 'Molonas']], ligurian: [['Moco', 'Plaucus'], ['Meticanio', 'Pelianio']],
 });
 /** Two neighbours never have the same man, and nobody is his own rival (`not`). */
 function name(w, i, salt, not = '') {

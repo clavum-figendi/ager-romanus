@@ -103,3 +103,16 @@ test('the card of an answer names the people whose temper it moves', () => {
   assert.equal(signOf(w, `b:${numberOf(w, 'Syrbi')}`).name, 'Syrbi');
   assert.equal(signOf(w, `b:${numberOf(w, 'settlers of Mariana')}`).name, 'Settlers of Mariana');
 });
+
+test('the men who speak for a neighbour bear the names of their own people, as of the year', () => {
+  const men = (id, i, more) => { const { leader, rival } = startCampaign(id, more).constitution.leaders[i]; assert.notEqual(leader, rival, id); return [leader, rival]; };
+  const bear = (list, names, who) => { for (const n of list) assert.ok(names.includes(n.split(' ')[0]), `${who}: ${n}`); };
+  const OSCAN = ['Pakis', 'Statis', 'Trebis', 'Numis', 'Maras', 'Upfals', 'Vibis'], MESSAPIAN = ['Dazimas', 'Blatthes', 'Platoras', 'Artas', 'Thaotor', 'Molonas'];
+  for (const i of [1, 2]) bear(men('brundisium-244', i), MESSAPIAN, 'Uria and Lupiae');
+  assert.deepEqual(men('luna-177', 3).sort(), ['Moco Meticanio', 'Plaucus Pelianio'], 'Genua');
+  // Cumae spoke Oscan until 180, and Carsioli was a town of the Aequi until the colony of 298.
+  bear(men('puteoli-194', 0), OSCAN, 'Cumae in 194'); bear(men('alba-fucens-303', 0), OSCAN, 'Carsioli in 303');
+  for (const n of [...men('puteoli-194', 0, { era: 1 }), ...men('alba-fucens-303', 0, { era: 1 })]) assert.match(n, /us [A-Z]/, `${n} is a Latin name`);
+  const w = startCampaign('brundisium-244'), local = w.people.filter(p => p.citizenship === 'local');
+  assert.ok(local.length); bear(local.map(p => p.name), [...MESSAPIAN, 'Dasia', 'Blattia'], 'Brundisium');
+});

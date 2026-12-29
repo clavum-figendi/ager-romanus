@@ -44,6 +44,8 @@ I went through every opening for who lives around the town, which places are its
 
 **Neighbours.** Three towns had a neighbour that was not there yet, or not next to them. Cosa has Tarquinii in place of Graviscae, a colony of 181 (Livy 40.29). Fregellae has Fabrateria, which was called Vetus only after Fabrateria Nova was founded in 124. Aquileia has Opitergium in place of Ateste, which lies beyond Patavium. Five sieges of neighbours have been added with their dates: Grumentum and Carsioli in 90, Apollonia in 43, Carales and Consentia in 40.
 
+**Names.** The men who speak for a neighbour had Oscan names at Uria and Lupiae, Greek ones at Cumae and Latin ones at Genua, Pisae and Carsioli. Now they bear those of their own people: Messapian at Uria and Lupiae ([the inscriptions](https://ora.ox.ac.uk/objects/uuid:e57a895f-0ac8-4474-a4a4-344330f243b2/files/s6m311r45t)), Oscan at Cumae until it was allowed in 180 to use Latin in public (Livy 40.42), and at Carsioli until the colony of 298 (Livy 10.13), Etruscan at Pisae. Genua has the names of its two envoys of 117 ([CIL V 7749](https://wiki.eagle-network.eu/wiki/Item:Q9496)). The older inhabitants of Brundisium are Messapians too. I found no Messapian woman’s name, so theirs are made from Dasius of Brundisium and Blattius of Salapia (Livy 21.48, 26.38).
+
 **Crossings.** A road goes over the water where a bridge is known or likely in that year. Elsewhere it stops at a ford or a ferry. A few river lines have been straightened by a parcel or two so that the banks are dry where the road meets them.
 
 | Town | On the sheet | What it rests on | Attested, inferred or plausible |

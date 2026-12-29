@@ -24,9 +24,11 @@ const SINGLE = {
   punic: [['Hanno', 'Bodmelqart', 'Himilco', 'Abdeshmun', 'Gisco'], ['Arishat', 'Batbaal', 'Shafat']],
   venetic: [['Voltiomnos', 'Kants', 'Ostiala', 'Enno', 'Lessa'], ['Frema', 'Fougonta', 'Nerka']],
   oscan: [['Pakis', 'Statis', 'Trebis', 'Numis', 'Maras'], ['Vibia', 'Statia', 'Ovia']],
+  // The men’s names are on Messapian stones. Dasius of Brundisium and Blattius of Salapia are in Livy (21.48, 26.38), and the women’s are made from theirs.
+  messapic: [['Dazimas', 'Blatthes', 'Platoras', 'Artas', 'Thaotor', 'Molonas'], ['Dasia', 'Blattia']],
 };
 /** Whose names the earlier inhabitants of each place bear. */
-const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'greek', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek', luna: 'etruscan', copia: 'greek', turris: 'punic', buthrotum: 'greek', aleria: 'etruscan', equestris: 'gallic', muranum: 'oscan' });
+const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'messapic', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek', luna: 'etruscan', copia: 'greek', turris: 'punic', buthrotum: 'greek', aleria: 'etruscan', equestris: 'gallic', muranum: 'oscan' });
 /** A name such as people of that tongue bear: used for those who are named once and never met. */
 export function localName(w, tongue, key) {
   const r = (k, n) => roll(w, `${key}-${k}`, 0, n); if (tongue === 'latin') return `${LATIN.first[r('first', LATIN.first.length)]} ${LATIN.family[r('family', LATIN.family.length)]}`;

@@ -633,7 +633,7 @@ export const REALM_PETITIONS = Object.freeze({
   'open-cosa': { town: 'cosa-218', day: 30, title: 'Hannibal is over the Alps', text: 'News comes up the coast road that Hannibal has crossed into Italy. The colony stands on its rock above the lagoon with half a harvest in store.', choices: [
     ch('watch', 'Post 30 men on the walls for a month', 'The town sleeps better.', { men: 30, support: [1, 2, 1] }),
     ch('vow', 'Vow a sacrifice for Rome’s safety · 50 coins', 'The priests are satisfied.', { coins: 50, support: [0, 0, 4] }),
-    ch('work', 'Bring the harvest in first', 'Practical; the fearful are not calmed.', { support: [1, 0, -2] })] },
+    ch('work', 'Finish the sowing first', 'Practical; the fearful are not calmed.', { support: [1, 0, -2] })] },
   'open-fregellae': { town: 'fregellae-209', day: 30, title: 'Twelve colonies refuse', text: 'Twelve Latin colonies have told the consuls they have no more men or money to give. The other eighteen look to Fregellae, and to M. Sextilius, to answer for them (Livy 27.9–10).', choices: [
     ch('pledge', 'Promise men beyond the quota · 40 men for a month', 'The senate thanks the colony by name: influence +8.', { men: 40, influence: 8, support: [-2, 1, 1] }),
     ch('quota', 'Promise the quota and no more', 'Loyal, and prudent: influence +3.', { influence: 3 }),
