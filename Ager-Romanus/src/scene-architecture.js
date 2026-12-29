@@ -308,7 +308,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   }
   // Two-wing courtyard houses. A roofed gallery fronts the open work yard.
   if(!ways&&world.civic?.roll&&type==='housing'&&p===100&&level<=2&&noise(t.id,921)<.29){
-   const upland=['alba-fucens','agyrium','cosa','lugdunum','equestris'].includes(world.geography?.placeId);
+   const upland=['alba-fucens','agyrium','cosa','lugdunum','equestris','muranum'].includes(world.geography?.placeId);
    const wall=upland?'stone':t.id%2?'ochre':'plaster',h=level===2?.41:.31;
    box('earth',x,y+.023,z,.88,.045,.86);
    box(wall,x,y+h/2,z-.208,.84,h,.39);

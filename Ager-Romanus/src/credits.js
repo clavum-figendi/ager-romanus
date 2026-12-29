@@ -18,7 +18,7 @@ export const CREDITS = Object.freeze([
   ['Illustrations', [
     item('Six street portraits, shop emblems and woven borders', OWN, MIT, 'Original AI-generated artwork made with OpenAI image generation.'),
     item('Ostia at dawn, painted towns, field weather, signal fires, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow', OWN, MIT, 'AI generated for this game, then cut, scaled and encoded for it.'),
-    item('Views of Equestris', 'Ager Romanus contributors, with buildings and ground by Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Captured from the game’s own 3D view and worked over in code. The adapted art keeps its licence.', WILDFIRE),
+    item('Views of Equestris and Muranum', 'Ager Romanus contributors, with buildings and ground by Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Captured from the game’s own 3D view and worked over in code. The adapted art keeps its licence.', WILDFIRE),
     item('Roman, Greek, Punic, Gallic and Iberian civilian buildings and regional ground textures', 'Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.', WILDFIRE),
   ]],
   ['Typefaces', [
@@ -35,7 +35,7 @@ export const CREDITS = Object.freeze([
     item('Carnyx', 'Kabuto 7', BY_SA, 'Re-encoded as Ogg Vorbis.', 'https://commons.wikimedia.org/wiki/File:Carnyx.ogg'),
     item('“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”', OWN, MIT, 'Original compositions for paired strings, pipe and frame drum. Rendered with tools/render-town.py.'),
     item('“Song of Seikilos”', 'The melody cut on the Seikilos stele (Tralles, first or second century CE)', MIT, 'The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.'),
-    item('Twenty-five town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”)', OWN, MIT, 'AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.'),
+    item('Twenty-six town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”)', OWN, MIT, 'AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.'),
     item('Paean in Fives, Three Pipes, Two Horns, Mist on the Macra and Pelodes at Dusk', OWN, MIT, 'Original instrumental music generated with OpenAI Sound. The Sardinian triple-pipe figure and Polybius 12.4 inspired the instrumentation. All melodies are invented.'),
   ]],
   ['Field recordings and Foley', [

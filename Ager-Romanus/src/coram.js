@@ -1,7 +1,7 @@
 // Face to face. A matter on your desk becomes a scene: where it is played, who stands before you, who listens, and how what is
 // known of it is told, sentence by sentence. Read from the world and never written to it; an answer goes through the same
 // order as from the page. The words are the matter's own.
-import { HOUSE, officesOf, personOf, titleIn, you } from './polity/state.js';
+import { HOUSE, inCouncil, officesOf, personOf, titleIn, you } from './polity/state.js';
 import { ageOf, feeling, tie } from './polity/people.js';
 import { atHome, isYours, openCases, seenByYou, view, worthGoing } from './polity/desk.js';
 import { jobOf } from './polity/familia.js';
@@ -26,7 +26,7 @@ export const setFor = place => PLACES.find(([re]) => re.test(place))?.[1] ?? 'fi
  */
 export function placeOf(w, c) {
   const place = view(w, c)?.place ?? c.place ?? '';
-  if (c.kind === 'petition') return c.seen ? PETITIONS[c.data.kind] ?? 'curia' : 'curia';
+  if (c.kind === 'petition') { const hall = inCouncil(w) ? 'curia' : 'forum'; return c.seen ? PETITIONS[c.data.kind] ?? hall : hall; }
   return c.seen ? setFor(place) : ['curia', 'temple'].includes(setFor(place)) ? setFor(place) : 'atrium';
 }
 

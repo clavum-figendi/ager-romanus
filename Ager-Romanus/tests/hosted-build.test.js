@@ -27,7 +27,7 @@ test('the hosted game is a small page, its script, scenes fetched when they are 
       street.add(file);
     }
     const fallback = [...files].filter(f => f.endsWith('.mp3') && !street.has(f) && script.includes('play/' + f));
-    assert.equal(fallback.length, 65, 'each situational recording has a separate MP3 alternative');
+    assert.equal(fallback.length, 66, 'each situational recording has a separate MP3 alternative');
     const named = [...(page + script).matchAll(/play\/([0-9a-f]{16}\.\w+)/g)].map(m => m[1]); assert.ok(named.length > 300); for (const f of named) assert.ok(files.has(f), f);
     // Everything a part imports is there; what it imports outright is asked for by the page; the scenes and the dictionaries are not.
     const outright = new Set([app]), from = (text, how) => [...text.matchAll(how)].map(m => m[1]); for (const f of outright) for (const g of from(parts.get(f), /(?:from|import)"\.\/(chunk-\w+\.js|[\w-]+\.js)"/g)) outright.add(g); outright.delete(app); assert.deepEqual([...outright].sort(), ahead.sort());

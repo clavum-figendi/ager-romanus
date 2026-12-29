@@ -26,7 +26,8 @@ const waters={
  turris:[['Gulf of Asinara',50,9,0],['Coastal lagoon',78,24,0]],
  buthrotum:[['Pelodes',58,20,0],['Strait of Corcyra',8,62,1.57]],
  aleria:[['Rhotanus',18,20,.1],['Portus Dianae',77,17,1.57],['Mare Tyrrhenum',92,68,1.57]],
- equestris:[['Lacus Lemannus',72,58,-.72]]
+ equestris:[['Lacus Lemannus',72,58,-.72]],
+ muranum:[['Sybaris',78,74,.74]]
 };
 const cache=new WeakMap();
 export function waterNames(w){

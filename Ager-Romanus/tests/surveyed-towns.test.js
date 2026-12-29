@@ -27,7 +27,7 @@ const waterToward = (w, dx, dy, reach) => { const f = forumOf(w); for (let k = 1
 const hillToward = (w, dx, dy, from, reach) => { const f = forumOf(w); for (let k = from; k <= reach; k++) { const t = at(w, Math.round(f.x + dx * k), Math.round(f.y + dy * k)); if (t?.terrain === 'hill') return true; } return false; };
 
 test('every campaign town has a surveyed sheet that both rules and renderer accept', () => {
-  assert.equal(SURVEYED.length, 26);
+  assert.equal(SURVEYED.length, 27);
   for (const scenario of SURVEYED) {
     const { before, after, content } = town(scenario);
     assert.notEqual(content, catalog, `${scenario} is redrawn`);
@@ -137,6 +137,11 @@ test('each town stands on its own ground', () => {
   assert.ok(waterToward(riders, 1, 1, 9) && waterToward(riders, 1, 0, 14) && waterToward(riders, 0, 1, 22) && waterToward(riders, 0, -1, 11) && waterToward(riders, -1, 0, 30) && hillToward(riders, -1, -1, 30, 46));
   assert.ok(at(riders, 80, 60).terrain === 'water' && at(riders, 94, 94).terrain !== 'water', 'the country of the Allobroges'); assert.ok(quay(riders).x > ef.x + 5 && quay(riders).y > ef.y + 3);
   assert.deepEqual(townWalls(riders.map, 'equestris'), [], 'no wall of the colony is known');
+  // Muranum: the young Sybaris round the north and east of the rock, the mountains west and south-west, the great road from the top of the sheet to its eastern edge, no water to land at and no wall.
+  const pass = w('muranum-132'), mf = forumOf(pass);
+  assert.ok(waterToward(pass, 0, -1, 26) && waterToward(pass, 1, 0, 18) && !waterToward(pass, -1, 0, 40) && hillToward(pass, -1, 0, 16, 42) && hillToward(pass, -1, 1, 14, 40));
+  assert.ok(at(pass, 30, 0).road && at(pass, 95, 66).road && Math.hypot(65 - mf.x, 38 - mf.y) > 18 && at(pass, 65, 38).road, 'the road goes by below the village'); assert.equal(quay(pass), undefined);
+  assert.deepEqual(townWalls(pass.map, 'muranum'), [], 'a village has no wall');
 });
 test('the Greek temples keep their columns on the new sheets', () => {
   const paestum = greekTemples(town('paestum-273').after), corinth = greekTemples(town('corinth-44').after);

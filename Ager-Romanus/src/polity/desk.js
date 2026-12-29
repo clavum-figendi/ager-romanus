@@ -4,7 +4,7 @@ import { rulesOf } from '../civic-engine.js';
 // belongs to somebody, and he settles it whether you look at it or not.
 import { tally } from '../number-words.js';
 import { roll, upper } from '../kernel.js';
-import { HOUSE, affairs, bodyDef, councillors, fit, holdersOf, inTown, isOffice, nameOf, officesOf, many, ownerName, personOf, rights, titleOf, you } from './state.js';
+import { HOUSE, affairs, bodyDef, councillors, fit, holdersOf, inCouncil, inTown, isOffice, nameOf, officesOf, many, ownerName, personOf, rights, titleOf, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { MATTERS, affairOfPetition } from './matters.js';
 import { carrier, execute } from './government.js';
@@ -25,6 +25,9 @@ import { callToArms, partSource } from './raids.js';
 import { deed, fades, suffers, thanked } from './absence.js';
 import { PURPOSES } from './purposes.js';
 import { TOWN_MATTERS } from './matters-town.js';
+
+/** Where petitions are heard. */
+const hall = w => inCouncil(w) ? 'The council house' : 'The forum';
 
 const gov = w => w.constitution;
 // ── The day ── four parts: dawn, morning, afternoon, evening. Costs are whole parts, taken when something begins.
@@ -78,7 +81,7 @@ const paid = o => { const leans = paysFor(o.leans); return leans === o.leans ? o
 const KNOWN = new Set(('guardian/near guardian/far legacy/fight divorce/end divorce/keep own-count/less creditors/field creditors/patron temple-loan/borrow last-gate/leave last-gate/buy coinage/light river-moves/black cistern-contract/cheap audit/open approval/back spokesman/promise receipts/send billets/receipt hearing/settlers hearing/men hearing/guard dry-week/hire charge/exile command-gap/marcius command-gap/fonteius tithe/go tithe/write exemption/senate refuse-rome/speak consul-orders/slow members-or-tenants/enrol accusation/deny accusation/first false-wreck/rich serapis/let who-reads/self who-reads/haruspex who-reads/priest kiln-smoke/move muster/stand ships-owed/ships ships-owed/old empty-farm/buy rising/promise seed-ship/shed seed-ship/beach seed-ship/usual seed-ship/surety seed-ship/advance chest-short/favour taken/wait fevers/move plot/plough two-waters/plan last-gate/praetor dry-week/own audit/summary taken/pay seed-ship/decline').split(' '));
 const untold = o => o.closed ? o : { ...o, text: '', after: o.text };
 export function view(w, c) {
-  if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: 'The council house', source: source || null, fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
+  if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: hall(w), source: source || null, fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
   const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(x => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN.has(`${c.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
 }
 /** Somebody who has come to you: you need not go anywhere to hear him. */
@@ -130,7 +133,7 @@ function announce(w, c, ctx) { if (isYours(w, c)) { w.constitution.lastCall = w.
 const trim = w => { while (w.desk.cases.length > 63) { const i = w.desk.cases.findIndex(c => c.state === 'settled'); w.desk.cases.splice(i < 0 ? 0 : i, 1); } };
 /** A petition of the older modules becomes a matter with an owner. */
 function openPetition(w, d, ctx) {
-  const affair = affairOfPetition(w, d.kind), c = { id: `case-${gov(w).nextCase++}`, kind: 'petition', affair, cause: `${d.kind}:${w.day}`, petitioner: null, owner: ownerOf(w, affair), place: 'The council house', opened: w.day, due: Math.min(d.expires - 2, d.kind === 'threat' ? Math.max(w.day + 1, w.settlement.world.threats[0].arrives - 3) : Infinity, w.day + (affair === 'house' ? 20 : 10 + roll(w, 'petition-due', w.day, 8))), fallback: 'It is settled without you.', households: [], witnesses: [], facts: [], state: 'open', outcome: null, step: 0, seen: false, word: null, data: { decision: d.id, kind: d.kind, title: d.title } };
+  const affair = affairOfPetition(w, d.kind), c = { id: `case-${gov(w).nextCase++}`, kind: 'petition', affair, cause: `${d.kind}:${w.day}`, petitioner: null, owner: ownerOf(w, affair), place: hall(w), opened: w.day, due: Math.min(d.expires - 2, d.kind === 'threat' ? Math.max(w.day + 1, w.settlement.world.threats[0].arrives - 3) : Infinity, w.day + (affair === 'house' ? 20 : 10 + roll(w, 'petition-due', w.day, 8))), fallback: 'It is settled without you.', households: [], witnesses: [], facts: [], state: 'open', outcome: null, step: 0, seen: false, word: null, data: { decision: d.id, kind: d.kind, title: d.title } };
   trim(w); w.desk.cases.push(c); return c;
 }
 /** Two people in the same matter who both hold your word: nobody but you can break one of them. */

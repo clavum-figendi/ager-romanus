@@ -4,7 +4,7 @@ import { tale } from './tales.js';
 import { at, during, season } from './tale-kit.js';
 
 const luna = at('luna-177'), plain = at('copia-193'), war = at('copia-72');
-const gulf = at('turris-41'), ford = at('aleria-81'), lake = at('buthrotum-43'), riders = at('equestris-45');
+const gulf = at('turris-41'), ford = at('aleria-81'), lake = at('buthrotum-43'), riders = at('equestris-45'), pass = at('muranum-132');
 const choice = (id, label, result, support, oppose) =>
   o(id, label, result, { leans: { [support]: 8, [oppose]: -5 } });
 function scene(when, place, source, title, text, options, dated = false) {
@@ -160,4 +160,25 @@ export const COLONIES = Object.freeze({
     'A smith has come home from Rome with dried figs, oil and wine. The old men call him Helico, after one who did the same long ago, and who is said to have set all Gaul marching on Italy. He asks for a stall.', [
       choice('stall', 'Give him one', 'He has sold out by noon. Nobody marches.', 'traders', 'landed'),
       choice('buy', 'Buy the figs for the riders', 'One of them bites into his and says the name of his village.', 'veterans', 'traders')]),
+
+  'mura-miles': scene(season(pass, 21, 240), 'The inn on the road', 'The stone of Polla (CIL I² 638), which gives 74 miles to Muranum and 123 to Consentia.', 'Forty-nine miles',
+    'A carter was hired by the mile to Consentia and has come back with a bill for fifty-three. The consul’s stone makes it forty-nine. The carter says that the consul did not have this mule.', [
+      choice('stone', 'Pay by the stone', 'He takes the money, and next time asks to be paid by the day.', 'landed', 'traders'),
+      choice('mule', 'Pay by the mule', 'By summer it is fifty-five miles to Consentia.', 'traders', 'landed')]),
+  'mura-letters': scene(season(pass, 60, 330), 'The inn on the road', 'The stone of Polla (CIL I² 638), whose author posted letter-carriers along the road.', 'On public business',
+    'Another letter-carrier has slept here, eaten here and changed his mule here. He leaves a receipt with a seal on it. The innkeeper has a box of them. He asks who changes them into money.', [
+      choice('village', 'Pay him from the village chest', 'He gives you the box. It is heavier than it looks, and worth nothing.', 'traders', 'smallholders'),
+      choice('rome', 'Send the box to Rome with the next carrier', 'The carrier signs for it.', 'smallholders', 'traders')]),
+  'mura-dolls': scene(season(pass, 296, 312), 'The shrine at the crossroads', 'Festus, On the Meaning of Words, under “pilae”, on the feast of the crossroads; Dionysius of Halicarnassus 4.14.', 'One doll too many',
+    'On the night before the feast a doll of wool is hung up at the crossroads for every free person, and a ball for every slave. This year there is one doll more than there are free people. An old herdsman is standing beside it, looking at something else.', [
+      choice('leave', 'You have counted wrong', 'You count again, aloud, and get it wrong again.', 'labourers', 'landed'),
+      choice('ball', 'Have it changed for a ball', 'It is done in a moment. He asks whether he may keep the doll.', 'landed', 'labourers')]),
+  'mura-snow': scene(season(pass, 270, 345), 'The road to the pass', 'Siculus Flaccus, On the Conditions of Land, on the masters of country districts, who call out the landholders to mend the side roads.', 'Eleven baskets of fish',
+    'A praetor’s cook is stuck in the snow below the pass, with eleven baskets of fish for his master’s table at Rhegium. The road is the village’s to clear. The village points out that Rhegium is by the sea.', [
+      choice('dig', 'Call everybody out to dig', 'They bring him down by dark. The fish has kept very well.', 'old', 'smallholders'),
+      choice('wait', 'Take him up some hay and a blanket', 'It thaws on the third day. For a week the whole road smells of the praetor’s dinner.', 'smallholders', 'old')]),
+  'mura-sausage': scene(season(pass, 100, 300), 'The market', 'Varro, On the Latin Language 5.111, and Cicero, Letters to Friends 9.16, on the sausage called lucanica.', 'Lucanian sausage',
+    'The soldiers call this sausage a Lucanian, because they learnt it here. Two women sell it on the road. Each says that it was her grandmother who taught the legions. A third has set up opposite, and says that hers taught the grandmothers.', [
+      choice('board', 'Let one of them put up a board', 'The other two put up boards as well. Theirs are larger.', 'old', 'new'),
+      choice('taste', 'Taste all three, and give no opinion', 'You are asked to come back tomorrow, in case you were hungry.', 'new', 'old')]),
 });

@@ -398,11 +398,33 @@ function equestris(s, works) {
   s.allot((x, y) => !across(x, y)).settle(works, { landing: [[54, 48]], fishery: [[64, 36]] });
 }
 
+// Muranum. A cone of rock in the uppermost basin of the Sybaris, with wooded mountains close behind it to the west and south.
+// The springs rise in the basin to the north; the river runs past the foot of the rock on the east and away south-east to the
+// plain of Thurii. North-west is the high plain of the pass, and north-east the first slopes of the Apennine that keeps its snow
+// longest. The road from Capua comes down from the pass along the side of the basin, goes by the village a quarter of an hour
+// off, and leaves under the ridge that shuts the basin to the east. Where on the rock the village lay is not known;
+// Roman walls have been noted under the castle at the top. No surveyor laid it out: two lanes go round the rock, one above the
+// other, with steep ways between them, and that is only an arrangement. Traces of survey lines have been read in the country
+// round about, and the lots there are squared to the sheet.
+function muranum(s, works) {
+  const high = (x, y) => x < 25 + s.n(x, y, 12, 5) + (y > 48 ? .78 * (y - 48) : 0) || x < 34 && y < 9 + s.n(x, y, 13, 4) || x > 58 && y < 17 + s.n(x, y, 12, 5) + .12 * (x - 58);
+  // Mountains, their woods, and the open pastures among them that the flocks come up to in summer.
+  s.cover('hill', high).cover('forest', (x, y) => s.n(x, y, 11, 1, 2) > .08, ['hill']).cover('grass', (x, y) => s.n(x, y, 13, 1, 5) > .2, ['hill', 'forest'])
+    .blob('hill', 77, 35, 11, 7.5, .3).blob('hill', 43, 45, 8.6, 8.3, .1)
+    .river([[31, 20], [40, 23], [49, 27], [57, 34], [61, 45], [66, 58], [75, 71], [85, 82], [95, 89]], 2, .4).river([[53, 11], [52, 20], [49, 27]], 1.6, .3);
+  s.cover('grass', (x, y) => y === 19 && Math.abs(x - 52) < 3 || y === 41 && Math.abs(x - 60) < 3 || x === 38 && Math.abs(y - 22) < 3, ['water']);
+  s.town({ x: 36, y: 38, cols: 5, rows: 5, bw: 2, bh: 2, forum: [2, 2], shape: (x, y) => ((x - 43) / 7.2) ** 2 + ((y - 45) / 7) ** 2 <= 1,
+    lanes: [[[42, 44], [45, 44], [45, 47], [42, 47], [42, 44]], [[43, 40], [46, 41], [47, 43], [47, 47], [45, 50], [41, 50], [39, 47], [39, 43], [40, 41], [43, 40]], [[43, 44], [43, 40]], [[45, 45], [47, 45]], [[43, 47], [43, 50]], [[42, 45], [39, 45]]] });
+  s.road([30, 0], [31, 8], [34, 14], [40, 16], [49, 19], [55, 19], [61, 27], [65, 38], [70, 47], [78, 54], [95, 66]).road([47, 45], [53, 42], [57, 41], [63, 41], [65, 38]).road([44, 40], [44, 33], [38, 25], [38, 16]).road([43, 50], [47, 57], [52, 64], [60, 76], [72, 95]).road([39, 45], [32, 46], [20, 38]);
+  s.woods((x, y) => x > 22 && x < 34 || x > 62 && y < 20, .4).fields((x, y) => !high(x, y) && !(x > 66 && y < 30), { pitch: 7, ox: 2, oy: 5, fallow: .24, waste: .3 }).woods(all, .2);
+  s.allot().settle(works);
+}
+
 const PLANS = Object.freeze({
   colony: ostia, harbor: ostia, 'wartime-218': ostia, 'sicily-agyrium': agyrium, 'cosa-218': cosa, 'fregellae-209': fregellae, 'alba-fucens-303': albaFucens,
   'paestum-273': paestum, 'placentia-218': placentia, 'brundisium-244': brundisium, 'aquileia-181': aquileia, 'tarraco-218': tarraco, 'puteoli-194': puteoli,
   'carteia-171': carteia, 'narbo-118': narbo, 'corinth-44': corinth, 'carthage-122': carthage, 'palma-123': palma, 'sinope-45': sinope, 'lugdunum-43': lugdunum,
-  'luna-177': luna, 'copia-193': copia, 'turris-41': turris, 'buthrotum-43': buthrotum, 'aleria-81': aleria, 'equestris-45': equestris
+  'luna-177': luna, 'copia-193': copia, 'turris-41': turris, 'buthrotum-43': buthrotum, 'aleria-81': aleria, 'equestris-45': equestris, 'muranum-132': muranum
 });
 /** Openings whose ground differs from the same town’s at another date, by the year they begin. */
 const AT = Object.freeze({ 'cosa-218': { 197: cosaRefounded } });
@@ -426,7 +448,7 @@ const PURSES = {
   'fregellae-209': [90, 110, 120, 110], harbor: [110, 100, 120, 100], 'lugdunum-43': [105, 90, 110, 130], 'narbo-118': [95, 100, 130, 110],
   'paestum-273': [90, 105, 115, 100], 'palma-123': [85, 85, 100, 80], 'placentia-218': [65, 70, 60, 80], 'puteoli-194': [120, 100, 150, 90],
   'sicily-agyrium': [80, 65, 100, 130], 'sinope-45': [85, 90, 140, 90], 'tarraco-218': [80, 90, 130, 95], 'wartime-218': [60, 75, 80, 90],
-  'luna-177': [105, 110, 75, 95], 'copia-193': [95, 110, 85, 115], 'turris-41': [75, 80, 125, 75], 'buthrotum-43': [85, 90, 125, 100], 'aleria-81': [90, 100, 110, 95], 'equestris-45': [95, 105, 85, 105],
+  'luna-177': [105, 110, 75, 95], 'copia-193': [95, 110, 85, 115], 'turris-41': [75, 80, 125, 75], 'buthrotum-43': [85, 90, 125, 100], 'aleria-81': [90, 100, 110, 95], 'equestris-45': [95, 105, 85, 105], 'muranum-132': [75, 90, 125, 105],
 };
 /** Writes a town's stone, building season, purses and supply rule into a scenario's initial state, unless it sets its own. */
 export function openGround(initial, parcels, id) {

@@ -191,11 +191,15 @@ export class RegionalView extends AtlasView{
     if(year>built)continue;
     const pts=course.map(([lon,lat])=>this.project(lon,lat));c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));
     c.strokeStyle='#f3e4c0cc';c.lineWidth=5.2;c.stroke();c.strokeStyle='#7a5638';c.lineWidth=2;c.setLineDash([9,3]);c.stroke();c.setLineDash([]);
-    const [p,q]=[pts[Math.floor(pts.length/2)-1],pts[Math.floor(pts.length/2)]],angle=Math.atan2(q.y-p.y,q.x-p.x);
-    mapName(c,`${name} · ${built}`,(p.x+q.x)/2,(p.y+q.y)/2-10,{size:12,spacing:1.2,angle:Math.abs(angle)>Math.PI/2?angle+Math.PI:angle,color:'#5a3e26',alpha:.9});
+    this.roadName(c,`${name} · ${built}`,pts,{color:'#5a3e26',alpha:.9});
    }
   }
   agePaper(c,this.width,this.height);
+ }
+ /** The name of a great road, beside the middle of its course. */
+ roadName(c,text,pts,look){
+  const k=pts.length>>1,[p,q]=[pts[k-1],pts[k]],slope=Math.atan2(q.y-p.y,q.x-p.x),angle=Math.abs(slope)>Math.PI/2?slope+Math.PI:slope;
+  mapName(c,text,(p.x+q.x)/2+10*Math.sin(angle),(p.y+q.y)/2-10*Math.cos(angle),{size:12,spacing:1.2,angle,...look});
  }
  /** The window's measured relief, sampled once for each place. */
  reliefSheet(){
@@ -240,7 +244,7 @@ export class RegionalView extends AtlasView{
   if(!world)for(const m of MARSHES){const b=m.ring.map(([lon,lat])=>this.flat(lon,lat)),x0=Math.min(...b.map(p=>p.x)),x1=Math.max(...b.map(p=>p.x));if(x1-x0>60)mapName(c,m.name,(x0+x1)/2,b.reduce((n,p)=>n+p.y/b.length,0),{size:11,spacing:1,color:'#1f3a30',alpha:.9});}
   if(profile){
    for(const [name,lon,lat,rx] of profile.lakes??[]){const p=this.project(lon,lat),span=Math.abs(this.flat(lon+rx,lat).x-this.flat(lon,lat).x);if(span>40)this.name(c,name,p.x,p.y,{size:Math.min(18,8+span/14),spacing:2,color:'#eef3ea',halo:'#2f5a63',alpha:.9},[[0,0]],true);}
-   for(const [name,built,course] of CONSULAR_ROADS[home?.id]??[]){if(year>built)continue;const pts=course.map(([lon,lat])=>this.project(lon,lat)),[p,q]=[pts[Math.floor(pts.length/2)-1],pts[Math.floor(pts.length/2)]],angle=Math.atan2(q.y-p.y,q.x-p.x);mapName(c,`${name} · ${built}`,(p.x+q.x)/2,(p.y+q.y)/2-10,{size:12,spacing:1.2,angle:Math.abs(angle)>Math.PI/2?angle+Math.PI:angle,color:'#4a3220',alpha:.95});}
+   for(const [name,built,course] of CONSULAR_ROADS[home?.id]??[]){if(year>built)continue;this.roadName(c,`${name} · ${built}`,course.map(([lon,lat])=>this.project(lon,lat)),{color:'#4a3220',alpha:.95});}
    this.peakNames(c);
   }
   this.landNames=this.taken.slice(this.towns.boxes.length);

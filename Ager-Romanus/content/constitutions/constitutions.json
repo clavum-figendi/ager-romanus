@@ -447,6 +447,49 @@
    "cite": "Historical Dictionary of Switzerland, “Nyon (commune)” and “Colonia Iulia Equestris”",
    "url": "https://hls-dhs-dss.ch/",
    "read": "extract"
+  },
+  "polla": {
+   "cite": "The stone of Polla (CIL I² 638 = CIL X 6950 = ILLRP 454)",
+   "url": "https://it.wikipedia.org/wiki/Muranum",
+   "read": "extract"
+  },
+  "appian-land": {
+   "cite": "Appian, Civil Wars 1.7–11, 1.18–19",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=App.+BC+1.3.18",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
+  },
+  "festus-vici": {
+   "cite": "Festus, On the Meaning of Words, under “vici” (pp. 502 and 508 Lindsay)",
+   "url": "https://latin.packhum.org/",
+   "read": "extract"
+  },
+  "pagus-herculaneus": {
+   "cite": "Decree of a country district near Capua, 94 BCE (CIL X 3772 = ILLRP 719)",
+   "url": "http://www.edr-edr.it/",
+   "read": "extract"
+  },
+  "furfo": {
+   "cite": "Rules of the temple at the village of Furfo, 58 BCE (CIL I² 756 = CIL IX 3513)",
+   "url": "http://www.edr-edr.it/",
+   "read": "extract"
+  },
+  "agrarian-law-111": {
+   "cite": "The agrarian law of 111 BCE (CIL I² 585), lines 11–13",
+   "url": "https://droitromain.univ-grenoble-alpes.fr/",
+   "read": "extract"
+  },
+  "dionysius-districts": {
+   "cite": "Dionysius of Halicarnassus, Roman Antiquities 4.14–15",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=Dion.+Hal.+Ant.+Rom.+4.15",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
+  },
+  "cicero-tullius": {
+   "cite": "Cicero, For Tullius 7–22",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Tul.",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
   }
  },
  "constitutions": [
@@ -45726,6 +45769,706 @@
       ],
       "attests": "A hundred and ten thousand people went home in 58 and were told to build their villages again.",
       "note": "How many of them lived near the colony is a guess."
+     }
+    }
+   ]
+  },
+  {
+   "id": "muranum-132",
+   "scenario": "muranum-132",
+   "startBCE": 132,
+   "status": "road-village",
+   "summary": "A village on a consul’s new road, with two masters for the year and no charter.",
+   "offices": {
+    "village-master": {
+     "title": {
+      "text": null,
+      "generic": "Master of the village",
+      "candidates": [
+       "magister vici",
+       "magister pagi"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "meeting",
+     "chosenBy": [
+      "village-meeting"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "That Muranum had them is a guess, and so is the number."
+     }
+    }
+   },
+   "bodies": {
+    "village-meeting": {
+     "name": "The meeting of the village",
+     "kind": "meeting",
+     "size": null,
+     "filledBy": "citizens",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "furfo",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Furfo",
+       "status": "road-village",
+       "yearBCE": 58,
+       "why": "At Furfo the greater part of the village may acquit or condemn a man whom its aedile has fined."
+      }
+     }
+    },
+    "land-board": {
+     "name": "The board of three for the land",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "appian-land"
+      ]
+     }
+    },
+    "consul": {
+     "name": "A Roman consul",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "polla",
+       "appian-land"
+      ],
+      "attests": "A consul built the road, and in 129 a consul was given the judging of public land."
+     }
+    },
+    "praetor": {
+     "name": "The praetor at Rome",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-tullius"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the country of Thurii",
+       "status": "municipium",
+       "yearBCE": 71,
+       "why": "A quarrel between two landowners of the country below is judged at Rome, under a praetor’s edict."
+      }
+     }
+    },
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "livy-27"
+      ]
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Nothing is known of how Muranum itself was governed."
+     }
+    },
+    "works": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Nothing is known of how Muranum itself was governed."
+     }
+    },
+    "lease": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "land-board"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "appian-land"
+      ],
+      "attests": "The board of three had the giving and the judging of public land.",
+      "note": "That the village had public land to let is a guess."
+     }
+    },
+    "market": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-master"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Festus speaks of markets held in villages that have nothing else."
+     }
+    },
+    "tax": {
+     "propose": [],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "A village without a chest of its own cannot tax."
+     }
+    },
+    "coin": {
+     "propose": [],
+     "decide": [],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "No village is known to have struck coin."
+     }
+    },
+    "levy": {
+     "propose": [
+      "consul"
+     ],
+     "decide": [
+      "consul"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "dionysius-districts",
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the country districts of Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "The officers of each district knew every farmer by name, and brought the men together when there was a call to arms."
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-master"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "dionysius-districts"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the country districts of Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "People from the fields fled to a strong place in the hills when an enemy came. The place had officers of its own."
+      }
+     }
+    },
+    "foreign": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-29",
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the Italian allies",
+       "status": "allied-town",
+       "yearBCE": 200,
+       "why": "The senate settles the disputes and duties of the allies."
+      }
+     }
+    },
+    "justice": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [
+      "praetor"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "The masters settle small quarrels, if both sides will have it. Whatever needs a judge goes to Rome."
+     }
+    },
+    "capital": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Italy",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "Murder, poisoning, plots and treason anywhere in Italy are the senate’s to look into."
+      }
+     }
+    },
+    "elections": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Nothing is known of how Muranum itself was governed."
+     }
+    },
+    "census": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-master"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "dionysius-districts"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the country districts of Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "The officers of each district knew every farmer by name, and what he owned."
+      }
+     }
+    },
+    "admission": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Nothing is known of how Muranum itself was governed."
+     }
+    },
+    "rites": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "pagus-herculaneus",
+       "dionysius-districts"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the pagus Herculaneus",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "The masters of a country district keep its cult and give its games. The crossroads feast fell a few days after the Saturnalia."
+      }
+     }
+    }
+   },
+   "phases": {
+    "board": {
+     "name": "The years of the land board",
+     "offices": [
+      "village-master"
+     ],
+     "bodies": [
+      "roman-senate",
+      "consul",
+      "praetor",
+      "land-board",
+      "village-meeting"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polla",
+       "appian-land"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the public land of Italy",
+       "status": "rome",
+       "yearBCE": 131,
+       "why": "The board gave out public land all over Italy. The stone of Polla puts ploughmen in the place of shepherds on this road."
+      },
+      "note": "That the board came as far as Muranum is a modern view, which rests on traces of survey lines nearby.",
+      "disputed": true
+     }
+    },
+    "village": {
+     "name": "The village",
+     "offices": [
+      "village-master"
+     ],
+     "bodies": [
+      "roman-senate",
+      "consul",
+      "praetor",
+      "village-meeting"
+     ],
+     "affairs": {
+      "lease": {
+       "propose": [
+        "village-master"
+       ],
+       "decide": [
+        "consul"
+       ],
+       "carryOut": [
+        "village-master"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "attested",
+        "sources": [
+         "appian-land"
+        ],
+        "attests": "In 129 the judging of public land passed from the board of three to a consul, who left for a war.",
+        "note": "That the village had public land to let is a guess."
+       }
+      }
+     },
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "appian-land"
+      ],
+      "attests": "The consul Tuditanus was given the judging and left for Illyria, and nobody brought cases to the board any more."
+     }
+    }
+   },
+   "firstPhase": "board",
+   "transitions": [
+    {
+     "from": "board",
+     "to": "village",
+     "when": [
+      {
+       "kind": "year",
+       "yearBCE": 129
+      }
+     ],
+     "keepsHolders": true,
+     "recordedAroundBCE": 129,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "appian-land"
+      ]
+     }
+    }
+   ],
+   "duties": [
+    {
+     "name": "The road in repair",
+     "owedTo": "roman-senate",
+     "terms": "The village clears and mends its stretch of the road, and finds beds and fodder for those who travel on Rome’s business.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "agrarian-law-111"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the roadside villagers of Italy",
+       "status": "road-village",
+       "yearBCE": 111,
+       "why": "The law protects villagers by the roads whom the board had given public land."
+      },
+      "note": "That they looked after the road in return is read from their name.",
+      "disputed": true
+     }
+    },
+    {
+     "name": "Soldiers for the legions",
+     "owedTo": "consul",
+     "terms": "Citizens answer the levy at Rome or before the magistrate sent to hold it.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "The common duty of citizens."
+      }
+     }
+    }
+   ],
+   "player": {
+    "office": "village-master",
+    "role": "One of the two masters of the village",
+    "evidence": {
+     "label": "invented",
+     "note": "The house of Aelius is invented. The office is inferred."
+    }
+   },
+   "people": [
+    {
+     "name": "Villagers",
+     "count": 330,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "No figure survives."
+     }
+    },
+    {
+     "name": "Enslaved people in the village",
+     "count": 70,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "No figure survives."
+     }
+    },
+    {
+     "name": "Settlers on the new lots",
+     "count": 420,
+     "lives": "country",
+     "votes": true,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "polla"
+      ],
+      "attests": "Ploughmen have taken the place of shepherds on public land.",
+      "note": "That some of them lived here, and how many, is a guess."
+     }
+    },
+    {
+     "name": "Lucanian farms",
+     "count": 700,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "No figure survives."
+     }
+    },
+    {
+     "name": "Enslaved herdsmen",
+     "count": 380,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "polla"
+      ],
+      "attests": "Shepherds have to give way to ploughmen on public land.",
+      "note": "How many there were is a guess."
      }
     }
    ]

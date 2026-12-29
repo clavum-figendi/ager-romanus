@@ -650,6 +650,39 @@ export const TOWNS = deepFreeze({
     patron: 'Gaius Julius Caesar', icon: 'shield', folk: 'Helvetii',
     peoples: [{ name: 'Helvetii', from: 1, strength: 40, stance: 'truce', note: 'In 58 BCE they burnt their towns and villages and set out for the ocean. Caesar beat them and sent home the third that was left, to build again (Gallic War 1.5, 1.28–29).' }, { name: 'Allobroges', from: 0, strength: 45, stance: 'friendly', note: 'Genava at the end of the lake is their last town (Gallic War 1.6).' }, { name: 'Sequani', from: 2, strength: 40, stance: 'truce', note: 'The people beyond the Jura. The best salt pork in Rome comes from them (Strabo 4.3.2).' }, { name: 'Veragri', from: 3, strength: 30, stance: 'hostile', note: 'They hold the road over the Poenine Alps, and merchants pay heavily to use it. In 57 they drove one of Caesar’s legions out of Octodurus (Gallic War 3.1–6).' }],
   },
+  'muranum-132': {
+    hazards: ['quake'],
+    town: 'Muranum', place: 'muranum', atlas: 'muranum-pass', start: 132,
+    // Nobody founded it. The village is first named on the stone of Polla, and nobody knows how old it was then.
+    named: 132,
+    // The rival houses: Gnaeus Acerronius owned land in the country of Thurii two generations later (Cicero, For Tullius 16), and Lamponius
+    // is the name of the Lucanian commander of 90 (Appian, Civil Wars 1.41). Gaius Octavius is the freedman and rope-maker of the country of
+    // Thurii whom Antony made out to be the great-grandfather of Augustus (Suetonius, Augustus 2). The others are invented.
+    // The six leading houses: the first three stand for office, the rest wait their turn.
+    houses: [['Gnaeus Acerronius', 'grain', 'colonist'], ['Lucius Atinius', 'iron', 'colonist'], ['Marcus Lamponius', 'wool', 'native'], ['Gaius Octavius', 'cloth', 'freedman'], ['Quintus Fuficius', 'wine', 'colonist'], ['Vibius Stennius', 'wool', 'native']],
+    name: 'Muranum · a village on the new road', geography: 'Muranum above the springs of the Sybaris · the inland road through Lucania',
+    office: 'muranum-masters', officeName: 'Masters of the village', profile: 'citizen-colony', italy: true, coastal: false, navigation: 'inland', romeDays: 15, fever: 0,
+    herds: [110, 90, 110], neighbors: ['Nerulum', 'Copia', 'Consentia', 'Grumentum'], climate: 'normal',
+    initial: { treasury: 1900, grain: 2600, timber: 620, stone: 340 }, routes: [['road', 420, 3], ['road', 480, 4], ['road', 460, 6], ['road', 320, 6]],
+    source: 'https://it.wikipedia.org/wiki/Muranum', authority: 'The stone of Polla (CIL I² 638)',
+    interpretation: 'An inscription at Polla gives the miles on the road from Capua to Rhegium: 74 to Muranum, and 49 more to Consentia. Its author, most likely Publius Popillius, consul in 132 BCE, adds that he was the first to make shepherds give way to ploughmen on the public land. Muranum was no colony, and no ancient writer mentions it. That the land commission of the Gracchi settled people here is a modern view, which rests on traces of old survey lines nearby. How the village was governed is not recorded: the game gives it the two yearly masters that villages in Roman Italy had. Its place on the cone of rock is inferred from the name, and from a later road book that calls the stop Summuranum, “below Muranum”. Today it is Morano Calabro.',
+    map: { town: [28, 30], ops: [
+      ['rect', 'hill', 0, 14, 9, 63, 1], ['blob', 'hill', 11, 20, 6, 9, 1], ['blob', 'hill', 14, 54, 13, 12, 1], ['blob', 'hill', 24, 60, 9, 8, 1], ['rect', 'hill', 0, 0, 14, 3, 1], ['blob', 'hill', 52, 4, 13, 7, 1], ['blob', 'hill', 54, 25, 6, 5, 1],
+      ['blob', 'forest', 5, 26, 5, 10, 1], ['blob', 'forest', 9, 47, 6, 8, 1], ['blob', 'forest', 44, 3, 6, 3, 1], ['blob', 'forest', 58, 9, 5, 4, 1], ['blob', 'forest', 20, 58, 5, 4, 1],
+      ['river', 'y', 33, .32, 1.4, 9, 2, 7, 63],
+      ['rect', 'field', 21, 7, 32, 16, .8], ['rect', 'field', 38, 9, 47, 15, .8], ['rect', 'field', 46, 31, 57, 43, .8], ['rect', 'field', 32, 43, 44, 55, .8], ['rect', 'field', 54, 48, 62, 58, .7],
+      ['hilltown', 6, 3, [[18, 30], [28, 20], [29, 40], [38, 29]], [3, 3, 3, 3], 1.1], ['core', [1, 0], [-1, -3], [-1, 1], [2, 3], [2, -1]],
+      ['lane', 20, 0, 22, 9], ['lane', 22, 9, 28, 18], ['lane', 28, 20, 28, 18], ['lane', 28, 18, 50, 19], ['lane', 50, 19, 48, 32], ['lane', 48, 32, 63, 45], ['lane', 38, 29, 47, 30], ['lane', 18, 30, 12, 34], ['lane', 29, 40, 38, 63],
+      ['farms', 23, 9, 5, 5], ['estates', 20, 6, 60, 58]] },
+    title: { region: 'Lucania · the road to Rhegium', at: [16.137, 39.843], icon: 'road', label: 'left', tags: [['road', 'On the new road'], ['sheep', 'Summer pastures'], ['people', 'No town, and no colony']],
+      blurb: 'A consul has built a road over the mountains to Rhegium, and your village lies on it. He says on a stone that he made the shepherds give way to the ploughmen. Nobody has told the shepherds.' },
+    briefing: [['road', 'Live off the road', 'Carts, letters and officials come over the pass. They want hay, a smith and a bed, and most of them say that Rome is paying.'], ['sheep', 'Plough where the flocks walk', 'The commissioners have given out public land below the village. The flocks have crossed it every spring and autumn for longer than anybody can say.'], ['council', 'Govern without a charter', 'There is no council house and no court. Two masters are chosen every year. Whatever needs a judge goes to Rome, or to whoever is passing.']],
+    landscape: { scenery: ['snow'], name: 'Muranum · the rock below the pass', landform: 'Cone of rock in a mountain basin · foot of a pass', waterLabel: 'Sybaris', sanctuary: 'Shrine at the crossroads', clusters: ['Farms by the springs', 'Farms on the road', 'New lots', 'Mountain pastures'], palette: { land: '#9aa46e', roof: '#a4674a', water: '#5f97a6' }, caption: 'Muranum on its rock above the springs of the Sybaris, with the new road coming down from the pass and snow on the mountains behind.' },
+    region: { bounds: [15.35, 39.2, 16.95, 40.45], rivers: [[[16.1, 39.86], [16.15, 39.84], [16.2, 39.79], [16.33, 39.73], [16.45, 39.735], [16.53, 39.735]], [[16.28, 39.2], [16.25, 39.4], [16.27, 39.58], [16.4, 39.69], [16.5, 39.708], [16.54, 39.712]], [[16.12, 39.99], [16.0, 39.95], [15.92, 39.93], [15.84, 39.84], [15.79, 39.77]], [[15.95, 40.02], [16.2, 40.1], [16.45, 40.14], [16.69, 40.15]], [[15.83, 40.2], [16.1, 40.33], [16.45, 40.24], [16.73, 40.22]]], riverNames: [['Sybaris', 16.33, 39.77], ['Crathis', 16.18, 39.45], ['Laus', 15.88, 39.88], ['Siris', 16.42, 40.1], ['Aciris', 16.4, 40.29]], seas: [['Mare Tyrrhenum', 15.55, 39.6], ['Sinus Tarentinus', 16.82, 39.85]], peaks: [['Apenninus', 16.19, 39.91, 3]] },
+    lessons: { years: 4, goals: [['residents', 560], ['fed', 85], ['works', ['stabulum', 'pasture']], ['reserve', 2400]] },
+    patron: 'Publius Popillius Laenas', icon: 'road', folk: 'Lucanians and herdsmen',
+    peoples: [{ name: 'Herdsmen of the pass', from: 0, strength: 30, stance: 'truce', note: 'Most of them are enslaved, most carry arms, and their owners seldom see them. In 185 a praetor condemned seven thousand herdsmen in Apulia for robbery on the roads (Livy 39.29).' }, { name: 'Lucanians', from: 3, strength: 25, stance: 'friendly', note: 'The old people of these hills, allies of Rome who lost much of their land after they had gone over to Hannibal.' }, { name: 'Bruttians', from: 2, strength: 20, stance: 'truce', note: 'Lucanians say that the name means runaways, and that these people once kept sheep for them (Strabo 6.1.4).' }],
+  },
 });
 /**
  * The later opening a campaign was started in (`options.era`, an index into the town's `eras`), or null for the

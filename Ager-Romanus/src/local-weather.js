@@ -27,7 +27,8 @@ export const climates={
  turris:place('Gulf of north-west Sardinia',[15,2,22,26],3,7,'The north-west wind blows here in every season. Rain comes from autumn to spring, and the summer is nearly dry.'),
  buthrotum:place('Coast of Chaonia',[22,5,34,42],2,5,'The mountains behind the coast wring heavy rain from the south-west wind in winter. From June to August there is hardly any.'),
  aleria:place('Plain of Aleria',[18,5,28,23],2,3,'Autumn storms come in from the south-east and break on the mountains behind, and both rivers rise in a night. From June to September the plain is hot and still.'),
- equestris:place('Lake Lemannus',[30,26,30,28],1,1,'In winter a dry wind out of the north-east can blow down the whole length of the lake for days. In summer storms come over the mountain in the afternoon with little warning.')
+ equestris:place('Lake Lemannus',[30,26,30,28],1,1,'In winter a dry wind out of the north-east can blow down the whole length of the lake for days. In summer storms come over the mountain in the afternoon with little warning.'),
+ muranum:place('Basin of the upper Sybaris',[26,9,29,36],1,1,'The rain comes off the Tyrrhenian Sea and falls on the mountains behind the village, most of it between October and March. In winter the pass can close with snow while it rains on the rock.')
 };
 const fallback=place('Local countryside',[22,10,25,28],2,6,'Low ground retains rain longer than exposed ridges.');
 export const profile=w=>climates[w?.geography?.placeId]??localSurvey(w)?.climate??fallback;

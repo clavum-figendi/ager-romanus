@@ -27,4 +27,5 @@ export const cases=Object.freeze({
  'buthrotum-43':['The weirs in the channel','Pay the old holders for the season','Feed the weir crews','The old holders ask for it in writing','The crews ask for a share of the catch',-170],
  'aleria-81':['Two colonies, one road','Send a gang to the Mariana road','Feed the men of Mariana who mend it','The gang finds that the other side stopped halfway','The men of Mariana ask for a day’s pay as well',-170],
  'equestris-45':['Forty horses, one meadow','Hire herdsmen for the common meadow','Give the riders hay from the stores','The herdsmen want to be paid in foals','The farmers beside the meadow are counting their sheaves',-170],
+ 'muranum-132':['Nine hundred sheep at a new ditch','Pay for a drove road round the fields','Feed the herdsmen until the way is settled','The drove road runs through somebody’s beans','The herdsmen have told the next flock where the bread is',-150],
 });

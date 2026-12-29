@@ -27,7 +27,7 @@ test('all surveyed starts share their local sky with fieldwork',()=>{
   assert.ok(command(w,order(e.id)).ok);
   advance(w,8);assert.equal(tendJobs(w).length,0);validateWorld(w);
  }
- assert.equal(seen.size,24);assert.equal(skies.size,24);
+ assert.equal(seen.size,25);assert.equal(skies.size,25);
 });
 test('delayed works pay once, match their projection away from year boundaries and replay',()=>{
  const w=make('colony');advance(w,22);

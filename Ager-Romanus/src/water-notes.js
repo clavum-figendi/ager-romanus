@@ -24,5 +24,6 @@ export const waterNotes={
  turris:['River and limestone','The river runs below the town and the limestone holds rain in hollows. The aqueduct belongs to the later city.'],
  buthrotum:['Foot of the hill','Fresh water rises under the hill beside the sanctuary. The lake and the channel are too salt to drink.'],
  aleria:['Top of the plateau','The river runs below the hill and the lagoon is salt. Up here people drink from wells and cisterns.'],
- equestris:['Top of the terrace','Two streams run in ravines on either side, and the lake lies below. Up here people drink from wells. The channel from the springs at Divonne belongs to the empire.']
+ equestris:['Top of the terrace','Two streams run in ravines on either side, and the lake lies below. Up here people drink from wells. The channel from the springs at Divonne belongs to the empire.'],
+ muranum:['Head of the Sybaris','The springs of the Sybaris rise in the basin below the rock and run all summer. Every jar has to be carried up.']
 };

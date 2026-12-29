@@ -23,7 +23,8 @@ const plans={
  turris:'No building of the first colony has been identified for certain. The bridge, the baths, the aqueduct and the wall came long after. The stone towers in the country are more than a thousand years older.',
  buthrotum:'The theatre, the stoas and the sanctuary of Asclepius are older than the colony. The Roman forum, the aqueduct and the bridge came later. Where the first settlers lived is uncertain.',
  aleria:'The wall along the south side is older than the colony. How much of it stood in 81 BCE, and what closed the other sides, is uncertain. The forum with its arcades, the two temples, the baths and the amphitheatre belong to later generations.',
- equestris:'The streets are drawn on the grid of the town that followed a generation later. What the first settlers built has hardly been found, and no town wall is known. The forum hall, the market, the baths, the aqueduct and the amphitheatre belong to the empire.'
+ equestris:'The streets are drawn on the grid of the town that followed a generation later. What the first settlers built has hardly been found, and no town wall is known. The forum hall, the market, the baths, the aqueduct and the amphitheatre belong to the empire.',
+ muranum:'Where on the rock the village stood is not known, and the lanes are only an arrangement. The castle at the top is Norman, with older walls under it. The houses that climb the whole cone today are of the Middle Ages and after.'
 };
 export function planNote(w,painting=true){
  const site=w.geography?.placeId;

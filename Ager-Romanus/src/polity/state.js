@@ -83,6 +83,9 @@ export const inTown = (w, id) => id === you(w) ? !w.peers?.visit : personOf(w, i
 export const councillors = w => w.people.filter(p => p.roles.includes('council'));
 export const councilId = w => phaseOf(w).bodies.find(b => bodyDef(w, b).kind === 'council' && bodyDef(w, b).filledBy !== 'own-custom') ?? null;
 export const voters = w => phaseOf(w).bodies.find(b => ['assembly', 'meeting'].includes(bodyDef(w, b).kind)) ?? null;
+/** Whether the leading men sit in council. Where they do not, and a meeting decides, the pages name the meeting. */
+export const inCouncil = w => !w.constitution || !!councilId(w) || !voters(w);
+export const assembled = w => inCouncil(w) ? 'the council' : titleIn(w, voters(w));
 /** What an actor may do in an affair: any one name in `propose`, `carryOut` or `block` may act, every name in `decide` must agree. */
 export function rights(w, person, affair) {
   const a = affairs(w)[affair], held = officesOf(w, person), has = list => list.some(x => held.includes(x));

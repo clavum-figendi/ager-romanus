@@ -19,7 +19,7 @@ export const MUSIC_PLACES=Object.freeze({
  'five-beat-paean':['copia','buthrotum'],'three-pipes':['turris'],'two-horns':['aleria'],macra:['luna'],pelodes:['buthrotum'],
  celtica:GALLIC_TOWNS,carnyx:GALLIC_TOWNS,helen:GREEK_TOWNS,seikilos:GREEK_TOWNS,'seikilos-sung':GREEK_TOWNS,'seikilos-midi':GREEK_TOWNS,'delphic-hymn':GREEK_TOWNS,
  hellespont:['corinth','sinope'],atlas:['turris','carthage','carteia','palma','tarraco'],
- 'alba-longa':['ostia'],'etruscan-hills':['cosa','luna','aleria'],'mountain-idyll':['fregellae','alba-fucens']
+ 'alba-longa':['ostia'],'etruscan-hills':['cosa','luna','aleria'],'mountain-idyll':['fregellae','alba-fucens','muranum']
 });
 /** The pieces heard at a place (null or unknown: every piece). */
 export function musicFor(place){return place?MUSIC.filter(key=>!MUSIC_PLACES[key]||MUSIC_PLACES[key].includes(place)):MUSIC;}

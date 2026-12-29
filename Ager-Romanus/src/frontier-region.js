@@ -33,6 +33,8 @@ export const FRONTIER_REGIONS = Object.freeze({
 // Genua by Placentia and Cremona to Aquileia, 148 (CIL I² 624); Popilia, Capua to Rhegium, 132 (CIL I² 638, the
 // lapis Pollae); Domitia, 118, from the colony's founding year; Annia, Patavium to Aquileia, 131 or 153 (disputed).
 // The Latina ran by Fregellae before the colony (328).
+/** From Polla by Nerulum, Muranum and Consentia to Vibo, the strait and Rhegium, after the miles on the stone of Polla. */
+const POPILIA = [['Via Popilia', 132, [[15.5, 40.51], [15.66, 40.34], [15.78, 40.2], [15.86, 40.08], [16.04, 39.95], [16.065, 39.875], [16.137, 39.843], [16.22, 39.76], [16.27, 39.62], [16.25, 39.29], [16.21, 39.18], [16.27, 39.05], [16.2, 38.82], [16.1, 38.68], [15.97, 38.5], [15.65, 38.23], [15.65, 38.11]]]];
 export const CONSULAR_ROADS = Object.freeze({
   cosa: [['Via Aurelia', 241, [[12.15, 41.95], [11.98, 42.01], [11.8, 42.09], [11.7, 42.21], [11.53, 42.33], [11.29, 42.41], [11.17, 42.56], [11.05, 42.72], [10.9, 42.85]]]],
   fregellae: [['Via Latina', 330, [[12.75, 41.82], [13.0, 41.78], [13.16, 41.74], [13.25, 41.69], [13.34, 41.64], [13.52, 41.55], [13.7, 41.49], [13.83, 41.49], [14.05, 41.38], [14.3, 41.22]]]],
@@ -41,4 +43,5 @@ export const CONSULAR_ROADS = Object.freeze({
   placentia: [['Via Aemilia', 187, [[9.7, 45.05], [9.9, 44.95], [10.06, 44.87], [10.33, 44.8], [10.5, 44.74]]], ['Via Postumia', 148, [[9.0, 44.98], [9.13, 45.01], [9.4, 45.03], [9.7, 45.05], [10.02, 45.13], [10.4, 45.15], [10.5, 45.17]]]],
   aquileia: [['Via Postumia', 148, [[12.7, 45.78], [12.98, 45.93], [13.2, 45.85], [13.37, 45.77]]], ['Via Annia', 131, [[12.7, 45.6], [12.84, 45.75], [13.05, 45.76], [13.37, 45.77]]]],
   narbo: [['Via Domitia', 118, [[4.0, 43.75], [3.65, 43.58], [3.43, 43.45], [3.22, 43.34], [3.0, 43.18], [2.95, 42.9], [2.93, 42.7], [2.85, 42.6]]]],
+  copia: POPILIA, muranum: POPILIA,
 });

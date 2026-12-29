@@ -4,7 +4,7 @@
 
 ![Sinope on its isthmus, between the harbour and the open sea](previews/sinope.jpg)
 
-You are one person in a town, not the town. You are quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia. Public money moves when somebody has voted for it. People want things from you, remember what you said, and die. Twenty-four real towns and seven kinds of imagined ones, between 303 and 41 BCE, each with its own government.
+You are one person in a town, not the town. You are quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia. Public money moves when somebody has voted for it. People want things from you, remember what you said, and die. Twenty-four real towns, a village and seven kinds of imagined ones, between 303 and 41 BCE, each with its own government.
 
 ## What it is after
 

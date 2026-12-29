@@ -204,6 +204,14 @@ export const FATES = Object.freeze({
       'About 300 CE the town was taken to pieces. Its forum went to Geneva and became a town wall there, in which the blocks still come to light with the names of its magistrates on them. A list of the cities of Gaul drawn up about a century later calls it the city of the Equestrians, that is Noviodunum, and from that comes Nyon. In 563 a mountain fell into the Rhône above the lake, and the wave destroyed old villages with their people on both shores and broke the bridge at Geneva. Three columns of the Roman town were set up again over the lake in 1958. The hall was found in 1974 and is now the museum, and the amphitheatre came to light in 1996.'
     ],
     sources: 'Pliny, Natural History 4.106; Notitia Galliarum 9; Marius of Avenches, Chronicle, under 563; Gregory of Tours, Histories 4.31; Historical Dictionary of Switzerland, “Nyon”; the Roman Museum of Nyon.'
+  },
+  muranum: {
+    town: 'Muranum',
+    text: [
+      'It never became a town, and no ancient writer mentions it. A road book of the empire has a stop called Summuranum, “below Muranum”, fourteen or sixteen miles on from Nerulum. Coins and floors in the valley, near the chapel of the Madonna del Piano, are taken for what is left of it. The Normans built their castle on the top of the rock, on walls of the Roman age, and the houses came down the cone after it, one roof below the other.',
+      'The stone that counts the miles still stands beside the road at Polla. It says what its author did, and his name is missing. The village has kept its own name for more than two thousand years. It is Morano, and Calabro was added in the nineteenth century, to tell it from another one on the Po. The motorway to Reggio goes over the same pass.'
+    ],
+    sources: 'The stone of Polla (CIL I² 638); Antonine Itinerary 105 and 110; surveys of the upper valley of the Coscile.'
   }
 });
 const OSTIA_SCENARIOS = new Set(['colony', 'harbor', 'wartime-218']);

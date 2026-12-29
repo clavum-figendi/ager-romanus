@@ -24,7 +24,7 @@ import { distances } from '../src/landform.js';
 const LIFT = 1.75, GATHER = 330, UNIT = 500;
 const NEAR = { reach: 160, n: 257 }, FAR = { reach: 1100, n: 257 };
 /** Metres above the sea of the water nearest the town, where that is not the sea. */
-const LEVEL = { fregellae: 74, agyrium: 420, 'alba-fucens': 667, placentia: 44, lugdunum: 163, equestris: 370 };
+const LEVEL = { fregellae: 74, agyrium: 420, 'alba-fucens': 667, placentia: 44, lugdunum: 163, equestris: 370, muranum: 540 };
 /** The Fucine lake, drained in the nineteenth century, stood at about 667 metres in the basin below Alba. */
 const FUCINUS = [[13.40, 42.05], [13.47, 42.075], [13.56, 42.06], [13.66, 42.02], [13.68, 41.95], [13.60, 41.91], [13.48, 41.94], [13.40, 41.99]];
 

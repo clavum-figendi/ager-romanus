@@ -42,6 +42,7 @@ export const AIMS = Object.freeze({
   'buthrotum-43': ['A colony nobody wanted', aim('Live with the townspeople', 'people', 65, 'council', 65), aim('Fish, cattle and the crossing', 'sold', 300, 'coins', 4500)],
   'aleria-81': ['Old soldiers, new farms', aim('Make farmers of them', 'homes', 4, 'grain', 4500), aim('A river port that pays', 'sold', 300, 'works', 12)],
   'equestris-45': ['A horse before every plough', aim('Settle the riders', 'homes', 4, 'grain', 4500), aim('Carry for both ends of the lake', 'sold', 300, 'works', 12)],
+  'muranum-132': ['A village on a great road', aim('Settle the ploughmen', 'homes', 4, 'grain', 4200), aim('Live off the road', 'sold', 260, 'works', 10)],
   'agyrium-73': ['After the tithe collectors', aim('Keep something back', 'grain', 4500, 'coins', 5000), aim('Let nobody leave his farm', 'distributed', 1000, 'people', 65)],
 });
 /** A town that nobody planned has the aims of any new colony. */

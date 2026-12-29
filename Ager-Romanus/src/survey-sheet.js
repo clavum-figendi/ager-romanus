@@ -96,14 +96,16 @@ export function sheet(seed) {
      * A planned town: `cols`×`rows` blocks (insulae) of `bw`×`bh` lots with streets between and a street inside the
      * walls all round. `shape(x, y)` may cut the plan to the ground (a hilltop, a headland). The forum takes the block
      * `forum: [col, row]`: the forum building in its middle and the lots round it left open as its square.
+     * A place that grew by itself has `lanes` instead: lines that take the place of the grid.
      * Returns the town for placing works: { x0, y0, x1, y1, lots, fronts, blocks, gate(side, at) }.
      */
-    town({ x, y, cols, rows, bw = 3, bh = 3, forum = [cols >> 1, rows >> 1], shape = null, ground = 'grass' }) {
+    town({ x, y, cols, rows, bw = 3, bh = 3, forum = [cols >> 1, rows >> 1], shape = null, ground = 'grass', lanes = null }) {
       const x1 = x + cols * (bw + 1), y1 = y + rows * (bh + 1), ok = (u, v) => !shape || shape(u, v), lots = [], blocks = [];
       for (let v = y - 1; v <= y1 + 1; v++) for (let u = x - 1; u <= x1 + 1; u++) if (inside(u, v) && ok(u, v) && land[id(u, v)] !== WATER) { land[id(u, v)] = LAND.indexOf(ground); }
+      for (const lane of lanes ?? []) s.road(...lane);
       for (let v = y; v <= y1; v++) for (let u = x; u <= x1; u++) {
         if (!inside(u, v) || !ok(u, v) || land[id(u, v)] === WATER) continue;
-        const street = (u - x) % (bw + 1) === 0 || (v - y) % (bh + 1) === 0;
+        const street = lanes ? road[id(u, v)] : (u - x) % (bw + 1) === 0 || (v - y) % (bh + 1) === 0;
         urban[id(u, v)] = 1;
         if (street) road[id(u, v)] = 1; else lots.push([u, v]);
       }
