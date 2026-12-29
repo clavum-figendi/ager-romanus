@@ -36,6 +36,8 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
 * Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`).
 * A page has one name and one sign, whoever opens it: `TOWN_HUBS`, `CIVIC_HUBS` and `LOOSE_PAGES` in `main.js` are read by the tabs, the title and the finder. A thing on the map has one name and one sign too: `parcel-name.js`, `workIcon`.
+* A link to a page is a button with `data-panel` and the name that `pageTitle` gives it. The style sheet adds the arrow; none is written.
+* A card beside the map has the same parts at every scale: `.portrait`, `.ins-head`, `.facts`, `.ins-actions`, and `.more` for what is folded (`updateInspector` and `showAtlasPlace` in `main.js`, `hinterland-ui.js`).
 * Every heading of a page carries a sign, given by its words in `heading-signs.js` after the page is drawn. A new heading gets a line there.
 * What looks alike does alike, in the town, in the street and in a scene. The colours and shapes are named at the head of `styles.css`: `--do` is an order (`.cta`, `.primary`), `--chosen` whatever has been picked, `--plate-bg` with `--plate-edge` whatever floats over a picture, `--frame` and `--head` a page laid over the game, `--r` the corner of whatever is pressed. `planHead` in `stage-plan.js` makes the head of a plan for a scene. `sceneTool` makes a tool at the edge of one, and the way out of it says “Back to the town”, with the sign `city`.
 * A reason that holds for a whole group is given once, over the group, not under each button.

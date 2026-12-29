@@ -6,8 +6,9 @@ test('an accepted order is confirmed in words of its own, or in those that stood
   assert.equal(doneWords(w, { type: 'tax', rate: 7 }), 'The tax stands at 7 in the hundred.');
   assert.equal(doneWords(w, { type: 'settlement.exports', enabled: false }), 'The surplus stays in the town.');
   assert.match(doneWords(w, { type: 'build', building: 'well', tile: 0 }), /: work begins\.$/);
+  assert.equal(doneWords(w, { type: 'society.landSale', estate: 3, buyer: 'g3', offer: 120 }), `${w.estates[3].name} belongs to your family.`);
   assert.equal(doneWords(w, { type: 'polity.unheard' }, 'Leave it to Philo'), 'Done: leave it to Philo.'); assert.equal(doneWords(w, { type: 'polity.unheard' }), 'Done.');
-  for (const c of [{ type: 'furrow', estate: 0 }, { type: 'field', estate: 999 }, { type: 'construction.set', tile: 0, priority: 3, crew: 0 }, { type: 'realm.garrison', size: 0 }]) assert.doesNotMatch(doneWords(w, c), /undefined|NaN|\[object/);
+  for (const c of [{ type: 'furrow', estate: 0 }, { type: 'field', estate: 999 }, { type: 'society.lease', estate: 2 }, { type: 'logistics.crop', estate: 1, crop: 'barley' }, { type: 'logistics.purchaseProduct', estate: 1 }, { type: 'logistics.extract', tile: 0, workers: 4 }, { type: 'construction.set', tile: 0, priority: 3, crew: 0 }, { type: 'realm.garrison', size: 0 }]) assert.doesNotMatch(doneWords(w, c), /undefined|NaN|\[object/);
 });
 test('an answer without a deed has no line of its own for it', () => {
   const w = startCampaign('cosa-218'), a = { title: 'Set down for another day', did: '', said: 'Today is full.', name: '', heard: '', price: '', vote: null };

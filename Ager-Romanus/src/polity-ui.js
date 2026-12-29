@@ -41,7 +41,6 @@ import { deedsIn, knownFor, leaving, likelyNext, monthlyLines, purse } from './p
 import { KNOWN } from './polity/renown.js';
 import { breadAnswers, reckoning } from './polity/bread.js';
 import { reasonsFor } from './polity/reasons.js';
-import { fromFarms } from './polity/muster.js';
 import { raidPanel } from './raid-ui.js';
 import { businessPanel } from './business-ui.js';
 import { outside, pleads, roman } from './polity/petitions.js';

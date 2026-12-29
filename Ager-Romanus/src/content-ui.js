@@ -1,5 +1,5 @@
 import {ContentManager} from './content-manager.js';
-import {escapeHTML as e,number as n,shown,sourceLinks} from './view.js';
+import {escapeHTML as e,number as n,sourceLinks} from './view.js';
 import {assetImageURL} from './asset-view.js';
 import {bundledContent} from './bundled-content.js';
 import {SICILY_ID} from './provincial-scenario.js';

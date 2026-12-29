@@ -7,7 +7,7 @@ import {watchPanel} from './civic-ui.js';
 import {responseStrength} from './settlement-world.js';
 import { menAgainst } from './battle.js';
 import { ico } from './icons.js';
-import { defenceOf, difficultyOf, strictInformation, LIVESTOCK_CAPS, MULE_PRICE, MAX_MULES, PESTILENCES } from './settlement-world.js';
+import { defenceOf, strictInformation, LIVESTOCK_CAPS, MULE_PRICE, MAX_MULES, PESTILENCES } from './settlement-world.js';
 
 import { escapeHTML as esc, supplyBar as bar } from './view.js';
 import { townOf } from './towns.js';
