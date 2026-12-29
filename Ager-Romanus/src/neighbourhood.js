@@ -11,10 +11,10 @@ const INSTEAD = Object.freeze({
   'alba-fucens': { Roma: 'Amiternum' },               // the Sabine town beyond the pass
 });
 /** Neighbours that only a ship can reach. */
-const OVERSEA = Object.freeze({ palma: ['Ebusus', 'Tarraco'], carteia: ['Tingis'], brundisium: ['Apollonia'] });
+const OVERSEA = Object.freeze({ buthrotum: ['Corcyra'], aleria: ['Populonium', 'Olbia'], palma: ['Ebusus', 'Tarraco'], carteia: ['Tingis'], brundisium: ['Apollonia'] });
 /** Residents, in the scale of the campaign: one great city, a town, a small place, a village. Orders of size are inferred, the numbers invented. */
 const SIZE = Object.freeze({ city: 3600, town: 1600, small: 700, village: 180 });
-const RANK = Object.freeze({ Tarentum: 'city', Capua: 'city', Neapolis: 'city', Massalia: 'city', Gades: 'city', Athens: 'city', Syracuse: 'city', Utica: 'city', Patavium: 'city', Tarraco: 'town', Argos: 'town', Patrae: 'town', Malaca: 'town', Corduba: 'town', Tingis: 'town', Apollonia: 'town', Ariminum: 'town', Cremona: 'town', Nuceria: 'town', Cumae: 'town', Catina: 'town', Henna: 'town', Tolosa: 'town', Vienna: 'town', Bibracte: 'town', Amisus: 'town', 'Heraclea Pontica': 'town', Amaseia: 'town', Emporiae: 'town', Vulci: 'town', 'Hippo Diarrhytus': 'town', Rusellae: 'small', Clastidium: 'village', Ficana: 'village', Telamon: 'village', Laurentum: 'village', Fregenae: 'small', Lavinium: 'small', Bocchoris: 'small', 'Vicus Superior': 'village', 'Pagus Silvanus': 'village' });
+const RANK = Object.freeze({ Tarentum: 'city', Capua: 'city', Neapolis: 'city', Massalia: 'city', Gades: 'city', Athens: 'city', Syracuse: 'city', Utica: 'city', Patavium: 'city', Tarraco: 'town', Argos: 'town', Patrae: 'town', Malaca: 'town', Corduba: 'town', Tingis: 'town', Apollonia: 'town', Ariminum: 'town', Cremona: 'town', Nuceria: 'town', Cumae: 'town', Catina: 'town', Henna: 'town', Tolosa: 'town', Vienna: 'town', Bibracte: 'town', Amisus: 'town', 'Heraclea Pontica': 'town', Amaseia: 'town', Emporiae: 'town', Pisae: 'town', Mutina: 'town', Heraclea: 'town', Consentia: 'town', Carales: 'town', Olbia: 'town', Mariana: 'town', Venicium: 'village', Corcyra: 'city', Ambracia: 'town', Vulci: 'town', 'Hippo Diarrhytus': 'town', Rusellae: 'small', Clastidium: 'village', Ficana: 'village', Telamon: 'village', Laurentum: 'village', Fregenae: 'small', Lavinium: 'small', Bocchoris: 'small', 'Vicus Superior': 'village', 'Pagus Silvanus': 'village' });
 export function renameNeighbours(w) { const swap = INSTEAD[w.geography?.placeId]; if (swap) for (const n of w.neighbors) if (swap[n.name]) n.name = swap[n.name]; }
 /** A crossing at a coaster’s forty kilometres a day, with a day to load; a pack track at twenty-five. */
 const crossing = km => Math.ceil(km / 40) + 1, packTrack = km => Math.ceil(km / 25) + 1;
@@ -35,7 +35,7 @@ const WAY = Object.freeze({
   ostia: { land: 1 },
   generated: { land: 4 }, 'generated-spain': { sea: TOWNS['tarraco-218'].harbour, after: 1, overland: TOWNS['tarraco-218'].romeDays }, 'generated-sicily': { land: 3, sea: { at: [15.09, 37.5], via: ['messina', 'pachynus'] }, after: 1 },
   agyrium: { land: 3, sea: { at: [15.09, 37.5], via: ['messina', 'pachynus'] }, after: 1 },
-  palma: { sea: TOWNS['palma-123'].harbour, after: 1 }, carthage: { sea: TOWNS['carthage-122'].harbour, after: 1 }, sinope: { sea: TOWNS['sinope-45'].harbour, after: 1 }, corinth: { sea: TOWNS['corinth-44'].harbour, after: 1 },
+  palma: { sea: TOWNS['palma-123'].harbour, after: 1 }, carthage: { sea: TOWNS['carthage-122'].harbour, after: 1 }, sinope: { sea: TOWNS['sinope-45'].harbour, after: 1 }, corinth: { sea: TOWNS['corinth-44'].harbour, after: 1 }, turris: { sea: TOWNS['turris-41'].harbour, after: 1 }, buthrotum: { sea: TOWNS['buthrotum-43'].harbour, after: 1 }, aleria: { sea: TOWNS['aleria-81'].harbour, after: 1 },
   tarraco: { sea: TOWNS['tarraco-218'].harbour, after: 1, overland: TOWNS['tarraco-218'].romeDays }, carteia: { sea: TOWNS['carteia-171'].harbour, after: 1, overland: TOWNS['carteia-171'].romeDays }, narbo: { sea: TOWNS['narbo-118'].harbour, after: 1, overland: TOWNS['narbo-118'].romeDays },
   ...Object.fromEntries(Object.values(TOWNS).filter(t => t.italy || t.place === 'lugdunum').map(t => [t.place, { land: t.romeDays }])),
 });

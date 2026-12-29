@@ -134,7 +134,9 @@ export function sheet(seed) {
       work[i] = type; road[i] = 0; land[i] = ground !== null ? LAND.indexOf(ground) : type === 'farm' ? FIELD : land[i] === HILL ? HILL : GRASS; held[i] = 1;
       return true;
     },
-    free: (x, y) => inside(x, y) && !work[id(x, y)] && !road[id(x, y)] && !estate[id(x, y)] && land[id(x, y)] !== WATER,
+    /** Keeps parcels clear of everything else set out: the rest of a work larger than one parcel. */
+    hold(...points) { for (const [x, y] of points) held[id(x, y)] = 1; return s; },
+    free: (x, y) => inside(x, y) && !held[id(x, y)] && !work[id(x, y)] && !road[id(x, y)] && !estate[id(x, y)] && land[id(x, y)] !== WATER,
     /** The free land parcel nearest to a point that passes `test`, or null. */
     nearest(px, py, test = () => true, reach = 40) {
       let best = null, bestD = Infinity;

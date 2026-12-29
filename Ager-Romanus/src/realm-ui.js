@@ -23,7 +23,7 @@ import { escapeHTML as esc, personHTML, dayLabel, familyOf, number as n, whereab
 import { greekCity, sitsIn, houseRunner, mayStand, standing, ageOf, incolae, enrolLeave, ENROL_FEE, civicStatus, feriaeAhead, termStart, SACRA, SACRA_COST, SACRA_DAYS, FERIAE, MAJORITY, OFFICE_AGE, SERVICE_YEARS, SERVICE_COST, DOWRY, BRIDE_AGE, ADOPTION, ALLIANCE_YEARS, PER_MAGISTRATUM, successorOrder, SERVED_AGE } from './house.js';
 import { appointed } from './civic-year.js';
 import { HOUSE, officeDef, personOf, phaseOf, recordOf, settles, titleIn, titleOf } from './polity/state.js';
-import { askInstead } from './ask-instead.js';
+import { askInstead, purposeFor } from './ask-instead.js';
 import { eligible, nextPoll, yourCandidate } from './polity/government.js';
 import { feeling, standingWord, tie } from './polity/people.js';
 import { institutionalProfile } from './republican-governance.js';
@@ -62,11 +62,12 @@ export const setRealmTab = t => { if (REALM_TABS.some(([id]) => id === t)) tab =
  * somebody else is not drawn at all: the page says once whose it is, and how he is asked (`OTHERS`, see realmPanel and census).
  */
 function button(w, cmd, attributes, inner, cls, v = validateCommand(w, cmd)) {
-  if (!v.ok && w.constitution && ['NO_OFFICE', 'NO_DECREE', 'ENVOYS'].includes(v.code)) { if (!OTHERS.has(v.message)) OTHERS.set(v.message, cmd); return ''; }
+  if (!v.ok && w.constitution && ['NO_OFFICE', 'NO_DECREE', 'ENVOYS'].includes(v.code)) { if (!OTHERS.has(v.message)) OTHERS.set(v.message, new Map()); const ways = OTHERS.get(v.message), purpose = purposeFor(w, cmd); if (!ways.has(purpose)) ways.set(purpose, cmd); return ''; }
   return `<button class="${cls} with-ico" ${attributes} ${v.ok ? '' : `disabled title="${esc(v.message ?? v.code)}" data-tip="${esc(v.message ?? v.code)}"`}>${inner}</button>${v.ok || !w.constitution ? '' : `<small class="pl-why">${esc(v.message ?? v.code)}</small>`}`;
 }
+/** For each reason why something is not yours: one order for each decree that would open it. */
 let OTHERS = new Map();
-const othersBusiness = w => [...OTHERS].map(([why, cmd]) => { const way = askInstead(w, cmd); return `<div class="pl-others"><p>${ico('council', 20)} ${esc(way ? why.replace(/ Ask [^.]+ to bring it\.$/, '') : why)}</p>${way}</div>`; }).join('');
+const othersBusiness = w => [...OTHERS].map(([why, ways]) => { const way = [...ways.values()].map(cmd => askInstead(w, cmd)).join(''); return `<div class="pl-others"><p>${ico('council', 20)} ${esc(way ? why.replace(/ Ask [^.]+ to bring it\.$/, '') : why)}</p>${way}</div>`; }).join('');
 function act(w, cmd, icon, label, cls = 'secondary') {
   // Business carried by an envoy shows the days the road takes, there and back.
   const v = validateCommand(w, cmd), days = ERRANDS.includes(cmd.type) ? errandDays(w, cmd) : 0;
@@ -165,12 +166,14 @@ function arms(w, r, t) {
   const legend = parts.map(([k, v], i) => `<span><i style="background:${SWATCH[i % SWATCH.length]}"></i>${name(k)} ${v}</span>`).join('');
   const on = (until, label) => until > w.day ? `<b class="rl-badge">${label}: ${tally(until - w.day, 'days')}</b>` : '';
   const repute = world.repute, seen = visibleDefence(w), cap = sallyCap(w);
+  // A slider without its button would ask for something and do nothing.
+  const send = t && button(w, { type: 'settlement.sally', men: 0 }, 'data-action="realm-sally"', `${ico('military', 18)}${t.sally ? 'Change the men sent out' : 'Send them out'}`, 'cta');
   const band = t ? `<article class="rl-band">
      <div class="rl-band-head">${ico(t.from === 'sea' ? 'trireme' : 'military', 34)}<div><strong>${esc(t.kind.replace(/^[a-z]/, c => c.toUpperCase()))}, ${t.strength} strong, making for ${esc(targetOf(w, t))}</strong>
       <small>${tally(t.arrives - w.day, 'days')} away. ${field ? 'Out in the territory your towers and walls do not reach them: only men you send out, or a mustered militia, can stand in their way.' : t.target === 'coast' ? 'They will come in from the sea. Warships, a garrison and men on the shore can meet them.' : 'They mean to strike the town itself. Everything in the bar stands against them.'}</small></div></div>
-     ${t.prepared === 'tribute' ? '<p class="rl-note">They have been paid to stay away.</p>' : `<label class="rl-slider">Send men to meet them <input id="realm-sally" type="range" min="0" max="${cap}" step="5" value="${t.sally}" oninput="this.nextElementSibling.textContent=this.value"><output>${t.sally}</output></label>
+     ${t.prepared === 'tribute' ? '<p class="rl-note">They have been paid to stay away.</p>' : `${send && `<label class="rl-slider">Send men to meet them <input id="realm-sally" type="range" min="0" max="${cap}" step="5" value="${t.sally}" oninput="this.nextElementSibling.textContent=this.value"><output>${t.sally}</output></label>`}
      <small>Up to ${cap}: the garrison and a quarter of the working hands. They leave their work until the band is met. ${met ? 'Of those struck down in the fight one in three is killed.' : 'If they win, a man falls for every twelve of the enemy; if they lose, a third of them.'}</small>
-     ${button(w, { type: 'settlement.sally', men: 0 }, 'data-action="realm-sally"', `${ico('military', 18)}${t.sally ? 'Change the men sent out' : 'Send them out'}`, 'cta')}`}
+     ${send}`}
     </article>` : '';
   return `<h3>${ico('shield', 22)}${met ? `${tally(total, 'men')}` : `Defence ${total}`}${t ? ` against ${t.strength}` : ''}${t ? ` at ${esc(targetOf(w, t))}` : ''}</h3>
     <svg class="rl-defence" viewBox="0 0 ${W} ${t ? 52 : 34}" role="img" aria-label="Defence ${total}${t ? `, threat ${t.strength}` : ''}"><rect x="0" y="8" width="${W}" height="22" fill="#e2d6b9" rx="4"/>${segs}${marker}</svg>
@@ -222,12 +225,13 @@ function peoples(w, r) {
 // ── Gods ──────────────────────────────────────────────────────────────────
 function gods(w, r) {
   const defs = getBuildings(w), temples = w.map.tiles.filter(t => defs[t.building?.type]?.role === 'temple' && t.building.progress === 100 && !r.dedications.some(d => d.tile === t.id));
-  const select = temples.length ? `<label class="rl-pick">${ico('temple', 20)}Temple to dedicate <select id="realm-temple">${temples.map(t => `<option value="${t.id}">${esc(defs[t.building.type].name)}, ${whereabouts(w.map, t)}</option>`).join('')}</select></label>` : `<p class="rl-note">${ico('info', 16)}Build a temple to dedicate it to a god.</p>`;
+  const pick = temples.length ? `<label class="rl-pick">${ico('temple', 20)}Temple to dedicate <select id="realm-temple">${temples.map(t => `<option value="${t.id}">${esc(defs[t.building.type].name)}, ${whereabouts(w.map, t)}</option>`).join('')}</select></label>` : `<p class="rl-note">${ico('info', 16)}Build a temple to dedicate it to a god.</p>`;
   const tiles = GOD_IDS.map(g => {
     const d = r.dedications.find(x => x.god === g), def = godOf(w, g), cmd = { type: 'realm.dedicate', tile: temples[0]?.id ?? 0, god: g }, v = validateCommand(w, cmd);
     return `<article class="rl-god${d ? ' lit' : ''}">${ico(g, 40)}<strong>${esc(def.name)}</strong><small>${esc(def.gift)}</small>
       ${d ? `<b class="rl-badge">Its temple stands ${whereabouts(w.map, w.map.tiles[d.tile])}</b>` : w.constitution && !temples.length ? '' : button(w, cmd, `data-action="realm-dedicate" data-god="${g}"`, 'Dedicate', 'secondary', temples.length && v.code === 'TEMPLE' ? { ok: true } : v)}</article>`;
   }).join('');
+  const select = temples.length && !tiles.includes('data-action="realm-dedicate"') ? '' : pick;
   const vow = r.vow ? act(w, { type: 'realm.vow', act: 'fulfil' }, 'vow', `Pay the vow · 300 (due ${soon(r.vow.due - w.day)})`, 'cta') : act(w, { type: 'realm.vow', act: 'make' }, 'vow', 'Vow games for the town’s safety');
   return `${greekCity(w) ? `<article class="rl-card rl-wide">${ico('auspices', 30)}<strong>The city’s feasts</strong><small>The city keeps its own gods’ days, and the Roman feasts are none of its business. Each year it sacrifices and holds games for Heracles and for Iolaus (Diodorus 4.24); with all Sicily it keeps the festivals of Demeter and Kore, when the grain ripens and at the sowing (Diodorus 5.4). The council calls the gathering for the two goddesses from the Petitions tab.</small></article>` : sacra(w, r)}<p class="rl-note">${ico('info', 16)}A cult is known by what its people do. Whether the gods are pleased, nobody can tell you.</p>${select}<div class="rl-gods">${tiles}</div>
     <article class="rl-card rl-wide">${ico('vow', 30)}<strong>A public vow</strong><small>In danger the magistrate may vow games and a gift to the gods before the people. The town takes heart; an unpaid vow turns the priests against you after a year.</small>${vow}</article>`;

@@ -50,6 +50,15 @@ const HEIRS = {
   // Caesar ordered both colonies and was killed on the Ides of March 44; his heir took up his clients and colonies.
   // He was named Augustus in January 27 and outlived the Republic; the line is not carried past him.
   'corinth-44': [[44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
+  'turris-41': [AUGUSTUS],
+  // L. Apustius fell before Patara in 190 (Livy 37.16.12). M. Lepidus, chief priest and six times first of the senate, died in 152 (Livy, Periochae 48).
+  'copia-193': [[190, null, 'Lucius Apustius Fullo has fallen in Lycia, in a skirmish outside the gates of Patara.']],
+  'luna-177': [[152, null, 'Marcus Aemilius Lepidus, the chief priest, has died at Rome. He asked for a plain funeral.']],
+  // Plotius was proscribed at the end of 43 (Pliny 13.25).
+  'buthrotum-43': [[43, null, 'Lucius Plotius Plancus was on the lists. He was found near Salernum and killed.', 290]],
+  // Sulla died in 78 (Appian, Civil Wars 1.105; Plutarch, Sulla 37). Faustus, still a child then, was killed after Thapsus in 46 (Suetonius, Caesar 75).
+  // New settlers came under Caesar, as the colony’s later title Iulia shows; that he took over its patronage is inferred.
+  'aleria-81': [[78, 'Faustus Cornelius Sulla', 'Lucius Cornelius Sulla has died at his house by Cumae. His colonies pass to his son Faustus, who is still a boy.'], [46, 'Gaius Julius Caesar', 'Faustus Sulla fought on the losing side in Africa and has been killed. The colony looks to Caesar now, like everybody else.'], [44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
   'carthage-122': [[44, 'Gaius Julius Caesar', 'Caesar has ordered Carthage founded again. The colony is his.'], [44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
 };
 const PRAENOMINA = ['Gaius', 'Lucius', 'Marcus', 'Publius', 'Quintus', 'Gnaeus', 'Titus', 'Aulus'];

@@ -26,11 +26,16 @@ const SINGLE = {
   oscan: [['Pakis', 'Statis', 'Trebis', 'Numis', 'Maras'], ['Vibia', 'Statia', 'Ovia']],
 };
 /** Whose names the earlier inhabitants of each place bear. */
-const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'greek', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek' });
+const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'greek', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek', luna: 'etruscan', copia: 'greek', turris: 'punic', buthrotum: 'greek', aleria: 'etruscan' });
 /** A name such as people of that tongue bear: used for those who are named once and never met. */
 export function localName(w, tongue, key) {
   const r = (k, n) => roll(w, `${key}-${k}`, 0, n); if (tongue === 'latin') return `${LATIN.first[r('first', LATIN.first.length)]} ${LATIN.family[r('family', LATIN.family.length)]}`;
   const list = SINGLE[tongue][0]; return list[r('name', list.length)];
+}
+/** The name over a shop door: a free man of the place or of the settlers, a freedman with his master’s names before his own, or a slave with one. */
+export function strangerName(w, key, stands) {
+  const local = greek(w) || recordOf(w).status === 'command-post' || roll(w, `${key}-local`, 0, 4) === 0, one = () => FREED[roll(w, `${key}-one`, 0, FREED.length)];
+  return stands === 'slave' ? one() : local ? localName(w, greek(w) ? 'greek' : NATIVE[w.geography?.placeId] ?? 'oscan', key) : `${localName(w, 'latin', key)}${stands === 'freed' ? ` ${one()}` : ''}`;
 }
 /** Farms where no Roman has marked out land are called after those who work them. Twenty different names from any list of five or more. */
 const LIE = ['by the stream', 'on the terrace', 'at the ford', 'under the oaks'];

@@ -2,7 +2,7 @@
 // needs it today, 0 to 25; `works` the kinds of building a works decree covers. All amounts are game values.
 import { waterOf } from '../water-measure.js';
 import { builtTiles, functioning } from '../built.js';
-import { roleTable } from '../content.js';
+import { getBuildings, roleTable } from '../content.js';
 import { yearNow } from './state.js';
 
 const standing = (w, roles) => { const table = roleTable(w); let n = 0; for (const t of builtTiles(w)) if (roles.includes(table.get(t.building.type)) && functioning(t)) n++; return n; };
@@ -29,7 +29,7 @@ export const PURPOSES = Object.freeze({
   trade: p('works', 'Market and stores', 'Stalls, store-houses and landing places.', 380, 300, { traders: 16, landed: 8, freed: 8, labourers: 4 }, { works: ['market', 'macellum', 'granary', 'landing', 'harbor', 'emporium', 'shipyard', 'warehouse', 'fishery'], need: w => !standing(w, ['market', 'macellum']) || !standing(w, ['granary']) ? 22 : 0 }),
   walls: p('works', 'Walls and towers', 'Stone or earth, and a place to stand on it.', 420, 300, { veterans: 14, old: 8, landed: 4, soldiers: 14, labourers: -2 }, { works: ['wall', 'tower', 'barracks', 'firewatch'], need: w => w.settlement.world.threats.length ? 24 : w.living.war && !standing(w, ['wall', 'tower']) ? 16 : 0 }),
   temple: p('works', 'Temples and public halls', 'A house for a god or for the town’s business.', 520, 360, { women: 12, landed: 8, veterans: 4, labourers: 4, traders: -4 }, { works: ['temple', 'forum', 'basilica', 'curia', 'comitium', 'theatre', 'shrine', 'monument', 'necropolis'], need: w => standing(w, ['temple']) ? 0 : 14 }),
-  yards: p('works', 'Public yards and pits', 'Woodcutters and quarrymen paid by the month, so that the town and those who build houses have timber and stone.', 240, 360, { landed: 6, labourers: 10, traders: 8, new: 8, tenants: 4 }, { works: null, need: w => w.timber < 40 || w.stone < 40 ? 16 : 0 }),
+  yards: p('works', 'Public yards and pits', 'Woodcutters and quarrymen paid by the month, so that the town and those who build houses have timber and stone. Or one pit, workshop or shop that the town builds.', 240, 360, { landed: 6, labourers: 10, traders: 8, new: 8, tenants: 4 }, { works: null, need: w => w.timber < 40 || w.stone < 40 ? 16 : 0 }),
   plots: p('lease', 'Mark out plots', 'Surveyors, stones and a list of names.', 120, 180, { new: 24, veterans: 14, tenants: 10, labourers: 10, old: -18, landed: -12 }, { need: w => w.country.some(d => d.households.waiting > 0) ? 14 : 0 }),
   rents: p('lease', 'Let the public land', 'Pasture and lots at a yearly rent, five years at most.', 20, 360, { landed: 10, old: 6, traders: 6, tenants: -4 }, { need: () => 12 }),
   measures: p('market', 'Stalls and measures', 'One set of measures, a fee for each stall, and somebody to look at the scales.', 60, 360, { labourers: 8, smallholders: 8, traders: -4 }, { need: () => 8 }),
@@ -53,4 +53,6 @@ const sumHouseholds = d => Object.values(d.households).reduce((a, b) => a + b, 0
 export const purposesOf = affair => Object.keys(PURPOSES).filter(id => PURPOSES[id].affair === affair);
 /** The purpose a building falls under. */
 export function purposeOfWork(w, type) { const role = roleTable(w).get(type) ?? type; return Object.keys(PURPOSES).find(id => PURPOSES[id].works?.includes(role)) ?? 'yards'; }
+/** The kinds of building a decree may be spent on, or null where it is for something else. The yards take whatever no other purpose names: pits, quarries, workshops and shops. */
+export const worksOf = (w, purpose) => PURPOSES[purpose].affair !== 'works' ? null : PURPOSES[purpose].works ?? [...new Set(Object.values(getBuildings(w)).filter(d => d.placeable && purposeOfWork(w, d.role) === purpose).map(d => d.role))];
 export { poorFood, standing, sumHouseholds, yearNow };

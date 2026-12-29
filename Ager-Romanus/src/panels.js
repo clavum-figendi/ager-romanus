@@ -149,6 +149,7 @@ const HOWTO={
   ]],
   ['The world outside',[
    ['region','Next door','Each neighbour has somebody who speaks for it, a rival, and a wish. Learn them, keep your word, and they will help you in a bad year.','region','order:polity.neighbour'],
+   ['market','Shops of the townspeople','People open taverns, bakeries, kilns and presses with their own money, and houses near them grow. Leave empty plots along the streets. You can also set up one of your freed people, and a third of what the shop makes is yours.','resources','thing:shops'],
    ['ship','Your own trade','Lend on somebody’s voyage, take up to a third of a cargo, or let one of your people run a small ship or a string of mules. A loan is lost with the ship, and a share is as good as the sale.','business','thing:trade'],
    ['amphora','Contracts for your house','Somebody lets a work, and you may bid for it: a price, a day, a surety. Then you find lime and hands, and somebody comes with a plumb line. Whoever lets a work, approves it or pays for it cannot bid.','business','thing:contract'],
    ['rome','Rome','Rome is as far away as it was. You need letters from the town, a man to bring you in, and time to wait.','realm:rome','bar:rome'],

@@ -60,6 +60,44 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 * A name from an extension can no longer put markup into the page of the wider world.
 * In the other languages offices, groups and lists of names keep their words inside a sentence, and a hundred and fifty sentences that stayed in English are translated.
 
+## 5.2.0 · Gladiators, knucklebones, flashing fingers
+
+Three more pastimes on the title page, under “Games and pastimes”. They have nothing to do with a campaign yet.
+
+* **Gladiators** (*munus gladiatorium*) at a funeral in the forum. Take a sword as Samnite, Gaul or Thracian: strike, hold for a heavy blow, raise the shield at the last moment, shove, and mind your breath. Or give the show: match six men in three pairs, and say what becomes of the beaten.
+* **Knucklebones** (*tali*) for coins, with the only money rules that survive: a dog or a six pays into the middle, Venus takes it all. At home at the Saturnalia, or in a back room, where there may be a knock at the door.
+* **Flashing fingers** (*digitis micare*): show a hand and call the sum of both. Better opponents read your habits. In the dark you have only each other’s word, and a lamp.
+* The page of pastimes now has two groups: before a crowd, and at a table. Everything is there in all seven languages.
+* Every rule says whether it is attested, inferred or invented. **Three pebbles** now says that Ovid, its only witness, wrote a generation after the Republic.
+* What somebody says across the table is translated as well; it was half in English.
+* On the web the code of the 3D scenes is fetched when one is opened, so the title page has less to load than in 5.1.
+
+## 5.1.0 · Open for business
+
+Until now nobody in the town opened a shop unless you or the council built it, and without wine, oil and tiles on sale no house grew beyond the second of its four steps.
+
+* **Townspeople open shops with their own money**: taverns, mill-bakeries (from 171 BCE), clay pits, potters’ kilns, wine and olive presses, weavers and schoolrooms. Somebody does it where houses go without, where a plot of the town’s on a street is free, and where the money is there: his own, or that of a landed family behind its freedman or its slave. A shop that brings nothing for more than a year is shut, and the plot goes back to the town.
+* **Traders bring what sells**: salt, wine, oil, cloth and roof tiles, first from the farms round about and then by road and ship, on real carts and at their own cost. What they have over goes abroad. The town’s chest no longer buys everybody’s salt.
+* **Houses grow, and not all of them.** The better houses have to be paid for, builders manage one or two a month, and the houses by the forum come first. About one house in four can be a fine one. A house is no longer given up because the wine was late for a month.
+* **The town has the rent** of two coins a month for each plot. If the letting of public land is your business, somebody comes to you now and then: let it, give it away, send him further out, or refuse.
+* **Your freed people can keep a real shop.** “Your estate” shows what the town goes without, the plot and the price. The shop then stands on the map, and a third of what it really earns is yours. The front room of a house is still to be had for 100 coins.
+* “Works & trades” lists every shop, its keeper, its customers and what keeps it idle, and says why nobody opens what is still missing. The card of a shop on the map says the same.
+* Olives no longer grow at Placentia, Aquileia and Lugdunum, nor vines at Lugdunum: there oil and wine come by road and river. Before 171 BCE there is a flour mill, not a bakery, among the trades for your freed people.
+* Campaigns that you have begun take all this up when they are loaded.
+* Several notices, such as “Tavern completed”, are now translated in all languages.
+
+## 5.0.3 · Twenty buildings return
+
+* **Twenty buildings are back in the building menu and in Find**: quarry, woodcutters, mine, smithy, pasture, healer’s house, clay pit, potter’s kiln, wine press, olive press, weavers, salt pans, mill-bakery, tavern, tannery, armourer, garum vats, bronze foundry, dyers and inn. Since 4.5.0 the menu had left them out in every town, although a decree for public yards and pits still covered them.
+* You can also ask for one of them on a plot of your choice. It is then put up there by whoever sees to public works, or waits for you if that is your office. Men paid by the month under the same heading do not stand in the way, and each decree pays for its own work.
+* A building that cannot stand anywhere says why: “The town has one”, “No shore for it”, “Nothing to bridge here”. It said “Needs a decree”, whatever the reason.
+* A mason can be sent to a smithy or a quarry under the decree for public yards.
+* There are no salt pans on the Fucine lake, the Po or the Rhône.
+* “Gods & vows” no longer shows a list of temples that nobody can use, nor the page of arms a slider without its button. What you may ask for instead fits the matter: a vow or a dedication, not a festival; stores and landing places for a ship, not quarries.
+* What you ask for on the map stands in full at the top of the page.
+* With “Industry” back, the bar of works fits between the small map and the clock on narrow desks and tablets.
+* The pages, map cards, lenses and Find of 2.5, 3.5, 4.4 and 4.10 were compared with today’s in four towns. A new check keeps a list of everything that can be pressed, and fails when something goes missing.
+
 ## 5.0.2 · Leaves on the trees
 
 * Trees that you stand beside, in a scene, in the square of another town, at the races and round the platform, bear sprays of broad leaves, narrow ones, needles or scales by their kind. They were plain cards.

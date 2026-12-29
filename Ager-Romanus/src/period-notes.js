@@ -17,7 +17,12 @@ const plans={
  carthage:'The colony occupies ruins above the old Punic basins. Shelters and reused blocks represent a tentative settlement. The outline of the harbours does not imply a working Punic fleet.',
  palma:'The town faces the bay. Republican occupation beneath later Palma is difficult to map. Streets and allotments are especially uncertain.',
  sinope:'The colony inherits a Greek port on the neck of a peninsula. The two shores constrain movement. Interior streets simplify a much older city.',
- lugdunum:'The colony occupies the height above the Saône. River courses have shifted. The settlement begins before the great imperial monuments on Fourvière.'
+ lugdunum:'The colony occupies the height above the Saône. River courses have shifted. The settlement begins before the great imperial monuments on Fourvière.',
+ luna:'The shore lay about two kilometres further in than today, and the harbour lies under silt. The forum, theatre and amphitheatre at the site belong to later generations. The camp here is a hypothesis.',
+ copia:'The colony used part of the great Greek plan of Thurii. How much of it was inhabited in the first years is uncertain. The theatre and the baths at the site are later.',
+ turris:'No building of the first colony has been identified for certain. The bridge, the baths, the aqueduct and the wall came long after. The stone towers in the country are more than a thousand years older.',
+ buthrotum:'The theatre, the stoas and the sanctuary of Asclepius are older than the colony. The Roman forum, the aqueduct and the bridge came later. Where the first settlers lived is uncertain.',
+ aleria:'The wall along the south side is older than the colony. How much of it stood in 81 BCE, and what closed the other sides, is uncertain. The forum with its arcades, the two temples, the baths and the amphitheatre belong to later generations.'
 };
 export function planNote(w,painting=true){
  const site=w.geography?.placeId;

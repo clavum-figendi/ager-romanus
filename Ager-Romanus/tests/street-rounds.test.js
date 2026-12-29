@@ -53,7 +53,8 @@ test('every opening can be walked, step by step, with no change to the record', 
       for (const s of stops) {
         assert.ok(s.title && s.place && s.choices.length, id);
         try {
-          const target = arrangeMeeting(w, defs, s, ground);
+          // From where the walker stands, as the game asks it: the nearest field of Buthrotum lies across the water.
+          const target = arrangeMeeting(w, defs, s, ground, walker.info());
           assert.ok(target, id + ' ' + s.place);
           const h = happenings(w, defs).find(a => a.scene === 'meeting');
           assert.ok(h, id + ' ' + s.place);

@@ -95,8 +95,8 @@
       "licenseFile": "LICENSE",
       "acquisitionDate": "2026-12-26",
       "originalLocation": "assets/situations; per-file titles and SHA-256 in assets/situations/intake.json",
-      "generator": "tools/build-situation-sounds.mjs",
-      "modifications": "59 Ogg Vorbis recordings, embedded byte for byte: 19 town beds with a baked-in three-second loop overlap, 12 situation cues, 16 close-ups of work, 12 tactile selections. Edited, filtered and levelled before delivery. The town bed of Corinth is a mix of other recordings of the same pack. The lean build re-encodes them as Ogg Vorbis q1. GitHub Pages also serves the 59 matching MP3 encodes from the original pack on demand. Levels, times and triggers: src/sound-routing.js.",
+      "generator": "tools/build-situation-sounds.mjs and OpenAI Sound (five new town beds, 2026-12-28)",
+      "modifications": "64 Ogg Vorbis recordings, embedded byte for byte: 24 town beds with a baked-in three-second loop overlap, 12 situation cues, 16 close-ups of work, 12 tactile selections. Edited, filtered and levelled before delivery. The town bed of Corinth is a mix of other recordings of the same pack. The lean build re-encodes them as Ogg Vorbis q1. GitHub Pages also serves the 64 matching MP3 encodes on demand. Levels, times and triggers: src/sound-routing.js.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "aiMetadata": {
@@ -438,13 +438,13 @@
       "id": "art.illustrations",
       "source": "Original paintings of towns, campaign openings, lessons, works, events, Compendium subjects and character portraits",
       "author": "Ager Romanus contributors; AI generated",
-      "generator": "image generation; tools/build-plates.mjs; tools/build-city-media.mjs",
+      "generator": "image generation; tools/build-plates.mjs; tools/build-city-media.mjs and OpenAI Image Generation (2026-12-28)",
       "license": "MIT",
       "licenseUrl": "https://opensource.org/license/mit",
       "licenseFile": "LICENSE",
       "acquisitionDate": "2026-12-07",
       "originalLocation": "src/plates.js; assets/plates/*.webp; assets/city/art/card-*.webp, scene-*.webp, seal-*.webp, inscription-stone.webp; assets/city/art/portrait-*.webp",
-      "modifications": "Cut from larger sheets and paintings, cropped, scaled (plates 288x288, town views 627x627, wide scenes 720x400, seals 96x96) and encoded as WebP. Illegible lettering under one relief was painted over. Country portraits are role illustrations. Added Republican town views and wide scenes, sized to 627 × 627 and 720 × 400. Added 192 × 192 character portraits.",
+      "modifications": "Cut from larger sheets and paintings, cropped, scaled (plates 288x288, town views 627x627, wide scenes 720x400, seals 96x96) and encoded as WebP. Illegible lettering under one relief was painted over. Country portraits are role illustrations. Added Republican town views and wide scenes, sized to 627 × 627 and 720 × 400. Added 192 × 192 character portraits. Added plates and opening scenes for Luna, Copia (193 and 72 BCE), Turris Libisonis, Aleria and Buthrotum.",
       "redistributionPermission": true,
       "attributionRequired": true
     },
@@ -654,6 +654,20 @@
       "modifications": "None. Embedded in the single-file game as base64.",
       "redistributionPermission": true,
       "attributionRequired": true
+    },
+    {
+      "id": "audio.colony-score",
+      "source": "Five original instrumental pieces for Luna, Copia, Turris Libisonis, Aleria and Buthrotum",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "originalLocation": "assets/city/audio/{macra,five-beat-paean,three-pipes,two-horns,pelodes}.ogg",
+      "modifications": "All melodies invented. Filtered, levelled and encoded in Ogg Vorbis.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "generator": "OpenAI Sound",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "acquisitionDate": "2026-12-28"
     }
   ],
   "runtimeExternalAssets": [],

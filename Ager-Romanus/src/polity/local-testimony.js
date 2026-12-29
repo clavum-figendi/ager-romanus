@@ -31,6 +31,12 @@ const openings = {
   'corinth-44': ['surety', 'Many of the new colonists came from families of freedmen. A trader beginning again at Corinth may have little security beyond a friend’s word.', 'Strabo 8.6.23 on the origins of the colonists.'],
   'sinope-45': ['boundary', 'At Sinope the Roman colonists held only part of the city and its territory. Ask who crossed this ground before it was divided.', 'Strabo 12.3.11 on the division with the colonists.'],
   'lugdunum-43': ['cart', 'People driven from Vienna in Gaul took refuge where the Rhône and Saône meet. A sound cart could be a family’s livelihood.', 'Cassius Dio 46.50 on the displaced settlers and the foundation.'],
+  'luna-177': ['boundary', 'Three commissioners cut the lots at Luna on land taken from the Ligurians. The Pisans remember an older line, and somebody on each side can walk it.', 'Livy 41.13 on the settlement and 45.13 on the quarrel of 168.'],
+  'copia-193': ['boundary', 'A third of the land at Thurii was kept back for settlers who might come later. Somebody’s cattle are on it already.', 'Livy 35.9 on the land held in reserve.'],
+  'copia-72': ['surety', 'At Thurii the army of Spartacus let merchants come and go. A man who sold them iron may want a friend to answer for him afterwards.', 'Appian, Civil Wars 1.117 on the dealings at Thurii.'],
+  'turris-41': ['surety', 'Freed people are prominent in the inscriptions of Turris. A freedman’s word is good, and better with his old master’s beside it.', 'The inscriptions are later than the founding. Pliny, Natural History 3.85, on the colony.'],
+  'buthrotum-43': ['boundary', 'The land of Buthrotum was measured for settlers, and then its people were promised that no settlers would come. The lines and the promise are both still there.', 'Cicero, Letters to Atticus 16.16A.'],
+  'aleria-81': ['boundary', 'Among the Corsi a honeycomb in a tree belongs to whoever found it first, and nobody disputes it. The surveyors have drawn a line past the tree.', 'Diodorus 5.14 on the customs of the island.'],
   'palma-123': ['measure', 'Strabo tells of settlers brought across from Iberia. A familiar grain measure on one shore need not be familiar on the other.', 'Strabo 3.5.1. The early settlement chronology remains uncertain.'],
   'tarraco-218': ['cart', 'Gnaeus Scipio landed at Emporion and wintered at Tarraco. After the army comes ashore the supplies still have to move inland.', 'Livy 21.60–61 on the opening campaign and winter quarters.'],
   'tarraco-197': ['measure', 'Rome divided the Spanish commands between two praetors. At a supply base, small shortages can grow with every handover.', 'Livy 32.28 on the commands in Spain.'],
@@ -81,14 +87,14 @@ const second = {
   'carteia-171': 'cargo', 'ostia-240': 'cargo', 'ostia-240-harbour': 'cargo', 'ostia-218': 'cloaks',
   'puteoli-194': 'cargo', 'puteoli-105': 'tiles', 'narbo-118': 'wine', 'narbo-45': 'tiles',
   'carthage-122': 'water', 'carthage-44': 'tiles', 'corinth-44': 'cargo', 'sinope-45': 'cargo',
-  'lugdunum-43': 'tiles', 'tarraco-218': 'cloaks', 'tarraco-197': 'cargo',
+  'lugdunum-43': 'tiles', 'luna-177': 'flock', 'copia-193': 'offering', 'copia-72': 'tiles', 'turris-41': 'cargo', 'buthrotum-43': 'water', 'aleria-81': 'flock', 'tarraco-218': 'cloaks', 'tarraco-197': 'cargo',
   'palma-123': 'cargo', 'agyrium-73': 'tithe',
   'generated-greek': 'tithe', 'generated-post': 'cloaks', 'generated-guard': 'cargo',
   'generated-caesarian': 'tiles', 'generated-mature': 'wine',
   'generated-citizen': 'water', 'generated-latin': 'flock',
 };
-const shipping = /^(brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
-const votives = /^(cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
+const shipping = /^(luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
+const votives = /^(luna|copia|buthrotum|aleria|cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
 export const ORIGINAL_HEARINGS = ['boundary', 'measure', 'cart', 'surety'];
 
 /** Use opening data only. Leaving a matter unanswered through a new year or

@@ -87,7 +87,7 @@ const greek=[['Thais','Daphne','Myrto','Philista','Niko','Kleio'],['Dion','Agath
 /** A Greek city under a governor has Greek citizens. The names are common ones of Sicily, most of them borne by somebody in Cicero’s speeches against Verres. */
 const sicilian=[['Philista','Nymphodora','Kleio','Aristoboule','Timo','Damarete','Lysis','Archippe','Zopyra','Megallis','Artemisia'],['Apollodoros','Sosippos','Philinos','Nymphodoros','Sostratos','Eubulidas','Artemidoros','Diokles','Herakleios','Philon','Dexon','Andron','Zosippos']];
 export function identity(w,[id,since,born]){
- const bank=w.constitution&&institutionalProfile(w)==='provincial-city'?sicilian:/corinth|sinope|agyr|paestum/.test(w.options.scenario)&&id%3?greek:latin;
+ const bank=w.constitution&&institutionalProfile(w)==='provincial-city'?sicilian:/corinth|sinope|agyr|paestum|copia|buthrotum/.test(w.options.scenario)&&id%3?greek:latin;
  const female=id%2===0;
  const names=bank[+!female],name=names[(id*37+(w.seed>>>0))%names.length];
  return {id,since,female,born:!!born,name:name+' · '+id};

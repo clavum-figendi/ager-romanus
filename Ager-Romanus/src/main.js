@@ -106,7 +106,7 @@ import { constructionGroups, parcelStatus, cityDiagnostics, CityMinimap } from '
 import { canUndoRoad, planRoad } from './construction-planner.js';
 import { RoadInput } from './road-input.js';
 import { thanks } from './plans-ui.js';
-import { worksImpact, isServiceWork, roadBenefit, siteCheck, firstSite, WorksPlacement, WORKS_COLORS } from './works-impact.js';
+import { worksImpact, isServiceWork, roadBenefit, siteCheck, siteSearch, WorksPlacement, WORKS_COLORS } from './works-impact.js';
 import { PARTS_OF_PAGE, newGuide, currentStep, markedGround, opened, recordSteps, sight, targetsOf, tomorrow } from './first-year.js';
 import { Spotlight } from './spotlight.js';
 import { guideCard, guideStrip, yearPanel, yearVerdict, stakesLines } from './first-year-ui.js';
@@ -165,6 +165,8 @@ import { worldPanel, animalsPanel, healthPanel, defenceWatch, shown } from './se
 import { realmPanel, setRealmTab, realmTab, setRealmPlan, realmPlanCommand, REALM_TABS, FERIA_RITES } from './realm-ui.js';
 import { tenantsPanel } from './tenants-ui.js';
 import { PLATES, plateFor } from './plates.js';
+import { shopCard, shopsPanel } from './shops-ui.js';
+import { shopAt } from './polity/shops.js';
 import { comfortCells, COMFORT_LEGEND, houseComfort, houseTitle, eraNote, tradesPanel, groundTitle, waterTitle, groundCard, groundCells, GROUND_LEGEND } from './settlement-ui.js';
 import { panelHero, yearReport } from './panel-visuals.js';
 import { titleMapSVG, PLACES, PITCH, placeOf } from './title-map.js';
@@ -709,7 +711,7 @@ const roleIcon = key => { const r = BUILDINGS[key]?.role || BUILDINGS[key]?.visu
 
 /** What may be built today, and by whose leave: the open works decrees, or who has to agree first. */
 function worksNote(group) {
-  const open = decrees.openDecrees(world, 'works').filter(d => PURPOSES[d.terms.purpose].works), mine = polity.rights(world, polity.you(world), 'works').carry;
+  const open = decrees.openDecrees(world, 'works'), mine = polity.rights(world, polity.you(world), 'works').carry;
   if (!mine && !group?.items.some(k => asks.role(world, k) === 'build')) return `<p class="tray-note">${ico('laurel', 18)} <strong>Ask for this.</strong> Choose a work and a place. It becomes a proposal: ${e(polity.settles(world, 'works'))}. ${polity.rights(world, polity.you(world), 'works').propose ? 'You may bring it yourself.' : 'Somebody with the right must bring it for you.'}</p>`;
   return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(lower(PURPOSES[d.terms.purpose].name))}, ${tally(n(decrees.left(d).coins), 'coins')} left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(upper(polity.whoDecides(world, 'works')))} must agree first.`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
 }
@@ -720,8 +722,20 @@ function costChips(def, { compact = false, own = false } = {}) {
   return `<span class="chips">${parts.filter(([, q]) => q).map(([i, q, label, have]) => { const short = typeof q === 'number' && have !== undefined && have < q; return `<span class="chip${short ? ' short' : ''}" title="${e(label || i)}${short ? ` · only ${n(have)} on hand` : ''}">${ico(i, 16)}${typeof q === 'number' ? n(q) : e(q)}</span>`; }).join('')}</span>`;
 }
 /** Why a work cannot be commissioned anywhere today, in two or three words on its card. */
-function whyBlocked(def, own) {
-  if (!world.authority.construct && !own) return governed(world) ? 'Needs a decree' : 'Out of office';
+const GROUND_WANTED = { bridge: 'Nothing to bridge here', landing: 'No shore for it', quarry: 'No hill for it', mine: 'No hill for it', forester: 'No woods for it', saltworks: 'No sea near here' };
+function whyBlocked(def, own, refusal) {
+  switch (refusal) {
+    case 'LIMIT': return 'The town has one';
+    case 'ERA': return 'Not in this town';
+    case 'NO_DECREE': return 'Needs a decree';
+    case 'NO_OFFICE': return 'Others see to it';
+    case 'AUTHORITY': return 'Out of office';
+    case 'NOT_PRESENT': return 'You are away';
+    case 'NO_TIME': return 'Not today any more';
+    case 'OVER_BUDGET': return 'More than was voted';
+    case 'TERRAIN': return GROUND_WANTED[def.visual] ?? GROUND_WANTED[def.role] ?? (def.adjacentTerrain === 'water' ? 'No shore for it' : 'No site for it');
+    case '': return 'No free ground';
+  }
   const purse = own ? familyOf(world)?.wealth ?? 0 : world.treasury, cost = own ? benefactionCost(def) : def.cost || 0;
   const short = [[purse < cost, 'coin'], [world.timber < (def.timber || 0), 'timber'], [world.stone < (def.stone || 0), 'stone'], ...Object.entries(def.materials || {}).map(([k, q]) => [(world.inventory?.[k] ?? world[k] ?? 0) < q, (getContent(world).commodities[k]?.name || k).toLowerCase()])].filter(([lack]) => lack).map(([, name]) => name);
   if (short.length) return `Short of ${short.slice(0, 2).join(', ')}`;
@@ -731,7 +745,7 @@ function whyBlocked(def, own) {
 const CATEGORY_ICON = { routes: 'road', sea: 'harbor', water: 'well', food: 'granary', industry: 'tools', trades: 'amphora', military: 'tower', civic: 'temple', other: 'workshop' };
 const CATEGORY_LABEL = { routes: 'Roads', sea: 'Harbour', water: 'Water', food: 'Food', industry: 'Industry', trades: 'Trades', military: 'Defence', civic: 'Civic', other: 'Other' };
 function availableWorks(lesson) {
-  return constructionGroups(BUILDINGS).map(g => ({ ...g, items: g.items.filter(k => (!lesson || lesson.tools.includes(k)) && (!started || asks.role(world, k) !== '')) })).filter(g => g.items.length);
+  return constructionGroups(BUILDINGS).map(g => ({ ...g, items: g.items.filter(k => !lesson || lesson.tools.includes(k)) })).filter(g => g.items.length);
 }
 function renderBuildTray() {
   const lesson = started ? lessonOf(world) : null;
@@ -747,8 +761,8 @@ function renderBuildTray() {
   const own = benefaction(world);
   $('#build-tray').innerHTML = (governed(world) ? worksNote(group) : world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${tally(n(familyOf(world).wealth), 'coins')}), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
     const d = BUILDINGS[key];
-    const eligible = !!firstSite(world, key);
-    return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}${key === next ? ' asked' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(eraNote(world,d)?d.history??d.description:d.description)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d) || costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own }) + (eligible ? '' : `<span class="card-why">${e(whyBlocked(d, own))}</span>`)}</button>`;
+    const { tile, refusal } = siteSearch(world, key), eligible = !!tile;
+    return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}${key === next ? ' asked' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(eraNote(world,d)?d.history??d.description:d.description)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d) || costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own }) + (eligible ? '' : `<span class="card-why">${e(whyBlocked(d, own, refusal))}</span>`)}</button>`;
   }).join('');
   const many = (group?.items?.length ?? 0) > 5; $('#build-tray').classList.toggle('many', many); $('#build-tray').style.setProperty('--cols', many ? Math.ceil(group.items.length / 2) : '');
   $('#build-tray').scrollTop = 0;
@@ -1656,7 +1670,7 @@ const OWNER_WORDS = { public: 'Public land: the town may build here', private: '
 function hoverLine(t, def, status) {
   if (t.building?.progress < 100) return 'Being built';
   if (status?.blocker) return status.blocker;
-  if (def) return t.owner === 'private' ? def.role === 'housing' ? 'Private home' : 'Private holding' : t.owner === 'sacred' ? 'Sacred ground' : 'Public work';
+  if (def) return t.owner === 'private' ? def.role === 'housing' ? 'Private home' : governed(world) && shopAt(world, t.id) ? `Kept by ${shopAt(world, t.id).name}` : 'Private holding' : t.owner === 'sacred' ? 'Sacred ground' : 'Public work';
   return t.road ? 'Open to all' : OWNER_WORDS[t.owner] ?? '';
 }
 /** At the pointer, while a work is being placed: whether it may stand here, and what is in the way. Nothing is ever pulled down. */
@@ -1811,7 +1825,7 @@ function updateInspector() {
    ${def ? `<div class="portrait">${catalogueArt(t.building.type, 224)}</div>` : ''}
    <div class="ins-head${def ? '' : ' bare'}">${def ? '' : `<span class="ins-glyph">${ico(t.road ? 'road' : t.terrain === 'field' ? 'farm' : t.terrain === 'water' ? 'water' : t.terrain === 'forest' ? 'forester' : t.terrain === 'hill' ? 'quarry' : 'landscape', 30)}</span>`}<h3>${e(title)}</h3><span class="owner" title="${e(ownTip)}">${ico(ownIco, 20)}</span></div>
    <div class="ins-state">${verdict}${ring}</div>
-   ${factsCard(t.id)}${houseComfort(world, t.id)}${groundCard(world, t.id)}
+   ${factsCard(t.id)}${houseComfort(world, t.id)}${shopCard(world, t.id)}${groundCard(world, t.id)}
    ${actions ? `<div class="ins-actions">${actions}</div>` : ''}${publicProjectInspector(world, t.id)}`;
 
   const more = document.createElement('details');
@@ -1864,7 +1878,7 @@ function worksContext() {
   return `${campaignGeneration}/${remote.generation}`;
 }
 /** The same click, for somebody who does not build: the place goes into a proposal, and the page opens on it. */
-function askForWork(building, tile) { const t = asks.terms(world, building, tile); clearTool(); Object.assign(polityState, { purpose: t.purpose, place: t.place ?? null, budget: t.budget }); openPanel('government'); $('#modal-body [data-order-form^="polity."]')?.scrollIntoView({ block: 'center' }); }
+function askForWork(building, tile) { const t = asks.terms(world, building, tile); clearTool(); Object.assign(polityState, { purpose: t.purpose, place: t.place ?? null, budget: t.budget }); openPanel('government'); $('#modal-body .pl-form.stacked')?.scrollIntoView({ block: 'start' }); }
 function commissionWork(id) {
   if (!tool || !started || viewLevel !== 'city') return { ok: false };
   if (remote.joining || remote.token && !remote.view) { notify('Wait for the shared city to reconnect before commissioning.', true); return { ok: false }; }
@@ -2740,7 +2754,7 @@ function renderPanelBody() {
   if (panel === 'people') { const r = body.querySelector('.register'); r.insertAdjacentHTML('afterbegin', householdPanel(world)); (r.querySelector('.settlers') ?? r.lastElementChild).insertAdjacentHTML('afterend', healthPanel(world)); }
   if(panel==='region'&&world.civic?.roll&&!remote.view)body.querySelector('.register').insertAdjacentHTML('afterbegin',brokerPanel(world));
   if (panel === (ruled() ? 'resources' : 'economy')) body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
-  if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', tradesPanel(world) + animalsPanel(world));
+  if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', shopsPanel(world) + tradesPanel(world) + animalsPanel(world));
   if (panel === 'region') body.querySelector('.register').insertAdjacentHTML('afterbegin', worldPanel(world));
   if (panel === 'region' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin', neighboursPanel(world));
   if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin',(hearing(world)?hearingPanel(world):'')+docketPanel(world));
@@ -3645,7 +3659,6 @@ async function action(name, el = null) {
     case 'province-remit': if(world.options.scenario===SICILY_ID)issue({type:'logistics.remit',quantity:provincialDuty(world).remaining});break;
     case 'province-ritual': if(world.options.scenario===SICILY_ID)issue({type:'society.ritual',network:'civic',source:'public'});break;
     case 'atlas-city': setViewLevel('city'); break;
-    case 'atlas-hinterland': goScale('hinterland'); break;
     case 'farm-plan': ruralSelection ??= rural.selection; setViewLevel('hinterland'); updateRuralInspector(); break;
     case 'atlas-locate': enterAtlasPlace(atlasPlace(atlas.selected)); break;
     case 'signal-site':
@@ -3933,7 +3946,6 @@ async function action(name, el = null) {
     case 'drain-marsh': if (selected !== null) issue({ type: 'settlement.drain', tile: selected }); break;
     case 'trade-exports': issue({ type: 'settlement.exports', enabled: el?.dataset.enabled === 'true' }); break;
     case 'realm': issue(JSON.parse(el.dataset.cmd)); renderPanel(); break;
-    case 'realm-tab': setRealmTab(el.dataset.tab); renderPanel(); break;
     case 'realm-garrison': issue({ type: 'realm.garrison', size: Number($('#realm-garrison').value) }); renderPanel(); break;
     case 'realm-sally': issue({ type: 'settlement.sally', men: Number($('#realm-sally').value) }); renderPanel(); break;
     case 'realm-dedicate': issue({ type: 'realm.dedicate', tile: Number($('#realm-temple').value), god: el.dataset.god }); renderPanel(); break;

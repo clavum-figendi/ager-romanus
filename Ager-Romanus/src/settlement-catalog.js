@@ -176,6 +176,11 @@ export const PLACE_COORDINATES = Object.freeze({
   Carthage: [10.323, 36.853], Utica: [10.062, 37.057], Tunes: [10.17, 36.8], 'Hippo Diarrhytus': [9.874, 37.274], Clupea: [11.1, 36.85],
   Palma: [2.65, 39.57], Pollentia: [3.12, 39.85], Ebusus: [1.435, 38.908], Bocchoris: [3.08, 39.9],
   Lugdunum: [4.82, 45.76], Vienna: [4.874, 45.525], Matisco: [4.83, 46.31], Genava: [6.14, 46.2], Bibracte: [4.04, 46.92],
+  Luna: [10.017, 44.064], Pisae: [10.4, 43.719], Luca: [10.507, 43.842], Genua: [8.932, 44.406],
+  Copia: [16.494, 39.717], Heraclea: [16.67, 40.22], Consentia: [16.254, 39.295], Petelia: [17.051, 39.266],
+  'Turris Libisonis': [8.396, 40.837], Carales: [9.11, 39.215], Olbia: [9.5, 40.923], Bosa: [8.498, 40.299], Tibula: [9.189, 41.241],
+  Buthrotum: [20.021, 39.746], Phoenice: [20.059, 39.913], Corcyra: [19.907, 39.608], Ambracia: [20.985, 39.161],
+  Aleria: [9.51, 42.102], Mariana: [9.496, 42.539], Venicium: [9.175, 42.237], Populonium: [10.49, 42.99],
   Sinope: [35.15, 42.03], Amisus: [36.33, 41.29], Amastris: [32.38, 41.75], 'Heraclea Pontica': [31.42, 41.28], Amaseia: [35.83, 40.65],
 });
 

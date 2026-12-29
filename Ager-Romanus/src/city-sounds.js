@@ -10,7 +10,8 @@ const CITY_SCORE={
  'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
  'seikilos-sung':'Epitaph of Seikilos · Marcus Harvey','seikilos-midi':'Epitaph of Seikilos · Chinasaur','delphic-hymn':'First Delphic Hymn','carnyx':'Carnyx',
  'alba-longa':'Alba Longa Burns','etruscan-hills':'Travertine Steps','mountain-idyll':'Mountain Idyll',
- atrium:'The Open Court',via:'Stepping Stones',rostra:'The Speaker’s Step',ara:'Incense',caupona:'Dice and Must',ager:'Furrow and Fallow',mare:'The Coasting Ship'
+ atrium:'The Open Court',via:'Stepping Stones',rostra:'The Speaker’s Step',ara:'Incense',caupona:'Dice and Must',ager:'Furrow and Fallow',mare:'The Coasting Ship',
+ 'five-beat-paean':'Paean in Fives','three-pipes':'Three Pipes','two-horns':'Two Horns',macra:'Mist on the Macra',pelodes:'Pelodes at Dusk'
 };
 /** Every piece by key: {title, bus, url}. */
 export const SOUNDS=Object.freeze({...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus==='music')),...Object.fromEntries(Object.entries(CITY_SCORE).map(([key,title])=>[key,{title,bus:'music',get url(){return recording(key);}}]))});

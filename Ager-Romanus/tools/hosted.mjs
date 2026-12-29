@@ -1,13 +1,14 @@
-// The game for a web address: a small page, one script, and the pictures and sounds as files that are fetched when they
-// are first needed. The single offline file (build.mjs) stays as it was. Files are named by their contents, so a browser
+// The game for a web address: a small page, its script, and the pictures, the sounds and the code of the 3D scenes as files that
+// are fetched when they are first needed. The single offline file (build.mjs) stays as it was. Files are named by their contents, so a browser
 // keeps what has not changed from one release to the next.
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { build, transform } from 'esbuild';
 import { assembleHTML, leanStyles } from './build.mjs';
 import { backgroundScript, leanMedia, MEDIA_SOURCES } from './lean-media.mjs';
+import { sharedJson } from './shared-json.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), LEAST = 6000;
 const BAR = '\n#newer-version{position:fixed;inset:auto 0 0;z-index:9999;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:#1f1813;color:#e9dcc3;text-align:center;border-top:1px solid #a5793f}#newer-version button{min-height:44px;margin-left:.5rem;padding:0 1rem}\n';
@@ -49,20 +50,23 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
     });
   } };
   const loose = { name: 'loose-media', setup(b) { b.onLoad({ filter: /\.js$/ }, async ({ path }) => MEDIA_SOURCES.test(path) ? undefined : { contents: lift(await readFile(path, 'utf8'), put), loader: 'js' }); } };
-  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', target: 'es2022', write: false, minify: true, charset: 'utf8', legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [languages, loose, lean.plugin] });
-  const script = Buffer.from(result.outputFiles[0].contents), app = name(script, 'js').replace(/bin$/, 'js'); files.set(app, script);
+  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'esm', splitting: true, outdir: play, chunkNames: 'chunk-[hash]', charset: 'utf8', metafile: true, target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [languages, loose, sharedJson, lean.plugin] });
+  // What the page needs at once, the entry and all it imports outright, is asked for together; the rest waits for an import() in play.
+  const parts = new Map(result.outputFiles.map(f => [basename(f.path), Buffer.from(f.contents)])), needs = new Map(Object.entries(result.metafile.outputs).map(([path, o]) => [basename(path), o.imports.filter(i => i.kind === 'import-statement').map(i => basename(i.path))])), first = new Set(['main.js']);
+  for (const part of first) for (const next of needs.get(part)) first.add(next);
+  const app = name(parts.get('main.js'), 'js').replace(/bin$/, 'js'), size = [...first].reduce((n, part) => n + parts.get(part).length, 0); for (const [part, bytes] of parts) files.set(part === 'main.js' ? app : part, bytes); first.delete('main.js');
   const [html, sheet, newest, { version }] = await Promise.all([readFile(resolve(ROOT, 'index.html'), 'utf8'), readFile(resolve(ROOT, 'styles.css'), 'utf8'), readFile(resolve(ROOT, 'tools/hosted-page.js'), 'utf8'), readFile(resolve(ROOT, 'package.json'), 'utf8').then(JSON.parse)]);
   const helper = await backgroundScript(ROOT), background = name(helper, 'js').replace(/bin$/, 'js'); files.set(background, helper);
   const shapes = await backgroundScript(ROOT, 'stage/shape-worker'), sculpt = name(shapes, 'js').replace(/bin$/, 'js'); files.set(sculpt, shapes);
   let css = sheet; for (const [, path] of sheet.matchAll(/url\(["']?(assets\/[\w./-]+)["']?\)/g)) { const bytes = await readFile(resolve(ROOT, path)), file = name(bytes, path.endsWith('.woff2') ? 'font/woff2' : `image/${path.split('.').at(-1)}`); files.set(file, bytes); css = css.replaceAll(path, `play/${file}`); }
   const head = (await transform(newest.replace('BUILD', app.slice(0, 16)), { minify: true, target: 'es2022' })).code.trim(); files.set('version.json', Buffer.from(JSON.stringify({ version, build: app.slice(0, 16) }) + '\n'));
-  const page = assembleHTML(html.replace(/<html/, `<html data-background="play/${background}" data-sculpt="play/${sculpt}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), await leanStyles(css + BAR), '', '').replace(/<script><\/script>/, () => `<script defer src="play/${app}"></script>`);
+  const page = assembleHTML(html.replace(/<html/, `<html data-background="play/${background}" data-sculpt="play/${sculpt}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), await leanStyles(css + BAR), '', '').replace(/<script><\/script>/, () => `${[...first].map(part => `<link rel="modulepreload" href="play/${part}">`).join('')}<script type="module" src="play/${app}"></script>`);
   await mkdir(play, { recursive: true });
   await Promise.all((await readdir(play)).filter(f => !files.has(f) && f !== 'CREDITS.md').map(f => rm(resolve(play, f), { recursive: true })));
   await Promise.all([...files].map(([f, bytes]) => writeFile(resolve(play, f), bytes))); await writeFile(resolve(into, 'index.html'), page);
   await copyFile(resolve(ROOT, 'CREDITS.md'), resolve(play, 'CREDITS.md'));
-  const media = [...files].reduce((n, [f, b]) => n + (f === app ? 0 : b.length), 0);
-  console.log(`Hosted game built: ${into}/index.html (${Buffer.byteLength(page)} bytes), script ${script.length} bytes, ${files.size - 1} files of ${media} bytes fetched when needed`);
-  return { page: Buffer.byteLength(page), script: script.length, media, files: files.size };
+  const media = [...files].reduce((n, [f, b]) => n + b.length, 0) - size;
+  console.log(`Hosted game built: ${into}/index.html (${Buffer.byteLength(page)} bytes), script ${size} bytes, ${files.size - 1 - first.size} files of ${media} bytes fetched when needed`);
+  return { page: Buffer.byteLength(page), script: size, media, files: files.size };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await buildHosted(process.argv[2] ? resolve(process.argv[2]) : undefined);

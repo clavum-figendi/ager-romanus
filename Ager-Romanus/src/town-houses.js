@@ -32,7 +32,7 @@ export const TIE_YEARS = 5, TIE_PRICE = 180;
 const PRAENOMINA = Object.freeze(['Marcus', 'Lucius', 'Gaius', 'Quintus', 'Publius', 'Titus', 'Gnaeus', 'Aulus', 'Sextus', 'Decimus']);
 const NOMINA = Object.freeze(['Vibius', 'Pacuvius', 'Herennius', 'Cluvius', 'Seius', 'Lollius', 'Mamilius', 'Salvius', 'Trebius', 'Veturius', 'Allius', 'Numisius']);
 const GREEK = Object.freeze(['Philinus', 'Eros', 'Hilarus', 'Antiochus', 'Diodotus', 'Pamphilus', 'Hermes', 'Philargyrus']);
-const SEAPORTS = Object.freeze(['corinth-44', 'puteoli-194', 'brundisium-244', 'aquileia-181', 'narbo-118', 'carteia-171']);
+const SEAPORTS = Object.freeze(['corinth-44', 'puteoli-194', 'brundisium-244', 'aquileia-181', 'narbo-118', 'carteia-171', 'turris-41']);
 const STOCK = { grain: w => w.grain, iron: w => w.iron };
 const ageOf = (w, born) => Math.floor((w.day - born) / YEAR);
 const nomen = name => name.split(' ')[1];

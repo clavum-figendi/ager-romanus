@@ -4,7 +4,7 @@
 
 ![Sinope on its isthmus, between the harbour and the open sea](previews/sinope.jpg)
 
-You are one person in a town, not the town. You are quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia. Public money moves when somebody has voted for it. People want things from you, remember what you said, and die. Eighteen real towns and seven kinds of imagined ones, between 303 and 43 BCE, each with its own government.
+You are one person in a town, not the town. You are quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia. Public money moves when somebody has voted for it. People want things from you, remember what you said, and die. Twenty-three real towns and seven kinds of imagined ones, between 303 and 41 BCE, each with its own government.
 
 ## What it is after
 
@@ -24,7 +24,7 @@ You are one person in a town, not the town. You are quaestor at Cosa, an officer
 | ![Corinth between its two gulfs](previews/country.jpg) | ![A day and what waits in it](previews/desk.jpg) |
 | **Mind the land.** Your fields, the harvest, the roads to the neighbours, ships and prices. Bread runs short in a town long before the granary is empty. | **Govern with others.** Bring a proposal, win votes, let contracts, write to Rome, or stand for office and shake hands in the forum. |
 | ![Little soldiers on a table in the court](previews/board.jpg) | ![The militia meets raiders under the walls of Puteoli](previews/battle.jpg) |
-| **Take your ease.** Three board games against somebody who thinks, a chariot race, a speech to the crowd. | **Stand your ground.** Raids, levies, sieges and civil wars come on their dates, and you have a part in them by what you are. |
+| **Take your ease.** Board games, knucklebones and flashing fingers against somebody who thinks, a chariot race, gladiators in the forum, a speech to the crowd. | **Stand your ground.** Raids, levies, sieges and civil wars come on their dates, and you have a part in them by what you are. |
 
 ![Evening at Corinth, among the walls of the city that Mummius burnt](previews/evening.jpg)
 

@@ -117,14 +117,14 @@ export function amble(p, going = 1) {
 
 // ── People ─────────────────────────────────────────────────────────────────
 // 0 hips, 1 chest, 2 head, 3-4 left arm, 5-6 right arm, 7-8 left leg, 9-10 right leg.
-const BODY = [
+export const BODY = [
   [0, [0, .95, 0]], [0, [0, 1.08, 0]], [1, [0, 1.5, 0]],
   [1, [.19, 1.43, 0], .62], [3, [.352, 1.227, 0], .62], [1, [-.19, 1.43, 0], -.62], [5, [-.352, 1.227, 0], -.62],
   [0, [.095, .92, 0]], [7, [.1, .5, .01]], [0, [-.095, .92, 0]], [9, [-.1, .5, .01]]
 ];
 export const bodyRig = () => new Rig(BODY);
 const SKIN = ['#c58f68', 4], TUNIC = ['#ffffff', 1], CLOAK = ['#ffffff', 2], HAIR = ['#ffffff', 3];
-const pleat = (n, depth, from) => ripple(depth, [[0, 2.2, 0, n]], from);
+export const pleat = (n, depth, from) => ripple(depth, [[0, 2.2, 0, n]], from);
 
 const head = hooded => [
   mass([0, 1.655, .012], [.077, .108, .095], 2, SKIN, { k: .04 }), limb([0, 1.585, .035], [0, 1.565, .066], .046, .03, 2, SKIN, { k: .04 }), limb([0, 1.67, .1], [0, 1.632, .114], .01, .016, 2, SKIN, { k: .03 }),
@@ -133,7 +133,7 @@ const head = hooded => [
 ];
 const neck = [limb([0, 1.42, -.012], [0, 1.57, .012], .066, .056, 1, SKIN, { k: .04 })];
 /** Along the arm as it is modelled, t metres from the shoulder, held away from the ribs. */
-const onArm = (s, t, z = 0) => [s * (.19 + Math.sin(.67) * t), 1.43 - Math.cos(.67) * t, z];
+export const onArm = (s, t, z = 0) => [s * (.19 + Math.sin(.67) * t), 1.43 - Math.cos(.67) * t, z];
 /** Near the eye a hand has fingers: four a little bent, and a thumb on the side of the body. Modelled on a finer grid than the rest and welded to it. */
 const FINGERED = .031; let fingered = false;
 const hands = cell => sculpt([1, -1].flatMap(s => {

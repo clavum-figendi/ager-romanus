@@ -17,6 +17,7 @@ import {worksCount,hasWaterAccess} from './maritime.js';
 import {changeGroupWealth,reconcileSociety,allocate} from './society.js';
 import {SEASON_DAYS,monthOf} from './seaways.js';
 import {bearing,cropChanged,storesFull,canPlant} from './settlement.js';
+import {TRADERS,workshopsMonth} from './private-trade.js';
 import {PERENNIAL} from './settlement-catalog.js';
 const ROOT=['grain','timber','stone','iron','ore','tools'];
 const integer=(n,min=0,max=1000000000000)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -145,9 +146,9 @@ function startLeg(w,p,q,plan=null){
  const edge=(regional(p.node)?regionalGraph(w):logisticsGraph(w)).edges.find(e=>e.id===plan.edges[0]);
  if(!edge)return false;
  const cost=Math.ceil(q*edge.cost/100),extra=Math.max(0,cost-p.freightRemaining),legacy=p.shipment!==undefined?w.shipments[Number(p.shipment)]:null,privatePayer=legacy?.to==='market';
- const payer=privatePayer?w.society.groups.find(g=>g.id===title(w,legacy.estate??0)):null,cash=payer?payer.wealth:w.treasury;
+ const payer=privatePayer?w.society.groups.find(g=>g.id===title(w,legacy.estate??0)):null,traders=p.owner==='shops',cash=payer?payer.wealth:traders?w.cohorts[TRADERS].wealth:w.treasury;
  if(cash<extra){p.edge=null;p.due=0;p.status='held';return false;}
- if(extra){if(payer)changeGroupWealth(w,payer.id,-extra);else w.treasury-=extra;w.logistics.freight+=extra;p.freightRemaining+=extra;}
+ if(extra){if(payer)changeGroupWealth(w,payer.id,-extra);else if(traders)w.cohorts[TRADERS].wealth-=extra;else w.treasury-=extra;w.logistics.freight+=extra;p.freightRemaining+=extra;}
  p.freightRemaining-=cost;
  if(p.path?.[0]&&p.path[0]!==edge.id)p.reroutes++;
  p.path=plan.edges;p.edge=edge.id;p.due=w.day+edge.days;p.status='transit';return true;
@@ -270,8 +271,8 @@ export function advanceLogistics(w,ctx={}){
     neighbor.memories.push({day:w.day,action:'aid'});if(neighbor.memories.length>20)neighbor.memories.shift();
    }
   }
-  else if(p.to==='city')changePublic(w,p.commodity,p.quantity);else l.market.goods[p.commodity]+=p.quantity;
-  p.status='arrived';p.edge=null;p.due=0;p.path=[];if(p.owner!=='trade')ctx.report?.('region','Material delivered',p.quantity+' '+p.commodity+' reached '+p.to+'.');
+  else if(p.to==='city'){if(p.owner==='shops')l.privateInventory[TRADERS][p.commodity]+=p.quantity;else changePublic(w,p.commodity,p.quantity);}else l.market.goods[p.commodity]+=p.quantity;
+  p.status='arrived';p.edge=null;p.due=0;p.path=[];if(p.owner==='public')ctx.report?.('region','Material delivered',p.quantity+' '+p.commodity+' reached '+p.to+'.');
  }
  });
 }
@@ -382,6 +383,7 @@ function wildlife(w,labor){
 function urban(w,labor,ctx){
  const l=w.logistics,reached=access(w),market=complete(w,'market');l.privateReviews++;
  l.landValues=w.map.tiles.filter(t=>t.owner==='private'&&t.terrain==='grass').map(t=>({tile:t.id,value:120+(hasRoadAccess(w.map,t.id,reached)?100:0)+(market?30:0)}));
+ if(w.constitution){workshopsMonth(w,labor);return;}
  // Private workshops buy actual public materials with existing owner capital.
  const definitions=Object.entries(getBuildings(w)).filter(([,d])=>d.role==='producer'&&integer(d.days,1,1000)&&Object.keys(d.production.inputs).length>0&&Object.keys(d.production.outputs).some(k=>l.privateInventory[3][k]<100));
  for(const t of builtTiles(w).filter(t=>t.owner==='private'&&functioning(t)&&role(w,t)==='producer'&&hasRoadAccess(w.map,t.id,reached))){
@@ -428,7 +430,7 @@ export function validateLogistics(w){
   const aid=Object.hasOwn(s,'purpose');
   rec(s,'id commodity quantity owner depart status node to edge due path reroutes freightRemaining'+(aid?' purpose':''));
   const grainAllowed=aid?w.options.contractRevision==='contracts-v1'&&s.purpose==='aid'&&s.commodity==='grain'&&s.quantity===200&&w.neighbors.some(n=>'n'+n.id===s.to):w.options.scenario===SICILY_ID&&s.to==='n3';
-  if(!integer(s.id,0,l.nextShipment-1)||ids.has(s.id)||!Object.hasOwn(w.content.commodities,s.commodity)||(s.commodity==='grain'||aid)&&!grainAllowed||s.owner!=='public'&&!(w.settlement&&s.owner==='trade')||!integer(s.depart,0,w.day))throw new Error('Invalid material shipment');
+  if(!integer(s.id,0,l.nextShipment-1)||ids.has(s.id)||!Object.hasOwn(w.content.commodities,s.commodity)||(s.commodity==='grain'||aid)&&!grainAllowed||s.owner!=='public'&&!(w.settlement&&s.owner==='trade')&&!(w.constitution&&s.owner==='shops')||!integer(s.depart,0,w.day))throw new Error('Invalid material shipment');
   ids.add(s.id);path(s,s.quantity);
   if(aid&&(s.status==='transit'&&s.edge===null||s.status==='held'&&s.node===s.to||s.depart===w.day&&s.node!=='city'))throw new Error('Invalid aid cargo position');
   if(s.status==='arrived'&&(s.node!==s.to||s.edge!==null||s.path.length))throw new Error('Invalid material arrival');

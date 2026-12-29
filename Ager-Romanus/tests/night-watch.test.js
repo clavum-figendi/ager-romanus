@@ -39,7 +39,7 @@ test('all surveyed starts support local briefings and dry stations, read-only ev
   }
   assert.equal(stateHash(w),hash);
  }
- assert.equal(seen.size,18);
+ assert.equal(seen.size,23);
 });
 test('a bridge opens the beat, a climb costs an extra step and the path never wraps rows',()=>{
  const tiles=Array.from({length:18},(_,id)=>({id,x:id%9,y:Math.floor(id/9),terrain:id%9===4?'water':'grass',elevation:0,road:id<9&&id!==4}));

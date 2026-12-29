@@ -2491,8 +2491,8 @@ function check({ sources: sources4, constitutions }) {
       if (e2.label === "attested" && !e2.attests && GUESS.test(e2.note ?? "")) fault("guess-attested", `${path2} is attested, but its note admits a guess: say in \u201Cattests\u201D what the sources do say`);
       const f = e2.from;
       if (!f || f.basis !== "sister") continue;
-      const own3 = path2.startsWith("/phases/municipium") || path2 === "/offices/board-of-four" ? "municipium" : c3.status, years = Math.abs(f.yearBCE - c3.startBCE);
-      if (f.status !== own3) fault("sister-status", `${path2} borrows from ${f.town}, a ${f.status}`);
+      const own4 = path2.startsWith("/phases/municipium") || path2 === "/offices/board-of-four" ? "municipium" : c3.status, years = Math.abs(f.yearBCE - c3.startBCE);
+      if (f.status !== own4) fault("sister-status", `${path2} borrows from ${f.town}, a ${f.status}`);
       if (years > SISTER_YEARS) fault("sister-date", `${path2}: ${f.town} is ${tally(years, "years")} away`);
       if (f.yearBCE > REFORM !== c3.startBCE > REFORM) fault("reform", `${path2} borrows across ${REFORM} BCE`);
     }
@@ -2891,6 +2891,87 @@ var constitutions_default = {
       url: "https://atlas.perseus.tufts.edu/library/passage/urn:cts:latinLit:phi0474.phi010.perseus-eng2:136-140/text",
       read: "extract",
       edition: "Perseus Digital Library, translation by Yonge"
+    },
+    "livy-luna": {
+      cite: "Livy 40.38, 40.41, 41.13.4\u20135, 41.19, 45.13",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+41.13",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "livy-copia": {
+      cite: "Livy 34.53.1\u20132, 35.9.7\u20138",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+35.9",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "strabo-thurii": {
+      cite: "Strabo 6.1.13",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Strab.+6.1.13",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "appian-spartacus": {
+      cite: "Appian, Civil Wars 1.117",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=App.+BC+1.14.117",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "pliny-turris": {
+      cite: "Pliny, Natural History 3.85",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.85",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "appian-sardinia": {
+      cite: "Appian, Civil Wars 5.24, 5.56, 5.66\u201367, 5.72, 5.78\u201380",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=App.+BC+5.7.66",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "cicero-buthrotum": {
+      cite: "Cicero, Letters to Atticus 15.29, 16.1, 16.4, 16.16A\u2013F",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Att.+16.16A",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "pliny-corsica": {
+      cite: "Pliny, Natural History 3.80",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.80",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "livy-corsica": {
+      cite: "Livy 40.34, 42.1, 42.7, 42.21",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+42.7",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "livy-philippus": {
+      cite: "Livy, Periochae 86",
+      url: "https://www.livius.org/sources/content/livy/livy-periochae-86-90/",
+      read: "extract"
+    },
+    "appian-sulla": {
+      cite: "Appian, Civil Wars 1.100, 1.103\u2013104",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=App.+BC+1.11.100",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "diodorus-corsica": {
+      cite: "Diodorus Siculus 5.13\u201314",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Diod.+5.13",
+      read: "opened",
+      edition: "Perseus Digital Library, Greek"
+    },
+    "princeton-aleria": {
+      cite: "Princeton Encyclopedia of Classical Sites (1976), Aleria",
+      url: "https://www.gtp.gr/destinations/alalia",
+      read: "extract"
+    },
+    "coins-buthrotum": {
+      cite: "Roman Provincial Coinage I, Buthrotum",
+      url: "https://rpc.ashmus.ox.ac.uk/",
+      read: "extract"
     }
   },
   constitutions: [
@@ -40695,6 +40776,6340 @@ var constitutions_default = {
       ]
     },
     {
+      id: "luna-177",
+      scenario: "luna-177",
+      startBCE: 177,
+      status: "roman-colony",
+      summary: "Two thousand citizens on land the consuls emptied, with the last owners still in the hills.",
+      offices: {
+        "chief-magistrate": {
+          title: {
+            text: null,
+            generic: "Chief magistrate",
+            candidates: [
+              "duovir",
+              "praetor"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "quaestor"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-agr",
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "the colonies of citizens",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "Cicero gives duoviri as the usual title in colonies."
+            }
+          }
+        },
+        quaestor: {
+          title: {
+            text: null,
+            generic: "Junior magistrate",
+            candidates: [
+              "quaestor",
+              "aedile"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "A first step below the chief magistrates."
+            }
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 1,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "council"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonies kept public priests; only the bare office is borrowed."
+            }
+          }
+        },
+        founders: {
+          title: {
+            text: null,
+            generic: "Commissioner from Rome",
+            candidates: [
+              "triumvir coloniae deducendae"
+            ]
+          },
+          seats: 3,
+          term: {
+            kind: "task",
+            maxYears: 3
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-luna"
+            ],
+            note: "Publius Aelius, Marcus Aemilius Lepidus and Gnaeus Sicinius."
+          }
+        }
+      },
+      bodies: {
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-9"
+            ],
+            from: {
+              basis: "general",
+              town: "Antium",
+              status: "roman-colony",
+              yearBCE: 317,
+              why: "The senate named men to give the Roman colonists at Antium their laws."
+            }
+          }
+        },
+        "roman-magistrates": {
+          name: "The magistrates at Rome",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "polybius-6"
+            ]
+          }
+        },
+        council: {
+          name: "The council",
+          kind: "council",
+          size: 30,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonists elect their magistrates."
+            }
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        },
+        works: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          limit: "By contract: drawing, price, sureties, half in advance, sworn inspection.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Public land is leased, for five years at most."
+            }
+          }
+        },
+        market: {
+          propose: [
+            "quaestor"
+          ],
+          decide: [
+            "quaestor"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "The junior magistrates see to streets and market."
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "assembly"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "A levy needs the council."
+            }
+          }
+        },
+        coin: {
+          propose: [],
+          decide: [],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No coinage of the town is known for these years."
+          }
+        },
+        levy: {
+          propose: [
+            "roman-magistrates"
+          ],
+          decide: [
+            "roman-magistrates"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "Citizens serve in the legions by the consuls\u2019 levy."
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonists are armed by decree of the council."
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "War and treaties belong to the senate and people."
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus",
+              "keytoumbria"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 120
+            },
+            note: "Festus lists Puteoli among towns that were sent judges from Rome. From when is debated.",
+            disputed: true
+          }
+        },
+        capital: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "roman-magistrates"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "A citizen\u2019s life is judged by the people at Rome."
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        },
+        census: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          limit: "Citizens are counted by the Roman censors; the council roll is local.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "The magistrates keep the roll."
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-luna"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 194
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "priest",
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "priest",
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Festival days are fixed by the council."
+            }
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The founding",
+          offices: [
+            "founders"
+          ],
+          bodies: [
+            "roman-senate",
+            "roman-magistrates",
+            "council"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            works: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Ditch, stakes and streets first.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Plots are drawn by lot.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            market: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers without a harvest are not taxed."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Nobody strikes coin in a colony being founded."
+              }
+            },
+            levy: {
+              propose: [
+                "roman-magistrates"
+              ],
+              decide: [
+                "roman-magistrates"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "New settlers are left at home at first."
+              }
+            },
+            alarm: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Boundary quarrels above all.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The founders name the first magistrates.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            census: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "They draw up the first roll and the first council.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The furrow, the auspices and the first sacrifices.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for three years."
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-luna"
+            ],
+            note: "Publius Aelius, Marcus Aemilius Lepidus and Gnaeus Sicinius."
+          }
+        },
+        settled: {
+          name: "The colony",
+          offices: [
+            "chief-magistrate",
+            "quaestor",
+            "priest"
+          ],
+          bodies: [
+            "roman-senate",
+            "roman-magistrates",
+            "council",
+            "assembly"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "The clearest evidence for a colony of citizens before Caesar, though later."
+            }
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 2
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "When the first magistrates took over is not recorded."
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "Soldiers for the legions",
+          owedTo: "roman-magistrates",
+          terms: "Citizens answer the levy at Rome or before the magistrate sent to hold it.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "The common duty of citizens."
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A leading settler",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented, and so is its place among the settlers."
+        }
+      },
+      people: [
+        {
+          name: "Settlers in the camp",
+          count: 520,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Settlers on the land",
+          count: 1480,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-luna"
+            ],
+            attests: "Two thousand Roman citizens were settled.",
+            note: "How many lived on the land is a guess, and families are not counted."
+          }
+        },
+        {
+          name: "Etruscan and Pisan farms",
+          count: 500,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Ligurians who came down",
+          count: 200,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        }
+      ]
+    },
+    {
+      id: "copia-193",
+      scenario: "copia-193",
+      startBCE: 193,
+      status: "latin-colony",
+      summary: "A colony too small for its city, with a third of its land kept back for settlers who may never come.",
+      offices: {
+        "chief-magistrate": {
+          title: {
+            text: null,
+            generic: "Chief magistrate",
+            candidates: [
+              "praetor",
+              "duovir",
+              "consul"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "quaestor"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott",
+              "latin-magistrates"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "A yearly head of the town, reached through the quaestorship."
+            },
+            note: "Older Latin colonies show praetors, consuls and duoviri side by side, so the title is left open."
+          }
+        },
+        quaestor: {
+          title: {
+            text: "Quaestor",
+            generic: "Quaestor",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "firmum"
+            ],
+            from: {
+              basis: "sister",
+              town: "Firmum",
+              status: "latin-colony",
+              yearBCE: 200
+            },
+            note: "Firmum seems to have had five. Two is a guess for a smaller town."
+          }
+        },
+        censor: {
+          title: {
+            text: "Censor",
+            generic: "Censor",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "every",
+            years: 5
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "quaestor",
+            "chief-magistrate"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-29"
+            ],
+            from: {
+              basis: "sister",
+              town: "the twelve colonies of 204",
+              status: "latin-colony",
+              yearBCE: 204
+            },
+            note: "Livy says their own censors brought the lists to Rome."
+          }
+        },
+        "contingent-commander": {
+          title: {
+            text: null,
+            generic: "Commander of the contingent",
+            candidates: [
+              "praefectus"
+            ]
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "chief-magistrate"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the Italian allies",
+              status: "allied-town",
+              yearBCE: 160,
+              why: "Each allied town sends a commander and a paymaster."
+            }
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 1,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "council"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonies kept public priests; only the bare office is borrowed."
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "quaestor",
+            "board-of-four"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-23"
+            ],
+            from: {
+              basis: "general",
+              town: "Praeneste",
+              status: "allied-town",
+              yearBCE: 216,
+              why: "Livy 23.19 mentions a former clerk who became praetor there."
+            }
+          }
+        },
+        "board-of-four": {
+          title: {
+            text: "Quattuorvir",
+            generic: "Quattuorvir",
+            candidates: []
+          },
+          seats: 4,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "Cicero and Caesar name quattuorviri as the heads of Italian municipia."
+            }
+          }
+        },
+        commissioners: {
+          title: {
+            text: null,
+            generic: "Commissioner from Rome",
+            candidates: [
+              "triumvir coloniae deducendae"
+            ]
+          },
+          seats: 3,
+          term: {
+            kind: "task",
+            maxYears: 3
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-copia"
+            ],
+            note: "Aulus Manlius Vulso, Quintus Aelius Tubero and Lucius Apustius Fullo, given command for three years."
+          }
+        }
+      },
+      bodies: {
+        council: {
+          name: "The council",
+          kind: "council",
+          size: 30,
+          filledBy: "censors",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27",
+              "livy-29",
+              "annius"
+            ],
+            from: {
+              basis: "sister",
+              town: "the twelve colonies of 209",
+              status: "latin-colony",
+              yearBCE: 209
+            },
+            note: "Their envoys speak of their own senate, and Rome calls up magistrates and ten leading men. The number 30 is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cosa-survey"
+            ],
+            from: {
+              basis: "general",
+              town: "Cosa",
+              status: "latin-colony",
+              yearBCE: 200,
+              why: "Taken over from the record of Cosa, a colony of the same status."
+            }
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-27"
+            ]
+          }
+        },
+        consul: {
+          name: "A Roman consul",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-27"
+            ]
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "chief-magistrate",
+            "quaestor"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 200,
+              why: "Polybius: quaestors may pay out nothing without a decree of the senate."
+            }
+          }
+        },
+        works: {
+          propose: [
+            "chief-magistrate",
+            "censor"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate",
+            "censor"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          limit: "By contract with sureties. Private building needs no vote unless it takes public land.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "puteoli"
+            ],
+            from: {
+              basis: "general",
+              town: "Puteoli",
+              status: "roman-colony",
+              yearBCE: 105,
+              why: "A contract let by magistrates under a council; the form is a century later."
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "quaestor"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Public land is leased, not sold."
+            }
+          }
+        },
+        market: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No market officer is known. The duty is given to existing offices."
+          }
+        },
+        tax: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "assembly"
+          ],
+          carryOut: [
+            "quaestor"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27",
+              "livy-29"
+            ],
+            from: {
+              basis: "sister",
+              town: "the twelve colonies of 209",
+              status: "latin-colony",
+              yearBCE: 209
+            },
+            note: "Colonies raised the money for their soldiers\u2019 pay. How they voted it is not recorded."
+          }
+        },
+        coin: {
+          propose: [],
+          decide: [],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No coinage of the town is known for these years, so the affair is idle."
+          }
+        },
+        levy: {
+          propose: [
+            "consul"
+          ],
+          decide: [
+            "consul"
+          ],
+          carryOut: [
+            "chief-magistrate",
+            "contingent-commander"
+          ],
+          block: [],
+          limit: "Rome sets the number, day and place. The town chooses and pays the men.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27"
+            ],
+            from: {
+              basis: "sister",
+              town: "the thirty Latin colonies of 209",
+              status: "latin-colony",
+              yearBCE: 209
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate",
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonists are armed by decree of the council."
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-29",
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the Italian allies",
+              status: "allied-town",
+              yearBCE: 200,
+              why: "The senate settles the disputes and duties of the allies."
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "Its law is thought to follow the Latin colony of Venusia."
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "council"
+          ],
+          limit: "Fines may not pass half the offender\u2019s property.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "Charge announced four times, then thirty days before judgement."
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "An assembly may be forbidden on oath, with a council majority."
+            }
+          }
+        },
+        census: {
+          propose: [
+            "censor"
+          ],
+          decide: [
+            "censor"
+          ],
+          carryOut: [
+            "censor"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-29"
+            ],
+            from: {
+              basis: "sister",
+              town: "the twelve colonies of 204",
+              status: "latin-colony",
+              yearBCE: 204
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-33",
+              "livy-32"
+            ],
+            from: {
+              basis: "general",
+              town: "Cosa",
+              status: "latin-colony",
+              yearBCE: 200,
+              why: "Taken over from the record of Cosa, a colony of the same status."
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "priest",
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "priest",
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Festival days are fixed by the council."
+            }
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The founding",
+          offices: [
+            "commissioners"
+          ],
+          bodies: [
+            "council",
+            "roman-senate",
+            "consul"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            works: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "Ditch, stakes and streets first.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "Plots are drawn by lot.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            market: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers without a harvest are not taxed."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Nobody strikes coin in a colony being founded."
+              }
+            },
+            levy: {
+              propose: [
+                "consul"
+              ],
+              decide: [
+                "consul"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "Boundary quarrels above all.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "The founders name the first magistrates.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            census: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "They draw up the first roll and the first council.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "commissioners"
+              ],
+              decide: [
+                "commissioners"
+              ],
+              carryOut: [
+                "commissioners"
+              ],
+              block: [],
+              limit: "The furrow, the auspices and the first sacrifices.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-34"
+                ],
+                from: {
+                  basis: "general",
+                  town: "the colonies of 194",
+                  status: "founding",
+                  yearBCE: 194,
+                  why: "Commissioners held command for up to three years while land was given out."
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-copia"
+            ],
+            note: "Aulus Manlius Vulso, Quintus Aelius Tubero and Lucius Apustius Fullo, given command for three years."
+          }
+        },
+        settled: {
+          name: "The colony",
+          offices: [
+            "chief-magistrate",
+            "quaestor",
+            "censor",
+            "contingent-commander",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "council",
+            "assembly",
+            "roman-senate",
+            "consul"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "bantia",
+              "lintott"
+            ],
+            from: {
+              basis: "general",
+              town: "Bantia",
+              status: "allied-town",
+              yearBCE: 150,
+              why: "Its law is thought to follow the Latin colony of Venusia."
+            }
+          }
+        },
+        municipium: {
+          name: "The municipium",
+          offices: [
+            "board-of-four",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "council",
+            "assembly",
+            "roman-senate",
+            "consul"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            works: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            market: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "board-of-four"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            tax: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council",
+                "assembly"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            levy: {
+              propose: [
+                "consul"
+              ],
+              decide: [
+                "consul"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "board-of-four"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [
+                "board-of-four"
+              ],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "assembly"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            census: {
+              propose: [
+                "board-of-four"
+              ],
+              decide: [
+                "board-of-four"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "council"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "priest"
+              ],
+              decide: [
+                "council"
+              ],
+              carryOut: [
+                "priest",
+                "board-of-four"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "cicero-municipia"
+                ],
+                from: {
+                  basis: "general",
+                  town: "municipia after the Social War",
+                  status: "municipium",
+                  yearBCE: 85,
+                  why: "The board of four replaces the older offices."
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "Quattuorviri head the municipia in Cicero and Caesar."
+            }
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 3
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "How long the commissioners stayed is unknown. Livy gives commissioners a three-year command."
+          }
+        },
+        {
+          from: "settled",
+          to: "municipium",
+          when: [
+            {
+              kind: "year",
+              yearBCE: 90
+            },
+            {
+              kind: "fact",
+              fact: "accepted-citizenship",
+              atLeast: 1
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: 90,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-balbo"
+            ],
+            from: {
+              basis: "general",
+              town: "the Latin colonies of Italy",
+              status: "latin-colony",
+              yearBCE: 90,
+              why: "The Julian law gave citizenship to the allies and Latins, if their people accepted it."
+            }
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "Soldiers for Rome",
+          owedTo: "consul",
+          terms: "The number is set by Rome each year. The town pays its men; Rome feeds them.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the Italian allies",
+              status: "allied-town",
+              yearBCE: 160,
+              why: "Polybius describes the common rule."
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A settler of the horsemen\u2019s class",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented, and so is its place among the settlers."
+        }
+      },
+      people: [
+        {
+          name: "Settlers in the old city",
+          count: 480,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Greeks of Thurii",
+          count: 260,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "attested",
+            sources: [
+              "strabo-thurii"
+            ],
+            attests: "Colonists were sent to make up the numbers of the Thurians.",
+            note: "How many Greeks were left is a guess."
+          }
+        },
+        {
+          name: "Settlers on the land",
+          count: 2820,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-copia"
+            ],
+            attests: "Three thousand foot soldiers and three hundred horsemen.",
+            note: "How many lived on the land is a guess."
+          }
+        },
+        {
+          name: "Bruttian and Lucanian farms",
+          count: 1100,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        }
+      ]
+    },
+    {
+      id: "copia-72",
+      scenario: "copia-193",
+      startBCE: 72,
+      status: "municipium",
+      summary: "The army of the enslaved is coming south, and the town must decide what it will do before it arrives.",
+      offices: {
+        "board-of-four": {
+          title: {
+            text: "Quattuorvir",
+            generic: "Quattuorvir",
+            candidates: []
+          },
+          seats: 4,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "Cicero and Caesar name quattuorviri as the heads of Italian municipia."
+            }
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 1,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "council"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "general",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44,
+              why: "Colonies kept public priests; only the bare office is borrowed."
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "board-of-four"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-23"
+            ],
+            from: {
+              basis: "general",
+              town: "Praeneste",
+              status: "allied-town",
+              yearBCE: 216,
+              why: "Livy 23.19 mentions a former clerk who became praetor there."
+            }
+          }
+        }
+      },
+      bodies: {
+        council: {
+          name: "The council",
+          kind: "council",
+          size: 30,
+          filledBy: "censors",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27",
+              "livy-29",
+              "annius"
+            ],
+            from: {
+              basis: "general",
+              town: "the twelve colonies of 209",
+              status: "latin-colony",
+              yearBCE: 209,
+              why: "A Latin colony, but more than fifty years away; only the shape is borrowed."
+            },
+            note: "Their envoys speak of their own senate, and Rome calls up magistrates and ten leading men. The number 30 is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cosa-survey"
+            ],
+            from: {
+              basis: "general",
+              town: "Cosa",
+              status: "latin-colony",
+              yearBCE: 200,
+              why: "Taken over from the record of Cosa, a colony of the same status."
+            }
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-27"
+            ]
+          }
+        },
+        consul: {
+          name: "A Roman consul",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-27"
+            ]
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        works: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        market: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "board-of-four"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council",
+            "assembly"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        coin: {
+          propose: [],
+          decide: [],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No town of citizens in Italy but Paestum strikes coin in these years."
+          }
+        },
+        levy: {
+          propose: [
+            "consul"
+          ],
+          decide: [
+            "consul"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-29",
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the Italian allies",
+              status: "allied-town",
+              yearBCE: 200,
+              why: "The senate settles the disputes and duties of the allies."
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "board-of-four"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [
+            "board-of-four"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        census: {
+          propose: [
+            "board-of-four"
+          ],
+          decide: [
+            "board-of-four"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "priest"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "priest",
+            "board-of-four"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "The board of four replaces the older offices."
+            }
+          }
+        }
+      },
+      phases: {
+        settled: {
+          name: "The municipium",
+          offices: [
+            "board-of-four",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "council",
+            "assembly",
+            "roman-senate",
+            "consul"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-municipia"
+            ],
+            from: {
+              basis: "general",
+              town: "municipia after the Social War",
+              status: "municipium",
+              yearBCE: 85,
+              why: "Quattuorviri head the municipia in Cicero and Caesar."
+            }
+          }
+        }
+      },
+      firstPhase: "settled",
+      transitions: [],
+      duties: [
+        {
+          name: "Soldiers for the legions",
+          owedTo: "consul",
+          terms: "Citizens answer the levy at Rome or before the magistrate sent to hold it.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "The common duty of citizens."
+            }
+          }
+        }
+      ],
+      player: {
+        office: "board-of-four",
+        role: "One of the board of four",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented. The board is inferred."
+        }
+      },
+      people: [
+        {
+          name: "Citizens in town",
+          count: 640,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "appian-spartacus"
+            ],
+            attests: "Spartacus took the city itself and the hills round it.",
+            note: "How many lived in it is a guess."
+          }
+        },
+        {
+          name: "Enslaved people in town",
+          count: 420,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Citizens on farms",
+          count: 3100,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Enslaved herdsmen and field hands",
+          count: 2600,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives. Large herds and estates worked by the enslaved are what drew the rising south."
+          }
+        }
+      ]
+    },
+    {
+      id: "turris-41",
+      scenario: "turris-41",
+      startBCE: 41,
+      status: "roman-colony",
+      summary: "A governor\u2019s colony on an island three men want, settled with people nobody at Rome would miss.",
+      offices: {
+        duovir: {
+          title: {
+            text: "Duovir",
+            generic: "Duovir",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "aedile"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        aedile: {
+          title: {
+            text: "Aedile",
+            generic: "Aedile",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        prefect: {
+          title: {
+            text: "Prefect",
+            generic: "Prefect",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "duovir"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "A duovir who leaves town names a prefect to judge in his place."
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "decurions"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "duovir",
+            "aedile"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "Urso gives a duovir eleven attendants and an aedile eight."
+          }
+        },
+        founders: {
+          title: {
+            text: "Governor\u2019s founder",
+            generic: "Founder of the colony",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 2
+          },
+          filledBy: "founder",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "pliny-turris",
+              "appian-sardinia"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Turris Libisonis",
+              status: "roman-colony",
+              yearBCE: 27
+            },
+            note: "Marcus Lurius governed Sardinia for the young Caesar. That he settled the colony is a modern view; others date it to Caesar in 46.",
+            disputed: true
+          }
+        }
+      },
+      bodies: {
+        decurions: {
+          name: "The decurions",
+          kind: "council",
+          size: 40,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "The number is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        governor: {
+          name: "The governor of Sardinia",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "appian-sardinia"
+            ]
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "appian-sardinia"
+            ],
+            from: {
+              basis: "general",
+              town: "the provinces under the Three",
+              status: "rome",
+              yearBCE: 41,
+              why: "The senate still sits, but the island is assigned to the young Caesar."
+            }
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        works: {
+          propose: [
+            "duovir",
+            "aedile"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          limit: "Five days\u2019 labour a year from each man and three from each yoke.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Leases run five years at most. Public land is not sold.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        market: {
+          propose: [
+            "aedile"
+          ],
+          decide: [
+            "aedile"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions",
+            "assembly"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        coin: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        levy: {
+          propose: [
+            "governor"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "By decree of the decurions, for the defence of the colony\u2019s land.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "decurions"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          limit: "Envoys and patrons need a decree.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Whoever feasts voters pays five thousand sesterces.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        census: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "duovir",
+            "priest"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "priest",
+            "aedile"
+          ],
+          block: [],
+          limit: "The magistrates lay the year\u2019s feasts before the decurions within ten days.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The founding",
+          offices: [
+            "founders"
+          ],
+          bodies: [
+            "decurions",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            works: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Ditch, stakes and streets first.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Plots are drawn by lot.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            market: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers without a harvest are not taxed."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Nobody strikes coin in a colony being founded."
+              }
+            },
+            levy: {
+              propose: [
+                "roman-senate"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Boundary quarrels above all.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The founders name the first magistrates.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            census: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "They draw up the first roll and the first council.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The furrow, the auspices and the first sacrifices.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "inferred",
+            sources: [
+              "pliny-turris",
+              "appian-sardinia"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Turris Libisonis",
+              status: "roman-colony",
+              yearBCE: 27
+            },
+            note: "Marcus Lurius governed Sardinia for the young Caesar. That he settled the colony is a modern view; others date it to Caesar in 46.",
+            disputed: true
+          }
+        },
+        settled: {
+          name: "The colony",
+          offices: [
+            "duovir",
+            "aedile",
+            "prefect",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "decurions",
+            "assembly",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 1
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "When the first duoviri took office is not recorded."
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "What the governor asks",
+          owedTo: "governor",
+          terms: "Lodging, carts and men when he passes with an army.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A freedman\u2019s son among the settlers",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented, and so is its place among the settlers."
+        }
+      },
+      people: [
+        {
+          name: "Freed settlers in town",
+          count: 260,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "Freed people are conspicuous in the town\u2019s later inscriptions. The number is a guess."
+          }
+        },
+        {
+          name: "Traders from Ostia",
+          count: 60,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Settlers on the land",
+          count: 620,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Sardinian farms",
+          count: 1500,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        }
+      ]
+    },
+    {
+      id: "buthrotum-43",
+      scenario: "buthrotum-43",
+      startBCE: 43,
+      status: "roman-colony",
+      summary: "The settlers have magistrates and no welcome, the townspeople a consuls\u2019 ruling and nobody to carry it out.",
+      offices: {
+        duovir: {
+          title: {
+            text: "Duovir",
+            generic: "Duovir",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "aedile"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "coins-buthrotum"
+            ],
+            note: "Publius Dastidius and Lucius Cornelius sign the first coins of the colony."
+          }
+        },
+        aedile: {
+          title: {
+            text: "Aedile",
+            generic: "Aedile",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "No aedile of these years is known by name."
+          }
+        },
+        prefect: {
+          title: {
+            text: "Prefect",
+            generic: "Prefect",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "duovir"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "A duovir who leaves town names a prefect to judge in his place."
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "decurions"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "duovir",
+            "aedile"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "Urso gives a duovir eleven attendants and an aedile eight."
+          }
+        }
+      },
+      bodies: {
+        decurions: {
+          name: "The decurions",
+          kind: "council",
+          size: 40,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "The number is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        governor: {
+          name: "The governor in Macedonia",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-buthrotum"
+            ],
+            from: {
+              basis: "general",
+              town: "Epirus",
+              status: "provincial-city",
+              yearBCE: 43,
+              why: "Epirus was looked after from Macedonia, which Marcus Brutus holds this year."
+            }
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "cicero-buthrotum"
+            ],
+            attests: "The consuls of 44 heard the case of Buthrotum and ruled on it."
+          }
+        },
+        "greek-council": {
+          name: "The council of the Greek city",
+          kind: "council",
+          size: 30,
+          filledBy: "own-custom",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-buthrotum"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Buthrotum",
+              status: "provincial-city",
+              yearBCE: 44
+            },
+            note: "Cicero writes of the state of the Buthrotians and of its cause before the consuls. Its council beside the colony is inferred."
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        works: {
+          propose: [
+            "duovir",
+            "aedile"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          limit: "Five days\u2019 labour a year from each man and three from each yoke.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Leases run five years at most. Public land is not sold.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        market: {
+          propose: [
+            "aedile"
+          ],
+          decide: [
+            "aedile"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions",
+            "assembly"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        coin: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        levy: {
+          propose: [
+            "governor"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "By decree of the decurions, for the defence of the colony\u2019s land.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "decurions"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          limit: "Envoys and patrons need a decree.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Whoever feasts voters pays five thousand sesterces.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        census: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "duovir",
+            "priest"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "priest",
+            "aedile"
+          ],
+          block: [],
+          limit: "The magistrates lay the year\u2019s feasts before the decurions within ten days.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      phases: {
+        settled: {
+          name: "The colony",
+          offices: [
+            "duovir",
+            "aedile",
+            "prefect",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "decurions",
+            "assembly",
+            "governor",
+            "roman-senate",
+            "greek-council"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      firstPhase: "settled",
+      transitions: [],
+      duties: [
+        {
+          name: "What the governor asks",
+          owedTo: "governor",
+          terms: "Lodging, carts and men when he passes with an army.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      ],
+      player: {
+        office: "aedile",
+        role: "An aedile of an unwanted colony",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented. The office comes from Urso."
+        }
+      },
+      people: [
+        {
+          name: "Settlers in town",
+          count: 320,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Greek citizens in town",
+          count: 460,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Settlers across the channel",
+          count: 900,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Greek farms and herds",
+          count: 1900,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        }
+      ]
+    },
+    {
+      id: "aleria-81",
+      scenario: "aleria-81",
+      startBCE: 81,
+      status: "roman-colony",
+      summary: "Sulla\u2019s soldiers on an island where Marius had already settled his.",
+      offices: {
+        duovir: {
+          title: {
+            text: "Duovir",
+            generic: "Duovir",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "aedile"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        aedile: {
+          title: {
+            text: "Aedile",
+            generic: "Aedile",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        prefect: {
+          title: {
+            text: "Prefect",
+            generic: "Prefect",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "duovir"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "A duovir who leaves town names a prefect to judge in his place."
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "decurions"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "duovir",
+            "aedile"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "Urso gives a duovir eleven attendants and an aedile eight."
+          }
+        },
+        founders: {
+          title: {
+            text: "Founder for the dictator",
+            generic: "Founder of the colony",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 2
+          },
+          filledBy: "founder",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "pliny-corsica"
+            ],
+            note: "Pliny names Sulla, as dictator. Who led the settlers out for him is not recorded."
+          }
+        }
+      },
+      bodies: {
+        decurions: {
+          name: "The decurions",
+          kind: "council",
+          size: 40,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "The number is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        governor: {
+          name: "The governor of Sardinia",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-corsica",
+              "livy-philippus"
+            ],
+            attests: "Governors of Sardinia had fought and made peace in Corsica, and Sulla\u2019s man killed the last one his enemies sent.",
+            note: "Who governed in 81 is not recorded."
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "appian-sulla"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 81,
+              why: "Sulla filled up the senate and gave it back the last word."
+            }
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        works: {
+          propose: [
+            "duovir",
+            "aedile"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          limit: "Five days\u2019 labour a year from each man and three from each yoke.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Leases run five years at most. Public land is not sold.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        market: {
+          propose: [
+            "aedile"
+          ],
+          decide: [
+            "aedile"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions",
+            "assembly"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        coin: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        levy: {
+          propose: [
+            "governor"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "By decree of the decurions, for the defence of the colony\u2019s land.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "decurions"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          limit: "Envoys and patrons need a decree.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Whoever feasts voters pays five thousand sesterces.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        census: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "duovir",
+            "priest"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "priest",
+            "aedile"
+          ],
+          block: [],
+          limit: "The magistrates lay the year\u2019s feasts before the decurions within ten days.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The founding",
+          offices: [
+            "founders"
+          ],
+          bodies: [
+            "decurions",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            works: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Ditch, stakes and streets first.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Plots are drawn by lot.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            market: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers without a harvest are not taxed."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Nobody strikes coin in a colony being founded."
+              }
+            },
+            levy: {
+              propose: [
+                "roman-senate"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Boundary quarrels above all.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The founders name the first magistrates.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            census: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "They draw up the first roll and the first council.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The furrow, the auspices and the first sacrifices.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "attested",
+            sources: [
+              "pliny-corsica"
+            ],
+            note: "Pliny names Sulla, as dictator. Who led the settlers out for him is not recorded."
+          }
+        },
+        settled: {
+          name: "The colony",
+          offices: [
+            "duovir",
+            "aedile",
+            "prefect",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "decurions",
+            "assembly",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 1
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "When the first duoviri took office is not recorded."
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "What the governor asks",
+          owedTo: "governor",
+          terms: "Lodging, carts and men when he passes with an army.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A centurion\u2019s son among the settlers",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented, and so is its place among the settlers."
+        }
+      },
+      people: [
+        {
+          name: "Settlers in town",
+          count: 360,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Old Alerians in town",
+          count: 260,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "attested",
+            sources: [
+              "princeton-aleria"
+            ],
+            attests: "The digs show no break in the life of the town.",
+            note: "How many of the old townspeople were left is a guess."
+          }
+        },
+        {
+          name: "Settlers on the land",
+          count: 1100,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Corsican farms and herds",
+          count: 1700,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "attested",
+            sources: [
+              "diodorus-corsica"
+            ],
+            attests: "More than thirty thousand people lived on the whole island.",
+            note: "How many of them lived near Aleria is a guess."
+          }
+        }
+      ]
+    },
+    {
       id: "generated-citizen",
       scenario: "generated-colony",
       startBCE: 194,
@@ -48628,6 +55043,372 @@ var TOWNS = deepFreeze({
     icon: "route",
     folk: "Segusiavi and Romans from Vienna",
     peoples: [{ name: "Allobroges", from: 1, strength: 45, stance: "truce" }, { name: "Segusiavi", from: 3, strength: 20, stance: "tributary", subject: true, note: "The people in whose country the colony stands (Strabo 4.3.2)." }, { name: "Aedui", from: 0, strength: 50, stance: "ally" }, { name: "Helvetii", from: 2, strength: 30, stance: "friendly" }]
+  },
+  "luna-177": {
+    hazards: ["flood", "tempest"],
+    harbour: { at: [10, 44.05], via: ["ligurian", "corsica"] },
+    town: "Luna",
+    place: "luna",
+    atlas: "luna-harbour",
+    founded: 177,
+    start: 177,
+    innerWater: "Harbour basin",
+    // The rival houses: the Titinii are a leading family of Luna under Nero (CIL XI 1331); the others are invented.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    // No native house: the Apuans had been deported to Samnium three years before (Livy 40.38, 40.41).
+    houses: [["Lucius Titinius", "wine", "colonist"], ["Gaius Marcilius", "wool", "colonist"], ["Quintus Avillius", "grain", "colonist"], ["Publius Turpilius", "salt", "colonist"], ["Marcus Saufeius", "iron", "colonist"], ["Sextus Tettius", "fish", "colonist"]],
+    name: "Luna \xB7 Two thousand citizens on the Macra",
+    geography: "Luna at the mouth of the Macra \xB7 the Ligurian march",
+    office: "duumvir",
+    officeName: null,
+    profile: "citizen-colony",
+    italy: true,
+    coastal: true,
+    navigation: "coastal",
+    romeDays: 14,
+    fever: 1,
+    herds: [60, 45, 160],
+    neighbors: ["Pisae", "Luca", "Mutina", "Genua"],
+    climate: "wet",
+    initial: { treasury: 2800, grain: 3200, timber: 500, stone: 240 },
+    routes: [["road", 600, 3], ["road", 460, 3], ["road", 380, 6], ["sea", 1100, 2]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+41.13",
+    authority: "Livy 41.13.4\u20135",
+    interpretation: "Two thousand Roman citizens were settled at Luna in 177 BCE, on land taken from the Ligurians that had been Etruscan before them. The harbour had served Rome\u2019s fleets for a generation. Three years earlier some forty-seven thousand Apuans had been moved from here to Samnium, by Livy\u2019s count. Others were still in the hills.",
+    map: { town: [32, 28], ops: [
+      ["sea", "s", 47, 1.5, 9, 0.1],
+      ["river", "y", 14, 0.02, 1.5, 9, 2],
+      ["rect", "hill", 0, 8, 8, 52, 0.5],
+      ["blob", "water", 22, 43, 4, 3, 0],
+      ["blob", "water", 51, 45, 6, 2, 0],
+      ["blob", "hill", 58, 8, 11, 9, 1],
+      ["blob", "hill", 62, 24, 5, 9, 1],
+      ["blob", "forest", 47, 4, 8, 4, 1],
+      ["blob", "forest", 60, 34, 4, 5, 1],
+      ["blob", "forest", 4, 12, 4, 6, 1],
+      ["rect", "field", 18, 3, 40, 15, 0.9],
+      ["rect", "field", 46, 17, 55, 40, 0.9],
+      ["rect", "field", 18, 18, 20, 36, 0.8],
+      ["grid", [[20, 28], [44, 28], [32, 17], [32, 38]], [5, 3, 4, 4]],
+      ["core", [1, 0], [-1, -4], [-1, 0], [1, 4], [3, 0]],
+      ["lane", 44, 28, 63, 34],
+      ["lane", 32, 17, 26, 0],
+      ["lane", 20, 28, 17, 28],
+      ["lane", 24, 34, 24, 39],
+      ["put", 24, 40, "landing"],
+      ["put", 45, 20, "tower"],
+      ["put", 19, 20, "tower"],
+      ["farms", 22, 5, 6, 5],
+      ["estates", 16, 2, 56, 42]
+    ] },
+    title: {
+      region: "Liguria \xB7 mouth of the Macra",
+      at: [10.017, 44.064],
+      icon: "mountain",
+      label: "above",
+      tags: [["shield", "Ligurian march"], ["landing", "A harbour for fleets"], ["people", "Roman citizens"]],
+      blurb: "Two thousand Roman citizens on the edge of Liguria. Behind them stand pale mountains full of raiders; before them lies a harbour big enough for a war fleet."
+    },
+    briefing: [["shield", "Hold the march", "Rome has moved the Apuans to Samnium, all but the ones it did not find. They are up there still, and they remember whose land this was. Towers and a drill ground come before temples."], ["landing", "Use the great harbour", "Cato\u2019s warships gathered here for Spain eighteen years ago. In a year of war the consuls billet their allies on you; in a quiet one the quays can earn."], ["groma", "Keep the boundary stones", "Three commissioners drew the lots, and the Pisans already say the lots are theirs. Keep the survey safe: one day the senate will ask to see it."]],
+    landscape: { scenery: ["harbour", "camp"], name: "Luna \xB7 below the pale mountains", landform: "Coastal plain \xB7 river mouth", waterLabel: "Portus Lunae", sanctuary: "Temple of Luna", clusters: ["Macra farms", "Coast-road farms", "Lagoon farms", "Foothill pastures"], palette: { land: "#93a673", roof: "#ac684a", water: "#4f8a9c" }, caption: "Luna on its low shelf between the mouth of the Macra and the lagoon, the Apuan mountains rising straight from the plain behind." },
+    region: { bounds: [8.8, 43.5, 11.1, 44.85], rivers: [[[9.88, 44.38], [9.93, 44.27], [9.95, 44.17], [9.98, 44.08], [9.985, 44.045]], [[9.62, 44.32], [9.75, 44.24], [9.86, 44.19], [9.94, 44.16]], [[10.4, 44.1], [10.5, 43.95], [10.45, 43.86], [10.38, 43.73]], [[11.1, 43.72], [10.7, 43.68], [10.4, 43.71], [10.28, 43.69]]], riverNames: [["Macra", 9.84, 44.33], ["Auser", 10.52, 43.98], ["Arnus", 10.8, 43.66]], seas: [["Mare Ligusticum", 9.55, 43.85]], peaks: [["Anidus", 10.2, 44.1, 2], ["Ballista", 10.55, 44.42, 2]] },
+    lessons: { years: 4, goals: [["residents", 640], ["fed", 85], ["works", ["tower", "harbor"]], ["reserve", 2600]] },
+    patron: "Marcus Aemilius Lepidus",
+    icon: "mountain",
+    folk: "Ligurians and Etruscans",
+    peoples: [{ name: "Apuan Ligurians", from: 2, strength: 45, stance: "hostile", note: "Those who were left. Two Roman armies moved some forty-seven thousand of their people to Samnium in 180 (Livy 40.38, 40.41)." }, { name: "Friniate Ligurians", from: 2, strength: 35, stance: "hostile", note: "Ligurians took the citizen colony of Mutina in the year Luna was founded; Livy does not say which (41.14)." }, { name: "Pisans", from: 0, strength: 25, stance: "friendly", note: "Allies of Rome, and claimants to part of the colony\u2019s land (Livy 45.13)." }]
+  },
+  "copia-193": {
+    hazards: ["flood", "quake"],
+    eras: [{ start: 72, name: "The gladiator\u2019s winter", blurb: "Spartacus has beaten both consuls and turned back from the road to Rome. He is coming south, no city has joined him, and Thurii lies on his way (Appian, Civil Wars 1.117).", peoples: [["friendly", 20], ["friendly", 20], ["ally", 10]] }],
+    harbour: { at: [16.52, 39.71], via: ["tarentine"] },
+    town: "Copia",
+    place: "copia",
+    atlas: "copia-plain",
+    founded: 193,
+    start: 193,
+    // The rival houses: invented, with Latin and Oscan names. The Greeks of Thurii stand among the peoples below.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [["Gaius Marcius", "grain", "colonist"], ["Lucius Apronius", "wine", "colonist"], ["Publius Gavius", "amphorae", "colonist"], ["Titus Decius", "cloth", "colonist"], ["Minatus Paccius", "wool", "native"], ["Numerius Trebius", "oil", "native"]],
+    name: "Copia \xB7 Latins in the streets of Thurii",
+    geography: "Copia between the Crathis and the Sybaris \xB7 the gulf of Tarentum",
+    office: "copia-magistracy",
+    officeName: latin,
+    profile: "latin-colony",
+    italy: true,
+    coastal: true,
+    navigation: "coastal",
+    romeDays: 17,
+    fever: 1,
+    herds: [45, 40, 170],
+    neighbors: ["Heraclea", "Consentia", "Petelia", "Tarentum"],
+    climate: "dry",
+    initial: { treasury: 2900, grain: 4300, timber: 250, stone: 420 },
+    routes: [["road", 560, 4], ["road", 500, 3], ["road", 480, 5], ["sea", 1200, 2]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+35.9",
+    authority: "Livy 34.53.1\u20132, 35.9.7\u20138",
+    interpretation: "Three thousand foot and three hundred horse were settled in the territory of Thurii in 193 BCE. The colony used part of the old Greek city, the third to stand there after Sybaris and Thurii, and its coins give it a new name: Copia, plenty.",
+    map: { town: [32, 31], ops: [
+      ["sea", "e", 56, 1.5, 9, 0],
+      ["river", "x", 47, 0.06, 2, 10, 2, 0, 58],
+      ["river", "x", 13, 0.03, 1.5, 9, 2, 0, 58],
+      ["blob", "hill", 6, 4, 10, 6, 1],
+      ["blob", "hill", 2, 34, 4, 8, 1],
+      ["rect", "hill", 18, 61, 42, 63, 0.4],
+      ["blob", "forest", 18, 3, 8, 3, 1],
+      ["blob", "forest", 6, 56, 7, 4, 1],
+      ["rect", "field", 8, 18, 20, 44, 0.9],
+      ["rect", "field", 44, 18, 53, 44, 0.8],
+      ["rect", "field", 22, 3, 50, 11, 0.8],
+      ["rect", "field", 14, 53, 50, 59, 0.8],
+      ["grid", [[20, 31], [44, 31], [32, 20], [32, 42]], [6, 3, 3, 5]],
+      ["core", [1, 0], [-1, -4], [-1, 0], [1, 5], [4, 0]],
+      ["lane", 20, 31, 0, 40],
+      ["lane", 32, 20, 32, 0],
+      ["lane", 32, 42, 34, 63],
+      ["lane", 44, 31, 54, 31],
+      ["put", 54, 32, "landing"],
+      ["farms", 10, 24, 5, 8],
+      ["estates", 6, 3, 53, 59]
+    ] },
+    title: {
+      region: "Bruttium \xB7 the gulf of Tarentum",
+      at: [16.494, 39.717],
+      icon: "grain",
+      label: "below",
+      tags: [["forum", "Greek streets"], ["grain", "Hundredfold wheat"], ["people", "Latins and Thurians"]],
+      blurb: "Latin colonists in the broad streets of a Greek city that Hannibal emptied. The land bears more than any in Italy, and a third of it is still waiting for owners."
+    },
+    briefing: [["forum", "Fill a city too big for you", "Thurii was laid out with four great avenues one way and three the other. The colony needs a quarter of it. Choose what to keep, and what to quarry for stone."], ["grain", "Work the famous plain", "Two rivers made this ground and two rivers flood it. Keep the ditches open and the wheat will pay for everything else."], ["people", "Settle the empty third", "The commissioners held back a third of the land for settlers who may come later. Until they do, the neighbours will graze it."]],
+    landscape: { scenery: ["harbour"], name: "Copia \xB7 the plain of the Crathis", landform: "River plain \xB7 gulf shore", waterLabel: "Sinus Tarentinus", sanctuary: "Temple on the old agora", clusters: ["Crathis farms", "Sybaris farms", "Shore farms", "Reserved lots"], palette: { land: "#b3a86c", roof: "#b3704c", water: "#4a90a8" }, caption: "Copia inside the old street plan of Thurii, on the flat ground between its two rivers, with the mountains of Lucania to the north." },
+    region: { bounds: [15.9, 39.1, 17.45, 40.6], rivers: [[[16.28, 39.2], [16.25, 39.4], [16.27, 39.58], [16.4, 39.69], [16.5, 39.708], [16.54, 39.712]], [[16.1, 39.86], [16.2, 39.79], [16.33, 39.73], [16.45, 39.735], [16.53, 39.735]], [[16.2, 40.1], [16.45, 40.14], [16.69, 40.15]], [[16.1, 40.33], [16.45, 40.24], [16.73, 40.22]]], riverNames: [["Crathis", 16.18, 39.5], ["Sybaris", 16.2, 39.84], ["Siris", 16.42, 40.1], ["Aciris", 16.4, 40.29]], seas: [["Sinus Tarentinus", 17, 39.85]], peaks: [["Apenninus", 16.19, 39.91, 3], ["Sila", 16.55, 39.4, 2]] },
+    lessons: { years: 4, goals: [["residents", 640], ["fed", 90], ["works", ["harbor", "granary"]], ["reserve", 3e3]] },
+    patron: "Lucius Apustius Fullo",
+    icon: "grain",
+    folk: "Greeks of Thurii, Bruttians and Lucanians",
+    peoples: [{ name: "Lucanians", from: 0, strength: 30, stance: "truce", note: "They held Thurii before the war, and went over to Hannibal with it." }, { name: "Bruttians", from: 1, strength: 35, stance: "truce", note: "Hannibal\u2019s last allies in Italy. Rome disarmed them and used them as couriers and attendants (Gellius 10.3.19)." }, { name: "Greeks of Thurii", from: 2, strength: 15, stance: "tributary", subject: true, note: "The old citizens who stayed; Strabo says the colonists were sent to make up their numbers (6.1.13)." }]
+  },
+  "turris-41": {
+    hazards: ["tempest", "locusts"],
+    harbour: { at: [8.39, 40.85], via: ["taphros", "lion", "sardoum"] },
+    town: "Turris Libisonis",
+    place: "turris",
+    atlas: "turris-gulf",
+    founded: 41,
+    start: 41,
+    innerWater: "Lagoon",
+    // The rival houses: a Gaius Cuspius Felix is priest of Bubastis here in 35 CE and an Allius is augur later; the Egrilii are
+    // an Ostian family of freedman stock, and the colony had close ties with Ostia. The others are invented.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [["Quintus Allius", "grain", "colonist"], ["Gaius Cuspius", "oil", "freedman"], ["Aulus Egrilius", "amphorae", "freedman"], ["Sextus Pontilius", "fish", "freedman"], ["Marcus Rutilius", "iron", "colonist"], ["Publius Vergilius", "salt", "freedman"]],
+    name: "Turris Libisonis \xB7 Settlers among the towers",
+    geography: "Colonia Iulia Turris Libisonis \xB7 the gulf of north-west Sardinia",
+    office: "duumvir",
+    officeName: null,
+    profile: "citizen-colony",
+    italy: false,
+    coastal: true,
+    navigation: "coastal",
+    romeDays: 9,
+    fever: 2,
+    herds: [35, 70, 140],
+    neighbors: ["Carales", "Olbia", "Bosa", "Tibula"],
+    climate: "dry",
+    initial: { treasury: 2600, grain: 3e3, timber: 250, stone: 300 },
+    routes: [["road", 340, 8], ["road", 380, 5], ["sea", 700, 2], ["sea", 640, 2]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.85",
+    authority: "Pliny, Natural History 3.85",
+    interpretation: "Pliny knew one Roman colony in Sardinia, \u201Cthe one called At the Tower of Libiso\u201D. Its other name, Iulia, dates it to Caesar or his heir. The game follows the view that settlers came after Philippi, under Octavian\u2019s governor Marcus Lurius; others prefer Caesar in 46. No ancient text gives the year.",
+    map: { town: [30, 26], ops: [
+      ["sea", "n", 12, 1.5, 10, 0],
+      ["river", "y", 20, 0.06, 1.5, 9, 2, 10, 63],
+      ["blob", "water", 52, 15, 8, 1, 0],
+      ["blob", "hill", 56, 56, 10, 8, 1],
+      ["blob", "hill", 4, 50, 5, 12, 1],
+      ["blob", "hill", 40, 38, 3, 2, 1],
+      ["blob", "hill", 10, 30, 3, 2, 1],
+      ["blob", "forest", 42, 58, 7, 5, 1],
+      ["blob", "forest", 12, 56, 5, 6, 1],
+      ["rect", "field", 26, 36, 38, 52, 0.8],
+      ["rect", "field", 44, 20, 60, 34, 0.7],
+      ["rect", "field", 4, 18, 16, 28, 0.7],
+      ["rect", "field", 44, 40, 60, 46, 0.6],
+      ["grid", [[22, 26], [38, 26], [30, 16], [30, 34]], [3, 2, 4, 4]],
+      ["core", [1, -1], [-1, -2], [-1, 1], [3, 1], [3, -1]],
+      ["lane", 30, 34, 42, 63],
+      ["lane", 38, 26, 63, 22],
+      ["lane", 19, 26, 0, 30],
+      ["lane", 24, 20, 24, 17],
+      ["put", 24, 16, "landing"],
+      ["put", 36, 20, "tower"],
+      ["farms", 28, 40, 4, 7],
+      ["estates", 2, 17, 61, 54]
+    ] },
+    title: {
+      region: "Sardinia \xB7 the north-west gulf",
+      at: [8.396, 40.837],
+      icon: "tower",
+      label: "left",
+      tags: [["tower", "Land of towers"], ["people", "Freedmen settlers"], ["trireme", "A sea in dispute"]],
+      blurb: "Five hundred settlers, many of them freedmen, on a coast crowded with stone towers older than Rome. Sardinia\u2019s grain feeds Octavian, and Sextus Pompeius wants it."
+    },
+    briefing: [["tower", "Build beside the old towers", "Nobody can tell you who raised them. Shepherds fold their goats in them, and your masons want the stone."], ["health", "Outlast the summer", "The river is slow and the lagoon stands. Everyone who can leaves the low ground when the fevers come."], ["trireme", "Watch the sea", "Pompeius\u2019 captains hold Sicily and look this way. Whoever holds the island will want its grain, and will ask you for it by a different name."]],
+    landscape: { scenery: ["harbour"], name: "Turris Libisonis \xB7 the gulf shore", landform: "Low limestone coast \xB7 river mouth", waterLabel: "The gulf", sanctuary: "Temple above the landing", clusters: ["River farms", "Tower farms", "Lagoon farms", "Inland pastures"], palette: { land: "#b0a672", roof: "#b06c4a", water: "#3f93ab" }, caption: "The new colony on its low shelf at the river mouth, nuraghi standing in the fields round it and the island of Hercules across the gulf." },
+    region: { bounds: [7.9, 39, 9.9, 41.5], rivers: [[[8.55, 40.62], [8.46, 40.71], [8.42, 40.78], [8.385, 40.84]], [[8.75, 40.33], [8.6, 40.29], [8.48, 40.28]], [[8.98, 40.62], [8.92, 40.78], [8.83, 40.94]], [[9, 39.95], [8.75, 39.95], [8.53, 39.88]]], riverNames: [["Temus", 8.72, 40.38], ["Thyrsus", 8.85, 40]], seas: [["Mare Sardoum", 8.1, 40.35], ["Taphros", 9.3, 41.36]], peaks: [["Gorditanum", 8.2, 40.965, 1]] },
+    lessons: { years: 4, goals: [["residents", 600], ["fed", 85], ["works", ["harbor", "clinic"]], ["reserve", 2400]] },
+    patron: "Gaius Julius Caesar Octavianus",
+    icon: "tower",
+    folk: "Sardinians and Corsi",
+    peoples: [{ name: "Balari", from: 1, strength: 30, stance: "hostile", note: "Hill people who live by plunder and dress in hides (Strabo 5.2.7); with the Ilienses and Corsi the best known in the island (Pliny 3.85)." }, { name: "Corsi", from: 3, strength: 20, stance: "truce" }, { name: "Captains of Sextus Pompeius", from: "sea", strength: 40, stance: "hostile", note: "His freedman Menodorus took the island in 40 and gave it up in 38 (Appian, Civil Wars 5.56, 66, 78\u201380)." }]
+  },
+  "buthrotum-43": {
+    hazards: ["quake", "flood"],
+    harbour: { at: [20, 39.74], via: ["otranto", "iapygia", "ionian"] },
+    town: "Buthrotum",
+    place: "buthrotum",
+    atlas: "buthrotum-lake",
+    founded: 44,
+    start: 43,
+    innerWater: "Lake Pelodes",
+    // The rival houses: Dastidius and Cornelius are the first pair of duoviri named on the colony’s coins, Naevius, Hirtuleius and
+    // Pullienus later ones. The Pomponii are Greeks to whom Atticus’ name had passed with the citizenship; this house is invented.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [["Publius Dastidius", "fish", "colonist"], ["Lucius Cornelius", "cloth", "colonist"], ["Quintus Naevius", "oil", "colonist"], ["Aulus Hirtuleius", "amphorae", "colonist"], ["Marcus Pullienus", "grain", "colonist"], ["Titus Pomponius", "wool", "native"]],
+    name: "Buthrotum \xB7 A colony nobody wanted",
+    geography: "Colonia Iulia Buthrotum \xB7 Chaonia in Epirus",
+    office: "duumvir",
+    officeName: null,
+    profile: "citizen-colony",
+    italy: false,
+    coastal: true,
+    navigation: "coastal",
+    romeDays: 20,
+    fever: 1,
+    herds: [40, 60, 150],
+    neighbors: ["Phoenice", "Corcyra", "Ambracia", "Apollonia"],
+    climate: "wet",
+    initial: { treasury: 3400, grain: 2400, timber: 300, stone: 360 },
+    routes: [["road", 520, 1], ["sea", 1200, 1], ["road", 460, 4], ["sea", 900, 3]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Att.+16.16A",
+    authority: "Cicero, Letters to Atticus 16.16A\u2013F; Strabo 7.7.5",
+    interpretation: "Caesar declared the land of Buthrotum forfeit for unpaid money and enrolled settlers for it. Cicero\u2019s friend Atticus, who had estates there, paid the debt, and Caesar promised in secret to send the settlers elsewhere once they had crossed. He was killed first. In the summer of 44 Lucius Plancus landed with them all the same, and the two consuls\u2019 ruling for the townspeople was never carried out.",
+    map: { town: [26, 30], ops: [
+      ["sea", "w", 6, 1.5, 9, 0],
+      ["blob", "water", 42, 14, 12, 17, 0.4],
+      ["river", "x", 40, 0.02, 1.2, 9, 2, 0, 42],
+      ["blob", "water", 40, 34, 4, 8, 0],
+      ["rect", "hill", 12, 0, 16, 18, 0.5],
+      ["blob", "hill", 60, 12, 5, 12, 1],
+      ["blob", "hill", 60, 40, 5, 9, 1],
+      ["rect", "hill", 8, 61, 34, 63, 0.5],
+      ["blob", "forest", 22, 6, 4, 6, 1],
+      ["blob", "forest", 58, 26, 5, 5, 1],
+      ["rect", "field", 8, 45, 30, 57, 0.9],
+      ["rect", "field", 34, 45, 54, 60, 0.9],
+      ["rect", "field", 18, 8, 24, 18, 0.7],
+      ["hilltown", 7, 2, [[15, 29], [26, 38]], [3, 3, 3, 3], 1.15],
+      ["core", [1, 2], [-1, -3], [-1, 2], [2, 2], [1, -1]],
+      ["lane", 15, 29, 11, 24],
+      ["lane", 11, 24, 11, 0],
+      ["lane", 26, 38, 26, 40],
+      ["lane", 26, 43, 34, 63],
+      ["put", 27, 40, "landing"],
+      ["put", 12, 40, "fishery"],
+      ["put", 26, 22, "tower"],
+      ["farms", 12, 47, 7, 6],
+      ["estates", 7, 6, 55, 60]
+    ] },
+    title: {
+      region: "Epirus \xB7 opposite Corcyra",
+      at: [20.021, 39.746],
+      icon: "fish",
+      label: "below",
+      tags: [["council", "A disputed charter"], ["fish", "Lake and channel"], ["theatre", "A living Greek city"]],
+      blurb: "Caesar\u2019s settlers have wintered in a Greek city that paid to be rid of them. Two consuls ruled for the townspeople, and Cicero and Atticus still mean to see it done."
+    },
+    briefing: [["council", "Prove you belong", "Two consuls have ruled for the townspeople and nobody has carried it out. Until somebody does, every deed, lot and lease is open to challenge."], ["fish", "Live from the channel", "The tide turns in the strait below the walls and the lake fish run with it. The weirs were somebody\u2019s before you came."], ["people", "Share a city", "The Greeks have a theatre, a healing god and a good memory. You have a charter. The town will need both."]],
+    landscape: { scenery: ["harbour", "temples"], name: "Buthrotum \xB7 hill, lake and channel", landform: "Wooded hill in a lake \xB7 tidal channel", waterLabel: "Pelodes", sanctuary: "Sanctuary of Asclepius", clusters: ["Farms across the channel", "Peninsula terraces", "Lakeside meadows", "Hill pastures"], palette: { land: "#94a46e", roof: "#ad6a4a", water: "#4a8c98" }, caption: "Buthrotum on its wooded hill, water on three sides, with Corcyra lying along the western sky." },
+    region: { bounds: [19.2, 38.9, 21.2, 40.85], rivers: [[[20.55, 39.75], [20.4, 39.61], [20.25, 39.57], [20.16, 39.55]], [[20.75, 39.35], [20.6, 39.28], [20.48, 39.24]], [[20.2, 40.1], [19.95, 40.3], [19.65, 40.5], [19.35, 40.62]]], riverNames: [["Thyamis", 20.45, 39.68], ["Acheron", 20.68, 39.36], ["Aous", 19.8, 40.44]], seas: [["Mare Ionium", 19.5, 39.35]], lakes: [["Pelodes", 20.03, 39.785, 0.02, 0.045]], peaks: [["Montes Cerauni", 19.8, 40.1, 3], ["Istone", 19.87, 39.75, 2]] },
+    lessons: { years: 4, goals: [["residents", 620], ["fed", 85], ["works", ["fishery", "harbor"]], ["reserve", 3200]] },
+    patron: "Lucius Plotius Plancus",
+    icon: "fish",
+    folk: "Greeks of Buthrotum and Chaonians",
+    peoples: [{ name: "Greeks of Buthrotum", from: 0, strength: 25, stance: "truce", subject: true, note: "The citizens whose land was forfeit. In July 44 it was rumoured at Rome that they had driven Plancus and the settlers out (Cicero, Att. 15.29, 16.1, 16.4)." }, { name: "Chaonians", from: 0, strength: 25, stance: "friendly" }, { name: "Thesprotians", from: 2, strength: 20, stance: "friendly" }, { name: "Corcyraeans", from: 1, strength: 25, stance: "friendly" }]
+  },
+  "aleria-81": {
+    hazards: ["flood", "tempest"],
+    harbour: { at: [9.56, 42.1], via: ["corsica", "tyrrhenian"] },
+    town: "Aleria",
+    place: "aleria",
+    atlas: "aleria-plateau",
+    founded: 81,
+    start: 81,
+    innerWater: "Portus Dianae",
+    // The rival houses: all invented. Sulla gave his own name to ten thousand people he had freed (Appian, Civil Wars 1.100), and one of
+    // these Cornelii has come here. The Spurinnae have an Etruscan name and stand for the townspeople who were here before.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [["Marcus Satrius", "grain", "colonist"], ["Gaius Mescinius", "iron", "colonist"], ["Publius Cusinius", "wine", "colonist"], ["Lucius Cornelius", "fish", "freedman"], ["Quintus Tillius", "salt", "colonist"], ["Aulus Spurinna", "wool", "native"]],
+    name: "Aleria \xB7 Sulla\u2019s soldiers in Corsica",
+    geography: "Aleria on the Rhotanus \xB7 the eastern plain of Corsica",
+    office: "duumvir",
+    officeName: null,
+    profile: "citizen-colony",
+    italy: false,
+    coastal: true,
+    navigation: "fluvial",
+    romeDays: 6,
+    fever: 2,
+    herds: [60, 110, 120],
+    neighbors: ["Mariana", "Venicium", "Populonium", "Olbia"],
+    climate: "dry",
+    initial: { treasury: 3e3, grain: 2800, timber: 480, stone: 260 },
+    routes: [["road", 420, 2], ["road", 240, 2], ["sea", 900, 2], ["sea", 640, 3]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.80",
+    authority: "Pliny, Natural History 3.80",
+    interpretation: "Pliny gives Corsica two Roman colonies: Mariana, settled by Gaius Marius, and Aleria, settled by Sulla as dictator. That puts Aleria between the end of 82 and 79 BCE. The game takes 81, the year most handbooks give. How many settlers came is nowhere recorded; that they were old soldiers is inferred from Sulla\u2019s other colonies.",
+    map: { town: [28, 32], ops: [
+      ["sea", "e", 57, 1.2, 9, 0],
+      ["blob", "water", 50, 10, 4, 7, 1],
+      ["river", "x", 15, 0.12, 1.6, 10, 2, 0, 58],
+      ["river", "x", 62, -0.22, 1.5, 9, 2, 10, 58],
+      ["blob", "water", 51, 43, 3, 3, 1],
+      ["rect", "hill", 0, 0, 4, 63, 1],
+      ["blob", "hill", 24, 47, 5, 4, 1],
+      ["blob", "hill", 15, 34, 3, 7, 1],
+      ["blob", "forest", 11, 7, 5, 5, 1],
+      ["blob", "forest", 9, 50, 4, 6, 1],
+      ["blob", "forest", 54, 34, 2, 7, 1],
+      ["rect", "field", 39, 25, 51, 39, 0.9],
+      ["rect", "field", 20, 3, 44, 13, 0.8],
+      ["rect", "field", 31, 46, 48, 52, 0.8],
+      ["rect", "field", 6, 22, 14, 28, 0.7],
+      ["grid", [[20, 32], [36, 32], [28, 21], [28, 42]], [4, 3, 4, 4]],
+      ["core", [1, -1], [-1, -3], [-1, 1], [3, 1], [3, -1]],
+      ["lane", 28, 21, 26, 0],
+      ["lane", 28, 42, 34, 63],
+      ["lane", 20, 32, 0, 24],
+      ["lane", 36, 32, 40, 21],
+      ["put", 41, 21, "landing"],
+      ["put", 52, 25, "tower"],
+      ["farms", 40, 28, 5, 7],
+      ["estates", 6, 3, 52, 53]
+    ] },
+    title: {
+      region: "Corsica \xB7 the eastern plain",
+      at: [9.51, 42.102],
+      icon: "shield",
+      label: "left",
+      tags: [["military", "Sulla\u2019s old soldiers"], ["sheep", "Wax, wool and honey"], ["landing", "A port in a river bend"]],
+      blurb: "Sulla has settled his soldiers on a hill that Greeks and Etruscans held before Rome took it. Marius\u2019 own colony is two days up the road."
+    },
+    briefing: [["military", "Turn soldiers into farmers", "They can dig a ditch round a camp in an afternoon. A ditch that drains a wheat field takes a winter, and nobody pays them for it."], ["road", "Live beside Marius\u2019 colony", "His old soldiers have farmed at Mariana for about twenty years. Yours fought his side only last year, and there is one road."], ["sheep", "Learn whose herds are whose", "The Corsi call their flocks by the horn, and each flock knows its own. They winter on the plain that your surveyors are measuring."]],
+    landscape: { scenery: ["harbour", "snow"], name: "Aleria \xB7 plateau, river and lagoon", landform: "Low plateau in a river bend \xB7 coastal plain", waterLabel: "Rhotanus", sanctuary: "Temple on the plateau", clusters: ["Riverside farms", "Lagoon farms", "Farms on the plain", "Foothill pastures"], palette: { land: "#a2a36c", roof: "#b0694a", water: "#48889a" }, caption: "Aleria on its low plateau in the bend of the Rhotanus, the lagoon and the sea before it and the high mountains of Corsica behind." },
+    region: { bounds: [8.4, 40.75, 10.95, 43.15], rivers: [[[8.94, 42.26], [9.05, 42.29], [9.15, 42.305], [9.21, 42.25], [9.3, 42.2], [9.4, 42.15], [9.5, 42.112], [9.556, 42.104]], [[8.9, 42.35], [9.02, 42.34], [9.2, 42.46], [9.3, 42.5], [9.42, 42.52], [9.54, 42.53]], [[9.2, 42.09], [9.3, 42.06], [9.38, 42.03], [9.48, 42.02]]], riverNames: [["Rhotanus", 9.27, 42.17], ["Guola", 9.12, 42.45], ["Hieros", 9.32, 41.99]], seas: [["Mare Tyrrhenum", 10.25, 41.7], ["Taphros", 9.2, 41.32]], lakes: [["Portus Dianae", 9.535, 42.132, 0.016, 0.022]], peaks: [["Mons Aureus", 8.945, 42.38, 3], ["Ilva", 10.2, 42.78, 2]] },
+    lessons: { years: 4, goals: [["residents", 620], ["fed", 85], ["works", ["warehouse", "clinic"]], ["reserve", 2800]] },
+    patron: "Lucius Cornelius Sulla",
+    icon: "shield",
+    folk: "Corsi and old Alerians",
+    peoples: [{ name: "Old Alerians", from: 1, strength: 15, stance: "tributary", subject: true, note: "The townspeople whom the settlers found here. No ancient text mentions them; the digs show that the town was lived in without a break." }, { name: "Syrbi", from: 1, strength: 35, stance: "hostile", note: "One of the peoples whom Ptolemy later lists in the interior (3.2). Strabo says that the mountain people lived by plunder (5.2.7)." }, { name: "Macrini", from: 0, strength: 20, stance: "truce", note: "A people between Aleria and Mariana in Ptolemy\u2019s list (3.2)." }, { name: "Pirates", from: "sea", strength: 35, stance: "hostile", note: "In 67 Pompey gave these waters to Publius Atilius and Lentulus Marcellinus to clear (Appian, Mithridatic Wars 95)." }]
   }
 });
 var eraOf = (options2) => options2.era && townOf(options2.scenario)?.eras?.[options2.era - 1] || null;
@@ -48641,8 +55422,8 @@ var SCENARIO_HOUSES = Object.freeze({
 });
 var RENAMED = Object.freeze({ "aquileia-181": { "Titus Annius": "Lucius Carminius" }, "puteoli-194": { "Titus Annius": "Publius Avianius" }, "corinth-44": { "Gnaeus Babbius": "Lucius Aeficius" } });
 var leadingHouses = (w2) => {
-  const own3 = charterOf(w2.options)?.houses;
-  if (own3) return own3;
+  const own4 = charterOf(w2.options)?.houses;
+  if (own4) return own4;
   const swap = w2.options.constitutionRevision ? RENAMED[w2.options.scenario] : null, list4 = housesFor(w2.options.scenario);
   return swap ? list4.map(([name6, ...rest]) => [swap[name6] ?? name6, ...rest]) : list4;
 };
@@ -49791,6 +56572,27 @@ var PLACE_COORDINATES = Object.freeze({
   Matisco: [4.83, 46.31],
   Genava: [6.14, 46.2],
   Bibracte: [4.04, 46.92],
+  Luna: [10.017, 44.064],
+  Pisae: [10.4, 43.719],
+  Luca: [10.507, 43.842],
+  Genua: [8.932, 44.406],
+  Copia: [16.494, 39.717],
+  Heraclea: [16.67, 40.22],
+  Consentia: [16.254, 39.295],
+  Petelia: [17.051, 39.266],
+  "Turris Libisonis": [8.396, 40.837],
+  Carales: [9.11, 39.215],
+  Olbia: [9.5, 40.923],
+  Bosa: [8.498, 40.299],
+  Tibula: [9.189, 41.241],
+  Buthrotum: [20.021, 39.746],
+  Phoenice: [20.059, 39.913],
+  Corcyra: [19.907, 39.608],
+  Ambracia: [20.985, 39.161],
+  Aleria: [9.51, 42.102],
+  Mariana: [9.496, 42.539],
+  Venicium: [9.175, 42.237],
+  Populonium: [10.49, 42.99],
   Sinope: [35.15, 42.03],
   Amisus: [36.33, 41.29],
   Amastris: [32.38, 41.75],
@@ -51087,11 +57889,11 @@ function scratch(x) {
   if (field?.buffer !== x.memory.buffer) field = new Float64Array(x.memory.buffer, x.field(), 10);
   return field;
 }
-function season(after2, harvest2, end2) {
+function season(after3, harvest2, end2) {
   const x = core3();
-  x.season(after2, harvest2, end2);
+  x.season(after3, harvest2, end2);
   const [harvestDay2, sowStart, sowEnd] = scratch(x);
-  return { harvestDay: harvestDay2, sowStart, sowEnd, sow: 0, tend: 0, harvest: 0, seedSpent: 0, lastWorkDay: after2 };
+  return { harvestDay: harvestDay2, sowStart, sowEnd, sow: 0, tend: 0, harvest: 0, seedSpent: 0, lastWorkDay: after3 };
 }
 function cropQuantity(e2, crop3, forecast2, labor, traction, tools, variation, grain3, worked2) {
   return core3().crop_quantity(e2.area, crop3.yield, e2.soil, forecast2, labor, traction, tools, variation, grain3, worked2);
@@ -51214,7 +58016,12 @@ var climates = {
   carthage: place("Gulf of Tunis", [18, 2, 21, 30], 3, 7, "Most rain falls between autumn and spring. Summer sun quickly dries the soil behind the gulf."),
   palma: place("Bay of Palma", [16, 4, 24, 20], 3, 4, "The mountains shelter the bay from the northwest. The first autumn rains break the long summer dry spell."),
   sinope: place("Pontic coast", [29, 19, 33, 38], 1, 0, "The Black Sea moderates the seasons. Rain remains possible through summer and increases towards winter."),
-  lugdunum: place("Rh\xF4ne and Sa\xF4ne", [32, 24, 31, 26], 1, 0, "The river corridors channel winds from north and south. Summer showers reach the hills above the confluence.")
+  lugdunum: place("Rh\xF4ne and Sa\xF4ne", [32, 24, 31, 26], 1, 0, "The river corridors channel winds from north and south. Summer showers reach the hills above the confluence."),
+  luna: place("Lower Macra", [34, 12, 40, 38], 2, 5, "Clouds off the sea break on the Apuan mountains. The coast below is among the wettest in Italy, and the rivers rise fast."),
+  copia: place("Plain of the Crathis", [15, 4, 22, 28], 3, 3, "The mountains to the west take most of the rain. Summers are long and dry, and the rivers bring down in winter what the plain missed."),
+  turris: place("Gulf of north-west Sardinia", [15, 2, 22, 26], 3, 7, "The north-west wind blows here in every season. Rain comes from autumn to spring, and the summer is nearly dry."),
+  buthrotum: place("Coast of Chaonia", [22, 5, 34, 42], 2, 5, "The mountains behind the coast wring heavy rain from the south-west wind in winter. From June to August there is hardly any."),
+  aleria: place("Plain of Aleria", [18, 5, 28, 23], 2, 3, "Autumn storms come in from the south-east and break on the mountains behind, and both rivers rise in a night. From June to September the plain is hot and still.")
 };
 var fallback = place("Local countryside", [22, 10, 25, 28], 2, 6, "Low ground retains rain longer than exposed ridges.");
 var profile = (w2) => climates[w2?.geography?.placeId] ?? localSurvey(w2)?.climate ?? fallback;
@@ -51263,7 +58070,11 @@ var holders_default = {
   "narbo-118": { founding: { founders: ["Lucius Licinius Crassus"] } },
   "carthage-122": { founding: { founders: ["Gaius Sempronius Gracchus", "Marcus Fulvius Flaccus", "Gaius Papirius Carbo"] } },
   "corinth-44": { settled: { duovir: ["Lucius Aeficius Certus", "Gaius Iulius"] } },
-  "lugdunum-43": { founding: { founders: ["Lucius Munatius Plancus", "Marcus Aemilius Lepidus"] } }
+  "lugdunum-43": { founding: { founders: ["Lucius Munatius Plancus", "Marcus Aemilius Lepidus"] } },
+  "luna-177": { founding: { founders: ["Publius Aelius", "Marcus Aemilius Lepidus", "Gnaeus Sicinius"] } },
+  "copia-193": { founding: { commissioners: ["Aulus Manlius Vulso", "Quintus Aelius Tubero", "Lucius Apustius Fullo"] } },
+  "turris-41": { founding: { founders: ["Marcus Lurius"] } },
+  "buthrotum-43": { settled: { duovir: ["Publius Dastidius", "Lucius Cornelius"] } }
 };
 
 // src/polity/state.js
@@ -51300,8 +58111,8 @@ var titleIn = (w2, id2) => titleOf(w2, id2).replace(isOffice(w2, id2) ? /^./ : /
 var withArticle = (t) => /^(the|an?) /i.test(t) ? t : `${/^[aeiou]/i.test(t) ? "an" : "a"} ${t}`;
 var yearNow = (w2) => w2.startYearBCE - Math.floor(w2.day / YEAR);
 function table(w2, affair, fund = "public") {
-  const { propose: propose2, decide } = affairs(w2)[affair], own3 = propose2.filter((id2) => bodyDef(w2, id2)?.filledBy === "notables" && !decide.includes(id2));
-  return own3.length ? fund === "family" ? own3 : [...own3, ...decide] : decide;
+  const { propose: propose2, decide } = affairs(w2)[affair], own4 = propose2.filter((id2) => bodyDef(w2, id2)?.filledBy === "notables" && !decide.includes(id2));
+  return own4.length ? fund === "family" ? own4 : [...own4, ...decide] : decide;
 }
 var positions = /* @__PURE__ */ new WeakMap();
 function personOf(w2, id2) {
@@ -51448,7 +58259,9 @@ var WAYPOINTS = Object.freeze({
   phoenicia: [35, 33.4],
   hellespont: [26.1, 40],
   bosporus: [29.1, 41.25],
-  euxine: [33.4, 42.25]
+  euxine: [33.4, 42.25],
+  taphros: [9.2, 41.3],
+  sardoum: [7.9, 39.8]
 });
 var LANES = Object.freeze([
   ["gades", "pillars"],
@@ -51503,7 +58316,10 @@ var LANES = Object.freeze([
   ["pharos", "phoenicia"],
   ["icaria", "hellespont"],
   ["hellespont", "bosporus"],
-  ["bosporus", "euxine"]
+  ["bosporus", "euxine"],
+  ["taphros", "corsica"],
+  ["taphros", "tyrrhenian"],
+  ["sardoum", "sardinia"]
 ]);
 var RAD = Math.PI / 180;
 function kilometres([lon1, lat1], [lon2, lat2]) {
@@ -51542,7 +58358,7 @@ function seaCourse(from, to) {
 
 // src/seaways.js
 var OSTIA = Object.freeze({ at: [12.29, 41.75], via: ["tyrrhenian"] });
-var WATERS = Object.freeze({ gades: "the Ocean beyond the Pillars", pillars: "the Strait", alboran: "the coast of Baetica", palos: "the cape of New Carthage", iberus: "the Balearic sea", lion: "the Gulf of Massalia", ligurian: "the Ligurian coast", corsica: "the Corsican channel", tyrrhenian: "the Tyrrhenian sea", campania: "the Campanian coast", lipari: "the Lipari islands", messina: "the strait of Messana", lilybaeum: "the west of Sicily", sardinia: "the Sardinian sea", africa: "the African coast", syrtis: "the Syrtis", pachynus: "Cape Pachynus", tarentine: "the gulf of Tarentum", iapygia: "the Iapygian cape", otranto: "the crossing to Illyria", adriatic: "the Adriatic", histria: "the head of the Adriatic", ionian: "the Ionian sea", gulf: "the Corinthian gulf", taenarum: "Cape Taenarum", malea: "Cape Malea", saronic: "the Saronic gulf", cyclades: "the Cyclades", icaria: "the Icarian sea", carpathian: "the Carpathian sea", crete: "the south of Crete", libyan: "the Libyan sea", pharos: "the coast of Egypt", cyprus: "the Cilician sea", phoenicia: "the Phoenician coast", hellespont: "the Hellespont", bosporus: "the Bosporus", euxine: "the Euxine" });
+var WATERS = Object.freeze({ gades: "the Ocean beyond the Pillars", pillars: "the Strait", alboran: "the coast of Baetica", palos: "the cape of New Carthage", iberus: "the Balearic sea", lion: "the Gulf of Massalia", ligurian: "the Ligurian coast", corsica: "the Corsican channel", tyrrhenian: "the Tyrrhenian sea", campania: "the Campanian coast", lipari: "the Lipari islands", messina: "the strait of Messana", lilybaeum: "the west of Sicily", sardinia: "the Sardinian sea", africa: "the African coast", syrtis: "the Syrtis", pachynus: "Cape Pachynus", tarentine: "the gulf of Tarentum", iapygia: "the Iapygian cape", otranto: "the crossing to Illyria", adriatic: "the Adriatic", histria: "the head of the Adriatic", ionian: "the Ionian sea", gulf: "the Corinthian gulf", taenarum: "Cape Taenarum", malea: "Cape Malea", saronic: "the Saronic gulf", cyclades: "the Cyclades", icaria: "the Icarian sea", carpathian: "the Carpathian sea", crete: "the south of Crete", libyan: "the Libyan sea", pharos: "the coast of Egypt", cyprus: "the Cilician sea", phoenicia: "the Phoenician coast", hellespont: "the Hellespont", bosporus: "the Bosporus", euxine: "the Euxine", taphros: "the strait of Taphros", sardoum: "the outer Sardinian sea" });
 var WEATHER_RISK = Object.freeze([26, 12, 7, 4, 4, 4, 6, 14, 34, 48, 50, 40]);
 var SEASON_DAYS = Object.freeze([130, 115, 105, 100, 100, 100, 105, 120, 150, 170, 170, 155]);
 var spans = (names2, list4) => names2.map((n2) => [n2, list4]);
@@ -51561,8 +58377,10 @@ var PIRATES = Object.freeze(Object.fromEntries([
   // the Balearic charge against the islanders (Strabo 3.5.1)
   ...spans(["cyprus", "phoenicia", "carpathian", "crete", "cyclades", "icaria"], [[139, 67, 55]]),
   // Cilicians and Cretans (Strabo 14.5.2; Appian, Mithridatic Wars 92–93)
-  ...spans(["tyrrhenian", "campania", "messina", "lipari", "pachynus", "lilybaeum"], [[74, 67, 40], [42, 36, 50]])
+  ...spans(["tyrrhenian", "campania", "messina", "lipari", "pachynus", "lilybaeum"], [[74, 67, 40], [42, 36, 50]]),
   // the raid on Ostia (Cicero, On the Manilian Law 33); Sextus Pompey
+  ...spans(["taphros", "sardoum"], [[41, 38, 50]])
+  // his captains round Sardinia (Appian, Civil Wars 5.56, 5.67, 5.80)
 ]));
 var COMMON = 5;
 var NEAR = 140;
@@ -51641,9 +58459,9 @@ var INSTEAD = Object.freeze({
   "alba-fucens": { Roma: "Amiternum" }
   // the Sabine town beyond the pass
 });
-var OVERSEA = Object.freeze({ palma: ["Ebusus", "Tarraco"], carteia: ["Tingis"], brundisium: ["Apollonia"] });
+var OVERSEA = Object.freeze({ buthrotum: ["Corcyra"], aleria: ["Populonium", "Olbia"], palma: ["Ebusus", "Tarraco"], carteia: ["Tingis"], brundisium: ["Apollonia"] });
 var SIZE2 = Object.freeze({ city: 3600, town: 1600, small: 700, village: 180 });
-var RANK = Object.freeze({ Tarentum: "city", Capua: "city", Neapolis: "city", Massalia: "city", Gades: "city", Athens: "city", Syracuse: "city", Utica: "city", Patavium: "city", Tarraco: "town", Argos: "town", Patrae: "town", Malaca: "town", Corduba: "town", Tingis: "town", Apollonia: "town", Ariminum: "town", Cremona: "town", Nuceria: "town", Cumae: "town", Catina: "town", Henna: "town", Tolosa: "town", Vienna: "town", Bibracte: "town", Amisus: "town", "Heraclea Pontica": "town", Amaseia: "town", Emporiae: "town", Vulci: "town", "Hippo Diarrhytus": "town", Rusellae: "small", Clastidium: "village", Ficana: "village", Telamon: "village", Laurentum: "village", Fregenae: "small", Lavinium: "small", Bocchoris: "small", "Vicus Superior": "village", "Pagus Silvanus": "village" });
+var RANK = Object.freeze({ Tarentum: "city", Capua: "city", Neapolis: "city", Massalia: "city", Gades: "city", Athens: "city", Syracuse: "city", Utica: "city", Patavium: "city", Tarraco: "town", Argos: "town", Patrae: "town", Malaca: "town", Corduba: "town", Tingis: "town", Apollonia: "town", Ariminum: "town", Cremona: "town", Nuceria: "town", Cumae: "town", Catina: "town", Henna: "town", Tolosa: "town", Vienna: "town", Bibracte: "town", Amisus: "town", "Heraclea Pontica": "town", Amaseia: "town", Emporiae: "town", Pisae: "town", Mutina: "town", Heraclea: "town", Consentia: "town", Carales: "town", Olbia: "town", Mariana: "town", Venicium: "village", Corcyra: "city", Ambracia: "town", Vulci: "town", "Hippo Diarrhytus": "town", Rusellae: "small", Clastidium: "village", Ficana: "village", Telamon: "village", Laurentum: "village", Fregenae: "small", Lavinium: "small", Bocchoris: "small", "Vicus Superior": "village", "Pagus Silvanus": "village" });
 function renameNeighbours(w2) {
   const swap = INSTEAD[w2.geography?.placeId];
   if (swap) {
@@ -51677,6 +58495,9 @@ var WAY = Object.freeze({
   carthage: { sea: TOWNS["carthage-122"].harbour, after: 1 },
   sinope: { sea: TOWNS["sinope-45"].harbour, after: 1 },
   corinth: { sea: TOWNS["corinth-44"].harbour, after: 1 },
+  turris: { sea: TOWNS["turris-41"].harbour, after: 1 },
+  buthrotum: { sea: TOWNS["buthrotum-43"].harbour, after: 1 },
+  aleria: { sea: TOWNS["aleria-81"].harbour, after: 1 },
   tarraco: { sea: TOWNS["tarraco-218"].harbour, after: 1, overland: TOWNS["tarraco-218"].romeDays },
   carteia: { sea: TOWNS["carteia-171"].harbour, after: 1, overland: TOWNS["carteia-171"].romeDays },
   narbo: { sea: TOWNS["narbo-118"].harbour, after: 1, overland: TOWNS["narbo-118"].romeDays },
@@ -51709,8 +58530,8 @@ function leanSeason(w2) {
 }
 
 // src/polity/register.js
-var ENSLAVED = Object.freeze({ "latin-colony": 6, "roman-colony": 8, "command-post": 6, "provincial-city": 18, "cosa-197": 5, "cosa-218": 6, "alba-303": 2, "placentia-218": 2, "placentia-190": 4, "aquileia-181": 3, "narbo-118": 5, "palma-123": 4, "carthage-122": 3, "puteoli-194": 5, "puteoli-105": 21, "corinth-44": 13, "sinope-45": 15, "narbo-45": 16, "carthage-44": 12, "lugdunum-43": 8, "alba-91": 14, "fregellae-177": 11, "ostia-240": 6, "ostia-218": 9 });
-var FREED = Object.freeze({ "corinth-44": 30, "puteoli-105": 12, "narbo-45": 8, "carthage-44": 8, "latin-colony": 3, default: 4 });
+var ENSLAVED = Object.freeze({ "latin-colony": 6, "roman-colony": 8, "command-post": 6, "provincial-city": 18, "cosa-197": 5, "cosa-218": 6, "alba-303": 2, "placentia-218": 2, "placentia-190": 4, "aquileia-181": 3, "narbo-118": 5, "palma-123": 4, "carthage-122": 3, "puteoli-194": 5, "puteoli-105": 21, "corinth-44": 13, "sinope-45": 15, "narbo-45": 16, "carthage-44": 12, "lugdunum-43": 8, "luna-177": 5, "copia-193": 5, "copia-72": 22, "turris-41": 8, "buthrotum-43": 10, "aleria-81": 9, "alba-91": 14, "fregellae-177": 11, "ostia-240": 6, "ostia-218": 9 });
+var FREED = Object.freeze({ "corinth-44": 30, "turris-41": 26, "puteoli-105": 12, "narbo-45": 8, "carthage-44": 8, "latin-colony": 3, default: 4 });
 function registerOf(w2) {
   const rec2 = w2.options.constitutionRevision && recordFor(w2.options, w2.startYearBCE), [a, , c3, d] = w2.cohorts.map((x) => x.count), all2 = w2.population;
   if (!rec2) {
@@ -51859,6 +58680,8 @@ var CHRONICLE_SOURCES = freeze2({
   dio: { title: "Cassius Dio, Roman History", date: "Early third century CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/home.html", limitations: "A senator writing two and a half centuries later from earlier histories; motives and speeches are his own." },
   sallust: { title: "Sallust, The War with Jugurtha", date: "c. 41\u201340 BCE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Sallust/home.html", limitations: "A monograph with a moral and political argument, written seventy years after the war; chronology is loose." },
   velleius: { title: "Velleius Paterculus, Roman History", date: "30 CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Velleius_Paterculus/home.html", limitations: "A brief history by an officer of Tiberius; valuable for its list of colonies, partisan on the civil wars." },
+  suetonius: { title: "Suetonius, Lives of the Caesars", date: "Early second century CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/home.html", limitations: "A biographer with access to letters and archives, and a taste for gossip; he reports slanders as slanders." },
+  nepos: { title: "Cornelius Nepos, Atticus", date: "c. 35\u201330 BCE", url: "https://www.perseus.tufts.edu/hopper/text?doc=Nep.+Att.+1", limitations: "A friend\u2019s portrait, written partly in the man\u2019s lifetime; it says nothing against him." },
   rrc: { title: "M. H. Crawford, Roman Republican Coinage (1974), chronology of the denarius", date: "Modern numismatic reconstruction", url: "https://numismatics.org/crro/", limitations: "The conventional c. 211 BCE introduction relies on archaeological and numismatic interpretation, including Morgantina; exact chronology remains scholarly reconstruction. CRRO is a type catalogue; the excavation report is the primary record." }
 });
 var anchors = {
@@ -52019,6 +58842,42 @@ var anchors = {
   "agrippa-rhine": ["dio", "48.49", "Gaul and the Rhine", "Dio dates the crossing to 38 BCE; the road system Strabo credits to Agrippa (4.6.11) may belong to this or his later governorship."],
   "corinth-refounded": ["plutarch", "Caesar 57", "Corinth", "The colony\u2019s first settlers and exact date in 44 BCE are debated; support changes are invented."],
   "corinth-graves": ["strabo", "8.6.23", "Corinth", "Strabo\u2019s anecdote; the trade\u2019s scale is unknown."],
+  "luna-founded": ["livy", "41.13.4\u20135", "Luna, Liguria", "The name is an accepted correction of a damaged text. Livy\u2019s fifty-one and a half iugera a man is widely thought a slip for six and a half."],
+  "mutina-taken": ["livy", "41.14; 41.16", "Mutina", "Livy tells it from Rome; the local effect is invented."],
+  "mutina-retaken": ["livy", "41.16", "Mutina", "Eight thousand dead is Livy\u2019s figure; the local effect is invented."],
+  "petilius-letum": ["livy", "41.18", "Liguria", "The pun on letum, death, is Livy\u2019s ornament or that of his source."],
+  "luna-ravaged": ["livy", "41.19", "Luna and Pisae", "The text of Livy is broken here. How long the roads were shut is invented."],
+  "luna-billets": ["livy", "43.9", "Luna and Pisae", "Livy gives the winter quarters; what they cost the town is invented."],
+  "luna-pisans": ["livy", "45.13", "Pisae and Luna", "Livy names the five commissioners but not their finding."],
+  "via-scauri": ["strabo", "5.1.11", "Etruria and Liguria", "Strabo gives the road and its maker but no year; the censorship of Scaurus is that of 109 BCE."],
+  "copia-founded": ["livy", "34.53; 35.9", "Thurii", "Livy calls the spot Castrum Frentinum, a name found nowhere else. That the colony took over Thurii, and its new name, rest on Strabo and the coins."],
+  "copia-herdsmen": ["livy", "39.29", "Apulia and the Tarentine", "Livy sets the rising in Apulia; that it reached the roads of Thurii is inferred."],
+  "copia-bacchus": ["livy", "39.41", "Apulia and the Tarentine", "The bronze of Tiriolo is CIL I\xB2 581; the hunt at Thurii itself is inferred."],
+  "spartacus-thurii": ["appian", "Civil Wars 1.117", "Thurii", "Appian gives neither month nor length of stay."],
+  "spartacus-iron": ["appian", "Civil Wars 1.117", "Thurii", "The ban on gold and silver is also in Pliny (33.49); the local effect is invented."],
+  "crassus-ditch": ["plutarch", "Crassus 10", "Bruttium", "Modern estimates of the line differ; Plutarch\u2019s three hundred stades would cross the whole neck."],
+  thurinus: ["suetonius", "Augustus 3, 7", "Thurii", "The surname was later thrown at Augustus as an insult; Suetonius says that he owned a bronze inscribed with it."],
+  "caelius-killed": ["caesar", "Civil War 3.21\u201322", "Thurii", "Caesar writes against Caelius, who had been his man."],
+  "sextus-thurii": ["appian", "Civil Wars 5.56, 5.58", "Thurii and Consentia", "Appian compresses the summer of 40; the local effect is invented."],
+  "turris-founded": ["pliny", "3.85", "Turris Libisonis, Sardinia", "Pliny calls it the one colony of the island. Its year is disputed between 46 and 27 BCE, and 41 is this game\u2019s choice."],
+  "sardinia-spared": ["appian", "Civil Wars 5.24", "Sardinia", "The demand on the island is a game device."],
+  "menodorus-lands": ["dio", "48.30", "Sardinia", "Dio calls the freedman Menas, Appian Menodorus; they differ on the order of events."],
+  "helenus-returns": ["appian", "Civil Wars 5.66", "Sardinia", "Appian compresses the year; the days are invented."],
+  misenum: ["appian", "Civil Wars 5.72", "Misenum and the islands", "Appian and Dio (48.36) give the terms with small differences."],
+  "menodorus-turns": ["appian", "Civil Wars 5.78\u201380", "Sardinia and Corsica", "The ring and the knight\u2019s place are in Dio 48.45."],
+  "three-cohorts": ["plutarch", "Brutus 26", "Apollonia and Buthrotum", "Plutarch names Buthrotum as the goal of the march, not as the place of the fight."],
+  "cicero-killed": ["plutarch", "Cicero 47\u201348", "Formiae", "The day is from other ancient notices; the local effect is invented."],
+  "plotius-betrayed": ["pliny", "13.25", "Salernum", "Pliny tells it as a warning against scent; that this Plancus led out the colony rests on Cicero\u2019s letters."],
+  "scodra-line": ["appian", "Civil Wars 5.65", "Scodra, Illyria", "Appian names Scodra as the boundary; what it meant for Buthrotum is inferred."],
+  "attica-agrippa": ["nepos", "Atticus 12", "Rome", "Nepos gives the match without a year; 37 BCE is the usual date."],
+  "atticus-dies": ["nepos", "Atticus 22", "Rome", "Nepos gives the day; who inherited the Epirote estates is inferred."],
+  "aleria-founded": ["pliny", "3.80", "Aleria, Corsica", "Pliny calls Sulla dictator, which means late 82 to 79 BCE; 81 is the conventional year. Neither he nor anybody else counts the settlers."],
+  "populonium-siege": ["strabo", "5.2.6", "Volaterrae and Populonium, Etruria", "Strabo gives the siege of Volaterrae two years and no date. That the crossing to Corsica stopped is inferred."],
+  "sulla-lays-down": ["appian", "Civil Wars 1.103\u2013104", "Rome", "Appian speaks of soldiers settled throughout Italy. That those at Aleria were counted among them is inferred."],
+  "lepidus-sardinia": ["appian", "Civil Wars 1.107", "Sardinia", "Appian names Sardinia only, and gives no month. What reached Corsica is invented."],
+  "atilius-squadron": ["plutarch", "Pompey 26", "Western Mediterranean", "Plutarch gives the thirteen commands; the names are in Appian\u2019s Mithridatic Wars (95). Florus (1.41) puts Atilius in the gulf of Liguria."],
+  "cotta-expelled": ["caesar", "Civil War 1.30", "Carales, Sardinia", "Caesar does not mention Corsica, which went with Sardinia as one province."],
+  "corsica-held": ["appian", "Civil Wars 5.67", "Sardinia and Corsica", "Appian names Corsica once, in passing. The month is inferred and the local effect invented."],
   "no-tributum": ["plutarch", "Aemilius 38; compare Pliny NH 33.56", "Roman citizen tributum", "The citizen tributum was suspended; provincial taxes went on."]
 };
 freeze2(anchors);
@@ -52352,7 +59211,12 @@ var cases = Object.freeze({
   "carthage-122": ["Lots on contested ground", "Pay surveyors to mark plots", "Feed the colonists", "A boundary stone has vanished", "The colonists ask for guarantees", -200],
   "palma-123": ["Winter on the island", "Guarantee a grain freight", "Feed the harbour households", "A skipper asks for insurance", "The islanders demand open weights", -220],
   "sinope-45": ["The Pontic grain buyers", "Supply the coastal markets", "Feed the harbour quarter", "The buyers ask for preference", "The fish sellers request a hearing", 260],
-  "lugdunum-43": ["The ferry at the confluence", "Hire a ferryman", "Feed the boat crews", "The ferryman asks for a monopoly", "The crews ask for a public landing", -170]
+  "lugdunum-43": ["The ferry at the confluence", "Hire a ferryman", "Feed the boat crews", "The ferryman asks for a monopoly", "The crews ask for a public landing", -170],
+  "luna-177": ["Families from the hills", "Send guides up the Macra", "Feed the families who came down", "The guides want to be paid in land", "The families ask to keep a hill pasture", -170],
+  "copia-193": ["The land held back", "Pay for a survey of the reserve", "Feed the herdsmen who use it", "The surveyors find an older boundary", "The herdsmen claim a custom", -160],
+  "turris-41": ["A corn ship with two masters", "Load the ship at the town\u2019s cost", "Feed the dock hands", "The skipper brings a second letter", "The dock hands ask who pays in spring", 240],
+  "buthrotum-43": ["The weirs in the channel", "Pay the old holders for the season", "Feed the weir crews", "The old holders ask for it in writing", "The crews ask for a share of the catch", -170],
+  "aleria-81": ["Two colonies, one road", "Send a gang to the Mariana road", "Feed the men of Mariana who mend it", "The gang finds that the other side stopped halfway", "The men of Mariana ask for a day\u2019s pay as well", -170]
 });
 
 // src/aims.js
@@ -52390,6 +59254,12 @@ var AIMS = Object.freeze({
   "palma-123": ["An island that lives by ships", aim("Lay in what the sea brings", "received", 1800, "grain", 3500), aim("Pay for the crossings", "sold", 250, "coins", 4500)],
   "sinope-45": ["Half of an old city", aim("Live beside the Greeks", "people", 65, "council", 65), aim("Fish, timber and red earth", "sold", 350, "coins", 5e3)],
   "lugdunum-43": ["A city where two rivers meet", aim("Settle the height", "homes", 4, "works", 12), aim("Trade on both rivers", "sold", 300, "received", 1500)],
+  "luna-177": ["A harbour at the edge of a war", aim("Hold the plain", "homes", 4, "grain", 4500), aim("A harbour that pays", "works", 12, "received", 1200)],
+  "copia-193": ["A city too big for its people", aim("Put the old ground to use", "grain", 5e3, "works", 12), aim("Bring people in", "population", 640, "fed", 93)],
+  "copia-72": ["A winter with Spartacus", aim("Keep the town fed", "grain", 4500, "fed", 93), aim("Keep the town together", "people", 65, "council", 65)],
+  "turris-41": ["A port between three masters", aim("Corn for whoever comes", "received", 1200, "grain", 4e3), aim("A town of its own", "homes", 4, "works", 12)],
+  "buthrotum-43": ["A colony nobody wanted", aim("Live with the townspeople", "people", 65, "council", 65), aim("Fish, cattle and the crossing", "sold", 300, "coins", 4500)],
+  "aleria-81": ["Old soldiers, new farms", aim("Make farmers of them", "homes", 4, "grain", 4500), aim("A river port that pays", "sold", 300, "works", 12)],
   "agyrium-73": ["After the tithe collectors", aim("Keep something back", "grain", 4500, "coins", 5e3), aim("Let nobody leave his farm", "distributed", 1e3, "people", 65)]
 });
 var ANY_TOWN = Object.freeze(["A town that is still being drawn", aim("Bring in families", "homes", 4, "fed", 93), aim("Build what will last", "works", 10, "grain", 3e3)]);
@@ -52703,7 +59573,7 @@ var TIE_PRICE = 180;
 var PRAENOMINA2 = Object.freeze(["Marcus", "Lucius", "Gaius", "Quintus", "Publius", "Titus", "Gnaeus", "Aulus", "Sextus", "Decimus"]);
 var NOMINA = Object.freeze(["Vibius", "Pacuvius", "Herennius", "Cluvius", "Seius", "Lollius", "Mamilius", "Salvius", "Trebius", "Veturius", "Allius", "Numisius"]);
 var GREEK = Object.freeze(["Philinus", "Eros", "Hilarus", "Antiochus", "Diodotus", "Pamphilus", "Hermes", "Philargyrus"]);
-var SEAPORTS = Object.freeze(["corinth-44", "puteoli-194", "brundisium-244", "aquileia-181", "narbo-118", "carteia-171"]);
+var SEAPORTS = Object.freeze(["corinth-44", "puteoli-194", "brundisium-244", "aquileia-181", "narbo-118", "carteia-171", "turris-41"]);
 var STOCK = { grain: (w2) => w2.grain, iron: (w2) => w2.iron };
 var ageOf = (w2, born) => Math.floor((w2.day - born) / YEAR2);
 var nomen = (name6) => name6.split(" ")[1];
@@ -52829,8 +59699,8 @@ function townHousesYear(w2, ctx) {
     } else {
       const buyer = list4.filter((x) => x !== h).sort((a, b) => b.land - a.land || a.id - b.id)[0], seat3 = h.actor;
       buyer.land = Math.min(4e3, buyer.land + Math.floor(h.land / 2));
-      const freed = roll(w2, "house-new", key2(h), 10) < (SEAPORTS.includes(w2.options.scenario) ? 6 : 2), taken4 = new Set(list4.map((x) => nomen(x.name))), k = roll(w2, "house-nomen", key2(h), NOMINA.length);
-      const fresh2 = NOMINA[[...NOMINA.keys()].map((i) => (k + i) % NOMINA.length).find((i) => !taken4.has(NOMINA[i])) ?? k];
+      const freed = roll(w2, "house-new", key2(h), 10) < (SEAPORTS.includes(w2.options.scenario) ? 6 : 2), taken3 = new Set(list4.map((x) => nomen(x.name))), k = roll(w2, "house-nomen", key2(h), NOMINA.length);
+      const fresh2 = NOMINA[[...NOMINA.keys()].map((i) => (k + i) % NOMINA.length).find((i) => !taken3.has(NOMINA[i])) ?? k];
       const name6 = freed ? `${old.split(" ")[0]} ${nomen(old)} ${GREEK[roll(w2, "house-greek", key2(h), GREEK.length)]}` : `${praenomen} ${fresh2}`;
       const rise = house(w2, Math.max(...list4.map((x) => x.id)) + 1, name6, freed ? ["wine", "oil", "cloth", "amphorae"][roll(w2, "house-trade", key2(h), 4)] : h.trade, freed ? "freedman" : "colonist", w2.day - (35 + roll(w2, "house-new-age", key2(h), 16)) * YEAR2);
       list4.splice(list4.indexOf(h), 1, rise);
@@ -52876,10 +59746,10 @@ function because(w2, cause, run, told3 = null) {
     let observe2 = function(k, v2) {
       const old = before2.m.get(k);
       if (old === void 0) return;
-      const all2 = v2 - old, own3 = all2 - (frame.get(k) ?? 0);
+      const all2 = v2 - old, own4 = all2 - (frame.get(k) ?? 0);
       if (all2 && outer) outer.set(k, (outer.get(k) ?? 0) + all2);
-      if (own3 && every) every.set(k, own3);
-      if (Math.abs(own3) >= (SMALL[k] ?? TIE)) moved.push([k, own3]);
+      if (own4 && every) every.set(k, own4);
+      if (Math.abs(own4) >= (SMALL[k] ?? TIE)) moved.push([k, own4]);
     };
     open.pop();
     const outer = open.at(-1), moved = [], every = told3 ? /* @__PURE__ */ new Map() : null;
@@ -52958,12 +59828,16 @@ var SINGLE = {
   venetic: [["Voltiomnos", "Kants", "Ostiala", "Enno", "Lessa"], ["Frema", "Fougonta", "Nerka"]],
   oscan: [["Pakis", "Statis", "Trebis", "Numis", "Maras"], ["Vibia", "Statia", "Ovia"]]
 };
-var NATIVE = Object.freeze({ cosa: "etruscan", ostia: "oscan", fregellae: "oscan", "alba-fucens": "oscan", paestum: "greek", brundisium: "greek", placentia: "gallic", aquileia: "venetic", tarraco: "iberian", carteia: "punic", puteoli: "oscan", narbo: "gallic", carthage: "punic", corinth: "greek", sinope: "greek", lugdunum: "gallic", palma: "iberian", agyrium: "greek" });
+var NATIVE = Object.freeze({ cosa: "etruscan", ostia: "oscan", fregellae: "oscan", "alba-fucens": "oscan", paestum: "greek", brundisium: "greek", placentia: "gallic", aquileia: "venetic", tarraco: "iberian", carteia: "punic", puteoli: "oscan", narbo: "gallic", carthage: "punic", corinth: "greek", sinope: "greek", lugdunum: "gallic", palma: "iberian", agyrium: "greek", luna: "etruscan", copia: "greek", turris: "punic", buthrotum: "greek", aleria: "etruscan" });
 function localName(w2, tongue, key2) {
   const r = (k, n2) => roll(w2, `${key2}-${k}`, 0, n2);
   if (tongue === "latin") return `${LATIN.first[r("first", LATIN.first.length)]} ${LATIN.family[r("family", LATIN.family.length)]}`;
   const list4 = SINGLE[tongue][0];
   return list4[r("name", list4.length)];
+}
+function strangerName(w2, key2, stands2) {
+  const local = sicilian(w2) || recordOf(w2).status === "command-post" || roll(w2, `${key2}-local`, 0, 4) === 0, one = () => FREED2[roll(w2, `${key2}-one`, 0, FREED2.length)];
+  return stands2 === "slave" ? one() : local ? localName(w2, sicilian(w2) ? "greek" : NATIVE[w2.geography?.placeId] ?? "oscan", key2) : `${localName(w2, "latin", key2)}${stands2 === "freed" ? ` ${one()}` : ""}`;
 }
 var LIE = ["by the stream", "on the terrace", "at the ford", "under the oaks"];
 function nameFarms(w2) {
@@ -53110,7 +59984,7 @@ function peopleYear(w2, ctx) {
     if (p2.roles.includes("council") || Math.abs(tie(p2, HOUSE)) >= 30) ctx.report("politics", `${p2.name} has died`, heir ? `${heir.name} takes over his friends and his quarrels.`.replace("his friends and his", p2.sex === "f" ? "her friends and her" : "his friends and his") : "The household buries one of its own.");
   }
 }
-var feeling = (v2) => v2 >= 45 ? "a friend" : v2 >= 15 ? "well disposed" : v2 > -15 ? "neutral" : v2 > -45 ? "cool" : "an enemy";
+var feeling = (v2) => v2 >= 45 ? "a friend" : v2 >= 15 ? "well disposed" : v2 > -15 ? "neither one nor the other" : v2 > -45 ? "cool" : "an enemy";
 function owe(w2, debtor, creditor, kind3, { caseId = null, open: open9 = false, due = null } = {}) {
   const o2 = { id: w2.constitution.nextDebt++, debtor, creditor, kind: kind3, caseId, public: open9, due, settled: null };
   w2.obligations.push(o2);
@@ -53396,23 +60270,23 @@ function comitiaCalendar(w2, day) {
   return { year: year3, election: election2, depart: election2 - travel - 2, notice: election2 - travel - 2 - COMITIA_NOTICE, returns: election2 + travel + 1 };
 }
 function comitiaMembers(w2, funded) {
-  const taken4 = /* @__PURE__ */ new Map();
+  const taken3 = /* @__PURE__ */ new Map();
   let patrons = 0, influence2 = 0, clients = 0;
   for (const g of w2.society.groups) {
     const c3 = censusClass(w2, g);
     if (!c3) continue;
     const q = Math.min(g.count, Math.floor(g.count * c3.turnoutBp * (funded ? 15 : 10) / 1e5));
     if (!q) continue;
-    taken4.set(g.id, q);
+    taken3.set(g.id, q);
     influence2 += q * c3.weight;
     if (c3.id === "equites" || c3.id === "prima") patrons += q;
   }
   const pool = w2.society.groups.filter((g) => romanCitizens(g) && g.cohort < 3).sort((a, b) => (b.legalCondition === "freed") - (a.legalCondition === "freed") || a.id.localeCompare(b.id));
   for (const g of pool) {
     if (clients === patrons) break;
-    const q = Math.min(patrons - clients, g.count - (taken4.get(g.id) ?? 0));
+    const q = Math.min(patrons - clients, g.count - (taken3.get(g.id) ?? 0));
     if (q > 0) {
-      taken4.set(g.id, (taken4.get(g.id) ?? 0) + q);
+      taken3.set(g.id, (taken3.get(g.id) ?? 0) + q);
       clients += q;
       influence2 += q;
     }
@@ -53429,7 +60303,7 @@ function comitiaMembers(w2, funded) {
   country2 += escorts;
   clients += escorts;
   influence2 += escorts;
-  const members = w2.society.groups.filter((g) => taken4.has(g.id)).map((g) => ({ group: g.id, count: taken4.get(g.id) }));
+  const members = w2.society.groups.filter((g) => taken3.has(g.id)).map((g) => ({ group: g.id, count: taken3.get(g.id) }));
   if (country2) members.push({ group: COUNTRY, count: country2 });
   return { members, count: members.reduce((n2, m) => n2 + m.count, 0), clients, influence: influence2 };
 }
@@ -53532,15 +60406,15 @@ function advanceGovernance(w2, ctx) {
   const year3 = consularYearOn(w2, w2.day);
   if (year3 === null) return;
   const recorded = consuls(w2, year3);
-  const choice4 = keyedRandom(w2.seed, "consular-administration", year3) % 2;
+  const choice5 = keyedRandom(w2.seed, "consular-administration", year3) % 2;
   const names2 = recorded ? [...recorded] : [];
   const kind3 = recorded ? "recorded-result" : w2.historyMode === "counterfactual" ? "counterfactual-play" : "grounded-play";
   const influence2 = g.comitia?.election === w2.day ? g.comitia.influence : 0;
-  g.romeDemandBp = (choice4 ? 12e3 : 1e4) - (influence2 >= comitiaFavour(w2) ? 1e3 : 0);
+  g.romeDemandBp = (choice5 ? 12e3 : 1e4) - (influence2 >= comitiaFavour(w2) ? 1e3 : 0);
   g.lastRomeYear = year3;
   g.rome.push({ year: year3, day: w2.day, kind: kind3, names: names2, demandBp: g.romeDemandBp, influence: influence2 });
   if (g.rome.length > 40) g.rome.shift();
-  ctx.report("politics", "New consuls at Rome", `${names2.length ? `${names2.join(" and ")} take${names2.length > 1 ? "" : "s"} office` : "The new consuls take office"}${choice4 ? " and press the towns hard for men" : ""}. The town's recruitment assessment stands at ${g.romeDemandBp / 100}% of its base.`, "significant");
+  ctx.report("politics", "New consuls at Rome", `${names2.length ? `${names2.join(" and ")} take${names2.length > 1 ? "" : "s"} office` : "The new consuls take office"}${choice5 ? " and press the towns hard for men" : ""}. The town's recruitment assessment stands at ${g.romeDemandBp / 100}% of its base.`, "significant");
 }
 function governanceSyntax(c3, w2) {
   const keys3 = Object.keys(c3 ?? {}).length;
@@ -53589,7 +60463,7 @@ function validateGovernance(w2, check5) {
   check5(g.version === 1 && g.institution === institutionalProfile(w2) && integer7(g.readinessUntil, 0, w2.day + 30) && integer7(g.nextCohort), "governance identity");
   check5(Array.isArray(g.cohorts) && g.cohorts.length === Math.min(40, g.nextCohort) && Array.isArray(g.rome) && g.rome.length === consularNews(w2, w2.day), "governance bounds");
   const ids2 = /* @__PURE__ */ new Set();
-  let away3 = 0;
+  let away5 = 0;
   for (const c4 of g.cohorts) {
     record7(c4, "id status depart returns returned count members provisions remaining");
     check5(typeof c4.id === "string" && /^service-\d+$/.test(c4.id) && integer7(Number(c4.id.slice(8)), 0, g.nextCohort - 1) && !ids2.has(c4.id), "service identity");
@@ -53610,12 +60484,12 @@ function validateGovernance(w2, check5) {
     }
     check5(count5 === c4.count, "service count");
     if (c4.status === "away") {
-      away3 += c4.count;
+      away5 += c4.count;
       check5(c4.returned === null && c4.returns > w2.day && c4.remaining === c4.provisions - Math.floor(c4.provisions * (w2.day - c4.depart) / 180), "service timer");
       check5(w2.queue.filter((e2) => e2.type === "returnLevy" && e2.day === c4.returns).length === 1, "service return event");
     } else check5(c4.returned === c4.returns && c4.returned <= w2.day && c4.remaining === 0, "returned service");
   }
-  check5(away3 === w2.activeLevy && g.cohorts.filter((c4) => c4.status === "away").length <= 1, "tracked active service");
+  check5(away5 === w2.activeLevy && g.cohorts.filter((c4) => c4.status === "away").length <= 1, "tracked active service");
   let previous = -1;
   for (const r of g.rome) {
     record7(r, "year day kind names demandBp influence");
@@ -53624,9 +60498,9 @@ function validateGovernance(w2, check5) {
     check5(["recorded-result", "grounded-play", "counterfactual-play"].includes(r.kind) && Array.isArray(r.names) && r.names.length <= 2 && r.names.every((n2) => typeof n2 === "string" && n2.length < 120) && integer7(r.influence), "consular record");
     const recorded = consuls(w2, r.year);
     check5(r.kind === (recorded ? "recorded-result" : w2.historyMode === "counterfactual" ? "counterfactual-play" : "grounded-play"), "consular evidence mode");
-    const choice4 = keyedRandom(w2.seed, "consular-administration", r.year) % 2;
+    const choice5 = keyedRandom(w2.seed, "consular-administration", r.year) % 2;
     const expected = recorded || [];
-    check5(JSON.stringify(r.names) === JSON.stringify(expected) && r.demandBp === (choice4 ? 12e3 : 1e4) - (r.influence >= comitiaFavour(w2) ? 1e3 : 0), "consular names and modeled demand");
+    check5(JSON.stringify(r.names) === JSON.stringify(expected) && r.demandBp === (choice5 ? 12e3 : 1e4) - (r.influence >= comitiaFavour(w2) ? 1e3 : 0), "consular names and modeled demand");
   }
   const c3 = g.comitia;
   if (c3 !== null) {
@@ -53966,9 +60840,9 @@ function advanceCredit(w2, day, ctx, remember2) {
     }
   }
 }
-function resolveDebt(w2, dispute2, choice4, remember2) {
+function resolveDebt(w2, dispute2, choice5, remember2) {
   const loan = w2.society.loans.find((l) => l.id === dispute2.loan), debtor = group(w2, loan.borrower), t = w2.society.tenures.find((t2) => t2.estate === loan.estate);
-  if (choice4 === "mediate") {
+  if (choice5 === "mediate") {
     const forgiven = Math.floor(loan.principal / 4);
     loan.principal -= forgiven;
     debtor.debt -= forgiven;
@@ -53985,7 +60859,7 @@ function resolveDebt(w2, dispute2, choice4, remember2) {
     loan.status = loan.principal ? "unsecured" : "paid";
     dispute2.status = "foreclosed";
   }
-  remember2(w2, "institutionConflict", "Debt remedy " + choice4 + " changes private claims and land concentration.", [loan.lender, loan.borrower]);
+  remember2(w2, "institutionConflict", "Debt remedy " + choice5 + " changes private claims and land concentration.", [loan.lender, loan.borrower]);
 }
 
 // src/society-validation.js
@@ -54362,8 +61236,8 @@ function waterOf(w2) {
     carried: /* @__PURE__ */ new Set()
   };
   const homes2 = sites3.houses.length, fetched = reached.size - carried.size, coverage = economy.water_coverage(homes2, reached.size, w2.population, w2.constitution.springs);
-  const own3 = coverage & 65535;
-  const measure2 = { homes: homes2, reached, fetched, carried: carried.size, own: own3, served: reached.size + own3, share: coverage >>> 16, worst: homes2 && sites3.water.length ? service(w2, `water/${roadStamp(w2)}/${sites3.water.map((t) => t.id)}`, sites3.houses, sites3.water, WATER_EFFORT).worst : null };
+  const own4 = coverage & 65535;
+  const measure2 = { homes: homes2, reached, fetched, carried: carried.size, own: own4, served: reached.size + own4, share: coverage >>> 16, worst: homes2 && sites3.water.length ? service(w2, `water/${roadStamp(w2)}/${sites3.water.map((t) => t.id)}`, sites3.houses, sites3.water, WATER_EFFORT).worst : null };
   kept2.set(w2.map, { mark: mark2, measure: measure2 });
   return measure2;
 }
@@ -54389,7 +61263,7 @@ var pressing = (w2) => {
   return gap && (gap.day - w2.day <= NOTICED || shown !== null && w2.day - shown <= REMEMBERED) ? gap.press : 0;
 };
 var thirst = (w2) => Math.ceil(w2.population * (100 - waterOf(w2).share) / 100 / WELL_SERVES) * 8;
-var p = (affair, name6, text6, budget, days2, wanted2, more = {}) => Object.freeze({ affair, name: name6, text: text6, budget, grain: 0, days: days2, wanted: wanted2, need: () => 0, works: null, ...more });
+var p = (affair, name6, text6, budget, days2, wanted3, more = {}) => Object.freeze({ affair, name: name6, text: text6, budget, grain: 0, days: days2, wanted: wanted3, need: () => 0, works: null, ...more });
 var PURPOSES = Object.freeze({
   running: p("spend", "Running costs", "Repairs, clerks, carriers and messengers for the year.", 300, 360, { landed: 4, traders: 4 }, { need: () => 12 }),
   seed: p("spend", "Seed on loan", "Grain from the store to families without a harvest, returned with a tenth after the next one.", 40, 120, { new: 20, smallholders: 16, tenants: 12, landed: -6, old: -8, traders: -4 }, { grain: 300, need: (w2) => w2.country.some((d) => d.grain < sumHouseholds(d) * 4) ? 15 : 0 }),
@@ -54402,7 +61276,7 @@ var PURPOSES = Object.freeze({
   trade: p("works", "Market and stores", "Stalls, store-houses and landing places.", 380, 300, { traders: 16, landed: 8, freed: 8, labourers: 4 }, { works: ["market", "macellum", "granary", "landing", "harbor", "emporium", "shipyard", "warehouse", "fishery"], need: (w2) => !standing(w2, ["market", "macellum"]) || !standing(w2, ["granary"]) ? 22 : 0 }),
   walls: p("works", "Walls and towers", "Stone or earth, and a place to stand on it.", 420, 300, { veterans: 14, old: 8, landed: 4, soldiers: 14, labourers: -2 }, { works: ["wall", "tower", "barracks", "firewatch"], need: (w2) => w2.settlement.world.threats.length ? 24 : w2.living.war && !standing(w2, ["wall", "tower"]) ? 16 : 0 }),
   temple: p("works", "Temples and public halls", "A house for a god or for the town\u2019s business.", 520, 360, { women: 12, landed: 8, veterans: 4, labourers: 4, traders: -4 }, { works: ["temple", "forum", "basilica", "curia", "comitium", "theatre", "shrine", "monument", "necropolis"], need: (w2) => standing(w2, ["temple"]) ? 0 : 14 }),
-  yards: p("works", "Public yards and pits", "Woodcutters and quarrymen paid by the month, so that the town and those who build houses have timber and stone.", 240, 360, { landed: 6, labourers: 10, traders: 8, new: 8, tenants: 4 }, { works: null, need: (w2) => w2.timber < 40 || w2.stone < 40 ? 16 : 0 }),
+  yards: p("works", "Public yards and pits", "Woodcutters and quarrymen paid by the month, so that the town and those who build houses have timber and stone. Or one pit, workshop or shop that the town builds.", 240, 360, { landed: 6, labourers: 10, traders: 8, new: 8, tenants: 4 }, { works: null, need: (w2) => w2.timber < 40 || w2.stone < 40 ? 16 : 0 }),
   plots: p("lease", "Mark out plots", "Surveyors, stones and a list of names.", 120, 180, { new: 24, veterans: 14, tenants: 10, labourers: 10, old: -18, landed: -12 }, { need: (w2) => w2.country.some((d) => d.households.waiting > 0) ? 14 : 0 }),
   rents: p("lease", "Let the public land", "Pasture and lots at a yearly rent, five years at most.", 20, 360, { landed: 10, old: 6, traders: 6, tenants: -4 }, { need: () => 12 }),
   measures: p("market", "Stalls and measures", "One set of measures, a fee for each stall, and somebody to look at the scales.", 60, 360, { labourers: 8, smallholders: 8, traders: -4 }, { need: () => 8 }),
@@ -54428,6 +61302,7 @@ function purposeOfWork(w2, type2) {
   const role4 = roleTable(w2).get(type2) ?? type2;
   return Object.keys(PURPOSES).find((id2) => PURPOSES[id2].works?.includes(role4)) ?? "yards";
 }
+var worksOf = (w2, purpose) => PURPOSES[purpose].affair !== "works" ? null : PURPOSES[purpose].works ?? [...new Set(Object.values(getBuildings(w2)).filter((d) => d.placeable && purposeOfWork(w2, d.role) === purpose).map((d) => d.role))];
 
 // src/climate.js
 var BIAS = Object.freeze({ dry: -38, wet: 12 });
@@ -54442,7 +61317,7 @@ var mandateHolder = (w2, affair) => {
 
 // src/polity/fields.js
 var PLANTED = Object.freeze({ vines: 3, olives: 7 });
-var HARVEST = Object.freeze({ carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, sinope: 130, lugdunum: 134, "alba-fucens": 142 });
+var HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, sinope: 130, lugdunum: 134, "alba-fucens": 142 });
 var harvestDay = (w2) => HARVEST[w2.geography?.placeId] ?? 115;
 var PLANS = Object.freeze({
   careful: { name: "Sow two parts, rest the third", text: "What a careful steward does by himself.", now: 0, soil: 0, drain: 0, coins: 0 },
@@ -54487,11 +61362,11 @@ function reap(w2, d, hands2) {
   }
   return corn;
 }
-var obeys = (p2) => fit((p2 ? p2.skills.farming + (p2.traits.includes("careful") || p2.traits.includes("honest") ? 25 : 0) - (p2.traits.includes("idle") ? 30 : 0) : 10) + 25, 0, 100);
 function sowing(w2, ctx) {
-  const steward = mandateHolder(w2, "estate") ?? w2.people.find((p2) => p2.household === HOUSE && p2.roles.includes("steward")) ?? null, kept3 = obeys(steward), slack = [];
+  const steward = mandateHolder(w2, "estate") ?? w2.people.find((p2) => p2.household === HOUSE && p2.roles.includes("steward")) ?? null, able = steward ? steward.skills.farming + (steward.traits.includes("careful") || steward.traits.includes("honest") ? 25 : 0) - (steward.traits.includes("idle") ? 30 : 0) : 10;
+  const slack = [];
   for (const d of w2.country) for (const f of d.fields) if (f.tenure === "yours") {
-    f.kept = f.plan === "careful" || roll(w2, "instruction", w2.day + d.id * 4 + f.kind, 100) < kept3;
+    f.kept = f.plan === "careful" || roll(w2, "instruction", w2.day + d.id * 4 + f.kind, 100) < able + 25;
     if (!f.kept) slack.push(`${fieldName(f)} in ${d.name}`);
     else {
       if (PLANS[f.plan].coins) ctx.pay(w2, PLANS[f.plan].coins);
@@ -54513,7 +61388,7 @@ var FIELD_ORDER = {
     f.plan = c3.plan;
     f.asked = w2.day;
     ctx.known("farmer", 1);
-    ctx.report("agriculture", `Written for ${fieldName(f)} in ${placeIn(d.name)}`, `${PLANS[c3.plan].name}. You will see after the harvest whether it was done.`);
+    ctx.report("agriculture", `Written for ${fieldName(f)} in ${d.name}`, `${PLANS[c3.plan].name}. You will see after the harvest whether it was done.`);
   }
 };
 function validateFields(w2, must, record7, int10) {
@@ -54526,496 +61401,127 @@ function validateFields(w2, must, record7, int10) {
   }
 }
 
-// src/polity/estate.js
-var DATES = Object.freeze({ shear: 50, cellar: 64, vintage: 212, pasture: 184, olives: 276, dear: 320 });
-var BEARS = Object.freeze({ vines: 3, olives: 7 });
-var USES = Object.freeze({
-  grain: { name: "The grain", field: "grain", list: { sell: ["Sell it from the threshing floor", "At once, when everybody sells."], hold: ["Keep it until the dear months", "Sold at midwinter. Weevils take a little, and people notice a full barn in a hungry winter."], share: ["Give it to those who depend on you", "No money. Tenants and labourers remember it."] } },
-  vines: { name: "The grapes", field: "vines", list: { sell: ["Sell them on the vine", "A sure sum; the buyer takes the risk of the weather (Cato 147)."], press: ["Tread and press them yourself", "Needs a press. Wine is dearer, and sometimes turns."] } },
-  olives: { name: "The olives", field: "olives", list: { sell: ["Sell them on the tree", "The buyer brings his own gatherers (Cato 146)."], press: ["Press the oil yourself", "Needs a press. A tree bears heavily every second winter."] } },
-  flock: { name: "Winter pasture and flock", field: "flock", list: { let: ["Let the winter pasture", "From autumn to spring, to a man with sheep (Cato 149)."], keep: ["Keep your own ewes", "Wool in spring, cheese through the spring, and dung for the fields."] } }
-});
-var PRESS = 90;
-var EWES = 20;
-var FLOCK = 80;
-var SHOP = 100;
-var LOANS = Object.freeze([150, 300]);
-var INTEREST = 12;
-var TRADES2 = Object.freeze({ bakery: "a bakery", cloth: "a cloth shop", metal: "a metalworker\u2019s shop", wine: "a wine shop" });
-var newEstate = () => ({ uses: { grain: "sell", vines: "sell", olives: "sell", flock: "let" }, store: { grain: 0, wine: 0, oil: 0 }, press: false, ewes: 0, loans: [], shops: [], book: [] });
-var book = (w2, text6, coins) => {
-  const b = w2.constitution.estate.book;
-  b.push({ day: w2.day, text: text6, coins });
-  if (b.length > 14) b.shift();
-};
-var own = (w2, tree) => w2.country.flatMap((d) => d.fields).filter((f) => f.tenure === "yours" && (tree ? f.planted !== null && f.plan === tree && w2.day - f.planted >= BEARS[tree] * YEAR : f.planted === null));
-var crop2 = (list4, at4) => list4.reduce((n2, f) => n2 + Math.floor((f.last?.yield ?? Math.min(100, f.soil)) * at4 / 100), 0);
-var receive = (w2, ctx, coins, title2, text6) => {
-  if (coins) ctx.pay(w2, -coins);
-  book(w2, title2, coins);
-  ctx.report("agriculture", title2, text6);
-};
-var dependants = (w2, n2) => {
-  for (const p2 of w2.people) if (p2.household !== HOUSE && ["tenants", "labourers", "smallholders"].includes(p2.interest)) changeTie(p2, HOUSE, n2);
-};
-function garner(w2, measures, ctx) {
-  const e2 = w2.constitution.estate, use = e2.uses.grain;
-  if (use === "hold") {
-    e2.store.grain += measures;
-    receive(w2, ctx, 0, "Your grain goes into the barn", `${measures} measures, under your own seal, until the winter.`);
-    return;
+// src/private-trade.js
+var TRADERS = 2;
+var wholesale = (w2, k, q) => Math.floor(q * w2.logistics.market.prices[k] * 2 / 3);
+var ROOM = 120;
+var TOWN_TIMBER = 60;
+var KEEP = 3;
+var CUSTOM = 1;
+var SERVED = Object.freeze({ tavern: "tavern", bakery: "bakery", monument: "ludus" });
+var own = (w2) => w2.logistics.privateInventory[TRADERS];
+var traded = (w2, k) => w2.constitution ? own(w2)[k] : 0;
+var onSale = (w2, k) => publicStock(w2, k) + traded(w2, k);
+var isShop = (t) => !!t?.building?.private && t.building.type !== "housing";
+var TOWN = Object.freeze({ cargo: "trade", coins: (w2) => w2.treasury, pay(w2, n2) {
+  w2.treasury -= n2;
+  w2.settlement.spent += n2;
+}, stock: (w2, k) => publicStock(w2, k), put(w2, k, n2) {
+  changePublic(w2, k, n2);
+} });
+var TRADE = Object.freeze({ cargo: "shops", coins: (w2) => Math.floor(w2.cohorts[TRADERS].wealth / 2), pay(w2, n2) {
+  w2.cohorts[TRADERS].wealth -= n2;
+}, stock: (w2, k) => traded(w2, k), put(w2, k, n2) {
+  own(w2)[k] += n2;
+} });
+function wanted(w2, s, waiting2) {
+  const want = /* @__PURE__ */ new Map(), add = (k, q) => q && want.set(k, (want.get(k) ?? 0) + q), defs = getBuildings(w2);
+  const comfort = s.tavern.length || s.baths.length;
+  for (const t of s.houses) if (t.building.level >= 2) {
+    for (const [k, q] of Object.entries(HOUSE_GOODS[Math.min(4, t.building.level + 1)])) if (comfort || k === "salt") add(k, q * 2);
   }
-  if (use === "share") {
-    dependants(w2, 6);
-    w2.cohorts[0].inventory += measures;
-    receive(w2, ctx, 0, "Your grain is given away", `${measures} measures go to tenants and labourers. They say your name when they eat it, and at the vote.`);
-    return;
-  }
-  const coins = Math.floor(measures * w2.price * 9 / 1e3);
-  receive(w2, ctx, coins, "Your grain is sold", `${measures} measures from your own fields, for ${tally(coins, "coins")}. Everybody sells in the same week.`);
+  if (comfort) add("tiles", Math.min(24, waiting2 * 4));
+  add("wine", s.tavern.length * 4);
+  for (const t of s.workshops) for (const [k, q] of Object.entries(defs[t.building.type].production.inputs)) if (k !== "timber") add(k, q);
+  return want;
 }
-var sour = (w2) => roll(w2, "wine-sour", w2.day, 100) < 17 - Math.floor(Math.max(0, ...w2.people.filter((p2) => p2.household === HOUSE).map((p2) => p2.skills.farming)) / 10);
-function estateDay(w2, ctx) {
-  const e2 = w2.constitution.estate, day = w2.day % YEAR;
-  if (day === DATES.shear && e2.ewes) {
-    const coins = Math.floor(e2.ewes * 5 / 4), more = Math.min(6, Math.floor(e2.ewes / 5));
-    e2.ewes = Math.min(60, e2.ewes + more);
-    receive(w2, ctx, coins, "Shearing", `${tally(coins, "coins")} for wool and spring cheese. ${more} ewe lambs are kept.`);
-    for (const f of own(w2)) f.soil = fit(f.soil + 2, 45, 130);
-  }
-  if (day === DATES.cellar && e2.store.wine + e2.store.oil) {
-    const { wine, oil } = e2.store, coins = wine * 3 + oil * 4;
-    e2.store.wine = e2.store.oil = 0;
-    receive(w2, ctx, coins, "The cellar is sold", `${[wine && `${tally(wine, "jars")} of wine`, oil && `${tally(oil, "jars")} of oil`].filter(Boolean).join(" and ")}, for ${tally(coins, "coins")}.`);
-  }
-  if (day === DATES.pasture && e2.uses.flock === "let") receive(w2, ctx, 14, "Winter pasture let", "14 coins until the spring. The dung stays where it falls.");
-  if (day === DATES.vintage) {
-    const list4 = own(w2, "vines");
-    if (list4.length) {
-      const q = crop2(list4, 20);
-      if (e2.uses.vines === "press" && e2.press) {
-        const good = sour(w2) ? Math.floor(q / 2) : q;
-        e2.store.wine += good;
-        receive(w2, ctx, 0, "The vintage is in", good < q ? `${tally(good, "jars")}. Half the vats turned, and the hands will drink it.` : `${tally(good, "jars")} stand sealed until the spring.`);
-      } else {
-        const coins = Math.floor(q * 3 / 2);
-        receive(w2, ctx, coins, "Grapes sold on the vine", `${tally(coins, "coins")}. The buyer\u2019s people pick them.`);
-      }
-    }
-  }
-  if (day === DATES.olives) {
-    const list4 = own(w2, "olives"), full = (Math.floor(w2.day / YEAR) + w2.seed) % 2 === 0;
-    if (list4.length) {
-      const q = Math.floor(crop2(list4, 14) * (full ? 135 : 55) / 100), year3 = full ? "It is a full year." : "It is the trees\u2019 year of rest.";
-      if (e2.uses.olives === "press" && e2.press) {
-        e2.store.oil += q;
-        receive(w2, ctx, 0, "Your olives are pressed", `${tally(q, "jars")} of oil. ${year3}`);
-      } else {
-        const coins = q * 2;
-        receive(w2, ctx, coins, "Olives sold on the tree", `${tally(coins, "coins")}. ${year3}`);
-      }
-    }
-  }
-  if (day === DATES.dear && e2.store.grain) {
-    const q = e2.store.grain - Math.floor(e2.store.grain * 6 / 100), coins = Math.floor(q * w2.price / 100), hungry = w2.price > 150;
-    e2.store.grain = 0;
-    w2.cohorts[0].inventory += q;
-    if (hungry) dependants(w2, -5);
-    receive(w2, ctx, coins, "Your barn is opened", `${q} measures sold for ${tally(coins, "coins")}.${hungry ? " People have watched that door all winter, and the price is what it is." : ""}`);
-  }
-  for (const l of [...e2.loans]) if (w2.day >= l.due) callIn(w2, l, ctx);
-  if (w2.day % 30 === 0) shopsMonth(w2);
-}
-function shopsMonth(w2) {
-  const e2 = w2.constitution.estate;
-  e2.shops = e2.shops.filter((s) => personOf(w2, s.person));
-  for (const s of e2.shops) {
-    const p2 = personOf(w2, s.person), made = 6 + Math.floor((p2.skills.trade + tie(p2, HOUSE) / 2) / 12);
-    s.worth = Math.min(5e3, s.worth + made);
-    s.due += Math.floor(made / 3) + 1;
-  }
-}
-function callIn(w2, l, ctx) {
-  const e2 = w2.constitution.estate, sum3 = l.coins + Math.ceil(l.coins * INTEREST * Math.max(1, Math.floor((l.due - l.from) / YEAR)) / 100), who2 = personOf(w2, l.person)?.name ?? "the lender\u2019s heirs";
-  e2.loans = e2.loans.filter((x) => x !== l);
-  if (ctx.purse(w2).wealth >= sum3) {
-    ctx.pay(w2, sum3);
-    book(w2, "A loan repaid", -sum3);
-    ctx.report("economy", "The loan is repaid", `${tally(sum3, "coins")} to ${who2}, counted before witnesses. The stones come off your boundary.`);
-    return;
-  }
-  const f = w2.country[l.district]?.fields[l.field];
-  if (f?.tenure === "yours") {
-    f.tenure = "estate";
-    f.planted = null;
-    f.plan = "careful";
-    f.kept = true;
-  }
-  book(w2, "A pledged field lost", 0);
-  personOf(w2, you(w2)).standing = fit(personOf(w2, you(w2)).standing - 6, 0, 100);
-  ctx.report("economy", "The pledged field is taken", `The day has come and the purse has not ${tally(sum3, "coins")}. ${who2} walks the boundary with two witnesses. People talk about it.`, "urgent");
-}
-var lenders = (w2) => w2.people.filter((p2) => p2.household !== HOUSE && !p2.roles.includes("roman") && ["landed", "traders", "old", "freed"].includes(p2.interest) && p2.standing >= 35 && tie(p2, HOUSE) > -30).sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id)).slice(0, 6);
-var pledged = (w2, d, i) => w2.constitution.estate.loans.some((l) => l.district === d && l.field === i);
-var freeField = (w2) => {
-  for (const d of w2.country) for (const [i, f] of d.fields.entries()) if (f.tenure === "yours" && !pledged(w2, d.id, i)) return { d, i, f };
-  return null;
-};
-var keepers = (w2) => w2.people.filter((p2) => p2.condition === "freed" && !w2.constitution.estate.shops.some((s) => s.person === p2.id) && (p2.household === HOUSE || tie(p2, HOUSE) >= 10) && !p2.roles.includes("steward"));
-var ESTATE_ACTS = Object.freeze(["use", "press", "ewes", "borrow", "shop", "collect"]);
-var ESTATE_ORDER = {
-  syntax: (c3, keys3, text6) => keys3(c3, 4) && ESTATE_ACTS.includes(c3.act) && text6(c3.what) && typeof c3.person === "string" && c3.person.length < 20,
-  parts: (w2, c3) => ["borrow", "shop"].includes(c3.act) ? 1 : 0,
-  issue(w2, c3, no2, purse5) {
-    const e2 = w2.constitution.estate;
-    switch (c3.act) {
-      case "use": {
-        const [kind3, use] = c3.what.split(":"), u = USES[kind3];
-        return !u || !Object.hasOwn(u.list, use ?? "") ? no2("MALFORMED", "Nobody does that with it.") : e2.uses[kind3] === use ? no2("BLOCKED", "That is the instruction already.") : use === "press" && !e2.press ? no2("BLOCKED", "You have no press.") : use === "keep" && !e2.ewes ? no2("BLOCKED", "You have no ewes.") : null;
-      }
-      case "press":
-        return e2.press ? no2("BLOCKED", "The press stands already.") : purse5.wealth < PRESS ? no2("OVER_BUDGET", `A press, vats and jars cost ${tally(PRESS, "coins")}.`) : null;
-      case "ewes":
-        return e2.ewes ? no2("BLOCKED", "You have a flock.") : purse5.wealth < FLOCK ? no2("OVER_BUDGET", `${EWES} ewes and two dogs cost ${tally(FLOCK, "coins")}.`) : null;
-      case "borrow":
-        return !lenders(w2).some((p2) => p2.id === c3.person) ? no2("NOT_ASKED", "He will not lend to you.") : !LOANS.includes(+c3.what) ? no2("MALFORMED", "Nobody lends that sum.") : !freeField(w2) ? no2("BLOCKED", "You have no field left to pledge.") : null;
-      case "shop":
-        return !keepers(w2).some((p2) => p2.id === c3.person) ? no2("NOT_ASKED", "That person cannot take a shop for you.") : !Object.hasOwn(TRADES2, c3.what) ? no2("MALFORMED", "There is no such trade.") : e2.shops.length > 3 ? no2("BLOCKED", "Four shops are as many as you can watch.") : purse5.wealth < SHOP ? no2("OVER_BUDGET", `The stock costs ${tally(SHOP, "coins")}.`) : null;
-      default:
-        return e2.shops.some((s) => s.person === c3.person && s.due > 0) ? null : no2("BLOCKED", "Nothing is due.");
-    }
-  },
-  run(w2, c3, ctx) {
-    const e2 = w2.constitution.estate, p2 = personOf(w2, c3.person);
-    switch (c3.act) {
-      case "use": {
-        const [kind3, use] = c3.what.split(":");
-        e2.uses[kind3] = use;
-        if (kind3 === "flock" && use === "let" && e2.ewes) {
-          ctx.pay(w2, -e2.ewes * 3);
-          book(w2, "The flock sold", e2.ewes * 3);
-          e2.ewes = 0;
-        }
-        ctx.report("agriculture", `Written to the steward: ${USES[kind3].name.toLowerCase()}`, USES[kind3].list[use][0] + ".");
-        break;
-      }
-      case "press":
-        ctx.pay(w2, PRESS);
-        e2.press = true;
-        book(w2, "A press and vats", -PRESS);
-        ctx.report("agriculture", "A press for the farm", "Beam, stone, vats and jars. Say now which crop it is for.");
-        break;
-      case "ewes":
-        ctx.pay(w2, FLOCK);
-        e2.ewes = EWES;
-        e2.uses.flock = "keep";
-        book(w2, `${EWES} ewes bought`, -FLOCK);
-        ctx.report("agriculture", "A flock of your own", `${EWES} ewes, bought with the usual warranty that they are sound (Varro 2.2.6).`);
-        break;
-      case "borrow": {
-        const { d, i } = freeField(w2), coins = +c3.what;
-        ctx.pay(w2, -coins);
-        e2.loans.push({ person: p2.id, coins, from: w2.day, due: w2.day + 2 * YEAR, district: d.id, field: i });
-        book(w2, `Borrowed from ${p2.name}`, coins);
-        ctx.report("economy", `${p2.name} lends you ${tally(coins, "coins")}`, `For two years, at ${INTEREST} in the hundred. A field in ${placeIn(d.name)} is pledged for it, and witnesses have seen the stones.`, "significant");
-        break;
-      }
-      case "shop": {
-        ctx.pay(w2, SHOP);
-        e2.shops.push({ person: p2.id, trade: c3.what, since: w2.day, worth: SHOP, due: 0 });
-        if (!w2.obligations.some((o2) => o2.settled === null && o2.debtor === p2.id && o2.creditor === you(w2))) owe(w2, p2.id, you(w2), "support", { open: true });
-        changeTie(p2, HOUSE, 10);
-        book(w2, `Stock for ${TRADES2[c3.what]}`, -SHOP);
-        ctx.report("economy", `${p2.name} opens ${TRADES2[c3.what]}`, "Your money, and somebody else\u2019s name over the door. A third of what it makes is yours.", "significant");
-        break;
-      }
-      default: {
-        const s = e2.shops.find((x) => x.person === c3.person), coins = s.due;
-        s.due = 0;
-        ctx.pay(w2, -coins);
-        book(w2, `From ${p2.name}\u2019s shop`, coins);
-        ctx.report("economy", `${p2.name} pays in`, `${tally(coins, "coins")} from ${TRADES2[s.trade]}. It is worth ${s.worth} now, and ${p2.sex === "f" ? "she is" : "he is"} ${feeling(tie(p2, HOUSE))}.`);
-      }
-    }
-  }
-};
-function validateEstate(w2, must, record7, int10) {
-  const e2 = w2.constitution.estate;
-  record7(e2, "uses store press ewes loans shops book");
-  record7(e2.uses, "grain vines olives flock");
-  record7(e2.store, "grain wine oil");
-  must(Object.entries(USES).every(([k, u]) => Object.hasOwn(u.list, e2.uses[k])) && Object.values(e2.store).every((n2) => int10(n2, 0, 1e6)) && int10(e2.ewes, 0, 200) && typeof e2.press === "boolean", "estate book");
-  must(e2.loans.length <= 16 && e2.shops.length <= 4 && e2.book.length <= 14, "estate bounds");
-  for (const l of e2.loans) {
-    record7(l, "person coins from due district field");
-    must(LOANS.includes(l.coins) && int10(l.from, 0, w2.day) && int10(l.due, l.from, 1e9), "pledge");
-  }
-  for (const s of e2.shops) {
-    record7(s, "person trade since worth due");
-    must(Object.hasOwn(TRADES2, s.trade) && int10(s.worth, 0, 5e3) && int10(s.due, 0, 1e6), "shop");
-  }
-}
-
-// src/polity/country.js
-var PER_HOUSEHOLD = 4;
-var KINDS2 = Object.freeze({ voters: ["citizen farm", "citizen farms"], settlers: ["new farm", "new farms"], neighbours: ["older inhabitant", "older inhabitants"], tenants: ["tenant", "tenants"], estates: ["estate farm", "estate farms"], waiting: ["family without a plot", "families without a plot"] });
-var NAMES2 = Object.freeze({
-  cosa: [["The hill slopes", 0], ["The lagoon shore", 1], ["The near valley", 1], ["Val d\u2019Oro", 1], ["The lower Albegna", 1], ["The road to Vulci", 2], ["The upper Albegna", 2], ["The far allotments", 2]],
-  ostia: [["The river fields", 0], ["The salt pans", 0], ["The Laurentum road", 1], ["The pine wood", 1], ["The road to Rome", 1], ["The dune pastures", 1], ["Beyond the lagoon", 2], ["The Lavinium road", 2]]
-});
-var families = (g) => Math.floor(g.count / PER_HOUSEHOLD);
-var arriving = (g) => /^New settlers|^New families/.test(g.name);
-function seedCountry(w2) {
-  const rec2 = recordOf(w2), out = rec2.people.filter((g) => g.lives === "country"), place5 = w2.geography?.placeId, clusters = TOWNS[w2.options.scenario]?.landscape?.clusters ?? ["River farms", "Hill farms", "Plain farms", "Road farms"];
-  const names2 = NAMES2[place5] ?? clusters.flatMap((n2, i) => [[n2, i % 2], [`The far ${/^(Natiso|Trebia|Arar|Iberian)/.test(n2) ? n2 : n2.replace(/^./, (x) => x.toLowerCase())}`, 2]]).sort((a, b) => a[1] - b[1]);
-  w2.country = names2.map(([name6, days2], id2) => ({ id: id2, name: name6, daysFromTown: days2, households: { voters: 0, settlers: 0, neighbours: 0, tenants: 0, estates: 0, waiting: 0 }, grain: 0, men: 0, debt: 0, mood: 55, lastSeen: 0 }));
-  for (const g of out) {
-    if (arriving(g)) {
-      w2.constitution.arrivals.country += families(g);
+function workshopsMonth(w2, labor) {
+  const l = w2.logistics, stock4 = own(w2), defs = getBuildings(w2), books = new Map(w2.constitution.shops.map((s) => [s.tile, s]));
+  for (const t of builtTiles(w2)) {
+    const d = defs[t.building.type], p2 = d?.production, book4 = books.get(t.id);
+    if (!book4 || !p2 || !functioning(t)) continue;
+    const { inputs, outputs } = p2, price = l.market.prices, spare2 = (k) => Math.max(0, publicStock(w2, k) - (k === "timber" ? TOWN_TIMBER : 0));
+    const wants = Object.entries(inputs).map(([k, q]) => [k, Math.max(0, q - stock4[k])]), missing = wants.find(([k, q]) => k !== "timber" && spare2(k) < q);
+    const bill = wants.reduce((n2, [k, q]) => n2 + q * price[k], 0);
+    book4.lacks = Object.keys(outputs).every((k) => stock4[k] >= ROOM) ? "buyers" : missing ? missing[0] : labor < p2.labor ? "hands" : TRADE.coins(w2) < bill ? "money" : "";
+    if (book4.lacks) {
+      book4.net = -1;
       continue;
     }
-    const kind3 = g.votes ? "voters" : "neighbours";
-    share(families(g), w2.country.map((d) => kind3 === "neighbours" ? 1 + d.daysFromTown : 4 - d.daysFromTown)).forEach((n2, i) => {
-      w2.country[i].households[kind3] += n2;
-    });
-  }
-  for (const g of rec2.people) if (g.lives === "town" && arriving(g)) w2.constitution.arrivals.town += families(g);
-  for (const d of w2.country) {
-    const v2 = d.households.voters;
-    d.households.tenants = Math.floor(v2 / 8);
-    d.households.estates = Math.floor(v2 / 12);
-    d.households.voters = v2 - d.households.tenants - d.households.estates;
-    d.grain = sumHouseholds(d) * 20;
-    count(d);
-  }
-  seedFields(w2);
-}
-var share = (n2, weights) => {
-  const all2 = weights.reduce((a, b) => a + b, 0) || 1, out = weights.map((x) => Math.floor(n2 * x / all2));
-  let rest = n2 - out.reduce((a, b) => a + b, 0);
-  for (let i = 0; rest > 0; i = (i + 1) % out.length, rest--) out[i]++;
-  return out;
-};
-var count = (d) => {
-  d.men = sumHouseholds(d);
-};
-var reaping = (w2) => {
-  const left3 = harvestDay(w2) - w2.day % YEAR;
-  return left3 >= 0 && left3 <= HARVEST_VISIT;
-};
-var HARVEST_VISIT = 8;
-var visitParts = (w2, d) => reaping(w2) ? 8 : d.daysFromTown ? 4 : 2;
-var worked = ({ households: h }) => (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
-function countryHarvest(w2, ctx) {
-  const outlook2 = cropOutlook(w2);
-  let owed = 0, own3 = 0;
-  const watched2 = (d) => d.lastSeen > 0 && w2.day - d.lastSeen <= HARVEST_VISIT;
-  const away3 = w2.constitution.muster?.away, help = w2.constitution.reapers && w2.day - w2.constitution.reapers.day < 30 ? w2.constitution.reapers : { own: 0, all: 0 };
-  for (const d of w2.country) {
-    const h = d.households, luck = 90 + roll(w2, "district-harvest", w2.day * 16 + d.id, 21), hands2 = Math.min(110, Math.max(30, 100 - Math.floor((away3?.[d.id] ?? 0) * 100 / Math.max(1, d.men))) + help.all + (watched2(d) ? 8 : 0)), ground2 = districtYield(w2, d, hands2);
-    d.grain += Math.floor(worked(d) * outlook2 * luck * ground2 / 1e6);
-    own3 += Math.floor(reap(w2, d, hands2) * (100 + help.own) / 100);
-    if (watched2(d)) {
-      d.mood = fit(d.mood + 5, 0, 100);
-      ctx.report("agriculture", `The floor is swept at ${placeIn(d.name)}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${tally(breadMonths(d), "months")}, and you have seen it with your own eyes.`, "significant");
+    labor -= p2.labor;
+    for (const [k, q] of wants) if (q) {
+      const here = Math.min(q, spare2(k)), brought = q - here;
+      if (here) {
+        changePublic(w2, k, -here);
+        w2.treasury += here * price[k];
+      }
+      if (brought) {
+        l.ledger[k].boundaryIn += brought;
+        l.market.cash += brought * price[k];
+        l.market.received += brought * price[k];
+      }
+      TRADE.pay(w2, q * price[k]);
+      stock4[k] += q;
     }
-    if (w2.day > 2 * YEAR && h.settlers) {
-      const n2 = Math.ceil(h.settlers / 5);
-      h.settlers -= n2;
-      h.voters += n2;
+    for (const [k, q] of Object.entries(inputs)) {
+      stock4[k] -= q;
+      consumeCommodity(w2, k, q);
     }
-    if (d.debt && d.grain > sumHouseholds(d) * 30) {
-      const q = Math.min(d.debt, Math.floor(d.grain / 8));
-      d.debt -= q;
-      d.grain -= q;
-      owed += q;
+    for (const [k, q] of Object.entries(outputs)) {
+      stock4[k] += q;
+      produceCommodity(w2, k, q);
+      w2.stats.commodityProduced[k] = (w2.stats.commodityProduced[k] ?? 0) + q;
     }
+    book4.net = profit(w2, p2);
   }
-  if (own3) garner(w2, own3, ctx);
-  const back = Math.min(owed, w2.constitution.seedOwed);
-  if (back) {
-    w2.constitution.seedOwed -= back;
-    w2.grain += back;
-    w2.stats.grainLedger.imports += back;
-    ctx.report("agriculture", "Seed is returned", `${back} grain comes back to the store from the farms that borrowed it.`);
-  }
-  if (owed > back) w2.cohorts[3].inventory += owed - back;
+  return labor;
 }
-var wanted = (w2) => w2.cohorts.map((c3) => Math.max(0, c3.count * 3 - c3.inventory));
-function buy(w2, c3, offered, want) {
-  const q = Math.max(0, Math.min(offered, want, Math.floor(Math.max(0, c3.wealth - c3.count) * 100 / w2.price))), cost5 = Math.ceil(q * w2.price / 100);
-  c3.wealth -= cost5;
-  c3.inventory += q;
-  return { q, cost: cost5 };
-}
-var MARKET_DAYS = 4;
-var spareOf = (d, grain3 = d.grain, homes2 = sumHouseholds(d)) => Math.max(0, Math.floor((grain3 - homes2 * 12) / (12 + d.daysFromTown * 6)));
-function marketDay(w2) {
-  const shut2 = w2.routes.every((r) => r.closedUntil > w2.day);
-  const engine4 = civicEngine(w2), data = engine4.ledger(2 + 3 * w2.cohorts.length + 4 * w2.country.length);
-  let at4 = 2;
-  for (const c3 of w2.cohorts) {
-    data[at4++] = c3.count;
-    data[at4++] = c3.wealth;
-    data[at4++] = c3.inventory;
-  }
-  for (const d of w2.country) {
-    data[at4++] = d.grain;
-    data[at4++] = d.debt;
-    data[at4++] = sumHouseholds(d);
-    data[at4++] = d.daysFromTown;
-  }
-  engine4.rules.civic_market(w2.price, shut2, w2.cohorts.length);
-  at4 = 2;
-  for (const c3 of w2.cohorts) {
-    at4++;
-    c3.wealth = data[at4++];
-    c3.inventory = data[at4++];
-  }
-  for (const d of w2.country) {
-    d.grain = data[at4++];
-    d.debt = data[at4++];
-    at4 += 2;
-  }
-  w2.constitution.dealt = { day: w2.day, country: data[0], dealers: 0, short: data[1] };
-  return data[0];
-}
-function districtsMonth(w2) {
-  const engine4 = civicEngine(w2), data = engine4.ledger(11 * w2.country.length);
-  for (let i = 0; i < w2.country.length; i++) {
-    const d = w2.country[i], h = d.households, at4 = i * 11, id2 = w2.day * 16 + d.id;
-    data[at4] = d.grain;
-    data[at4 + 1] = d.debt;
-    data[at4 + 2] = d.mood;
-    data[at4 + 3] = sumHouseholds(d);
-    data[at4 + 4] = h.settlers;
-    data[at4 + 5] = h.tenants;
-    data[at4 + 6] = h.voters;
-    data[at4 + 7] = roll(w2, "district-leave", id2, 100);
-    data[at4 + 8] = roll(w2, "district-foreclose", id2, 6);
-  }
-  engine4.rules.civic_districts(!!w2.activeLevy && w2.day % 60 === 0);
-  for (let i = 0; i < w2.country.length; i++) {
-    const d = w2.country[i], h = d.households, at4 = i * 11;
-    d.grain = data[at4];
-    d.debt = data[at4 + 1];
-    d.mood = data[at4 + 2];
-    h.settlers = data[at4 + 4];
-    h.tenants = data[at4 + 5];
-    h.voters = data[at4 + 6];
-    w2.constitution.left += data[at4 + 9];
-    w2.constitution.foreclosed += data[at4 + 10];
-    count(d);
-  }
-}
-function countryMonth(w2, ctx) {
-  districtsMonth(w2);
-  arrivals(w2, ctx);
-  const homes2 = w2.country.reduce((n2, d) => n2 + d.households.voters + d.households.settlers, 0);
-  w2.constitution.thinSince = homes2 < 40 ? w2.constitution.thinSince ?? w2.day : null;
-}
-function arrivingIn(w2, a, day) {
-  const month3 = Math.floor(day / 30), come = (n2) => Math.min(n2, Math.max(1, Math.ceil(n2 / Math.max(1, 60 - month3))));
-  return month3 < 2 || day <= w2.constitution.held ? { land: 0, town: 0 } : { land: a.country && come(a.country), town: a.town && come(a.town) };
-}
-function arrivals(w2, ctx) {
-  const a = w2.constitution.arrivals, { land: land2, town: named4 } = arrivingIn(w2, a, w2.day);
-  if (!land2 && !named4) return;
-  const room2 = Math.max(0, Math.floor((w2.housing - w2.population) / PER_HOUSEHOLD)), town2 = Math.min(named4, room2 + 1);
-  const free7 = openDecrees(w2, "lease", "plots").length || affairs(w2).lease.decide.some((x) => ["commissioners", "founders"].includes(x));
-  a.country -= land2;
-  a.town -= town2;
-  share(land2, w2.country.map((d) => d.daysFromTown === 0 ? 1 : 3)).forEach((n2, i) => {
-    w2.country[i].households[free7 ? "settlers" : "waiting"] += n2;
-    w2.country[i].grain += n2 * 12;
-  });
-  if (free7) for (const d of w2.country) {
-    const n2 = Math.min(d.households.waiting, 6);
-    d.households.waiting -= n2;
-    d.households.settlers += n2;
-  }
-  if (town2) {
-    const people3 = town2 * PER_HOUSEHOLD, small = Math.floor(people3 * 3 / 4);
-    w2.cohorts[0].count += small;
-    w2.cohorts[0].wealth += small * 36;
-    w2.cohorts[0].inventory += small * 5;
-    w2.cohorts[1].count += people3 - small;
-    w2.cohorts[1].wealth += (people3 - small) * 40;
-    w2.cohorts[1].inventory += (people3 - small) * 5;
-    w2.constitution.newcomers += town2;
-    ctx.refresh();
-  }
-  if (land2 + town2 && w2.day % 90 === 0) ctx.report("population", "A party of settlers", `${counted(land2 + town2, "family has", "families have")} come this month: ${town2 || "none"} to house plots in town, ${land2 || "none"} to the land. ${a.town + a.country ? `${a.town + a.country} more on the list.` : "The list is empty."}`, "significant");
-}
-var breadMonths = (d) => Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
-var divide = (w2, side2, n2, d) => {
-  const h = w2.country[d].households, from = side2 === "old" ? "settlers" : "voters", to = side2 === "old" ? "voters" : "settlers", q = Math.min(n2, h[from]);
-  h[from] -= q;
-  h[to] += q;
-  return q;
+var profit = (w2, { inputs, outputs }) => {
+  const price = w2.logistics.market.prices, sum3 = (goods4, part2) => Object.entries(goods4).reduce((n2, [k, q]) => n2 + Math.floor(q * price[k] * part2 / 12), 0);
+  return sum3(outputs, 9) - sum3(inputs, 10) - KEEP;
 };
-function countryRaid(w2, strength2, ctx) {
-  const d = w2.country[roll(w2, "district-raid", w2.day, w2.country.length)], taken4 = Math.floor(d.grain * Math.min(60, strength2) / 150), fled = Math.min(d.households.settlers + d.households.voters, Math.floor(strength2 / 20));
-  d.grain -= taken4;
-  d.mood = fit(d.mood - 10, 0, 100);
-  d.debt += taken4;
-  if (fled) {
-    const kind3 = d.households.settlers >= fled ? "settlers" : "voters", q = Math.min(fled, d.households[kind3]);
-    d.households[kind3] -= q;
-    d.households.waiting += q;
+var away = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+var SERVICES = Object.keys(SERVED);
+var buysFrom = (role4, house2) => role4 !== "monument" || house2.building.level >= 3;
+function countersMonth(w2, s) {
+  const books = new Map(w2.constitution.shops.map((x) => [x.tile, x])), defs = getBuildings(w2);
+  for (const role4 of SERVICES) {
+    const open9 = s[role4].filter((t) => books.has(t.id)), custom = new Map(open9.map((t) => [t, 0]));
+    if (!open9.length) continue;
+    for (const h of s.houses) {
+      if (!buysFrom(role4, h)) continue;
+      let best2 = null, far = RADIUS[role4] + 1;
+      for (const t of open9) {
+        const d = away(t, h);
+        if (d < far) {
+          far = d;
+          best2 = t;
+        }
+      }
+      if (best2) custom.set(best2, custom.get(best2) + 1);
+    }
+    for (const [t, houses2] of custom) {
+      const book4 = books.get(t.id);
+      let due = houses2 * CUSTOM;
+      for (const c3 of [0, 1, 3]) {
+        const q = Math.min(due, Math.floor(w2.cohorts[c3].wealth / 4));
+        w2.cohorts[c3].wealth -= q;
+        w2.cohorts[TRADERS].wealth += q;
+        due -= q;
+      }
+      book4.houses = houses2;
+      book4.lacks = "";
+      book4.net = houses2 * CUSTOM - due + (role4 === "tavern" ? 2 * w2.logistics.market.prices.wine - wholesale(w2, "wine", 2) : 0) - KEEP;
+    }
   }
-  ctx.report("region", `${d.name} is raided`, `${taken4} grain and the beasts are gone.${fled ? ` ${tally(fled, "families")} have come in with what they could carry.` : ""}`, "significant");
-}
-
-// src/signals.js
-var signalTerm = 180;
-var signalFee = 72;
-var signalFuel = 6;
-var canSignal = (w2) => !!w2?.settlement?.world && newContracts(w2) && w2.options.settlementRevision === "settlement-v6";
-var signals = (w2) => (w2?.queue ?? []).filter((e2) => e2.type === "signal" && e2.day > w2.day).sort((a, b) => a.seq - b.seq);
-var sq = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
-var height = (t) => t.elevation ?? 0;
-var mast = (t) => height(t) + (t.building?.type === "tower" ? 5 : 3);
-var obstacle = (t) => height(t) + (t.terrain === "forest" || t.building?.type === "wall" ? 2 : t.building ? 1 : 0);
-function sight(map, a, b, range, eye = mast(b)) {
-  if (sq(a, b) > range * range) return false;
-  const n2 = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)), top = mast(a);
-  for (let i = 1; i < n2; i++) {
-    const x = Math.round((a.x * (n2 - i) + b.x * i) / n2), y = Math.round((a.y * (n2 - i) + b.y * i) / n2);
-    if (obstacle(map.tiles[y * map.width + x]) * n2 >= top * (n2 - i) + eye * i) return false;
+  const poured = new Set(s.tavern);
+  for (const t of builtTiles(w2)) {
+    const book4 = books.get(t.id);
+    if (book4 && defs[t.building.type].role === "tavern" && functioning(t) && !poured.has(t)) {
+      book4.lacks = "wine";
+      book4.net = -KEEP;
+    }
   }
-  return true;
-}
-var open2 = (t) => t && t.terrain !== "water" && t.ground !== "marsh" && t.owner === "public" && (!t.building || t.building.type === "tower" && functioning(t));
-function network2(w2, extra) {
-  const map = w2.map, posts = signals(w2).map((e2) => map.tiles[e2.data.tile]);
-  if (extra) posts.push(extra);
-  const forum = map.tiles.find((t) => t.building?.type === "forum" && functioning(t));
-  const linked = forum ? [forum] : [], edges = [];
-  for (let i = 0; i < linked.length; i++) for (const p2 of posts) {
-    if (!open2(p2) || linked.includes(p2) || !sight(map, linked[i], p2, 30)) continue;
-    linked.push(p2);
-    edges.push([linked[i], p2]);
-  }
-  const live2 = linked.slice(1);
-  const fields2 = map.tiles.filter((t) => Number.isInteger(t.estateId));
-  const ports2 = map.tiles.filter((t) => ["harbor", "landing", "shipyard"].includes(t.building?.type) && functioning(t));
-  const seen3 = (t) => live2.some((p2) => sight(map, p2, t, 18, height(t) + 1));
-  const estates = new Set(fields2.filter(seen3).map((t) => t.estateId));
-  return { forum, posts, edges, live: live2, fields: fields2, ports: ports2, estates, seen: seen3, coast: ports2.some(seen3), town: live2.some((t) => sq(forum, t) >= 36) };
-}
-var warned = (net, t) => t?.target === "estate" ? net.estates.has(t.site) : t?.target === "coast" ? net.coast : t?.target === "town" ? net.town : false;
-function alarm(w2, t) {
-  return !!t && signals(w2).length > 0 && warned(network2(w2), t);
-}
-function signalIssue(w2, t, net = network2(w2)) {
-  if (!w2.authority.spend) return notYours(w2, "alarm") ?? "Only a magistrate can station lookouts.";
-  if (net.posts.length >= 3) return "All three stations are staffed.";
-  if (!open2(t) || net.posts.includes(t)) return "Choose vacant public land or a working public tower.";
-  if (!net.forum) return "Restore the forum to receive signals.";
-  if (![net.forum, ...net.live].some((a) => sight(w2.map, a, t, 30))) return "No clear signal to the forum or a linked station within 30 parcels.";
-  if (w2.treasury < signalFee || w2.timber < signalFuel) return "The town needs 72 coins and 6 timber.";
-  return "";
 }
 
 // src/construction-labor.js
@@ -55025,9 +61531,9 @@ function constructionAllocation(w2) {
 }
 
 // src/agriculture-work.js
-function createStapleWork(w2, a, after2 = w2.day) {
+function createStapleWork(w2, a, after3 = w2.day) {
   const h = harvestDayOf(w2, w2.content.crops[a.crop], a.crop);
-  return season(after2, h, cropCalendarOf(w2, a.crop)?.sowing[0][1] ?? -1);
+  return season(after3, h, cropCalendarOf(w2, a.crop)?.sowing[0][1] ?? -1);
 }
 function initializeStapleWork(w2, crops) {
   if (newContracts(w2)) for (const a of crops) a.work = a.crop === "grain" ? createStapleWork(w2, a) : null;
@@ -55124,6 +61630,11 @@ var LOCAL_ART = deepFreeze3({
   aquileia: { ground: "alpine", trees: { fir: 0.32, beech: 0.22 } },
   "alba-fucens": { ground: "alpine", trees: { fir: 0.22, beech: 0.36 } },
   fregellae: { trees: { fir: 0.1, beech: 0.3 } },
+  luna: { ground: "alpine", trees: { fir: 0.08, beech: 0.24 } },
+  copia: { culture: "hellenic", ground: "anatolia" },
+  turris: { villageCulture: "iberian", trees: { palm: 0.1 } },
+  buthrotum: { culture: "hellenic", ground: "anatolia", trees: { beech: 0.06 } },
+  aleria: { villageCulture: "iberian", trees: { fir: 0.05 } },
   placentia: { villageCulture: "gallic" }
 });
 var LANDS = deepFreeze3({
@@ -55336,9 +61847,105 @@ var LANDS = deepFreeze3({
     leaf: [0.88, 1.03, 0.88],
     trees: { pine: 0.25, cypress: 0, oak: 0.55, olive: 0.2 },
     ranges: [{ side: "s", from: 0, to: 1, height: 11, dist: 16, kind: "range", tone: [0.28, 0.4, 0.28], peaks: 6 }, { side: "s", from: 0, to: 1, height: 14, dist: 40, kind: "range", tone: BLUE, snow: 11.5, peaks: 5 }]
+  }),
+  // Under the Apuan mountains: rain-green ground, oak and pine, and summits as pale as snow in August, which is bare marble. No quarry scars.
+  luna: look({
+    relief: { lift: 1.9, wood: 1, roll: 0.12, ramps: [["n", 2.6, 0.18], ["e", 3.4, 0.2]] },
+    land: [0.88, 1.07, 0.86],
+    earth: [0.53, 0.47, 0.37],
+    rock: [0.86, 0.86, 0.85],
+    altRock: [1.6, 2.8],
+    sea: [0.82, 0.98, 1.08],
+    fresh: [0.95, 1.12, 1.06],
+    silt: [0.1, 0.11, 0.085, 0.4],
+    leaf: [0.91, 1.04, 0.9],
+    trees: { pine: 0.35, cypress: 0, oak: 0.65, olive: 0 },
+    scrubOlive: false,
+    tints: { plaster: [0.97, 0.95, 0.9] },
+    ranges: [{ side: "e", from: 0, to: 0.62, height: 16, dist: 10, kind: "range", tone: [0.72, 0.73, 0.72], snow: 11.5, peaks: 6 }, { side: "n", from: 0.3, to: 1, height: 13, dist: 14, kind: "range", tone: [0.62, 0.65, 0.62], snow: 11.8, peaks: 5 }, { side: "w", from: 0.1, to: 0.75, height: 5, dist: 10, kind: "range", tone: WOODED, peaks: 3 }]
+  }),
+  // The plain of Sybaris: wheat land as flat as water, a warm Ionian sea, Pollino white to the north and the dark Sila to the south.
+  copia: look({
+    relief: { lift: 0.8, wood: 0.4, roll: 0.05, ramps: [["n", 1.8, 0.12]] },
+    land: [1.07, 1.03, 0.8],
+    earth: [0.6, 0.51, 0.36],
+    rock: [0.82, 0.78, 0.7],
+    arid: 0.22,
+    altRock: [1.4, 2.6],
+    sea: [0.74, 0.98, 1.2],
+    fresh: [1.25, 1.25, 0.8],
+    silt: [0.17, 0.15, 0.075, 0.6],
+    leaf: [1, 1, 0.9],
+    trees: { pine: 0.2, cypress: 0.1, oak: 0.35, olive: 0.35 },
+    ranges: [{ side: "n", from: 0, to: 0.8, height: 14, dist: 22, kind: "range", tone: GREY, snow: 10.5, peaks: 4 }, { side: "w", from: 0, to: 1, height: 6, dist: 30, kind: "range", tone: DRY, peaks: 5 }, { side: "s", from: 0, to: 0.8, height: 8, dist: 24, kind: "range", tone: WOODED, peaks: 4 }]
+  }),
+  // The gulf of north-west Sardinia: low pale limestone, wind-bent scrub and wild olive, a very clear sea, the long back of Hercules’ island.
+  turris: look({
+    relief: { lift: 0.9, wood: 0.3, roll: 0.2, ramps: [["s", 1.4, 0.18]] },
+    land: [1.04, 1, 0.8],
+    earth: [0.64, 0.53, 0.38],
+    rock: [0.87, 0.83, 0.72],
+    arid: 0.4,
+    altRock: [1.1, 2],
+    sea: [0.7, 1.14, 1.16],
+    fresh: [1.05, 1.15, 0.9],
+    silt: [0.1, 0.1, 0.06, 0.35],
+    leaf: [0.97, 0.98, 0.86],
+    trees: { pine: 0.15, cypress: 0, oak: 0.4, olive: 0.45 },
+    ranges: [{ side: "n", from: 0, to: 0.32, height: 4, dist: 26, kind: "range", tone: BLUE, peaks: 3 }, { side: "s", from: 0.3, to: 1, height: 4.5, dist: 30, kind: "range", tone: DRY, peaks: 3 }]
+  }),
+  // A wooded hill in a lake: oak and cypress over grey limestone, green brackish water, Corcyra along the west, Epirus standing up behind.
+  buthrotum: look({
+    relief: { lift: 1.6, wood: 1, roll: 0.15, ramps: [["e", 2.8, 0.16]] },
+    land: [0.93, 1.05, 0.84],
+    earth: [0.58, 0.45, 0.33],
+    rock: [0.78, 0.77, 0.73],
+    altRock: [1.7, 3],
+    sea: [0.76, 1.02, 1.06],
+    fresh: [0.85, 1.08, 0.92],
+    silt: [0.08, 0.11, 0.08, 0.35],
+    leaf: [0.92, 1.03, 0.88],
+    trees: { pine: 0.1, cypress: 0.2, oak: 0.5, olive: 0.2 },
+    ranges: [{ side: "w", from: 0, to: 0.7, height: 8, dist: 18, kind: "range", tone: [0.5, 0.56, 0.55], peaks: 3 }, { side: "e", from: 0, to: 1, height: 13, dist: 20, kind: "range", tone: GREY, snow: 11, peaks: 6 }, { side: "n", from: 0.4, to: 1, height: 9, dist: 40, kind: "range", tone: BLUE, peaks: 4 }]
+  }),
+  // The eastern plain of Corsica: a low flat-topped hill, holm oak and arbutus scrub, brown pebbly earth, and the whole west shut by granite mountains that keep their snow into May. Oglasa lies like a cone on the sea.
+  aleria: look({
+    relief: { lift: 1.35, wood: 0.5, roll: 0.1, ramps: [["w", 2.6, 0.2]] },
+    land: [0.99, 1.03, 0.83],
+    earth: [0.6, 0.47, 0.35],
+    rock: [0.74, 0.69, 0.65],
+    arid: 0.16,
+    altRock: [1.9, 3.1],
+    sea: [0.74, 0.97, 1.15],
+    fresh: [0.95, 1.14, 1],
+    silt: [0.1, 0.115, 0.075, 0.35],
+    leaf: [0.93, 1.01, 0.87],
+    trees: { pine: 0.25, cypress: 0, oak: 0.65, olive: 0.1 },
+    ranges: [{ side: "w", from: 0, to: 1, height: 15, dist: 18, kind: "range", tone: [0.55, 0.55, 0.55], snow: 10.8, peaks: 7 }, { side: "n", from: 0, to: 0.5, height: 7, dist: 26, kind: "range", tone: WOODED, peaks: 4 }, { side: "e", from: 0.16, to: 0.24, height: 3.4, dist: 62, kind: "cone", tone: BLUE }]
   })
 });
-var QUARRIES = { ostia: [[0.95, 0.86, 0.72], [1, 0.96, 0.92]], cosa: [[1, 0.99, 0.94], [1, 1, 1]], fregellae: [[0.93, 0.88, 0.78], [0.98, 0.94, 0.9]], agyrium: [[1.05, 0.96, 0.78], [1.12, 1.02, 0.82]], paestum: [[1.05, 0.96, 0.76], [1.1, 1, 0.84]], brundisium: [[1.08, 1, 0.82], [1.1, 1.04, 0.86]], placentia: [[0.96, 0.92, 0.86], [1.02, 0.92, 0.84]], aquileia: [[1, 0.98, 0.95], [1, 0.93, 0.86]], carteia: [[1.05, 0.94, 0.74], [1.08, 0.98, 0.8]], narbo: [[1, 0.96, 0.86], [1.02, 0.97, 0.85]], palma: [[1.1, 0.98, 0.74], [1.05, 0.97, 0.82]], lugdunum: [[0.86, 0.87, 0.88], [0.92, 0.88, 0.86]], sinope: [[0.8, 0.8, 0.8], [1.04, 0.82, 0.74]], tarraco: [[1.1, 0.97, 0.74], [1.05, 0.96, 0.8]], carthage: [[1.08, 0.97, 0.78], [1.06, 0.95, 0.78]] };
+var QUARRIES = {
+  ostia: [[0.95, 0.86, 0.72], [1, 0.96, 0.92]],
+  cosa: [[1, 0.99, 0.94], [1, 1, 1]],
+  fregellae: [[0.93, 0.88, 0.78], [0.98, 0.94, 0.9]],
+  agyrium: [[1.05, 0.96, 0.78], [1.12, 1.02, 0.82]],
+  paestum: [[1.05, 0.96, 0.76], [1.1, 1, 0.84]],
+  brundisium: [[1.08, 1, 0.82], [1.1, 1.04, 0.86]],
+  placentia: [[0.96, 0.92, 0.86], [1.02, 0.92, 0.84]],
+  aquileia: [[1, 0.98, 0.95], [1, 0.93, 0.86]],
+  carteia: [[1.05, 0.94, 0.74], [1.08, 0.98, 0.8]],
+  narbo: [[1, 0.96, 0.86], [1.02, 0.97, 0.85]],
+  palma: [[1.1, 0.98, 0.74], [1.05, 0.97, 0.82]],
+  lugdunum: [[0.86, 0.87, 0.88], [0.92, 0.88, 0.86]],
+  sinope: [[0.8, 0.8, 0.8], [1.04, 0.82, 0.74]],
+  tarraco: [[1.1, 0.97, 0.74], [1.05, 0.96, 0.8]],
+  carthage: [[1.08, 0.97, 0.78], [1.06, 0.95, 0.78]],
+  luna: [[0.93, 0.94, 0.93], [1.01, 0.93, 0.87]],
+  copia: [[1.02, 0.96, 0.82], [1.1, 1, 0.84]],
+  turris: [[1.08, 1, 0.82], [1.05, 0.95, 0.82]],
+  buthrotum: [[0.94, 0.94, 0.9], [1.09, 1.01, 0.87]],
+  aleria: [[0.95, 0.89, 0.8], [1.04, 0.92, 0.83]]
+};
 var PLACE_LOOK = Object.freeze(Object.fromEntries(Object.entries(LANDS).map(([id2, l]) => [id2, QUARRIES[id2] ? deepFreeze3({ ...l, tints: { ...l.tints, stone: QUARRIES[id2][0], roof: QUARRIES[id2][1] } }) : l])));
 
 // src/landscape-engine.js
@@ -55554,8 +62161,8 @@ function streetPlan(map) {
       }
       if (!best2) best2 = [pts[k][0], pts[k][1]];
       segment = bestS;
-      const c3 = centre2(i), away3 = Math.hypot(best2[0] - c3[0], best2[1] - c3[1]);
-      if (away3 > STREET_TOLERANCE + 0.05) best2 = [c3[0] + (best2[0] - c3[0]) * STREET_TOLERANCE / away3, c3[1] + (best2[1] - c3[1]) * STREET_TOLERANCE / away3];
+      const c3 = centre2(i), away5 = Math.hypot(best2[0] - c3[0], best2[1] - c3[1]);
+      if (away5 > STREET_TOLERANCE + 0.05) best2 = [c3[0] + (best2[0] - c3[0]) * STREET_TOLERANCE / away5, c3[1] + (best2[1] - c3[1]) * STREET_TOLERANCE / away5];
       if (!fixed[k]) {
         at4[i * 2] = best2[0];
         at4[i * 2 + 1] = best2[1];
@@ -55591,8 +62198,8 @@ var STEPS4 = [[0, -1], [-1, 0], [1, 0], [0, 1]];
 var STEPS8 = [...STEPS4, [-1, -1], [1, -1], [-1, 1], [1, 1]];
 var BOX2 = [-2, -1, 0, 1, 2].flatMap((dy) => [-2, -1, 0, 1, 2].map((dx) => [dx, dy])).filter(([dx, dy]) => dx || dy);
 var built = (t) => t.building?.progress === 100;
-var open3 = (t) => t.terrain !== "water" && t.terrain !== "field" && t.ground !== "marsh" && t.estateId === void 0 && !(t.building && RURAL.has(t.building.type));
-var kind = (t) => built(t) && CORE.has(t.building.type) ? 1 : built(t) && DOCKS.has(t.building.type) ? 2 : open3(t) ? 3 : 0;
+var open2 = (t) => t.terrain !== "water" && t.terrain !== "field" && t.ground !== "marsh" && t.estateId === void 0 && !(t.building && RURAL.has(t.building.type));
+var kind = (t) => built(t) && CORE.has(t.building.type) ? 1 : built(t) && DOCKS.has(t.building.type) ? 2 : open2(t) ? 3 : 0;
 var isStreet = (t) => t.road || t.building?.type === "road";
 var surveys2 = /* @__PURE__ */ new WeakMap();
 function survey3(map) {
@@ -55936,7 +62543,7 @@ function hillCircuit(map, place5, points2) {
   };
   return [...arc(rim), ...arc(rim.reverse())];
 }
-var UNWALLED = /* @__PURE__ */ new Set(["carthage"]);
+var UNWALLED = /* @__PURE__ */ new Set(["carthage", "turris"]);
 var townWalls = (map, place5) => UNWALLED.has(place5) ? [] : once(map, `walls ${place5}`, () => traced(map, place5));
 function traced(map, place5) {
   const { width: W2, height: H, tiles: tiles2 } = map, mask = enceinte(map), out = /* @__PURE__ */ new Map(), into = /* @__PURE__ */ new Map(), key2 = (x, y) => y * (W2 + 1) + x;
@@ -56178,559 +62785,55 @@ function validateGround(w2, requireState4, int10) {
   }
 }
 
-// src/settlement.js
-var LEVELS = Object.freeze({ "settlement-v1": 1, "settlement-v2": 2, "settlement-v3": 3, "settlement-v4": 4, "settlement-v5": 5, "settlement-v6": 6 });
-var settlementLevel = (w2) => LEVELS[w2?.options?.settlementRevision] ?? 0;
-var yearBCE = (w2) => w2.startYearBCE - Math.floor(w2.day / 360);
-var COMFORTS = ["salt", "oil", "wine", "cloth"];
-var PROCESSORS = [["grapes", "winepress", 40, "wine"], ["olives", "oilpress", 40, "oil"], ["wool", "weaver", 20, "cloth"]];
-var INITIAL_GROVES = ["grapes", "olives", "grapes"];
-var MAX_CONVERSIONS = 4;
-var zeros = (keys3) => Object.fromEntries(keys3.map((k) => [k, 0]));
-var near3 = (t, list4, r, defs) => list4.some((o2) => Math.max(Math.abs(o2.x - t.x), Math.abs(o2.y - t.y)) <= (defs[o2.building.type].reach ?? r));
-var coastal = (w2) => w2.options.scenario === "harbor" || townOf(w2.options.scenario)?.coastal || w2.geography?.atlasId === "ostia-castrum";
-function validateSettlementOptions(o2) {
-  validateWorldOptions(o2, LEVELS[o2.settlementRevision] ?? 0);
-  if (!Object.hasOwn(o2, "settlementRevision")) return;
-  if (!Object.hasOwn(LEVELS, o2.settlementRevision)) throw new Error("Unknown settlement revision");
-  if (o2.rules !== "living" || o2.contractRevision !== "contracts-v1") throw new Error("Towns & trades requires Living rules and Contracts v1");
-}
-var tierOf = (level) => level >= 5 ? level : Math.min(level, 2);
-var caches = { 1: /* @__PURE__ */ new WeakMap(), 2: /* @__PURE__ */ new WeakMap(), 5: /* @__PURE__ */ new WeakMap(), 6: /* @__PURE__ */ new WeakMap() };
-var worksAt = (level) => ({ ...BUILDINGS, ...level >= 2 ? BUILDINGS_V2 : {}, ...level >= 5 ? BUILDINGS_V5 : {}, ...level >= 6 ? BUILDINGS_V6 : {} });
-function settlementContent(base2, rulesetLevel = 1) {
-  const level = tierOf(rulesetLevel), cache5 = caches[level];
-  if (cache5.has(base2)) return cache5.get(base2);
-  const db = structuredClone(base2), works4 = worksAt(level);
-  for (const [k, [name6, unit]] of Object.entries({ ...COMMODITIES, ...level >= 6 ? REALM_COMMODITIES : {} })) db.commodities[k] ??= { name: name6, unit, initial: 0 };
-  for (const [k, d] of Object.entries(CROPS)) db.crops[k] ??= structuredClone(d);
-  for (const [k, d] of Object.entries(works4)) if (!Object.hasOwn(db.buildings, k)) db.buildings[k] = { ...structuredClone(d), ...level >= 2 && LARGE_WORKS.includes(k) ? { footprint: 2 } : {} };
-  if (level >= 2) db.scenarios[GENERATED_SCENARIO.id] ??= structuredClone(GENERATED_SCENARIO);
-  for (const c3 of Object.values(db.scenarioContracts ?? {})) if (!c3.coverage.some((r) => r.id === "settlement-works")) c3.coverage.push({
-    id: "settlement-works",
-    targets: [...Object.keys(works4).map((id2) => ({ table: "buildings", id: id2, origin: "settlement" })), ...Object.keys(CROPS).filter((id2) => !Object.hasOwn(base2.crops, id2)).map((id2) => ({ table: "crops", id: id2, origin: "settlement" }))],
-    history: [],
-    classification: "abstraction",
-    bias: "Kilns, presses, workshops, baths, taverns and theatres are generic Roman forms of the period.",
-    abstraction: "Fixed monthly recipes, service radii and comfort steps.",
-    gap: "No site-specific evidence for these works in this district."
-  });
-  delete db.hash;
-  db.hash = canonicalHash(db);
-  validateContent(db);
-  const result = deepFreeze2(db);
-  cache5.set(base2, result);
-  cache5.set(result, result);
-  return result;
-}
-function settlementBuildIssue(w2, d, t) {
-  if (Object.hasOwn(d, "fromYearBCE") && yearBCE(w2) > d.fromYearBCE) return { code: "ERA", message: `${d.name} becomes available in ${d.fromYearBCE} BCE (it is now ${yearBCE(w2)} BCE).` };
-  if (w2.constitution && d.role === "comitium" && sicilian(w2)) return { code: "ERA", message: "A Greek city meets in its theatre. It has no use for a Roman comitium." };
-  const one = w2.constitution && ONCE.find((k) => getBuildings(w2)[k]?.name === d.name);
-  if (one && hasOne(w2, one)) return { code: "LIMIT", message: `The town has its ${d.name.toLowerCase()}. It needs no second one.` };
-  if (settlementLevel(w2) >= 2) {
-    const issue2 = groundIssue(w2, d, t) ?? footprintIssue(w2, d, t);
-    return issue2 ? { code: "TERRAIN", message: issue2 } : null;
+// src/signals.js
+var signalTerm = 180;
+var signalFee = 72;
+var signalFuel = 6;
+var canSignal = (w2) => !!w2?.settlement?.world && newContracts(w2) && w2.options.settlementRevision === "settlement-v6";
+var signals = (w2) => (w2?.queue ?? []).filter((e2) => e2.type === "signal" && e2.day > w2.day).sort((a, b) => a.seq - b.seq);
+var sq = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+var height = (t) => t.elevation ?? 0;
+var mast = (t) => height(t) + (t.building?.type === "tower" ? 5 : 3);
+var obstacle = (t) => height(t) + (t.terrain === "forest" || t.building?.type === "wall" ? 2 : t.building ? 1 : 0);
+function sight(map, a, b, range, eye = mast(b)) {
+  if (sq(a, b) > range * range) return false;
+  const n2 = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)), top = mast(a);
+  for (let i = 1; i < n2; i++) {
+    const x = Math.round((a.x * (n2 - i) + b.x * i) / n2), y = Math.round((a.y * (n2 - i) + b.y * i) / n2);
+    if (obstacle(map.tiles[y * map.width + x]) * n2 >= top * (n2 - i) + eye * i) return false;
   }
-  if (d.visual === "saltworks" && !coastal(w2)) return { code: "TERRAIN", message: "Salt pans need the sea. Inland towns buy salt from traders." };
-  return null;
+  return true;
 }
-function placeAnnexes(w2, d, t) {
-  if (settlementLevel(w2) < 2 || (d.footprint ?? 1) === 1) return;
-  for (const c3 of footprint(w2, d, t).slice(1)) c3.building = { type: "annex", progress: 100, level: 1, condition: 100, of: t.id };
-  touchBuilt(w2);
-}
-function initializeSettlement(w2) {
-  if (!settlementLevel(w2)) return;
-  if (w2.day !== 0) throw new Error("Towns & trades starts with a new campaign");
-  for (const id2 of Object.keys(worksAt(settlementLevel(w2)))) if (!Object.hasOwn(w2.content.buildings, id2)) throw new Error("Towns & trades needs its catalogue");
-  if (settlementLevel(w2) >= 2) {
-    prepareGround(w2);
-    placeRoads(w2);
+var open3 = (t) => t && t.terrain !== "water" && t.ground !== "marsh" && t.owner === "public" && (!t.building || t.building.type === "tower" && functioning(t));
+function network2(w2, extra) {
+  const map = w2.map, posts = signals(w2).map((e2) => map.tiles[e2.data.tile]);
+  if (extra) posts.push(extra);
+  const forum = map.tiles.find((t) => t.building?.type === "forum" && functioning(t));
+  const linked = forum ? [forum] : [], edges = [];
+  for (let i = 0; i < linked.length; i++) for (const p2 of posts) {
+    if (!open3(p2) || linked.includes(p2) || !sight(map, linked[i], p2, 30)) continue;
+    linked.push(p2);
+    edges.push([linked[i], p2]);
   }
-  const l = w2.logistics;
-  Object.assign(l.market.prices, PRICES, settlementLevel(w2) >= 6 ? REALM_PRICES : {});
-  w2.settlement = {
-    revision: w2.options.settlementRevision,
-    supply: zeros(COMFORTS),
-    groves: [],
-    lastShiftYear: -1,
-    bought: zeros(["grapes", "olives", "wool"]),
-    sold: zeros([...COMFORTS, "tiles"]),
-    exported: zeros(EXPORTS),
-    spoiled: zeros(TRADE_GOODS),
-    revenue: 0,
-    spent: 0,
-    fees: 0,
-    best: 1,
-    exports: true
-  };
-  for (const [i, estate] of byAccess(w2, w2.estates.map((e2) => e2.id)).slice(0, INITIAL_GROVES.length).entries()) {
-    const crop3 = INITIAL_GROVES[i];
-    cartTrack(w2, estate);
-    w2.settlement.groves.push({ estate, crop: crop3, bearsFrom: w2.day, mixed: true });
-  }
-  w2.settlement.groves.sort((a, b) => a.estate - b.estate);
-  if (settlementLevel(w2) >= 4) initializeWorld(w2);
-  if (settlementLevel(w2) >= 3) initializeStory(w2);
-  if (settlementLevel(w2) >= 6) initializeRealm(w2);
+  const live2 = linked.slice(1);
+  const fields2 = map.tiles.filter((t) => Number.isInteger(t.estateId));
+  const ports2 = map.tiles.filter((t) => ["harbor", "landing", "shipyard"].includes(t.building?.type) && functioning(t));
+  const seen3 = (t) => live2.some((p2) => sight(map, p2, t, 18, height(t) + 1));
+  const estates = new Set(fields2.filter(seen3).map((t) => t.estateId));
+  return { forum, posts, edges, live: live2, fields: fields2, ports: ports2, estates, seen: seen3, coast: ports2.some(seen3), town: live2.some((t) => sq(forum, t) >= 36) };
 }
-function byAccess(w2, ids2) {
-  const open9 = new Set(logisticsGraph(w2).edges.filter((e2) => e2.open && /^estate\d+:haul$/.test(e2.id)).map((e2) => Number(e2.id.slice(6, -5))));
-  const roads2 = w2.map.tiles.filter((t) => t.road), tile = /* @__PURE__ */ new Map();
-  for (const t of w2.map.tiles) if (t.estateId !== void 0 && !tile.has(t.estateId)) tile.set(t.estateId, t);
-  const gap = (id2) => {
-    const t = tile.get(id2);
-    return roads2.reduce((m, r) => Math.min(m, Math.abs(r.x - t.x) + Math.abs(r.y - t.y)), 1e9);
-  };
-  return ids2.map((id2) => [id2, open9.has(id2) ? 0 : 1, gap(id2)]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]).map(([id2]) => id2);
+var warned = (net, t) => t?.target === "estate" ? net.estates.has(t.site) : t?.target === "coast" ? net.coast : t?.target === "town" ? net.town : false;
+function alarm(w2, t) {
+  return !!t && signals(w2).length > 0 && warned(network2(w2), t);
 }
-function cartTrack(w2, estate) {
-  const map = w2.map, reached = connectedRoads(map), start2 = map.tiles.find((t) => t.estateId === estate);
-  if (hasRoadAccess(map, start2.id, reached)) return;
-  const step3 = (t) => [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([dx, dy]) => map.tiles[(t.y + dy) * map.width + t.x + dx]).filter((n2) => n2 && Math.abs(n2.x - t.x) + Math.abs(n2.y - t.y) === 1);
-  const open9 = (t) => t.owner === "public" && t.terrain !== "water" && t.ground !== "marsh" && !t.building && !t.road, prev = /* @__PURE__ */ new Map(), queue2 = [];
-  for (const n2 of step3(start2)) if (open9(n2)) {
-    prev.set(n2.id, -1);
-    queue2.push(n2.id);
-  }
-  for (let i = 0; i < queue2.length; i++) {
-    const id2 = queue2[i];
-    if (hasRoadAccess(map, id2, reached)) {
-      for (let at4 = id2; at4 !== -1; at4 = prev.get(at4)) map.tiles[at4].road = true;
-      touchBuilt(w2);
-      return;
-    }
-    for (const n2 of step3(map.tiles[id2])) if (open9(n2) && !prev.has(n2.id)) {
-      prev.set(n2.id, id2);
-      queue2.push(n2.id);
-    }
-  }
-}
-var TOWNS2 = { colony: "Ostia", "sicily-agyrium": "Agyrium", ...Object.fromEntries(Object.entries(TOWNS).map(([id2, t]) => [id2, t.town])) };
-function placeRoads(w2) {
-  if (w2.options.scenario === GENERATED_SCENARIO.id) w2.neighbors.forEach((n2, i) => {
-    n2.name = (charterOf(w2.options)?.neighbours ?? GENERATED_NEIGHBORS)[i];
-  });
-  const home3 = PLACE_COORDINATES[TOWNS2[w2.options.scenario]];
-  if (!home3) return;
-  const km = ([lon1, lat1], [lon2, lat2]) => {
-    const k = Math.PI / 180, x = (lon2 - lon1) * k * Math.cos((lat1 + lat2) * k / 2), y = (lat2 - lat1) * k;
-    return Math.max(1, Math.round(Math.hypot(x, y) * 6371));
-  };
-  for (const r of w2.routes) {
-    const there = PLACE_COORDINATES[w2.neighbors[r.from].name];
-    if (!there) continue;
-    const d = km(home3, there);
-    w2.neighbors[r.from].distance = d;
-    r.travelDays = Math.min(360, Math.ceil(d / (r.type === "road" ? 12 : r.type === "river" ? 10 : 40)) + 1);
-  }
-}
-function storesFull(w2, outputs) {
-  const room2 = 300 + 600 * serviceSites(w2).warehouse;
-  return Object.keys(outputs).every((k) => TRADE_GOODS.includes(k) && publicStock(w2, k) >= room2);
-}
-function canPlant(w2, a, crop3) {
-  if (!w2.settlement || !Object.hasOwn(PERENNIAL, crop3)) return canSwitchCrop(w2, a, crop3);
-  const doy2 = (w2.day - 1 + 360) % 360 + 1, r = a.work;
-  return doy2 >= 121 && doy2 <= 210 && !(a.crop === "grain" && r && r.seedSpent > 0 && w2.day > r.sowStart && w2.day <= r.harvestDay);
-}
-function cropChanged(w2, estate, crop3) {
-  const s = w2.settlement;
-  if (!s) return;
-  s.groves = s.groves.filter((g) => g.estate !== estate);
-  if (Object.hasOwn(PERENNIAL, crop3)) {
-    s.groves.push({ estate, crop: crop3, bearsFrom: w2.day + PERENNIAL[crop3], mixed: false });
-    s.groves.sort((a, b) => a.estate - b.estate);
-  }
-}
-var bearing2 = (w2, estate) => {
-  const g = w2.settlement?.groves.find((g2) => g2.estate === estate);
-  return !g || g.mixed || g.bearsFrom <= w2.day;
-};
-function pickMixed(w2) {
-  const doy2 = (w2.day - 1) % 360 + 1, l = w2.logistics;
-  for (const g of w2.settlement.groves) {
-    const h = harvestDayOf(w2, w2.content.crops[g.crop], g.crop);
-    if (!g.mixed || h > doy2 || h <= doy2 - 30) continue;
-    const e2 = w2.estates[g.estate], q = Math.floor(e2.area * 10 * e2.soil / 100);
-    l.privateInventory[e2.owner][g.crop] += q;
-    produceCommodity(w2, g.crop, q);
-    w2.stats.commodityProduced[g.crop] = (w2.stats.commodityProduced[g.crop] ?? 0) + q;
-  }
-}
-function houseCapacity(w2, level) {
-  return Math.floor((districtSize(w2) || 28) * HOUSE_LEVELS[level].capacity / 28);
-}
-function housingCapacity(w2) {
-  const known3 = buildingIndex(w2)?.capacity;
-  if (known3 !== void 0) return known3;
-  const sites3 = housingSites(w2, roleTable(w2)), index2 = buildingIndex(w2);
-  let a = 0, b = 0, c3 = 0, d = 0;
-  for (const t of sites3) {
-    if (!functioning(t)) continue;
-    switch (t.building.level) {
-      case 1:
-        a++;
-        break;
-      case 2:
-        b++;
-        break;
-      case 3:
-        c3++;
-        break;
-      case 4:
-        d++;
-        break;
-      default:
-        throw new Error("Invalid house level");
-    }
-  }
-  const capacity = economy.housing(
-    districtSize(w2) || 28,
-    a,
-    b,
-    c3,
-    d,
-    HOUSE_LEVELS[1].capacity,
-    HOUSE_LEVELS[2].capacity,
-    HOUSE_LEVELS[3].capacity,
-    HOUSE_LEVELS[4].capacity
-  );
-  if (index2) index2.capacity = capacity;
-  return capacity;
-}
-function serviceSites(w2) {
-  const roles2 = getBuildings(w2), s = { water: [], market: [], temple: [], bakery: [], granary: [], baths: [], tavern: [], theatre: [], monument: [], necropolis: [], shrine: [], comitium: [], basilica: [], macellum: [], warehouse: 0, houses: [], producers: {} };
-  for (const t of builtTiles(w2)) {
-    if (!functioning(t)) continue;
-    const d = roles2[t.building.type], r = d?.role;
-    if (r === "well" || r === "cistern") s.water.push(t);
-    else if (r === "housing") s.houses.push(t);
-    else if (r === "warehouse") s.warehouse++;
-    else if (r === "producer") s.producers[t.building.type] = (s.producers[t.building.type] ?? 0) + 1;
-    else if (Object.hasOwn(s, r) && Array.isArray(s[r])) s[r].push(t);
-  }
-  if (w2.queue?.some((e2) => e2.type === "water")) s.carried = supplyPlan(w2, s).carried;
-  if (w2.constitution) s.reached = new Set(reachedBy(w2, s.houses, s.water).map((t) => t.id));
-  return s;
-}
-function houseOutlook(w2, t, s = serviceSites(w2)) {
-  const defs = getBuildings(w2), supply2 = w2.settlement.supply, bakeries = yearBCE(w2) <= defs.bakery.fromYearBCE;
-  const steps = [
-    [s.carried?.has(t.id) || (s.reached ? s.reached.has(t.id) : nearWater(t, s.water, defs)), s.reached ? "water: a well or cistern near by the streets there are, or a carrier" : "water within 4 parcels (well or cistern), an aqueduct within 12 or a carrier"],
-    [near3(t, s.market, RADIUS.market, defs) || near3(t, s.macellum, RADIUS.macellum, defs), "a market within 6"],
-    [near3(t, s.temple, RADIUS.temple, defs) || near3(t, s.shrine, RADIUS.shrine, defs), "a sanctuary within 8"],
-    [supply2.salt >= 50, "salt on sale"],
-    [near3(t, s.bakery, RADIUS.bakery, defs) || near3(t, s.granary, RADIUS.granary, defs), "bread: a granary within 8 or a mill-bakery within 6"],
-    [near3(t, s.baths, RADIUS.baths, defs) || near3(t, s.tavern, RADIUS.tavern, defs), "baths or a stocked tavern within 6"],
-    [supply2.oil >= 50, "olive oil on sale"],
-    [near3(t, s.theatre, RADIUS.theatre, defs) || near3(t, s.monument, RADIUS.monument, defs), "a theatre within 10 or a statue, arch, porticus or schoolroom within 8"],
-    [!bakeries || near3(t, s.bakery, RADIUS.bakery, defs), "a mill-bakery within 6"],
-    [supply2.wine >= 50, "wine on sale"],
-    [supply2.cloth >= 50, "cloth on sale"]
-  ];
-  const gates = [2, 7, 11];
-  let level = 1;
-  for (const [i, end2] of gates.entries()) {
-    if (steps.slice(i ? gates[i - 1] : 0, end2).every(([ok]) => ok)) level = i + 2;
-    else break;
-  }
-  return { level, lacking: level < 4 ? steps.slice(level > 1 ? gates[level - 2] : 0, gates[level - 1]).find(([ok]) => !ok)?.[1] ?? null : null };
-}
-var payable = (w2) => w2.cohorts.reduce((n2, c3) => n2 + Math.floor(c3.wealth / 2), 0);
-function pay(w2, cost5) {
-  for (const i of [3, 2, 1, 0]) {
-    const c3 = w2.cohorts[i], q = Math.min(cost5, Math.floor(c3.wealth / 2));
-    c3.wealth -= q;
-    cost5 -= q;
-    if (!cost5) break;
-  }
-  if (cost5) throw new Error("Settlement payment exceeds household means");
-}
-function sell(w2, k, q) {
-  const price = w2.logistics.market.prices[k] * q;
-  pay(w2, price);
-  changePublic(w2, k, -q);
-  consumeCommodity(w2, k, q);
-  w2.treasury += price;
-  w2.settlement.revenue += price;
-}
-function publishHealth(w2, delta) {
-  for (const g of w2.society.groups) g.health = clamp(g.health + delta, 0, 100);
-  for (const c3 of w2.cohorts) {
-    const members = w2.society.groups.filter((g) => g.cohort === c3.id);
-    c3.health = c3.count ? Math.floor(members.reduce((n2, g) => n2 + g.health * g.count, 0) / c3.count) : 0;
-    w2.society.aggregate[c3.id].health = c3.health;
-  }
-  w2.health = Math.floor(w2.cohorts.reduce((n2, c3) => n2 + c3.health * c3.count, 0) / Math.max(1, w2.population));
-}
-var inTransit = (w2, k) => w2.logistics.shipments.reduce((n2, p2) => n2 + (p2.status !== "arrived" && p2.to === "city" && p2.commodity === k ? p2.quantity : 0), 0);
-function saltTraders(w2, s) {
-  const l = w2.logistics, restock = Math.min(20, 500 - l.market.goods.salt);
-  if (restock > 0) {
-    l.market.goods.salt += restock;
-    l.ledger.salt.boundaryIn += restock;
-  }
-  if (!s.market.length || publicStock(w2, "salt") + inTransit(w2, "salt") >= 40) return;
-  const q = Math.min(60, l.market.goods.salt);
-  if (!q) return;
-  const [from, plan] = cheapestIn(w2, q);
-  const price = q * (l.market.prices.salt + 1);
-  if (!plan || w2.treasury < price + plan.cost) return;
-  cartIn(w2, "salt", q, price, from, plan);
-}
-var cheapest = (plans2) => plans2.filter(([, p2]) => p2).sort((a, b) => a[1].cost - b[1].cost)[0] ?? [];
-var cheapestIn = (w2, q) => graphPass(w2, () => cheapest(w2.neighbors.map((n2) => ["n" + n2.id, route(w2, "n" + n2.id, "city", q)])));
-function cartIn(w2, k, q, price, from, plan) {
-  const l = w2.logistics;
-  l.market.goods[k] -= q;
-  l.market.cash += price;
-  l.market.received += price;
-  w2.treasury -= price + plan.cost;
-  l.freight += plan.cost;
-  w2.settlement.spent += price + plan.cost;
-  ship(w2, { from, to: "city", commodity: k, quantity: q, owner: "trade", plan });
-}
-function cargoPlan(w2, { quantity, price }) {
-  const [from, plan] = cheapestIn(w2, quantity);
-  return plan && w2.treasury >= price + plan.cost ? { from, plan } : null;
-}
-function buyCargo(w2, offer3) {
-  const { from, plan } = cargoPlan(w2, offer3), l = w2.logistics;
-  l.market.goods[offer3.good] += offer3.quantity;
-  l.ledger[offer3.good].boundaryIn += offer3.quantity;
-  cartIn(w2, offer3.good, offer3.quantity, offer3.price, from, plan);
-}
-var EXPORTS = ["wine", "oil", "cloth", "tiles", "amphorae"];
-function exportMerchants(w2) {
-  const l = w2.logistics, st = w2.settlement;
-  if (!st.exports) return;
-  for (const k of EXPORTS) {
-    const q = Math.min(publicStock(w2, k) - 150, 80);
-    if (q < 10) continue;
-    const [to, plan] = graphPass(w2, () => cheapest([["external", route(w2, "city", "external", q)], ...w2.neighbors.map((n2) => ["n" + n2.id, route(w2, "city", "n" + n2.id, q)])]));
-    const price = Math.floor(q * l.market.prices[k] * 2 / 3);
-    if (!plan || l.market.cash < price || w2.treasury + price < plan.cost) continue;
-    changePublic(w2, k, -q);
-    l.market.cash -= price;
-    l.market.spent += price;
-    w2.treasury += price - plan.cost;
-    l.freight += plan.cost;
-    st.exported[k] += q;
-    st.revenue += price;
-    st.spent += plan.cost;
-    ship(w2, { from: "city", to, commodity: k, quantity: q, owner: "trade", plan });
-  }
-}
-var DRAINAGE = Object.freeze({ coins: 80, timber: 10, labor: 12 });
-var settlementSyntax = (c3, w2) => settlementLevel(w2) > 0 && (settlementLevel(w2) >= 6 && c3.type?.startsWith("realm.") ? realmSyntax(c3, w2) : Object.keys(c3).length === 2 && (c3.type === "settlement.exports" && typeof c3.enabled === "boolean" || settlementLevel(w2) >= 4 && worldSyntax(c3) || c3.type === "settlement.drain" && settlementLevel(w2) >= 2 && Number.isSafeInteger(c3.tile) && c3.tile >= 0 && c3.tile < w2.map.tiles.length));
-function settlementIssue(w2, c3) {
-  if (!settlementSyntax(c3, w2)) return { ok: false, code: "MALFORMED", message: "This towns & trades command has invalid fields." };
-  if (c3.type.startsWith("realm.")) return realmIssue(w2, c3);
-  if (c3.type === "settlement.exports") return w2.authority.trade ? null : { ok: false, code: "AUTHORITY", message: "Your office cannot regulate trade." };
-  if (c3.type !== "settlement.drain") return worldIssue(w2, c3);
-  const t = w2.map.tiles[c3.tile];
-  if (!w2.authority.construct || !w2.authority.spend) return { ok: false, code: "AUTHORITY", message: "Your office cannot commission drainage." };
-  if (t.ground !== "marsh" || t.owner !== "public") return { ok: false, code: "TERRAIN", message: "Only public marsh can be drained." };
-  if (w2.treasury < DRAINAGE.coins || w2.timber < DRAINAGE.timber) return { ok: false, code: "RESOURCES", message: `Drainage ditches cost ${DRAINAGE.coins} coins and ${DRAINAGE.timber} timber.` };
-  return w2.labor < DRAINAGE.labor ? { ok: false, code: "LABOR", message: `Digging ditches needs ${DRAINAGE.labor} free hands.` } : null;
-}
-function executeSettlementCommand(w2, c3, ctx = {}) {
-  if (c3.type.startsWith("realm.")) {
-    executeRealm(w2, c3, ctx);
-    return;
-  }
-  if (c3.type === "settlement.exports") {
-    w2.settlement.exports = c3.enabled;
-    return;
-  }
-  if (c3.type !== "settlement.drain") {
-    executeWorldCommand(w2, c3, ctx);
-    return;
-  }
-  const t = w2.map.tiles[c3.tile];
-  w2.treasury -= DRAINAGE.coins;
-  w2.timber -= DRAINAGE.timber;
-  consumeCommodity(w2, "timber", DRAINAGE.timber);
-  delete t.ground;
-  ctx.report?.("construction", "Marsh drained", "Ditches carry the water away: dry ground to build on, and less fever.");
-}
-function buyHarvests(w2, s) {
-  const l = w2.logistics, st = w2.settlement;
-  for (const [k, type2, batch] of PROCESSORS) {
-    let want = (s.producers[type2] ?? 0) * batch * 2 - publicStock(w2, k) - inTransit(w2, k);
-    const sellers = k === "wool" ? l.productStores.map((p2) => p2.estate) : st.groves.filter((g) => g.crop === k).map((g) => g.estate);
-    for (const estate of sellers) {
-      if (want <= 0) break;
-      const cohort = w2.estates[estate].owner, held = k === "wool" ? l.productStores[estate].goods.wool : l.privateInventory[cohort][k];
-      const q = Math.min(held, want, 150);
-      if (q <= 0) continue;
-      const plan = route(w2, "estate" + estate, "city", q), n2 = plan ? q : Math.min(q, settlementLevel(w2) >= 4 ? muleLoad(w2) : 40), freight2 = plan ? plan.cost : n2;
-      const price = n2 * l.market.prices[k];
-      if (w2.treasury < price + freight2) break;
-      if (k === "wool") {
-        l.productStores[estate].goods.wool -= n2;
-        changeGroupWealth(w2, w2.society.tenures.find((t) => t.estate === estate).owner, price);
-      } else {
-        l.privateInventory[cohort][k] -= n2;
-        w2.cohorts[cohort].wealth += price;
-      }
-      w2.treasury -= price + freight2;
-      l.freight += freight2;
-      st.bought[k] += n2;
-      st.spent += price + freight2;
-      want -= n2;
-      if (plan) ship(w2, { from: "estate" + estate, to: "city", commodity: k, quantity: n2, owner: "trade", plan });
-      else changePublic(w2, k, n2);
-    }
-  }
-  syncProducts(w2);
-}
-function shiftCrops(w2, s, ctx) {
-  const st = w2.settlement, l = w2.logistics, year3 = Math.floor(w2.day / 360);
-  if (year3 <= st.lastShiftYear) return;
-  const player3 = w2.society.actors.find((a) => a.id === w2.society.player).group;
-  for (const [crop3, type2, , product] of PROCESSORS.slice(0, 2)) {
-    const presses = s.producers[type2] ?? 0;
-    if (!presses || publicStock(w2, product) >= 150 * presses || st.groves.filter((g) => !g.mixed).length >= MAX_CONVERSIONS) continue;
-    const ids2 = l.crops.filter((a2) => a2.crop === "grain" && w2.society.tenures.find((t) => t.estate === a2.estate).owner !== player3 && canPlant(w2, a2, crop3)).map((a2) => a2.estate);
-    const a = ids2.length ? l.crops[byAccess(w2, ids2)[0]] : null;
-    if (!a) continue;
-    Object.assign(a, { crop: crop3, planted: w2.day, lastHarvest: w2.day });
-    if (newContracts(w2)) a.work = null;
-    cropChanged(w2, a.estate, crop3);
-    st.lastShiftYear = year3;
-    ctx.report?.(
-      "agriculture",
-      `${w2.estates[a.estate].name.replace(/ \(schematic\)$/, "")} plants ${crop3 === "grapes" ? "vines" : "olives"}`,
-      `With presses short of fruit, the owners trade grain for a cash crop. It bears in ${PERENNIAL[crop3] / 360} years and grows no grain meanwhile.`,
-      "significant"
-    );
-    return;
-  }
-}
-function monthlySettlement(w2, ctx = {}) {
-  const st = w2.settlement;
-  if (!st) return;
-  const s = serviceSites(w2);
-  pickMixed(w2);
-  s.baths = s.baths.filter(() => {
-    if (w2.timber < 3) return false;
-    w2.timber -= 3;
-    consumeCommodity(w2, "timber", 3);
-    return true;
-  });
-  s.tavern = s.tavern.filter(() => {
-    if (publicStock(w2, "wine") < 2 || payable(w2) < 2 * w2.logistics.market.prices.wine) return false;
-    sell(w2, "wine", 2);
-    return true;
-  });
-  saltTraders(w2, s);
-  const demand = zeros(COMFORTS);
-  for (const t of s.houses) for (const [k, q] of Object.entries(HOUSE_GOODS[t.building.level])) demand[k] += q;
-  for (const k of COMFORTS) {
-    if (!demand[k]) {
-      st.supply[k] = publicStock(w2, k) > 0 ? 100 : 0;
-      continue;
-    }
-    const q = Math.min(demand[k], publicStock(w2, k), Math.floor(payable(w2) / w2.logistics.market.prices[k]));
-    if (q) {
-      sell(w2, k, q);
-      st.sold[k] += q;
-    }
-    st.supply[k] = Math.floor(q * 100 / demand[k]);
-  }
-  const tilePrice = w2.logistics.market.prices.tiles * 4;
-  for (const t of s.houses) {
-    const b = t.building, target = houseOutlook(w2, t, s).level;
-    if (target > b.level) {
-      if (b.level >= 2) {
-        if (publicStock(w2, "tiles") < 4 || payable(w2) < tilePrice) continue;
-        sell(w2, "tiles", 4);
-        st.sold.tiles += 4;
-      }
-      b.level++;
-      touchHousing(w2);
-      if (b.level > st.best) {
-        st.best = b.level;
-        ctx.report?.("population", `The first ${HOUSE_LEVELS[b.level].name.toLowerCase()}`, `Services and goods within reach let a household rebuild: room for ${houseCapacity(w2, b.level)} people instead of ${houseCapacity(w2, 1)}.`, "significant");
-      }
-    } else if (target < b.level) {
-      b.level--;
-      touchHousing(w2);
-    }
-  }
-  if (s.baths.length) publishHealth(w2, 1);
-  if (settlementLevel(w2) >= 2) {
-    groundMonth(w2, ctx, (delta) => publishHealth(w2, delta), s.houses, (t) => {
-      if (getBuildings(w2)[t.building.type]?.role !== "granary" || !w2.grain) return;
-      const lost2 = Math.min(w2.grain, Math.ceil(w2.grain / 50));
-      w2.grain -= lost2;
-      w2.stats.losses += lost2;
-      w2.stats.grainLedger.losses += lost2;
-    });
-    const priests = w2.factions[2];
-    if (s.necropolis.length) {
-      if (priests.support < 70) priests.support++;
-    } else if (w2.day >= 360 && priests.support > 40) {
-      priests.support--;
-      if (w2.day % 360 === 0) ctx.report?.("religion", "No burial ground", "Families must carry their dead far along the roads. The priesthood asks for a burial ground outside the walls.", "significant");
-    }
-  }
-  if (s.theatre.length && w2.factions[0].support < 75) w2.factions[0].support++;
-  if (s.monument.length && w2.factions[1].support < 75) w2.factions[1].support++;
-  if (s.comitium.length) {
-    const low = w2.factions.reduce((a, f) => f.support < a.support ? f : a);
-    if (low.support < 70) low.support++;
-  }
-  const income2 = (s.basilica.length ? Math.floor(w2.population / 40) : 0) + (s.macellum.length ? 3 * builtTiles(w2).filter((t) => functioning(t) && ["pasture", "fishery"].includes(getBuildings(w2)[t.building.type]?.role)).length : 0);
-  w2.treasury += income2;
-  st.revenue += income2;
-  buyHarvests(w2, s);
-  exportMerchants(w2);
-  shiftCrops(w2, s, ctx);
-  w2.logistics.shipments = w2.logistics.shipments.filter((p2) => !(p2.owner === "trade" && p2.status === "arrived" && w2.day - p2.depart > 30));
-  const room2 = 300 + 600 * s.warehouse;
-  let lost = 0;
-  for (const k of TRADE_GOODS) {
-    const over = publicStock(w2, k) - room2;
-    if (over > 0) {
-      changePublic(w2, k, -over);
-      consumeCommodity(w2, k, over);
-      st.spoiled[k] += over;
-      lost += over;
-    }
-  }
-  if (lost && w2.day % 90 === 0) ctx.report?.("economy", "Goods spoil in crowded stores", `${lost} units of trade goods were lost beyond the ${room2} the town can store of each. Build a warehouse or sell the surplus.`, "significant");
-  if (settlementLevel(w2) >= 4) monthlyWorld(w2, ctx);
-  if (settlementLevel(w2) >= 6) monthlyRealm(w2, { ...ctx, raid: (kind3, from, strength2) => raiseRaid(w2, kind3, from, strength2, ctx) });
-  if (settlementLevel(w2) >= 3) monthlyStory(w2, ctx);
-}
-function validateSettlement(w2, requireState4, int10) {
-  if (!settlementLevel(w2)) {
-    requireState4(!Object.hasOwn(w2, "settlement"), "settlement state without its revision");
-    return;
-  }
-  const s = w2.settlement, keys3 = (obj) => Object.keys(obj ?? {}).sort().join();
-  requireState4(keys3(s) === `best,bought,exported,exports,fees,groves,lastShiftYear,${settlementLevel(w2) >= 6 ? "realm," : ""}revenue,revision,sold,spent,spoiled,${settlementLevel(w2) >= 3 ? "story," : ""}supply${settlementLevel(w2) >= 4 ? ",world" : ""}` && s.revision === w2.options.settlementRevision && typeof s.exports === "boolean", "settlement record");
-  requireState4(keys3(s.supply) === [...COMFORTS].sort().join() && COMFORTS.every((k) => int10(s.supply[k], 0, 100)), "settlement supply");
-  requireState4(keys3(s.bought) === "grapes,olives,wool" && keys3(s.sold) === [...COMFORTS, "tiles"].sort().join() && keys3(s.spoiled) === [...TRADE_GOODS].sort().join() && keys3(s.exported) === [...EXPORTS].sort().join(), "settlement ledgers");
-  for (const v2 of [...Object.values(s.bought), ...Object.values(s.sold), ...Object.values(s.exported), ...Object.values(s.spoiled), s.revenue, s.spent, s.fees]) requireState4(int10(v2), "settlement ledger value");
-  requireState4(int10(s.lastShiftYear, -1, Math.floor(w2.day / 360)) && int10(s.best, 1, 4) && Array.isArray(s.groves) && s.groves.length <= w2.estates.length, "settlement progress");
-  let last7 = -1;
-  for (const g of s.groves) {
-    requireState4(keys3(g) === "bearsFrom,crop,estate,mixed" && typeof g.mixed === "boolean" && int10(g.estate, last7 + 1, w2.estates.length - 1) && Object.hasOwn(PERENNIAL, g.crop) && (g.mixed ? !Object.hasOwn(PERENNIAL, w2.logistics.crops[g.estate].crop) : w2.logistics.crops[g.estate].crop === g.crop) && int10(g.bearsFrom, 0, w2.day + PERENNIAL[g.crop]), "grove record");
-    last7 = g.estate;
-  }
-  requireState4(w2.logistics.crops.every((a) => !Object.hasOwn(PERENNIAL, a.crop) || s.groves.some((g) => g.estate === a.estate && !g.mixed)), "perennial crop without grove record");
-  const roles2 = getBuildings(w2);
-  for (const id2 of Object.keys(worksAt(settlementLevel(w2)))) requireState4(Object.hasOwn(roles2, id2), "settlement catalogue");
-  if (settlementLevel(w2) >= 2) validateGround(w2, requireState4, int10);
-  if (settlementLevel(w2) >= 3) validateStory(w2, requireState4, int10);
-  if (settlementLevel(w2) >= 4) validateWorldState(w2, requireState4, int10);
-  if (settlementLevel(w2) >= 6) validateRealm(w2, requireState4, int10);
-  for (const t of w2.map.tiles) if (t.building && roles2[t.building.type]?.role === "housing") requireState4(int10(t.building.level, 1, 4), "house comfort step");
+function signalIssue(w2, t, net = network2(w2)) {
+  if (!w2.authority.spend) return notYours(w2, "alarm") ?? "Only a magistrate can station lookouts.";
+  if (net.posts.length >= 3) return "All three stations are staffed.";
+  if (!open3(t) || net.posts.includes(t)) return "Choose vacant public land or a working public tower.";
+  if (!net.forum) return "Restore the forum to receive signals.";
+  if (![net.forum, ...net.live].some((a) => sight(w2.map, a, t, 30))) return "No clear signal to the forum or a linked station within 30 parcels.";
+  if (w2.treasury < signalFee || w2.timber < signalFuel) return "The town needs 72 coins and 6 timber.";
+  return "";
 }
 
 // src/wars.js
@@ -56887,18 +62990,18 @@ var WORLD_PETITIONS = Object.freeze({
 });
 var WORLD_PETITION_CHOICES = Object.freeze(Object.fromEntries(Object.entries(WORLD_PETITIONS).map(([k, p2]) => [k, p2.choices.map((x) => x.id)])));
 var contingent = (w2) => {
-  const k = w2.settlement.world.arrears ? 2 : 1, heads = w2.living?.tally.startPopulation ?? w2.population;
-  return { grain: w2.constitution ? 0 : Math.ceil(heads / 4) * k, coins: Math.ceil(heads / 3) * k };
+  const k = w2.settlement.world.arrears ? 2 : 1;
+  return { grain: w2.constitution ? 0 : Math.ceil(w2.population / 4) * k, coins: Math.ceil(w2.population / 3) * k };
 };
-function worldDecisionIssue(w2, d, choice4) {
-  const x = WORLD_PETITIONS[d.kind].choices.find((o2) => o2.id === choice4), cost5 = x.cost ?? {};
+function worldDecisionIssue(w2, d, choice5) {
+  const x = WORLD_PETITIONS[d.kind].choices.find((o2) => o2.id === choice5), cost5 = x.cost ?? {};
   const coins = (cost5.coins ?? 0) + (x.tribute ? tributeOf(threat(w2)) : 0) + (x.contingent ? contingent(w2).coins : 0), grain3 = (cost5.grain ?? 0) + (x.contingent ? contingent(w2).grain : 0);
   if (coins && (!w2.authority.spend || w2.treasury < coins)) return { ok: false, code: "RESOURCES", message: `This needs ${coins} coins and spending authority.` };
   if (grain3 && w2.grain < grain3) return { ok: false, code: "GRAIN", message: `This needs ${grain3} grain in the public reserve.` };
   return x.issue?.(w2) ?? null;
 }
-function resolveWorldDecision(w2, d, choice4, ctx) {
-  const x = WORLD_PETITIONS[d.kind].choices.find((o2) => o2.id === choice4), cost5 = x.cost ?? {};
+function resolveWorldDecision(w2, d, choice5, ctx) {
+  const x = WORLD_PETITIONS[d.kind].choices.find((o2) => o2.id === choice5), cost5 = x.cost ?? {};
   if (cost5.coins) w2.treasury -= cost5.coins;
   if (cost5.grain) {
     w2.grain -= cost5.grain;
@@ -56975,10 +63078,10 @@ var watched = (w2, days2) => {
   return !!last7 && w2.day - last7.arrives < days2;
 };
 function raiseThreat(w2, ctx) {
-  const s = w2.settlement.world, war = w2.living.war, year3 = yearOf(w2);
-  if (watched(w2, war ? AT_WAR : AWAKE)) return;
+  const s = w2.settlement.world, war2 = w2.living.war, year3 = yearOf(w2);
+  if (watched(w2, war2 ? AT_WAR : AWAKE)) return;
   if (roll(w2, "world-deterred", w2.day, 100) < Math.floor(s.repute * 3 / 5)) return;
-  const kinds2 = ["brigands", ...war ? ["foragers"] : [], ...coastalRisk(w2) && (year3 > 67 || year3 <= 42 && year3 >= 36) ? ["pirates"] : []];
+  const kinds2 = ["brigands", ...war2 ? ["foragers"] : [], ...coastalRisk(w2) && (year3 > 67 || year3 <= 42 && year3 >= 36) ? ["pirates"] : []];
   const kind3 = kinds2[roll(w2, "world-threat-kind", w2.day, kinds2.length)];
   const angry = s.relations.reduce((a, b) => b.resentment > a.resentment ? b : a);
   const from = kind3 === "pirates" ? "sea" : angry.resentment >= 50 ? angry.neighbor : roll(w2, "world-threat-from", w2.day, w2.neighbors.length);
@@ -57017,13 +63120,13 @@ function strike(w2, t, ctx) {
   } else if (field3) {
     shift(s, -8);
     if (t.target === "estate") {
-      const forewarned = alarm(w2, t), e2 = w2.estates[t.site], taken4 = Math.min(e2.grain, Math.floor(e2.grain * d / (forewarned ? 300 : 150)));
-      e2.grain -= taken4;
-      w2.stats.losses += taken4;
+      const forewarned = alarm(w2, t), e2 = w2.estates[t.site], taken3 = Math.min(e2.grain, Math.floor(e2.grain * d / (forewarned ? 300 : 150)));
+      e2.grain -= taken3;
+      w2.stats.losses += taken3;
       const c3 = w2.cohorts[e2.owner];
       c3.wealth -= Math.floor(c3.wealth * d / 800);
       w2.routes[t.from === "sea" ? 0 : t.from].closedUntil = Math.max(w2.routes[t.from === "sea" ? 0 : t.from].closedUntil, w2.day + 15);
-      ctx.report?.("region", "An estate is plundered", `The ${t.kind} fall on ${targetOf(w2, t)}: ${taken4} grain carried off, the farmstead burned.${forewarned ? " The signal gave workers time to hide half the exposed grain." : ""}${lost}`, "urgent");
+      ctx.report?.("region", "An estate is plundered", `The ${t.kind} fall on ${targetOf(w2, t)}: ${taken3} grain carried off, the farmstead burned.${forewarned ? " The signal gave workers time to hide half the exposed grain." : ""}${lost}`, "urgent");
     } else {
       const p2 = w2.settlement.realm.peoples[t.site];
       p2.temper = clamp(p2.temper - 15, 0, 100);
@@ -57045,13 +63148,13 @@ function strike(w2, t, ctx) {
       bump(w2, [-Math.ceil(d / 10), 0, 0]);
       ctx.report?.("region", "Pirates strike", `Ships are taken and citizens seized for ransom: ${d * 5} coins. No ship sails for ${30 + d} days.${lost}`, "urgent");
     } else {
-      const taken4 = Math.min(w2.grain, Math.floor(w2.grain * d / (300 * k)));
-      w2.grain -= taken4;
-      w2.stats.losses += taken4;
-      w2.stats.grainLedger.losses += taken4;
+      const taken3 = Math.min(w2.grain, Math.floor(w2.grain * d / (300 * k)));
+      w2.grain -= taken3;
+      w2.stats.losses += taken3;
+      w2.stats.grainLedger.losses += taken3;
       w2.cohorts[1].wealth -= Math.floor(w2.cohorts[1].wealth * d / (300 * k));
       for (const r of w2.routes) if (r.type === "road") r.closedUntil = Math.max(r.closedUntil, w2.day + 30);
-      ctx.report?.("region", "Foragers strip the countryside", (spared ? `${taken4} grain is lost from the outlying barns; the rest was carried inside. The roads are closed for a month.` : `${taken4} grain is lost and the tenants\u2019 stores are emptied. The roads are closed for a month.`) + lost, "urgent");
+      ctx.report?.("region", "Foragers strip the countryside", (spared ? `${taken3} grain is lost from the outlying barns; the rest was carried inside. The roads are closed for a month.` : `${taken3} grain is lost and the tenants\u2019 stores are emptied. The roads are closed for a month.`) + lost, "urgent");
     }
   }
   if (t.prepared === "tribute" && t.from !== "sea") s.relations[t.from].fear = clamp(s.relations[t.from].fear - 10, 0, 100);
@@ -57103,9 +63206,9 @@ function livestock(w2, ctx) {
     ctx.report?.("agriculture", "The murrain spreads", "Another tenth of the cattle and sheep die.", "significant");
   }
   if (s.transhumance && w2.logistics.grazing[1]) {
-    const away3 = doy2 >= 150 && doy2 < 270, g = w2.logistics.grazing[1], sheep = w2.herds[1];
+    const away5 = doy2 >= 150 && doy2 < 270, g = w2.logistics.grazing[1], sheep = w2.herds[1];
     if (doy2 === 150) ctx.report?.("agriculture", "The flocks go up to the mountains", "Shepherds drive the sheep along the drove roads to summer pastures. The home pasture rests.", "info");
-    if (away3) {
+    if (away5) {
       g.grass = sheep.pasture = Math.min(100, g.grass + 5);
       if (roll(w2, "world-drove", w2.day, 12) === 0) {
         const lost = Math.floor(sheep.count / 20);
@@ -57266,6 +63369,2016 @@ function responseStrength(w2, t) {
   return Math.max(0, watchStrength(w2, base2 + (base2 > 0 && alarm(w2, t) ? 12 : 0)));
 }
 
+// src/settlement.js
+var LEVELS = Object.freeze({ "settlement-v1": 1, "settlement-v2": 2, "settlement-v3": 3, "settlement-v4": 4, "settlement-v5": 5, "settlement-v6": 6 });
+var settlementLevel = (w2) => LEVELS[w2?.options?.settlementRevision] ?? 0;
+var yearBCE = (w2) => w2.startYearBCE - Math.floor(w2.day / 360);
+var COMFORTS = ["salt", "oil", "wine", "cloth"];
+var PROCESSORS = [["grapes", "winepress", 40, "wine"], ["olives", "oilpress", 40, "oil"], ["wool", "weaver", 20, "cloth"]];
+var INITIAL_GROVES = ["grapes", "olives", "grapes"];
+var MAX_CONVERSIONS = 4;
+var zeros = (keys3) => Object.fromEntries(keys3.map((k) => [k, 0]));
+var near3 = (t, list4, r, defs) => list4.some((o2) => Math.max(Math.abs(o2.x - t.x), Math.abs(o2.y - t.y)) <= (defs[o2.building.type].reach ?? r));
+var coastal = (w2) => w2.options.scenario === "harbor" || townOf(w2.options.scenario)?.coastal || w2.geography?.atlasId === "ostia-castrum";
+function validateSettlementOptions(o2) {
+  validateWorldOptions(o2, LEVELS[o2.settlementRevision] ?? 0);
+  if (!Object.hasOwn(o2, "settlementRevision")) return;
+  if (!Object.hasOwn(LEVELS, o2.settlementRevision)) throw new Error("Unknown settlement revision");
+  if (o2.rules !== "living" || o2.contractRevision !== "contracts-v1") throw new Error("Towns & trades requires Living rules and Contracts v1");
+}
+var tierOf = (level) => level >= 5 ? level : Math.min(level, 2);
+var caches = { 1: /* @__PURE__ */ new WeakMap(), 2: /* @__PURE__ */ new WeakMap(), 5: /* @__PURE__ */ new WeakMap(), 6: /* @__PURE__ */ new WeakMap() };
+var worksAt = (level) => ({ ...BUILDINGS, ...level >= 2 ? BUILDINGS_V2 : {}, ...level >= 5 ? BUILDINGS_V5 : {}, ...level >= 6 ? BUILDINGS_V6 : {} });
+function settlementContent(base2, rulesetLevel = 1) {
+  const level = tierOf(rulesetLevel), cache5 = caches[level];
+  if (cache5.has(base2)) return cache5.get(base2);
+  const db = structuredClone(base2), works4 = worksAt(level);
+  for (const [k, [name6, unit]] of Object.entries({ ...COMMODITIES, ...level >= 6 ? REALM_COMMODITIES : {} })) db.commodities[k] ??= { name: name6, unit, initial: 0 };
+  for (const [k, d] of Object.entries(CROPS)) db.crops[k] ??= structuredClone(d);
+  for (const [k, d] of Object.entries(works4)) if (!Object.hasOwn(db.buildings, k)) db.buildings[k] = { ...structuredClone(d), ...level >= 2 && LARGE_WORKS.includes(k) ? { footprint: 2 } : {} };
+  if (level >= 2) db.scenarios[GENERATED_SCENARIO.id] ??= structuredClone(GENERATED_SCENARIO);
+  for (const c3 of Object.values(db.scenarioContracts ?? {})) if (!c3.coverage.some((r) => r.id === "settlement-works")) c3.coverage.push({
+    id: "settlement-works",
+    targets: [...Object.keys(works4).map((id2) => ({ table: "buildings", id: id2, origin: "settlement" })), ...Object.keys(CROPS).filter((id2) => !Object.hasOwn(base2.crops, id2)).map((id2) => ({ table: "crops", id: id2, origin: "settlement" }))],
+    history: [],
+    classification: "abstraction",
+    bias: "Kilns, presses, workshops, baths, taverns and theatres are generic Roman forms of the period.",
+    abstraction: "Fixed monthly recipes, service radii and comfort steps.",
+    gap: "No site-specific evidence for these works in this district."
+  });
+  delete db.hash;
+  db.hash = canonicalHash(db);
+  validateContent(db);
+  const result = deepFreeze2(db);
+  cache5.set(base2, result);
+  cache5.set(result, result);
+  return result;
+}
+function settlementBuildIssue(w2, d, t) {
+  if (Object.hasOwn(d, "fromYearBCE") && yearBCE(w2) > d.fromYearBCE) return { code: "ERA", message: `${d.name} becomes available in ${d.fromYearBCE} BCE (it is now ${yearBCE(w2)} BCE).` };
+  if (w2.constitution && d.role === "comitium" && sicilian(w2)) return { code: "ERA", message: "A Greek city meets in its theatre. It has no use for a Roman comitium." };
+  const one = w2.constitution && ONCE.find((k) => getBuildings(w2)[k]?.name === d.name);
+  if (one && hasOne(w2, one)) return { code: "LIMIT", message: `The town has its ${d.name.toLowerCase()}. It needs no second one.` };
+  if (d.visual === "saltworks" && townOf(w2.options.scenario)?.coastal === false) return { code: "TERRAIN", message: "Salt pans need the sea. Inland towns buy salt from traders." };
+  if (settlementLevel(w2) >= 2) {
+    const issue2 = groundIssue(w2, d, t) ?? footprintIssue(w2, d, t);
+    return issue2 ? { code: "TERRAIN", message: issue2 } : null;
+  }
+  if (d.visual === "saltworks" && !coastal(w2)) return { code: "TERRAIN", message: "Salt pans need the sea. Inland towns buy salt from traders." };
+  return null;
+}
+function placeAnnexes(w2, d, t) {
+  if (settlementLevel(w2) < 2 || (d.footprint ?? 1) === 1) return;
+  for (const c3 of footprint(w2, d, t).slice(1)) c3.building = { type: "annex", progress: 100, level: 1, condition: 100, of: t.id };
+  touchBuilt(w2);
+}
+function initializeSettlement(w2) {
+  if (!settlementLevel(w2)) return;
+  if (w2.day !== 0) throw new Error("Towns & trades starts with a new campaign");
+  for (const id2 of Object.keys(worksAt(settlementLevel(w2)))) if (!Object.hasOwn(w2.content.buildings, id2)) throw new Error("Towns & trades needs its catalogue");
+  if (settlementLevel(w2) >= 2) {
+    for (const t of w2.map.tiles) {
+      const d = w2.content.buildings[t.building?.type];
+      if (d) placeAnnexes(w2, d, t);
+    }
+    prepareGround(w2);
+    placeRoads(w2);
+  }
+  const l = w2.logistics;
+  Object.assign(l.market.prices, PRICES, settlementLevel(w2) >= 6 ? REALM_PRICES : {});
+  w2.settlement = {
+    revision: w2.options.settlementRevision,
+    supply: zeros(COMFORTS),
+    groves: [],
+    lastShiftYear: -1,
+    bought: zeros(["grapes", "olives", "wool"]),
+    sold: zeros([...COMFORTS, "tiles"]),
+    exported: zeros(EXPORTS),
+    spoiled: zeros(TRADE_GOODS),
+    revenue: 0,
+    spent: 0,
+    fees: 0,
+    best: 1,
+    exports: true
+  };
+  for (const [i, estate] of byAccess(w2, w2.estates.map((e2) => e2.id)).slice(0, INITIAL_GROVES.length).entries()) {
+    const crop3 = INITIAL_GROVES[i];
+    if (w2.options.constitutionRevision && !grows(w2, crop3)) continue;
+    cartTrack(w2, estate);
+    w2.settlement.groves.push({ estate, crop: crop3, bearsFrom: w2.day, mixed: true });
+  }
+  w2.settlement.groves.sort((a, b) => a.estate - b.estate);
+  if (settlementLevel(w2) >= 4) initializeWorld(w2);
+  if (settlementLevel(w2) >= 3) initializeStory(w2);
+  if (settlementLevel(w2) >= 6) initializeRealm(w2);
+}
+function byAccess(w2, ids2) {
+  const open9 = new Set(logisticsGraph(w2).edges.filter((e2) => e2.open && /^estate\d+:haul$/.test(e2.id)).map((e2) => Number(e2.id.slice(6, -5))));
+  const roads2 = w2.map.tiles.filter((t) => t.road), tile = /* @__PURE__ */ new Map();
+  for (const t of w2.map.tiles) if (t.estateId !== void 0 && !tile.has(t.estateId)) tile.set(t.estateId, t);
+  const gap = (id2) => {
+    const t = tile.get(id2);
+    return roads2.reduce((m, r) => Math.min(m, Math.abs(r.x - t.x) + Math.abs(r.y - t.y)), 1e9);
+  };
+  return ids2.map((id2) => [id2, open9.has(id2) ? 0 : 1, gap(id2)]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]).map(([id2]) => id2);
+}
+function cartTrack(w2, estate) {
+  const map = w2.map, reached = connectedRoads(map), start2 = map.tiles.find((t) => t.estateId === estate);
+  if (hasRoadAccess(map, start2.id, reached)) return;
+  const step3 = (t) => [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([dx, dy]) => map.tiles[(t.y + dy) * map.width + t.x + dx]).filter((n2) => n2 && Math.abs(n2.x - t.x) + Math.abs(n2.y - t.y) === 1);
+  const open9 = (t) => t.owner === "public" && t.terrain !== "water" && t.ground !== "marsh" && !t.building && !t.road, prev = /* @__PURE__ */ new Map(), queue2 = [];
+  for (const n2 of step3(start2)) if (open9(n2)) {
+    prev.set(n2.id, -1);
+    queue2.push(n2.id);
+  }
+  for (let i = 0; i < queue2.length; i++) {
+    const id2 = queue2[i];
+    if (hasRoadAccess(map, id2, reached)) {
+      for (let at4 = id2; at4 !== -1; at4 = prev.get(at4)) map.tiles[at4].road = true;
+      touchBuilt(w2);
+      return;
+    }
+    for (const n2 of step3(map.tiles[id2])) if (open9(n2) && !prev.has(n2.id)) {
+      prev.set(n2.id, id2);
+      queue2.push(n2.id);
+    }
+  }
+}
+var TOWNS2 = { colony: "Ostia", "sicily-agyrium": "Agyrium", ...Object.fromEntries(Object.entries(TOWNS).map(([id2, t]) => [id2, t.town])) };
+function placeRoads(w2) {
+  if (w2.options.scenario === GENERATED_SCENARIO.id) w2.neighbors.forEach((n2, i) => {
+    n2.name = (charterOf(w2.options)?.neighbours ?? GENERATED_NEIGHBORS)[i];
+  });
+  const home3 = PLACE_COORDINATES[TOWNS2[w2.options.scenario]];
+  if (!home3) return;
+  const km = ([lon1, lat1], [lon2, lat2]) => {
+    const k = Math.PI / 180, x = (lon2 - lon1) * k * Math.cos((lat1 + lat2) * k / 2), y = (lat2 - lat1) * k;
+    return Math.max(1, Math.round(Math.hypot(x, y) * 6371));
+  };
+  for (const r of w2.routes) {
+    const there = PLACE_COORDINATES[w2.neighbors[r.from].name];
+    if (!there) continue;
+    const d = km(home3, there);
+    w2.neighbors[r.from].distance = d;
+    r.travelDays = Math.min(360, Math.ceil(d / (r.type === "road" ? 12 : r.type === "river" ? 10 : 40)) + 1);
+  }
+}
+function storesFull(w2, outputs) {
+  const room2 = 300 + 600 * serviceSites(w2).warehouse;
+  return Object.keys(outputs).every((k) => TRADE_GOODS.includes(k) && publicStock(w2, k) >= room2);
+}
+function canPlant(w2, a, crop3) {
+  if (!w2.settlement || !Object.hasOwn(PERENNIAL, crop3)) return canSwitchCrop(w2, a, crop3);
+  const doy2 = (w2.day - 1 + 360) % 360 + 1, r = a.work;
+  return doy2 >= 121 && doy2 <= 210 && !(a.crop === "grain" && r && r.seedSpent > 0 && w2.day > r.sowStart && w2.day <= r.harvestDay);
+}
+function cropChanged(w2, estate, crop3) {
+  const s = w2.settlement;
+  if (!s) return;
+  s.groves = s.groves.filter((g) => g.estate !== estate);
+  if (Object.hasOwn(PERENNIAL, crop3)) {
+    s.groves.push({ estate, crop: crop3, bearsFrom: w2.day + PERENNIAL[crop3], mixed: false });
+    s.groves.sort((a, b) => a.estate - b.estate);
+  }
+}
+var bearing2 = (w2, estate) => {
+  const g = w2.settlement?.groves.find((g2) => g2.estate === estate);
+  return !g || g.mixed || g.bearsFrom <= w2.day;
+};
+function pickMixed(w2) {
+  const doy2 = (w2.day - 1) % 360 + 1, l = w2.logistics;
+  for (const g of w2.settlement.groves) {
+    const h = harvestDayOf(w2, w2.content.crops[g.crop], g.crop);
+    if (!g.mixed || h > doy2 || h <= doy2 - 30) continue;
+    const e2 = w2.estates[g.estate], q = Math.floor(e2.area * 10 * e2.soil / 100);
+    l.privateInventory[e2.owner][g.crop] += q;
+    produceCommodity(w2, g.crop, q);
+    w2.stats.commodityProduced[g.crop] = (w2.stats.commodityProduced[g.crop] ?? 0) + q;
+  }
+}
+function houseCapacity(w2, level) {
+  return Math.floor((districtSize(w2) || 28) * HOUSE_LEVELS[level].capacity / 28);
+}
+function housingCapacity(w2) {
+  const known3 = buildingIndex(w2)?.capacity;
+  if (known3 !== void 0) return known3;
+  const sites3 = housingSites(w2, roleTable(w2)), index2 = buildingIndex(w2);
+  let a = 0, b = 0, c3 = 0, d = 0;
+  for (const t of sites3) {
+    if (!functioning(t)) continue;
+    switch (t.building.level) {
+      case 1:
+        a++;
+        break;
+      case 2:
+        b++;
+        break;
+      case 3:
+        c3++;
+        break;
+      case 4:
+        d++;
+        break;
+      default:
+        throw new Error("Invalid house level");
+    }
+  }
+  const capacity = economy.housing(
+    districtSize(w2) || 28,
+    a,
+    b,
+    c3,
+    d,
+    HOUSE_LEVELS[1].capacity,
+    HOUSE_LEVELS[2].capacity,
+    HOUSE_LEVELS[3].capacity,
+    HOUSE_LEVELS[4].capacity
+  );
+  if (index2) index2.capacity = capacity;
+  return capacity;
+}
+function serviceSites(w2) {
+  const roles2 = getBuildings(w2), s = { water: [], market: [], temple: [], bakery: [], granary: [], baths: [], tavern: [], theatre: [], monument: [], necropolis: [], shrine: [], comitium: [], basilica: [], macellum: [], warehouse: 0, houses: [], producers: {}, workshops: [] };
+  for (const t of builtTiles(w2)) {
+    if (!functioning(t)) continue;
+    const d = roles2[t.building.type], r = d?.role;
+    if (r === "well" || r === "cistern") s.water.push(t);
+    else if (r === "housing") s.houses.push(t);
+    else if (r === "warehouse") s.warehouse++;
+    else if (r === "producer" && w2.constitution && isShop(t)) s.workshops.push(t);
+    else if (r === "producer") s.producers[t.building.type] = (s.producers[t.building.type] ?? 0) + 1;
+    else if (Object.hasOwn(s, r) && Array.isArray(s[r])) s[r].push(t);
+  }
+  if (w2.queue?.some((e2) => e2.type === "water")) s.carried = supplyPlan(w2, s).carried;
+  if (w2.constitution) s.reached = new Set(reachedBy(w2, s.houses, s.water).map((t) => t.id));
+  return s;
+}
+var FINE_HOUSES = 4;
+var REBUILD = Object.freeze({ 3: 40, 4: 120 });
+var GANG = 400;
+function houseOutlook(w2, t, s = serviceSites(w2)) {
+  const defs = getBuildings(w2), supply2 = w2.settlement.supply, bakeries = yearBCE(w2) <= defs.bakery.fromYearBCE;
+  const steps = [
+    [s.carried?.has(t.id) || (s.reached ? s.reached.has(t.id) : nearWater(t, s.water, defs)), s.reached ? "water: a well or cistern near by the streets there are, or a carrier" : "water within 4 parcels (well or cistern), an aqueduct within 12 or a carrier"],
+    [near3(t, s.market, RADIUS.market, defs) || near3(t, s.macellum, RADIUS.macellum, defs), "a market within 6"],
+    [near3(t, s.temple, RADIUS.temple, defs) || near3(t, s.shrine, RADIUS.shrine, defs), "a sanctuary within 8"],
+    [supply2.salt >= 50, "salt on sale"],
+    [near3(t, s.bakery, RADIUS.bakery, defs) || near3(t, s.granary, RADIUS.granary, defs), "bread: a granary within 8 or a mill-bakery within 6"],
+    [near3(t, s.baths, RADIUS.baths, defs) || near3(t, s.tavern, RADIUS.tavern, defs), "baths or a stocked tavern within 6"],
+    [supply2.oil >= 50, "olive oil on sale"],
+    [near3(t, s.theatre, RADIUS.theatre, defs) || near3(t, s.monument, RADIUS.monument, defs), "a theatre within 10 or a statue, arch, porticus or schoolroom within 8"],
+    [!bakeries || near3(t, s.bakery, RADIUS.bakery, defs), "a mill-bakery within 6"],
+    [supply2.wine >= 50, "wine on sale"],
+    [supply2.cloth >= 50, "cloth on sale"]
+  ];
+  if (w2.constitution) steps.push([t.building.level === 4 || s.houses.reduce((n2, h) => n2 + (h.building.level === 4), 0) < Math.ceil(s.houses.length / FINE_HOUSES), "a family of such means: about one house in four belongs to one"]);
+  const gates = [2, 7, steps.length];
+  let level = 1;
+  for (const [i, end2] of gates.entries()) {
+    if (steps.slice(i ? gates[i - 1] : 0, end2).every(([ok]) => ok)) level = i + 2;
+    else break;
+  }
+  return { level, lacking: level < 4 ? steps.slice(level > 1 ? gates[level - 2] : 0, gates[level - 1]).find(([ok]) => !ok)?.[1] ?? null : null };
+}
+function nearestForum(w2, houses2) {
+  const f = builtTiles(w2).find((t) => t.building.type === "forum") ?? houses2[0], span = (t) => (t.x - f.x) ** 2 + (t.y - f.y) ** 2;
+  return [...houses2].sort((a, b) => span(a) - span(b) || a.id - b.id);
+}
+var payable = (w2) => w2.cohorts.reduce((n2, c3) => n2 + Math.floor(c3.wealth / 2), 0);
+function pay(w2, cost5) {
+  if (w2.constitution) {
+    const means = w2.cohorts.map((c3) => Math.floor(c3.wealth / 2)), all2 = means.reduce((n2, m) => n2 + m, 0), whole2 = cost5;
+    for (const [i, c3] of w2.cohorts.entries()) {
+      const q = all2 ? Math.min(means[i], Math.floor(whole2 * means[i] / all2)) : 0;
+      c3.wealth -= q;
+      cost5 -= q;
+    }
+  }
+  for (const i of [3, 2, 1, 0]) {
+    const c3 = w2.cohorts[i], q = Math.min(cost5, Math.floor(c3.wealth / 2));
+    c3.wealth -= q;
+    cost5 -= q;
+    if (!cost5) break;
+  }
+  if (cost5) throw new Error("Settlement payment exceeds household means");
+}
+function sell(w2, k, q) {
+  const price = w2.logistics.market.prices[k], theirs = Math.max(0, q - publicStock(w2, k)), ours = q - theirs;
+  pay(w2, price * q);
+  consumeCommodity(w2, k, q);
+  if (ours) {
+    changePublic(w2, k, -ours);
+    w2.treasury += price * ours;
+    w2.settlement.revenue += price * ours;
+  }
+  if (theirs) {
+    TRADE.put(w2, k, -theirs);
+    w2.cohorts[TRADERS].wealth += price * theirs;
+  }
+}
+function publishHealth(w2, delta) {
+  for (const g of w2.society.groups) g.health = clamp(g.health + delta, 0, 100);
+  for (const c3 of w2.cohorts) {
+    const members = w2.society.groups.filter((g) => g.cohort === c3.id);
+    c3.health = c3.count ? Math.floor(members.reduce((n2, g) => n2 + g.health * g.count, 0) / c3.count) : 0;
+    w2.society.aggregate[c3.id].health = c3.health;
+  }
+  w2.health = Math.floor(w2.cohorts.reduce((n2, c3) => n2 + c3.health * c3.count, 0) / Math.max(1, w2.population));
+}
+var inTransit = (w2, k) => w2.logistics.shipments.reduce((n2, p2) => n2 + (p2.status !== "arrived" && p2.to === "city" && p2.commodity === k ? p2.quantity : 0), 0);
+function saltTraders(w2, s) {
+  const l = w2.logistics, restock = Math.min(20, 500 - l.market.goods.salt);
+  if (restock > 0) {
+    l.market.goods.salt += restock;
+    l.ledger.salt.boundaryIn += restock;
+  }
+  if (!s.market.length || publicStock(w2, "salt") + inTransit(w2, "salt") >= 40) return;
+  const q = Math.min(60, l.market.goods.salt);
+  if (!q) return;
+  const [from, plan] = cheapestIn(w2, q);
+  const price = q * (l.market.prices.salt + 1);
+  if (!plan || w2.treasury < price + plan.cost) return;
+  cartIn(w2, "salt", q, price, from, plan);
+}
+var cheapest = (plans2) => plans2.filter(([, p2]) => p2).sort((a, b) => a[1].cost - b[1].cost)[0] ?? [];
+var cheapestIn = (w2, q) => graphPass(w2, () => cheapest(w2.neighbors.map((n2) => ["n" + n2.id, route(w2, "n" + n2.id, "city", q)])));
+function cartIn(w2, k, q, price, from, plan, buyer = TOWN) {
+  const l = w2.logistics;
+  l.market.goods[k] -= q;
+  l.market.cash += price;
+  l.market.received += price;
+  l.freight += plan.cost;
+  buyer.pay(w2, price + plan.cost);
+  ship(w2, { from, to: "city", commodity: k, quantity: q, owner: buyer.cargo, plan });
+}
+var LOAD = [10, 60];
+var HEAVY = /* @__PURE__ */ new Set(["clay"]);
+var NORTH = 44.3;
+var grows = (w2, crop3) => {
+  const place5 = PLACE_COORDINATES[TOWNS2[w2.options.scenario]];
+  return !place5 || (crop3 === "olives" || crop3 === "oil" ? place5[1] < NORTH : crop3 !== "grapes" && crop3 !== "wine" || w2.options.scenario !== "lugdunum-43");
+};
+var pressedOnFarms = (w2, k) => ["wine", "oil"].includes(k) && grows(w2, k) ? w2.country.reduce((n2, d) => n2 + d.households.estates * 2 + Math.floor(d.households.neighbours / 6), 0) : 0;
+function fromFarms(w2, k, need) {
+  const q = Math.min(need, pressedOnFarms(w2, k)), price = wholesale(w2, k, q);
+  if (q < LOAD[0] / 2 || TRADE.coins(w2) < price + q) return 0;
+  const [from, plan] = graphPass(w2, () => cheapest(w2.estates.filter((e2) => e2.owner === 3).map((e2) => ["estate" + e2.id, route(w2, "estate" + e2.id, "city", q)]))), freight2 = plan ? plan.cost : q;
+  TRADE.pay(w2, price + freight2);
+  w2.logistics.freight += freight2;
+  w2.cohorts[w2.country.some((d) => d.households.estates) ? 3 : 1].wealth += price;
+  produceCommodity(w2, k, q);
+  w2.stats.commodityProduced[k] = (w2.stats.commodityProduced[k] ?? 0) + q;
+  if (plan) ship(w2, { from, to: "city", commodity: k, quantity: q, owner: TRADE.cargo, plan });
+  else TRADE.put(w2, k, q);
+  return q;
+}
+function stockUp(w2, s) {
+  const l = w2.logistics, waiting2 = s.houses.filter((t) => t.building.level >= 2 && t.building.level < houseOutlook(w2, t, s).level).length;
+  for (const [k, want] of wanted(w2, s, waiting2)) {
+    if (HEAVY.has(k)) continue;
+    const raw = PROCESSORS.some((p2) => p2[0] === k);
+    let need = want - onSale(w2, k) - inTransit(w2, k);
+    if (raw) {
+      if (need > 0) gather(w2, k, need, TRADE);
+      continue;
+    }
+    if (need <= 0 || need * 3 < want) continue;
+    need = clamp(need, ...LOAD);
+    need -= fromFarms(w2, k, need);
+    if (need < LOAD[0] / 2) continue;
+    const q = clamp(need, ...LOAD), price = wholesale(w2, k, q), [from, plan] = cheapestIn(w2, q);
+    if (!plan || price + plan.cost > Math.min(q * l.market.prices[k] * (k === "salt" ? 2 : 1), TRADE.coins(w2))) continue;
+    const restock = Math.max(0, q - l.market.goods[k]);
+    l.market.goods[k] += restock;
+    l.ledger[k].boundaryIn += restock;
+    cartIn(w2, k, q, price, from, plan, TRADE);
+  }
+}
+function cargoPlan(w2, { quantity, price }) {
+  const [from, plan] = cheapestIn(w2, quantity);
+  return plan && w2.treasury >= price + plan.cost ? { from, plan } : null;
+}
+function buyCargo(w2, offer3) {
+  const { from, plan } = cargoPlan(w2, offer3), l = w2.logistics;
+  l.market.goods[offer3.good] += offer3.quantity;
+  l.ledger[offer3.good].boundaryIn += offer3.quantity;
+  cartIn(w2, offer3.good, offer3.quantity, offer3.price, from, plan);
+}
+var EXPORTS = ["wine", "oil", "cloth", "tiles", "amphorae"];
+function exportMerchants(w2) {
+  const l = w2.logistics, st = w2.settlement;
+  if (!st.exports) return;
+  const out = (k, q, seller) => {
+    if (q < 10) return;
+    const [to, plan] = graphPass(w2, () => cheapest([["external", route(w2, "city", "external", q)], ...w2.neighbors.map((n2) => ["n" + n2.id, route(w2, "city", "n" + n2.id, q)])]));
+    const price = Math.floor(q * l.market.prices[k] * 2 / 3), town2 = seller === TOWN;
+    if (!plan || l.market.cash < price || (town2 ? w2.treasury + price : price) < plan.cost) return;
+    seller.put(w2, k, -q);
+    l.market.cash -= price;
+    l.market.spent += price;
+    l.freight += plan.cost;
+    st.exported[k] += q;
+    if (town2) {
+      w2.treasury += price - plan.cost;
+      st.revenue += price;
+      st.spent += plan.cost;
+    } else seller.pay(w2, plan.cost - price);
+    ship(w2, { from: "city", to, commodity: k, quantity: q, owner: seller.cargo, plan });
+  };
+  for (const k of EXPORTS) {
+    out(k, Math.min(publicStock(w2, k) - 150, 80), TOWN);
+    if (w2.constitution) out(k, Math.min(traded(w2, k) - 40, 80), TRADE);
+  }
+}
+var DRAINAGE = Object.freeze({ coins: 80, timber: 10, labor: 12 });
+var settlementSyntax = (c3, w2) => settlementLevel(w2) > 0 && (settlementLevel(w2) >= 6 && c3.type?.startsWith("realm.") ? realmSyntax(c3, w2) : Object.keys(c3).length === 2 && (c3.type === "settlement.exports" && typeof c3.enabled === "boolean" || settlementLevel(w2) >= 4 && worldSyntax(c3) || c3.type === "settlement.drain" && settlementLevel(w2) >= 2 && Number.isSafeInteger(c3.tile) && c3.tile >= 0 && c3.tile < w2.map.tiles.length));
+function settlementIssue(w2, c3) {
+  if (!settlementSyntax(c3, w2)) return { ok: false, code: "MALFORMED", message: "This towns & trades command has invalid fields." };
+  if (c3.type.startsWith("realm.")) return realmIssue(w2, c3);
+  if (c3.type === "settlement.exports") return w2.authority.trade ? null : { ok: false, code: "AUTHORITY", message: "Your office cannot regulate trade." };
+  if (c3.type !== "settlement.drain") return worldIssue(w2, c3);
+  const t = w2.map.tiles[c3.tile];
+  if (!w2.authority.construct || !w2.authority.spend) return { ok: false, code: "AUTHORITY", message: "Your office cannot commission drainage." };
+  if (t.ground !== "marsh" || t.owner !== "public") return { ok: false, code: "TERRAIN", message: "Only public marsh can be drained." };
+  if (w2.treasury < DRAINAGE.coins || w2.timber < DRAINAGE.timber) return { ok: false, code: "RESOURCES", message: `Drainage ditches cost ${DRAINAGE.coins} coins and ${DRAINAGE.timber} timber.` };
+  return w2.labor < DRAINAGE.labor ? { ok: false, code: "LABOR", message: `Digging ditches needs ${DRAINAGE.labor} free hands.` } : null;
+}
+function executeSettlementCommand(w2, c3, ctx = {}) {
+  if (c3.type.startsWith("realm.")) {
+    executeRealm(w2, c3, ctx);
+    return;
+  }
+  if (c3.type === "settlement.exports") {
+    w2.settlement.exports = c3.enabled;
+    return;
+  }
+  if (c3.type !== "settlement.drain") {
+    executeWorldCommand(w2, c3, ctx);
+    return;
+  }
+  const t = w2.map.tiles[c3.tile];
+  w2.treasury -= DRAINAGE.coins;
+  w2.timber -= DRAINAGE.timber;
+  consumeCommodity(w2, "timber", DRAINAGE.timber);
+  delete t.ground;
+  ctx.report?.("construction", "Marsh drained", "Ditches carry the water away: dry ground to build on, and less fever.");
+}
+function buyHarvests(w2, s) {
+  for (const [k, type2, batch] of PROCESSORS) gather(w2, k, (s.producers[type2] ?? 0) * batch * 2 - publicStock(w2, k) - inTransit(w2, k), TOWN);
+  syncProducts(w2);
+}
+function gather(w2, k, want, buyer) {
+  const l = w2.logistics, st = w2.settlement, sellers = k === "wool" ? l.productStores.map((p2) => p2.estate) : st.groves.filter((g) => g.crop === k).map((g) => g.estate);
+  for (const estate of sellers) {
+    if (want <= 0) break;
+    const cohort = w2.estates[estate].owner;
+    if (buyer === TRADE && cohort === TRADERS && k !== "wool") continue;
+    const held = k === "wool" ? l.productStores[estate].goods.wool : l.privateInventory[cohort][k];
+    const q = Math.min(held, want, 150);
+    if (q <= 0) continue;
+    const plan = route(w2, "estate" + estate, "city", q), n2 = plan ? q : Math.min(q, settlementLevel(w2) >= 4 ? muleLoad(w2) : 40), freight2 = plan ? plan.cost : n2;
+    const price = n2 * l.market.prices[k];
+    if (buyer.coins(w2) < price + freight2) break;
+    if (k === "wool") {
+      l.productStores[estate].goods.wool -= n2;
+      changeGroupWealth(w2, w2.society.tenures.find((t) => t.estate === estate).owner, price);
+    } else {
+      l.privateInventory[cohort][k] -= n2;
+      w2.cohorts[cohort].wealth += price;
+    }
+    buyer.pay(w2, price + freight2);
+    l.freight += freight2;
+    st.bought[k] += n2;
+    want -= n2;
+    if (plan) ship(w2, { from: "estate" + estate, to: "city", commodity: k, quantity: n2, owner: buyer.cargo, plan });
+    else buyer.put(w2, k, n2);
+  }
+}
+function shiftCrops(w2, s, ctx) {
+  const st = w2.settlement, l = w2.logistics, year3 = Math.floor(w2.day / 360);
+  if (year3 <= st.lastShiftYear) return;
+  const player3 = w2.society.actors.find((a) => a.id === w2.society.player).group;
+  for (const [crop3, type2, , product] of PROCESSORS.slice(0, 2)) {
+    const presses = s.producers[type2] ?? 0;
+    if (!presses || w2.constitution && !grows(w2, crop3) || publicStock(w2, product) >= 150 * presses || st.groves.filter((g) => !g.mixed).length >= MAX_CONVERSIONS) continue;
+    const ids2 = l.crops.filter((a2) => a2.crop === "grain" && w2.society.tenures.find((t) => t.estate === a2.estate).owner !== player3 && canPlant(w2, a2, crop3)).map((a2) => a2.estate);
+    const a = ids2.length ? l.crops[byAccess(w2, ids2)[0]] : null;
+    if (!a) continue;
+    Object.assign(a, { crop: crop3, planted: w2.day, lastHarvest: w2.day });
+    if (newContracts(w2)) a.work = null;
+    cropChanged(w2, a.estate, crop3);
+    st.lastShiftYear = year3;
+    ctx.report?.(
+      "agriculture",
+      `${w2.estates[a.estate].name.replace(/ \(schematic\)$/, "")} plants ${crop3 === "grapes" ? "vines" : "olives"}`,
+      `With presses short of fruit, the owners trade grain for a cash crop. It bears in ${PERENNIAL[crop3] / 360} years and grows no grain meanwhile.`,
+      "significant"
+    );
+    return;
+  }
+}
+function monthlySettlement(w2, ctx = {}) {
+  const st = w2.settlement;
+  if (!st) return;
+  const s = serviceSites(w2);
+  pickMixed(w2);
+  s.baths = s.baths.filter(() => {
+    if (w2.timber < 3) return false;
+    w2.timber -= 3;
+    consumeCommodity(w2, "timber", 3);
+    return true;
+  });
+  const taverns = s.tavern;
+  s.tavern = taverns.filter(() => {
+    if (onSale(w2, "wine") < 2 || payable(w2) < 2 * w2.logistics.market.prices.wine) return false;
+    sell(w2, "wine", 2);
+    return true;
+  });
+  if (!w2.constitution) saltTraders(w2, s);
+  const demand = zeros(COMFORTS);
+  for (const t of s.houses) for (const [k, q] of Object.entries(HOUSE_GOODS[t.building.level])) demand[k] += q;
+  for (const k of COMFORTS) {
+    if (!demand[k]) {
+      st.supply[k] = onSale(w2, k) > 0 ? 100 : 0;
+      continue;
+    }
+    const q = Math.min(demand[k], onSale(w2, k), Math.floor(payable(w2) / w2.logistics.market.prices[k]));
+    if (q) {
+      sell(w2, k, q);
+      st.sold[k] += q;
+    }
+    st.supply[k] = Math.floor(q * 100 / demand[k]);
+  }
+  const tilePrice = w2.logistics.market.prices.tiles * 4;
+  let gangs = w2.constitution ? 1 + Math.floor(w2.population / GANG) : Infinity;
+  for (const t of w2.constitution ? nearestForum(w2, s.houses) : s.houses) {
+    const b = t.building, target = houseOutlook(w2, t, s).level;
+    if (target > b.level) {
+      if (b.level >= 2) {
+        const wages = w2.constitution ? REBUILD[b.level + 1] : 0;
+        if (!gangs || onSale(w2, "tiles") < 4 || payable(w2) < tilePrice + wages) continue;
+        gangs--;
+        sell(w2, "tiles", 4);
+        st.sold.tiles += 4;
+        pay(w2, wages);
+        w2.cohorts[0].wealth += wages;
+      }
+      b.level++;
+      touchHousing(w2);
+      if (b.level > st.best) {
+        st.best = b.level;
+        ctx.report?.("population", `The first ${HOUSE_LEVELS[b.level].name.toLowerCase()}`, `Services and goods within reach let a household rebuild: room for ${houseCapacity(w2, b.level)} people instead of ${houseCapacity(w2, 1)}.`, "significant");
+      }
+    } else if (target < b.level && (!w2.constitution || roll(w2, "house-given-up", w2.day + t.id, 6) === 0)) {
+      b.level--;
+      touchHousing(w2);
+    }
+  }
+  if (s.baths.length) publishHealth(w2, 1);
+  if (settlementLevel(w2) >= 2) {
+    groundMonth(w2, ctx, (delta) => publishHealth(w2, delta), s.houses, (t) => {
+      if (getBuildings(w2)[t.building.type]?.role !== "granary" || !w2.grain) return;
+      const lost2 = Math.min(w2.grain, Math.ceil(w2.grain / 50));
+      w2.grain -= lost2;
+      w2.stats.losses += lost2;
+      w2.stats.grainLedger.losses += lost2;
+    });
+    const priests = w2.factions[2];
+    if (s.necropolis.length) {
+      if (priests.support < 70) priests.support++;
+    } else if (w2.day >= 360 && priests.support > 40) {
+      priests.support--;
+      if (w2.day % 360 === 0) ctx.report?.("religion", "No burial ground", "Families must carry their dead far along the roads. The priesthood asks for a burial ground outside the walls.", "significant");
+    }
+  }
+  if (s.theatre.length && w2.factions[0].support < 75) w2.factions[0].support++;
+  if (s.monument.length && w2.factions[1].support < 75) w2.factions[1].support++;
+  if (s.comitium.length) {
+    const low = w2.factions.reduce((a, f) => f.support < a.support ? f : a);
+    if (low.support < 70) low.support++;
+  }
+  const income2 = (s.basilica.length ? Math.floor(w2.population / 40) : 0) + (s.macellum.length ? 3 * builtTiles(w2).filter((t) => functioning(t) && ["pasture", "fishery"].includes(getBuildings(w2)[t.building.type]?.role)).length : 0);
+  w2.treasury += income2;
+  st.revenue += income2;
+  buyHarvests(w2, s);
+  if (w2.constitution) {
+    countersMonth(w2, s);
+    stockUp(w2, { ...s, tavern: taverns });
+    syncProducts(w2);
+  }
+  exportMerchants(w2);
+  shiftCrops(w2, s, ctx);
+  w2.logistics.shipments = w2.logistics.shipments.filter((p2) => !(p2.owner !== "public" && p2.status === "arrived" && w2.day - p2.depart > 30));
+  const room2 = 300 + 600 * s.warehouse;
+  let lost = 0;
+  for (const k of TRADE_GOODS) {
+    const over = publicStock(w2, k) - room2;
+    if (over > 0) {
+      changePublic(w2, k, -over);
+      consumeCommodity(w2, k, over);
+      st.spoiled[k] += over;
+      lost += over;
+    }
+  }
+  if (lost && w2.day % 90 === 0) ctx.report?.("economy", "Goods spoil in crowded stores", `${lost} units of trade goods were lost beyond the ${room2} the town can store of each. Build a warehouse or sell the surplus.`, "significant");
+  if (settlementLevel(w2) >= 4) monthlyWorld(w2, ctx);
+  if (settlementLevel(w2) >= 6) monthlyRealm(w2, { ...ctx, raid: (kind3, from, strength2) => raiseRaid(w2, kind3, from, strength2, ctx) });
+  if (settlementLevel(w2) >= 3) monthlyStory(w2, ctx);
+}
+function validateSettlement(w2, requireState4, int10) {
+  if (!settlementLevel(w2)) {
+    requireState4(!Object.hasOwn(w2, "settlement"), "settlement state without its revision");
+    return;
+  }
+  const s = w2.settlement, keys3 = (obj) => Object.keys(obj ?? {}).sort().join();
+  requireState4(keys3(s) === `best,bought,exported,exports,fees,groves,lastShiftYear,${settlementLevel(w2) >= 6 ? "realm," : ""}revenue,revision,sold,spent,spoiled,${settlementLevel(w2) >= 3 ? "story," : ""}supply${settlementLevel(w2) >= 4 ? ",world" : ""}` && s.revision === w2.options.settlementRevision && typeof s.exports === "boolean", "settlement record");
+  requireState4(keys3(s.supply) === [...COMFORTS].sort().join() && COMFORTS.every((k) => int10(s.supply[k], 0, 100)), "settlement supply");
+  requireState4(keys3(s.bought) === "grapes,olives,wool" && keys3(s.sold) === [...COMFORTS, "tiles"].sort().join() && keys3(s.spoiled) === [...TRADE_GOODS].sort().join() && keys3(s.exported) === [...EXPORTS].sort().join(), "settlement ledgers");
+  for (const v2 of [...Object.values(s.bought), ...Object.values(s.sold), ...Object.values(s.exported), ...Object.values(s.spoiled), s.revenue, s.spent, s.fees]) requireState4(int10(v2), "settlement ledger value");
+  requireState4(int10(s.lastShiftYear, -1, Math.floor(w2.day / 360)) && int10(s.best, 1, 4) && Array.isArray(s.groves) && s.groves.length <= w2.estates.length, "settlement progress");
+  let last7 = -1;
+  for (const g of s.groves) {
+    requireState4(keys3(g) === "bearsFrom,crop,estate,mixed" && typeof g.mixed === "boolean" && int10(g.estate, last7 + 1, w2.estates.length - 1) && Object.hasOwn(PERENNIAL, g.crop) && (g.mixed ? !Object.hasOwn(PERENNIAL, w2.logistics.crops[g.estate].crop) : w2.logistics.crops[g.estate].crop === g.crop) && int10(g.bearsFrom, 0, w2.day + PERENNIAL[g.crop]), "grove record");
+    last7 = g.estate;
+  }
+  requireState4(w2.logistics.crops.every((a) => !Object.hasOwn(PERENNIAL, a.crop) || s.groves.some((g) => g.estate === a.estate && !g.mixed)), "perennial crop without grove record");
+  const roles2 = getBuildings(w2);
+  for (const id2 of Object.keys(worksAt(settlementLevel(w2)))) requireState4(Object.hasOwn(roles2, id2), "settlement catalogue");
+  if (settlementLevel(w2) >= 2) validateGround(w2, requireState4, int10);
+  if (settlementLevel(w2) >= 3) validateStory(w2, requireState4, int10);
+  if (settlementLevel(w2) >= 4) validateWorldState(w2, requireState4, int10);
+  if (settlementLevel(w2) >= 6) validateRealm(w2, requireState4, int10);
+  for (const t of w2.map.tiles) if (t.building && roles2[t.building.type]?.role === "housing") requireState4(int10(t.building.level, 1, 4), "house comfort step");
+}
+
+// src/inscriptions.js
+var INSCRIPTION_LIMIT = 60;
+var CIVIC = /* @__PURE__ */ new Set(["well", "granary", "market", "temple", "forum", "harbor", "tower", "cistern", "baths", "theatre", "monument", "shrine", "comitium", "basilica", "macellum", "bridge", "curia", "wall", "emporium", "warehouse"]);
+function letBy(w2, type2, tile) {
+  const contract = w2.constitution.contracts.findLast((x) => x.tile === tile && x.building === type2 && x.man);
+  if (contract) return contract.by;
+  const acts = Object.values(w2.constitution.offices).flat().flatMap((h) => h.acts.filter((a) => a.affair === "works" && a.act === type2).map((a) => ({ day: a.day, who: h.holder })));
+  return acts.sort((a, b) => b.day - a.day)[0]?.who ?? actorFor(w2, affairs(w2).works.carryOut);
+}
+function signsAs(w2, person2) {
+  const { carryOut, propose: propose2, decide } = affairs(w2).works, held = officesOf(w2, person2), id2 = [...carryOut, ...propose2, ...decide].find((x) => held.includes(x)) ?? held[0];
+  return id2 ? officeDef(w2, id2).title.text ?? null : null;
+}
+function inscribe(w2, type2, role4, tile) {
+  const r = w2.settlement?.realm;
+  if (!r || !CIVIC.has(role4)) return;
+  if (w2.constitution) {
+    const who2 = letBy(w2, type2, tile);
+    r.inscriptions.push({ day: w2.day, type: type2, tile, names: personOf(w2, who2) ? [nameOf(w2, who2)] : [], title: who2 === null ? null : signsAs(w2, who2), council: affairs(w2).works.decide.includes("council"), approved: null });
+  } else r.inscriptions.push({ day: w2.day, type: type2, tile, names: magistrates(w2).map((id2) => w2.society.actors.find((a) => a.id === id2)?.name).filter(Boolean) });
+  if (r.inscriptions.length > INSCRIPTION_LIMIT) r.inscriptions.shift();
+}
+function approve(w2, contract) {
+  const x = w2.settlement?.realm?.inscriptions.findLast((i) => i.tile === contract.tile && i.type === contract.building);
+  if (!x || x.approved !== null) return;
+  const works4 = rights(w2, contract.by, "works"), who2 = works4.carry || works4.alone ? contract.by : actorFor(w2, affairs(w2).works.carryOut) ?? contract.by;
+  if (personOf(w2, who2)) x.approved = nameOf(w2, who2);
+}
+function validateInscriptions(w2, requireState4, int10, buildings) {
+  const list4 = w2.settlement.realm.inscriptions, keys3 = (o2) => Object.keys(o2).sort().join(), name6 = (n2) => typeof n2 === "string" && n2.length <= 60;
+  requireState4(Array.isArray(list4) && list4.length <= INSCRIPTION_LIMIT && list4.every((x, i) => (keys3(x) === "day,names,tile,type" || keys3(x) === "approved,council,day,names,tile,title,type" && typeof x.council === "boolean" && [x.title, x.approved].every((v2) => v2 === null || name6(v2))) && int10(x.day, 0, w2.day) && (!i || x.day >= list4[i - 1].day) && Object.hasOwn(buildings, x.type) && int10(x.tile, 0, w2.map.tiles.length - 1) && Array.isArray(x.names) && x.names.length <= 2 && x.names.every(name6)), "inscriptions");
+}
+
+// src/polity/kit.js
+var o = (id2, label, text6, more = {}) => Object.freeze({ id: id2, label, text: text6, leans: {}, fair: 0, ...more });
+var who = (w2, c3, role4) => c3.data[role4] ? nameOf(w2, c3.data[role4]) || "a neighbour" : "a neighbour";
+var pick = (w2, key2, test) => {
+  const list4 = w2.people.filter((p2) => !p2.roles.includes("roman") && !p2.roles.includes("household") && p2.household !== HOUSE && test(p2));
+  return list4.length ? list4[roll(w2, `pick-${key2}`, w2.day, list4.length)].id : null;
+};
+var town = (w2) => recordOf(w2).id;
+var any = () => true;
+var year = (w2) => Math.floor(w2.day / YEAR);
+var doy = (w2) => w2.day % YEAR;
+var on = (ids2, day) => (w2) => ids2.includes(town(w2)) && w2.day === day;
+var inYear = (ids2, bce, day) => (w2) => ids2.includes(town(w2)) && yearNow(w2) === bce && doy(w2) === day;
+var often = (key2, odds, test = any) => (w2) => w2.day > 60 && w2.day % 30 === 15 && test(w2) && roll(w2, `matter-${key2}`, w2.day, odds) === 0;
+var recent = (w2, kind3, days2) => w2.desk.cases.some((c3) => c3.kind === kind3 && w2.day - c3.opened < days2);
+var seldom = (kind3, odds, gap, test = any) => (w2) => often(kind3, odds, test)(w2) && !recent(w2, kind3, gap);
+var give = (w2, n2) => {
+  const q = Math.min(w2.grain, n2);
+  w2.grain -= q;
+  w2.stats.grainLedger.aid += q;
+};
+var shipIn = (w2, n2) => {
+  w2.grain += n2;
+  w2.stats.grainLedger.imports += n2;
+};
+var stock = (w2, kind3, n2) => {
+  const q = Math.max(-w2[kind3], n2), book4 = w2.logistics.ledger[kind3];
+  w2[kind3] += q;
+  if (q > 0) book4.boundaryIn += q;
+  else book4.boundaryOut -= q;
+};
+var rome = (w2, n2) => {
+  const r = w2.settlement.realm.rome;
+  r.influence = fit(r.influence + n2, 0, 100);
+};
+var patron = (w2, n2) => {
+  const f = w2.settlement.realm.rome.friends[0];
+  f.favour = fit(f.favour + n2, 0, 100);
+};
+var mood = (w2, i, n2) => {
+  w2.country[i].mood = fit(w2.country[i].mood + n2, 0, 100);
+};
+var service2 = (w2, n2) => {
+  w2.constitution.service = fit(w2.constitution.service + n2, 0, 100);
+};
+
+// src/polity/plans.js
+var away2 = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+var NEVER = /* @__PURE__ */ new Set(["road", "bridge", "arch", "ludus", "necropolis"]);
+var NEIGHBOURS = 3;
+var houses = (w2) => {
+  const defs = getBuildings(w2);
+  return builtTiles(w2).filter((t) => functioning(t) && defs[t.building.type]?.role === "housing");
+};
+function sites2(w2, roles2, coins, promised3 = /* @__PURE__ */ new Set()) {
+  const defs = getBuildings(w2), tendered = new Map(openContracts(w2).map((x) => [x.tile, x.building])), kindOn = (t) => t.building?.type ?? tendered.get(t.id), occupied2 = tendered.size ? w2.map.tiles.filter(kindOn) : builtTiles(w2), standing3 = Map.groupBy(occupied2, kindOn), homes2 = houses(w2), centre2 = occupied2.find((t) => t.building?.type === "forum") ?? w2.map.tiles[Math.floor(w2.map.tiles.length / 2)];
+  const without = (building) => {
+    const group3 = reachOf(defs[building]) && serviceGroup(defs[building].role);
+    if (!group3) return null;
+    const there = occupied2.filter((t) => group3.includes(defs[kindOn(t)]?.role));
+    return homes2.filter((h) => !there.some((t) => away2(t, h) <= reachOf(defs[kindOn(t)])));
+  };
+  const types2 = Object.keys(defs).filter((k) => defs[k].placeable && !NEVER.has(k) && roles2.includes(defs[k].role) && defs[k].cost <= coins && !(yearNow(w2) > defs[k].fromYearBCE)).map((building) => ({ building, bare: without(building), have: standing3.get(building)?.length ?? 0 })).filter((x) => ONCE.includes(x.building) ? !x.have && !hasOne(w2, x.building) : x.bare ? x.bare.length : x.have <= w2.population / 400).sort((a, b) => !!a.have - !!b.have || defs[a.building].cost - defs[b.building].cost || a.building.localeCompare(b.building));
+  if (!types2.length) return [];
+  const { width, height: height2, tiles: tiles2 } = w2.map, plots = [];
+  for (let y = Math.max(0, centre2.y - 13); y <= Math.min(height2 - 1, centre2.y + 13); y++)
+    for (let x = Math.max(0, centre2.x - 13); x <= Math.min(width - 1, centre2.x + 13); x++) {
+      const t = tiles2[y * width + x];
+      if (t.owner === "public" && !t.building && !t.road && !promised3.has(t.id)) plots.push(t);
+    }
+  plots.sort((a, b) => Math.hypot(a.x - centre2.x, a.y - centre2.y) - Math.hypot(b.x - centre2.x, b.y - centre2.y) || a.id - b.id);
+  if (plots.length > 120) plots.length = 120;
+  const choices = [];
+  for (const { building, bare: bare2 } of types2) {
+    const reach2 = reachOf(defs[building]), least = defs[building].role === "shrine" ? NEIGHBOURS : 1, same = standing3.get(building) ?? [];
+    const ranked = [];
+    for (const t of plots) {
+      let served = 0;
+      if (bare2) {
+        for (const h of bare2) if (away2(t, h) <= reach2) served++;
+        if (served < least || same.some((h) => away2(h, t) <= reach2)) continue;
+      }
+      ranked.push({ tile: t.id, served });
+    }
+    if (ranked.length) choices.push({ building, plots: ranked.sort((a, b) => b.served - a.served) });
+    if (choices.length === 3) break;
+  }
+  return choices;
+}
+var mendable = (w2, roles2, below = 85) => {
+  const defs = getBuildings(w2);
+  return builtTiles(w2).filter((t) => t.building && t.owner === "public" && !t.building.private && t.building.progress === 100 && t.building.condition < below && defs[t.building.type]?.placeable && roles2.includes(defs[t.building.type].role)).sort((a, b) => a.building.condition - b.building.condition || a.id - b.id)[0] ?? null;
+};
+var mendCost = (w2, t) => Math.max(10, Math.ceil(getBuildings(w2)[t.building.type].cost * (100 - t.building.condition) / 200));
+var mendDays = (t) => 6 + Math.ceil((100 - t.building.condition) / 4);
+var street = (w2) => missingStreet(w2.map, houses(w2).map((t) => t.id));
+
+// src/polity/petitions.js
+var outside = (w2, id2) => bodyDef(w2, id2)?.kind === "outside" || isOffice(w2, id2) && holdersOf(w2, id2).some((h) => personOf(w2, h.holder)?.roles.includes("roman"));
+var pleads = (w2, affair) => table(w2, affair).length > affairs(w2)[affair].decide.length && affairs(w2)[affair].decide.some((id2) => outside(w2, id2));
+var letFromRome = (w2, affair) => {
+  const { carryOut } = affairs(w2)[affair];
+  return carryOut.length > 0 && carryOut.every((id2) => bodyDef(w2, id2)?.kind === "outside");
+};
+var GRANT = 80;
+var PRICE = 54;
+var KINDS2 = ["gift", "service", "delay", "friend"];
+var LETTER = 14;
+function hear(w2, m, man3) {
+  const { influence: influence2, friends } = w2.settlement.realm.rome, by = personOf(w2, m.proposer), friend3 = m.patron === void 0 ? null : friends[m.patron], liked = man3 ? Math.trunc(tie(man3, by?.household) / 2) + 12 : Math.trunc(Math.max(...friends.map((f) => f.favour)) / 2);
+  const score = PURPOSES[m.terms.purpose].need(w2) * 2 + influence2 + liked + (w2.constitution.service - 50) + (friend3 ? LETTER + Math.trunc(friend3.favour / 3) : 0) - (m.budget * 2 > w2.treasury ? 25 : 0) + roll(w2, `plea-${m.id}`, w2.day, 41);
+  return score >= GRANT ? "grant" : score >= PRICE ? "price" : "silence";
+}
+var seat = (w2, id2) => isOffice(w2, id2) ? holdersOf(w2, id2)[0]?.holder ?? "" : `year-${Math.floor(w2.day / YEAR)}`;
+function plead(w2, m, id2, ctx) {
+  const plea = m.plea, man3 = isOffice(w2, id2) ? personOf(w2, seat(w2, id2)) : null;
+  if (plea?.state === "met") {
+    m.plea = null;
+    return "yes";
+  }
+  if (plea?.state === "left") {
+    m.plea = null;
+    return "no";
+  }
+  if (plea?.state === "named") return w2.day - plea.day > 30 ? "no" : "wait";
+  if (plea?.state === "promised") {
+    if (w2.day < plea.until) return "wait";
+    m.plea = null;
+    if (plea.written || seat(w2, id2) === plea.by || roll(w2, "remembers", m.id, 100) < 30) return "yes";
+    delete m.request;
+    delete m.sent;
+    if (ofYours(w2, m)) ctx.report("politics", "Nobody knows of any promise", `${man3 ? `${man3.name} has gone through his predecessor\u2019s tablets` : "There are other magistrates this year, and they have asked the clerks"}. ${PURPOSES[m.terms.purpose].name}: it is put to them as if for the first time.`, "significant");
+  }
+  return "hear";
+}
+var ofYours = (w2, m) => m.proposer === you(w2) || m.asked === you(w2);
+function named(w2, m, id2, ctx) {
+  const man3 = isOffice(w2, id2) ? personOf(w2, seat(w2, id2)) : null, kind3 = KINDS2[roll(w2, `price-${m.id}`, w2.day, KINDS2.length)];
+  if (ofYours(w2, m) && inTown(w2, you(w2))) {
+    if (ctx.open("roman-price", { motion: m.id, kind: kind3, man: man3?.id ?? null })) m.plea = { state: "named", kind: kind3, day: w2.day, by: seat(w2, id2) };
+    return "wait";
+  }
+  return roll(w2, `settled-${m.id}`, w2.day, 100) < 60 ? "yes" : "no";
+}
+var motionOf = (w2, c3) => w2.constitution.motions.find((m) => m.id === c3.data.motion) ?? null;
+function answerPrice(w2, c3, state, { written = false } = {}) {
+  const m = motionOf(w2, c3);
+  if (!m?.plea) return;
+  m.plea = state === "promised" ? { state, until: w2.day + 150 + roll(w2, "promise-day", m.id, 60), by: m.plea.by, written } : { ...m.plea, state };
+  m.day = w2.day;
+  if (state === "met" && c3.data.kind === "friend") m.friend = true;
+}
+var PRICE_WORDS = Object.freeze({
+  gift: { title: () => "What he admired", text: (w2, c3) => `${he2(w2, c3)} has said nothing about the petition. ${c3.data.man ? "At your table he asked twice where the silver cup came from, the one with the vine." : "Their clerk writes how much everybody at Rome admires the oil of the coast. He writes it twice."}` },
+  service: { title: () => "Six boats", text: (w2, c3) => `${he2(w2, c3)} would like to see it done. There is only this: a house at Rome is being furnished, and the furniture is lying on the quay, and it rains.` },
+  delay: { title: () => "After the vote", text: (w2, c3) => `${he2(w2, c3)} is for it with all his heart. But not before the vote at Rome, when people look at every coin. Afterwards, certainly.` },
+  friend: { title: () => "A man who builds", text: (w2, c3) => `${he2(w2, c3)} knows somebody who could do it. He is a freedman of the house, very experienced, and he happens to be in town.` }
+});
+var he2 = (w2, c3) => c3.data.man ? who(w2, c3, "man") : "The magistrate";
+var met = (w2, c3) => answerPrice(w2, c3, "met");
+var left = (w2, c3) => answerPrice(w2, c3, "left");
+var PRICE_OPTIONS = Object.freeze({
+  gift: [o("send", "Send it to him \xB7 60", "It is unpacked before the messenger has gone.", { family: 60, effect: (w2, c3) => {
+    met(w2, c3);
+    w2.constitution.gifts++;
+  } }), o("half", "Send something smaller \xB7 20", "He thanks you, and turns it over to look at the bottom.", { family: 20, effect: (w2, c3) => {
+    if (roll(w2, "half", c3.data.motion, 100) < 50) met(w2, c3);
+    else left(w2, c3);
+  } }), o("not", "Say that it was your father\u2019s", "\u201COf course,\u201D he says. The petition is not mentioned again.", { fair: 1, effect: left })],
+  service: [o("boats", "Lend him your boatmen for a week \xB7 30", "They bring it all up the river, and a dog that nobody had mentioned.", { family: 30, leans: { freed: -4, labourers: -4 }, effect: met }), o("hire", "Hire six boats for him \xB7 55", "The men are paid, and nobody has to thank anybody.", { family: 55, leans: { freed: 6, traders: 4 }, effect: met }), o("not", "Say that the boats are carrying salt", "So they are. The furniture lies there until the autumn.", { leans: { freed: 4 }, effect: left })],
+  delay: [o("trust", "Take his word for it", "He gives you his hand on it. It is a warm, dry hand.", { effect: (w2, c3) => answerPrice(w2, c3, "promised") }), o("written", "Ask for a line to his successor \xB7 25", "The clerk writes it. The clerk wants something for it.", { family: 25, effect: (w2, c3) => answerPrice(w2, c3, "promised", { written: true }) }), o("not", "Say that it is wanted now", "He is sorry. He is sorry for a long time, and then he has an appointment.", { effect: left })],
+  friend: [o("take", "Let the freedman have it", "He has brought his drawings with him. They are of another town.", { leans: { traders: -8, smallholders: -2 }, effect: met }), o("watch", "Take him, and have somebody look at his mortar \xB7 25", "He says that he has nothing against it, and looks as if he had.", { family: 25, leans: { traders: -4 }, effect: (w2, c3) => {
+    met(w2, c3);
+    const m = motionOf(w2, c3);
+    if (m) m.friend = false;
+  } }), o("not", "Say that bids are taken in the open", "The bidders of the town hear of it, and greet you for a week.", { fair: 1, leans: { traders: 10 }, effect: left })]
+});
+var PETITION_MATTERS = {
+  "roman-price": { affair: "house", afterwards: true, opens: () => false, days: 14, place: "Your desk", source: "Invented. That Romans in office took presents from those they governed was complained of in the senate in 171, from the provinces (Livy 43.2).", title: (w2, c3) => PRICE_WORDS[c3.data.kind].title(w2, c3), text: (w2, c3) => {
+    const m = motionOf(w2, c3);
+    return `${PRICE_WORDS[c3.data.kind].text(w2, c3)}${m ? ` It is about this: ${lower(PURPOSES[m.terms.purpose].name)}.` : ""}`;
+  }, fallback: "He hears nothing from you, and you hear nothing from him.", close: (w2, c3) => {
+    if (!c3.outcome) left(w2, c3);
+  }, options: (w2, c3) => PRICE_OPTIONS[c3.data.kind] }
+};
+var COOL = 90;
+var SPENT = 10;
+var PATRON_ORDER = Object.freeze({
+  /** Only where a Roman decides, and only if the friend thinks well enough of you. */
+  issue(w2, c3, no2, putIssue) {
+    const p2 = PURPOSES[c3.purpose], f = w2.settlement.realm.rome.friends[c3.friend], { decide } = affairs(w2)[p2.affair];
+    if (!decide.some((id2) => outside(w2, id2))) return no2("NO_OFFICE", "This is not settled at Rome. A friend there can do nothing for it.");
+    if (!affairs(w2)[p2.affair].propose.length) return no2("NO_OFFICE", "Nobody in this town may ask for this.");
+    if (!inTown(w2, you(w2))) return no2("NOT_PRESENT", "You are away from the town.");
+    if (w2.constitution.asked?.[`friend-${c3.friend}`] > w2.day - COOL) return no2("BLOCKED", `${f.name} had a letter from you not long ago.`);
+    return f.favour < 20 ? no2("FAVOUR", `${f.name} would not know what to say about you. He must think better of you first.`) : putIssue();
+  },
+  /** He takes it straight to whoever decides. Those who should have been asked first notice it. */
+  run(w2, c3, ctx, put5) {
+    const f = w2.settlement.realm.rome.friends[c3.friend];
+    (w2.constitution.asked ??= {})[`friend-${c3.friend}`] = w2.day;
+    f.favour = fit(f.favour - SPENT, 0, 100);
+    const m = put5({ patron: c3.friend });
+    if (rights(w2, you(w2), PURPOSES[c3.purpose].affair).propose && pleads(w2, PURPOSES[c3.purpose].affair)) because(w2, "you went to Rome over the heads of the others", () => {
+      for (const p2 of councillors(w2)) if (p2.id !== you(w2)) changeTie(p2, HOUSE, -3);
+    });
+    return m;
+  }
+});
+function tableMonth(w2, ctx, put5) {
+  const g = w2.constitution, open9 = Object.keys(PURPOSES).filter((id2) => pleads(w2, PURPOSES[id2].affair));
+  if (!open9.length) return;
+  for (const { id: id2 } of open9.map((id3) => ({ id: id3, need: PURPOSES[id3].need(w2) })).filter((x) => x.need >= 6 && x.id !== "running" && (x.id !== "streets" || street(w2).length) && w2.day >= (g.tried[`table-${x.id}`] ?? -YEAR) + 200).sort((a, b) => b.need - a.need || a.id.localeCompare(b.id))) {
+    const p2 = PURPOSES[id2], who2 = councillors(w2).filter((x) => x.id !== you(w2) && inTown(w2, x.id)).sort((a, b) => (p2.wanted[b.interest] ?? 0) - (p2.wanted[a.interest] ?? 0) || b.standing - a.standing || a.id.localeCompare(b.id))[0];
+    if (!who2 || w2.treasury < p2.budget) continue;
+    if (put5(who2.id, id2)) {
+      g.tried[`table-${id2}`] = w2.day;
+      return;
+    }
+  }
+}
+
+// src/polity/jobs.js
+var STONE = Object.freeze({ good: { cost: 38, risk: 2 }, near: { cost: 26, risk: 30 }, poor: { cost: 14, risk: 88 } });
+var GANG2 = Object.freeze({ own: { cost: 8, pace: 165 }, hired: { cost: 32, pace: 120 }, double: { cost: 48, pace: 70 } });
+var SURETY = 10;
+function mayBid(w2, x) {
+  if (x.state !== "called") return "The bids have been opened.";
+  const r = rights(w2, you(w2), "works");
+  if (x.by === you(w2) || r.carry || r.alone || r.decides) return "You would be letting it to yourself.";
+  if (yourOffices(w2).some((id2) => affairs(w2).spend.carryOut.includes(id2) || affairs(w2).spend.decide.includes(id2))) return "You pay out the town\u2019s money, and would be paying yourself.";
+  return x.offer ? "Your bid has been handed in." : "";
+}
+var fronts = (w2) => w2.people.filter((p2) => p2.household === HOUSE && p2.sex === "m" && p2.condition !== "enslaved" && inTown(w2, p2.id) && w2.day - p2.born >= 17 * 360 && (p2.id === you(w2) || p2.condition === "freed" || p2.roles.includes("kin")));
+var sureties = (w2) => w2.people.filter((p2) => p2.household !== HOUSE && p2.sex === "m" && !p2.roles.includes("roman") && p2.where === "town" && tie(p2, HOUSE) >= SURETY).sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id));
+var estimate = (w2, x) => ({ worth: worth(w2, x), well: Math.ceil(worth(w2, x) * (STONE.good.cost + GANG2.hired.cost) / 100), days: 12 + Math.ceil(getBuildings(w2)[x.building].days * 3 / 2) });
+var BID_ORDER = Object.freeze({
+  parts: () => 1,
+  syntax: (c3, keys3, int10) => keys3(c3, 6) && int10(c3.contract, 0, 1e9) && int10(c3.price, 1, 1e5) && int10(c3.days, 5, 720) && typeof c3.person === "string" && c3.person.length < 20 && typeof c3.surety === "string" && c3.surety.length < 20,
+  issue(w2, c3, no2) {
+    const x = contractOf(w2, c3.contract);
+    if (!x) return no2("NOT_ASKED", "Nobody is asking for bids on that.");
+    const why2 = mayBid(w2, x);
+    if (why2) return no2(x.state !== "called" || x.offer ? "BLOCKED" : "SUBJECT", why2);
+    if (!inTown(w2, you(w2))) return no2("NOT_PRESENT", "Bids are handed in at the forum.");
+    if (!fronts(w2).some((p2) => p2.id === c3.person)) return no2("PEOPLE", "He cannot put his name to a contract.");
+    if (c3.surety && !sureties(w2).some((p2) => p2.id === c3.surety)) return no2("TRUST", "He would not stand surety for you.");
+    return c3.price > room(w2, x) ? no2("OVER_BUDGET", `The decree has ${room(w2, x)} coins for it, and everybody knows it.`) : null;
+  },
+  run(w2, c3, ctx) {
+    const x = contractOf(w2, c3.contract);
+    x.offer = { person: c3.person, price: c3.price, days: c3.days, surety: c3.surety || null };
+    if (c3.surety) owe(w2, you(w2), c3.surety, "support", { due: w2.day + 400 });
+    ctx.report("construction", `Your bid is in: ${thing(w2, x)}`, `${c3.price} coins, ${c3.days} days${c3.person === you(w2) ? "" : `, in the name of ${nameOf(w2, c3.person)}`}. ${c3.surety ? `${nameOf(w2, c3.surety)} stands surety for you.` : "Your own land is the surety."} The seals are broken on the next market day.`);
+  }
+});
+function contractInHand(w2, ctx) {
+  if (!recordOf(w2).duties.some((d) => /contract/i.test(d.name)) || !letFromRome(w2, "works")) return;
+  const purpose = "trade", { budget, days: days2 } = PURPOSES[purpose], works4 = ["landing", "harbor", "warehouse"], decree2 = { id: w2.constitution.nextDecree++, caseId: null, affair: "works", proposer: you(w2), decidedBy: [...affairs(w2).works.decide], terms: { purpose, place: null, limit: 0, used: 0 }, budget: budget * 2, spent: 0, until: days2, closed: false, fund: "public", rebate: 1 };
+  w2.constitution.decrees.push(decree2);
+  const site = siteFor(w2, you(w2), works4, budget, ctx, null, OUTSIDE);
+  if (!site) {
+    decree2.closed = true;
+    return;
+  }
+  tender(w2, affairs(w2).works.carryOut[0], site, decree2, ctx);
+  const x = w2.constitution.contracts.at(-1);
+  x.bids = [{ person: you(w2), price: Math.ceil(worth(w2, x) * 115 / 100), days: estimate(w2, x).days, surety: sureties(w2)[0]?.id ?? null, flaw: false }];
+  award(w2, x, 0, ctx);
+}
+function begin(w2, x, b, ctx) {
+  x.job = { front: b.person, surety: b.surety, stone: null, gang: null, spent: 0, trouble: false, laid: 0 };
+  x.flaw = false;
+  ctx.report("construction", `Your house has the contract: ${thing(w2, x)}`, `${x.price} coins, to be ready by ${dayText(w2, x.due)}. ${x.paid} are counted out to you today, and the rest when it is approved.`, "significant");
+  ctx.open("job", { contract: x.id });
+}
+var part = (w2, x, pct) => Math.ceil(worth(w2, x) * pct / 100);
+function spend(w2, x, coins, ctx) {
+  if (coins <= 0) return;
+  x.job.spent += coins;
+  ctx.pay(w2, coins);
+  w2.cohorts[2].wealth += Math.floor(coins / 2);
+  w2.cohorts[0].wealth += Math.floor(coins / 4);
+}
+var daily = (w2, x) => x.job.gang ? Math.ceil(1e5 / (getBuildings(w2)[x.building].days * GANG2[x.job.gang].pace)) : 0;
+function work3(w2, x, b, ctx) {
+  if (!x.job.trouble && b.progress >= 35 && ctx.open("job-trouble", { contract: x.id, mishap: roll(w2, "mishap", x.id, MISHAPS.length) })) x.job.trouble = true;
+  x.job.laid = Math.min(1e3, x.job.laid + daily(w2, x));
+  return Math.floor(b.required * x.job.laid / 1e3);
+}
+function forfeit(w2, x, ctx) {
+  const fine = Math.ceil(x.paid / 2), s = personOf(w2, x.job.surety), me3 = personOf(w2, you(w2));
+  x.state = "void";
+  w2.treasury += fine;
+  because(w2, "your house did not finish what it had contracted for", () => {
+    me3.standing = fit(me3.standing - 6, 0, 100);
+    if (s) changeTie(s, HOUSE, -35);
+  });
+  if (!s) ctx.pay(w2, fine);
+  ctx.report("construction", `The contract is taken from you: ${thing(w2, x)}`, s ? `${s.name} has paid ${fine} coins for your promise. He has brought the receipt, and laid it on your table without sitting down.` : `${fine} coins are to be paid back. Somebody has been to look at your land.`, "urgent");
+}
+var jobOf = (w2, c3) => contractOf(w2, c3.data.contract);
+var named2 = (w2, c3) => {
+  const x = jobOf(w2, c3);
+  return x ? thing(w2, x) : "work";
+};
+function inspect2(w2, x, look3, ctx) {
+  const judge2 = personOf(w2, x.by), eye = 40 + Math.trunc((judge2?.skills.building ?? 40) / 3) + (judge2?.traits.includes("honest") ? 15 : 0) + look3;
+  if (x.flaw && roll(w2, "inspected", x.id, 100) < eye) {
+    const again = part(w2, x, 18);
+    because(w2, `the ${thing(w2, x)} had to be done again`, () => {
+      const me3 = personOf(w2, you(w2));
+      me3.standing = fit(me3.standing - 3, 0, 100);
+    });
+    spend(w2, x, again, ctx);
+    sendBack(w2, x);
+    ctx.report("construction", `Sent back: the ${thing(w2, x)}`, `A piece of the edge has come away in his hand. He gives it to you. It is to be done again at your cost, and ${again} coins go into it.`, "significant");
+    return;
+  }
+  because(w2, `the ${thing(w2, x)} that your house built was approved`, () => {
+    const me3 = personOf(w2, you(w2));
+    me3.standing = fit(me3.standing + (x.late ? 0 : 2), 0, 100);
+    if (judge2) changeTie(judge2, HOUSE, 5);
+  });
+  settle2(w2, x, x.late ? 90 : 100, ctx);
+}
+var SOURCE = "The form follows the wall contract of Puteoli, 105 BCE (CIL X 1781): sureties, half in advance, lime and stone laid down in the text, half on approval by former magistrates. Everything else is invented.";
+var MISHAPS = [
+  { title: "Rain in the trench", text: "It has rained for four days. The lime is under a cloth, the men are under the cloth as well, and there is a frog in the footing.", options: [["wait", "Let it dry", "Nobody is glad to be sent home without pay.", { days: 12 }], ["bail", "Have them bail, and burn wood in the trench", "It smokes for two days. Then it is dry enough.", { cost: 8 }], ["on", "Go on, wet as it is", "The mortar takes a long time, and then it looks like any other.", { flaw: 55 }]] },
+  { title: "Somebody lies here", text: "A foot down there is a jar with ashes in it, and a small lamp. The men have put their tools away, and are looking at you.", options: [["rite", "Have the rite done, and move the jar", "A pig, a priest, and a day. The men dig again.", { cost: 6, days: 2 }], ["round", "Build round it", "It costs a corner. Nobody will ever know why the wall steps back there.", { cost: 9 }], ["quiet", "Cover it, and say nothing", "One of the men has said something.", { name: -2 }]] },
+  { title: "The lime has not come", text: "The burner says that the cart has broken. The carter says that nobody has given him any lime.", options: [["buy", "Buy what the next man has", "He knows why you have come, and asks accordingly.", { cost: 10 }], ["wait", "Wait for it", "It comes after nine days, on the same cart.", { days: 9 }], ["clay", "Use clay where nobody sees it", "The foreman does it, and does not look at you while he does.", { flaw: 60 }]] },
+  { title: "A man under a stone", text: "A block has slipped. His leg is broken below the knee. His wife is there already, and two of his children.", options: [["doctor", "Send for the doctor, and pay him until he walks", "He comes back to work before he should, because you did.", { cost: 5, name: 2 }], ["home", "Have him carried home", "They carry him on a door. The others work on, and do not talk.", { name: -2 }], ["help", "Give his wife his wages for the year", "She counts it twice, because she thinks that it is a mistake.", { cost: 9, name: 3 }]] }
+];
+var mishap2 = (c3) => MISHAPS[c3.data.mishap] ?? MISHAPS[0];
+function mend(w2, c3, more, ctx) {
+  const x = jobOf(w2, c3);
+  if (!x?.job) return;
+  spend(w2, x, part(w2, x, more.cost ?? 0), ctx);
+  if (more.days) x.job.laid = Math.max(0, x.job.laid - more.days * daily(w2, x));
+  if (more.flaw && roll(w2, "mishap-flaw", x.id, 100) < more.flaw) x.flaw = true;
+  if (more.name) {
+    const me3 = personOf(w2, you(w2));
+    me3.standing = fit(me3.standing + more.name, 0, 100);
+  }
+}
+var costs = (w2, c3, pct) => {
+  const x = jobOf(w2, c3);
+  return x ? part(w2, x, pct) : 0;
+};
+var JOB_MATTERS = {
+  job: { affair: "house", afterwards: true, opens: () => false, place: "The site", source: SOURCE, close: (w2, c3, ctx) => {
+    const x = jobOf(w2, c3);
+    if (!x?.job) return;
+    if (!x.job.stone) lay(w2, x, "near", ctx);
+    x.job.gang ??= "own";
+  }, steps: [
+    {
+      days: 8,
+      title: (w2, c3) => `Lime and stone for the ${named2(w2, c3)}`,
+      text: (w2, c3) => `The contract says one part of slaked lime to three of clean sand, and squared stone at the corners. Your foreman has it by heart. He also knows what other people do.`,
+      fallback: "He buys what lies nearest.",
+      options: (w2, c3) => [o("good", "Buy as it is written", "The stones ring when one knocks on them.", { family: costs(w2, c3, STONE.good.cost), effect: (v2, k, ctx) => lay(v2, jobOf(v2, k), "good", ctx, true) }), o("near", "Take what lies near, and the sand from the beach", "It is sand, says the foreman. Whether it is clean is a matter of opinion.", { family: costs(w2, c3, STONE.near.cost), effect: (v2, k, ctx) => lay(v2, jobOf(v2, k), "near", ctx, true) }), o("poor", "Rubble inside, a good face outside", "From the street it is the best wall in the town.", { family: costs(w2, c3, STONE.poor.cost), effect: (v2, k, ctx) => lay(v2, jobOf(v2, k), "poor", ctx, true) })]
+    },
+    {
+      days: 6,
+      title: (w2, c3) => `Hands for the ${named2(w2, c3)}`,
+      text: (w2, c3) => `The day in the contract is ${jobOf(w2, c3)?.due ? dayText(w2, jobOf(w2, c3).due) : "near"}. There are men in the forum every morning who will carry anything for anybody.`,
+      fallback: "Your own people begin by themselves.",
+      options: (w2, c3) => [o("own", "Your own people", "They do it, beside everything else that they do.", { family: costs(w2, c3, GANG2.own.cost), effect: hire("own") }), o("hired", "Hire a gang by the day", "Eleven men, and a boy who knows where the water is.", { family: costs(w2, c3, GANG2.hired.cost), effect: hire("hired") }), o("double", "Two gangs, one on each side", "They race. The foreman lets them.", { family: costs(w2, c3, GANG2.double.cost), effect: hire("double") })]
+    }
+  ] },
+  "job-trouble": {
+    affair: "house",
+    afterwards: true,
+    opens: () => false,
+    days: 6,
+    place: "The site",
+    source: SOURCE,
+    title: (w2, c3) => mishap2(c3).title,
+    text: (w2, c3) => mishap2(c3).text,
+    fallback: "The foreman does what he thinks best, and the men take their time over it.",
+    close: (w2, c3, ctx) => {
+      if (!c3.outcome) mend(w2, c3, { days: 8 }, ctx);
+    },
+    options: (w2, c3) => mishap2(c3).options.map(([id2, label, after3, more]) => o(id2, label, after3, { ...more.cost ? { family: costs(w2, c3, more.cost) } : {}, effect: (v2, k, ctx) => mend(v2, k, more, { ...ctx, pay: () => {
+    } }) }))
+  },
+  "job-shown": {
+    affair: "house",
+    afterwards: true,
+    opens: () => false,
+    days: 8,
+    place: "The site",
+    source: SOURCE,
+    title: (w2, c3) => `They come to look at the ${named2(w2, c3)}`,
+    text: (w2, c3) => `${jobOf(w2, c3)?.by && personOf(w2, jobOf(w2, c3).by) ? nameOf(w2, jobOf(w2, c3).by) : "A man from Rome"} has brought a plumb line and two old men who have been magistrates. The second half is in a bag, and the bag is under the clerk\u2019s arm.`,
+    fallback: "They look at it without you.",
+    facts: (w2, c3) => [{ claim: jobOf(w2, c3)?.flaw ? "By the north corner the mortar can be scraped out with a fingernail. Nobody has stood there yet." : "You have scratched at it yourself, all the way round, before they came.", seen: true }],
+    close: (w2, c3, ctx) => {
+      const x = jobOf(w2, c3);
+      if (x?.state === "shown") inspect2(w2, x, 0, ctx);
+    },
+    options: [
+      o("round", "Walk round it with them", "You talk about the drains, and about somebody else\u2019s wall.", { effect: (w2, c3, ctx) => judged(w2, c3, -15, ctx) }),
+      o("alone", "Leave them alone with it", "You wait at the well. It takes longer than you had thought.", { effect: (w2, c3, ctx) => judged(w2, c3, 10, ctx) }),
+      o("say", "Say yourself what is weak", "They look at each other. One of them puts the plumb line away.", { fair: 1, effect: (w2, c3, ctx) => {
+        const x = jobOf(w2, c3);
+        if (!x) return;
+        if (x.flaw) {
+          x.flaw = false;
+          spend(w2, x, part(w2, x, 10), ctx);
+        }
+        const j = personOf(w2, x.by);
+        if (j) changeTie(j, HOUSE, 6);
+        judged(w2, c3, 0, ctx);
+      } })
+    ]
+  }
+};
+function judged(w2, c3, look3, ctx) {
+  const x = jobOf(w2, c3);
+  if (x?.state === "shown") inspect2(w2, x, look3, ctx);
+}
+function lay(w2, x, stone, ctx, paid2 = false) {
+  if (!x?.job) return;
+  const coins = part(w2, x, STONE[stone].cost);
+  x.job.stone = stone;
+  if (paid2) {
+    x.job.spent += coins;
+    w2.cohorts[2].wealth += Math.floor(coins / 2);
+  } else spend(w2, x, coins, ctx);
+  if (roll(w2, "stone", x.id, 100) < STONE[stone].risk) x.flaw = true;
+}
+function hire(gang) {
+  return (w2, c3) => {
+    const x = jobOf(w2, c3);
+    if (!x?.job) return;
+    const coins = part(w2, x, GANG2[gang].cost);
+    x.job.gang = gang;
+    x.job.spent += coins;
+    w2.cohorts[0].wealth += Math.floor(coins / 2);
+  };
+}
+function validateJob(x, must, record7, int10) {
+  if (x.offer !== null) {
+    record7(x.offer, "person price days surety");
+    must(int10(x.offer.price, 1, 1e5) && int10(x.offer.days, 5, 720), "offer");
+  }
+  if (x.job !== null) {
+    record7(x.job, "front surety stone gang spent trouble laid");
+    must((x.job.stone === null || Object.hasOwn(STONE, x.job.stone)) && (x.job.gang === null || Object.hasOwn(GANG2, x.job.gang)) && int10(x.job.spent, 0, 1e6) && int10(x.job.laid, 0, 1e3) && typeof x.job.trouble === "boolean", "job");
+  }
+}
+
+// src/polity/contracts.js
+var LEAST = 60;
+var KEPT2 = 24;
+var CALL = 6;
+var ALONE = /* @__PURE__ */ new Set(["road", "bridge"]);
+var works = (w2) => w2.constitution.contracts;
+var contractOf = (w2, id2) => works(w2).find((x) => x.id === id2) ?? null;
+var running = (x) => !["done", "void"].includes(x.state);
+var openContracts = (w2) => works(w2).filter(running);
+var thing = (w2, x) => lower(getBuildings(w2)[x.building].name);
+function contractable(w2, c3, decree2) {
+  const d = c3.type === "build" && getBuildings(w2)[c3.building];
+  return !!d && !!decree2 && decree2.fund === "public" && d.cost >= LEAST && !ALONE.has(d.role) && recordOf(w2).status !== "command-post";
+}
+function lacking(w2, building) {
+  const d = getBuildings(w2)[building], need = { ...d.materials };
+  need.timber = (need.timber ?? 0) + d.timber;
+  need.stone = (need.stone ?? 0) + d.stone;
+  return Object.entries(need).map(([good, q]) => [good, q - publicStock(w2, good)]).filter(([, q]) => q > 0);
+}
+var loads = (list4) => list4.reduce((n2, [, q]) => n2 + q, 0);
+function supplied(w2, building, run) {
+  const list4 = lacking(w2, building), put5 = (sign) => {
+    for (const [good, q] of list4) (Object.hasOwn(w2.inventory, good) ? w2.inventory : w2)[good] += sign * q;
+  };
+  put5(1);
+  try {
+    return run();
+  } finally {
+    put5(-1);
+  }
+}
+var hopeless = (w2, decree2) => works(w2).filter((x) => x.decree === decree2.id && x.state === "void").length >= 2;
+var tendering = (w2, decree2) => openContracts(w2).some((x) => x.decree === decree2.id && ["called", "bidding"].includes(x.state));
+function tender(w2, person2, c3, decree2, ctx) {
+  const x = { id: w2.constitution.nextContract++, decree: decree2.id, building: c3.building, tile: c3.tile, by: person2, called: w2.day, state: "called", bids: [], man: null, price: 0, paid: 0, due: null, late: false, flaw: false, cracks: null, brings: loads(lacking(w2, c3.building)), offer: null, job: null };
+  works(w2).push(x);
+  while (works(w2).length > KEPT2) {
+    const i = works(w2).findIndex((y) => !running(y));
+    if (i < 0) break;
+    works(w2).splice(i, 1);
+  }
+  if (!mayBid(w2, x)) ctx.report("construction", `Work to be had: ${thing(w2, x)}`, `The crier reads the terms: half in advance against sureties, half when it is approved. Sealed bids are taken until about ${dayText(w2, w2.day + CALL + 1)}.`, "significant");
+  else if (person2 === you(w2) || rights(w2, you(w2), "works").carry) ctx.report("construction", `A contract is announced: ${thing(w2, x)}`, "The crier reads the terms: half in advance against sureties, half when it is approved. Bids are taken in about a week.");
+  return { ok: true, tender: x.id };
+}
+var worth = (w2, x) => getBuildings(w2)[x.building].cost + x.brings;
+function bidders(w2, x) {
+  const base2 = worth(w2, x), most2 = room(w2, x), days2 = getBuildings(w2)[x.building].days, busy = new Set(openContracts(w2).map((y) => y.man)), key2 = `bid-${x.id}`;
+  const pool = w2.people.filter((p2) => p2.sex === "m" && p2.household !== HOUSE && !p2.roles.includes("roman") && !p2.roles.includes("household") && !busy.has(p2.id) && ["traders", "freed", "landed", "old", "smallholders"].includes(p2.interest)).sort((a, b) => b.skills.building + roll(w2, key2, b.id, 40) - a.skills.building - roll(w2, key2, a.id, 40) || a.id.localeCompare(b.id));
+  const bids = pool.slice(0, 2 + roll(w2, key2, "n", 2)).map((p2, i) => {
+    const pct = Math.min(82 + roll(w2, `${key2}-price`, i, 48), Math.max(82, Math.floor(most2 * 100 / base2))), risk2 = 52 - (pct - 82) - Math.trunc(p2.skills.building / 3) + (p2.traits.includes("greedy") ? 18 : 0) - (p2.traits.includes("honest") ? 25 : 0);
+    return { person: p2.id, price: Math.ceil(base2 * pct / 100), days: 12 + Math.ceil(days2 * (120 + roll(w2, `${key2}-days`, i, 80)) / 100), surety: w2.people.filter((q) => q.id !== p2.id && !q.roles.includes("roman") && q.household !== HOUSE)[roll(w2, `${key2}-surety`, i, Math.max(1, w2.people.length - 12))]?.id ?? null, flaw: roll(w2, `${key2}-flaw`, i, 100) < risk2 };
+  });
+  if (x.offer && personOf(w2, x.offer.person)) bids.push({ ...x.offer, flaw: false });
+  return bids;
+}
+var decreeOf = (w2, x) => w2.constitution.decrees.find((d) => d.id === x.decree) ?? null;
+var room = (w2, x) => {
+  const d = decreeOf(w2, x);
+  return d ? Math.max(0, d.budget - d.spent) : 0;
+};
+var put = (d, coins) => {
+  d.spent = Math.max(0, d.spent + coins);
+  d.budget = Math.max(d.budget, d.spent);
+};
+function liking(man3, judge2) {
+  const kind3 = man3?.interest ?? "traders", out = { [kind3]: 4 };
+  if (judge2) out[judge2.interest] = (out[judge2.interest] ?? 0) + Math.trunc(tie(judge2, man3?.household) / 8);
+  return out;
+}
+var bidOptions = (w2, c3) => {
+  const x = contractOf(w2, c3.data.contract), judge2 = personOf(w2, c3.owner);
+  return !x ? [] : x.bids.map((b, i) => ({ b, i })).filter(({ b }) => b.price <= room(w2, x)).map(({ b, i }) => ({ id: `bid-${i}`, label: `${nameOf(w2, b.person)} \xB7 ${tally(b.price, "coins")}`, text: `Ready in ${tally(b.days, "days")}${x.brings ? `, and he brings ${tally(x.brings, "loads")} of timber and stone himself` : ""}. ${b.surety ? `${nameOf(w2, b.surety)} stands surety.` : "He pledges his own land."}`, weight: b.price, leans: liking(personOf(w2, b.person), judge2), fair: 0, effect: (v2, k, ctx) => award(v2, x, i, ctx) }));
+};
+function award(w2, x, i, ctx) {
+  const b = x.bids[i], d = decreeOf(w2, x), man3 = personOf(w2, b.person), site = w2.map.tiles[x.tile], chest2 = w2.treasury, spent = d?.spent ?? 0;
+  const bring2 = lacking(w2, x.building);
+  for (const [good, q] of bring2) changePublic(w2, good, q);
+  const rome3 = letFromRome(w2, "works");
+  if (!rome3 && !rights(w2, x.by, "works").carry && !rights(w2, x.by, "works").alone) x.by = actorFor(w2, affairs(w2).works.carryOut) ?? x.by;
+  const done = d && !d.closed && man3 && !site.building ? ctx.act(w2, x.by, { type: "build", tile: x.tile, building: x.building }, rome3 ? OUTSIDE : void 0, true) : { ok: false };
+  if (!done.ok) {
+    for (const [good, q] of bring2) changePublic(w2, good, -q);
+    x.state = "void";
+    ctx.report("construction", `No contract for the ${thing(w2, x)}`, `${done.message ?? "The site or the money is gone."} The bidders go home.`);
+    return;
+  }
+  for (const [good, q] of bring2) produceCommodity(w2, good, q);
+  w2.treasury = chest2;
+  d.spent = spent;
+  const first = Math.min(w2.treasury, Math.ceil(b.price / 2));
+  w2.treasury -= first;
+  put(d, b.price);
+  const mine = man3.household === HOUSE;
+  if (mine) ctx.pay(w2, -first);
+  else w2.cohorts[2].wealth += Math.floor(first / 2);
+  Object.assign(x, { state: "running", man: b.person, price: b.price, paid: first, due: w2.day + b.days, flaw: b.flaw });
+  if (x.offer) {
+    if (!mine) ctx.report("construction", `Not to your house: ${thing(w2, x)}`, `${man3.name} has it, for ${b.price} coins. You had asked ${x.offer.price}.`, "significant");
+    x.offer = null;
+  }
+  if (mine) {
+    begin(w2, x, b, ctx);
+    return;
+  }
+  changeTie(man3, personOf(w2, x.by)?.household, 6);
+  ctx.report("construction", `${man3.name} has the contract`, `The ${thing(w2, x)}, for ${tally(b.price, "coins")}, by ${dayText(w2, x.due)}. ${first} are paid over today.`);
+}
+function settle2(w2, x, share4, ctx) {
+  const d = decreeOf(w2, x), rest = x.price - x.paid, due = Math.floor(rest * share4 / 100), paid2 = Math.min(w2.treasury, due);
+  w2.treasury -= paid2;
+  x.paid += paid2;
+  if (x.job) ctx.pay(w2, -paid2);
+  else w2.cohorts[2].wealth += Math.floor(paid2 / 2);
+  if (d) put(d, paid2 - rest);
+  const man3 = personOf(w2, x.man);
+  if (paid2 < due && man3) {
+    changeTie(man3, personOf(w2, x.by)?.household, -15);
+    ctx.report("economy", `${man3.name} is not paid in full`, `The chest is ${tally(due - paid2, "coins")} short of what was promised him.`, "significant");
+  }
+  if (x.job) ctx.report("construction", `The account is closed: ${thing(w2, x)}`, `${x.paid} coins came in, ${x.job.spent} went out. ${x.paid > x.job.spent ? `${x.paid - x.job.spent} stay with your house.` : x.paid < x.job.spent ? `Your house has put in ${x.job.spent - x.paid} of its own.` : "It has cost you nothing but the summer."}`, "significant");
+  x.state = "done";
+  approve(w2, x);
+  if (x.flaw) x.cracks = w2.day + 200 + roll(w2, "cracks", x.id, 300);
+}
+function sendBack(w2, x) {
+  const t = w2.map.tiles[x.tile], sound = !x.flaw;
+  x.flaw = false;
+  x.state = "mending";
+  x.due = w2.day + 24;
+  if (t.building) {
+    t.building.condition = 100;
+    touchHousing(w2);
+  }
+  return sound;
+}
+function awardedAtRome(w2, x, ctx) {
+  const d = decreeOf(w2, x), base2 = worth(w2, x);
+  if (d?.friend) x.bids = x.bids.slice(0, 1).map((b) => ({ ...b, price: Math.max(b.price, Math.min(room(w2, x), Math.ceil(base2 * 118 / 100))), flaw: roll(w2, "friend-flaw", x.id, 100) < 60 }));
+  const i = x.bids.map((b, k) => ({ b, k })).filter(({ b }) => b.price <= room(w2, x)).sort((a, b) => a.b.price - b.b.price || a.k - b.k)[0]?.k;
+  if (i === void 0) {
+    x.state = "void";
+    return;
+  }
+  award(w2, x, i, ctx);
+}
+function contractsDay(w2, ctx) {
+  for (const x of works(w2)) {
+    const b = w2.map.tiles[x.tile].building, standing3 = b?.type === x.building;
+    if (x.state === "called" && w2.day >= x.called + CALL && w2.day % 8 === 0) {
+      x.bids = bidders(w2, x);
+      if (letFromRome(w2, "works")) awardedAtRome(w2, x, ctx);
+      else if (ctx.open("letting", { contract: x.id })) x.state = "bidding";
+    } else if (x.state === "bidding" && !w2.desk.cases.some((c3) => c3.kind === "letting" && c3.state !== "settled" && c3.data.contract === x.id)) x.state = "void";
+    else if (x.state === "running") {
+      if (!standing3) {
+        x.state = "void";
+        const d = decreeOf(w2, x);
+        if (d) put(d, x.paid - x.price);
+        continue;
+      }
+      if (b.progress < 100) {
+        b.work = x.job ? Math.min(b.required, work3(w2, x, b, ctx)) : Math.max(b.work, Math.min(b.required - 1, b.work + 3));
+        if (b.work >= b.required) b.work = b.required - 1;
+        b.progress = Math.min(99, Math.floor(b.work * 100 / b.required));
+        if (w2.day > x.due && !x.late) {
+          x.late = true;
+          if (x.job) ctx.report("construction", `You are late: ${thing(w2, x)}`, "The day that stands in the contract has passed. A tenth of the second half is forfeit, and those who stood surety have been to ask.", "significant");
+          else if (x.by === you(w2)) ctx.report("construction", `The ${thing(w2, x)} is late`, `${nameOf(w2, x.man)} blames the rain. A tenth of the second half is forfeit.`);
+        }
+        if (x.job && w2.day > x.due + 90) forfeit(w2, x, ctx);
+      } else if (x.job) {
+        if (ctx.open("job-shown", { contract: x.id })) x.state = "shown";
+      } else if (letFromRome(w2, "works")) {
+        if (x.flaw && roll(w2, "seen-at-rome", x.id, 100) < 45) sendBack(w2, x);
+        else settle2(w2, x, x.late ? 90 : 100, ctx);
+      } else if (ctx.open("approval", { contract: x.id })) x.state = "shown";
+    } else if (x.state === "shown" && !w2.desk.cases.some((c3) => ["approval", "job-shown"].includes(c3.kind) && c3.state !== "settled" && c3.data.contract === x.id)) settle2(w2, x, x.late ? 90 : 100, ctx);
+    else if (x.state === "mending" && w2.day >= x.due) settle2(w2, x, 90, ctx);
+    else if (x.cracks !== null && w2.day >= x.cracks) {
+      x.cracks = null;
+      if (!standing3) continue;
+      b.condition = Math.min(b.condition, 40);
+      touchBuilt(w2);
+      const man3 = personOf(w2, x.man), judge2 = personOf(w2, x.by);
+      if (judge2) judge2.standing = fit(judge2.standing - 2, 0, 100);
+      ctx.report("construction", `The ${thing(w2, x)} has cracked`, `${man3?.name ?? "The contractor"} built it, and ${nameOf(w2, x.by)} approved it. The mortar was poor from the first day.`, "significant");
+    }
+  }
+}
+function validateContracts(w2, must, record7, int10) {
+  must(Array.isArray(works(w2)) && works(w2).length <= KEPT2 * 2, "contracts");
+  for (const x of works(w2)) {
+    record7(x, "id decree building tile by called state bids man price paid due late flaw cracks brings offer job");
+    must(Object.hasOwn(getBuildings(w2), x.building) && int10(x.tile, 0, w2.map.tiles.length - 1) && int10(x.price, 0, 1e6) && int10(x.brings, 0, 1e5) && int10(x.paid, 0, x.price) && ["called", "bidding", "running", "shown", "mending", "done", "void"].includes(x.state) && x.bids.length <= 4, "contract");
+    validateJob(x, must, record7, int10);
+  }
+}
+
+// src/polity/shops.js
+var SHOPS = Object.freeze({
+  tavern: { a: "a tavern", least: 4 },
+  bakery: { a: "a mill-bakery", least: 6 },
+  claypit: { a: "a clay pit", out: true },
+  pottery: { a: "a potter\u2019s kiln", out: true },
+  ludus: { a: "a schoolroom", least: 3 },
+  winepress: { a: "a wine press" },
+  oilpress: { a: "an olive press" },
+  weaver: { a: "a weaver\u2019s and fuller\u2019s shop" }
+});
+var TYPES = Object.keys(SHOPS);
+var siteFree = null;
+function lendSites(check5) {
+  siteFree = check5;
+}
+var PLOT_RENT = 2;
+var PATIENCE = 14;
+var PAYS_BACK = 4;
+var SPAN = 13;
+var OUTSIDE2 = 5;
+var CLEAR = 2;
+var YARD = 60;
+var away3 = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+var shopsOf = (w2) => w2.constitution.shops;
+var shopAt = (w2, tile) => shopsOf(w2).find((s) => s.tile === tile) ?? null;
+var most = (w2) => 3 + Math.floor(w2.population / 60);
+var pause = (w2) => Math.max(30, 90 - Math.floor(w2.population / 20));
+function setUp(w2, type2) {
+  const d = getBuildings(w2)[type2], price = w2.logistics.market.prices, goods4 = { ...d.materials };
+  goods4.timber = (goods4.timber ?? 0) + d.timber;
+  goods4.stone = (goods4.stone ?? 0) + d.stone;
+  return { wages: d.cost, goods: goods4, coins: d.cost + Object.entries(goods4).reduce((n2, [k, q]) => n2 + q * price[k], 0) };
+}
+function yearly(w2, k) {
+  if (k === "wool") return Math.floor(w2.herds.find((h) => h.species === "sheep").count / 2) * 4;
+  return w2.settlement.groves.filter((g) => g.crop === k && g.bearsFrom <= w2.day).reduce((n2, g) => {
+    const e2 = w2.estates[g.estate];
+    return n2 + Math.floor(e2.area * (g.mixed ? 10 : CROPS[k].yield) * e2.soil / 100);
+  }, 0);
+}
+function promised(w2) {
+  const g = w2.constitution, tiles2 = new Set(openContracts(w2).map((x) => x.tile));
+  for (const x of [...g.decrees, ...g.motions]) if (x.terms?.place && !x.closed) tiles2.add(x.terms.place.tile);
+  return tiles2;
+}
+function plotFor(w2, type2, homes2, bare2, ground2) {
+  const { least, out } = SHOPS[type2], d = getBuildings(w2)[type2], reach2 = RADIUS[d.role] ?? 0, list4 = [];
+  for (const t of ground2.plots) {
+    const far = away3(t, ground2.forum);
+    if (far < (out ? OUTSIDE2 : 2) || out && homes2.some((h) => away3(h, t) < CLEAR)) continue;
+    if (d.adjacentTerrain && !ground2.beside(t, d.adjacentTerrain)) continue;
+    const houses2 = least ? bare2.reduce((n2, h) => n2 + (away3(h, t) <= reach2), 0) : 0;
+    if (least && houses2 < least) continue;
+    list4.push({ tile: t.id, houses: houses2, far });
+  }
+  list4.sort((a, b) => b.houses - a.houses || a.far - b.far || a.tile - b.tile);
+  return list4.slice(0, 12).find((x) => !siteFree(w2, { tile: x.tile, building: type2 })) ?? null;
+}
+function groundOf(w2) {
+  const { tiles: tiles2, width, height: height2 } = w2.map, forum = builtTiles(w2).find((t) => t.building.type === "forum") ?? tiles2[Math.floor(tiles2.length / 2)], taken3 = promised(w2), reached = connectedRoads(w2.map), plots = [];
+  for (let y = Math.max(0, forum.y - SPAN); y <= Math.min(height2 - 1, forum.y + SPAN); y++) for (let x = Math.max(0, forum.x - SPAN); x <= Math.min(width - 1, forum.x + SPAN); x++) {
+    const t = tiles2[y * width + x];
+    if (t.owner === "public" && !t.building && !t.road && t.terrain === "grass" && t.estateId === void 0 && !taken3.has(t.id) && hasRoadAccess(w2.map, t.id, reached)) plots.push(t);
+  }
+  const beside = (t, terrain) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+    const x = t.x + dx, y = t.y + dy;
+    return x >= 0 && y >= 0 && x < width && y < height2 && tiles2[y * width + x].terrain === terrain;
+  });
+  return { forum, plots, beside };
+}
+function backer(w2, coins, tile) {
+  const own4 = w2.cohorts[TRADERS].wealth >= coins * 2, landed = w2.cohorts[3].wealth >= coins * 4;
+  return !own4 && !landed ? null : own4 && (!landed || roll(w2, "shop-backer", w2.day + tile, 5) < 3) ? { cohort: TRADERS, stands: "own" } : { cohort: 3, stands: roll(w2, "shop-keeper", w2.day + tile, 3) ? "freed" : "slave" };
+}
+function openings(w2, types2 = TYPES) {
+  const defs = getBuildings(w2), s = serviceSites(w2), standing3 = builtTiles(w2), count5 = (type2) => standing3.reduce((n2, t) => n2 + (t.building.type === type2), 0), ground2 = groundOf(w2), homes2 = s.houses, full = shopsOf(w2).length >= most(w2);
+  const roofs = homes2.filter((h) => h.building.level >= 2 && h.building.level < 4).length, presses = count5("winepress") + count5("oilpress") + (yearly(w2, "grapes") || yearly(w2, "olives") ? 1 : 0), burns = roofs >= 4 || presses > 0;
+  return types2.map((type2) => {
+    const d = defs[type2], { least } = SHOPS[type2], { coins } = setUp(w2, type2), at4 = { type: type2, coins, houses: 0, month: 0, tile: null, state: "ready" }, not = (state) => ({ ...at4, state });
+    if (yearNow(w2) > (d.fromYearBCE ?? Infinity)) return not("year");
+    let bare2 = [];
+    if (least) {
+      const group3 = type2 === "bakery" ? ["bakery"] : serviceGroup(d.role), there = standing3.filter((t) => group3.includes(defs[t.building.type]?.role));
+      bare2 = homes2.filter((h) => buysFrom(d.role, h) && !there.some((t) => away3(t, h) <= RADIUS[defs[t.building.type].role]));
+      at4.houses = bare2.length;
+      if (bare2.length < least) return not("served");
+    } else if (type2 === "claypit" || type2 === "pottery") {
+      if (count5(type2) > Math.floor(w2.population / 900)) return not("served");
+      if (!burns) return not("goods");
+      if (type2 === "pottery" && !standing3.some((t) => t.building.type === "claypit" && functioning(t))) return not("clay");
+      at4.month = profit(w2, d.production);
+    } else {
+      const [[raw, batch]] = Object.entries(d.production.inputs), year3 = yearly(w2, raw), months = Math.min(12, Math.floor(year3 / batch) - 12 * count5(type2));
+      if (count5(type2) && months <= 0) return not("served");
+      if (months < 1) return not("goods");
+      at4.month = Math.floor(profit(w2, d.production) * months / 12);
+      if (at4.month * 12 * PAYS_BACK < coins) return not("profit");
+    }
+    const plot2 = plotFor(w2, type2, homes2, bare2, ground2);
+    if (!plot2) return not("plot");
+    Object.assign(at4, { tile: plot2.tile, houses: least ? plot2.houses : 0 });
+    return full ? not("full") : backer(w2, coins, plot2.tile) ? at4 : not("money");
+  });
+}
+function freshName(w2, key2, stands2) {
+  const taken3 = new Set([...shopsOf(w2), ...w2.people].map((x) => x.name));
+  let name6 = "";
+  for (let i = 0; i < 12 && (!name6 || taken3.has(name6)); i++) name6 = strangerName(w2, `${key2}-${i}`, stands2);
+  return name6;
+}
+function keeperFor(w2, stands2, tile) {
+  const busy = new Set(shopsOf(w2).map((s) => s.person)), known3 = w2.people.filter((p3) => p3.household !== HOUSE && p3.where === "town" && !p3.roles.length && !busy.has(p3.id) && (stands2 === "freed" ? p3.condition === "freed" : stands2 === "own" && ["traders", "labourers", "freed"].includes(p3.interest)));
+  const p2 = known3.length ? known3[roll(w2, "shop-known", w2.day + tile, known3.length)] : null;
+  return p2 ? { person: p2.id, name: p2.name } : { person: null, name: freshName(w2, `shop-${w2.day}-${tile}`, stands2) };
+}
+function openShop(w2, { type: type2, tile, stands: stands2, person: person2 = null, name: name6, rent }, pay5, ctx) {
+  const { wages, goods: goods4 } = setUp(w2, type2), l = w2.logistics, price = l.market.prices;
+  pay5();
+  w2.cohorts[0].wealth += wages;
+  for (const [k, q] of Object.entries(goods4)) {
+    if (!q) continue;
+    const here = publicStock(w2, k) >= q + YARD, coins = q * price[k];
+    if (here) {
+      if (Object.hasOwn(w2.inventory, k)) w2.inventory[k] -= q;
+      else w2[k] -= q;
+      w2.treasury += coins;
+      w2.stats.privateMaterialSales += coins;
+    } else {
+      l.ledger[k].boundaryIn += q;
+      l.market.cash += coins;
+      l.market.received += coins;
+    }
+    consumeCommodity(w2, k, q);
+  }
+  ctx.raise(w2, tile, type2);
+  shopsOf(w2).push({ tile, type: type2, person: person2, name: name6, stands: stands2, since: w2.day, rent, net: 0, houses: 0, lean: 0, lacks: "" });
+}
+var paidFrom = (w2, cohort, coins) => () => {
+  w2.cohorts[cohort].wealth -= coins;
+};
+var WHY = Object.freeze({
+  tavern: (x) => `${tally(x.houses, "houses")} had nowhere near to buy hot food or a cup of wine.`,
+  bakery: (x) => `${tally(x.houses, "houses")} still ground and baked for themselves.`,
+  ludus: (x) => `${tally(x.houses, "houses")} can pay somebody to teach their children letters.`,
+  claypit: () => "There is good clay on the bank, and nobody burns it yet.",
+  pottery: () => "Roofs want tiles and wine wants jars. The kiln stands away from the houses, because of the fire.",
+  winepress: () => "The grapes of the farms went to waste, or were pressed at home.",
+  oilpress: () => "The olives of the farms went to waste, or were pressed at home.",
+  weaver: () => "The wool of the farms left the town unspun."
+});
+var STANDS = Object.freeze({ own: "The money is the keeper\u2019s own.", freed: "The keeper is a freedman, and the money is his old master\u2019s.", slave: "The keeper is a slave, and answers to a landed house for every coin." });
+var standsWords = (s) => STANDS[s.stands];
+var rentWords = (rent) => rent ? `The plot is the town\u2019s, for ${tally(rent, "coins")} a month.` : "The town asks no rent for the plot.";
+var yours = (w2) => {
+  const r = rights(w2, you(w2), "lease");
+  return (r.carry || r.decides) && inTown(w2, you(w2));
+};
+var rentFor = (w2, asked3 = PLOT_RENT) => ["command-post"].includes(recordOf(w2).status) ? 0 : asked3;
+function letPlot(w2, wish2, rent, ctx, place5 = null) {
+  const x = openings(w2, [wish2.type])[0];
+  if (x.state !== "ready") return null;
+  const at4 = place5 ?? x, man3 = wish2.person ? personOf(w2, wish2.person) : null, b = backer(w2, x.coins, x.tile);
+  if (!b) return null;
+  const cohort = wish2.stands === "own" ? TRADERS : 3, from = w2.cohorts[cohort].wealth >= x.coins ? cohort : b.cohort;
+  openShop(w2, { type: x.type, tile: at4.tile, stands: wish2.stands, person: man3?.id ?? null, name: man3?.name ?? wish2.name, rent }, paidFrom(w2, from, x.coins), ctx);
+  w2.constitution.tried.shop = w2.day;
+  ctx.report("economy", `${man3?.name ?? wish2.name} opens ${SHOPS[x.type].a}`, `${WHY[x.type](at4)} ${STANDS[wish2.stands]} ${rentWords(rent)}`, "significant");
+  return x;
+}
+function shopsMonth(w2, ctx) {
+  const g = w2.constitution;
+  for (const s of [...g.shops]) {
+    const t = w2.map.tiles[s.tile];
+    if (!isShop(t) || t.building.type !== s.type) {
+      if (t.owner === "private" && !t.building) t.owner = "public";
+      g.shops = g.shops.filter((x2) => x2 !== s);
+      continue;
+    }
+    if (s.person && !personOf(w2, s.person)) {
+      s.person = null;
+      s.name = freshName(w2, `heir-${s.tile}-${w2.day}`, s.stands);
+    }
+    if (t.building.progress < 100) continue;
+    s.lean = s.net > 0 ? 0 : s.lean + 1;
+    if (s.lean < PATIENCE) continue;
+    ctx.report("economy", `${s.name} shuts ${SHOPS[s.type].a}`, `${LACKS[s.lacks] ?? LACKS.buyers} It has brought nothing for more than a year, and the plot is the town\u2019s again.`, "significant");
+    t.building = null;
+    t.owner = "public";
+    touchBuilt(w2);
+    g.shops = g.shops.filter((x2) => x2 !== s);
+    g.tried[`shop-${s.type}`] = w2.day;
+  }
+  if (w2.day < (g.tried.shop ?? 0) + pause(w2)) return;
+  const ready = openings(w2).filter((x2) => x2.state === "ready" && w2.day >= (g.tried[`shop-${x2.type}`] ?? -YEAR) + YEAR), x = ready[0];
+  if (!x) return;
+  const { stands: stands2 } = backer(w2, x.coins, x.tile), wish2 = { type: x.type, stands: stands2, ...keeperFor(w2, stands2, x.tile) };
+  if (yours(w2) && w2.day >= (g.tried["shop-asked"] ?? -YEAR) + ASKED_EVERY && !w2.desk.cases.some((c3) => c3.kind === "plot-wanted" && c3.state !== "settled")) {
+    g.tried["shop-asked"] = w2.day;
+    ctx.open("plot-wanted", { man: wish2.person ?? "", name: wish2.name, type: wish2.type, stands: stands2, houses: x.houses });
+    return;
+  }
+  letPlot(w2, wish2, rentFor(w2), ctx);
+}
+var ASKED_EVERY = 150;
+var LACKS = Object.freeze({ buyers: "Hardly anybody buys.", wine: "There is no wine to pour.", hands: "Nobody is free to work in it.", money: "There is no money for materials.", clay: "There is no clay to burn.", grapes: "There are no grapes to press.", olives: "There are no olives to press.", wool: "There is no wool to spin.", amphorae: "There are no jars to fill." });
+var OBSTACLE = Object.freeze({ ready: "Somebody may open one in any month.", profit: "It would not earn back what it costs.", clay: "Nobody digs clay here yet.", plot: "No empty plot of the town\u2019s on a street would do for it.", money: "Nobody has the money for it.", full: "The town is too small to feed another shop.", goods: "Hardly anything of the kind grows on these farms." });
+var chances = (w2, types2) => openings(w2, types2).filter((x) => x.state === "ready" || x.state === "money");
+var chance = (w2, type2) => Object.hasOwn(SHOPS, type2) ? chances(w2, [type2])[0] ?? null : null;
+function further(w2, type2) {
+  const ground2 = groundOf(w2), homes2 = serviceSites(w2).houses, d = getBuildings(w2)[type2], reach2 = RADIUS[d.role] ?? 0, near7 = openings(w2, [type2])[0];
+  if (near7.tile === null) return null;
+  const from = away3(w2.map.tiles[near7.tile], ground2.forum), list4 = ground2.plots.filter((t) => away3(t, ground2.forum) >= from + 2 && !homes2.some((h) => away3(h, t) < CLEAR) && (!d.adjacentTerrain || ground2.beside(t, d.adjacentTerrain))).map((t) => ({ tile: t.id, far: away3(t, ground2.forum), houses: homes2.reduce((n2, h) => n2 + (away3(h, t) <= reach2), 0) })).sort((a, b) => b.houses - a.houses || a.far - b.far || a.tile - b.tile);
+  return list4.slice(0, 12).find((x) => !siteFree(w2, { tile: x.tile, building: type2 })) ?? null;
+}
+function refuse(w2, type2, person2) {
+  w2.constitution.tried[`shop-${type2}`] = w2.day;
+  if (person2) changeTie(personOf(w2, person2), HOUSE, -8);
+}
+var adoptShops = (w2) => builtTiles(w2).filter((t) => isShop(t) && Object.hasOwn(SHOPS, t.building.type)).map((t) => ({ tile: t.id, type: t.building.type, person: null, name: strangerName(w2, `shop-${t.id}`, "own"), stands: "own", since: 0, rent: 0, net: 0, houses: 0, lean: 0, lacks: "" }));
+function validateShops(w2, must, record7, int10) {
+  const { shops } = w2.constitution, tiles2 = /* @__PURE__ */ new Set();
+  must(Array.isArray(shops) && shops.length <= 1e3, "shops");
+  for (const s of shops) {
+    record7(s, "tile type person name stands since rent net houses lean lacks");
+    must(int10(s.tile, 0, w2.map.tiles.length - 1) && !tiles2.has(s.tile) && Object.hasOwn(SHOPS, s.type) && Object.hasOwn(STANDS, s.stands) && typeof s.name === "string" && s.name.length <= 60 && int10(s.since, 0, w2.day) && int10(s.rent, 0, 20) && int10(s.net, -1e3, 1e5) && int10(s.houses, 0, 1e4) && int10(s.lean, 0, PATIENCE) && (s.lacks === "" || Object.hasOwn(LACKS, s.lacks)), "shop");
+    tiles2.add(s.tile);
+  }
+  for (const t of builtTiles(w2)) must(!isShop(t) || !Object.hasOwn(SHOPS, t.building.type) || tiles2.has(t.id), "a private shop that nobody keeps");
+}
+
+// src/polity/estate.js
+var DATES = Object.freeze({ shear: 50, cellar: 64, vintage: 212, pasture: 184, olives: 276, dear: 320 });
+var BEARS = Object.freeze({ vines: 3, olives: 7 });
+var USES = Object.freeze({
+  grain: { name: "The grain", field: "grain", list: { sell: ["Sell it from the threshing floor", "At once, when everybody sells."], hold: ["Keep it until the dear months", "Sold at midwinter. Weevils take a little, and people notice a full barn in a hungry winter."], share: ["Give it to those who depend on you", "No money. Tenants and labourers remember it."] } },
+  vines: { name: "The grapes", field: "vines", list: { sell: ["Sell them on the vine", "A sure sum; the buyer takes the risk of the weather (Cato 147)."], press: ["Tread and press them yourself", "Needs a press. Wine is dearer, and sometimes turns."] } },
+  olives: { name: "The olives", field: "olives", list: { sell: ["Sell them on the tree", "The buyer brings his own gatherers (Cato 146)."], press: ["Press the oil yourself", "Needs a press. A tree bears heavily every second winter."] } },
+  flock: { name: "Winter pasture and flock", field: "flock", list: { let: ["Let the winter pasture", "From autumn to spring, to a man with sheep (Cato 149)."], keep: ["Keep your own ewes", "Wool in spring, cheese through the spring, and dung for the fields."] } }
+});
+var PRESS = 90;
+var EWES = 20;
+var FLOCK = 80;
+var SHOP = 100;
+var LOANS = Object.freeze([150, 300]);
+var INTEREST = 12;
+var TRADES2 = Object.freeze({ bakery: "a bakery", cloth: "a cloth shop", metal: "a metalworker\u2019s shop", wine: "a wine shop" });
+var FIRST_BAKERS = 171;
+var tradeName = (w2, trade2) => trade2 === "bakery" && yearNow(w2) > FIRST_BAKERS ? "a flour mill" : TRADES2[trade2];
+var shopName = (w2, s) => s.tile === null ? tradeName(w2, s.trade) : SHOPS[s.trade].a;
+var PLOT = "plot:";
+var newEstate = () => ({ uses: { grain: "sell", vines: "sell", olives: "sell", flock: "let" }, store: { grain: 0, wine: 0, oil: 0 }, press: false, ewes: 0, loans: [], shops: [], book: [] });
+var book = (w2, text6, coins) => {
+  const b = w2.constitution.estate.book;
+  b.push({ day: w2.day, text: text6, coins });
+  if (b.length > 14) b.shift();
+};
+var own2 = (w2, tree) => w2.country.flatMap((d) => d.fields).filter((f) => f.tenure === "yours" && (tree ? f.planted !== null && f.plan === tree && w2.day - f.planted >= BEARS[tree] * YEAR : f.planted === null));
+var crop2 = (list4, at4) => list4.reduce((n2, f) => n2 + Math.floor((f.last?.yield ?? Math.min(100, f.soil)) * at4 / 100), 0);
+var receive = (w2, ctx, coins, title2, text6) => {
+  if (coins) ctx.pay(w2, -coins);
+  book(w2, title2, coins);
+  ctx.report("agriculture", title2, text6);
+};
+var dependants = (w2, n2) => {
+  for (const p2 of w2.people) if (p2.household !== HOUSE && ["tenants", "labourers", "smallholders"].includes(p2.interest)) changeTie(p2, HOUSE, n2);
+};
+function garner(w2, measures, ctx) {
+  const e2 = w2.constitution.estate, use = e2.uses.grain;
+  if (use === "hold") {
+    e2.store.grain += measures;
+    receive(w2, ctx, 0, "Your grain goes into the barn", `${measures} measures, under your own seal, until the winter.`);
+    return;
+  }
+  if (use === "share") {
+    dependants(w2, 6);
+    w2.cohorts[0].inventory += measures;
+    receive(w2, ctx, 0, "Your grain is given away", `${measures} measures go to tenants and labourers. They say your name when they eat it, and at the vote.`);
+    return;
+  }
+  const coins = Math.floor(measures * w2.price * 9 / 1e3);
+  receive(w2, ctx, coins, "Your grain is sold", `${measures} measures from your own fields, for ${tally(coins, "coins")}. Everybody sells in the same week.`);
+}
+var sour = (w2) => roll(w2, "wine-sour", w2.day, 100) < 17 - Math.floor(Math.max(0, ...w2.people.filter((p2) => p2.household === HOUSE).map((p2) => p2.skills.farming)) / 10);
+function estateDay(w2, ctx) {
+  const e2 = w2.constitution.estate, day = w2.day % YEAR;
+  if (day === DATES.shear && e2.ewes) {
+    const coins = Math.floor(e2.ewes * 5 / 4), more = Math.min(6, Math.floor(e2.ewes / 5));
+    e2.ewes = Math.min(60, e2.ewes + more);
+    receive(w2, ctx, coins, "Shearing", `${tally(coins, "coins")} for wool and spring cheese. ${more} ewe lambs are kept.`);
+    for (const f of own2(w2)) f.soil = fit(f.soil + 2, 45, 130);
+  }
+  if (day === DATES.cellar && e2.store.wine + e2.store.oil) {
+    const { wine, oil } = e2.store, coins = wine * 3 + oil * 4;
+    e2.store.wine = e2.store.oil = 0;
+    receive(w2, ctx, coins, "The cellar is sold", `${[wine && `${tally(wine, "jars")} of wine`, oil && `${tally(oil, "jars")} of oil`].filter(Boolean).join(" and ")}, for ${tally(coins, "coins")}.`);
+  }
+  if (day === DATES.pasture && e2.uses.flock === "let") receive(w2, ctx, 14, "Winter pasture let", "14 coins until the spring. The dung stays where it falls.");
+  if (day === DATES.vintage) {
+    const list4 = own2(w2, "vines");
+    if (list4.length) {
+      const q = crop2(list4, 20);
+      if (e2.uses.vines === "press" && e2.press) {
+        const good = sour(w2) ? Math.floor(q / 2) : q;
+        e2.store.wine += good;
+        receive(w2, ctx, 0, "The vintage is in", good < q ? `${tally(good, "jars")}. Half the vats turned, and the hands will drink it.` : `${tally(good, "jars")} stand sealed until the spring.`);
+      } else {
+        const coins = Math.floor(q * 3 / 2);
+        receive(w2, ctx, coins, "Grapes sold on the vine", `${tally(coins, "coins")}. The buyer\u2019s people pick them.`);
+      }
+    }
+  }
+  if (day === DATES.olives) {
+    const list4 = own2(w2, "olives"), full = (Math.floor(w2.day / YEAR) + w2.seed) % 2 === 0;
+    if (list4.length) {
+      const q = Math.floor(crop2(list4, 14) * (full ? 135 : 55) / 100), year3 = full ? "It is a full year." : "It is the trees\u2019 year of rest.";
+      if (e2.uses.olives === "press" && e2.press) {
+        e2.store.oil += q;
+        receive(w2, ctx, 0, "Your olives are pressed", `${tally(q, "jars")} of oil. ${year3}`);
+      } else {
+        const coins = q * 2;
+        receive(w2, ctx, coins, "Olives sold on the tree", `${tally(coins, "coins")}. ${year3}`);
+      }
+    }
+  }
+  if (day === DATES.dear && e2.store.grain) {
+    const q = e2.store.grain - Math.floor(e2.store.grain * 6 / 100), coins = Math.floor(q * w2.price / 100), hungry = w2.price > 150;
+    e2.store.grain = 0;
+    w2.cohorts[0].inventory += q;
+    if (hungry) dependants(w2, -5);
+    receive(w2, ctx, coins, "Your barn is opened", `${q} measures sold for ${tally(coins, "coins")}.${hungry ? " People have watched that door all winter, and the price is what it is." : ""}`);
+  }
+  for (const l of [...e2.loans]) if (w2.day >= l.due) callIn(w2, l, ctx);
+  if (w2.day % 30 === 0) shopsMonth2(w2);
+}
+function shopsMonth2(w2) {
+  const e2 = w2.constitution.estate;
+  e2.shops = e2.shops.filter((s) => personOf(w2, s.person) && (s.tile === null || shopAt(w2, s.tile)));
+  for (const s of e2.shops) {
+    const p2 = personOf(w2, s.person), ability = Math.floor((p2.skills.trade + tie(p2, HOUSE) / 2) / 12), shop = s.tile === null ? null : shopAt(w2, s.tile);
+    const made = !shop ? 6 + ability : shop.net > 0 && w2.map.tiles[s.tile].building.progress === 100 ? shop.net + Math.floor(ability / 2) : 0;
+    if (!made) continue;
+    s.worth = Math.min(5e3, s.worth + made);
+    s.due += Math.floor(made / 3) + 1;
+  }
+}
+function callIn(w2, l, ctx) {
+  const e2 = w2.constitution.estate, sum3 = l.coins + Math.ceil(l.coins * INTEREST * Math.max(1, Math.floor((l.due - l.from) / YEAR)) / 100), who2 = personOf(w2, l.person)?.name ?? "the lender\u2019s heirs";
+  e2.loans = e2.loans.filter((x) => x !== l);
+  if (ctx.purse(w2).wealth >= sum3) {
+    ctx.pay(w2, sum3);
+    book(w2, "A loan repaid", -sum3);
+    ctx.report("economy", "The loan is repaid", `${tally(sum3, "coins")} to ${who2}, counted before witnesses. The stones come off your boundary.`);
+    return;
+  }
+  const f = w2.country[l.district]?.fields[l.field];
+  if (f?.tenure === "yours") {
+    f.tenure = "estate";
+    f.planted = null;
+    f.plan = "careful";
+    f.kept = true;
+  }
+  book(w2, "A pledged field lost", 0);
+  personOf(w2, you(w2)).standing = fit(personOf(w2, you(w2)).standing - 6, 0, 100);
+  ctx.report("economy", "The pledged field is taken", `The day has come and the purse has not ${tally(sum3, "coins")}. ${who2} walks the boundary with two witnesses. People talk about it.`, "urgent");
+}
+var lenders = (w2) => w2.people.filter((p2) => p2.household !== HOUSE && !p2.roles.includes("roman") && ["landed", "traders", "old", "freed"].includes(p2.interest) && p2.standing >= 35 && tie(p2, HOUSE) > -30).sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id)).slice(0, 6);
+var pledged = (w2, d, i) => w2.constitution.estate.loans.some((l) => l.district === d && l.field === i);
+var freeField = (w2) => {
+  for (const d of w2.country) for (const [i, f] of d.fields.entries()) if (f.tenure === "yours" && !pledged(w2, d.id, i)) return { d, i, f };
+  return null;
+};
+var keepers = (w2) => w2.people.filter((p2) => p2.condition === "freed" && !w2.constitution.estate.shops.some((s) => s.person === p2.id) && (p2.household === HOUSE || tie(p2, HOUSE) >= 10) && !p2.roles.includes("steward"));
+var ESTATE_ACTS = Object.freeze(["use", "press", "ewes", "borrow", "shop", "collect"]);
+var ESTATE_ORDER = {
+  syntax: (c3, keys3, text6) => keys3(c3, 4) && ESTATE_ACTS.includes(c3.act) && text6(c3.what) && typeof c3.person === "string" && c3.person.length < 20,
+  parts: (w2, c3) => ["borrow", "shop"].includes(c3.act) ? 1 : 0,
+  issue(w2, c3, no2, purse5) {
+    const e2 = w2.constitution.estate, plot2 = c3.act === "shop" && c3.what.startsWith(PLOT) ? chance(w2, c3.what.slice(PLOT.length)) : null;
+    switch (c3.act) {
+      case "use": {
+        const [kind3, use] = c3.what.split(":"), u = USES[kind3];
+        return !u || !Object.hasOwn(u.list, use ?? "") ? no2("MALFORMED", "Nobody does that with it.") : e2.uses[kind3] === use ? no2("BLOCKED", "That is the instruction already.") : use === "press" && !e2.press ? no2("BLOCKED", "You have no press.") : use === "keep" && !e2.ewes ? no2("BLOCKED", "You have no ewes.") : null;
+      }
+      case "press":
+        return e2.press ? no2("BLOCKED", "The press stands already.") : purse5.wealth < PRESS ? no2("OVER_BUDGET", `A press, vats and jars cost ${tally(PRESS, "coins")}.`) : null;
+      case "ewes":
+        return e2.ewes ? no2("BLOCKED", "You have a flock.") : purse5.wealth < FLOCK ? no2("OVER_BUDGET", `${EWES} ewes and two dogs cost ${tally(FLOCK, "coins")}.`) : null;
+      case "borrow":
+        return !lenders(w2).some((p2) => p2.id === c3.person) ? no2("NOT_ASKED", "He will not lend to you.") : !LOANS.includes(+c3.what) ? no2("MALFORMED", "Nobody lends that sum.") : !freeField(w2) ? no2("BLOCKED", "You have no field left to pledge.") : null;
+      case "shop":
+        return !keepers(w2).some((p2) => p2.id === c3.person) ? no2("NOT_ASKED", "That person cannot take a shop for you.") : c3.what.startsWith(PLOT) && !plot2 ? no2("BLOCKED", "There is no plot for it, or nobody goes without it.") : !plot2 && !Object.hasOwn(TRADES2, c3.what) ? no2("MALFORMED", "There is no such trade.") : e2.shops.length > 3 ? no2("BLOCKED", "Four shops are as many as you can watch.") : purse5.wealth < (plot2?.coins ?? SHOP) ? no2("OVER_BUDGET", plot2 ? `The building and the stock cost ${tally(plot2.coins, "coins")}.` : `The stock costs ${tally(SHOP, "coins")}.`) : null;
+      default:
+        return e2.shops.some((s) => s.person === c3.person && s.due > 0) ? null : no2("BLOCKED", "Nothing is due.");
+    }
+  },
+  run(w2, c3, ctx) {
+    const e2 = w2.constitution.estate, p2 = personOf(w2, c3.person);
+    switch (c3.act) {
+      case "use": {
+        const [kind3, use] = c3.what.split(":");
+        e2.uses[kind3] = use;
+        if (kind3 === "flock" && use === "let" && e2.ewes) {
+          ctx.pay(w2, -e2.ewes * 3);
+          book(w2, "The flock sold", e2.ewes * 3);
+          e2.ewes = 0;
+        }
+        ctx.report("agriculture", `Written to the steward: ${USES[kind3].name.toLowerCase()}`, USES[kind3].list[use][0] + ".");
+        break;
+      }
+      case "press":
+        ctx.pay(w2, PRESS);
+        e2.press = true;
+        book(w2, "A press and vats", -PRESS);
+        ctx.report("agriculture", "A press for the farm", "Beam, stone, vats and jars. Say now which crop it is for.");
+        break;
+      case "ewes":
+        ctx.pay(w2, FLOCK);
+        e2.ewes = EWES;
+        e2.uses.flock = "keep";
+        book(w2, `${EWES} ewes bought`, -FLOCK);
+        ctx.report("agriculture", "A flock of your own", `${EWES} ewes, bought with the usual warranty that they are sound (Varro 2.2.6).`);
+        break;
+      case "borrow": {
+        const { d, i } = freeField(w2), coins = +c3.what;
+        ctx.pay(w2, -coins);
+        e2.loans.push({ person: p2.id, coins, from: w2.day, due: w2.day + 2 * YEAR, district: d.id, field: i });
+        book(w2, `Borrowed from ${p2.name}`, coins);
+        ctx.report("economy", `${p2.name} lends you ${tally(coins, "coins")}`, `For two years, at ${INTEREST} in the hundred. A field in ${d.name} is pledged for it, and witnesses have seen the stones.`, "significant");
+        break;
+      }
+      case "shop": {
+        const plot2 = c3.what.startsWith(PLOT) ? chance(w2, c3.what.slice(PLOT.length)) : null, coins = plot2?.coins ?? SHOP, s = { person: p2.id, trade: plot2?.type ?? c3.what, since: w2.day, worth: coins, due: 0, tile: plot2?.tile ?? null };
+        if (plot2) openShop(w2, { type: plot2.type, tile: plot2.tile, stands: "freed", person: p2.id, name: p2.name, rent: rentFor(w2) }, () => ctx.pay(w2, coins), ctx);
+        else ctx.pay(w2, SHOP);
+        e2.shops.push(s);
+        if (!w2.obligations.some((o2) => o2.settled === null && o2.debtor === p2.id && o2.creditor === you(w2))) owe(w2, p2.id, you(w2), "support", { open: true });
+        changeTie(p2, HOUSE, 10);
+        book(w2, plot2 ? `For ${shopName(w2, s)}` : `Stock for ${shopName(w2, s)}`, -coins);
+        ctx.report("economy", `${p2.name} opens ${shopName(w2, s)}`, `Your money, and somebody else\u2019s name over the door. A third of what it makes is yours.${plot2 ? ` The builders need about ${tally(getBuildings(w2)[plot2.type].days, "days")}.` : ""}`, "significant");
+        break;
+      }
+      default: {
+        const s = e2.shops.find((x) => x.person === c3.person), coins = s.due;
+        s.due = 0;
+        if (s.tile !== null) w2.cohorts[TRADERS].wealth -= Math.min(w2.cohorts[TRADERS].wealth, coins);
+        ctx.pay(w2, -coins);
+        book(w2, `From ${p2.name}\u2019s shop`, coins);
+        ctx.report("economy", `${p2.name} pays in`, `${tally(coins, "coins")} from ${shopName(w2, s)}. It is worth ${s.worth} now, and ${p2.sex === "f" ? "she is" : "he is"} ${feeling(tie(p2, HOUSE))}.`);
+      }
+    }
+  }
+};
+function validateEstate(w2, must, record7, int10) {
+  const e2 = w2.constitution.estate;
+  record7(e2, "uses store press ewes loans shops book");
+  record7(e2.uses, "grain vines olives flock");
+  record7(e2.store, "grain wine oil");
+  must(Object.entries(USES).every(([k, u]) => Object.hasOwn(u.list, e2.uses[k])) && Object.values(e2.store).every((n2) => int10(n2, 0, 1e6)) && int10(e2.ewes, 0, 200) && typeof e2.press === "boolean", "estate book");
+  must(e2.loans.length <= 16 && e2.shops.length <= 4 && e2.book.length <= 14, "estate bounds");
+  for (const l of e2.loans) {
+    record7(l, "person coins from due district field");
+    must(LOANS.includes(l.coins) && int10(l.from, 0, w2.day) && int10(l.due, l.from, 1e9), "pledge");
+  }
+  for (const s of e2.shops) {
+    record7(s, "person trade since worth due tile");
+    must((s.tile === null ? Object.hasOwn(TRADES2, s.trade) : Object.hasOwn(SHOPS, s.trade) && int10(s.tile, 0, w2.map.tiles.length - 1)) && int10(s.worth, 0, 5e3) && int10(s.due, 0, 1e6), "shop");
+  }
+}
+
+// src/polity/country.js
+var PER_HOUSEHOLD = 4;
+var KINDS3 = Object.freeze({ voters: ["citizen farm", "citizen farms"], settlers: ["new farm", "new farms"], neighbours: ["older inhabitant", "older inhabitants"], tenants: ["tenant", "tenants"], estates: ["estate farm", "estate farms"], waiting: ["family without a plot", "families without a plot"] });
+var NAMES2 = Object.freeze({
+  cosa: [["The hill slopes", 0], ["The lagoon shore", 1], ["The near valley", 1], ["Val d\u2019Oro", 1], ["The lower Albegna", 1], ["The road to Vulci", 2], ["The upper Albegna", 2], ["The far allotments", 2]],
+  ostia: [["The river fields", 0], ["The salt pans", 0], ["The Laurentum road", 1], ["The pine wood", 1], ["The road to Rome", 1], ["The dune pastures", 1], ["Beyond the lagoon", 2], ["The Lavinium road", 2]]
+});
+var families = (g) => Math.floor(g.count / PER_HOUSEHOLD);
+var arriving = (g) => /^New settlers|^New families/.test(g.name);
+function seedCountry(w2) {
+  const rec2 = recordOf(w2), out = rec2.people.filter((g) => g.lives === "country"), place5 = w2.geography?.placeId, clusters = TOWNS[w2.options.scenario]?.landscape?.clusters ?? ["River farms", "Hill farms", "Plain farms", "Road farms"];
+  const names2 = NAMES2[place5] ?? clusters.flatMap((n2, i) => [[n2, i % 2], [`The far ${/^(Natiso|Trebia|Arar|Iberian)/.test(n2) ? n2 : n2.replace(/^./, (x) => x.toLowerCase())}`, 2]]).sort((a, b) => a[1] - b[1]);
+  w2.country = names2.map(([name6, days2], id2) => ({ id: id2, name: name6, daysFromTown: days2, households: { voters: 0, settlers: 0, neighbours: 0, tenants: 0, estates: 0, waiting: 0 }, grain: 0, men: 0, debt: 0, mood: 55, lastSeen: 0 }));
+  for (const g of out) {
+    if (arriving(g)) {
+      w2.constitution.arrivals.country += families(g);
+      continue;
+    }
+    const kind3 = g.votes ? "voters" : "neighbours";
+    share(families(g), w2.country.map((d) => kind3 === "neighbours" ? 1 + d.daysFromTown : 4 - d.daysFromTown)).forEach((n2, i) => {
+      w2.country[i].households[kind3] += n2;
+    });
+  }
+  for (const g of rec2.people) if (g.lives === "town" && arriving(g)) w2.constitution.arrivals.town += families(g);
+  for (const d of w2.country) {
+    const v2 = d.households.voters;
+    d.households.tenants = Math.floor(v2 / 8);
+    d.households.estates = Math.floor(v2 / 12);
+    d.households.voters = v2 - d.households.tenants - d.households.estates;
+    d.grain = sumHouseholds(d) * 20;
+    count(d);
+  }
+  seedFields(w2);
+}
+var share = (n2, weights) => {
+  const all2 = weights.reduce((a, b) => a + b, 0) || 1, out = weights.map((x) => Math.floor(n2 * x / all2));
+  let rest = n2 - out.reduce((a, b) => a + b, 0);
+  for (let i = 0; rest > 0; i = (i + 1) % out.length, rest--) out[i]++;
+  return out;
+};
+var count = (d) => {
+  d.men = sumHouseholds(d);
+};
+var reaping = (w2) => {
+  const left3 = harvestDay(w2) - w2.day % YEAR;
+  return left3 >= 0 && left3 <= HARVEST_VISIT;
+};
+var HARVEST_VISIT = 8;
+var visitParts = (w2, d) => reaping(w2) ? 8 : d.daysFromTown ? 4 : 2;
+var worked = ({ households: h }) => (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
+function countryHarvest(w2, ctx) {
+  const outlook2 = cropOutlook(w2);
+  let owed = 0, own4 = 0;
+  const watched2 = (d) => d.lastSeen > 0 && w2.day - d.lastSeen <= HARVEST_VISIT;
+  const away5 = w2.constitution.muster?.away, help = w2.constitution.reapers && w2.day - w2.constitution.reapers.day < 30 ? w2.constitution.reapers : { own: 0, all: 0 };
+  for (const d of w2.country) {
+    const h = d.households, luck = 90 + roll(w2, "district-harvest", w2.day * 16 + d.id, 21), hands2 = Math.min(110, Math.max(30, 100 - Math.floor((away5?.[d.id] ?? 0) * 100 / Math.max(1, d.men))) + help.all + (watched2(d) ? 8 : 0)), ground2 = districtYield(w2, d, hands2);
+    d.grain += Math.floor(worked(d) * outlook2 * luck * ground2 / 1e6);
+    own4 += Math.floor(reap(w2, d, hands2) * (100 + help.own) / 100);
+    if (watched2(d)) {
+      d.mood = fit(d.mood + 5, 0, 100);
+      ctx.report("agriculture", `The floor is swept at ${d.name}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${tally(breadMonths(d), "months")}, and you have seen it with your own eyes.`, "significant");
+    }
+    if (w2.day > 2 * YEAR && h.settlers) {
+      const n2 = Math.ceil(h.settlers / 5);
+      h.settlers -= n2;
+      h.voters += n2;
+    }
+    if (d.debt && d.grain > sumHouseholds(d) * 30) {
+      const q = Math.min(d.debt, Math.floor(d.grain / 8));
+      d.debt -= q;
+      d.grain -= q;
+      owed += q;
+    }
+  }
+  if (own4) garner(w2, own4, ctx);
+  const back = Math.min(owed, w2.constitution.seedOwed);
+  if (back) {
+    w2.constitution.seedOwed -= back;
+    w2.grain += back;
+    w2.stats.grainLedger.imports += back;
+    ctx.report("agriculture", "Seed is returned", `${back} grain comes back to the store from the farms that borrowed it.`);
+  }
+  if (owed > back) w2.cohorts[3].inventory += owed - back;
+}
+var wanted2 = (w2) => w2.cohorts.map((c3) => Math.max(0, c3.count * 3 - c3.inventory));
+function buy(w2, c3, offered, want) {
+  const q = Math.max(0, Math.min(offered, want, Math.floor(Math.max(0, c3.wealth - c3.count) * 100 / w2.price))), cost5 = Math.ceil(q * w2.price / 100);
+  c3.wealth -= cost5;
+  c3.inventory += q;
+  return { q, cost: cost5 };
+}
+var MARKET_DAYS = 4;
+var spareOf = (d, grain3 = d.grain, homes2 = sumHouseholds(d)) => Math.max(0, Math.floor((grain3 - homes2 * 12) / (12 + d.daysFromTown * 6)));
+function marketDay(w2) {
+  const shut2 = w2.routes.every((r) => r.closedUntil > w2.day);
+  const engine4 = civicEngine(w2), data = engine4.ledger(2 + 3 * w2.cohorts.length + 4 * w2.country.length);
+  let at4 = 2;
+  for (const c3 of w2.cohorts) {
+    data[at4++] = c3.count;
+    data[at4++] = c3.wealth;
+    data[at4++] = c3.inventory;
+  }
+  for (const d of w2.country) {
+    data[at4++] = d.grain;
+    data[at4++] = d.debt;
+    data[at4++] = sumHouseholds(d);
+    data[at4++] = d.daysFromTown;
+  }
+  engine4.rules.civic_market(w2.price, shut2, w2.cohorts.length);
+  at4 = 2;
+  for (const c3 of w2.cohorts) {
+    at4++;
+    c3.wealth = data[at4++];
+    c3.inventory = data[at4++];
+  }
+  for (const d of w2.country) {
+    d.grain = data[at4++];
+    d.debt = data[at4++];
+    at4 += 2;
+  }
+  w2.constitution.dealt = { day: w2.day, country: data[0], dealers: 0, short: data[1] };
+  return data[0];
+}
+function districtsMonth(w2) {
+  const engine4 = civicEngine(w2), data = engine4.ledger(11 * w2.country.length);
+  for (let i = 0; i < w2.country.length; i++) {
+    const d = w2.country[i], h = d.households, at4 = i * 11, id2 = w2.day * 16 + d.id;
+    data[at4] = d.grain;
+    data[at4 + 1] = d.debt;
+    data[at4 + 2] = d.mood;
+    data[at4 + 3] = sumHouseholds(d);
+    data[at4 + 4] = h.settlers;
+    data[at4 + 5] = h.tenants;
+    data[at4 + 6] = h.voters;
+    data[at4 + 7] = roll(w2, "district-leave", id2, 100);
+    data[at4 + 8] = roll(w2, "district-foreclose", id2, 6);
+  }
+  engine4.rules.civic_districts(!!w2.activeLevy && w2.day % 60 === 0);
+  for (let i = 0; i < w2.country.length; i++) {
+    const d = w2.country[i], h = d.households, at4 = i * 11;
+    d.grain = data[at4];
+    d.debt = data[at4 + 1];
+    d.mood = data[at4 + 2];
+    h.settlers = data[at4 + 4];
+    h.tenants = data[at4 + 5];
+    h.voters = data[at4 + 6];
+    w2.constitution.left += data[at4 + 9];
+    w2.constitution.foreclosed += data[at4 + 10];
+    count(d);
+  }
+}
+function countryMonth(w2, ctx) {
+  districtsMonth(w2);
+  arrivals(w2, ctx);
+  const homes2 = w2.country.reduce((n2, d) => n2 + d.households.voters + d.households.settlers, 0);
+  w2.constitution.thinSince = homes2 < 40 ? w2.constitution.thinSince ?? w2.day : null;
+}
+function arrivingIn(w2, a, day) {
+  const month3 = Math.floor(day / 30), come = (n2) => Math.min(n2, Math.max(1, Math.ceil(n2 / Math.max(1, 60 - month3))));
+  return month3 < 2 || day <= w2.constitution.held ? { land: 0, town: 0 } : { land: a.country && come(a.country), town: a.town && come(a.town) };
+}
+function arrivals(w2, ctx) {
+  const a = w2.constitution.arrivals, { land: land2, town: named4 } = arrivingIn(w2, a, w2.day);
+  if (!land2 && !named4) return;
+  const room2 = Math.max(0, Math.floor((w2.housing - w2.population) / PER_HOUSEHOLD)), town2 = Math.min(named4, room2 + 1);
+  const free7 = openDecrees(w2, "lease", "plots").length || affairs(w2).lease.decide.some((x) => ["commissioners", "founders"].includes(x));
+  a.country -= land2;
+  a.town -= town2;
+  share(land2, w2.country.map((d) => d.daysFromTown === 0 ? 1 : 3)).forEach((n2, i) => {
+    w2.country[i].households[free7 ? "settlers" : "waiting"] += n2;
+    w2.country[i].grain += n2 * 12;
+  });
+  if (free7) for (const d of w2.country) {
+    const n2 = Math.min(d.households.waiting, 6);
+    d.households.waiting -= n2;
+    d.households.settlers += n2;
+  }
+  if (town2) {
+    const people3 = town2 * PER_HOUSEHOLD, small = Math.floor(people3 * 3 / 4);
+    w2.cohorts[0].count += small;
+    w2.cohorts[0].wealth += small * 36;
+    w2.cohorts[0].inventory += small * 5;
+    w2.cohorts[1].count += people3 - small;
+    w2.cohorts[1].wealth += (people3 - small) * 40;
+    w2.cohorts[1].inventory += (people3 - small) * 5;
+    w2.constitution.newcomers += town2;
+    ctx.refresh();
+  }
+  if (land2 + town2 && w2.day % 90 === 0) ctx.report("population", "A party of settlers", `${counted(land2 + town2, "family has", "families have")} come this month: ${town2 || "none"} to house plots in town, ${land2 || "none"} to the land. ${a.town + a.country ? `${a.town + a.country} more on the list.` : "The list is empty."}`, "significant");
+}
+var breadMonths = (d) => Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
+var divide = (w2, side2, n2, d) => {
+  const h = w2.country[d].households, from = side2 === "old" ? "settlers" : "voters", to = side2 === "old" ? "voters" : "settlers", q = Math.min(n2, h[from]);
+  h[from] -= q;
+  h[to] += q;
+  return q;
+};
+function countryRaid(w2, strength2, ctx) {
+  const d = w2.country[roll(w2, "district-raid", w2.day, w2.country.length)], taken3 = Math.floor(d.grain * Math.min(60, strength2) / 150), fled = Math.min(d.households.settlers + d.households.voters, Math.floor(strength2 / 20));
+  d.grain -= taken3;
+  d.mood = fit(d.mood - 10, 0, 100);
+  d.debt += taken3;
+  if (fled) {
+    const kind3 = d.households.settlers >= fled ? "settlers" : "voters", q = Math.min(fled, d.households[kind3]);
+    d.households[kind3] -= q;
+    d.households.waiting += q;
+  }
+  ctx.report("region", `${d.name} is raided`, `${taken3} grain and the beasts are gone.${fled ? ` ${tally(fled, "families")} have come in with what they could carry.` : ""}`, "significant");
+}
+
 // src/fire.js
 var HAZARD_REVISION = "spatial-v1";
 var hasSpatialFire = (w2) => w2.options?.hazardRevision === HAZARD_REVISION;
@@ -57398,7 +65511,7 @@ var FREE = 0;
 var SOLID = 1;
 var WALL = 2;
 var GATE = 3;
-function groundOf(map, place5, roleOf, open9 = []) {
+function groundOf2(map, place5, roleOf, open9 = []) {
   const W2 = map.width * 2, H = map.height * 2, kind3 = new Uint8Array(W2 * H), inside = new Uint8Array(W2 * H), gateAt = new Int8Array(W2 * H).fill(-1), set = (x, y, v2) => {
     if (x >= 0 && y >= 0 && x < W2 && y < H) kind3[y * W2 + x] = v2;
   }, within3 = enceinte(map);
@@ -57453,7 +65566,7 @@ var orders = Object.keys(ORDERS);
 var states = ["go", "sleep", "hack", "ladder", "loot", "hurt", "dead", "gone"];
 var goods = ["coins", "grain", "cattle", "captives"];
 var spoils = ["coins", "grain", "cattle", "houses"];
-var loads = ([coins, grain3, cattle, captives]) => ({ coins, grain: grain3, cattle, captives });
+var loads2 = ([coins, grain3, cattle, captives]) => ({ coins, grain: grain3, cattle, captives });
 function acquire() {
   const cached = spare?.deref();
   spare = null;
@@ -57572,7 +65685,7 @@ function publish(s, engine4) {
   s.rout.town = !!a[4];
   if (s.tick) s.within = !!a[5];
   s.start.town = a[6] - s.start.foe;
-  s.loot = loads(a.subarray(11, 15));
+  s.loot = loads2(a.subarray(11, 15));
   results.set(s, a.slice(15, 25));
   let i = 25;
   if (a[10]) s.points ??= Array.from(a.subarray(i, i + a[10]));
@@ -57635,7 +65748,7 @@ function outcome(s) {
     garrison: a[3],
     ally: a[4],
     dead: a[5],
-    taken: loads(a.subarray(6)),
+    taken: loads2(a.subarray(6)),
     burnt: s.sites.filter((p2) => p2.burning).map((p2) => p2.tile).sort((x, y) => x - y),
     gates: [...s.breaches].sort((x, y) => x - y),
     ladders: s.ladders.length,
@@ -57667,54 +65780,8 @@ function fought(plan, orders5) {
   return last2 = { key: key2, ground: Object.fromEntries(FIELDS.map((f) => [f, plan.ground[f]])), foe: s.foe, men: s.men, outcome: result };
 }
 
-// src/polity/kit.js
-var o = (id2, label, text6, more = {}) => Object.freeze({ id: id2, label, text: text6, leans: {}, fair: 0, ...more });
-var who = (w2, c3, role4) => c3.data[role4] ? nameOf(w2, c3.data[role4]) || "a neighbour" : "a neighbour";
-var pick = (w2, key2, test) => {
-  const list4 = w2.people.filter((p2) => !p2.roles.includes("roman") && !p2.roles.includes("household") && p2.household !== HOUSE && test(p2));
-  return list4.length ? list4[roll(w2, `pick-${key2}`, w2.day, list4.length)].id : null;
-};
-var town = (w2) => recordOf(w2).id;
-var any = () => true;
-var year = (w2) => Math.floor(w2.day / YEAR);
-var doy = (w2) => w2.day % YEAR;
-var on = (ids2, day) => (w2) => ids2.includes(town(w2)) && w2.day === day;
-var inYear = (ids2, bce, day) => (w2) => ids2.includes(town(w2)) && yearNow(w2) === bce && doy(w2) === day;
-var often = (key2, odds, test = any) => (w2) => w2.day > 60 && w2.day % 30 === 15 && test(w2) && roll(w2, `matter-${key2}`, w2.day, odds) === 0;
-var recent = (w2, kind3, days2) => w2.desk.cases.some((c3) => c3.kind === kind3 && w2.day - c3.opened < days2);
-var seldom = (kind3, odds, gap, test = any) => (w2) => often(kind3, odds, test)(w2) && !recent(w2, kind3, gap);
-var give = (w2, n2) => {
-  const q = Math.min(w2.grain, n2);
-  w2.grain -= q;
-  w2.stats.grainLedger.aid += q;
-};
-var shipIn = (w2, n2) => {
-  w2.grain += n2;
-  w2.stats.grainLedger.imports += n2;
-};
-var stock = (w2, kind3, n2) => {
-  const q = Math.max(-w2[kind3], n2), book4 = w2.logistics.ledger[kind3];
-  w2[kind3] += q;
-  if (q > 0) book4.boundaryIn += q;
-  else book4.boundaryOut -= q;
-};
-var rome = (w2, n2) => {
-  const r = w2.settlement.realm.rome;
-  r.influence = fit(r.influence + n2, 0, 100);
-};
-var patron = (w2, n2) => {
-  const f = w2.settlement.realm.rome.friends[0];
-  f.favour = fit(f.favour + n2, 0, 100);
-};
-var mood = (w2, i, n2) => {
-  w2.country[i].mood = fit(w2.country[i].mood + n2, 0, 100);
-};
-var service2 = (w2, n2) => {
-  w2.constitution.service = fit(w2.constitution.service + n2, 0, 100);
-};
-
 // src/polity/absence.js
-var KEPT2 = 40;
+var KEPT3 = 40;
 var THREE = 3;
 var FORGOTTEN = 25;
 function fades(p2, n2) {
@@ -57724,7 +65791,7 @@ var newDeeds = () => [];
 function deed(w2, text6, good, n2) {
   const g = w2.constitution;
   g.deeds.push({ day: w2.day, text: text6.slice(0, 300), good, n: fit(Math.round(n2), 0, 99) });
-  if (g.deeds.length > KEPT2) g.deeds.splice(g.deeds.reduce((at4, d, i, all2) => d.n < all2[at4].n ? i : at4, 0), 1);
+  if (g.deeds.length > KEPT3) g.deeds.splice(g.deeds.reduce((at4, d, i, all2) => d.n < all2[at4].n ? i : at4, 0), 1);
 }
 var poorest = (w2) => w2.society.groups.filter((g) => g.cohort < 2 && g.wealth > 0).sort((a, b) => a.wealth * b.count - b.wealth * a.count || a.id.localeCompare(b.id))[0] ?? null;
 var loses = (n2) => (w2) => {
@@ -57781,7 +65848,7 @@ function closeYear(w2) {
 }
 function validateDeeds(w2, must, record7, int10) {
   const { deeds, closed } = w2.constitution, line2 = (d) => typeof d.text === "string" && d.text.length <= 300 && typeof d.good === "boolean";
-  must(Array.isArray(deeds) && deeds.length <= KEPT2, "deeds");
+  must(Array.isArray(deeds) && deeds.length <= KEPT3, "deeds");
   for (const d of deeds) {
     record7(d, "day text good n");
     must(int10(d.day, 0, w2.day) && int10(d.n, 0, 99) && line2(d), "deed");
@@ -57862,13 +65929,13 @@ function tell(w2, matters, open9, busy, datedOnly = matters) {
     else (town2 ??= []).push([kind3, s]);
   }
   if (!dated && !back && !town2 && !callers2) return;
-  const choice4 = economy.scene(due, due ? roll(w2, "teller", w2.day, 5) : 0, !!dated, back?.length ?? 0, town2?.length ?? 0, callers2?.length ?? 0);
-  if (!choice4) return;
-  if (choice4 === 1) {
+  const choice5 = economy.scene(due, due ? roll(w2, "teller", w2.day, 5) : 0, !!dated, back?.length ?? 0, town2?.length ?? 0, callers2?.length ?? 0);
+  if (!choice5) return;
+  if (choice5 === 1) {
     open9(...dated);
     return;
   }
-  const list4 = choice4 === 2 ? back : choice4 === 3 ? town2 : callers2;
+  const list4 = choice5 === 2 ? back : choice5 === 3 ? town2 : callers2;
   open9(...list4[roll(w2, "tale", w2.day, list4.length)]);
 }
 function validateTales(w2, must, record7, int10) {
@@ -58037,7 +66104,7 @@ var listFor = (role4, stage) => role4 === "chief" ? LEADING[stage] ?? [] : CHOIC
 var stageOf = (c3) => c3.kind === "raid" ? 0 : 1;
 var optionsFor = (w2, c3) => {
   const r = gov(w2).raid;
-  return !r ? [] : (c3.data.pay ? COUNTING : listFor(c3.data.role, stageOf(c3))).map(([id2, label, text6, { run, name: name6 = 0, after: after2 = null, ...more }]) => o(id2, label, text6, { ...more, ...after2 ? { after: after2(w2) } : {}, fair: name6, effect: (w3) => {
+  return !r ? [] : (c3.data.pay ? COUNTING : listFor(c3.data.role, stageOf(c3))).map(([id2, label, text6, { run, name: name6 = 0, after: after3 = null, ...more }]) => o(id2, label, text6, { ...more, ...after3 ? { after: after3(w2) } : {}, fair: name6, effect: (w3) => {
     const x = gov(w3).raid;
     run(w3, x);
     x.did.push(id2);
@@ -58089,14 +66156,14 @@ function raidsDay(w2, ctx) {
   if (!t) return;
   if (g.raid?.id !== t.id) {
     g.raid = { id: t.id, kind: t.kind, from: t.from, strength: t.strength, target: t.target, site: t.site, sighted: w2.day, arrives: t.arrives, role: partOf(w2), fed: 0, men: 0, hidden: false, water: false, stores: false, stalls: false, gate: null, line: false, home: false, away: false, shelter: false, told: null, did: [], owed: 0, over: null };
-    if (inTown(w2, you(w2))) put(w2, "raid", Math.max(w2.day + 2, t.arrives - 2), ctx);
+    if (inTown(w2, you(w2))) put2(w2, "raid", Math.max(w2.day + 2, t.arrives - 2), ctx);
   } else if (g.raid.arrives - w2.day === 1 && inTown(w2, you(w2))) {
     closeParts(w2);
     g.raid.role = partOf(w2);
-    put(w2, "raid-gate", g.raid.arrives, ctx);
+    put2(w2, "raid-gate", g.raid.arrives, ctx);
   }
 }
-function put(w2, kind3, due, ctx) {
+function put2(w2, kind3, due, ctx) {
   const r = gov(w2).raid, role4 = r.role, pay5 = kind3 === "raid-gate" && bought(w2);
   if (pay5 && role4 !== "quaestor" || !listFor(role4, kind3 === "raid" ? 0 : 1).length) return;
   const c3 = ctx.open(kind3, { role: role4, foe: r.kind, man: leaderMan(w2), pay: pay5 });
@@ -58216,10 +66283,10 @@ function menAgainst(w2, t) {
   const r = w2.settlement.realm, field3 = t?.target === "estate", part2 = Object.fromEntries(defenceParts(w2, t)), sworn = 12 * w2.peers.towns.filter((n2) => n2.pact > w2.day && n2.mood === "well").length, sally = t?.sally ?? 0;
   const muster = [["muster", t?.prepared === "muster" ? Math.min(60, Math.max(20, Math.floor(w2.baseLabor / 5))) : 0, "militia"], ["friends", t?.prepared === "allies" ? 30 : 0, "ally"], ["sally", sally, "sally"]];
   if (w2.constitution) {
-    const own3 = raidArms(w2, t);
-    if (own3.men) muster.push(["yours", own3.men, "militia"]);
-    if (own3.fewer) {
-      for (const m of muster) if (m[0] === "muster" && m[1]) m[1] = Math.max(5, m[1] - own3.fewer);
+    const own4 = raidArms(w2, t);
+    if (own4.men) muster.push(["yours", own4.men, "militia"]);
+    if (own4.fewer) {
+      for (const m of muster) if (m[0] === "muster" && m[1]) m[1] = Math.max(5, m[1] - own4.fewer);
     }
   }
   const all2 = (field3 ? muster : [
@@ -58241,8 +66308,8 @@ function menAgainst(w2, t) {
   return reach2 === 100 ? all2 : all2.map(([id2, n2, arms2]) => [id2, id2 === "yours" ? n2 : Math.max(1, Math.floor(n2 * reach2 / 100)), arms2]);
 }
 function defenders(w2, t) {
-  const own3 = raidArms(w2, t), watch = w2.civic?.watch, sum3 = (arm) => menAgainst(w2, t).reduce((n2, [, men3, as]) => n2 + (as === arm ? men3 : 0), 0);
-  return { garrison: sum3("garrison"), militia: sum3("militia"), ally: sum3("ally"), sally: sum3("sally"), arms: Math.min(10, Math.floor(publicStock(w2, "arms") / 30)) + Math.max(-8, Math.min(8, Math.trunc(((watch?.morale ?? 60) - 60) / 5))) + own3.arms, barred: own3.barred ?? (alarm(w2, t) || t.prepared !== "none"), walls: Math.min(5, working(w2, ["wall"])), reserve: watch?.formation === "reserve" };
+  const own4 = raidArms(w2, t), watch = w2.civic?.watch, sum3 = (arm) => menAgainst(w2, t).reduce((n2, [, men3, as]) => n2 + (as === arm ? men3 : 0), 0);
+  return { garrison: sum3("garrison"), militia: sum3("militia"), ally: sum3("ally"), sally: sum3("sally"), arms: Math.min(10, Math.floor(publicStock(w2, "arms") / 30)) + Math.max(-8, Math.min(8, Math.trunc(((watch?.morale ?? 60) - 60) / 5))) + own4.arms, barred: own4.barred ?? (alarm(w2, t) || t.prepared !== "none"), walls: Math.min(5, working(w2, ["wall"])), reserve: watch?.formation === "reserve" };
 }
 function ashore(w2, list4, ground2) {
   const { map } = w2, open9 = list4.filter((p2) => {
@@ -58260,12 +66327,12 @@ function sitesOf2(w2, t, role4, from, ground2) {
     const [kind3, worth3] = kinds2[role4(p2)], [x, y] = centre(p2);
     return { x, y, tile: p2.id, kind: kind3, worth: sheltered && kind3 === "cattle" ? 1 : worth3, d: Math.abs(x - from[0]) + Math.abs(y - from[1]) };
   }).sort((a, b) => a.d - b.d || a.tile - b.tile);
-  const most = list4.map(({ d, ...p2 }) => p2);
+  const most2 = list4.map(({ d, ...p2 }) => p2);
   if (w2.constitution && t.kind === "pirates") {
-    const shore = ashore(w2, most, ground2);
+    const shore = ashore(w2, most2, ground2);
     if (shore.length) return shore;
   }
-  return most.slice(0, t.kind === "pirates" ? 10 : 24);
+  return most2.slice(0, t.kind === "pirates" ? 10 : 24);
 }
 function comingFrom(w2, t, ground2, aim4) {
   const { W: W2, H, kind: kind3, inside } = ground2, map = w2.map, target = near6(ground2, ...aim4), dist = field2({ ground: ground2 }, "town", [Math.floor(target[1] / CELL) * W2 + Math.floor(target[0] / CELL)]), good = (c3) => dist[c3] < 1e9 && kind3[c3] === 0, built2 = [];
@@ -58318,7 +66385,7 @@ var grounds = /* @__PURE__ */ new WeakMap();
 function groundFor(w2) {
   const role4 = roles(w2), key2 = `${w2.day}/${w2.journal.length}/${w2.battles.gates.map((g) => g.gate)}`, held = grounds.get(w2.map);
   if (held?.key === key2) return held.ground;
-  const ground2 = groundOf(w2.map, placeOf(w2), role4, w2.battles.gates.map((g) => g.gate));
+  const ground2 = groundOf2(w2.map, placeOf(w2), role4, w2.battles.gates.map((g) => g.gate));
   grounds.set(w2.map, { key: key2, ground: ground2 });
   return ground2;
 }
@@ -58384,7 +66451,7 @@ var pursue = Object.freeze({
     ctx.refresh();
   }
 });
-var mend = Object.freeze({
+var mend2 = Object.freeze({
   syntax: (c3) => keys(c3, 2) && Number.isSafeInteger(c3.gate) && c3.gate >= 0 && c3.gate < 64,
   issue: (w2, c3) => !w2.battles?.gates.some((g) => g.gate === c3.gate) ? "That gate is sound." : !w2.authority.construct ? notYours(w2, "works") ?? "Your office cannot order public works." : w2.timber < GATE2.timber || w2.treasury < GATE2.coins ? `New gates need ${GATE2.timber} timber and ${GATE2.coins} coins.` : "",
   run(w2, c3, ctx) {
@@ -58514,647 +66581,6 @@ function validateBattles(w2, must, record7) {
     record7(l, "day where kind won foe town fallen burnt");
     must(int10(l.day, 0, w2.day) && ["town", "coast", "estate", "camp"].includes(l.where) && Object.hasOwn(THREAT_NAMES, l.kind) && typeof l.won === "boolean" && int10(l.foe, 0, 500) && int10(l.town, 0, 1e3) && Array.isArray(l.fallen) && l.fallen.length <= 60 && l.fallen.every((f) => Array.isArray(f) && f.length === 3 && int10(f[0], 0, 1e5) && int10(f[1], 0, 1e5) && int10(f[2], 0, 1)) && Array.isArray(l.burnt) && l.burnt.length <= 24 && l.burnt.every((i) => int10(i, 0, w2.map.tiles.length - 1)), "last battle");
   } else must(b.last === null, "last battle");
-}
-
-// src/inscriptions.js
-var INSCRIPTION_LIMIT = 60;
-var CIVIC = /* @__PURE__ */ new Set(["well", "granary", "market", "temple", "forum", "harbor", "tower", "cistern", "baths", "theatre", "monument", "shrine", "comitium", "basilica", "macellum", "bridge", "curia", "wall", "emporium", "warehouse"]);
-function letBy(w2, type2, tile) {
-  const contract = w2.constitution.contracts.findLast((x) => x.tile === tile && x.building === type2 && x.man);
-  if (contract) return contract.by;
-  const acts = Object.values(w2.constitution.offices).flat().flatMap((h) => h.acts.filter((a) => a.affair === "works" && a.act === type2).map((a) => ({ day: a.day, who: h.holder })));
-  return acts.sort((a, b) => b.day - a.day)[0]?.who ?? actorFor(w2, affairs(w2).works.carryOut);
-}
-function signsAs(w2, person2) {
-  const { carryOut, propose: propose2, decide } = affairs(w2).works, held = officesOf(w2, person2), id2 = [...carryOut, ...propose2, ...decide].find((x) => held.includes(x)) ?? held[0];
-  return id2 ? officeDef(w2, id2).title.text ?? null : null;
-}
-function inscribe(w2, type2, role4, tile) {
-  const r = w2.settlement?.realm;
-  if (!r || !CIVIC.has(role4)) return;
-  if (w2.constitution) {
-    const who2 = letBy(w2, type2, tile);
-    r.inscriptions.push({ day: w2.day, type: type2, tile, names: personOf(w2, who2) ? [nameOf(w2, who2)] : [], title: who2 === null ? null : signsAs(w2, who2), council: affairs(w2).works.decide.includes("council"), approved: null });
-  } else r.inscriptions.push({ day: w2.day, type: type2, tile, names: magistrates(w2).map((id2) => w2.society.actors.find((a) => a.id === id2)?.name).filter(Boolean) });
-  if (r.inscriptions.length > INSCRIPTION_LIMIT) r.inscriptions.shift();
-}
-function approve(w2, contract) {
-  const x = w2.settlement?.realm?.inscriptions.findLast((i) => i.tile === contract.tile && i.type === contract.building);
-  if (!x || x.approved !== null) return;
-  const works4 = rights(w2, contract.by, "works"), who2 = works4.carry || works4.alone ? contract.by : actorFor(w2, affairs(w2).works.carryOut) ?? contract.by;
-  if (personOf(w2, who2)) x.approved = nameOf(w2, who2);
-}
-function validateInscriptions(w2, requireState4, int10, buildings) {
-  const list4 = w2.settlement.realm.inscriptions, keys3 = (o2) => Object.keys(o2).sort().join(), name6 = (n2) => typeof n2 === "string" && n2.length <= 60;
-  requireState4(Array.isArray(list4) && list4.length <= INSCRIPTION_LIMIT && list4.every((x, i) => (keys3(x) === "day,names,tile,type" || keys3(x) === "approved,council,day,names,tile,title,type" && typeof x.council === "boolean" && [x.title, x.approved].every((v2) => v2 === null || name6(v2))) && int10(x.day, 0, w2.day) && (!i || x.day >= list4[i - 1].day) && Object.hasOwn(buildings, x.type) && int10(x.tile, 0, w2.map.tiles.length - 1) && Array.isArray(x.names) && x.names.length <= 2 && x.names.every(name6)), "inscriptions");
-}
-
-// src/polity/plans.js
-var away = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-var NEVER = /* @__PURE__ */ new Set(["road", "bridge", "arch", "ludus", "necropolis"]);
-var NEIGHBOURS = 3;
-var houses = (w2) => {
-  const defs = getBuildings(w2);
-  return builtTiles(w2).filter((t) => functioning(t) && defs[t.building.type]?.role === "housing");
-};
-function sites2(w2, roles2, coins, promised2 = /* @__PURE__ */ new Set()) {
-  const defs = getBuildings(w2), tendered = new Map(openContracts(w2).map((x) => [x.tile, x.building])), kindOn = (t) => t.building?.type ?? tendered.get(t.id), occupied2 = tendered.size ? w2.map.tiles.filter(kindOn) : builtTiles(w2), standing3 = Map.groupBy(occupied2, kindOn), homes2 = houses(w2), centre2 = occupied2.find((t) => t.building?.type === "forum") ?? w2.map.tiles[Math.floor(w2.map.tiles.length / 2)];
-  const without = (building) => {
-    const group3 = reachOf(defs[building]) && serviceGroup(defs[building].role);
-    if (!group3) return null;
-    const there = occupied2.filter((t) => group3.includes(defs[kindOn(t)]?.role));
-    return homes2.filter((h) => !there.some((t) => away(t, h) <= reachOf(defs[kindOn(t)])));
-  };
-  const types2 = Object.keys(defs).filter((k) => defs[k].placeable && !NEVER.has(k) && roles2.includes(defs[k].role) && defs[k].cost <= coins && !(yearNow(w2) > defs[k].fromYearBCE)).map((building) => ({ building, bare: without(building), have: standing3.get(building)?.length ?? 0 })).filter((x) => ONCE.includes(x.building) ? !x.have && !hasOne(w2, x.building) : x.bare ? x.bare.length : x.have <= w2.population / 400).sort((a, b) => !!a.have - !!b.have || defs[a.building].cost - defs[b.building].cost || a.building.localeCompare(b.building));
-  if (!types2.length) return [];
-  const { width, height: height2, tiles: tiles2 } = w2.map, plots = [];
-  for (let y = Math.max(0, centre2.y - 13); y <= Math.min(height2 - 1, centre2.y + 13); y++)
-    for (let x = Math.max(0, centre2.x - 13); x <= Math.min(width - 1, centre2.x + 13); x++) {
-      const t = tiles2[y * width + x];
-      if (t.owner === "public" && !t.building && !t.road && !promised2.has(t.id)) plots.push(t);
-    }
-  plots.sort((a, b) => Math.hypot(a.x - centre2.x, a.y - centre2.y) - Math.hypot(b.x - centre2.x, b.y - centre2.y) || a.id - b.id);
-  if (plots.length > 120) plots.length = 120;
-  const choices = [];
-  for (const { building, bare: bare2 } of types2) {
-    const reach2 = reachOf(defs[building]), least = defs[building].role === "shrine" ? NEIGHBOURS : 1, same = standing3.get(building) ?? [];
-    const ranked = [];
-    for (const t of plots) {
-      let served = 0;
-      if (bare2) {
-        for (const h of bare2) if (away(t, h) <= reach2) served++;
-        if (served < least || same.some((h) => away(h, t) <= reach2)) continue;
-      }
-      ranked.push({ tile: t.id, served });
-    }
-    if (ranked.length) choices.push({ building, plots: ranked.sort((a, b) => b.served - a.served) });
-    if (choices.length === 3) break;
-  }
-  return choices;
-}
-var mendable = (w2, roles2, below = 85) => {
-  const defs = getBuildings(w2);
-  return builtTiles(w2).filter((t) => t.building && t.owner === "public" && !t.building.private && t.building.progress === 100 && t.building.condition < below && defs[t.building.type]?.placeable && roles2.includes(defs[t.building.type].role)).sort((a, b) => a.building.condition - b.building.condition || a.id - b.id)[0] ?? null;
-};
-var mendCost = (w2, t) => Math.max(10, Math.ceil(getBuildings(w2)[t.building.type].cost * (100 - t.building.condition) / 200));
-var mendDays = (t) => 6 + Math.ceil((100 - t.building.condition) / 4);
-var street = (w2) => missingStreet(w2.map, houses(w2).map((t) => t.id));
-
-// src/polity/petitions.js
-var outside = (w2, id2) => bodyDef(w2, id2)?.kind === "outside" || isOffice(w2, id2) && holdersOf(w2, id2).some((h) => personOf(w2, h.holder)?.roles.includes("roman"));
-var pleads = (w2, affair) => table(w2, affair).length > affairs(w2)[affair].decide.length && affairs(w2)[affair].decide.some((id2) => outside(w2, id2));
-var letFromRome = (w2, affair) => {
-  const { carryOut } = affairs(w2)[affair];
-  return carryOut.length > 0 && carryOut.every((id2) => bodyDef(w2, id2)?.kind === "outside");
-};
-var GRANT = 80;
-var PRICE = 54;
-var KINDS3 = ["gift", "service", "delay", "friend"];
-var LETTER = 14;
-function hear(w2, m, man3) {
-  const { influence: influence2, friends } = w2.settlement.realm.rome, by = personOf(w2, m.proposer), friend3 = m.patron === void 0 ? null : friends[m.patron], liked = man3 ? Math.trunc(tie(man3, by?.household) / 2) + 12 : Math.trunc(Math.max(...friends.map((f) => f.favour)) / 2);
-  const score = PURPOSES[m.terms.purpose].need(w2) * 2 + influence2 + liked + (w2.constitution.service - 50) + (friend3 ? LETTER + Math.trunc(friend3.favour / 3) : 0) - (m.budget * 2 > w2.treasury ? 25 : 0) + roll(w2, `plea-${m.id}`, w2.day, 41);
-  return score >= GRANT ? "grant" : score >= PRICE ? "price" : "silence";
-}
-var seat = (w2, id2) => isOffice(w2, id2) ? holdersOf(w2, id2)[0]?.holder ?? "" : `year-${Math.floor(w2.day / YEAR)}`;
-function plead(w2, m, id2, ctx) {
-  const plea = m.plea, man3 = isOffice(w2, id2) ? personOf(w2, seat(w2, id2)) : null;
-  if (plea?.state === "met") {
-    m.plea = null;
-    return "yes";
-  }
-  if (plea?.state === "left") {
-    m.plea = null;
-    return "no";
-  }
-  if (plea?.state === "named") return w2.day - plea.day > 30 ? "no" : "wait";
-  if (plea?.state === "promised") {
-    if (w2.day < plea.until) return "wait";
-    m.plea = null;
-    if (plea.written || seat(w2, id2) === plea.by || roll(w2, "remembers", m.id, 100) < 30) return "yes";
-    delete m.request;
-    delete m.sent;
-    if (ofYours(w2, m)) ctx.report("politics", "Nobody knows of any promise", `${man3 ? `${man3.name} has gone through his predecessor\u2019s tablets` : "There are other magistrates this year, and they have asked the clerks"}. ${PURPOSES[m.terms.purpose].name}: it is put to them as if for the first time.`, "significant");
-  }
-  return "hear";
-}
-var ofYours = (w2, m) => m.proposer === you(w2) || m.asked === you(w2);
-function named(w2, m, id2, ctx) {
-  const man3 = isOffice(w2, id2) ? personOf(w2, seat(w2, id2)) : null, kind3 = KINDS3[roll(w2, `price-${m.id}`, w2.day, KINDS3.length)];
-  if (ofYours(w2, m) && inTown(w2, you(w2))) {
-    if (ctx.open("roman-price", { motion: m.id, kind: kind3, man: man3?.id ?? null })) m.plea = { state: "named", kind: kind3, day: w2.day, by: seat(w2, id2) };
-    return "wait";
-  }
-  return roll(w2, `settled-${m.id}`, w2.day, 100) < 60 ? "yes" : "no";
-}
-var motionOf = (w2, c3) => w2.constitution.motions.find((m) => m.id === c3.data.motion) ?? null;
-function answerPrice(w2, c3, state, { written = false } = {}) {
-  const m = motionOf(w2, c3);
-  if (!m?.plea) return;
-  m.plea = state === "promised" ? { state, until: w2.day + 150 + roll(w2, "promise-day", m.id, 60), by: m.plea.by, written } : { ...m.plea, state };
-  m.day = w2.day;
-  if (state === "met" && c3.data.kind === "friend") m.friend = true;
-}
-var PRICE_WORDS = Object.freeze({
-  gift: { title: () => "What he admired", text: (w2, c3) => `${he2(w2, c3)} has said nothing about the petition. ${c3.data.man ? "At your table he asked twice where the silver cup came from, the one with the vine." : "Their clerk writes how much everybody at Rome admires the oil of the coast. He writes it twice."}` },
-  service: { title: () => "Six boats", text: (w2, c3) => `${he2(w2, c3)} would like to see it done. There is only this: a house at Rome is being furnished, and the furniture is lying on the quay, and it rains.` },
-  delay: { title: () => "After the vote", text: (w2, c3) => `${he2(w2, c3)} is for it with all his heart. But not before the vote at Rome, when people look at every coin. Afterwards, certainly.` },
-  friend: { title: () => "A man who builds", text: (w2, c3) => `${he2(w2, c3)} knows somebody who could do it. He is a freedman of the house, very experienced, and he happens to be in town.` }
-});
-var he2 = (w2, c3) => c3.data.man ? who(w2, c3, "man") : "The magistrate";
-var met = (w2, c3) => answerPrice(w2, c3, "met");
-var left = (w2, c3) => answerPrice(w2, c3, "left");
-var PRICE_OPTIONS = Object.freeze({
-  gift: [o("send", "Send it to him \xB7 60", "It is unpacked before the messenger has gone.", { family: 60, effect: (w2, c3) => {
-    met(w2, c3);
-    w2.constitution.gifts++;
-  } }), o("half", "Send something smaller \xB7 20", "He thanks you, and turns it over to look at the bottom.", { family: 20, effect: (w2, c3) => {
-    if (roll(w2, "half", c3.data.motion, 100) < 50) met(w2, c3);
-    else left(w2, c3);
-  } }), o("not", "Say that it was your father\u2019s", "\u201COf course,\u201D he says. The petition is not mentioned again.", { fair: 1, effect: left })],
-  service: [o("boats", "Lend him your boatmen for a week \xB7 30", "They bring it all up the river, and a dog that nobody had mentioned.", { family: 30, leans: { freed: -4, labourers: -4 }, effect: met }), o("hire", "Hire six boats for him \xB7 55", "The men are paid, and nobody has to thank anybody.", { family: 55, leans: { freed: 6, traders: 4 }, effect: met }), o("not", "Say that the boats are carrying salt", "So they are. The furniture lies there until the autumn.", { leans: { freed: 4 }, effect: left })],
-  delay: [o("trust", "Take his word for it", "He gives you his hand on it. It is a warm, dry hand.", { effect: (w2, c3) => answerPrice(w2, c3, "promised") }), o("written", "Ask for a line to his successor \xB7 25", "The clerk writes it. The clerk wants something for it.", { family: 25, effect: (w2, c3) => answerPrice(w2, c3, "promised", { written: true }) }), o("not", "Say that it is wanted now", "He is sorry. He is sorry for a long time, and then he has an appointment.", { effect: left })],
-  friend: [o("take", "Let the freedman have it", "He has brought his drawings with him. They are of another town.", { leans: { traders: -8, smallholders: -2 }, effect: met }), o("watch", "Take him, and have somebody look at his mortar \xB7 25", "He says that he has nothing against it, and looks as if he had.", { family: 25, leans: { traders: -4 }, effect: (w2, c3) => {
-    met(w2, c3);
-    const m = motionOf(w2, c3);
-    if (m) m.friend = false;
-  } }), o("not", "Say that bids are taken in the open", "The bidders of the town hear of it, and greet you for a week.", { fair: 1, leans: { traders: 10 }, effect: left })]
-});
-var PETITION_MATTERS = {
-  "roman-price": { affair: "house", afterwards: true, opens: () => false, days: 14, place: "Your desk", source: "Invented. That Romans in office took presents from those they governed was complained of in the senate in 171, from the provinces (Livy 43.2).", title: (w2, c3) => PRICE_WORDS[c3.data.kind].title(w2, c3), text: (w2, c3) => {
-    const m = motionOf(w2, c3);
-    return `${PRICE_WORDS[c3.data.kind].text(w2, c3)}${m ? ` It is about this: ${lower(PURPOSES[m.terms.purpose].name)}.` : ""}`;
-  }, fallback: "He hears nothing from you, and you hear nothing from him.", close: (w2, c3) => {
-    if (!c3.outcome) left(w2, c3);
-  }, options: (w2, c3) => PRICE_OPTIONS[c3.data.kind] }
-};
-var COOL = 90;
-var SPENT = 10;
-var PATRON_ORDER = Object.freeze({
-  /** Only where a Roman decides, and only if the friend thinks well enough of you. */
-  issue(w2, c3, no2, putIssue) {
-    const p2 = PURPOSES[c3.purpose], f = w2.settlement.realm.rome.friends[c3.friend], { decide } = affairs(w2)[p2.affair];
-    if (!decide.some((id2) => outside(w2, id2))) return no2("NO_OFFICE", "This is not settled at Rome. A friend there can do nothing for it.");
-    if (!affairs(w2)[p2.affair].propose.length) return no2("NO_OFFICE", "Nobody in this town may ask for this.");
-    if (!inTown(w2, you(w2))) return no2("NOT_PRESENT", "You are away from the town.");
-    if (w2.constitution.asked?.[`friend-${c3.friend}`] > w2.day - COOL) return no2("BLOCKED", `${f.name} had a letter from you not long ago.`);
-    return f.favour < 20 ? no2("FAVOUR", `${f.name} would not know what to say about you. He must think better of you first.`) : putIssue();
-  },
-  /** He takes it straight to whoever decides. Those who should have been asked first notice it. */
-  run(w2, c3, ctx, put5) {
-    const f = w2.settlement.realm.rome.friends[c3.friend];
-    (w2.constitution.asked ??= {})[`friend-${c3.friend}`] = w2.day;
-    f.favour = fit(f.favour - SPENT, 0, 100);
-    const m = put5({ patron: c3.friend });
-    if (rights(w2, you(w2), PURPOSES[c3.purpose].affair).propose && pleads(w2, PURPOSES[c3.purpose].affair)) because(w2, "you went to Rome over the heads of the others", () => {
-      for (const p2 of councillors(w2)) if (p2.id !== you(w2)) changeTie(p2, HOUSE, -3);
-    });
-    return m;
-  }
-});
-function tableMonth(w2, ctx, put5) {
-  const g = w2.constitution, open9 = Object.keys(PURPOSES).filter((id2) => pleads(w2, PURPOSES[id2].affair));
-  if (!open9.length) return;
-  for (const { id: id2 } of open9.map((id3) => ({ id: id3, need: PURPOSES[id3].need(w2) })).filter((x) => x.need >= 6 && x.id !== "running" && (x.id !== "streets" || street(w2).length) && w2.day >= (g.tried[`table-${x.id}`] ?? -YEAR) + 200).sort((a, b) => b.need - a.need || a.id.localeCompare(b.id))) {
-    const p2 = PURPOSES[id2], who2 = councillors(w2).filter((x) => x.id !== you(w2) && inTown(w2, x.id)).sort((a, b) => (p2.wanted[b.interest] ?? 0) - (p2.wanted[a.interest] ?? 0) || b.standing - a.standing || a.id.localeCompare(b.id))[0];
-    if (!who2 || w2.treasury < p2.budget) continue;
-    if (put5(who2.id, id2)) {
-      g.tried[`table-${id2}`] = w2.day;
-      return;
-    }
-  }
-}
-
-// src/polity/jobs.js
-var STONE = Object.freeze({ good: { cost: 38, risk: 2 }, near: { cost: 26, risk: 30 }, poor: { cost: 14, risk: 88 } });
-var GANG = Object.freeze({ own: { cost: 8, pace: 165 }, hired: { cost: 32, pace: 120 }, double: { cost: 48, pace: 70 } });
-var SURETY = 10;
-function mayBid(w2, x) {
-  if (x.state !== "called") return "The bids have been opened.";
-  const r = rights(w2, you(w2), "works");
-  if (x.by === you(w2) || r.carry || r.alone || r.decides) return "You would be letting it to yourself.";
-  if (yourOffices(w2).some((id2) => affairs(w2).spend.carryOut.includes(id2) || affairs(w2).spend.decide.includes(id2))) return "You pay out the town\u2019s money, and would be paying yourself.";
-  return x.offer ? "Your bid has been handed in." : "";
-}
-var fronts = (w2) => w2.people.filter((p2) => p2.household === HOUSE && p2.sex === "m" && p2.condition !== "enslaved" && inTown(w2, p2.id) && w2.day - p2.born >= 17 * 360 && (p2.id === you(w2) || p2.condition === "freed" || p2.roles.includes("kin")));
-var sureties = (w2) => w2.people.filter((p2) => p2.household !== HOUSE && p2.sex === "m" && !p2.roles.includes("roman") && p2.where === "town" && tie(p2, HOUSE) >= SURETY).sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id));
-var estimate = (w2, x) => ({ worth: worth(w2, x), well: Math.ceil(worth(w2, x) * (STONE.good.cost + GANG.hired.cost) / 100), days: 12 + Math.ceil(getBuildings(w2)[x.building].days * 3 / 2) });
-var BID_ORDER = Object.freeze({
-  parts: () => 1,
-  syntax: (c3, keys3, int10) => keys3(c3, 6) && int10(c3.contract, 0, 1e9) && int10(c3.price, 1, 1e5) && int10(c3.days, 5, 720) && typeof c3.person === "string" && c3.person.length < 20 && typeof c3.surety === "string" && c3.surety.length < 20,
-  issue(w2, c3, no2) {
-    const x = contractOf(w2, c3.contract);
-    if (!x) return no2("NOT_ASKED", "Nobody is asking for bids on that.");
-    const why2 = mayBid(w2, x);
-    if (why2) return no2(x.state !== "called" || x.offer ? "BLOCKED" : "SUBJECT", why2);
-    if (!inTown(w2, you(w2))) return no2("NOT_PRESENT", "Bids are handed in at the forum.");
-    if (!fronts(w2).some((p2) => p2.id === c3.person)) return no2("PEOPLE", "He cannot put his name to a contract.");
-    if (c3.surety && !sureties(w2).some((p2) => p2.id === c3.surety)) return no2("TRUST", "He would not stand surety for you.");
-    return c3.price > room(w2, x) ? no2("OVER_BUDGET", `The decree has ${room(w2, x)} coins for it, and everybody knows it.`) : null;
-  },
-  run(w2, c3, ctx) {
-    const x = contractOf(w2, c3.contract);
-    x.offer = { person: c3.person, price: c3.price, days: c3.days, surety: c3.surety || null };
-    if (c3.surety) owe(w2, you(w2), c3.surety, "support", { due: w2.day + 400 });
-    ctx.report("construction", `Your bid is in: ${thing(w2, x)}`, `${c3.price} coins, ${c3.days} days${c3.person === you(w2) ? "" : `, in the name of ${nameOf(w2, c3.person)}`}. ${c3.surety ? `${nameOf(w2, c3.surety)} stands surety for you.` : "Your own land is the surety."} The seals are broken on the next market day.`);
-  }
-});
-function contractInHand(w2, ctx) {
-  if (!recordOf(w2).duties.some((d) => /contract/i.test(d.name)) || !letFromRome(w2, "works")) return;
-  const purpose = "trade", { budget, days: days2 } = PURPOSES[purpose], works4 = ["landing", "harbor", "warehouse"], decree2 = { id: w2.constitution.nextDecree++, caseId: null, affair: "works", proposer: you(w2), decidedBy: [...affairs(w2).works.decide], terms: { purpose, place: null, limit: 0, used: 0 }, budget: budget * 2, spent: 0, until: days2, closed: false, fund: "public", rebate: 1 };
-  w2.constitution.decrees.push(decree2);
-  const site = siteFor(w2, you(w2), works4, budget, ctx, null, OUTSIDE);
-  if (!site) {
-    decree2.closed = true;
-    return;
-  }
-  tender(w2, affairs(w2).works.carryOut[0], site, decree2, ctx);
-  const x = w2.constitution.contracts.at(-1);
-  x.bids = [{ person: you(w2), price: Math.ceil(worth(w2, x) * 115 / 100), days: estimate(w2, x).days, surety: sureties(w2)[0]?.id ?? null, flaw: false }];
-  award(w2, x, 0, ctx);
-}
-function begin(w2, x, b, ctx) {
-  x.job = { front: b.person, surety: b.surety, stone: null, gang: null, spent: 0, trouble: false, laid: 0 };
-  x.flaw = false;
-  ctx.report("construction", `Your house has the contract: ${thing(w2, x)}`, `${x.price} coins, to be ready by ${dayText(w2, x.due)}. ${x.paid} are counted out to you today, and the rest when it is approved.`, "significant");
-  ctx.open("job", { contract: x.id });
-}
-var part = (w2, x, pct) => Math.ceil(worth(w2, x) * pct / 100);
-function spend(w2, x, coins, ctx) {
-  if (coins <= 0) return;
-  x.job.spent += coins;
-  ctx.pay(w2, coins);
-  w2.cohorts[2].wealth += Math.floor(coins / 2);
-  w2.cohorts[0].wealth += Math.floor(coins / 4);
-}
-var daily = (w2, x) => x.job.gang ? Math.ceil(1e5 / (getBuildings(w2)[x.building].days * GANG[x.job.gang].pace)) : 0;
-function work3(w2, x, b, ctx) {
-  if (!x.job.trouble && b.progress >= 35 && ctx.open("job-trouble", { contract: x.id, mishap: roll(w2, "mishap", x.id, MISHAPS.length) })) x.job.trouble = true;
-  x.job.laid = Math.min(1e3, x.job.laid + daily(w2, x));
-  return Math.floor(b.required * x.job.laid / 1e3);
-}
-function forfeit(w2, x, ctx) {
-  const fine = Math.ceil(x.paid / 2), s = personOf(w2, x.job.surety), me3 = personOf(w2, you(w2));
-  x.state = "void";
-  w2.treasury += fine;
-  because(w2, "your house did not finish what it had contracted for", () => {
-    me3.standing = fit(me3.standing - 6, 0, 100);
-    if (s) changeTie(s, HOUSE, -35);
-  });
-  if (!s) ctx.pay(w2, fine);
-  ctx.report("construction", `The contract is taken from you: ${thing(w2, x)}`, s ? `${s.name} has paid ${fine} coins for your promise. He has brought the receipt, and laid it on your table without sitting down.` : `${fine} coins are to be paid back. Somebody has been to look at your land.`, "urgent");
-}
-var jobOf = (w2, c3) => contractOf(w2, c3.data.contract);
-var named2 = (w2, c3) => {
-  const x = jobOf(w2, c3);
-  return x ? thing(w2, x) : "work";
-};
-function inspect2(w2, x, look3, ctx) {
-  const judge2 = personOf(w2, x.by), eye = 40 + Math.trunc((judge2?.skills.building ?? 40) / 3) + (judge2?.traits.includes("honest") ? 15 : 0) + look3;
-  if (x.flaw && roll(w2, "inspected", x.id, 100) < eye) {
-    const again = part(w2, x, 18);
-    because(w2, `the ${thing(w2, x)} had to be done again`, () => {
-      const me3 = personOf(w2, you(w2));
-      me3.standing = fit(me3.standing - 3, 0, 100);
-    });
-    spend(w2, x, again, ctx);
-    sendBack(w2, x);
-    ctx.report("construction", `Sent back: the ${thing(w2, x)}`, `A piece of the edge has come away in his hand. He gives it to you. It is to be done again at your cost, and ${again} coins go into it.`, "significant");
-    return;
-  }
-  because(w2, `the ${thing(w2, x)} that your house built was approved`, () => {
-    const me3 = personOf(w2, you(w2));
-    me3.standing = fit(me3.standing + (x.late ? 0 : 2), 0, 100);
-    if (judge2) changeTie(judge2, HOUSE, 5);
-  });
-  settle2(w2, x, x.late ? 90 : 100, ctx);
-}
-var SOURCE = "The form follows the wall contract of Puteoli, 105 BCE (CIL X 1781): sureties, half in advance, lime and stone laid down in the text, half on approval by former magistrates. Everything else is invented.";
-var MISHAPS = [
-  { title: "Rain in the trench", text: "It has rained for four days. The lime is under a cloth, the men are under the cloth as well, and there is a frog in the footing.", options: [["wait", "Let it dry", "Nobody is glad to be sent home without pay.", { days: 12 }], ["bail", "Have them bail, and burn wood in the trench", "It smokes for two days. Then it is dry enough.", { cost: 8 }], ["on", "Go on, wet as it is", "The mortar takes a long time, and then it looks like any other.", { flaw: 55 }]] },
-  { title: "Somebody lies here", text: "A foot down there is a jar with ashes in it, and a small lamp. The men have put their tools away, and are looking at you.", options: [["rite", "Have the rite done, and move the jar", "A pig, a priest, and a day. The men dig again.", { cost: 6, days: 2 }], ["round", "Build round it", "It costs a corner. Nobody will ever know why the wall steps back there.", { cost: 9 }], ["quiet", "Cover it, and say nothing", "One of the men has said something.", { name: -2 }]] },
-  { title: "The lime has not come", text: "The burner says that the cart has broken. The carter says that nobody has given him any lime.", options: [["buy", "Buy what the next man has", "He knows why you have come, and asks accordingly.", { cost: 10 }], ["wait", "Wait for it", "It comes after nine days, on the same cart.", { days: 9 }], ["clay", "Use clay where nobody sees it", "The foreman does it, and does not look at you while he does.", { flaw: 60 }]] },
-  { title: "A man under a stone", text: "A block has slipped. His leg is broken below the knee. His wife is there already, and two of his children.", options: [["doctor", "Send for the doctor, and pay him until he walks", "He comes back to work before he should, because you did.", { cost: 5, name: 2 }], ["home", "Have him carried home", "They carry him on a door. The others work on, and do not talk.", { name: -2 }], ["help", "Give his wife his wages for the year", "She counts it twice, because she thinks that it is a mistake.", { cost: 9, name: 3 }]] }
-];
-var mishap2 = (c3) => MISHAPS[c3.data.mishap] ?? MISHAPS[0];
-function mend2(w2, c3, more, ctx) {
-  const x = jobOf(w2, c3);
-  if (!x?.job) return;
-  spend(w2, x, part(w2, x, more.cost ?? 0), ctx);
-  if (more.days) x.job.laid = Math.max(0, x.job.laid - more.days * daily(w2, x));
-  if (more.flaw && roll(w2, "mishap-flaw", x.id, 100) < more.flaw) x.flaw = true;
-  if (more.name) {
-    const me3 = personOf(w2, you(w2));
-    me3.standing = fit(me3.standing + more.name, 0, 100);
-  }
-}
-var costs = (w2, c3, pct) => {
-  const x = jobOf(w2, c3);
-  return x ? part(w2, x, pct) : 0;
-};
-var JOB_MATTERS = {
-  job: { affair: "house", afterwards: true, opens: () => false, place: "The site", source: SOURCE, close: (w2, c3, ctx) => {
-    const x = jobOf(w2, c3);
-    if (!x?.job) return;
-    if (!x.job.stone) lay(w2, x, "near", ctx);
-    x.job.gang ??= "own";
-  }, steps: [
-    {
-      days: 8,
-      title: (w2, c3) => `Lime and stone for the ${named2(w2, c3)}`,
-      text: (w2, c3) => `The contract says one part of slaked lime to three of clean sand, and squared stone at the corners. Your foreman has it by heart. He also knows what other people do.`,
-      fallback: "He buys what lies nearest.",
-      options: (w2, c3) => [o("good", "Buy as it is written", "The stones ring when one knocks on them.", { family: costs(w2, c3, STONE.good.cost), effect: (v2, k, ctx) => lay(v2, jobOf(v2, k), "good", ctx, true) }), o("near", "Take what lies near, and the sand from the beach", "It is sand, says the foreman. Whether it is clean is a matter of opinion.", { family: costs(w2, c3, STONE.near.cost), effect: (v2, k, ctx) => lay(v2, jobOf(v2, k), "near", ctx, true) }), o("poor", "Rubble inside, a good face outside", "From the street it is the best wall in the town.", { family: costs(w2, c3, STONE.poor.cost), effect: (v2, k, ctx) => lay(v2, jobOf(v2, k), "poor", ctx, true) })]
-    },
-    {
-      days: 6,
-      title: (w2, c3) => `Hands for the ${named2(w2, c3)}`,
-      text: (w2, c3) => `The day in the contract is ${jobOf(w2, c3)?.due ? dayText(w2, jobOf(w2, c3).due) : "near"}. There are men in the forum every morning who will carry anything for anybody.`,
-      fallback: "Your own people begin by themselves.",
-      options: (w2, c3) => [o("own", "Your own people", "They do it, beside everything else that they do.", { family: costs(w2, c3, GANG.own.cost), effect: hire("own") }), o("hired", "Hire a gang by the day", "Eleven men, and a boy who knows where the water is.", { family: costs(w2, c3, GANG.hired.cost), effect: hire("hired") }), o("double", "Two gangs, one on each side", "They race. The foreman lets them.", { family: costs(w2, c3, GANG.double.cost), effect: hire("double") })]
-    }
-  ] },
-  "job-trouble": {
-    affair: "house",
-    afterwards: true,
-    opens: () => false,
-    days: 6,
-    place: "The site",
-    source: SOURCE,
-    title: (w2, c3) => mishap2(c3).title,
-    text: (w2, c3) => mishap2(c3).text,
-    fallback: "The foreman does what he thinks best, and the men take their time over it.",
-    close: (w2, c3, ctx) => {
-      if (!c3.outcome) mend2(w2, c3, { days: 8 }, ctx);
-    },
-    options: (w2, c3) => mishap2(c3).options.map(([id2, label, after2, more]) => o(id2, label, after2, { ...more.cost ? { family: costs(w2, c3, more.cost) } : {}, effect: (v2, k, ctx) => mend2(v2, k, more, { ...ctx, pay: () => {
-    } }) }))
-  },
-  "job-shown": {
-    affair: "house",
-    afterwards: true,
-    opens: () => false,
-    days: 8,
-    place: "The site",
-    source: SOURCE,
-    title: (w2, c3) => `They come to look at the ${named2(w2, c3)}`,
-    text: (w2, c3) => `${jobOf(w2, c3)?.by && personOf(w2, jobOf(w2, c3).by) ? nameOf(w2, jobOf(w2, c3).by) : "A man from Rome"} has brought a plumb line and two old men who have been magistrates. The second half is in a bag, and the bag is under the clerk\u2019s arm.`,
-    fallback: "They look at it without you.",
-    facts: (w2, c3) => [{ claim: jobOf(w2, c3)?.flaw ? "By the north corner the mortar can be scraped out with a fingernail. Nobody has stood there yet." : "You have scratched at it yourself, all the way round, before they came.", seen: true }],
-    close: (w2, c3, ctx) => {
-      const x = jobOf(w2, c3);
-      if (x?.state === "shown") inspect2(w2, x, 0, ctx);
-    },
-    options: [
-      o("round", "Walk round it with them", "You talk about the drains, and about somebody else\u2019s wall.", { effect: (w2, c3, ctx) => judged(w2, c3, -15, ctx) }),
-      o("alone", "Leave them alone with it", "You wait at the well. It takes longer than you had thought.", { effect: (w2, c3, ctx) => judged(w2, c3, 10, ctx) }),
-      o("say", "Say yourself what is weak", "They look at each other. One of them puts the plumb line away.", { fair: 1, effect: (w2, c3, ctx) => {
-        const x = jobOf(w2, c3);
-        if (!x) return;
-        if (x.flaw) {
-          x.flaw = false;
-          spend(w2, x, part(w2, x, 10), ctx);
-        }
-        const j = personOf(w2, x.by);
-        if (j) changeTie(j, HOUSE, 6);
-        judged(w2, c3, 0, ctx);
-      } })
-    ]
-  }
-};
-function judged(w2, c3, look3, ctx) {
-  const x = jobOf(w2, c3);
-  if (x?.state === "shown") inspect2(w2, x, look3, ctx);
-}
-function lay(w2, x, stone, ctx, paid2 = false) {
-  if (!x?.job) return;
-  const coins = part(w2, x, STONE[stone].cost);
-  x.job.stone = stone;
-  if (paid2) {
-    x.job.spent += coins;
-    w2.cohorts[2].wealth += Math.floor(coins / 2);
-  } else spend(w2, x, coins, ctx);
-  if (roll(w2, "stone", x.id, 100) < STONE[stone].risk) x.flaw = true;
-}
-function hire(gang) {
-  return (w2, c3) => {
-    const x = jobOf(w2, c3);
-    if (!x?.job) return;
-    const coins = part(w2, x, GANG[gang].cost);
-    x.job.gang = gang;
-    x.job.spent += coins;
-    w2.cohorts[0].wealth += Math.floor(coins / 2);
-  };
-}
-function validateJob(x, must, record7, int10) {
-  if (x.offer !== null) {
-    record7(x.offer, "person price days surety");
-    must(int10(x.offer.price, 1, 1e5) && int10(x.offer.days, 5, 720), "offer");
-  }
-  if (x.job !== null) {
-    record7(x.job, "front surety stone gang spent trouble laid");
-    must((x.job.stone === null || Object.hasOwn(STONE, x.job.stone)) && (x.job.gang === null || Object.hasOwn(GANG, x.job.gang)) && int10(x.job.spent, 0, 1e6) && int10(x.job.laid, 0, 1e3) && typeof x.job.trouble === "boolean", "job");
-  }
-}
-
-// src/polity/contracts.js
-var LEAST = 60;
-var KEPT3 = 24;
-var CALL = 6;
-var ALONE = /* @__PURE__ */ new Set(["road", "bridge"]);
-var works = (w2) => w2.constitution.contracts;
-var contractOf = (w2, id2) => works(w2).find((x) => x.id === id2) ?? null;
-var running = (x) => !["done", "void"].includes(x.state);
-var openContracts = (w2) => works(w2).filter(running);
-var thing = (w2, x) => lower(getBuildings(w2)[x.building].name);
-function contractable(w2, c3, decree2) {
-  const d = c3.type === "build" && getBuildings(w2)[c3.building];
-  return !!d && !!decree2 && decree2.fund === "public" && d.cost >= LEAST && !ALONE.has(d.role) && recordOf(w2).status !== "command-post";
-}
-function lacking(w2, building) {
-  const d = getBuildings(w2)[building], need = { ...d.materials };
-  need.timber = (need.timber ?? 0) + d.timber;
-  need.stone = (need.stone ?? 0) + d.stone;
-  return Object.entries(need).map(([good, q]) => [good, q - publicStock(w2, good)]).filter(([, q]) => q > 0);
-}
-var loads2 = (list4) => list4.reduce((n2, [, q]) => n2 + q, 0);
-function supplied(w2, building, run) {
-  const list4 = lacking(w2, building), put5 = (sign) => {
-    for (const [good, q] of list4) (Object.hasOwn(w2.inventory, good) ? w2.inventory : w2)[good] += sign * q;
-  };
-  put5(1);
-  try {
-    return run();
-  } finally {
-    put5(-1);
-  }
-}
-var hopeless = (w2, decree2) => works(w2).filter((x) => x.decree === decree2.id && x.state === "void").length >= 2;
-var tendering = (w2, decree2) => openContracts(w2).some((x) => x.decree === decree2.id && ["called", "bidding"].includes(x.state));
-function tender(w2, person2, c3, decree2, ctx) {
-  const x = { id: w2.constitution.nextContract++, decree: decree2.id, building: c3.building, tile: c3.tile, by: person2, called: w2.day, state: "called", bids: [], man: null, price: 0, paid: 0, due: null, late: false, flaw: false, cracks: null, brings: loads2(lacking(w2, c3.building)), offer: null, job: null };
-  works(w2).push(x);
-  while (works(w2).length > KEPT3) {
-    const i = works(w2).findIndex((y) => !running(y));
-    if (i < 0) break;
-    works(w2).splice(i, 1);
-  }
-  if (!mayBid(w2, x)) ctx.report("construction", `Work to be had: ${thing(w2, x)}`, `The crier reads the terms: half in advance against sureties, half when it is approved. Sealed bids are taken until about ${dayText(w2, w2.day + CALL + 1)}.`, "significant");
-  else if (person2 === you(w2) || rights(w2, you(w2), "works").carry) ctx.report("construction", `A contract is announced: ${thing(w2, x)}`, "The crier reads the terms: half in advance against sureties, half when it is approved. Bids are taken in about a week.");
-  return { ok: true, tender: x.id };
-}
-var worth = (w2, x) => getBuildings(w2)[x.building].cost + x.brings;
-function bidders(w2, x) {
-  const base2 = worth(w2, x), most = room(w2, x), days2 = getBuildings(w2)[x.building].days, busy = new Set(openContracts(w2).map((y) => y.man)), key2 = `bid-${x.id}`;
-  const pool = w2.people.filter((p2) => p2.sex === "m" && p2.household !== HOUSE && !p2.roles.includes("roman") && !p2.roles.includes("household") && !busy.has(p2.id) && ["traders", "freed", "landed", "old", "smallholders"].includes(p2.interest)).sort((a, b) => b.skills.building + roll(w2, key2, b.id, 40) - a.skills.building - roll(w2, key2, a.id, 40) || a.id.localeCompare(b.id));
-  const bids = pool.slice(0, 2 + roll(w2, key2, "n", 2)).map((p2, i) => {
-    const pct = Math.min(82 + roll(w2, `${key2}-price`, i, 48), Math.max(82, Math.floor(most * 100 / base2))), risk2 = 52 - (pct - 82) - Math.trunc(p2.skills.building / 3) + (p2.traits.includes("greedy") ? 18 : 0) - (p2.traits.includes("honest") ? 25 : 0);
-    return { person: p2.id, price: Math.ceil(base2 * pct / 100), days: 12 + Math.ceil(days2 * (120 + roll(w2, `${key2}-days`, i, 80)) / 100), surety: w2.people.filter((q) => q.id !== p2.id && !q.roles.includes("roman") && q.household !== HOUSE)[roll(w2, `${key2}-surety`, i, Math.max(1, w2.people.length - 12))]?.id ?? null, flaw: roll(w2, `${key2}-flaw`, i, 100) < risk2 };
-  });
-  if (x.offer && personOf(w2, x.offer.person)) bids.push({ ...x.offer, flaw: false });
-  return bids;
-}
-var decreeOf = (w2, x) => w2.constitution.decrees.find((d) => d.id === x.decree) ?? null;
-var room = (w2, x) => {
-  const d = decreeOf(w2, x);
-  return d ? Math.max(0, d.budget - d.spent) : 0;
-};
-var put2 = (d, coins) => {
-  d.spent = Math.max(0, d.spent + coins);
-  d.budget = Math.max(d.budget, d.spent);
-};
-function liking(man3, judge2) {
-  const kind3 = man3?.interest ?? "traders", out = { [kind3]: 4 };
-  if (judge2) out[judge2.interest] = (out[judge2.interest] ?? 0) + Math.trunc(tie(judge2, man3?.household) / 8);
-  return out;
-}
-var bidOptions = (w2, c3) => {
-  const x = contractOf(w2, c3.data.contract), judge2 = personOf(w2, c3.owner);
-  return !x ? [] : x.bids.map((b, i) => ({ b, i })).filter(({ b }) => b.price <= room(w2, x)).map(({ b, i }) => ({ id: `bid-${i}`, label: `${nameOf(w2, b.person)} \xB7 ${tally(b.price, "coins")} in all`, text: `Ready in ${tally(b.days, "days")}${x.brings ? `, and he brings ${tally(x.brings, "loads")} of timber and stone himself` : ""}. ${b.surety ? `${nameOf(w2, b.surety)} stands surety.` : "He pledges his own land."}`, weight: b.price, leans: liking(personOf(w2, b.person), judge2), fair: 0, effect: (v2, k, ctx) => award(v2, x, i, ctx) }));
-};
-function award(w2, x, i, ctx) {
-  const b = x.bids[i], d = decreeOf(w2, x), man3 = personOf(w2, b.person), site = w2.map.tiles[x.tile], chest2 = w2.treasury, spent = d?.spent ?? 0;
-  const bring2 = lacking(w2, x.building);
-  for (const [good, q] of bring2) changePublic(w2, good, q);
-  const rome3 = letFromRome(w2, "works");
-  if (!rome3 && !rights(w2, x.by, "works").carry && !rights(w2, x.by, "works").alone) x.by = actorFor(w2, affairs(w2).works.carryOut) ?? x.by;
-  const done = d && !d.closed && man3 && !site.building ? ctx.act(w2, x.by, { type: "build", tile: x.tile, building: x.building }, rome3 ? OUTSIDE : void 0, true) : { ok: false };
-  if (!done.ok) {
-    for (const [good, q] of bring2) changePublic(w2, good, -q);
-    x.state = "void";
-    ctx.report("construction", `No contract for the ${thing(w2, x)}`, `${done.message ?? "The site or the money is gone."} The bidders go home.`);
-    return;
-  }
-  for (const [good, q] of bring2) produceCommodity(w2, good, q);
-  w2.treasury = chest2;
-  d.spent = spent;
-  const first = Math.min(w2.treasury, Math.ceil(b.price / 2));
-  w2.treasury -= first;
-  put2(d, b.price);
-  const mine = man3.household === HOUSE;
-  if (mine) ctx.pay(w2, -first);
-  else w2.cohorts[2].wealth += Math.floor(first / 2);
-  Object.assign(x, { state: "running", man: b.person, price: b.price, paid: first, due: w2.day + b.days, flaw: b.flaw });
-  if (x.offer) {
-    if (!mine) ctx.report("construction", `Not to your house: ${thing(w2, x)}`, `${man3.name} has it, for ${b.price} coins. You had asked ${x.offer.price}.`, "significant");
-    x.offer = null;
-  }
-  if (mine) {
-    begin(w2, x, b, ctx);
-    return;
-  }
-  changeTie(man3, personOf(w2, x.by)?.household, 6);
-  ctx.report("construction", `${man3.name} has the contract`, `The ${thing(w2, x)}, for ${tally(b.price, "coins")}, by ${dayText(w2, x.due)}. ${first} are paid over today.`);
-}
-function settle2(w2, x, share4, ctx) {
-  const d = decreeOf(w2, x), rest = x.price - x.paid, due = Math.floor(rest * share4 / 100), paid2 = Math.min(w2.treasury, due);
-  w2.treasury -= paid2;
-  x.paid += paid2;
-  if (x.job) ctx.pay(w2, -paid2);
-  else w2.cohorts[2].wealth += Math.floor(paid2 / 2);
-  if (d) put2(d, paid2 - rest);
-  const man3 = personOf(w2, x.man);
-  if (paid2 < due && man3) {
-    changeTie(man3, personOf(w2, x.by)?.household, -15);
-    ctx.report("economy", `${man3.name} is not paid in full`, `The chest is ${tally(due - paid2, "coins")} short of what was promised him.`, "significant");
-  }
-  if (x.job) ctx.report("construction", `The account is closed: ${thing(w2, x)}`, `${x.paid} coins came in, ${x.job.spent} went out. ${x.paid > x.job.spent ? `${x.paid - x.job.spent} stay with your house.` : x.paid < x.job.spent ? `Your house has put in ${x.job.spent - x.paid} of its own.` : "It has cost you nothing but the summer."}`, "significant");
-  x.state = "done";
-  approve(w2, x);
-  if (x.flaw) x.cracks = w2.day + 200 + roll(w2, "cracks", x.id, 300);
-}
-function sendBack(w2, x) {
-  const t = w2.map.tiles[x.tile], sound = !x.flaw;
-  x.flaw = false;
-  x.state = "mending";
-  x.due = w2.day + 24;
-  if (t.building) {
-    t.building.condition = 100;
-    touchHousing(w2);
-  }
-  return sound;
-}
-function awardedAtRome(w2, x, ctx) {
-  const d = decreeOf(w2, x), base2 = worth(w2, x);
-  if (d?.friend) x.bids = x.bids.slice(0, 1).map((b) => ({ ...b, price: Math.max(b.price, Math.min(room(w2, x), Math.ceil(base2 * 118 / 100))), flaw: roll(w2, "friend-flaw", x.id, 100) < 60 }));
-  const i = x.bids.map((b, k) => ({ b, k })).filter(({ b }) => b.price <= room(w2, x)).sort((a, b) => a.b.price - b.b.price || a.k - b.k)[0]?.k;
-  if (i === void 0) {
-    x.state = "void";
-    return;
-  }
-  award(w2, x, i, ctx);
-}
-function contractsDay(w2, ctx) {
-  for (const x of works(w2)) {
-    const b = w2.map.tiles[x.tile].building, standing3 = b?.type === x.building;
-    if (x.state === "called" && w2.day >= x.called + CALL && w2.day % 8 === 0) {
-      x.bids = bidders(w2, x);
-      if (letFromRome(w2, "works")) awardedAtRome(w2, x, ctx);
-      else if (ctx.open("letting", { contract: x.id })) x.state = "bidding";
-    } else if (x.state === "bidding" && !w2.desk.cases.some((c3) => c3.kind === "letting" && c3.state !== "settled" && c3.data.contract === x.id)) x.state = "void";
-    else if (x.state === "running") {
-      if (!standing3) {
-        x.state = "void";
-        const d = decreeOf(w2, x);
-        if (d) put2(d, x.paid - x.price);
-        continue;
-      }
-      if (b.progress < 100) {
-        b.work = x.job ? Math.min(b.required, work3(w2, x, b, ctx)) : Math.max(b.work, Math.min(b.required - 1, b.work + 3));
-        if (b.work >= b.required) b.work = b.required - 1;
-        b.progress = Math.min(99, Math.floor(b.work * 100 / b.required));
-        if (w2.day > x.due && !x.late) {
-          x.late = true;
-          if (x.job) ctx.report("construction", `You are late: ${thing(w2, x)}`, "The day that stands in the contract has passed. A tenth of the second half is forfeit, and those who stood surety have been to ask.", "significant");
-          else if (x.by === you(w2)) ctx.report("construction", `The ${thing(w2, x)} is late`, `${nameOf(w2, x.man)} blames the rain. A tenth of the second half is forfeit.`);
-        }
-        if (x.job && w2.day > x.due + 90) forfeit(w2, x, ctx);
-      } else if (x.job) {
-        if (ctx.open("job-shown", { contract: x.id })) x.state = "shown";
-      } else if (letFromRome(w2, "works")) {
-        if (x.flaw && roll(w2, "seen-at-rome", x.id, 100) < 45) sendBack(w2, x);
-        else settle2(w2, x, x.late ? 90 : 100, ctx);
-      } else if (ctx.open("approval", { contract: x.id })) x.state = "shown";
-    } else if (x.state === "shown" && !w2.desk.cases.some((c3) => ["approval", "job-shown"].includes(c3.kind) && c3.state !== "settled" && c3.data.contract === x.id)) settle2(w2, x, x.late ? 90 : 100, ctx);
-    else if (x.state === "mending" && w2.day >= x.due) settle2(w2, x, 90, ctx);
-    else if (x.cracks !== null && w2.day >= x.cracks) {
-      x.cracks = null;
-      if (!standing3) continue;
-      b.condition = Math.min(b.condition, 40);
-      touchBuilt(w2);
-      const man3 = personOf(w2, x.man), judge2 = personOf(w2, x.by);
-      if (judge2) judge2.standing = fit(judge2.standing - 2, 0, 100);
-      ctx.report("construction", `The ${thing(w2, x)} has cracked`, `${man3?.name ?? "The contractor"} built it, and ${nameOf(w2, x.by)} approved it. The mortar was poor from the first day.`, "significant");
-    }
-  }
-}
-function validateContracts(w2, must, record7, int10) {
-  must(Array.isArray(works(w2)) && works(w2).length <= KEPT3 * 2, "contracts");
-  for (const x of works(w2)) {
-    record7(x, "id decree building tile by called state bids man price paid due late flaw cracks brings offer job");
-    must(Object.hasOwn(getBuildings(w2), x.building) && int10(x.tile, 0, w2.map.tiles.length - 1) && int10(x.price, 0, 1e6) && int10(x.brings, 0, 1e5) && int10(x.paid, 0, x.price) && ["called", "bidding", "running", "shown", "mending", "done", "void"].includes(x.state) && x.bids.length <= 4, "contract");
-    validateJob(x, must, record7, int10);
-  }
 }
 
 // src/polity/said.js
@@ -59794,6 +67220,21 @@ var SAID = Object.freeze({
   "petition/open-sinope/share": "The Greek treasurer counts his half, looks up, and moves his chair a little nearer.",
   "petition/open-sinope/colony": "They sign it in two languages, and it means nearly the same in both.",
   "petition/open-sinope/conquest": "\u201CWe have been taken before,\u201D their spokesman says. \u201CWe are still here.\u201D",
+  "petition/open-luna/winter": "They come down at the first frost. They have been counting too, and they make it fewer of you than you do.",
+  "petition/open-luna/watch": "The watchmen report fog, a deer, and fog.",
+  "petition/open-luna/sons": "The youngest asks whether the sea is always there.",
+  "petition/open-copia/keep": "An old man touches the corner of his house as he goes in. He has been doing it for sixty years.",
+  "petition/open-copia/exchange": "She counts the money twice, and takes the door with her.",
+  "petition/open-copia/claim": "In the morning seven houses are open and swept, and there is nobody in them.",
+  "petition/open-turris/caesar": "The answer comes by return of ship. It has your name in it, spelt almost right.",
+  "petition/open-turris/both": "The skipper weighs the two letters in his hand. \u201CSame length,\u201D he says.",
+  "petition/open-turris/corn": "The corn goes. Months later a baker sends his thanks. He is the only one who does.",
+  "petition/open-buthrotum/read": "He reads it in Latin and again in Greek. Somebody\u2019s child has learnt it by heart and corrects him.",
+  "petition/open-buthrotum/charter": "Theirs is the older, and has the better lettering. Yours is longer.",
+  "petition/open-buthrotum/seize": "The carpenter who took it down is asked to make the next one. He charges the usual price.",
+  "petition/open-aleria/graze": "The horn goes, one long and two short. Four hundred heads come up. Not one of yours does.",
+  "petition/open-aleria/wax": "It smells of box, and the honey left in it is bitter. The clerk has tried some.",
+  "petition/open-aleria/drive": "Your men have found a horn as well. The sheep look up, think about it, and go on eating.",
   "petition/open-lugdunum/accept": "A man of Vienna sells you back your own cooking pot. You both pretend not to know it.",
   "petition/open-lugdunum/compensation": "The cattle come across the bridge, each with a number on its flank.",
   "petition/open-lugdunum/plancus": "They bow lower when they hear the name. One of them asks where he is just now.",
@@ -60045,10 +67486,10 @@ function reckoned(w2, purse5, run) {
 }
 var listed2 = (names2) => names2.length > 1 ? `${names2.slice(0, -1).join(", ")} and ${names2.at(-1)}` : names2[0];
 function heard(w2, moved, who2) {
-  const by = words2(w2, who2), own3 = moved.get(who2) ?? 0, others = [...moved].filter(([id2, n2]) => id2 !== who2 && Math.abs(n2) >= 3 && personOf(w2, id2)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]) || a[0].localeCompare(b[0])), named4 = (sign) => others.filter(([, n2]) => Math.sign(n2) === sign).slice(0, 2).map(([id2]) => nameOf(w2, id2));
+  const by = words2(w2, who2), own4 = moved.get(who2) ?? 0, others = [...moved].filter(([id2, n2]) => id2 !== who2 && Math.abs(n2) >= 3 && personOf(w2, id2)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]) || a[0].localeCompare(b[0])), named4 = (sign) => others.filter(([, n2]) => Math.sign(n2) === sign).slice(0, 2).map(([id2]) => nameOf(w2, id2));
   const glad = named4(1), cross = named4(-1), name6 = moved.get("name") ?? 0, rome3 = (moved.get("rome") ?? 0) + (moved.get("patron") ?? 0) + (moved.get("service") ?? 0);
   return [
-    Math.abs(own3) >= 4 && (own3 > 0 ? `${by.He} thinks better of you for it.` : `${by.He} will not forget it.`),
+    Math.abs(own4) >= 4 && (own4 > 0 ? `${by.He} thinks better of you for it.` : `${by.He} will not forget it.`),
     glad.length && `${listed2(glad)} ${glad.length > 1 ? "have" : "has"} heard of it and ${glad.length > 1 ? "are" : "is"} pleased.`,
     cross.length && `${listed2(cross)} ${cross.length > 1 ? "have" : "has"} heard of it${glad.length ? " too" : ""}, and ${cross.length > 1 ? "are" : "is"} not.`.replace(glad.length ? /$^/ : / and (is|are) not\./, " and $1 displeased."),
     name6 && (Math.abs(name6) < 3 ? `Your name ${name6 > 0 ? "gains" : "loses"} a little by it.` : Math.abs(name6) < 6 ? name6 > 0 ? "People speak better of you for it." : "People speak worse of you for it." : name6 > 0 ? "The whole town speaks well of you for it." : "The whole town talks about it, and not kindly."),
@@ -60073,8 +67514,8 @@ function speaker(w2, c3, leans) {
   }, man3 = [c3.data.man, c3.petitioner, ...c3.witnesses].find(fits2);
   if (man3) return { who: man3, teller: false };
   if (c3.affair === "house" || c3.affair === "social") return { who: (w2.people.find((p2) => p2.household === HOUSE && p2.roles.includes("steward")) ?? w2.people.find((p2) => p2.household === HOUSE && p2.id !== you(w2)))?.id ?? null, teller: true };
-  const most = Object.entries(leans ?? {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]) || a[0].localeCompare(b[0]))[0]?.[0], here = (p2) => p2.where === "town" && !officesOf(w2, p2.id).length;
-  return { who: pick(w2, `heard-${c3.id}-${c3.step}`, (p2) => here(p2) && (!most || p2.interest === most)) ?? pick(w2, `heard-${c3.id}-${c3.step}`, here), teller: true };
+  const most2 = Object.entries(leans ?? {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]) || a[0].localeCompare(b[0]))[0]?.[0], here = (p2) => p2.where === "town" && !officesOf(w2, p2.id).length;
+  return { who: pick(w2, `heard-${c3.id}-${c3.step}`, (p2) => here(p2) && (!most2 || p2.interest === most2)) ?? pick(w2, `heard-${c3.id}-${c3.step}`, here), teller: true };
 }
 function remembers(w2, id2) {
   const r = reasonsFor(w2, id2, w2.day - 2 * YEAR).find((r2) => Math.abs(r2.n) >= 8 && r2.day < w2.day && !/^“?(The month|A month)/.test(r2.why));
@@ -60090,9 +67531,9 @@ function hearing(w2, c3, { title: title2, option: option3, by, delegated: delega
     if (man3) return (moved) => record4(w2, { title: title2, did: option3.label.split(" \xB7 ")[0], by, mine: mine && !delegated2, who: man3.id, said: fresh(w2, man3, HIRED, null, words2(w2, man3.id)), heard: mine && !delegated2 ? heard(w2, moved, man3.id) : taken(option3.leans, support2) });
   }
   const step3 = c3.data.stage ?? c3.step ?? 0, text6 = wordsFor(c3.kind, step3, option3.id, { petition: petition2, site: street2 ? c3.data.site : null, side: street2 ? option3.id === "first" ? "people" : "council" : null, text: option3.after ?? "" }), did = option3.label.split(" \xB7 ")[0];
-  const told3 = option3.narrated && option3.after && text6 !== option3.after ? `${option3.after} ` : "", said = told3 + (text6 ?? PLAIN[roll(w2, "plain-answer", c3.opened + step3, PLAIN.length)]), judge2 = ownerName(w2, by), crowd4 = taken(option3.leans, support2), own3 = mine && !delegated2;
-  const past = own3 && who2 && !teller ? remembers(w2, who2) : "";
-  return (moved) => record4(w2, own3 ? { title: title2, did, who: who2, teller, said: fill(said, { ...p2, answer: lower(did).replace(/^./, (x) => upper(x)) }) + past, heard: heard(w2, moved, who2) } : { title: title2, did, by, mine: false, who: hand ?? (mine ? who2 : personOf(w2, by)?.id ?? who2), said: `${mine ? "It was settled for you" : `${upper(judge2)} ${many(judge2) ? "have" : "has"} settled it`}: \u201C${did}\u201D.${text6 && !/\byou(r|rs|rself)?\b/i.test(text6) ? ` ${fill(text6, p2)}` : ""}`, heard: crowd4 });
+  const told3 = option3.narrated && option3.after && text6 !== option3.after ? `${option3.after} ` : "", said = told3 + (text6 ?? PLAIN[roll(w2, "plain-answer", c3.opened + step3, PLAIN.length)]), judge2 = ownerName(w2, by), crowd4 = taken(option3.leans, support2), own4 = mine && !delegated2;
+  const past = own4 && who2 && !teller ? remembers(w2, who2) : "";
+  return (moved) => record4(w2, own4 ? { title: title2, did, who: who2, teller, said: fill(said, { ...p2, answer: lower(did).replace(/^./, (x) => upper(x)) }) + past, heard: heard(w2, moved, who2) } : { title: title2, did, by, mine: false, who: hand ?? (mine ? who2 : personOf(w2, by)?.id ?? who2), said: `${mine ? "It was settled for you" : `${upper(judge2)} ${many(judge2) ? "have" : "has"} settled it`}: \u201C${did}\u201D.${text6 && !/\byou(r|rs|rself)?\b/i.test(text6) ? ` ${fill(text6, p2)}` : ""}`, heard: crowd4 });
 }
 var temper = (p2) => p2.traits[0] in WON ? p2.traits[0] : "careful";
 var TEMPERS = Object.keys(WON);
@@ -60113,10 +67554,10 @@ function ground(w2, p2, m, against2) {
   if (against2) return (x.wanted[p2.interest] ?? 0) > 5 ? "gain" : "needed";
   return m.fund !== "family" && m.budget > w2.treasury ? "money" : (x.wanted[p2.interest] ?? 0) < 0 ? "loss" : proposer && tie(p2, proposer.household) < -10 ? "man" : m.fund !== "family" && m.budget * 3 > w2.treasury ? "dear" : p2.traits.includes("stubborn") ? "stubborn" : "other";
 }
-function persuaded(w2, p2, m, { how, against: against2, before: before2, after: after2, returned }) {
-  const by = words2(w2, p2.id), g = { ...by, chest: String(w2.treasury), sum: String(m.budget), proposer: m.proposer === you(w2) ? "you" : nameOf(w2, m.proposer), kind: INTERESTS[p2.interest] }, with_ = after2 > 0;
+function persuaded(w2, p2, m, { how, against: against2, before: before2, after: after3, returned }) {
+  const by = words2(w2, p2.id), g = { ...by, chest: String(w2.treasury), sum: String(m.budget), proposer: m.proposer === you(w2) ? "you" : nameOf(w2, m.proposer), kind: INTERESTS[p2.interest] }, with_ = after3 > 0;
   const said = returned ? fresh(w2, p2, GIFT, 2, g) : how === "gift" ? fresh(w2, p2, GIFT, with_ ? 0 : 1, g) : how === "promise" ? fresh(w2, p2, PROMISE, with_ ? 0 : 1, g) : how === "favour" ? fill(FAVOUR[with_ ? 0 : 1], g) : with_ ? fresh(w2, p2, WON, before2 > 0 ? 1 : 0, g) : fill(REFUSED_WORD[ground(w2, p2, m, against2)], g);
-  const verdict2 = with_ ? before2 > 0 ? how === "reason" && !against2 ? ` ${by.He} wants ${VIEWS[m.terms.purpose][2]} as much as you do.` : "" : ` ${by.He} is with you now.` : after2 === before2 ? "" : ` ${by.He} is not with you.`, past = with_ ? "" : instead2(w2, p2, m.terms.purpose);
+  const verdict2 = with_ ? before2 > 0 ? how === "reason" && !against2 ? ` ${by.He} wants ${VIEWS[m.terms.purpose][2]} as much as you do.` : "" : ` ${by.He} is with you now.` : after3 === before2 ? "" : ` ${by.He} is not with you.`, past = with_ ? "" : instead2(w2, p2, m.terms.purpose);
   return { said: `${said}${verdict2}${past}` };
 }
 function canvassed(w2, p2, { how, won, returned, office, man: man3 }) {
@@ -60184,22 +67625,25 @@ function journeyDays(w2, body) {
   const def2 = bodyDef(w2, body);
   return def2 && body !== "roman-senate" && recordOf(w2).status !== "latin-colony" && recordOf(w2).status !== "roman-colony" ? 6 : Math.max(1, gov3(w2).romeDays);
 }
-var alreadyPut = (w2, purpose, gift = false) => gov3(w2).motions.some((m) => m.terms.purpose === purpose) || !gift && openDecrees(w2, PURPOSES[purpose].affair, purpose).some((d) => d.until - w2.day > 60 && left2(d).coins * 3 > d.budget);
+function alreadyPut(w2, purpose, gift = false, place5 = null) {
+  const same = (x) => x.terms.purpose === purpose && (purpose !== "yards" || !x.terms.place === !place5);
+  return gov3(w2).motions.some(same) || !gift && openDecrees(w2, PURPOSES[purpose].affair).some((d) => same(d) && d.until - w2.day > 60 && left2(d).coins * 3 > d.budget);
+}
 var GIVEN = /* @__PURE__ */ new Set(["spend", "works", "market", "alarm", "rites"]);
-function proposalIssue(w2, person2, { purpose, budget, limit, fund }) {
+function proposalIssue(w2, person2, { purpose, budget, limit, fund, place: place5 }) {
   const p2 = PURPOSES[purpose];
   if (!p2) return no("MALFORMED", "Nobody has heard of such a proposal.");
   const r = rights(w2, person2, p2.affair), gift = fund === "family" && GIVEN.has(p2.affair);
   if (!r.propose && !(gift && personOf(w2, person2)?.roles.includes("council"))) return no("NO_OFFICE", `${affairs(w2)[p2.affair].propose.length ? `Only ${affairs(w2)[p2.affair].propose.map((x) => withArticle(titleIn(w2, x))).join(" or ")} may propose this.${instead(w2, p2.affair)}` : "Nobody in this town may propose this."}`);
   if (!affairs(w2)[p2.affair].decide.length) return no("NO_OFFICE", "Nobody settles this affair here.");
   if (!inTown(w2, person2)) return no("NOT_PRESENT", "A proposal is made in person.");
-  if (alreadyPut(w2, purpose, gift)) return no("BLOCKED", "This has been put already.");
+  if (alreadyPut(w2, purpose, gift, place5)) return no("BLOCKED", "This has been put already.");
   if (budget > p2.budget * 4 || limit > Math.max(1, p2.grain) * 4) return no("OVER_BUDGET", "No council would hear such a sum.");
   return null;
 }
 var upTo = (w2, affair, fund) => {
-  const [first, ...rest] = table(w2, affair, fund), own3 = bodyDef(w2, first)?.filledBy === "notables";
-  return own3 ? `${theTitle(w2, first)}${rest.length ? ", and from them as a petition to " + whoDecides(w2, affair) : ""}` : whoDecides(w2, affair);
+  const [first, ...rest] = table(w2, affair, fund), own4 = bodyDef(w2, first)?.filledBy === "notables";
+  return own4 ? `${theTitle(w2, first)}${rest.length ? ", and from them as a petition to " + whoDecides(w2, affair) : ""}` : whoDecides(w2, affair);
 };
 function propose(w2, person2, { purpose, budget, limit, days: days2, place: place5 = null, caseId = null, fund = "public" }, ctx, more = {}) {
   const p2 = PURPOSES[purpose], m = { id: gov3(w2).nextMotion++, affair: p2.affair, proposer: person2, terms: { purpose, place: place5, limit, used: 0 }, fund, budget, days: days2, at: 0, day: w2.day + 1, caseId, pledges: {}, ...more };
@@ -60211,11 +67655,6 @@ function propose(w2, person2, { purpose, budget, limit, days: days2, place: plac
   return m;
 }
 var bringers = (w2, affair) => [...new Set(affairs(w2)[affair].propose.flatMap((id2) => isOffice(w2, id2) ? holdersOf(w2, id2).map((h) => h.holder) : bodyDef(w2, id2).kind === "council" && bodyDef(w2, id2).filledBy !== "own-custom" ? councillors(w2).map((p2) => p2.id) : []))].filter((id2) => id2 !== you(w2) && inTown(w2, id2));
-var askedLately = (w2, id2) => gov3(w2).asked?.[id2] > w2.day - 20;
-function inclined(w2, purpose) {
-  const { affair, wanted: wanted2 } = PURPOSES[purpose], will = (p2) => tie(p2, HOUSE) / 2 + (wanted2[p2.interest] ?? 0);
-  return bringers(w2, affair).map((id2) => personOf(w2, id2)).sort((a, b) => askedLately(w2, a.id) - askedLately(w2, b.id) || will(b) - will(a) || a.id.localeCompare(b.id));
-}
 function ask(w2, p2, terms2, ctx) {
   const q = PURPOSES[terms2.purpose], will = (q.wanted[p2.interest] ?? 0) + q.need(w2) + Math.trunc(tie(p2, HOUSE) / 2) + Math.trunc((personOf(w2, you(w2)).skills.speech - 40) / 4) - (terms2.budget > w2.treasury / 2 ? 15 : 0) + roll(w2, `ask-${terms2.purpose}`, w2.day, 15);
   (gov3(w2).asked ??= {})[p2.id] = w2.day;
@@ -60230,7 +67669,7 @@ function ask(w2, p2, terms2, ctx) {
 function wayToPut(w2, terms2) {
   const mine = proposalIssue(w2, you(w2), terms2);
   if (!mine) return { self: true };
-  const through = inclined(w2, terms2.purpose).find((p2) => !askedLately(w2, p2.id) && !proposalIssue(w2, p2.id, terms2));
+  const { affair, wanted: wanted3 } = PURPOSES[terms2.purpose], through = bringers(w2, affair).filter((id2) => !(gov3(w2).asked?.[id2] > w2.day - 20) && !proposalIssue(w2, id2, terms2)).map((id2) => personOf(w2, id2)).sort((a, b) => tie(b, HOUSE) / 2 + (wanted3[b.interest] ?? 0) - tie(a, HOUSE) / 2 - (wanted3[a.interest] ?? 0) || a.id.localeCompare(b.id))[0];
   return through ? { through } : { issue: mine };
 }
 function bring(w2, terms2, ctx) {
@@ -60276,7 +67715,7 @@ function step(w2, m, ctx) {
       const word = petition(w2, m, id2, ctx);
       if (word === "wait") return;
       if (word === "no") {
-        refuse(w2, m, id2, ctx, null, true);
+        refuse2(w2, m, id2, ctx, null, true);
         return;
       }
     } else if (isOffice(w2, id2)) {
@@ -60286,12 +67725,12 @@ function step(w2, m, ctx) {
         if (who2 === you(w2)) {
           if (m.pledges[who2] === void 0) return;
           if (m.pledges[who2] < 0) {
-            refuse(w2, m, id2, ctx);
+            refuse2(w2, m, id2, ctx);
             return;
           }
         } else if (w2.day < m.day) return;
         else if (opinion(w2, personOf(w2, who2), m) <= 0) {
-          refuse(w2, m, id2, ctx);
+          refuse2(w2, m, id2, ctx);
           return;
         }
       }
@@ -60303,14 +67742,14 @@ function step(w2, m, ctx) {
       const q = gov3(w2).requests.find((r) => r.id === m.request);
       if (!q || q.answer === null) return;
       if (q.answer === "no") {
-        refuse(w2, m, id2, ctx);
+        refuse2(w2, m, id2, ctx);
         return;
       }
     } else {
       if (w2.day < m.day || !comitial(w2, w2.day) && ["assembly"].includes(bodyDef(w2, id2).kind)) return;
       const result = vote(w2, m, id2);
       if (!result.passed) {
-        refuse(w2, m, id2, ctx, result);
+        refuse2(w2, m, id2, ctx, result);
         return;
       }
       m.day = w2.day + 1;
@@ -60321,13 +67760,13 @@ function step(w2, m, ctx) {
   decree(w2, m, ctx);
 }
 var inTheStreet = (w2, m) => voicesOn(w2, m, w2.people.filter((p2) => p2.where === "town" && !p2.roles.includes("roman") && (p2.roles.includes("council") || p2.roles.includes("broker"))).map((p2) => ({ person: p2.id, weight: opinion(w2, p2, m) })));
-var yours = ofYours;
-function refuse(w2, m, id2, ctx, result = null, silent = false) {
+var yours2 = ofYours;
+function refuse2(w2, m, id2, ctx, result = null, silent = false) {
   motionOver(w2, m);
   const p2 = PURPOSES[m.terms.purpose];
-  if (yours(w2, m)) voted(w2, m, { passed: false, result, judge: isOffice(w2, id2) ? actorFor(w2, [id2]) ?? id2 : id2, voices: result ? m.voices : inTheStreet(w2, m) });
-  if (yours(w2, m) && silent) ctx.report("politics", `No answer: ${lower(p2.name)}`, `${upper(isOffice(w2, id2) ? nameOf(w2, actorFor(w2, [id2]) ?? id2) : theTitle(w2, id2))} ${isOffice(w2, id2) ? "says" : "say"} nothing about it, and the messenger has stopped asking. Another man will sit there next year. A friend at Rome might be heard sooner, and what you pay for yourself needs no answer.`, "significant");
-  else if (yours(w2, m)) ctx.report("politics", `Refused: ${lower(p2.name)}`, `${upper(theTitle(w2, id2))} will not have it.${result ? ` ${result.against} against, ${result.for} for. ${voices(w2, result, -1)}`.trimEnd() : ""}`, "significant");
+  if (yours2(w2, m)) voted(w2, m, { passed: false, result, judge: isOffice(w2, id2) ? actorFor(w2, [id2]) ?? id2 : id2, voices: result ? m.voices : inTheStreet(w2, m) });
+  if (yours2(w2, m) && silent) ctx.report("politics", `No answer: ${lower(p2.name)}`, `${upper(isOffice(w2, id2) ? nameOf(w2, actorFor(w2, [id2]) ?? id2) : theTitle(w2, id2))} ${isOffice(w2, id2) ? "says" : "say"} nothing about it, and the messenger has stopped asking. Another man will sit there next year. A friend at Rome might be heard sooner, and what you pay for yourself needs no answer.`, "significant");
+  else if (yours2(w2, m)) ctx.report("politics", `Refused: ${lower(p2.name)}`, `${upper(theTitle(w2, id2))} will not have it.${result ? ` ${result.against} against, ${result.for} for. ${voices(w2, result, -1)}`.trimEnd() : ""}`, "significant");
 }
 function voices(w2, result, side2) {
   const names2 = result.names.filter((n2) => n2.side === side2).slice(0, 3).map((n2) => personOf(w2, n2.person)?.name).filter(Boolean);
@@ -60341,7 +67780,7 @@ function decree(w2, m, ctx) {
   drop(gov3(w2).decrees, 64, (x) => x.closed);
   const who2 = affairs(w2)[affair].carryOut.map((x) => theTitle(w2, x)).join(" or ");
   log(w2, proposer, affair, terms2.purpose);
-  if (yours(w2, m)) {
+  if (yours2(w2, m)) {
     deed(w2, `${p2.name}: it was decreed because you ${proposer === you(w2) ? "brought it" : "had it brought"}.`, true, 6 + budget / 60);
     const last7 = table(w2, affair, fund).at(-1);
     voted(w2, m, { passed: true, result: m.last ?? null, judge: isOffice(w2, last7) ? actorFor(w2, [last7]) ?? last7 : last7, voices: m.last ? m.voices : inTheStreet(w2, m) });
@@ -60350,8 +67789,8 @@ function decree(w2, m, ctx) {
   return d;
 }
 function log(w2, person2, affair, act2) {
-  const held = Object.entries(gov3(w2).offices).flatMap(([id2, list4]) => list4.filter((h) => h.holder === person2).map((h) => [id2, h])), { propose: propose2, decide, carryOut } = affairs(w2)[affair], own3 = held.filter(([id2]) => carryOut.includes(id2) || propose2.includes(id2) || decide.includes(id2));
-  for (const [, h] of own3.length ? own3.slice(0, 1) : held) {
+  const held = Object.entries(gov3(w2).offices).flatMap(([id2, list4]) => list4.filter((h) => h.holder === person2).map((h) => [id2, h])), { propose: propose2, decide, carryOut } = affairs(w2)[affair], own4 = held.filter(([id2]) => carryOut.includes(id2) || propose2.includes(id2) || decide.includes(id2));
+  for (const [, h] of own4.length ? own4.slice(0, 1) : held) {
     h.acts.push({ day: w2.day, affair, act: act2 });
     if (h.acts.length > 8) h.acts.splice(3, 1);
   }
@@ -60566,6 +68005,7 @@ function byFamily(w2, ctx, run) {
     if (change3) ctx.pay(w2, -change3);
   }
 }
+var ownPlot = (w2, c3) => gov3(w2).decrees.some((d) => !d.closed && d.terms.purpose === "yards" && d.terms.place?.tile === c3.tile && d.terms.place.building === c3.building);
 function decreeFor(w2, c3, affair) {
   const want = purposeOf(w2, c3);
   let fallback2 = null, running2 = null;
@@ -60573,6 +68013,7 @@ function decreeFor(w2, c3, affair) {
     if (d.closed) continue;
     if (d.affair === "spend" && d.terms.purpose === "running") running2 ??= d;
     if (d.affair !== affair) continue;
+    if (want === "yards" && c3.type === "build" && (d.terms.place ? d.terms.place.tile !== c3.tile || d.terms.place.building !== c3.building : ownPlot(w2, c3))) continue;
     if (d.terms.purpose === want && (d.fund === "public" || d.budget > d.spent || !d.budget)) return d;
     if (d.fund === "public") fallback2 ??= d;
   }
@@ -60661,11 +68102,11 @@ var failure = (code, message) => ({ ok: false, code, message });
 var sum = (a, key2) => a.reduce((n2, x) => n2 + x[key2], 0);
 var actor = (w2, id2) => w2.society.actors.find((a) => a.id === id2);
 var group2 = (w2, id2) => w2.society.groups.find((g) => g.id === id2);
-var memory = (w2, kind3, text6, parties3 = []) => {
+var memory = (w2, kind3, text6, parties2 = []) => {
   const s = w2.society;
-  const m = { id: s.nextMemory++, day: w2.day, kind: kind3, text: text6, parties: [...parties3] };
+  const m = { id: s.nextMemory++, day: w2.day, kind: kind3, text: text6, parties: [...parties2] };
   s.memories.push(m);
-  for (const a of s.actors) if (parties3.includes(a.id) || parties3.includes(a.group)) {
+  for (const a of s.actors) if (parties2.includes(a.id) || parties2.includes(a.group)) {
     a.memories.push(m.id);
     if (a.memories.length > 32) a.memories.shift();
   }
@@ -60970,9 +68411,9 @@ function rankCandidates(w2, office, poll2) {
       factions[f.id] = legalPopulations(w2) ? Math.floor(Math.max(0, preference) * weight / 100) : Math.max(0, preference) * weight;
       votes += factions[f.id];
     }
-    const own3 = h && a.id === s.player;
-    votes += (w2.settlement && a.id === office.holder && !(own3 && runner.id === h.last) ? INCUMBENCY : 0) + (own3 ? standing2(h, runner) : 0) + (h ? houseVotes(w2, a.id) : 0);
-    if (own3 && districtSize(w2) && w2.options.difficulty !== "easy") {
+    const own4 = h && a.id === s.player;
+    votes += (w2.settlement && a.id === office.holder && !(own4 && runner.id === h.last) ? INCUMBENCY : 0) + (own4 ? standing2(h, runner) : 0) + (h ? houseVotes(w2, a.id) : 0);
+    if (own4 && districtSize(w2) && w2.options.difficulty !== "easy") {
       const support2 = w2.factions.find((f) => f.id === "people").support;
       votes -= Math.min(votes, 120, Math.max(0, 60 - support2) * (w2.options.difficulty === "hard" ? 6 : 4));
     }
@@ -61268,8 +68709,8 @@ var civicStatus = (w2) => townOf(w2.options.scenario)?.profile === "latin-colony
 function named3(w2, h, sex) {
   const [, nomen2, cognomen] = player2(w2).name.split(" "), greek3 = greekCity(w2), daughters = Math.min(ORDINALS.length - 1, h.members.filter((m) => m.tie === "daughter").length);
   if (sex === "f") return greek3 ? GREEK_WOMEN[daughters] : nomen2.replace(/us$/, "a") + ORDINALS[daughters];
-  const pool = greek3 ? GREEK_MEN : PRAENOMINA3, taken4 = new Set(h.members.map((m) => m.name.split(" ")[0])), k = roll(w2, "house-name", h.next, pool.length), order = pool.map((_, i) => pool[(k + i) % pool.length]);
-  const first = order.find((p2) => !taken4.has(p2)) ?? order[0];
+  const pool = greek3 ? GREEK_MEN : PRAENOMINA3, taken3 = new Set(h.members.map((m) => m.name.split(" ")[0])), k = roll(w2, "house-name", h.next, pool.length), order = pool.map((_, i) => pool[(k + i) % pool.length]);
+  const first = order.find((p2) => !taken3.has(p2)) ?? order[0];
   return greek3 ? first : [first, nomen2, cognomen].filter(Boolean).join(" ");
 }
 function join(w2, h, tie2, sex, age, served = false, name6 = named3(w2, h, sex)) {
@@ -61680,7 +69121,7 @@ function validateShips(w2, must, record7, int10) {
   }
 }
 function dealersDay(w2) {
-  const offer3 = supply(w2), want = wanted(w2), dealt = w2.constitution.dealt;
+  const offer3 = supply(w2), want = wanted2(w2), dealt = w2.constitution.dealt;
   let left3 = offer3.q;
   for (const c3 of [...w2.cohorts].sort((a, b) => a.food - b.food || a.id - b.id)) {
     if (!left3) break;
@@ -61729,7 +69170,7 @@ var KNOWN = Object.freeze({
   builder: { skill: "building", name: "a builder", text: "You are seen where the cranes are.", wins: { labourers: 6, new: 5, traders: 3 } },
   merchant: { skill: "trade", name: "a man of business", text: "You are seen at the quay and the counters.", wins: { traders: 8, freed: 6 } }
 });
-var BY_AFFAIR = Object.freeze({ lease: "farmer", spend: "merchant", levy: "soldier", alarm: "soldier", justice: "advocate", capital: "advocate", census: "advocate", works: "builder", market: "merchant", coin: "merchant", foreign: "advocate" });
+var BY_AFFAIR = Object.freeze({ lease: "farmer", spend: "farmer", levy: "soldier", alarm: "soldier", justice: "advocate", capital: "advocate", census: "advocate", works: "builder", market: "merchant", coin: "merchant", foreign: "advocate" });
 var ENOUGH2 = 6;
 var MOST = 60;
 var newRenown = () => Object.fromEntries(Object.keys(KNOWN).map((k) => [k, 0]));
@@ -61784,7 +69225,7 @@ var personHeir = (w2) => {
   return h ? personOf(w2, `h${h.id}`) : null;
 };
 var greek = (w2) => recordOf(w2).status === "provincial-city";
-var ITALY2 = (w2) => !abroad(w2) && !greek(w2) && !["tarraco", "palma", "carteia", "carthage", "corinth", "sinope", "narbo", "lugdunum"].includes(w2.geography?.placeId);
+var ITALY2 = (w2) => !abroad(w2) && !greek(w2) && !["tarraco", "palma", "carteia", "carthage", "corinth", "sinope", "narbo", "lugdunum", "turris", "buthrotum", "aleria"].includes(w2.geography?.placeId);
 var RISINGS = Object.freeze([
   { bce: 214, day: 120, title: "Caps of white wool", text: "At Beneventum an army of slaves, bought by the state after Cannae, has beaten Hanno. Their general has freed them all on the field, and they ate their dinner in the street with their heads covered in white.", source: "Livy 24.14\u201316." },
   { bce: 198, day: 95, title: "Chains of ten pounds", text: "At Setia the captives from Africa meant to rise during the games. Now Praeneste too. The praetor has written to all the Latin towns: hostages are to be kept indoors, captives held in the public prison, in irons of ten pounds at least.", source: "Livy 32.26." },
@@ -62004,7 +69445,7 @@ var HOUSE_MATTERS = Object.freeze({
     place: "The crossroads",
     title: (w2, c3) => `${who(w2, c3, "man")} wants to pay for something`,
     data: (w2) => ({ man: w2.constitution.estate.shops.filter((s) => s.worth >= 400).sort((a, b) => b.worth - a.worth)[0]?.person ?? null }),
-    source: "Worked out from Capua and Minturnae, where freedmen appear by name as presidents of cult associations, paying for walls and games (at Capua from 112 or 111). Town office was closed to them, except in some of Caesar\u2019s colonies, as Strabo\u2019s Corinth suggests.",
+    source: "Freedmen appear by name as presidents of cult associations, paying for walls and games at Capua (from 112 or 111) and Minturnae. Town office was closed to them, except in some of Caesar\u2019s colonies, as Strabo\u2019s Corinth suggests.",
     text: () => "The man who used to carry your lamp has more in his strong-box than you have. He cannot sit in the council. He would like to pave the crossroads, and he would like people to be able to read who did it.",
     fallback: "He waits, and is a little less polite.",
     options: [
@@ -62187,7 +69628,7 @@ function countRead(w2, censor, ctx) {
   f.kept = true;
   g.estate.loans = g.estate.loans.filter((l) => l.district !== d.id || d.fields[l.field] !== f);
   name(w2, -14);
-  ctx.report("politics", "A field that nobody had declared", `${c3.name} reads out the boundary stones one by one. The field in ${placeIn(d.name)} is public now, and the whole forum has counted it with him.`, "urgent");
+  ctx.report("politics", "A field that nobody had declared", `${c3.name} reads out the boundary stones one by one. The field in ${d.name} is public now, and the whole forum has counted it with him.`, "urgent");
 }
 
 // src/polity/merchants.js
@@ -62378,9 +69819,9 @@ function shared2(w2, s, x, m, p2, arrived2, ctx) {
   changeTie(p2, HOUSE, 4);
   ctx.report("economy", `Your share from ${x.from}`, `${p2.name} has sold the ${x.good}. ${back} coins come to you, for the ${s.coins} that you had put in.${arrived2 < 100 ? " Part of the cargo was lost on the way, and part of yours with it." : ""}`);
 }
-var own2 = (w2) => w2.constitution.carrier;
+var own3 = (w2) => w2.constitution.carrier;
 var skippers = (w2) => w2.people.filter((p2) => p2.household === HOUSE && p2.id !== you(w2) && p2.sex === "m" && p2.where === "town" && w2.day - p2.born >= 17 * 360 && (p2.condition === "freed" || p2.roles.includes("kin") && p2.condition !== "enslaved"));
-function routes(w2, kind3 = own2(w2)?.kind) {
+function routes(w2, kind3 = own3(w2)?.kind) {
   const year3 = yearNow(w2);
   if (kind3 === "ship") return EMPORIA.flatMap((e2, i) => {
     if (e2.closed.some(([a, b]) => year3 <= a && year3 >= b)) return [];
@@ -62395,7 +69836,7 @@ var CARRIER_ORDER = Object.freeze({
   parts: (w2, c3) => c3.act === "buy" || c3.act === "sell" ? 1 : 0,
   syntax: (c3, keys3, int10) => keys3(c3, 4) && ["buy", "send", "mend", "sell", "agent"].includes(c3.act) && typeof c3.what === "string" && c3.what.length < 20 && int10(c3.coins, 0, 400),
   issue(w2, c3, no2, purse5) {
-    const x = own2(w2);
+    const x = own3(w2);
     if (!inTown(w2, you(w2))) return no2("NOT_PRESENT", "You are away from the town.");
     if (w2.constitution.offices && !personOf(w2, you(w2))) return no2("NOT_ASKED", "Nobody is there to do it.");
     if (c3.act === "buy") return x ? no2("BLOCKED", "Your house has one already, and one is what your people can look after.") : !Object.hasOwn(KINDS4, c3.what) ? no2("MALFORMED", "Nobody sells that.") : !canKeep(w2, c3.what) ? no2("ROUTE", c3.what === "ship" ? "There is no harbour here." : "No road leads to another market.") : !skippers(w2).length ? no2("PEOPLE", "You have nobody to run it: neither a freedman nor a grown man of your kin.") : purse5.wealth < KINDS4[c3.what].price ? no2("OVER_BUDGET", `It costs ${KINDS4[c3.what].price} coins.`) : null;
@@ -62411,7 +69852,7 @@ var CARRIER_ORDER = Object.freeze({
     return purse5.wealth < c3.coins + crew(x.kind, r) ? no2("OVER_BUDGET", `The goods and the men cost ${c3.coins + crew(x.kind, r)} coins.`) : null;
   },
   run(w2, c3, ctx) {
-    const x = own2(w2);
+    const x = own3(w2);
     if (c3.act === "buy") {
       const p2 = skippers(w2).sort((a, b) => b.skills.trade - a.skills.trade || a.id.localeCompare(b.id))[0];
       ctx.pay(w2, KINDS4[c3.what].price);
@@ -62451,7 +69892,7 @@ var note2 = (x, text6, coins) => {
 };
 var mixing = (w2) => yourOffices(w2).some((id2) => affairs(w2).market.carryOut.includes(id2) || affairs(w2).market.decide.includes(id2));
 function venturesDay(w2, ctx) {
-  const x = own2(w2);
+  const x = own3(w2);
   if (!x) return;
   if (w2.day % 30 === 0) ctx.pay(w2, KINDS4[x.kind].keep);
   if (!personOf(w2, x.agent)) {
@@ -62494,7 +69935,7 @@ function venturesDay(w2, ctx) {
   ctx.report("economy", `Home from ${v2.name}`, `${p2?.name ?? "Your man"} has sold the ${v2.good}. ${back} coins for the ${v2.coins} that he took out, after ${dues} in dues to the town.${part2 < 100 ? " Half of it went over the side, or into other hands." : ""}${mixing(w2) ? " The clerk at the landing had written his name down first, before anybody asked him to. Somebody else has written that down too." : ""}`, "significant");
   if (roll(w2, "own-tale", v2.left, 100) < 40) ctx.open("carrier-tale", { man: x.agent, tale: roll(w2, "own-which", v2.left, TALES.length), coins: v2.coins });
 }
-var mixed = (w2) => (own2(w2)?.mixed ?? 0) > 0;
+var mixed = (w2) => (own3(w2)?.mixed ?? 0) > 0;
 var TALES = [
   { title: "A passenger", text: (n2) => `${n2} has brought somebody with him. He is young, speaks good Greek, has paid for his place, and has a mark on his ankle. He is sitting in the kitchen.`, options: [["ask", "Ask him who he is", "He tells you a name. It is a very good name, and he has to think about it.", { name: 1 }], ["send", "Have it cried in the forum that he is here", "Two men come from the coast road before evening. He gets up when he hears their voices.", { name: 1, crowd: ["landed", 4] }], ["go", "Give him bread and show him the back door", "The bread is gone, and so is the kitchen knife. In its place lies a ring.", { family: -12, crowd: ["freed", 4] }]] },
   { title: "It was cheap", text: (n2) => `${n2} has bought forty bronze vessels at half the price. They have been cleaned very thoroughly. On one of them somebody has overlooked a dedication to a goddess.`, options: [["back", "Have them brought back to the temple", "The priest counts them, and one is still missing. He says that it has always been missing.", { family: 30, name: 3 }], ["sell", "Sell them inland", "They go up the valley under straw. Nobody asks. That is why one goes up the valley.", { family: -60, name: -2 }], ["melt", "Give them to the smith", "He looks at the letters for a long time, and then he works the bellows.", { family: -25, crowd: ["women", -5] }]] },
@@ -62514,7 +69955,7 @@ var VENTURE_MATTERS = {
     title: (w2, c3) => tale2(c3).title,
     text: (w2, c3) => tale2(c3).text(who(w2, c3, "man")),
     fallback: "He waits, and then he does what he would have done anyway.",
-    options: (w2, c3) => tale2(c3).options.map(([id2, label, after2, x]) => o(id2, label, after2, { ...x.family > 0 ? { family: x.family } : {}, ...x.crowd ? { leans: { [x.crowd[0]]: x.crowd[1] } } : {}, effect: (v2, k, ctx) => {
+    options: (w2, c3) => tale2(c3).options.map(([id2, label, after3, x]) => o(id2, label, after3, { ...x.family > 0 ? { family: x.family } : {}, ...x.crowd ? { leans: { [x.crowd[0]]: x.crowd[1] } } : {}, effect: (v2, k, ctx) => {
       if (x.family < 0) ctx.pay(v2, x.family);
       const me3 = personOf(v2, you(v2)), p2 = personOf(v2, k.data.man);
       if (x.name) me3.standing = fit(me3.standing + x.name, 0, 100);
@@ -62556,7 +69997,7 @@ var VENTURE_MATTERS = {
   }
 };
 function validateVentures(w2, must, record7, int10) {
-  const x = own2(w2);
+  const x = own3(w2);
   if (x === null) return;
   record7(x, "kind agent hull trips mixed voyage book");
   must(Object.hasOwn(KINDS4, x.kind) && int10(x.hull, 0, 100) && int10(x.trips, 0, 1e6) && int10(x.mixed, 0, 1e6) && x.book.length <= BOOK, "your carrier");
@@ -62584,10 +70025,10 @@ var aimsOf2 = (w2, p2, office) => {
   return open9.sort((a, b) => (PURPOSES[b].wanted[p2.interest] ?? 0) - (PURPOSES[a].wanted[p2.interest] ?? 0) || roll(w2, `aim-${p2.id}`, a, 97) - roll(w2, `aim-${p2.id}`, b, 97) || a.localeCompare(b)).slice(0, 3);
 };
 var afield = (w2, office) => office === "contingent-commander";
-var yearly = (w2, office) => office !== "priest" && ["election", "meeting"].includes(officeDef(w2, office).filledBy) && ["years", "every"].includes(officeDef(w2, office).term.kind);
+var yearly2 = (w2, office) => office !== "priest" && ["election", "meeting"].includes(officeDef(w2, office).filledBy) && ["years", "every"].includes(officeDef(w2, office).term.kind);
 function install(w2, office, person2, from = w2.day, ctx = null) {
-  if (yearly(w2, office)) {
-    for (const id2 of officesOf(w2, person2)) if (id2 !== office && (yearly(w2, id2) || officeDef(w2, id2).filledBy === "appointment" && officeDef(w2, id2).term.kind === "years")) for (const h of holdersOf(w2, id2).filter((x) => x.holder === person2)) layDown(w2, id2, h);
+  if (yearly2(w2, office)) {
+    for (const id2 of officesOf(w2, person2)) if (id2 !== office && (yearly2(w2, id2) || officeDef(w2, id2).filledBy === "appointment" && officeDef(w2, id2).term.kind === "years")) for (const h of holdersOf(w2, id2).filter((x) => x.holder === person2)) layDown(w2, id2, h);
   }
   const p2 = personOf(w2, person2), list4 = gov4(w2).offices[office] ??= [];
   list4.push({ holder: person2, from, until: termEnd(w2, office, from), aims: aimsOf2(w2, p2, office), acts: [] });
@@ -62606,12 +70047,12 @@ function layDown(w2, office, h) {
 }
 var TALK = 30;
 var PRIOR = 14;
-var FREED3 = Object.freeze({ "corinth-44": () => true, "palma-123": () => true, "carthage-44": (office) => ["aedile", "prefect"].includes(office) });
+var FREED3 = Object.freeze({ "corinth-44": () => true, "turris-41": () => true, "palma-123": () => true, "carthage-44": (office) => ["aedile", "prefect"].includes(office) });
 function eligible(w2, p2, office) {
   const def2 = officeDef(w2, office), done = (r) => p2.past.includes(r) || holds(w2, p2.id, r);
   if (p2.sex !== "m" || p2.condition === "enslaved" || p2.roles.includes("roman") || ageOf2(w2, p2) < 25 || holdersOf(w2, office).some((h) => h.holder === p2.id && h.until === null)) return false;
-  if (yearly(w2, office) && officesOf(w2, p2.id).some((o2) => o2 !== office && yearly(w2, o2) && holdersOf(w2, o2).some((h) => h.holder === p2.id && w2.day - h.from < 60 && w2.day > 60))) return false;
-  if (officesOf(w2, p2.id).some((o2) => o2 !== office && (afield(w2, office) ? o2 !== "priest" : yearly(w2, office) && afield(w2, o2)))) return false;
+  if (yearly2(w2, office) && officesOf(w2, p2.id).some((o2) => o2 !== office && yearly2(w2, o2) && holdersOf(w2, o2).some((h) => h.holder === p2.id && w2.day - h.from < 60 && w2.day > 60))) return false;
+  if (officesOf(w2, p2.id).some((o2) => o2 !== office && (afield(w2, office) ? o2 !== "priest" : yearly2(w2, office) && afield(w2, o2)))) return false;
   if (p2.condition === "freed" && !FREED3[recordOf(w2).id]?.(office)) return false;
   if (p2.citizenship === "local" && recordOf(w2).status !== "provincial-city") return false;
   if (p2.id.startsWith("h")) {
@@ -62633,23 +70074,23 @@ function nextPoll(w2) {
   return Object.entries(w2.constitution.offices).filter(([id2]) => ["election", "meeting"].includes(officeDef(w2, id2).filledBy)).flatMap(([office, list4]) => list4.filter((h) => h.until !== null).map((h) => ({ office, day: h.until }))).sort((a, b) => a.day - b.day)[0] ?? null;
 }
 function candidates(w2, office) {
-  const own3 = yourCandidate(w2, office), seats = officeDef(w2, office).seats, kin = own3 ? joined(w2).kin : /* @__PURE__ */ new Set();
+  const own4 = yourCandidate(w2, office), seats = officeDef(w2, office).seats, kin = own4 ? joined(w2).kin : /* @__PURE__ */ new Set();
   const others = w2.people.filter((p2) => p2.household !== HOUSE && !kin.has(p2.id) && !p2.roles.includes("household") && (p2.roles.includes("candidate") || p2.roles.includes("council") && p2.standing >= 40) && eligible(w2, p2, office));
   const keen = (p2) => p2.standing + (p2.roles.includes("candidate") ? 12 : 0) + (p2.past.includes(office) ? -14 : 0) + roll(w2, `keen-${office}-${w2.day}`, p2.id, 25);
-  return [...own3 ? [own3] : [], ...others.sort((a, b) => keen(b) - keen(a) || a.id.localeCompare(b.id)).slice(0, seats + 2)];
+  return [...own4 ? [own4] : [], ...others.sort((a, b) => keen(b) - keen(a) || a.id.localeCompare(b.id)).slice(0, seats + 2)];
 }
 var PROFESSED = 40;
 function runners(w2, office) {
   const ids2 = gov4(w2).field[office];
   if (!ids2) return candidates(w2, office);
-  const own3 = yourCandidate(w2, office), list4 = ids2.map((id2) => personOf(w2, id2)).filter((p2) => p2 && p2.household !== HOUSE && eligible(w2, p2, office));
-  return [...own3 ? [own3] : [], ...list4];
+  const own4 = yourCandidate(w2, office), list4 = ids2.map((id2) => personOf(w2, id2)).filter((p2) => p2 && p2.household !== HOUSE && eligible(w2, p2, office));
+  return [...own4 ? [own4] : [], ...list4];
 }
 function profess(w2, office, ctx) {
   const list4 = candidates(w2, office);
   gov4(w2).field[office] = list4.filter((p2) => p2.household !== HOUSE).map((p2) => p2.id);
-  const own3 = list4.find((p2) => p2.household === HOUSE);
-  if (list4.length) ctx.report("politics", `Names for ${titleIn(w2, office)}`, `Given in before the magistrate: ${list4.map((p2) => p2.name).join(", ")}. ${own3 ? `${own3.id === you(w2) ? "Yours is" : "Your man is"} among them.` : "Nobody of your house is among them."} They vote in ${tally(PROFESSED, "days")}.`, own3 ? "significant" : "info");
+  const own4 = list4.find((p2) => p2.household === HOUSE);
+  if (list4.length) ctx.report("politics", `Names for ${titleIn(w2, office)}`, `Given in before the magistrate: ${list4.map((p2) => p2.name).join(", ")}. ${own4 ? `${own4.id === you(w2) ? "Yours is" : "Your man is"} among them.` : "Nobody of your house is among them."} They vote in ${tally(PROFESSED, "days")}.`, own4 ? "significant" : "info");
 }
 var mateOf = (w2, office) => personOf(w2, gov4(w2).pairs[office]);
 function pairIssue(w2, office, person2, no2) {
@@ -62819,7 +70260,7 @@ function succession(w2, ctx) {
   if (!b || w2.day !== b.day + 10) return;
   const winner = b.by.map((id2) => personOf(w2, id2)).find(Boolean);
   if (!winner) return;
-  const feeling2 = tie(winner, HOUSE), yours2 = gov4(w2).decrees.filter((d2) => !d2.closed && d2.proposer === you(w2) && !STANDING.has(d2.terms.purpose) && (d2.budget === 0 || d2.spent * 2 < d2.budget)), d = yours2[0];
+  const feeling2 = tie(winner, HOUSE), yours3 = gov4(w2).decrees.filter((d2) => !d2.closed && d2.proposer === you(w2) && !inForce(d2) && (d2.budget === 0 || d2.spent * 2 < d2.budget)), d = yours3[0];
   if (d && feeling2 < -10) {
     d.closed = true;
     ctx.report("politics", `${winner.name} stops your plan`, `${PURPOSES[d.terms.purpose].name}: it was decreed on your motion, and is not going to happen. The money stays in the chest, he says, and lets that sound like a virtue.`, "significant");
@@ -62949,7 +70390,7 @@ function mended(w2, d, ctx) {
   ctx.report("construction", `Mended: ${lower(ctx.buildings(w2)[t.building.type].name)}`, "The mason has gone over it with a mallet, and his boy has swept up.");
 }
 function execute(w2, d, person2, ctx) {
-  const p2 = PURPOSES[d.terms.purpose], proxy = letFromRome(w2, d.affair) && d.fund === "public" ? OUTSIDE : void 0, act2 = (c3) => {
+  const works4 = d.terms.purpose === "yards" ? d.terms.place && [] : worksOf(w2, d.terms.purpose), proxy = letFromRome(w2, d.affair) && d.fund === "public" ? OUTSIDE : void 0, act2 = (c3) => {
     const r = ctx.act(w2, person2, c3, proxy);
     if (r.ok) log(w2, person2, d.affair, d.terms.purpose);
     return r.ok;
@@ -62983,8 +70424,8 @@ function execute(w2, d, person2, ctx) {
       if (w2.day % 8 && !ctx.now) return;
       if (w2.price >= 160 || left2(d).coins < 20) return close(d);
       let coins = Math.min(left2(d).coins, w2.treasury, Math.ceil(d.budget / 3));
-      const take2 = (from, most, seller) => {
-        const q = Math.min(most, Math.floor(coins * 100 / w2.price));
+      const take2 = (from, most2, seller) => {
+        const q = Math.min(most2, Math.floor(coins * 100 / w2.price));
         if (q <= 0) return;
         const cost5 = Math.ceil(q * w2.price / 100);
         from.grain -= q;
@@ -63035,7 +70476,6 @@ function execute(w2, d, person2, ctx) {
     case "suits":
     case "roll":
     case "plots":
-    case "yards":
     case "dealers":
       return;
     // these work by being in force (revenue.js, country.js)
@@ -63054,7 +70494,7 @@ function execute(w2, d, person2, ctx) {
     // In danger somebody speaks the words before the people: what is vowed, by whom, and before which witness.
     case "vow":
       if (!w2.settlement.realm.vow && act2({ type: "realm.vow", act: "make" })) {
-        const me3 = personOf(w2, person2), witness = w2.people.filter((p3) => p3.id !== person2 && p3.roles.includes("council")).sort((a, b) => b.standing - a.standing || a.id.localeCompare(b.id))[0];
+        const me3 = personOf(w2, person2), witness = w2.people.filter((p2) => p2.id !== person2 && p2.roles.includes("council")).sort((a, b) => b.standing - a.standing || a.id.localeCompare(b.id))[0];
         gov4(w2).vowed = { by: person2, name: me3?.name ?? titleOf(w2, person2), witness: witness?.name ?? "the whole people", day: w2.day };
       } else if (w2.settlement.realm.vow && w2.settlement.realm.vow.due - w2.day < 120 && left2(d).coins >= 300 && act2({ type: "realm.vow", act: "fulfil" })) {
         gov4(w2).vowed = null;
@@ -63096,15 +70536,15 @@ function execute(w2, d, person2, ctx) {
       return;
     }
     default:
-      if (p2.works && (w2.day % 10 === 0 || ctx.now)) {
+      if (works4 && (w2.day % 10 === 0 || ctx.now)) {
         if (d.terms.place && w2.map.tiles[d.terms.place.tile].building) return close(d);
-        const worn2 = d.mend || d.terms.place ? null : mendable(w2, p2.works, 50);
+        const worn2 = d.mend || d.terms.place ? null : mendable(w2, works4, 50);
         if (d.mend) return;
         if (worn2 && mendCost(w2, worn2) <= left2(d).coins && !ctx.now) return mend3(w2, d, worn2);
-        if (w2.map.tiles.some((t) => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w2)[t.building.type] && p2.works.includes(ctx.buildings(w2)[t.building.type].role))) return;
+        if (w2.map.tiles.some((t) => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w2)[t.building.type] && works4.includes(ctx.buildings(w2)[t.building.type].role))) return;
         if (tendering(w2, d)) return;
         if (hopeless(w2, d)) return close(d);
-        const c3 = siteFor(w2, person2, p2.works, left2(d).coins, ctx, d.terms.place, proxy);
+        const c3 = siteFor(w2, person2, works4, left2(d).coins, ctx, d.terms.place, proxy);
         if (!c3 || !(contractable(w2, c3, d) ? tender(w2, person2, c3, d, ctx).ok : act2(c3))) {
           if (left2(d).coins < 60 || d.until - w2.day < 60) close(d);
         }
@@ -63114,7 +70554,8 @@ function execute(w2, d, person2, ctx) {
 var close = (d) => {
   d.closed = true;
 };
-var STANDING = Object.freeze(/* @__PURE__ */ new Set(["measures", "rents", "running", "suits", "roll", "plots", "yards", "dealers"]));
+var STANDING = /* @__PURE__ */ new Set(["measures", "rents", "running", "suits", "roll", "plots", "yards", "dealers"]);
+var inForce = (d) => STANDING.has(d.terms.purpose) && !d.terms.place;
 function pay3(w2, d, coins) {
   const q = Math.min(coins, w2.treasury);
   w2.treasury -= q;
@@ -63488,33 +70929,31 @@ function famineMonth(w2, ctx) {
 }
 
 // src/polity/aims.js
-var aim3 = (id2, text6, today, goal, from = 0) => {
-  const now = (w2) => w2.day >= from ? today(w2) : null;
-  return { id: id2, text: text6, today, now, done: (w2) => (now(w2) ?? 0) >= goal, goal, from };
-};
+var aim3 = (id2, text6, now, goal) => ({ id: id2, text: text6, now, done: (w2) => (now(w2) ?? 0) >= goal, goal });
 var homes = (w2) => FACTS["settler-households"](w2);
+var after = (w2, days2, v2) => w2.day >= days2 ? v2 : null;
 var COMMON2 = [
-  aim3("bread", "After the first year, see that the poorest eat at least four fifths of what they need", poorFood, 80, 360),
+  aim3("bread", "After the first year, see that the poorest eat at least four fifths of what they need", (w2) => after(w2, 360, poorFood(w2)), 80),
   aim3("name", "Be respected: a standing of 55", (w2) => personOf(w2, you(w2))?.standing ?? 0, 55),
   aim3("friends", "Have five friends, or people who owe you something", (w2) => w2.people.filter((p2) => p2.household !== HOUSE && (tie(p2, HOUSE) >= 25 || debtsOf(w2, p2.id).some((o2) => o2.creditor === you(w2)))).length, 5)
 ];
 var CHOSEN = aim3("chosen", "See a man of your house chosen by the voters", (w2) => w2.constitution.polls.filter((p2) => p2.order.slice(0, p2.seats).some((o2) => personOf(w2, o2.person)?.household === HOUSE)).length, 1);
-var SERVICE = aim3("service", "Keep the trust of the man who gave you the post", (w2) => w2.constitution.service, 60, 360);
+var SERVICE = aim3("service", "Keep the trust of the man who gave you the post", (w2) => after(w2, 360, w2.constitution.service), 60);
 var OWN2 = Object.freeze({
   "cosa-197": aim3("settlers", "Give 400 new families land they can live on", (w2) => w2.country.reduce((n2, d) => n2 + d.households.settlers, 0), 400),
-  "cosa-218": aim3("store", "Keep 2,500 measures in the store through two war years", (w2) => w2.grain, 2500, 720),
+  "cosa-218": aim3("store", "Keep 2,500 measures in the store through two war years", (w2) => after(w2, 720, w2.grain), 2500),
   "placentia-218": aim3("walls", "Make the town fit to be held (70 against an army)", (w2) => holdsAgainst(w2, standing), 70),
   "palma-123": aim3("charter", "Keep 90 families here, so that Rome has somebody to give a charter to", homes, 90),
   "narbo-118": aim3("homes", "Settle 250 families on their land", homes, 250),
   "aquileia-181": aim3("homes", "Settle 250 families on their land", homes, 250),
-  "agyrium-73": aim3("tithe", "Bring the farms through the tithe: bread for nine months in the country", (w2) => Math.floor(w2.country.reduce((n2, d) => n2 + d.grain, 0) / Math.max(1, w2.country.reduce((n2, d) => n2 + Object.values(d.households).reduce((a, b) => a + b, 0), 0) * 3)), 9, 300),
+  "agyrium-73": aim3("tithe", "Bring the farms through the tithe: bread for nine months in the country", (w2) => after(w2, 300, Math.floor(w2.country.reduce((n2, d) => n2 + d.grain, 0) / Math.max(1, w2.country.reduce((n2, d) => n2 + Object.values(d.households).reduce((a, b) => a + b, 0), 0) * 3))), 9),
   "puteoli-105": aim3("trade", "See 1,500 measures landed by dealers and contractors", (w2) => w2.stats.imported, 1500)
 });
 var SENT = /* @__PURE__ */ new Set(["command-post"]);
 var YEARS = 4;
 function aimsFor(w2) {
   const rec2 = recordOf(w2), votes = phaseOf(w2).offices.some((o2) => ["election", "meeting"].includes(officeDef(w2, o2).filledBy));
-  return { years: YEARS, goals: [...COMMON2, OWN2[rec2.id] ?? (SENT.has(rec2.status) ? SERVICE : votes ? CHOSEN : aim3("store", "Leave 2,000 measures in the store", (w22) => w22.grain, 2e3, 360)), ...OWN2[rec2.id] && votes ? [CHOSEN] : []] };
+  return { years: YEARS, goals: [...COMMON2, OWN2[rec2.id] ?? (SENT.has(rec2.status) ? SERVICE : votes ? CHOSEN : aim3("store", "Leave 2,000 measures in the store", (w22) => after(w22, 360, w22.grain), 2e3)), ...OWN2[rec2.id] && votes ? [CHOSEN] : []] };
 }
 
 // src/lessons.js
@@ -63767,13 +71206,18 @@ var mandates = {
   "carthage-122": ["A lasting foundation", ["Plant a community", "homes", 4, "fed", 95], ["Secure the treasury", "coins", 7e3, "grain", 4e3]],
   "palma-123": ["An island dependent on ships", ["Stockpile imports", "received", 2200, "grain", 3500], ["Pay for the crossings", "sold", 300, "coins", 5e3]],
   "sinope-45": ["The Black Sea trade", ["Supply the coast", "sold", 350, "grain", 4200], ["Feed the harbour", "distributed", 900, "health", 70]],
-  "lugdunum-43": ["A city at the confluence", ["Settle both banks", "homes", 4, "works", 15], ["Broker river trade", "sold", 300, "received", 1800]]
+  "lugdunum-43": ["A city at the confluence", ["Settle both banks", "homes", 4, "works", 15], ["Broker river trade", "sold", 300, "received", 1800]],
+  "luna-177": ["The plain under the hills", ["Settle the lots", "homes", 4, "grain", 4500], ["Open the harbour", "works", 14, "received", 1200]],
+  "copia-193": ["A third of the land lies empty", ["Bring people in", "population", 640, "fed", 93], ["Bring it under the plough", "grain", 5e3, "sold", 300]],
+  "turris-41": ["Whose corn is it?", ["Fill the barns", "grain", 4500, "fed", 92], ["Load the ships", "sold", 300, "received", 1200]],
+  "buthrotum-43": ["Two peoples, one channel", ["Share the town", "people", 65, "council", 60], ["Work the water", "sold", 300, "works", 14]],
+  "aleria-81": ["Soldiers with ploughs", ["Settle the lots", "homes", 4, "grain", 4500], ["Open the river port", "sold", 300, "works", 14]]
 };
 var mandateOf = (w2) => w2.constitution && !w2.promise?.pledge ? aimsOf(recordOf(w2).id) : mandates[w2.options.scenario];
-function pledgeStatus(w2, choice4) {
-  const values = w2.promise?.pledge === choice4 ? w2.promise.values : null;
-  const path2 = mandateOf(w2)?.[choice4];
-  if (!path2 || ![1, 2].includes(choice4)) return null;
+function pledgeStatus(w2, choice5) {
+  const values = w2.promise?.pledge === choice5 ? w2.promise.values : null;
+  const path2 = mandateOf(w2)?.[choice5];
+  if (!path2 || ![1, 2].includes(choice5)) return null;
   const [name6, a, x, b, y] = path2;
   const targets = [[a, x], [b, y]].map(([key2, target], i) => {
     const [label, read] = metrics[key2];
@@ -63844,9 +71288,9 @@ function gamesDuty(w2) {
   return { due: office.nextElection - DUE2, given: !!last7 && last7.day >= office.termStart };
 }
 function gamesQuote(w2, c3) {
-  const show = SHOWS[c3.show], own3 = show.purses[c3.purse], grant = c3.grant ? GRANT2 : 0;
+  const show = SHOWS[c3.show], own4 = show.purses[c3.purse], grant = c3.grant ? GRANT2 : 0;
   const [people3, council, gods] = show.effect[c3.purse];
-  return { show, own: own3, grant, timber: show.timber, grain: c3.bread ? BREAD : 0, people: people3 + (c3.bread ? 2 : 0), council, gods };
+  return { show, own: own4, grant, timber: show.timber, grain: c3.bread ? BREAD : 0, people: people3 + (c3.bread ? 2 : 0), council, gods };
 }
 var gamesSyntax = (c3) => c3.type === GAMES_ORDER ? Object.keys(c3).length === 5 && typeof c3.show === "string" && Object.hasOwn(SHOWS, c3.show) && Number.isInteger(c3.purse) && c3.purse >= 0 && c3.purse <= 2 && typeof c3.grant === "boolean" && typeof c3.bread === "boolean" : Object.keys(c3).length === 2 && Number.isInteger(c3.place) && c3.place >= 0 && c3.place <= 4;
 function gamesIssue(w2, c3) {
@@ -63907,8 +71351,8 @@ function warnGames(ctx) {
   ctx.report("politics", "The games are owed", "Sixty days remain to give the show your office owes to Jupiter, Juno and Minerva.", "significant");
 }
 function fineGames(w2, ctx, fine, people3, council, gods) {
-  const own3 = gamesPurse(w2);
-  changeGroupWealth(w2, own3.id, -fine);
+  const own4 = gamesPurse(w2);
+  changeGroupWealth(w2, own4.id, -fine);
   w2.treasury += fine;
   favour(w2, people3, council, gods);
   ctx.report("politics", "A year without games", `The council takes ${fine} coins from your family for the show you did not give, and the voters have noticed.`, "urgent");
@@ -64041,12 +71485,12 @@ var PLEDGES = Object.freeze({
   tenth: { promise: "an assessment of no more than a tenth for half a year", group: 1, kept: (w2, since) => w2.constitution ? !w2.constitution.decrees.some((d) => d.terms.purpose === "levy" && d.until - PURPOSES.levy.days >= since) : w2.taxRate <= 10 && !w2.journal.some((e2) => e2.day >= since && e2.command.type === "tax" && e2.command.rate > 10) },
   gods: { promise: "a feast or games for the gods within the half-year", group: 2, kept: (w2, since) => w2.lastFestival >= since || (lastGames(w2)?.day ?? -1) >= since }
 });
-var promised = (w2, key2) => key2 === "tenth" && w2.constitution ? { ...PLEDGES.tenth, promise: "that there would be no levy on property for half a year" } : PLEDGES[key2];
+var promised2 = (w2, key2) => key2 === "tenth" && w2.constitution ? { ...PLEDGES.tenth, promise: "that there would be no levy on property for half a year" } : PLEDGES[key2];
 function contioDay(w2, ctx, since = w2.day - PLEDGE_DAYS) {
   if (since < 0) return;
   for (const { day, command: command2 } of w2.journal) {
     if (day !== since || command2.type !== SPEECH_ORDER) continue;
-    const pledge = promised(w2, linesFor(w2, 2)[command2.lines[2]].pledge), kept3 = pledge.kept(w2, day);
+    const pledge = promised2(w2, linesFor(w2, 2)[command2.lines[2]].pledge), kept3 = pledge.kept(w2, day);
     move(w2, [0, 1, 2].map((i) => rulesOf(w2).civic_pledge(pledge.group, i, kept3)));
     ctx.report("politics", kept3 ? "You kept your word" : "He promised us in the forum", `Half a year ago you promised ${pledge.promise}. ${kept3 ? "It was done, and it is remembered." : "It was not done. They say your own words back to you in the street."}`, "significant");
   }
@@ -64117,10 +71561,10 @@ function hearing2(w2) {
   const stage = first === null ? 1 : 2, [open9, due] = dates[stage - 1];
   if (w2.day < open9 || w2.day >= due || second2 !== null) return null;
   const [title2, contract, relief, backers, workers2, fee] = entry2;
-  const choice4 = (name6, coins, aid, food, people3, council) => ({ name: name6, coins, aid, food, people: people3, council });
-  const choices = stage === 1 ? [choice4(contract, Math.max(0, -fee), Math.max(0, fee), 0, -3, 6), choice4(relief, 0, 0, 160, 6, -3)] : [
-    choice4(first === 1 ? "Pay for public oversight" : first === 2 ? "Fund a public hearing" : "Reopen the records", first === 1 ? 150 : 230, 0, 0, first === 1 ? 6 : 4, first === 1 ? -2 : 2),
-    choice4("Leave the settlement to the landowners", 0, 0, 0, first === 2 ? -8 : -4, 5)
+  const choice5 = (name6, coins, aid, food, people3, council) => ({ name: name6, coins, aid, food, people: people3, council });
+  const choices = stage === 1 ? [choice5(contract, Math.max(0, -fee), Math.max(0, fee), 0, -3, 6), choice5(relief, 0, 0, 160, 6, -3)] : [
+    choice5(first === 1 ? "Pay for public oversight" : first === 2 ? "Fund a public hearing" : "Reopen the records", first === 1 ? 150 : 230, 0, 0, first === 1 ? 6 : 4, first === 1 ? -2 : 2),
+    choice5("Leave the settlement to the landowners", 0, 0, 0, first === 2 ? -8 : -4, 5)
   ];
   return { stage, due, title: stage === 1 ? title2 : first === 1 ? backers : first === 2 ? workers2 : "An unanswered case \xB7 " + title2, choices };
 }
@@ -64381,7 +71825,7 @@ var latin2 = [["Aelia", "Livia", "Tertia", "Quarta", "Vibia", "Fausta", "Prima",
 var greek2 = [["Thais", "Daphne", "Myrto", "Philista", "Niko", "Kleio"], ["Dion", "Agathon", "Menon", "Hermon", "Glaukon", "Damon"]];
 var sicilian2 = [["Philista", "Nymphodora", "Kleio", "Aristoboule", "Timo", "Damarete", "Lysis", "Archippe", "Zopyra", "Megallis", "Artemisia"], ["Apollodoros", "Sosippos", "Philinos", "Nymphodoros", "Sostratos", "Eubulidas", "Artemidoros", "Diokles", "Herakleios", "Philon", "Dexon", "Andron", "Zosippos"]];
 function identity(w2, [id2, since, born]) {
-  const bank = w2.constitution && institutionalProfile(w2) === "provincial-city" ? sicilian2 : /corinth|sinope|agyr|paestum/.test(w2.options.scenario) && id2 % 3 ? greek2 : latin2;
+  const bank = w2.constitution && institutionalProfile(w2) === "provincial-city" ? sicilian2 : /corinth|sinope|agyr|paestum|copia|buthrotum/.test(w2.options.scenario) && id2 % 3 ? greek2 : latin2;
   const female = id2 % 2 === 0;
   const names2 = bank[+!female], name6 = names2[(id2 * 37 + (w2.seed >>> 0)) % names2.length];
   return { id: id2, since, female, born: !!born, name: name6 + " \xB7 " + id2 };
@@ -64431,13 +71875,13 @@ function testimony(w2, d) {
   return p2.name.replace(/ · \d+$/, "") + " of house " + p2.home + " speaks for the " + w2.factions[p2.faction].name[0].toLowerCase() + w2.factions[p2.faction].name.slice(1) + ". " + (l ? "Last time you recorded \u201C" + l.answer + "\u201D. " : "") + "The delegation recalls your reply for " + (recalls(w2, d.kind).length > 1 ? "two years" : "a year") + "." + (["harvest", "woodland"].includes(d.kind) ? " Rescinding the policy before review costs 1 support instead." : "");
 }
 function rememberHearing(w2, kind3, title2, option3) {
-  const choice4 = option3 ? { id: 1, label: option3.name } : null;
-  remember(w2, { kind: kind3, title: title2, choices: choice4 ? [choice4] : [] }, choice4?.id, option3 ? Math.sign(option3.people) : void 0);
+  const choice5 = option3 ? { id: 1, label: option3.name } : null;
+  remember(w2, { kind: kind3, title: title2, choices: choice5 ? [choice5] : [] }, choice5?.id, option3 ? Math.sign(option3.people) : void 0);
 }
-function remember(w2, d, choice4, stance) {
+function remember(w2, d, choice5, stance) {
   const p2 = spokesman(w2, d);
   if (!p2) return;
-  const option3 = d.choices.find((c3) => c3.id === choice4);
+  const option3 = d.choices.find((c3) => c3.id === choice5);
   const mood2 = stance || (!option3 ? -2 : option3 === d.choices[0] ? 1 : -1);
   w2.civic.roll.pleas.push({ kind: d.kind, title: d.title, name: p2.name, home: p2.home, faction: p2.faction, answer: option3?.label ?? "No reply", day: w2.day, mood: mood2 });
 }
@@ -64528,7 +71972,7 @@ var TALK2 = Object.freeze([
     return 100 - share2(owed, owed + poor(w2).reduce((n2, c3) => n2 + c3.wealth, 0) || 1);
   }, text: (w2) => {
     const owed = poor(w2).reduce((n2, c3) => n2 + c3.debt, 0);
-    return owed ? `The poorer half owes ${tally(owed.toLocaleString("en"), "coins")}.` : "The poorer half owes nothing.";
+    return owed ? `The poorer half owes ${tally(owed, "coins")}.` : "The poorer half owes nothing.";
   } },
   { id: "quiet", name: "Quiet streets", weight: 2, purpose: null, value: (w2) => 100 - w2.constitution.unrest.stage * 16, text: (w2) => w2.constitution.unrest.stage ? "There is talk against those who govern." : "Nobody gathers at night." },
   { id: "safety", name: "Safety", weight: 2, purpose: "walls", value: (w2) => {
@@ -64556,8 +72000,8 @@ function overseer(w2, affair) {
   return list4.includes(you(w2)) ? mandateHolder(w2, affair) ?? personOf(w2, you(w2)) : personOf(w2, id2);
 }
 var SKILL = Object.freeze({ lease: "law", market: "trade", justice: "law", works: "building", spend: "law" });
-var yieldOf = (w2, affair) => yieldBy(overseer(w2, affair), affair);
-function yieldBy(p2, affair) {
+function yieldOf(w2, affair) {
+  const p2 = overseer(w2, affair);
   if (!p2) return 70;
   return fit(72 + Math.floor(p2.skills[SKILL[affair]] * 2 / 5) + (p2.traits.includes("greedy") ? -22 : p2.traits.includes("idle") ? -14 : p2.traits.includes("honest") || p2.traits.includes("careful") ? 6 : 0), 40, 115);
 }
@@ -64569,7 +72013,7 @@ var drawn = (w2) => w2.constitution ? fit((w2.constitution.regard.now - 52) * 4,
 var FULL = 240;
 var WAGES = 20;
 function yardsMonth(w2) {
-  const d = openDecrees(w2, "works", "yards")[0];
+  const d = openDecrees(w2, "works", "yards").find((d2) => !d2.terms.place);
   if (!d) return;
   const paid2 = Math.min(WAGES, d.budget - d.spent, w2.treasury);
   if (paid2 < WAGES) return;
@@ -64680,7 +72124,7 @@ var CHRONICLE = Object.freeze([
 var CHRONICLE_REVISION = "local-v1";
 var OSTIA2 = ["colony", "harbor", "wartime-218"];
 var LOYAL_EIGHTEEN = ["cosa-218", "fregellae-209", "paestum-273", "brundisium-244", "placentia-218"];
-var TOWNS3 = ["cosa-218", "fregellae-209", "alba-fucens-303", "paestum-273", "placentia-218", "brundisium-244", "aquileia-181", "tarraco-218", "puteoli-194", "carteia-171", "narbo-118", "corinth-44", "carthage-122", "palma-123", "sinope-45", "lugdunum-43"];
+var TOWNS3 = ["cosa-218", "fregellae-209", "alba-fucens-303", "paestum-273", "placentia-218", "brundisium-244", "aquileia-181", "tarraco-218", "puteoli-194", "carteia-171", "narbo-118", "corinth-44", "carthage-122", "palma-123", "sinope-45", "lugdunum-43", "luna-177", "copia-193", "turris-41", "buthrotum-43", "aleria-81"];
 var era = (id2, yearBCE2, at4, kind3, title2, text6, extra = {}) => ({ id: id2, places: TOWNS3, yearBCE: yearBCE2, at: at4, kind: kind3, title: title2, text: text6, ...extra });
 var ERA = [
   era("lex-ogulnia", 300, 90, "politics", "Plebeians enter the priesthoods", "The Ogulnian law adds plebeian seats to the colleges of pontifices and augurs (Livy 10.6\u20139)."),
@@ -64805,6 +72249,42 @@ var LOCAL_CHRONICLE = Object.freeze([
   { id: "sextus", places: ["sicily-agyrium"], yearBCE: 42, at: 120, kind: "war", war: "War with Sextus Pompeius", title: "Sextus Pompeius holds Sicily", text: "Pompey\u2019s son seizes the island, gathers ships and men and beats Octavian\u2019s admiral off Scyllaeum (Appian, Civil Wars 4.84\u201385). In the years that follow his fleet brings famine on Italy (5.143).", effects: { closeRoutes: 90, support: [-2, -3, 0] } },
   { id: "naulochus", places: ["sicily-agyrium"], yearBCE: 36, at: 210, kind: "peace", war: null, title: "Agrippa wins at Naulochus", text: "Octavian\u2019s admiral destroys Sextus\u2019 fleet off the Sicilian coast (Appian, Civil Wars 5.118\u2013122)." },
   { id: "sicily-fined", places: ["sicily-agyrium"], yearBCE: 36, at: 240, kind: "politics", title: "Sicily pays for its loyalty", text: "Octavian imposes a heavy indemnity on the island\u2019s towns (Appian, Civil Wars 5.129).", effects: { support: [-4, -4, -1] }, petition: "frumentum" },
+  { id: "luna-founded", places: ["luna-177"], yearBCE: 177, at: 30, kind: "politics", title: "Two thousand citizens for Luna", text: "Publius Aelius, Marcus Aemilius Lepidus and Gnaeus Sicinius settle two thousand Roman citizens at Luna, on land taken from the Ligurians and Etruscan before them (Livy 41.13).", effects: { support: [2, 2, 1] } },
+  { id: "mutina-taken", places: ["luna-177"], yearBCE: 177, at: 270, kind: "war", title: "Ligurians take Mutina", text: "With the consul\u2019s army gone home, the Ligurians come down and storm Mutina, a colony of citizens like yours and six years old (Livy 41.14, 41.16).", effects: { closeRoutes: 40, support: [-4, -3, -2] } },
+  { id: "mutina-retaken", places: ["luna-177"], yearBCE: 176, at: 100, kind: "war", title: "Mutina won back", text: "Gaius Claudius retakes Mutina after three days and gives it back to its colonists. Eight thousand Ligurians are said to have died inside the walls (Livy 41.16).", effects: { support: [3, 2, 1] } },
+  { id: "petilius-letum", places: ["luna-177"], yearBCE: 176, at: 150, kind: "war", title: "The consul takes Letum", text: "The consul Quintus Petilius promises his men that he will take Letum that day. Letum is a mountain; it is also a word for death. He is killed on its slope (Livy 41.18).", effects: { support: [-2, -2, -2] } },
+  { id: "luna-ravaged", places: ["luna-177"], yearBCE: 175, at: 60, kind: "war", title: "Raiders in the fields", text: "Ligurian tribes from both sides of the Apennines ravage the land of Luna and Pisae. The consul Publius Mucius beats them and takes away their arms (Livy 41.19).", effects: { closeRoutes: 40, support: [-3, -2, 0] } },
+  { id: "luna-billets", places: ["luna-177"], yearBCE: 170, at: 90, kind: "politics", title: "An army with nothing to do", text: "Liguria is quiet, and the consul sends his Latin allies into winter quarters early, at Luna and Pisae (Livy 43.9). They will be here till spring, and they eat.", petition: "requisition" },
+  { id: "luna-pisans", places: ["luna-177"], yearBCE: 168, at: 280, kind: "politics", title: "Five men to look at the boundary", text: "Envoys from Pisae tell the senate that the settlers of Luna have driven them off their land. Yours answer that the three commissioners gave it to them. Five men are sent to find the truth and fix the line (Livy 45.13).", effects: { support: [-1, -2, 0] } },
+  { id: "via-scauri", places: ["luna-177"], yearBCE: 109, at: 120, kind: "politics", title: "Scaurus\u2019 road", text: "The censor Marcus Aemilius Scaurus carries a road through Pisae and Luna as far as Sabatia, and from there over the hills to Dertona (Strabo 5.1.11).", effects: { roads: true } },
+  { id: "copia-founded", places: ["copia-193"], yearBCE: 193, at: 30, kind: "politics", title: "A Latin colony at Thurii", text: "Three thousand foot and three hundred horse are settled at Thurii, twenty iugera to a foot soldier and forty to a horseman. On Lucius Apustius\u2019 advice a third of the land is kept back for settlers still to come (Livy 35.9).", effects: { support: [2, 2, 1] } },
+  { id: "copia-herdsmen", places: ["copia-193"], yearBCE: 185, at: 120, kind: "war", title: "Herdsmen on the roads", text: "Enslaved herdsmen make the roads and public pastures unsafe all through the country behind Tarentum. The praetor Lucius Postumius condemns some seven thousand of them (Livy 39.29).", effects: { closeRoutes: 30, support: [-2, -1, 0] } },
+  { id: "copia-bacchus", places: ["copia-193"], yearBCE: 184, at: 90, kind: "religion", title: "The hunt comes south", text: "Lucius Postumius looks into what is left of the affair of the Bacchanalia, and seizes people hiding in this part of Italy (Livy 39.41). The one bronze copy of the senate\u2019s decree that survives was found at Tiriolo, a few days\u2019 walk from here (CIL I\xB2 581).", effects: { support: [-2, 1, -2] } },
+  { id: "spartacus-thurii", places: ["copia-193"], yearBCE: 72, at: 210, kind: "war", title: "Spartacus takes the town", text: "He has beaten both consuls and turned back from the road to Rome. His people hold the hills round Thurii, and then the town itself (Appian, Civil Wars 1.117).", effects: { closeRoutes: 60, support: [-4, -6, -2] } },
+  { id: "spartacus-iron", places: ["copia-193"], yearBCE: 72, at: 240, kind: "politics", title: "No gold and no silver", text: "Spartacus forbids merchants to bring in gold or silver, and his own people to own any. For iron and bronze he pays well, and lets the dealers come and go (Appian, Civil Wars 1.117).", effects: { support: [1, -2, 0] } },
+  { id: "crassus-ditch", places: ["copia-193"], yearBCE: 72, at: 300, kind: "war", title: "A ditch from sea to sea", text: "Crassus shuts the army of the enslaved in the toe of Italy behind a ditch and a wall three hundred stades long. On a night of snow a third of them get across (Plutarch, Crassus 10).", effects: { closeRoutes: 40, support: [-1, 1, 0] } },
+  { id: "thurinus", places: ["copia-193"], yearBCE: 60, at: 60, kind: "politics", title: "The last men of Spartacus", text: "On his way to govern Macedonia Gaius Octavius destroys a band in the hills of Thurii, the last of those who followed Spartacus and Catiline. His small son is called Thurinus for it (Suetonius, Augustus 3, 7).", effects: { support: [1, 2, 0] } },
+  { id: "caelius-killed", places: ["copia-193"], yearBCE: 48, at: 10, kind: "politics", title: "Marcus Caelius is killed here", text: "Marcus Caelius, who tried to raise the debtors of Italy, comes to Thurii and offers money to Caesar\u2019s Gallic and Spanish horsemen in the garrison. They kill him (Caesar, Civil War 3.21\u201322).", effects: { support: [-1, 1, 0] } },
+  { id: "sextus-thurii", places: ["copia-193"], yearBCE: 40, at: 150, kind: "war", title: "Sextus Pompeius before the walls", text: "Sextus Pompeius, called in by Antony, besieges Thurii and Consentia. He is beaten off from Thurii (Appian, Civil Wars 5.56, 5.58).", effects: { closeRoutes: 40, support: [-2, -2, -1] } },
+  { id: "turris-founded", places: ["turris-41"], yearBCE: 41, at: 30, kind: "politics", title: "Settlers under the old towers", text: "Settlers land at the river\u2019s mouth, among towers that were old before Rome was. Who sent them, and in which year, no ancient writer says; the colony\u2019s name is Iulia (Pliny, Natural History 3.85).", effects: { support: [2, 1, 1] } },
+  { id: "sardinia-spared", places: ["turris-41"], yearBCE: 41, at: 200, kind: "politics", title: "The one quiet province", text: "War runs through every province the young Caesar holds except Sardinia, and he is borrowing from the temples of Italy to pay for it (Appian, Civil Wars 5.24). He will want the island\u2019s grain.", petition: "requisition" },
+  { id: "menodorus-lands", places: ["turris-41"], yearBCE: 40, at: 130, kind: "war", war: "War with Sextus Pompeius", title: "Menodorus takes the island", text: "Sextus Pompeius\u2019 freedman Menodorus lands with a fleet and four legions. The governor Marcus Lurius routs him, follows too fast, and is beaten in his turn (Appian, Civil Wars 5.56; Cassius Dio 48.30).", effects: { closeRoutes: 60, support: [-3, -3, -1] } },
+  { id: "helenus-returns", places: ["turris-41"], yearBCE: 40, at: 230, kind: "war", title: "Taken back, and taken again", text: "Helenus, the young Caesar\u2019s man, wins the island back by a sudden landing, and Menodorus drives him out of it (Appian, Civil Wars 5.66).", effects: { support: [-2, -2, 0] } },
+  { id: "misenum", places: ["turris-41", "aleria-81"], yearBCE: 39, at: 150, kind: "peace", war: null, title: "The islands signed away", text: "The three men make peace with Sextus Pompeius on the bay of Puteoli. He is to keep Sardinia, Sicily and Corsica, and to send Rome the grain they owe (Appian, Civil Wars 5.72).", effects: { seas: true, support: [2, 2, 1] } },
+  { id: "menodorus-turns", places: ["turris-41", "aleria-81"], yearBCE: 38, at: 30, kind: "politics", title: "Menodorus changes sides", text: "Distrusted by his master, Menodorus hands Sardinia, Corsica and three legions to the young Caesar, who gives the freedman a gold ring and a knight\u2019s place (Appian, Civil Wars 5.78\u201380; Cassius Dio 48.45).", effects: { support: [1, 1, 0] } },
+  { id: "three-cohorts", places: ["buthrotum-43"], yearBCE: 43, at: 5, kind: "war", title: "Three cohorts cut to pieces", text: "Gaius Antonius, Mark Antony\u2019s brother, gives up Apollonia and marches for Buthrotum. Marcus Brutus destroys three of his cohorts on the road, and before long the rest hand him their general (Plutarch, Brutus 26).", effects: { closeRoutes: 40, support: [-2, -1, -1] } },
+  { id: "cicero-killed", places: ["buthrotum-43"], yearBCE: 43, at: 276, kind: "politics", title: "Cicero is dead", text: "The three have posted their lists, and Cicero is killed on 7 December. The townspeople have lost the man who won their case. Atticus, who has a friend on every side, is let alone (Plutarch, Cicero 47\u201348; Nepos, Atticus 10).", effects: { support: [1, 1, -1] } },
+  { id: "plotius-betrayed", places: ["buthrotum-43"], yearBCE: 43, at: 290, kind: "politics", title: "The founder on the list", text: "Lucius Plotius Plancus, who led you out, is among the proscribed, though his brother is to be consul. He hides near Salernum, and the scent of his ointment gives him away (Pliny, Natural History 13.25).", effects: { support: [-1, -1, -1] } },
+  { id: "scodra-line", places: ["buthrotum-43"], yearBCE: 40, at: 215, kind: "politics", title: "On Antony\u2019s side of the line", text: "The world is divided at Scodra. Everything east of it is Antony\u2019s, and that includes you (Appian, Civil Wars 5.65).", effects: { support: [0, 0, 0] } },
+  { id: "attica-agrippa", places: ["buthrotum-43"], yearBCE: 37, at: 90, kind: "politics", title: "Atticus\u2019 daughter marries", text: "Marcus Agrippa, who might have had any match in Rome, marries the daughter of Titus Pomponius Atticus, a knight (Nepos, Atticus 12). The family that fought the colony is now kin to the man who commands the fleets.", effects: { support: [1, 1, 0] } },
+  { id: "atticus-dies", places: ["buthrotum-43"], yearBCE: 32, at: 30, kind: "politics", title: "Atticus is dead", text: "Titus Pomponius Atticus dies at Rome on the last day of March, after more than fifty years of being everybody\u2019s friend (Nepos, Atticus 22). The estates across the water pass to his daughter and Marcus Agrippa.", effects: { support: [0, 1, 0] } },
+  { id: "aleria-founded", places: ["aleria-81"], yearBCE: 81, at: 30, kind: "politics", title: "Sulla\u2019s settlers at Aleria", text: "Settlers sent by the dictator Sulla take over Aleria, a town that was Greek nearly five hundred years ago. About twenty years earlier Gaius Marius put a colony of his own up the coast, at Mariana (Pliny, Natural History 3.80; Herodotus 1.165).", effects: { support: [2, 2, 1] } },
+  { id: "populonium-siege", places: ["aleria-81"], yearBCE: 81, at: 170, kind: "war", title: "No iron from Populonium", text: "Men on Sulla\u2019s lists have shut themselves up in Volaterrae, and Populonium is besieged as well. That is the port across from you, where the iron of Ilva is worked (Strabo 5.2.6).", effects: { closeRoutes: 40, support: [-1, -1, 0] } },
+  { id: "sulla-lays-down", places: ["aleria-81"], yearBCE: 79, at: 60, kind: "politics", title: "The dictator goes home", text: "Sulla lays down his power and walks back from the forum like anybody else. A hundred and twenty thousand old soldiers have land and money from him, and would not like to see it questioned (Appian, Civil Wars 1.103\u2013104).", effects: { support: [0, 1, 0] } },
+  { id: "lepidus-sardinia", places: ["aleria-81"], yearBCE: 77, at: 200, kind: "war", title: "A beaten army on the next island", text: "Marcus Lepidus promised to give back the land that Sulla had taken. Driven from Rome, he has sailed to Sardinia with what is left of his army, and died there. Perperna is taking most of the men to Sertorius in Spain (Appian, Civil Wars 1.107).", effects: { closeRoutes: 30, support: [-3, -2, -1] } },
+  { id: "atilius-squadron", places: ["aleria-81"], yearBCE: 67, at: 100, kind: "politics", title: "The sea is shared out", text: "Pompey cuts the sea into thirteen parts and gives each its ships and its commander. Publius Atilius and Lentulus Marcellinus have Sardinia, Corsica and the African shore (Plutarch, Pompey 26; Appian, Mithridatic Wars 95).", effects: { support: [1, 1, 0] } },
+  { id: "cotta-expelled", places: ["aleria-81"], yearBCE: 49, at: 70, kind: "politics", title: "The governor is thrown out", text: "Caesar sends his legate Valerius to Sardinia with one legion. The people of Carales hear of it and throw the senate\u2019s governor, Marcus Cotta, out of the town before Valerius has left Italy (Caesar, Civil War 1.30).", effects: { support: [1, -1, 0] } },
+  { id: "corsica-held", places: ["aleria-81"], yearBCE: 40, at: 260, kind: "war", war: "War with Sextus Pompeius", title: "His captains hold the island", text: "Sextus Pompeius\u2019 captains hold Corsica as well as Sardinia, and merchants from the west no longer dare to sail past. At Rome there is hardly any bread (Appian, Civil Wars 5.67).", effects: { closeRoutes: 60, support: [-3, -2, -1] } },
   ...ERA
   // Each town reads its entries in order of date; a later entry must not stand in front of an earlier one.
 ].sort((a, b) => b.yearBCE - a.yearBCE || a.at - b.at));
@@ -65031,19 +72511,19 @@ function migration(w2, ctx) {
     ctx.refresh();
   }
 }
-function applyEffects(w2, ctx, effects2 = {}) {
-  if (effects2.support) {
-    for (const [i, d] of effects2.support.entries()) if (w2.factions[i]) w2.factions[i].support = clamp(w2.factions[i].support + d, 0, 100);
+function applyEffects(w2, ctx, effects = {}) {
+  if (effects.support) {
+    for (const [i, d] of effects.support.entries()) if (w2.factions[i]) w2.factions[i].support = clamp(w2.factions[i].support + d, 0, 100);
   }
-  if (effects2.closeRoutes) {
-    const defs = getBuildings(w2), works4 = worksCount(w2, (k) => defs[k]?.role), days2 = works4.tower ? closureDays(effects2.closeRoutes, works4) : effects2.closeRoutes;
+  if (effects.closeRoutes) {
+    const defs = getBuildings(w2), works4 = worksCount(w2, (k) => defs[k]?.role), days2 = works4.tower ? closureDays(effects.closeRoutes, works4) : effects.closeRoutes;
     for (const r of w2.routes) if (r.type === "road" && roll(w2, "living-route", w2.day * 8 + r.id, 3) === 0) r.closedUntil = Math.max(r.closedUntil, w2.day + days2);
   }
-  if (effects2.roads) {
+  if (effects.roads) {
     for (const r of w2.routes) if (r.type === "road") r.capacity += 60;
   }
-  if (effects2.endTributum) w2.living.tributum = false;
-  if (effects2.seas) {
+  if (effects.endTributum) w2.living.tributum = false;
+  if (effects.seas) {
     for (const r of w2.routes) if (r.type === "sea" || r.type === "river") r.capacity += 100;
   }
 }
@@ -65093,22 +72573,22 @@ var taxed = (w2) => {
   return recordOf(w2).status === "roman-colony" && (year3 > 167 || year3 <= 43);
 };
 function offer(w2, ctx, kind3) {
-  const { choice: choice4 } = ctx;
+  const { choice: choice5 } = ctx;
   if (kind3 === "requisition") ctx.addDecision("requisition", "The legions need grain", `Commissaries ask the town for grain${w2.living.war ? ` for the ${w2.living.war}` : ""}. Supply is not compulsory, but loyalty is remembered in Rome.`, [
-    choice4("supply", "Send grain \xB7 300", "The public reserve ships 300 grain to the army. Landed families and Rome approve."),
-    choice4("plead", "Plead poverty", "Keep the grain. Landed families think the town shirks its duty.")
+    choice5("supply", "Send grain \xB7 300", "The public reserve ships 300 grain to the army. Landed families and Rome approve."),
+    choice5("plead", "Plead poverty", "Keep the grain. Landed families think the town shirks its duty.")
   ], 60);
   else if (kind3 === "tributum" && w2.living.tributum && taxed(w2)) ctx.addDecision("tributum", "The tributum is due", "Rome levies its war tax on citizens according to their census rating.", [
-    choice4("collect", "Collect from households", "Each household group pays a twentieth of its wealth. Common households resent it."),
-    choice4("treasury", "Pay from the treasury \xB7 250", "The town pays on its citizens\u2019 behalf. Popular, but expensive.")
+    choice5("collect", "Collect from households", "Each household group pays a twentieth of its wealth. Common households resent it."),
+    choice5("treasury", "Pay from the treasury \xB7 250", "The town pays on its citizens\u2019 behalf. Popular, but expensive.")
   ], 60);
   else if (kind3 === "frumentum") ctx.addDecision("frumentum", "The governor orders grain", "The praetor buys grain from the town at the official price, below what the market pays.", [
-    choice4("deliver", "Deliver 250 grain", "The reserve ships 250 grain to Syracuse and the town receives 150 coins. Landholders and Rome approve."),
-    choice4("appeal", "Appeal to patrons in Rome", "Keep the grain and seek protection. Landholders fear the governor; common households approve.")
+    choice5("deliver", "Deliver 250 grain", "The reserve ships 250 grain to Syracuse and the town receives 150 coins. Landholders and Rome approve."),
+    choice5("appeal", "Appeal to patrons in Rome", "Keep the grain and seek protection. Landholders fear the governor; common households approve.")
   ], 60);
   else if (kind3 === "colonists") ctx.addDecision("colonists", "Settlers ask for a place", "Families with a land grant and a little money ask to join the town.", [
-    choice4("welcome", "Welcome forty settlers", "Needs room for them in the town\u2019s housing. More hands, more mouths."),
-    choice4("decline", "Send them on", "No change.")
+    choice5("welcome", "Welcome forty settlers", "Needs room for them in the town\u2019s housing. More hands, more mouths."),
+    choice5("decline", "Send them on", "No change.")
   ], 60);
 }
 function livingDecisionIssue(w2, d, c3) {
@@ -65313,6 +72793,15 @@ var HEIRS = {
   // Caesar ordered both colonies and was killed on the Ides of March 44; his heir took up his clients and colonies.
   // He was named Augustus in January 27 and outlived the Republic; the line is not carried past him.
   "corinth-44": [[44, "Gaius Julius Caesar Octavianus", MURDER, IDES], AUGUSTUS],
+  "turris-41": [AUGUSTUS],
+  // L. Apustius fell before Patara in 190 (Livy 37.16.12). M. Lepidus, chief priest and six times first of the senate, died in 152 (Livy, Periochae 48).
+  "copia-193": [[190, null, "Lucius Apustius Fullo has fallen in Lycia, in a skirmish outside the gates of Patara."]],
+  "luna-177": [[152, null, "Marcus Aemilius Lepidus, the chief priest, has died at Rome. He asked for a plain funeral."]],
+  // Plotius was proscribed at the end of 43 (Pliny 13.25).
+  "buthrotum-43": [[43, null, "Lucius Plotius Plancus was on the lists. He was found near Salernum and killed.", 290]],
+  // Sulla died in 78 (Appian, Civil Wars 1.105; Plutarch, Sulla 37). Faustus, still a child then, was killed after Thapsus in 46 (Suetonius, Caesar 75).
+  // New settlers came under Caesar, as the colony’s later title Iulia shows; that he took over its patronage is inferred.
+  "aleria-81": [[78, "Faustus Cornelius Sulla", "Lucius Cornelius Sulla has died at his house by Cumae. His colonies pass to his son Faustus, who is still a boy."], [46, "Gaius Julius Caesar", "Faustus Sulla fought on the losing side in Africa and has been killed. The colony looks to Caesar now, like everybody else."], [44, "Gaius Julius Caesar Octavianus", MURDER, IDES], AUGUSTUS],
   "carthage-122": [[44, "Gaius Julius Caesar", "Caesar has ordered Carthage founded again. The colony is his."], [44, "Gaius Julius Caesar Octavianus", MURDER, IDES], AUGUSTUS]
 };
 var PRAENOMINA4 = ["Gaius", "Lucius", "Marcus", "Publius", "Quintus", "Gnaeus", "Titus", "Aulus"];
@@ -65580,8 +73069,8 @@ var TOLD_THERE = /* @__PURE__ */ new Set(["apronius", "cicero", "verdict", "lati
 var dueDay = (w2, s) => s.day ?? (w2.startYearBCE - s.yearBCE) * YEAR7 + s.at;
 var arcsFor = (w2) => ARCS.filter((a) => a.places.includes(w2.options.scenario) && (a.id !== "foundation" || charterOf(w2.options)?.founds !== false));
 var arcDef = (id2) => ARCS.find((a) => a.id === id2);
-function picked(w2, id2, choice4) {
-  return w2.settlement.story.arcs.find((a) => a.id === id2)?.picks.includes(choice4) ?? false;
+function picked(w2, id2, choice5) {
+  return w2.settlement.story.arcs.find((a) => a.id === id2)?.picks.includes(choice5) ?? false;
 }
 var OUTCOMES = {
   verdict(w2, ctx) {
@@ -65683,14 +73172,14 @@ function payable2(w2, cost5 = {}) {
   if (cost5.timber && w2.timber < cost5.timber) return `This needs ${cost5.timber} timber.`;
   return cost5.stone && w2.stone < cost5.stone ? `This needs ${cost5.stone} stone.` : null;
 }
-function storyDecisionIssue(w2, d, choice4) {
-  const x = PETITIONS[d.kind].choices.find((o2) => o2.id === choice4), issue2 = payable2(w2, x.cost);
+function storyDecisionIssue(w2, d, choice5) {
+  const x = PETITIONS[d.kind].choices.find((o2) => o2.id === choice5), issue2 = payable2(w2, x.cost);
   if (issue2) return { ok: false, code: "RESOURCES", message: issue2 };
-  if (d.kind === "merchant-offer" && choice4 === "buy" && !cargoPlan(w2, w2.settlement.story.offer)) return { ok: false, code: "ROUTE", message: "No open road can bring the cargo, or the treasury cannot pay for it and the freight." };
+  if (d.kind === "merchant-offer" && choice5 === "buy" && !cargoPlan(w2, w2.settlement.story.offer)) return { ok: false, code: "ROUTE", message: "No open road can bring the cargo, or the treasury cannot pay for it and the freight." };
   return null;
 }
-function apply(w2, kind3, choice4, ctx) {
-  const x = PETITIONS[kind3].choices.find((o2) => o2.id === choice4), cost5 = x.cost ?? {};
+function apply(w2, kind3, choice5, ctx) {
+  const x = PETITIONS[kind3].choices.find((o2) => o2.id === choice5), cost5 = x.cost ?? {};
   if (cost5.coins) w2.treasury -= cost5.coins;
   if (cost5.grain) {
     const key2 = cost5.ledger ?? "aid";
@@ -65712,13 +73201,13 @@ function apply(w2, kind3, choice4, ctx) {
   x.effect?.(w2, ctx);
   const arc = w2.settlement.story.arcs.find((a) => a.pending && arcDef(a.id).stages[a.stage].kind === kind3);
   if (arc) {
-    arc.picks.push(choice4);
+    arc.picks.push(choice5);
     arc.pending = false;
     arc.stage++;
   }
   if (kind3 === "merchant-offer") w2.settlement.story.offer = null;
 }
-var resolveStoryDecision = (w2, d, choice4, ctx) => apply(w2, d.kind, choice4, ctx);
+var resolveStoryDecision = (w2, d, choice5, ctx) => apply(w2, d.kind, choice5, ctx);
 function addPetition2(w2, kind3, ctx) {
   const p2 = PETITIONS[kind3];
   ctx.addDecision(kind3, p2.title(w2), p2.text(w2), p2.choices.map(({ id: id2, label, description }) => ({ id: id2, label, description })), 60);
@@ -65991,7 +73480,7 @@ var PETITIONS2 = Object.freeze({
   levy: (w2, d) => [d.title, d.text, { accept: ["Send the men \xB7 200 grain", "They are away for half a year, and are missed at home."], refuse: ["Send excuses and a present \xB7 200 coins", "It has been done before. Rome does not forget it, and neither do the towns that sent theirs."] }],
   requisition: (w2) => ["The legions need grain", `A commissary has come for grain${w2.living?.war ? ` for ${warName(w2)}` : ""}. Nobody has to give it. He writes down who did.`, { supply: [null, "The owners of land are for it, and it will be noticed at Rome."], plead: ["Say that there is none to spare", "It stays in the store. He looks at the store and writes something down."] }],
   tributum: () => ["The tributum is due", "Every citizen pays by what he declared at the census, so many asses in the thousand. In a good year after a victory it has been known to come back.", { collect: ["Collect it from each", "A twentieth of what each household has. The poor feel it first."], treasury: [null, "The town pays for its citizens. They will like it, and the chest will be empty."] }],
-  contingent: (w2) => ["Pay for our soldiers", `A Latin colony sends its men with a commander and a paymaster of its own. Rome feeds them on the march and in camp; the town pays them. This year it comes to ${tally(contingent(w2).coins, "coins")}${w2.settlement.world.arrears ? ", twice the usual, for the year that we fell behind" : ""} (Polybius 6.21, 6.39; Livy 27.9).`, { supply: ["Pay them", "The paymaster rides behind the last man with the box on his saddle."], defer: ["Say that the town cannot", yearNow(w2) < 209 ? "Twelve colonies said so in 209, and in 204 they were made to give double." : "No colony has tried it yet and got away with it."] }],
+  contingent: (w2) => ["Pay for our soldiers", `A Latin colony sends its men with a commander and a paymaster of its own. Rome feeds them on the march and in camp; the town pays them. This year it comes to ${tally(Math.ceil(w2.population / 3) * (w2.settlement.world.arrears ? 2 : 1), "coins")}${w2.settlement.world.arrears ? ", twice the usual, for the year that we fell behind" : ""} (Polybius 6.21, 6.39; Livy 27.9).`, { supply: ["Pay them", "The paymaster rides behind the last man with the box on his saddle."], defer: ["Say that the town cannot", yearNow(w2) < 209 ? "Twelve colonies said so in 209, and in 204 they were made to give double." : "No colony has tried it yet and got away with it."] }],
   portent: (w2) => ["A prodigy", `Lightning has struck the temple, and a lamb has been born with two heads. The priests ask whether it should be reported. ${w2.geography?.placeId === "agyrium" ? "There is an altar of Zeus for such things." : "At Rome the senate decides which signs concern the state."}`, { report: ["Report it to the senate", "It is taken seriously, and the pontifices say what has to be done."], expiate: ["See to it here \xB7 40 coins", "The town\u2019s own priests know a rite for it."], ignore: ["Let it pass", "The priests say to one another that the gods have been slighted."] }],
   "boundary-stones": () => ["Boundary stones moved", null, { arbitrate: [null, "Men come from Rome, walk the line and set it down in writing. Neither side can complain afterwards."], concede: ["Let them have the strip", "They will think well of you. The owners on this side will not."], insist: ["Put the stones back", "By daylight, and with witnesses."] }],
   "people-envoys": (w2, d) => [d.title, null, { pay: ["Pay them for a year\u2019s peace", "The stronger they are, the more it costs."], refuse: ["Send them home", "They will be back, and not to talk."] }],
@@ -66132,6 +73621,11 @@ var TENANT_FAMILIES = Object.freeze({
   lugdunum: ["The family of Togirix", "The household of Sextus", "Litugena\u2019s family"],
   sinope: ["The household of Pharnakes", "Kleopatra\u2019s family", "The family of Diogenes"],
   corinth: ["The household of Philinos", "Eutychia\u2019s family", "The family of Babbius"],
+  luna: ["The family of Moco", "The household of Larth", "Secunda\u2019s family"],
+  copia: ["The family of Pakis", "Philinna\u2019s family", "The household of Gaius"],
+  turris: ["The family of Torbenius", "The household of Epaphra", "Secunda\u2019s family"],
+  buthrotum: ["The household of Boiskos", "Phila\u2019s family", "The family of Lucius"],
+  aleria: ["The family of Arnth", "The household of Philo", "Tertulla\u2019s family"],
   placentia: ["The family of Banna", "The household of Gaius", "Secunda\u2019s family"]
 });
 var GOD_IDS = Object.freeze(Object.keys(GODS));
@@ -66964,6 +74458,31 @@ var REALM_PETITIONS = Object.freeze({
     ch("compensation", "Ask for cattle and corn for the exiles", "They pay something, and count it.", { grain: 200, strength: 2, support: [1, 1, 0] }),
     ch("plancus", "Refer them to Plancus and his legions \xB7 2 influence", "He has other uses for his legions this year, but the envoys do not know it.", { influence: -2, strength: -3, support: [0, 1, 0] })
   ] },
+  "open-luna": { town: "luna-177", day: 30, people: 0, title: "Smoke on the ridge", text: "Every night there are fires in the hills, where the consuls said that nobody lives any more. A herdsman offers to take a message up.", choices: [
+    ch("winter", "Offer them winter grazing on the plain", "They come down at the first frost and count your men as they pass.", { strength: -6, support: [0, -1, 1] }),
+    ch("watch", "Pay for watchmen on the ridge \xB7 80 coins", "They see a good deal of weather.", { coins: 80, strength: -2, support: [1, 1, 0] }),
+    ch("sons", "Ask for some of their sons as hostages", "They send four boys and no promises.", { strength: 5, support: [1, 0, -1] })
+  ] },
+  "open-copia": { town: "copia-193", day: 30, people: 2, title: "Streets with old names", text: "Thurii was laid out for ten thousand people, and you are three thousand three hundred. The Greeks who are left ask which of the old streets are still theirs.", choices: [
+    ch("keep", "Leave them the streets they live in", "They sweep them the same evening.", { strength: -6, support: [-1, 0, 2] }),
+    ch("exchange", "Move them, and pay for the houses \xB7 90 coins", "They take the money and go on calling the streets by their names.", { coins: 90, strength: -1, support: [1, 1, 0] }),
+    ch("claim", "Everything inside the new wall is the colony\u2019s", "Some go to kin at Heraclea. The rest go quiet.", { strength: 5, support: [2, 0, -2] })
+  ] },
+  "open-turris": { town: "turris-41", day: 30, title: "Two letters by one boat", text: "The consul Lucius Antonius has fallen out with the young Caesar over the soldiers\u2019 land. Each of them writes to remind the colony who its friends are.", choices: [
+    ch("caesar", "Write to the young Caesar \xB7 80 coins", "He remembers who answered first: influence +6.", { coins: 80, influence: 6 }),
+    ch("both", "Thank them both, warmly", "Nobody can say that you did not write.", { support: [0, 1, 0] }),
+    ch("corn", "Send corn to Rome and say nothing \xB7 150 grain", "Hungry people do not ask whose it is.", { grain: -150, influence: 4, support: [1, -1, 0] })
+  ] },
+  "open-buthrotum": { town: "buthrotum-43", day: 30, people: 0, title: "A copy of the ruling", text: "The townspeople have had the consuls\u2019 ruling copied out in large letters. It says that you should not be here. On market days they carry it past the council house.", choices: [
+    ch("read", "Ask them in and have it read out", "It takes an hour. Afterwards both sides are thirsty.", { strength: -6, support: [-1, 0, 2] }),
+    ch("charter", "Set up the colony\u2019s charter beside it \xB7 60 coins", "People stop to compare the lettering.", { coins: 60, strength: -1, support: [1, 1, 0] }),
+    ch("seize", "Have the board taken away", "There is another the next market day, with larger letters.", { strength: 6, support: [2, 0, -2] })
+  ] },
+  "open-aleria": { town: "aleria-81", day: 30, people: 1, title: "Sheep on the measured lots", text: "A horn sounds in the hills at dawn, and by noon four hundred sheep are standing on land that your surveyors marked out last week. They have come here every winter that anybody remembers. The herdsman waits, politely, a long way off.", choices: [
+    ch("graze", "Let them stay until the grass is done", "In May they are gone, and the ground is dunged.", { strength: -6, support: [0, -1, 1] }),
+    ch("wax", "Let them stay, and ask for wax \xB7 +60 coins", "He sends down eleven cakes. He seems to have expected to.", { coins: -60, strength: -1, support: [0, 1, -1] }),
+    ch("drive", "Have your men drive them off", "It takes two days, and the sheep know the way back.", { strength: 6, support: [2, 0, -1] })
+  ] },
   "open-corinth": { town: "corinth-44", day: 30, title: "The founder is dead", text: "Caesar planned the colony and was killed before its walls were up. The settlers, freedmen for the most part, ask who at Rome will answer for them now.", choices: [
     ch("antony", "Send envoys to Antony \xB7 80 coins", "He confirms Caesar\u2019s acts: influence +6.", { coins: 80, influence: 6 }),
     ch("games", "Hold funeral games for Caesar \xB7 60 coins", "The settlers were his men.", { coins: 60, support: [4, 0, 2] }),
@@ -66973,8 +74492,8 @@ var REALM_PETITIONS = Object.freeze({
 var REALM_PETITION_CHOICES = Object.freeze(Object.fromEntries(Object.entries(REALM_PETITIONS).map(([k, p2]) => [k, p2.choices.map((x) => x.id)])));
 var fill2 = (s, w2, e2) => s.replaceAll("{n}", e2.neighbor === null ? "" : w2.neighbors[e2.neighbor].name).replace("{g}", e2.good ?? "").replace("{p}", e2.people === null ? "" : peopleDef(w2, e2.people).name);
 var tributeOf2 = (w2, e2) => 100 + w2.settlement.realm.peoples[e2.people].strength * 2;
-function realmDecisionIssue(w2, d, choice4) {
-  const e2 = w2.settlement.realm.event, x = REALM_PETITIONS[d.kind].choices.find((o2) => o2.id === choice4);
+function realmDecisionIssue(w2, d, choice5) {
+  const e2 = w2.settlement.realm.event, x = REALM_PETITIONS[d.kind].choices.find((o2) => o2.id === choice5);
   if (!e2 || e2.kind !== d.kind) return fail6("DECISION", "This petition has lapsed.");
   const coins = Math.max(0, x.coins ?? 0) + (x.truce ? tributeOf2(w2, e2) : 0) + (x.buy ? Math.floor(x.buy * w2.logistics.market.prices[e2.good] * 4 / 5) : 0);
   if (coins && (!w2.authority.spend || w2.treasury < coins)) return fail6("FUNDS", `This needs ${coins} coins and spending authority.`);
@@ -66983,8 +74502,8 @@ function realmDecisionIssue(w2, d, choice4) {
   if (x.influence < 0 && w2.settlement.realm.rome.influence < -x.influence) return fail6("INFLUENCE", `This needs ${-x.influence} influence.`);
   return null;
 }
-function resolveRealmDecision(w2, d, choice4, ctx) {
-  const r = w2.settlement.realm, e2 = r.event, x = REALM_PETITIONS[d.kind].choices.find((o2) => o2.id === choice4), rel = e2.neighbor === null ? null : w2.settlement.world?.relations[e2.neighbor];
+function resolveRealmDecision(w2, d, choice5, ctx) {
+  const r = w2.settlement.realm, e2 = r.event, x = REALM_PETITIONS[d.kind].choices.find((o2) => o2.id === choice5), rel = e2.neighbor === null ? null : w2.settlement.world?.relations[e2.neighbor];
   if (x.coins) w2.treasury -= x.coins;
   if (x.grain) {
     w2.grain -= x.grain;
@@ -67086,17 +74605,17 @@ function dailyRealm(w2, ctx) {
   if (!r.voyages.some((v2) => w2.day >= v2.returns)) return;
   const pirates = w2.settlement.world?.threats.some((t) => t.kind === "pirates");
   for (const v2 of r.voyages.filter((v3) => w2.day >= v3.returns)) {
-    const name6 = marketOf(w2, v2.market).name, own3 = v2.carrier === "merchant";
+    const name6 = marketOf(w2, v2.market).name, own4 = v2.carrier === "merchant";
     if (w2.constitution && v2.mode === "sea" && v2.market >= w2.neighbors.length && !w2.constitution.hulls.includes(v2.id)) {
       const e2 = mishap(w2, v2, EMPORIA[v2.market - w2.neighbors.length], r.fleet.warship > 0);
       w2.constitution.hulls = [...w2.constitution.hulls, v2.id].slice(-24);
       if (e2) {
         const by = e2.cause === "pirates" ? "pirates" : "bad weather";
         if (e2.kind === "lost") {
-          if (own3 && r.fleet.merchant) r.fleet.merchant--;
+          if (own4 && r.fleet.merchant) r.fleet.merchant--;
           w2.constitution.wrecked++;
           v2.returns = 0;
-          report3("economy", "A ship does not come home", `The venture to ${name6} was lost to ${by} off ${e2.where}${own3 ? ", and the town\u2019s ship with it" : ""}.`, "urgent");
+          report3("economy", "A ship does not come home", `The venture to ${name6} was lost to ${by} off ${e2.where}${own4 ? ", and the town\u2019s ship with it" : ""}.`, "urgent");
           continue;
         }
         v2.returns = w2.day + e2.days;
@@ -67110,8 +74629,8 @@ function dailyRealm(w2, ctx) {
       }
     }
     if (!w2.constitution && v2.mode === "sea" && pirates && !r.fleet.warship && roll(w2, "realm-voyage-loss", v2.id, 3) === 0) {
-      if (own3 && r.fleet.merchant) r.fleet.merchant--;
-      report3("economy", "A ship lost to pirates", `The venture to ${name6} never comes home${own3 ? ", and the town\u2019s ship with it" : ""}.`, "urgent");
+      if (own4 && r.fleet.merchant) r.fleet.merchant--;
+      report3("economy", "A ship lost to pirates", `The venture to ${name6} never comes home${own4 ? ", and the town\u2019s ship with it" : ""}.`, "urgent");
       continue;
     }
     w2.treasury += v2.value;
@@ -67555,7 +75074,7 @@ function startLeg(w2, p2, q, plan = null) {
   const edge = (regional(p2.node) ? regionalGraph(w2) : logisticsGraph(w2)).edges.find((e2) => e2.id === plan.edges[0]);
   if (!edge) return false;
   const cost5 = Math.ceil(q * edge.cost / 100), extra = Math.max(0, cost5 - p2.freightRemaining), legacy = p2.shipment !== void 0 ? w2.shipments[Number(p2.shipment)] : null, privatePayer = legacy?.to === "market";
-  const payer = privatePayer ? w2.society.groups.find((g) => g.id === title(w2, legacy.estate ?? 0)) : null, cash = payer ? payer.wealth : w2.treasury;
+  const payer = privatePayer ? w2.society.groups.find((g) => g.id === title(w2, legacy.estate ?? 0)) : null, traders = p2.owner === "shops", cash = payer ? payer.wealth : traders ? w2.cohorts[TRADERS].wealth : w2.treasury;
   if (cash < extra) {
     p2.edge = null;
     p2.due = 0;
@@ -67564,6 +75083,7 @@ function startLeg(w2, p2, q, plan = null) {
   }
   if (extra) {
     if (payer) changeGroupWealth(w2, payer.id, -extra);
+    else if (traders) w2.cohorts[TRADERS].wealth -= extra;
     else w2.treasury -= extra;
     w2.logistics.freight += extra;
     p2.freightRemaining += extra;
@@ -67814,13 +75334,15 @@ function advanceLogistics(w2, ctx = {}) {
           neighbor.memories.push({ day: w2.day, action: "aid" });
           if (neighbor.memories.length > 20) neighbor.memories.shift();
         }
-      } else if (p2.to === "city") changePublic(w2, p2.commodity, p2.quantity);
-      else l.market.goods[p2.commodity] += p2.quantity;
+      } else if (p2.to === "city") {
+        if (p2.owner === "shops") l.privateInventory[TRADERS][p2.commodity] += p2.quantity;
+        else changePublic(w2, p2.commodity, p2.quantity);
+      } else l.market.goods[p2.commodity] += p2.quantity;
       p2.status = "arrived";
       p2.edge = null;
       p2.due = 0;
       p2.path = [];
-      if (p2.owner !== "trade") ctx.report?.("region", "Material delivered", p2.quantity + " " + p2.commodity + " reached " + p2.to + ".");
+      if (p2.owner === "public") ctx.report?.("region", "Material delivered", p2.quantity + " " + p2.commodity + " reached " + p2.to + ".");
     }
   });
 }
@@ -68037,6 +75559,10 @@ function urban(w2, labor, ctx) {
   const l = w2.logistics, reached = access(w2), market2 = complete(w2, "market");
   l.privateReviews++;
   l.landValues = w2.map.tiles.filter((t2) => t2.owner === "private" && t2.terrain === "grass").map((t2) => ({ tile: t2.id, value: 120 + (hasRoadAccess(w2.map, t2.id, reached) ? 100 : 0) + (market2 ? 30 : 0) }));
+  if (w2.constitution) {
+    workshopsMonth(w2, labor);
+    return;
+  }
   const definitions = Object.entries(getBuildings(w2)).filter(([, d2]) => d2.role === "producer" && integer4(d2.days, 1, 1e3) && Object.keys(d2.production.inputs).length > 0 && Object.keys(d2.production.outputs).some((k) => l.privateInventory[3][k] < 100));
   for (const t2 of builtTiles(w2).filter((t3) => t3.owner === "private" && functioning(t3) && role2(w2, t3) === "producer" && hasRoadAccess(w2.map, t3.id, reached))) {
     const p2 = getBuildings(w2)[t2.building.type].production, owner = 3;
@@ -68163,7 +75689,7 @@ function validateLogistics(w2) {
     const aid = Object.hasOwn(s, "purpose");
     rec(s, "id commodity quantity owner depart status node to edge due path reroutes freightRemaining" + (aid ? " purpose" : ""));
     const grainAllowed = aid ? w2.options.contractRevision === "contracts-v1" && s.purpose === "aid" && s.commodity === "grain" && s.quantity === 200 && w2.neighbors.some((n2) => "n" + n2.id === s.to) : w2.options.scenario === SICILY_ID && s.to === "n3";
-    if (!integer4(s.id, 0, l.nextShipment - 1) || ids2.has(s.id) || !Object.hasOwn(w2.content.commodities, s.commodity) || (s.commodity === "grain" || aid) && !grainAllowed || s.owner !== "public" && !(w2.settlement && s.owner === "trade") || !integer4(s.depart, 0, w2.day)) throw new Error("Invalid material shipment");
+    if (!integer4(s.id, 0, l.nextShipment - 1) || ids2.has(s.id) || !Object.hasOwn(w2.content.commodities, s.commodity) || (s.commodity === "grain" || aid) && !grainAllowed || s.owner !== "public" && !(w2.settlement && s.owner === "trade") && !(w2.constitution && s.owner === "shops") || !integer4(s.depart, 0, w2.day)) throw new Error("Invalid material shipment");
     ids2.add(s.id);
     path2(s, s.quantity);
     if (aid && (s.status === "transit" && s.edge === null || s.status === "held" && s.node === s.to || s.depart === w2.day && s.node !== "city")) throw new Error("Invalid aid cargo position");
@@ -68250,25 +75776,18 @@ import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 
 // src/grain-case.js
 var findings = [
-  ["modius", "The seller\u2019s measure is too small", "His vessel has a second floor. It holds fourteen sextarii, not sixteen, so that eight fills make only seven true modii."],
-  ["petition", "The clerk wrote one sack down twice", "The last two lines of the tablet are the same sack. Seven were bought, and seven came."],
-  ["wagon", "The last sack has not arrived", "A wheel broke on the road. Seven sacks came through the gate, and the eighth is still out there."],
-  ["rain", "One sack rotted in the store", "All eight came in dry. The damp floor of the bin has spoiled one of them."]
+  ["Replace the measure", "The vessel falls short", "For every eight fills at fourteen sextarii, you receive only seven standard modii. The keeper brings out a second vessel and you have both tested in public. Nobody can tell you who fixed the false bottom."],
+  ["Correct the tally", "A line counted twice", "The same delivery appears twice. The teamster gets his bond back. Before smoothing the wax, the clerk has two witnesses read the old entry aloud."],
+  ["Recover the last load", "A consignment still on the road", "The tally was made at dispatch. A boy leads you to a broken axle beyond the gate. There is still time to bring the last sacks under cover."],
+  ["Separate damaged grain", "The cost of damp", "The tally recorded sound grain on arrival. The sweepings account for the difference. You order the damp boards lifted before another load comes in."]
 ];
-var rulings = [
-  { deliver: ["The seller delivers what is missing", "He measures it again with a true modius.", { seller: -8, buyer: 10, justice: 2 }], smash: ["He delivers it, and his measure is broken in the forum", "The whole market sees it.", { seller: -20, buyer: 10, justice: 4, name: 2 }], hush: ["He makes it good, and you say nothing", "He will remember who kept quiet.", { seller: 6, buyer: 2, justice: -3, owes: "seller" }] },
-  { strike: ["The false line is struck out before witnesses", "Nobody owes anything.", { seller: 8, buyer: 2, justice: 2 }], fine: ["The clerk pays for the count", "He should have read it over.", { seller: 6, buyer: 3, clerk: -10, justice: 1 }] },
-  { fetch: ["Your people bring the sack in", "They ride out this evening.", { seller: 6, buyer: 8, owes: "seller" }], hold: ["The buyer pays for seven until the eighth comes", "The seller bears the wait.", { seller: -6, buyer: 9, justice: 1 }] },
-  { bear: ["The buyer bears it", "The grain was his from the day it lay in his bin.", { seller: 8, buyer: -8, justice: 2 }], halve: ["Each bears half", "Neither is content, and neither goes to law.", { seller: -3, buyer: 3, name: 1 }] }
-].map((list4) => Object.freeze({ ...list4, pay: ["You pay for it yourself", "It comes out of your family\u2019s purse.", { buyer: 12, pays: true, owes: "buyer" }] }));
-var priceOf2 = (file) => Math.max(1, Math.round(file.size * 4 / 10));
 function grainCase(cause, size) {
   const full = 8 * size, sound = 7 * size;
   return { cause, full, sound, size, capacity: cause === 0 ? 14 : 16, clues: [
-    cause === 0 ? "It is full at fourteen sextarii. A thin second floor is wedged above its base." : "It takes sixteen sextarii, to the rim. The base is sound.",
-    cause === 1 ? "Eight lines. The last two have the same driver, the same hour, and the same nick in the seal." : "Eight lines, under eight different seals.",
-    cause === 2 ? "\u201CI cut seven seals. I waited at the gate until dark for the eighth. They told me a wheel had split.\u201D" : cause === 1 ? "\u201CSeven sacks at the yard. I went with the last one. All seven came through this door.\u201D" : "\u201CI cut eight different seals myself. Every sack was dry when we unloaded it.\u201D",
-    cause === 3 ? `The boards at the bottom are black with damp. By the wall lie ${size} modii of sour, sprouting grain.` : "Pale, dry grain down to the boards. No sour smell."
+    cause === 0 ? "Fourteen level sextarii fill the wooden vessel. A thin second floor is wedged above its base." : "Sixteen level sextarii fill the vessel exactly. Its base is sound. Both pans hang true when empty.",
+    cause === 1 ? "Eight lines in the wax. The last two name the same driver, cart and hour. Both carry the same nick in the seal." : "Eight dispatches under eight distinct seals. A note in the margin reads \u201Centered at the yard, before departure\u201D.",
+    cause === 2 ? "\u201CI cut seven different seals. I waited at the gate until dark for the eighth. They told me a wheel had split.\u201D" : cause === 1 ? "\u201CSeven carts at the yard. I went with the last one. All seven passed through this door.\u201D" : "\u201CI cut eight different seals myself. Every sack was dry when we unloaded. Ask the men who carried them.\u201D",
+    cause === 3 ? "The bottom boards are black with damp. By the wall the sweepings of sour, sprouting grain amount to exactly " + size + " modii." : "Pale, dry kernels down to the boards. No tunnels, husks or sour smell. The sweepings would fit in your palm."
   ] };
 }
 function verdictPoints(file, verdict2, quantity, examined) {
@@ -68280,7 +75799,7 @@ function verdictPoints(file, verdict2, quantity, examined) {
 var at3 = (...ids2) => (w2) => ids2.includes(town(w2));
 var starts = (prefix) => (w2) => town(w2).startsWith(prefix);
 var before = (test, year3) => (w2) => test(w2) && yearNow(w2) > year3;
-var after = (test, year3) => (w2) => test(w2) && yearNow(w2) <= year3;
+var after2 = (test, year3) => (w2) => test(w2) && yearNow(w2) <= year3;
 var during = (test, bce, from, to) => (w2) => test(w2) && yearNow(w2) === bce && doy(w2) >= from && doy(w2) <= to;
 var season2 = (test, from, to) => (w2) => test(w2) && w2.day > 20 && doy(w2) >= from && doy(w2) <= to;
 var known = (w2, n2) => {
@@ -68317,7 +75836,7 @@ var widow = (p2) => p2.sex === "f" && p2.condition !== "enslaved";
 var seen2 = (claim) => [{ claim, seen: true }];
 
 // src/polity/unrest.js
-var PATIENCE = 90;
+var PATIENCE2 = 90;
 var STAGES = Object.freeze(["", "Grumbling", "A meeting by night", "A refusal", "A crowd", "A seizure", "A rising"]);
 var CAUSES = Object.freeze({ bread: "bread", debt: "their debts", land: "the land they lost", levy: "the men who were taken" });
 var causeWord = (u) => CAUSES[u.cause] ?? "the way things are";
@@ -68373,7 +75892,7 @@ function unrestMonth(w2, ctx) {
     u.stage = 4;
     if (w2.fate.warnings.filter((x) => x.kind === "rising").length >= 3 && u.risings >= 3) fall(w2, "town", "rising", "The third rising was not about bread any more. Rome sent soldiers, and after them a man with a list.", ctx);
   } else ctx.report("politics", STAGES[u.stage], TEXT[u.stage], u.stage >= 4 ? "urgent" : "significant");
-  if (u.stage >= 3 && !w2.fate.town && w2.day - (toldOf(w2, "spokesman")?.day ?? -PATIENCE) >= PATIENCE) ctx.open("spokesman", { man: p2.id });
+  if (u.stage >= 3 && !w2.fate.town && w2.day - (toldOf(w2, "spokesman")?.day ?? -PATIENCE2) >= PATIENCE2) ctx.open("spokesman", { man: p2.id });
 }
 var duesPaid = (w2) => w2.constitution.unrest.stage >= 3 ? 50 : 100;
 var calm = (w2, n2) => {
@@ -68526,12 +76045,12 @@ var take = (pct, part2, odds = 100) => (w2, c3, ctx) => {
   ctx.report("economy", `You have the contract: ${g.name}`, `${price} coins, by ${dayText(w2, s.due)}. ${part2 < 3 ? "You have a third of it, and two partners the rest. " : ""}${s.paid} are paid to you at once.`, "significant");
   ctx.open("supply-goods", {});
 };
-var LOAD = Object.freeze({ good: 100, mixed: 74, own: 60 });
+var LOAD2 = Object.freeze({ good: 100, mixed: 74, own: 60 });
 var load = (goods4) => (w2, c3, ctx) => {
   const s = open4(w2);
   if (!s || s.state !== "taken") return;
   s.goods = goods4;
-  const coins = share3(s, Math.ceil(s.cost * LOAD[goods4] / 100));
+  const coins = share3(s, Math.ceil(s.cost * LOAD2[goods4] / 100));
   s.spent += coins;
   if (goods4 === "own") {
     for (const e2 of w2.society.tenures.filter((t) => t.owner === ctx.purse(w2).id).map((t) => w2.estates.find((x) => x.id === t.estate))) if (e2) e2.grain = Math.max(0, e2.grain - 60);
@@ -68584,16 +76103,16 @@ var SUPPLY_MATTERS = {
     fallback: "Your foreman buys from the nearer heap.",
     close: (w2, c3, ctx) => {
       if (!c3.outcome) {
-        pay4(w2, open4(w2), cost2(w2, LOAD.mixed), ctx);
-        open4(w2).spent -= cost2(w2, LOAD.mixed);
+        pay4(w2, open4(w2), cost2(w2, LOAD2.mixed), ctx);
+        open4(w2).spent -= cost2(w2, LOAD2.mixed);
         load("mixed")(w2, c3, ctx);
       }
     },
     facts: () => [{ claim: "The dealer says that the army has never complained.", from: null }, { claim: "In the second heap your hand comes out grey, and something moves.", seen: true }],
     options: (w2) => [
-      o("good", "Only the good", "He has it carried past you sack by sack, so that you see it.", { family: cost2(w2, LOAD.good), fair: 1, effect: load("good") }),
-      o("mixed", "Good on top, the other below", "He does it very well. He has done it before.", { family: cost2(w2, LOAD.mixed), effect: load("mixed") }),
-      ...open4(w2)?.good === "grain" ? [o("own", "Fill up with grain from your own farm", "Your bailiff counts the sacks out of the gate, and has gone quiet.", { family: cost2(w2, LOAD.own), effect: load("own") })] : []
+      o("good", "Only the good", "He has it carried past you sack by sack, so that you see it.", { family: cost2(w2, LOAD2.good), fair: 1, effect: load("good") }),
+      o("mixed", "Good on top, the other below", "He does it very well. He has done it before.", { family: cost2(w2, LOAD2.mixed), effect: load("mixed") }),
+      ...open4(w2)?.good === "grain" ? [o("own", "Fill up with grain from your own farm", "Your bailiff counts the sacks out of the gate, and has gone quiet.", { family: cost2(w2, LOAD2.own), effect: load("own") })] : []
     ]
   },
   "supply-ship": { affair: "house", afterwards: true, opens: () => false, days: 7, place: "The quay", source: SOURCE2, title: () => "Three hulls", text: (w2) => `One is new and knows her price. One is old, and lies a little deeper every morning. And the fleet sails in a month: whoever sails with it is in company.${winter(w2) ? " Nobody else is at sea at this time of the year." : ""}`, fallback: "The old one is loaded, because she lies nearest.", close: (w2, c3, ctx) => {
@@ -68643,7 +76162,7 @@ function validateSupply(w2, must, record7, int10) {
   const s = open4(w2);
   if (s === null) return;
   record7(s, "good cost price part spent paid due goods ship sails state");
-  must(Object.hasOwn(GOODS, s.good) && int10(s.cost, 0, 1e5) && int10(s.price, 0, 1e5) && [1, 3].includes(s.part) && int10(s.spent, 0, 1e6) && int10(s.paid, 0, 1e5) && (s.goods === null || Object.hasOwn(LOAD, s.goods)) && (s.ship === null || Object.hasOwn(HULL, s.ship)) && ["taken", "sent"].includes(s.state) && phaseOf(w2).bodies.length > 0, "supply contract");
+  must(Object.hasOwn(GOODS, s.good) && int10(s.cost, 0, 1e5) && int10(s.price, 0, 1e5) && [1, 3].includes(s.part) && int10(s.spent, 0, 1e6) && int10(s.paid, 0, 1e5) && (s.goods === null || Object.hasOwn(LOAD2, s.goods)) && (s.ship === null || Object.hasOwn(HULL, s.ship)) && ["taken", "sent"].includes(s.state) && phaseOf(w2).bodies.length > 0, "supply contract");
 }
 
 // src/polity/audience.js
@@ -68895,6 +76414,17 @@ function smoky(w2) {
   for (const t of builtTiles(w2)) if (["pottery", "foundry", "smithy"].includes(t.building.type) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => homes2.has(at4(t.x + x, t.y + y))) && (!found || t.id < found.id)) found = t;
   return found;
 }
+var PLOT_TEXT = Object.freeze({
+  tavern: "A counter on the street, with jars let into it, a pot on the fire and a bench. The neighbours say: singing until midnight, and dice.",
+  bakery: "Two mills of black stone, each with a donkey, and an oven. The neighbours say: the donkeys begin before it is light.",
+  claypit: "A pit in the bank, and a plank to wheel the clay out on. The neighbours say that children will fall into it.",
+  pottery: "A kiln for roof tiles and wine jars. It would burn for three days at a time. The neighbours have looked at their own roofs.",
+  ludus: "One room, open to the street, with a bench and a chair. The neighbours say that they will soon know the alphabet by heart, and the cane too.",
+  winepress: "A beam, a stone and a row of vats. The neighbours say that every wasp for a mile will be there in September.",
+  oilpress: "A mill for the olives, a beam and settling jars. The neighbours say that the black water has to run off somewhere.",
+  weaver: "Six looms, and behind them the vats in which cloth is trodden clean. The neighbours have asked what is in the vats, and have been told."
+});
+var NEAR2 = /* @__PURE__ */ new Set(["tavern", "bakery", "ludus", "weaver"]);
 var KILN = Object.freeze({ pottery: "potter\u2019s kiln", foundry: "foundry", smithy: "smithy" });
 var OFFERS = Object.freeze([
   { title: "A market without toll", text: "Your people sell at theirs and theirs at yours, eight days apart, and nobody pays at the gate.", yes: (w2) => {
@@ -69116,6 +76646,31 @@ var WORLD_MATTERS = Object.freeze({
       } }),
       o("no", "Thank him, and decline", "", { effect: (w2, c3) => warmTo(w2, c3.data.i, -4) })
     ]
+  },
+  // Somebody wants a plot of the town's for a shop (shops.js). Most are let by the clerk; a few come to you.
+  "plot-wanted": {
+    affair: "lease",
+    opens: () => false,
+    days: 12,
+    place: "A plot of the town\u2019s",
+    source: "The shops round the forum of Rome were the state\u2019s and were let (Livy 26.27, 27.11); the charter of Urso kept large kilns out of the town (76). The case is invented.",
+    title: (w2, c3) => `${c3.data.name} wants to open ${SHOPS[c3.data.type].a}`,
+    text: (w2, c3) => `${PLOT_TEXT[c3.data.type]} ${standsWords(c3.data)}`,
+    fallback: "The clerk lets the plot on the usual terms.",
+    options: (w2, c3) => [
+      o("let", `Let it for the usual rent \xB7 ${PLOT_RENT} coins a month`, "The clerk paces it out, and drives in four pegs.", { leans: { traders: 8, freed: 4 } }),
+      o("free", "Let the plot go for nothing", "It will be remembered, by whoever has it and by whoever pays rent next door.", { fair: -1, leans: { traders: 6, freed: 6, landed: -4 }, effect: (v2, k) => {
+        if (k.data.man) changeTie(personOf(v2, k.data.man), HOUSE, 12);
+      } }),
+      ...NEAR2.has(c3.data.type) ? [o("out", "Yes, but further out", "Nobody next door will complain. Fewer people will come by, too.", { fair: 1, leans: { women: 6, old: 4, traders: -2 } })] : [],
+      o("no", "No. The town keeps its ground", "", { leans: { old: 4, traders: -8 }, effect: (v2, k) => refuse(v2, k.data.type, k.data.man) })
+    ],
+    close(w2, c3, ctx) {
+      const did = c3.outcome?.option || "let";
+      if (did === "no") return;
+      const wish2 = { type: c3.data.type, stands: c3.data.stands, person: c3.data.man || null, name: c3.data.name };
+      if (!letPlot(w2, wish2, did === "free" ? 0 : rentFor(w2), ctx, did === "out" ? further(w2, wish2.type) : null)) ctx.report("economy", "The plot is not taken up", `${wish2.name} has thought better of it, or the money has gone elsewhere.`);
+    }
   },
   "own-pasture": { affair: "lease", opens: (w2) => w2.day > 300 && doy(w2) === 170 && roll(w2, "own-pasture", year(w2), 3) === 0, days: 10, place: "The hill road", data: (w2) => ({ i: roll(w2, "drovers", w2.day, w2.neighbors.length) }), title: (w2, c3) => `Flocks from ${w2.neighbors[c3.data.i].name}`, source: "Long-distance herding along fixed droves is described by Varro (2.1.16, 2.2.9) and by later law. The case is invented.", text: () => "Eleven hundred sheep are coming down the drove-road, and the drove-road runs along your people\u2019s beans. The shepherds say that it has always been twenty paces wider.", fallback: "By evening there are no beans.", options: [
     o("escort", "Walk them through \xB7 8 coins", "Boys with sticks on both sides.", { coins: 8, fair: 1, leans: { smallholders: 8, tenants: 6 }, effect: (w2, c3) => warmTo(w2, c3.data.i, 5) }),
@@ -69850,7 +77405,7 @@ var ELSEWHERE2 = Object.freeze({
       } })
     ] }
   ] }),
-  "freg-frieze": tale({ place: "Your door", when: after(season2(FREG, 30, 320), 189), who: (p2) => free(p2) && ["veterans", "landed", "freed", "traders"].includes(p2.interest), source: "Clay reliefs with battles of the wars in the East were found in a rich house at Fregellae. Who had them made, and with whose face, is not known.", scenes: [
+  "freg-frieze": tale({ place: "Your door", when: after2(season2(FREG, 30, 320), 189), who: (p2) => free(p2) && ["veterans", "landed", "freed", "traders"].includes(p2.interest), source: "Clay reliefs with battles of the wars in the East were found in a rich house at Fregellae. Who had them made, and with whose face, is not known.", scenes: [
     { title: () => "Your face, with an elephant", text: (w2, c3, p2) => `${p2.name} works in clay. A man who fought at Magnesia has ordered the whole battle for his dining room, a hand high, all the way round. He needs a face for the king who runs away, and yours would suit him very well.`, fallback: "The king who runs away has his brother-in-law\u2019s face.", options: [
       o("sit", "Sit for him", "It is a good likeness. Your friends ask you at dinner where you are running to.", { effect: (w2, c3) => {
         warm2(w2, c3, 10);
@@ -69989,7 +77544,7 @@ var ELSEWHERE2 = Object.freeze({
       } })
     ] }
   ] }),
-  "paes-pool": tale({ affair: "rites", place: "The pool by the forum", when: season2(PAES, 25, 60), who: widow, source: "A large pool with a platform lies beside the forum of the colony, built over the Greek market place. That women bathed a goddess there in spring, as at Rome on 1 April, is assumed by some and doubted by others.", scenes: [
+  "paes-pool": tale({ affair: "rites", place: "The pool by the forum", when: season2(PAES, 25, 60), who: widow, source: "A large pool with a platform lies beside the forum of the colony, built over the Greek market place. That women bathed a goddess there in spring, as at Rome on 1 April, is one explanation among several.", scenes: [
     { title: () => "The goddess is to be bathed", text: (w2, c3, p2) => `Once a year they carry her down the ramp into the water, wash her, dry her and put her jewels on again. ${p2.name} has done it for twenty years. Now the boys of the drill ground say that the pool is theirs, and that they were swimming.`, fallback: "They bathe her before sunrise, while the boys are asleep.", options: [
       o("day", "Give the women the day, and a rope across the street", "One hears singing, and splashing, and a good deal of laughter. Nobody has told the boys what there is to laugh about.", { effect: (w2, c3) => {
         warm2(w2, c3, 8);
@@ -70175,7 +77730,7 @@ var POST = at3("generated-post");
 var GREEK2 = at3("generated-greek");
 var PROVINCES = Object.freeze({
   // ── Aquileia ──
-  "aqui-gold": tale({ affair: "market", place: "The road to the mountains", when: after(season2(AQUI, 60, 240), 175), who: plain2, source: "Polybius, in Strabo 4.6.12: among the Taurisci above Aquileia gold lay two feet under the grass. Italians helped to dig, the price of gold fell by a third in all Italy within two months, and the Taurisci drove them out again. That was in his own time; it is told somewhat early here, and the digger is invented.", scenes: [
+  "aqui-gold": tale({ affair: "market", place: "The road to the mountains", when: after2(season2(AQUI, 60, 240), 175), who: plain2, source: "Polybius, in Strabo 4.6.12: among the Taurisci above Aquileia gold lay two feet under the grass. Italians helped to dig, the price of gold fell by a third in all Italy within two months, and the Taurisci drove them out again. That was in his own time; it is told somewhat early here, and the digger is invented.", scenes: [
     { title: () => "It lies under the grass", text: (w2, c3, p2) => `${p2.name} has been away for five weeks. ${p2.He} opens a hand, and there is a lump in it the size of a bean, yellow. They let one dig there, up at the Taurisci, for half of what one finds. Since this morning you cannot find anybody to mend a roof.`, fallback: "By the evening nineteen are on the road, with kitchen pans.", options: [
       o("let", "Let them go", "The town is very quiet. The women bring in the hay.", { leans: { labourers: 8, landed: -10 }, effect: (w2) => {
         chest(w2, 60);
@@ -70247,7 +77802,7 @@ var PROVINCES = Object.freeze({
     ] }
   ] }),
   // ── Carteia ──
-  "cart-beast": tale({ affair: "market", place: "The fish tanks", when: after(season2(CART, 60, 260), 171), who: trader, source: "Pliny 9.92, from Trebius Niger, who was in Spain with Lucullus about 150: at Carteia a huge polyp climbed out of the sea by way of a tree and robbed the open tanks of the salters at night, until the dogs found it. Its head is said to have been as large as a cask of ninety jars. The night watch is invented.", scenes: [
+  "cart-beast": tale({ affair: "market", place: "The fish tanks", when: after2(season2(CART, 60, 260), 171), who: trader, source: "Pliny 9.92, from Trebius Niger, who was in Spain with Lucullus about 150: at Carteia a huge polyp climbed out of the sea by way of a tree and robbed the open tanks of the salters at night, until the dogs found it. Its head is said to have been as large as a cask of ninety jars. The night watch is invented.", scenes: [
     { title: () => "Something comes out of the sea at night", text: (w2, c3, p2) => `Every morning a tank is empty. ${p2.name} has put up a fence, and it has climbed over the fence, by the tree. The dogs have been at it. They have no wounds, but they smell so badly that nobody lets them in. He asks for ten men with tridents.`, facts: seen2("There are marks on the tree, round ones, as big as a plate, up to the first fork."), fallback: "It comes until the tanks are empty, and then it does not come any more.", options: [
       o("men", "Give him the men", "It takes until morning. They bring you one arm, on two poles. It is longer than your table.", { leans: { traders: 8 }, effect: (w2, c3) => {
         warm2(w2, c3, 10);
@@ -70289,7 +77844,7 @@ var PROVINCES = Object.freeze({
       } })
     ] }
   ] }),
-  "cart-lusitanians": tale({ affair: "alarm", place: "The road inland", when: (w2) => after(season2(CART, 60, 250), 156)(w2), who: (p2) => plain2(p2) || trader(p2), source: "Appian, Iberian Wars 56\u201358: from 155 the Lusitanians raided the south of Spain down to the strait, and some crossed it. That they halted at Carteia then is invented.", scenes: [
+  "cart-lusitanians": tale({ affair: "alarm", place: "The road inland", when: (w2) => after2(season2(CART, 60, 250), 156)(w2), who: (p2) => plain2(p2) || trader(p2), source: "Appian, Iberian Wars 56\u201358: from 155 the Lusitanians raided the south of Spain down to the strait, and some crossed it. That they halted at Carteia then is invented.", scenes: [
     { title: () => "They want to cross", text: (w2, c3, p2) => `They have left the town alone. They are sitting on the beach beside it, a thousand or more, with everything that they have taken from other people, and are looking across. ${p2.name} has eight boats. They have asked him what he charges.`, fallback: "He names a price, and does not tell you which.", options: [
       o("row", "Let him row them over", "It takes four days. On the last evening the beach is empty, and very dirty.", { leans: { traders: 6, veterans: -8 }, effect: (w2) => {
         chest(w2, 40);
@@ -70661,7 +78216,7 @@ var PROVINCES = Object.freeze({
     ] }
   ] }),
   // ── Lugdunum ──
-  "lugd-crows": tale({ affair: "rites", place: "The hill", when: season2(LUGD, 10, 200), who: (p2) => p2.interest === "earlier" || plain2(p2), source: "A late story explains the name by crows that settled on the hill while the town was being founded (Pseudo-Plutarch, On Rivers 6.4). Others hear in it the god Lug. The furrow is assumed from coins of the founder\u2019s type.", scenes: [
+  "lugd-crows": tale({ affair: "rites", place: "The hill", when: season2(LUGD, 10, 200), who: (p2) => p2.interest === "earlier" || plain2(p2), source: "A late story explains the name by crows that settled on the hill while the town was being founded (Pseudo-Plutarch, On Rivers 6.4). Others hear in it the god Lug. The furrow is known only from coins of the founder\u2019s type.", scenes: [
     { title: () => "What do the crows want?", text: (w2, c3, p2) => `The furrow is half drawn. The hill is black with crows, and they do not fly away; they walk along behind the plough, like people. The colonists think it a bad sign. The Gaul with the oxen thinks it a very good one, and will not say why. ${p2.name} asks you which it is.`, fallback: "The oxen go on. They have no opinion.", options: [
       o("good", "A good one", "By the evening everybody has known it. One of them is put on the first coin.", { leans: { women: 6, earlier: 6 }, effect: (w2) => {
         known(w2, 2);
@@ -71089,6 +78644,364 @@ var PROVINCES = Object.freeze({
       } })
     ] }
   ] })
+});
+
+// src/polity/matters-colonies.js
+var luna = at3("luna-177");
+var plain4 = at3("copia-193");
+var war = at3("copia-72");
+var gulf = at3("turris-41");
+var ford = at3("aleria-81");
+var lake = at3("buthrotum-43");
+var choice = (id2, label, result, support2, oppose) => o(id2, label, result, { leans: { [support2]: 8, [oppose]: -5 } });
+function scene(when2, place5, source2, title2, text6, options2, dated = false) {
+  return tale({
+    when: when2,
+    place: place5,
+    source: "Invented scene. " + source2,
+    once: true,
+    dated,
+    scenes: [{ title: title2, text: text6, options: options2 }]
+  });
+}
+var COLONIES = Object.freeze({
+  "luna-boundary": scene(
+    season2(luna, 21, 180),
+    "The Pisan boundary",
+    "Livy 45.13",
+    "Thirty paces",
+    "A Pisan walks thirty paces into the new lot and puts his hand on a stone. His father set it there. He asks the surveyor how old his cord is.",
+    [
+      choice("line", "Keep the survey", "The plough turns just short of his hand.", "new", "old"),
+      choice("walk", "Walk the line with elders from both sides", "By dusk they agree on the course of a ditch that has been dry for years.", "old", "new"),
+      choice("split", "Divide the strip", "Each man takes fifteen paces. They measure the paces too.", "smallholders", "landed")
+    ]
+  ),
+  "luna-apuan": scene(
+    season2(luna, 255, 350),
+    "The hill path",
+    "Livy 40.38, 40.41",
+    "The first snow",
+    "A family has brought its goats down from the hills. The children carry seed corn in the folds of their cloaks. They ask for a place to sow it.",
+    [
+      choice("stay", "Find them a vacant plot", "They put the goats under cover and go straight out to dig.", "labourers", "landed"),
+      choice("return", "Send them home with provisions", "At the bend the youngest turns to count the roofs.", "landed", "labourers")
+    ]
+  ),
+  "luna-fleet": scene(
+    season2(luna, 70, 210),
+    "The quay",
+    "Livy 34.8",
+    "Room for the fleet",
+    "A legate wants every merchant vessel off the quay. Asked when the fleet will sail again, he looks at the clouds.",
+    [
+      choice("clear", "Clear the whole quay", "The wine travels the last mile on shoulders.", "veterans", "traders"),
+      choice("share", "Keep a berth for cargo", "The last crew ashore must walk across three decks.", "traders", "veterans")
+    ]
+  ),
+  "luna-billets": scene(
+    during(luna, 170, 180, 355),
+    "The bakehouse",
+    "Livy 43.9",
+    "Bread until spring",
+    "The allies have billets for the winter. The baker asks which door to knock on for his money.",
+    [
+      choice("hosts", "Charge the hosts", "Two houses find that their spare rooms leak.", "traders", "landed"),
+      choice("army", "Ask the officers for payment", "The baker goes away with a tablet under his arm.", "landed", "veterans")
+    ],
+    true
+  ),
+  "luna-cheese": scene(
+    season2(luna, 90, 300),
+    "The cheese stalls",
+    "The moon stamp is a much later conceit from Martial 13.30.",
+    "Two moons",
+    "A dairyman stamps a crescent into each cheese. A second moon has risen across the street, three coins cheaper.",
+    [
+      choice("mark", "Reserve the mark for the first dairy", "By morning the other cheeses bear little suns.", "old", "new"),
+      choice("name", "Have both add their names", "A customer asks which of them owns the cow.", "new", "old")
+    ]
+  ),
+  "copi-third": scene(
+    season2(plain4, 21, 190),
+    "The reserved land",
+    "Livy 35.9",
+    "The third kept back",
+    "The graziers offer rent for the ground held for settlers still to come. They have brought witnesses to see you take it.",
+    [
+      choice("rent", "Take rent for a single season", "The receipt is put away very carefully.", "landed", "new"),
+      choice("move", "Move the sheep", "There is grass up to the knees and nobody to eat it.", "new", "landed")
+    ]
+  ),
+  "copi-streets": scene(
+    season2(plain4, 35, 220),
+    "Dionysias",
+    "Diodorus 12.10",
+    "The third avenue",
+    "The surveyor numbers the avenues. A woman who has sold oil on Dionysias for forty years asks him where he has put it.",
+    [
+      choice("names", "Keep the Greek names", "The surveyor hires her grandson to read them.", "old", "new"),
+      choice("both", "Put numbers beside the names", "The oil now comes from two addresses.", "traders", "old")
+    ]
+  ),
+  "copi-river": scene(
+    season2(plain4, 140, 350),
+    "The Crathis",
+    "Strabo 6.1.13",
+    "A breach in the bank",
+    "The river is running through the little plots. Close the gap and it will go through the vineyard opposite.",
+    [
+      choice("close", "Rebuild the bank", "The vines stand knee deep in brown water.", "smallholders", "landed"),
+      choice("leave", "Save the vines", "The families carry their tools uphill.", "landed", "smallholders")
+    ]
+  ),
+  "copi-hair": scene(
+    season2(plain4, 60, 260),
+    "The baths",
+    "Strabo 6.1.13 and Pliny 31.13",
+    "Gold by the jug",
+    "A bath keeper sells river water to turn dark hair gold. His daughter, who draws it every day, has hair as black as pitch.",
+    [
+      choice("trial", "Ask for a demonstration", "He says the treatment takes a year.", "labourers", "traders"),
+      choice("sell", "Let the buyers judge", "Empty jugs are worth twice as much by evening.", "traders", "labourers")
+    ]
+  ),
+  "copi-gates": scene(
+    season2(plain4, 200, 330),
+    "The old gate",
+    "Livy 25.15",
+    "The key in 212",
+    "An old man says he knows who opened the gate to Hannibal. His neighbour has just been allotted the better half of their orchard.",
+    [
+      choice("hear", "Hear the witnesses", "All remember the day. None remembers seeing a key.", "new", "old"),
+      choice("leave", "Leave the allotment standing", "The two men pick olives on different days.", "old", "new")
+    ]
+  ),
+  "copi-known": scene(
+    during(war, 72, 140, 210),
+    "The hill track",
+    "An imagined meeting during the war.",
+    "A familiar face",
+    "You know the man scouting the road. Last winter he kept your sheep. He used to come in by the kitchen.",
+    [
+      choice("call", "Call him by name", "He points out the road the wagons should avoid.", "labourers", "landed"),
+      choice("guard", "Tell the watch", "The watch finds his old crook against a tree.", "landed", "labourers")
+    ],
+    true
+  ),
+  "copi-doors": scene(
+    during(war, 72, 175, 245),
+    "The gate",
+    "Appian 1.117",
+    "Before the column arrives",
+    "The gate swings freely. The bar is under a pile of grain sacks. Outside, people are still coming in from the farms.",
+    [
+      choice("open", "Leave a passage for the families", "The last handcart comes in on one wheel.", "smallholders", "veterans"),
+      choice("bar", "Find the bar", "The porter takes the sacks home as wages.", "veterans", "smallholders")
+    ],
+    true
+  ),
+  "copi-iron": scene(
+    during(war, 72, 180, 260),
+    "The smithy",
+    "Appian 1.117",
+    "Iron for Spartacus",
+    "A dealer wants to load his iron in your street. The buyers from the hills have brought cattle in payment.",
+    [
+      choice("load", "Let him weigh it here", "A steer gets into the potter\u2019s yard.", "traders", "veterans"),
+      choice("refuse", "Send the carts away", "At night you hear wheels on the next street.", "veterans", "traders")
+    ],
+    true
+  ),
+  "copi-silver": scene(
+    during(war, 72, 150, 225),
+    "The sanctuary",
+    "An imagined precaution during the war.",
+    "Where to put the silver",
+    "The priest has packed the bowls in wool. He needs a house with a dry cellar and a discreet household.",
+    [
+      choice("hide", "Offer your cellar", "By evening everyone knows where the priest went.", "old", "new"),
+      choice("seal", "Seal the chest in public", "Six witnesses sleep beside it.", "new", "old")
+    ],
+    true
+  ),
+  "copi-list": scene(
+    during(war, 72, 260, 355),
+    "The market",
+    "Plutarch, Crassus 10\u201311. The list is invented.",
+    "The officer\u2019s list",
+    "An officer of Crassus wants the names of those who sold to the column. The clerk asks whether bread counts.",
+    [
+      choice("iron", "List the arms dealers alone", "The baker puts down his travelling bag.", "traders", "veterans"),
+      choice("all", "Copy the entire market roll", "The officer finds his own mule driver on it.", "veterans", "traders")
+    ],
+    true
+  ),
+  "turr-tower": scene(
+    season2(gulf, 21, 190),
+    "The old tower",
+    "The surviving nuraghi of Sardinia.",
+    "A wall already built",
+    "The mason wants the stone of the nuraghe. The shepherd in the doorway says his father kept goats here too.",
+    [
+      choice("leave", "Leave the tower standing", "The goats watch the masons go uphill for stone.", "old", "new"),
+      choice("fallen", "Take only fallen blocks", "The shepherd marks the lintel with chalk.", "new", "old")
+    ]
+  ),
+  "turr-names": scene(
+    season2(gulf, 40, 220),
+    "The roll of candidates",
+    "Freed people appear in local inscriptions. The candidacy is conjectural.",
+    "Whose leave?",
+    "A freedman stands for aedile. His former master\u2019s agent would like to know who gave him leave.",
+    [
+      choice("roll", "Read out his name from the roll", "The candidate answers to all three names.", "freed", "landed"),
+      choice("hear", "Hear the agent first", "He produces a letter about a debt for sandals.", "landed", "freed")
+    ]
+  ),
+  "turr-sails": scene(
+    season2(gulf, 80, 270),
+    "The gulf",
+    "Appian 5.56",
+    "Forty sails",
+    "The lookout has counted forty sails. Asked whose they are, he offers to count them again.",
+    [
+      choice("boat", "Send a boat to ask", "The pilot takes two cloaks of different colours.", "traders", "veterans"),
+      choice("bar", "Bar the storehouse", "The keys are on a ship in the gulf.", "veterans", "traders")
+    ]
+  ),
+  "turr-three": scene(
+    season2(gulf, 130, 300),
+    "The grain quay",
+    "Appian 5.66\u201372",
+    "Three receipts",
+    "A baker at Ostia, a captain of Sextus and Octavian\u2019s quaestor have each bought the same wheat. Only the baker has paid.",
+    [
+      choice("baker", "Honour the payment", "The baker sends a sample loaf. It is very hard.", "traders", "veterans"),
+      choice("hold", "Keep the wheat under guard", "All three customers send somebody to guard it.", "veterans", "traders")
+    ]
+  ),
+  "turr-fever": scene(
+    season2(gulf, 100, 260),
+    "The lagoon",
+    "Strabo 5.2.7",
+    "The richest ground",
+    "The black soil by the lagoon grows grain taller than a man. Nobody who works there wants to sleep beside it in summer.",
+    [
+      choice("lots", "Draw lots for the fields", "The winners go up the slope at sunset.", "new", "landed"),
+      choice("share", "Share the work by turns", "The first dispute concerns whose turn ends at dusk.", "labourers", "new")
+    ]
+  ),
+  "aler-honey": scene(
+    season2(ford, 21, 180),
+    "The hollow tree",
+    "Diodorus 5.14",
+    "Who found the bees?",
+    "The owner of the lot cut out a comb this morning. A herdsman shows you the mark he cut in the bark last spring when he found the swarm.",
+    [
+      choice("mark", "Honour the older mark", "The herdsman leaves a piece of comb on the sill.", "old", "new"),
+      choice("lot", "Give it to the owner of the tree", "By sunset every hive in the valley has a fence.", "new", "old")
+    ]
+  ),
+  "aler-horn": scene(
+    season2(ford, 50, 250),
+    "The sheepfold",
+    "Polybius 12.4",
+    "Eighty willing sheep",
+    "A man has learnt his neighbour\u2019s horn call. Eighty sheep followed him home. He says he never laid a hand on them.",
+    [
+      choice("return", "Have him drive them back", "They follow him home again.", "smallholders", "new"),
+      choice("call", "Let the two men call in turn", "The flock chooses the man with the salt.", "old", "smallholders")
+    ]
+  ),
+  "aler-lots": scene(
+    season2(ford, 30, 200),
+    "The old graves",
+    "The cemetery at Casabianda.",
+    "A stool on the line",
+    "The survey runs through a burial ground. An old woman has carried a stool there. She lifts her feet to let the cord pass.",
+    [
+      choice("bend", "Take the line round the graves", "Her grandson comes out to hold the corner.", "old", "new"),
+      choice("path", "Keep a path through the allotment", "She leaves the stool to mark the entrance.", "new", "old")
+    ]
+  ),
+  "aler-wax": scene(
+    season2(ford, 160, 320),
+    "The storehouse",
+    "Livy 40.34 and 42.7",
+    "A cart of wax",
+    "The driver from Venicium says the wax is paid. You have no order to collect any. He waits for a receipt.",
+    [
+      choice("paid", "Write that it was paid", "He reads the word twice and folds the tablet shut.", "old", "traders"),
+      choice("return", "Send the load back", "The bees have found the cart before it leaves.", "traders", "old")
+    ]
+  ),
+  "aler-masts": scene(
+    season2(ford, 95, 265),
+    "The pine wood",
+    "Theophrastus 5.8",
+    "Masts among the branches",
+    "A shipbuilder marks the tallest pines. A guide tells him about the fleet that came so close to shore that the branches broke its masts.",
+    [
+      choice("cut", "Let him cut the marked trees", "The first trunk takes two days to turn at the bend.", "traders", "old"),
+      choice("spare", "Keep the trees along the bank", "The guide offers to show him a better wood inland.", "old", "traders")
+    ]
+  ),
+  "buth-ruling": scene(
+    season2(lake, 21, 160),
+    "The council steps",
+    "Cicero, Atticus 16.16A and C",
+    "The consuls have decided",
+    "A townsman reads out the ruling that was to leave his land alone. He asks where you intend to plant your barley.",
+    [
+      choice("share", "Share the plain for one sowing", "Two ploughs set out side by side.", "old", "new"),
+      choice("copy", "Ask for a certified copy", "He sits down beside you to wait for the ship.", "new", "old")
+    ]
+  ),
+  "buth-letter": scene(
+    season2(lake, 60, 245),
+    "The archive",
+    "Cicero, Atticus 16.16A",
+    "Caesar\u2019s last word",
+    "One party says Caesar promised. The other says he changed his mind. Both ask the clerk for the same missing letter.",
+    [
+      choice("wait", "Hold the claims over", "The clerk looks under the lid of the chest again.", "old", "new"),
+      choice("survey", "Let the survey proceed", "A townsman follows the cord with a writing tablet.", "new", "old")
+    ]
+  ),
+  "buth-ferry": scene(
+    season2(lake, 40, 230),
+    "The channel",
+    "The crossing at Buthrotum.",
+    "One more crossing",
+    "The fields are across the water. The ferryman arrives when the tide turns. The settlers say the wheat keeps different hours.",
+    [
+      choice("turn", "Let him choose the hour", "The cart reaches the far bank without a wet wheel.", "old", "new"),
+      choice("pole", "Send two settlers to help pole", "Both are asleep by supper.", "new", "labourers")
+    ]
+  ),
+  "buth-weirs": scene(
+    season2(lake, 120, 320),
+    "The reed beds",
+    "The tidal channel at Buthrotum.",
+    "Two tides",
+    "A family has tended the weirs for generations. The newcomers ask for the fish that swim in the other direction.",
+    [
+      choice("family", "Keep the family\u2019s rights", "The eldest daughter shows you where the eels turn.", "old", "new"),
+      choice("ebb", "Give the settlers the ebb tide", "Everyone now owns a different water clock.", "new", "old")
+    ]
+  ),
+  "buth-freed": scene(
+    season2(lake, 90, 285),
+    "The theatre",
+    "The Greek manumission inscriptions at Buthrotum.",
+    "Room for a name",
+    "A woman asks to have her freedom cut into the stone beside the names of the others. The stonecutter says there is room if he writes small.",
+    [
+      choice("stone", "Find room beside the others", "She traces each Greek letter with a finger.", "freed", "landed"),
+      choice("roll", "Enter her name in the new register", "She asks the clerk to read the name back to her.", "new", "old")
+    ]
+  )
 });
 
 // src/polity/matters-town.js
@@ -71769,7 +79682,8 @@ var TOWN_MATTERS = Object.freeze({
     ] }
   ] }),
   ...ELSEWHERE2,
-  ...PROVINCES
+  ...PROVINCES,
+  ...COLONIES
 });
 
 // src/polity/matters.js
@@ -71789,8 +79703,8 @@ var work4 = (w2, c3) => {
 var lodge = (w2, where) => {
   if (w2.constitution.billet) w2.constitution.billet.where = where;
 };
-var hands = (w2, own3, all2) => {
-  w2.constitution.reapers = { day: w2.day, own: own3, all: all2 };
+var hands = (w2, own4, all2) => {
+  w2.constitution.reapers = { day: w2.day, own: own4, all: all2 };
 };
 var spentThisYear = (w2) => {
   const n2 = w2.constitution.decrees.filter((d) => d.fund === "public" && d.until > w2.day - 360).reduce((t, d) => t + d.spent, 0);
@@ -71884,11 +79798,11 @@ var MATTERS = Object.freeze({
       w2.constitution.seedOwed += Math.ceil(seed * 11 / 10);
       mood(w2, far.id, 10 - Math.floor(d.missed / 3));
       w2.estates[0].grain += late;
-      const profit = d.share ? 60 + Math.floor(up / 12) : 0;
-      if (profit) ctx.pay(w2, -profit);
+      const profit2 = d.share ? 60 + Math.floor(up / 12) : 0;
+      if (profit2) ctx.pay(w2, -profit2);
       w2.constitution.episodes.push({ caseId: c3.id, day: w2.day, lost: d.lot - dry, spent: paid2, seed: Math.ceil(seed * 11 / 10), missed: d.missed, conflict: d.share === 1 });
       if (w2.constitution.episodes.length > 6) w2.constitution.episodes.shift();
-      ctx.report("economy", "The account of the seed ship", `Lost to damp: ${d.lot - dry} of ${d.lot}. Late on the road: ${late}. Paid: ${tally(paid2, "coins")}. Seed owed by ${far.name}: ${Math.ceil(seed * 11 / 10)}. Families who found the stalls shut: ${d.missed}.${profit ? ` Your house has ${tally(profit, "coins")} of it.` : ""}`, "significant");
+      ctx.report("economy", "The account of the seed ship", `Lost to damp: ${d.lot - dry} of ${d.lot}. Late on the road: ${late}. Paid: ${tally(paid2, "coins")}. Seed owed by ${far.name}: ${Math.ceil(seed * 11 / 10)}. Families who found the stalls shut: ${d.missed}.${profit2 ? ` Your house has ${tally(profit2, "coins")} of it.` : ""}`, "significant");
     }
   },
   street: {
@@ -72036,7 +79950,7 @@ var MATTERS = Object.freeze({
     opens: () => false,
     days: 8,
     place: "The site",
-    source: "Borrowed from Puteoli: there, in 105, the second half was paid when twenty former magistrates, on oath, had approved the work.",
+    source: "At Puteoli in 105 the second half was paid when twenty former magistrates, on oath, had approved the work.",
     title: (w2, c3) => `The ${work4(w2, c3)} is shown`,
     text: (w2, c3) => {
       const x = contractOf(w2, c3.data.contract);
@@ -72419,7 +80333,7 @@ var MATTERS = Object.freeze({
     } }),
     o("send", "Send the tablets with a clerk", "", { effect: (w2) => rome(w2, (w2.constitution.archive ?? 0) >= 45 ? 8 : 1) })
   ] },
-  "false-wreck": { affair: "house", opens: (w2) => town(w2) === "ostia-218" && w2.day > 90 && doy(w2) === 225, place: "The river mouth", title: () => "A ship that did not come back", data: (w2) => ({ boatman: pick(w2, "boatman", (p2) => p2.roles.includes("boatman")), honest: roll(w2, "honest-wreck", w2.day, 2) }), source: "Worked out from Livy 23.48\u201349 and 25.3: from 215 the state bore losses at sea, and some contractors sank worthless ships and claimed for rich cargoes.", text: (w2, c3) => `Your captain is alive and very wet. The state pays for what the sea takes. ${who(w2, c3, "boatman")} saw how deep she lay when she went out.`, fallback: "The claim goes in as the captain tells it.", facts: (w2, c3) => [{ claim: "The captain says that she was full to the hatches.", from: null }, { claim: c3.data.honest ? "She was full. The boatman loaded her himself." : "She was old, and half empty, and rode high.", seen: true }], options: [
+  "false-wreck": { affair: "house", opens: (w2) => town(w2) === "ostia-218" && w2.day > 90 && doy(w2) === 225, place: "The river mouth", title: () => "A ship that did not come back", data: (w2) => ({ boatman: pick(w2, "boatman", (p2) => p2.roles.includes("boatman")), honest: roll(w2, "honest-wreck", w2.day, 2) }), source: "Livy 23.48\u201349 and 25.3: the state bore losses at sea, and some contractors sank worthless ships and claimed for rich cargoes. The practice is attested from 215.", text: (w2, c3) => `Your captain is alive and very wet. The state pays for what the sea takes. ${who(w2, c3, "boatman")} saw how deep she lay when she went out.`, fallback: "The claim goes in as the captain tells it.", facts: (w2, c3) => [{ claim: "The captain says that she was full to the hatches.", from: null }, { claim: c3.data.honest ? "She was full. The boatman loaded her himself." : "She was old, and half empty, and rode high.", seen: true }], options: [
     o("true", "Claim what was in her", "", { fair: 1, effect: (w2, c3, ctx) => {
       ctx.pay(w2, c3.data.honest ? -160 : -60);
       patron(w2, 3);
@@ -72765,8 +80679,8 @@ function familiaYear(w2, ctx) {
       }
       continue;
     }
-    const chance = 30 + (r > 50 ? Math.floor((r - 50) * 100 / 9) : 0);
-    if (roll(w2, "flight", w2.day * 128 + Number(p2.id.slice(1)), 1e4) < chance) {
+    const chance2 = 30 + (r > 50 ? Math.floor((r - 50) * 100 / 9) : 0);
+    if (roll(w2, "flight", w2.day * 128 + Number(p2.id.slice(1)), 1e4) < chance2) {
       f.members = f.members.filter((x) => x !== m);
       f.fled++;
       f.last = { name: p2.name, how: "fled", day: w2.day };
@@ -72815,71 +80729,6 @@ function validateCustom(w2, must, record7, int10) {
     must(int10(r.id, 0, 1e9) && int10(r.day, 0, w2.day) && int10(r.used, 0, 1e6) && typeof r.label === "string" && r.label.length <= 160, "custom");
   }
 }
-
-// src/citations.js
-var WORKS2 = [
-  "Livy",
-  "Polybius",
-  "Cicero",
-  "Cato",
-  "Varro",
-  "Pliny",
-  "Plutarch",
-  "Strabo",
-  "Appian",
-  "Ovid",
-  "Diodorus",
-  "Dionysius",
-  "Cassius Dio",
-  "Velleius",
-  "Caesar",
-  "Pausanias",
-  "Suetonius",
-  "Gellius",
-  "Sallust",
-  "Vitruvius",
-  "Valerius Maximus",
-  "Festus",
-  "Columella",
-  "Digest",
-  "Macrobius",
-  "Horace",
-  "Tacitus",
-  "Vergil",
-  "Hesiod",
-  "Seneca",
-  "Asconius",
-  "Frontinus",
-  "Orosius",
-  "Justin",
-  "Athenaeus",
-  "Demosthenes",
-  "Josephus",
-  "Diogenes",
-  "Tertullian",
-  "Quintilian",
-  "Pollux",
-  "Eupolis",
-  "Rutilius",
-  "Pomponius",
-  "Verrines",
-  "On Agriculture",
-  "Natural History",
-  "Civil Wars?",
-  "Roman Questions",
-  "Periochae",
-  "Law of",
-  "[Ll]ex",
-  "Tabula",
-  "Charter of",
-  "CIL",
-  "ILS",
-  "ILLRP",
-  "IG",
-  "AE"
-];
-var PASSAGE = new RegExp(`\\s*\\(((?:cf\\. |see )?[^()]*\\b(?:${WORKS2.join("|")})\\b[^()]*\\d[^()]*)\\)`, "g");
-var vouches = (passage3) => !new RegExp("(?<![\\p{L}\u2019])(?!(?:of|the|to|and|in|on|from|lines?|fragment|bronze|epitaph|inscription)(?![\\p{L}]))\\p{Ll}{2,}", "u").test(passage3);
 
 // src/polity/sights.js
 var SIGHTS = Object.freeze({
@@ -73191,15 +81040,11 @@ var paid = (o2) => {
 };
 var KNOWN3 = new Set("guardian/near guardian/far legacy/fight divorce/end divorce/keep own-count/less creditors/field creditors/patron temple-loan/borrow last-gate/leave last-gate/buy coinage/light river-moves/black cistern-contract/cheap audit/open approval/back spokesman/promise receipts/send billets/receipt hearing/settlers hearing/men hearing/guard dry-week/hire charge/exile command-gap/marcius command-gap/fonteius tithe/go tithe/write exemption/senate refuse-rome/speak consul-orders/slow members-or-tenants/enrol accusation/deny accusation/first false-wreck/rich serapis/let who-reads/self who-reads/haruspex who-reads/priest kiln-smoke/move muster/stand ships-owed/ships ships-owed/old empty-farm/buy rising/promise seed-ship/shed seed-ship/beach seed-ship/usual seed-ship/surety seed-ship/advance chest-short/favour taken/wait fevers/move plot/plough two-waters/plan last-gate/praetor dry-week/own audit/summary taken/pay seed-ship/decline".split(" "));
 var untold = (o2) => o2.closed ? o2 : { ...o2, text: "", after: o2.text };
-var firmness = (kind3, source2) => {
-  const p2 = REALM_PETITIONS[kind3];
-  return p2 && !p2.town && !p2.yearBCE || !vouches(source2) ? "inferred" : "partly";
-};
 function view(w2, c3) {
   if (c3.kind === "petition") {
     const d = petitionOf(w2, c3);
     const [said, source2] = d ? sources3(d.text) : [];
-    return d && { title: d.title, text: said, place: "The council house", source: source2 || null, sure: firmness(d.kind, source2), fallback: "It is settled without you.", options: d.choices.map((x) => ({ id: x.id, label: x.label, text: x.description })) };
+    return d && { title: d.title, text: said, place: "The council house", source: source2 || null, fallback: "It is settled without you.", options: d.choices.map((x) => ({ id: x.id, label: x.label, text: x.description })) };
   }
   const m = matter(c3), s = stepOf(c3);
   return { title: s.title(w2, c3), text: s.text(w2, c3), place: s.place ?? m.place, source: partSource(c3) ?? m.source, fallback: ending(w2, c3, s), grave: !!m.grave, options: optionsOf(w2, c3, s).map((x) => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN3.has(`${c3.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
@@ -73222,20 +81067,20 @@ function holder(w2, ids2, avoid) {
   return list4.sort((a, b) => load2(a) - load2(b) || (roll(w2, "door", w2.day, 2) ? 1 : -1) * a.localeCompare(b))[0] ?? null;
 }
 function toSee(w2, c3) {
-  const own3 = (c3.kind === "petition" ? [] : stepOf(c3)?.facts?.(w2, c3) ?? []).flatMap((f, i) => f.seen ? [{ id: `${c3.step}.${i}`, claim: f.claim }] : []), at4 = c3.data.stage ?? c3.step;
-  const sight2 = own3.length ? null : c3.kind === "petition" ? PETITION_SIGHTS[c3.data.kind] : c3.kind === "street" ? SIGHTS[`street/${c3.data.site}`] : SIGHTS[`${c3.kind}/${at4}`] ?? SIGHTS[c3.kind];
-  return sight2 ? [{ id: `${c3.step}.v`, claim: sight2 }] : own3;
+  const own4 = (c3.kind === "petition" ? [] : stepOf(c3)?.facts?.(w2, c3) ?? []).flatMap((f, i) => f.seen ? [{ id: `${c3.step}.${i}`, claim: f.claim }] : []), at4 = c3.data.stage ?? c3.step;
+  const sight2 = own4.length ? null : c3.kind === "petition" ? PETITION_SIGHTS[c3.data.kind] : c3.kind === "street" ? SIGHTS[`street/${c3.data.site}`] : SIGHTS[`${c3.kind}/${at4}`] ?? SIGHTS[c3.kind];
+  return sight2 ? [{ id: `${c3.step}.v`, claim: sight2 }] : own4;
 }
 var unseen = (w2, c3) => toSee(w2, c3).filter((f) => !c3.facts.some((x) => x.id === f.id));
 var worthGoing = (w2, c3) => !c3.seen && (unseen(w2, c3).length > 0 || (view(w2, c3)?.options ?? []).some((o2) => o2.present));
 var seenByYou = (w2, c3) => c3.facts.filter((f) => f.seenBy === you(w2) && f.id.startsWith(`${c3.step}.`));
 var openCases = (w2) => w2.desk.cases.filter((c3) => c3.state !== "settled" && (c3.kind !== "petition" || petitionOf(w2, c3)));
 var isYours = (w2, c3) => c3.owner === you(w2);
-function open5(w2, kind3, data, ctx, scene3 = null) {
+function open5(w2, kind3, data, ctx, scene4 = null) {
   const m = MATTERS[kind3], cause = `${kind3}:${w2.day}`;
   if (w2.desk.cases.some((c4) => c4.state !== "settled" && c4.kind === kind3)) return null;
-  const c3 = { id: `case-${gov5(w2).nextCase++}`, kind: kind3, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: "", place: m.place, opened: w2.day, due: w2.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: "", households: [], witnesses: [], facts: [], state: "open", outcome: null, step: 0, seen: false, word: null, data: { ...m.data?.(w2) ?? {}, ...data, ...scene3 } };
-  note(w2, kind3, scene3?.stage);
+  const c3 = { id: `case-${gov5(w2).nextCase++}`, kind: kind3, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: "", place: m.place, opened: w2.day, due: w2.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: "", households: [], witnesses: [], facts: [], state: "open", outcome: null, step: 0, seen: false, word: null, data: { ...m.data?.(w2) ?? {}, ...data, ...scene4 } };
+  note(w2, kind3, scene4?.stage);
   c3.petitioner = Object.values(c3.data).find((v2) => typeof v2 === "string" && personOf(w2, v2)) ?? null;
   c3.witnesses = Object.values(c3.data).filter((v2) => typeof v2 === "string" && personOf(w2, v2)).slice(0, 4);
   place4(w2, c3);
@@ -73322,7 +81167,7 @@ function wanting(w2, c3, ctx) {
   const coins = d.coins(w2);
   return w2.treasury - coins < reserve2(w2) && coins ? `The chest holds ${tally(w2.treasury, "coins")}, and ${coins} are asked` : optionIssue(w2, c3, d.meet, ctx) ? "There are not men enough of an age to go" : null;
 }
-function choice(w2, c3, ctx) {
+function choice2(w2, c3, ctx) {
   const plead3 = c3.kind === "petition" && !wanting(w2, c3, ctx) ? DEMANDS[c3.data.kind]?.plead : null, person2 = c3.owner, list4 = view(w2, c3).options.filter((o2) => o2.id !== plead3).filter((o2) => !o2.present && !o2.yours && !((o2.family ?? 0) > 0) && !optionIssue(w2, c3, o2.id, ctx));
   if (!list4.length) return null;
   return list4.map((o2) => ({ o: o2, v: weigh2(w2, c3, o2, person2, ctx) })).sort((a, b) => b.v - a.v || a.o.id.localeCompare(b.o.id))[0].o.id;
@@ -73366,8 +81211,7 @@ function settled3(w2, c3, id2, by, ctx) {
     }
     const gain = w2.factions.reduce((n2, f, i) => n2 + f.support - before2[i], 0), p2 = personOf(w2, by);
     if (p2) p2.standing = fit(p2.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100);
-    const felt = w2.factions[0].support - before2[0];
-    if (affairNow(w2, c3) !== "house" && Math.abs(felt) > 1) judged2(w2, Math.sign(felt), c3.seen);
+    if (affairNow(w2, c3) !== "house") judged2(w2, Math.sign(w2.factions[0].support - before2[0]), c3.seen);
   } else {
     if (o2.coins) w2.treasury = Math.max(0, w2.treasury - o2.coins);
     if (o2.grain) {
@@ -73414,7 +81258,6 @@ function settled3(w2, c3, id2, by, ctx) {
   answered(w2, c3.kind, id2, c3.data.man ?? c3.petitioner);
   m?.close?.(w2, c3, ctx);
 }
-var taken3 = (w2, id2) => w2.desk.mandates.find((m) => m.to === id2)?.scope[0] ?? (w2.agenda.some((a) => a.person === id2 && a.day === w2.day) ? "errand" : null);
 var mandateFor = (w2, affair) => w2.desk.mandates.find((m) => m.scope.includes(affair) && personOf(w2, m.to)) ?? null;
 var presets = Object.freeze({ "after": "reports after", "above-loss": "asks you above the ceiling", ask: "asks you first" });
 function deskDay(w2, ctx) {
@@ -73451,7 +81294,7 @@ function deskDay(w2, ctx) {
       const title2 = petitionOf(w2, c3)?.title ?? stepOf(c3).title(w2, c3);
       because(w2, `\u201C${title2}\u201D was left lying`, () => lapse(w2, c3, affair, ctx));
     } else if (w2.day >= c3.due) {
-      const id2 = choice(w2, c3, ctx);
+      const id2 = choice2(w2, c3, ctx);
       if (id2) {
         const by = c3.owner;
         settleCase(w2, c3, id2, by, ctx);
@@ -73461,7 +81304,7 @@ function deskDay(w2, ctx) {
   }
   let busy = 0;
   for (const c3 of w2.desk.cases) if (c3.state !== "settled" && isYours(w2, c3)) busy++;
-  tell(w2, TALES2, (kind3, scene3) => open5(w2, kind3, {}, ctx, scene3), busy, DATED);
+  tell(w2, TALES2, (kind3, scene4) => open5(w2, kind3, {}, ctx, scene4), busy, DATED);
   for (const m of w2.desk.mandates) if (!personOf(w2, m.to) && m.successor && personOf(w2, m.successor)) {
     m.to = m.successor;
     m.successor = null;
@@ -73499,7 +81342,7 @@ function lapse(w2, c3, affair, ctx) {
   const p2 = personOf(w2, you(w2)), other = affair === "house" ? null : ownerOf(w2, affair, you(w2));
   if (other && other !== you(w2)) {
     c3.owner = other;
-    const id2 = choice(w2, c3, ctx);
+    const id2 = choice2(w2, c3, ctx);
     if (id2) {
       const { title: title2 } = view(w2, c3);
       settleCase(w2, c3, id2, other, ctx);
@@ -73561,7 +81404,7 @@ var orders4 = {
       const k = openCases(w2).find((x) => x.id === c3.case);
       if (!k) return no("NOT_ASKED", "That matter is closed.");
       if (c3.way === "go") return !inTown(w2, you(w2)) ? no("NOT_PRESENT", "You are away from the town.") : k.seen ? no("BLOCKED", "You have been there.") : !worthGoing(w2, k) ? no("BLOCKED", "There is nothing there that you have not been told.") : null;
-      if (c3.way === "send") return agents(w2).some((p2) => p2.id === c3.person) ? taken3(w2, c3.person) ? no("BLOCKED", `${nameOf(w2, c3.person)} has other work today.`) : k.facts.some((f) => f.seenBy === c3.person) ? no("BLOCKED", "He has been there already.") : !c3.option && !unseen(w2, k).length ? no("BLOCKED", "There is nothing more to find out.") : null : no("NOT_ASKED", "You cannot send that person.");
+      if (c3.way === "send") return agents(w2).some((p2) => p2.id === c3.person) ? k.facts.some((f) => f.seenBy === c3.person) ? no("BLOCKED", "He has been there already.") : !c3.option && !unseen(w2, k).length ? no("BLOCKED", "There is nothing more to find out.") : null : no("NOT_ASKED", "You cannot send that person.");
       const o2 = view(w2, k).options.find((x) => x.id === c3.option);
       if (!o2) return no("MALFORMED", "Nobody proposed that.");
       if (o2.present && !k.seen) return no("NOT_PRESENT", "That can only be done by somebody who is there. Go yourself.");
@@ -73588,9 +81431,7 @@ var orders4 = {
         return;
       }
       if (c3.way === "send") {
-        const p2 = personOf(w2, c3.person);
-        book2(w2, p2.id, w2.day, DAY, "polity.case", k.id);
-        const able = Math.max(p2.skills.law, p2.skills.trade, p2.skills.speech);
+        const p2 = personOf(w2, c3.person), able = Math.max(p2.skills.law, p2.skills.trade, p2.skills.speech);
         if (able >= 45 || roll(w2, "agent", w2.day, 3)) {
           const news2 = unseen(w2, k), found = news2.length > 1 ? news2.slice(0, -1) : news2;
           witness(found, p2.id);
@@ -73625,8 +81466,8 @@ var orders4 = {
     run(w2, c3, ctx) {
       const m = gov5(w2).motions.find((x) => x.id === c3.motion), p2 = personOf(w2, c3.person), me3 = personOf(w2, you(w2)), sign = c3.against ? -1 : 1, force = { reason: 8 + Math.trunc((me3.skills.speech + tie(p2, HOUSE)) / 6), promise: 24, favour: 40, gift: p2.traits.includes("honest") ? -10 : 30 }[c3.how], before2 = opinion(w2, p2, m) * sign;
       m.pledges[p2.id] = sign * force;
-      const after2 = opinion(w2, p2, m) * sign;
-      if (c3.how === "favour" && after2 > 0) {
+      const after3 = opinion(w2, p2, m) * sign;
+      if (c3.how === "favour" && after3 > 0) {
         const o2 = w2.obligations.find((o3) => o3.settled === null && o3.debtor === p2.id && o3.creditor === you(w2));
         o2.settled = w2.day;
       }
@@ -73636,7 +81477,7 @@ var orders4 = {
         gov5(w2).gifts++;
         if (force < 0) changeTie(p2, HOUSE, -15);
       }
-      const a = record4(w2, { title: PURPOSES[m.terms.purpose].name, did: { reason: "You reason with", promise: "You promise a vote to", favour: "You call in a favour from", gift: "You bring a gift to" }[c3.how] + ` ${p2.name}`, who: p2.id, ...persuaded(w2, p2, m, { how: c3.how, against: c3.against, before: before2, after: after2, returned: c3.how === "gift" && force < 0 }) });
+      const a = record4(w2, { title: PURPOSES[m.terms.purpose].name, did: { reason: "You reason with", promise: "You promise a vote to", favour: "You call in a favour from", gift: "You bring a gift to" }[c3.how] + ` ${p2.name}`, who: p2.id, ...persuaded(w2, p2, m, { how: c3.how, against: c3.against, before: before2, after: after3, returned: c3.how === "gift" && force < 0 }) });
       ctx.report("politics", `You speak with ${p2.name}`, a.said);
     }
   },
@@ -73665,11 +81506,11 @@ var orders4 = {
   "polity.mandate": {
     syntax: (c3) => Object.keys(c3).length === 6 && text4(c3.to) && SCOPES.includes(c3.scope) && int5(c3.ceiling, 0, 1e4) && int5(c3.reserve, 0, 1e5) && Object.hasOwn(presets, c3.report),
     parts: () => 1,
-    issue: (w2, c3) => !agents(w2).some((p2) => p2.id === c3.to) ? no("NOT_ASKED", "You cannot leave anything to that person.") : !["estate", "house"].includes(c3.scope) && personOf(w2, c3.to).condition === "enslaved" ? no("NOT_ASKED", `The town would not take orders from ${nameOf(w2, c3.to)}, who is not free. Choose somebody else for a public affair.`) : !["estate", "house"].includes(c3.scope) && !rights(w2, you(w2), c3.scope).carry && !rights(w2, you(w2), c3.scope).decides ? no("NO_OFFICE", "That affair is not yours to leave to anybody.") : w2.desk.mandates.some((m) => m.to === c3.to && !m.scope.includes(c3.scope)) ? no("BLOCKED", `${nameOf(w2, c3.to)} has a charge already. End that one first.`) : w2.desk.mandates.length >= 32 ? no("BLOCKED", "Too many people are acting for you.") : null,
+    issue: (w2, c3) => !agents(w2).some((p2) => p2.id === c3.to) ? no("NOT_ASKED", "You cannot leave anything to that person.") : !["estate", "house"].includes(c3.scope) && personOf(w2, c3.to).condition === "enslaved" ? no("NOT_ASKED", `The town would not take orders from ${nameOf(w2, c3.to)}, who is not free. Choose somebody else for a public affair.`) : !["estate", "house"].includes(c3.scope) && !rights(w2, you(w2), c3.scope).carry && !rights(w2, you(w2), c3.scope).decides ? no("NO_OFFICE", "That affair is not yours to leave to anybody.") : w2.desk.mandates.length >= 32 ? no("BLOCKED", "Too many people are acting for you.") : null,
     run(w2, c3, ctx) {
-      const p2 = personOf(w2, c3.to), old = w2.desk.mandates.find((m) => m.to === c3.to);
       w2.desk.mandates = w2.desk.mandates.filter((m) => !m.scope.includes(c3.scope));
-      w2.desk.mandates.push({ id: gov5(w2).nextMandate++, by: you(w2), to: c3.to, scope: [c3.scope], fund: ["estate", "house"].includes(c3.scope) ? "family" : "public", ceiling: c3.ceiling, reserve: c3.reserve, except: [], report: c3.report, review: old?.review ?? w2.day + 90, successor: null, log: old?.log ?? [] });
+      const p2 = personOf(w2, c3.to);
+      w2.desk.mandates.push({ id: gov5(w2).nextMandate++, by: you(w2), to: c3.to, scope: [c3.scope], fund: ["estate", "house"].includes(c3.scope) ? "family" : "public", ceiling: c3.ceiling, reserve: c3.reserve, except: [], report: c3.report, review: w2.day + 90, successor: null, log: [] });
       ctx.report("politics", `${p2.name} will see to it`, sentence(w2, w2.desk.mandates.at(-1)));
     }
   }
@@ -73681,29 +81522,7 @@ var sentence = (w2, m) => `Have ${nameOf(w2, m.to)} ${m.scope.map((s) => DUTY[s]
 var type = "polity.inquest";
 var index = (n2) => Number.isInteger(n2) && n2 >= 0 && n2 < 4;
 var quantities2 = [14, 16, 18];
-var syntax = (c3) => index(c3.file) && index(c3.index) && (c3.act === "read" && Object.keys(c3).length === 4 || // An order of an older save names no ruling, and moves nothing but your name.
-c3.act === "judge" && (Object.keys(c3).length === 5 || Object.keys(c3).length === 6 && Object.hasOwn(rulings[c3.index], c3.ruling)) && Number.isInteger(c3.amount) && c3.amount >= 28 && c3.amount <= 162);
-function parties(w2, round2) {
-  const from = (groups2) => w2.people.filter((p2) => p2.household !== HOUSE && p2.where !== "army" && !p2.roles.includes("roman") && groups2.includes(p2.interest)), taken4 = /* @__PURE__ */ new Set();
-  const pick3 = (part2, ...choices) => {
-    for (const groups2 of choices) {
-      const list4 = from(groups2).filter((p2) => !taken4.has(p2.id)).map((p2) => [dice(w2, `grain-${part2}-${p2.id}`, round2, 1e6), p2.id]).sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
-      if (list4.length) {
-        taken4.add(list4[0][1]);
-        return list4[0][1];
-      }
-    }
-    return null;
-  };
-  return { seller: pick3("seller", ["traders"], ["landed", "old"]), buyer: pick3("buyer", ["smallholders", "new", "veterans"], ["old", "tenants", "earlier"], ["landed"]), clerk: pick3("clerk", ["freed", "labourers"], ["foreigners", "women", "tenants", "earlier"]) };
-}
-var wronged = Object.freeze(["seller", "clerk", "buyer", "buyer"]);
-function effects(w2, round2, file, index2, ruling, holds2) {
-  const who2 = parties(w2, round2);
-  if (!holds2) return { ties: [[who2[wronged[index2]], -10]], name: 0, justice: -2, pays: 0, owes: null };
-  const [, , x] = rulings[index2][ruling];
-  return { ties: ["seller", "buyer", "clerk"].filter((k) => x[k] && who2[k]).map((k) => [who2[k], x[k]]), name: x.name ?? 0, justice: x.justice ?? 0, pays: x.pays ? priceOf2(file) : 0, owes: x.owes ? who2[x.owes] : null };
-}
+var syntax = (c3) => index(c3.file) && index(c3.index) && (c3.act === "read" && Object.keys(c3).length === 4 || c3.act === "judge" && Object.keys(c3).length === 5 && Number.isInteger(c3.amount) && c3.amount >= 28 && c3.amount <= 162);
 function consignment(w2, round2) {
   const id2 = w2.constitution.id;
   const tag = "grain-file-" + id2 + "-" + w2.startYearBCE;
@@ -73740,7 +81559,6 @@ function inquestView(w2, requested) {
     clues: /* @__PURE__ */ new Set(),
     verdict: null,
     amount: null,
-    ruling: null,
     score: 0
   }));
   let next = 0, latest2 = 0, total = 0;
@@ -73752,7 +81570,6 @@ function inquestView(w2, requested) {
     else if (r2.clues.size && quantities2.includes(c3.amount / r2.file.size)) {
       r2.verdict = c3.index;
       r2.amount = c3.amount;
-      r2.ruling = c3.ruling ?? null;
       r2.score = points(r2.file, c3, r2.clues);
       total += r2.score;
       next++;
@@ -73765,9 +81582,7 @@ function inquestView(w2, requested) {
     ...r,
     next,
     total,
-    scores: records.map((x) => x.score),
     district: district2,
-    parties: parties(w2, round2),
     context: context(w2, round2),
     reason: blocked?.message ?? null,
     standing: r.verdict === null ? 0 : change2(r.score)
@@ -73776,13 +81591,12 @@ function inquestView(w2, requested) {
 var INQUEST_ORDER = {
   syntax,
   parts: () => 1,
-  issue(w2, cmd, ctx) {
+  issue(w2, cmd) {
     const page = inquestView(w2, cmd.file);
     if (!page || page.next !== cmd.file) return no("NOT_ASKED", "This consignment is not open for investigation.");
     if (cmd.act === "read" && page.clues.has(cmd.index)) return no("NOT_ASKED", "This evidence is already in your file.");
     if (cmd.act === "judge" && (!page.clues.size || !quantities2.includes(cmd.amount / page.file.size)))
-      return no("NOT_ASKED", "Look at the evidence and say how much is missing first.");
-    if (cmd.ruling === "pay" && ctx.purse(w2).wealth < priceOf2(page.file)) return no("OVER_BUDGET", "Your family has not the money.");
+      return no("NOT_ASKED", "Inspect the evidence and select a quantity first.");
     return obstruction(w2);
   },
   run(w2, cmd, ctx) {
@@ -73790,16 +81604,12 @@ var INQUEST_ORDER = {
     const { file, clues } = inquestView(w2, cmd.file);
     const score = points(file, cmd, clues), delta = change2(score);
     known(w2, delta);
-    if (cmd.ruling) {
-      const x = effects(w2, cmd.file, file, cmd.index, cmd.ruling, score > 0);
-      for (const [id2, n2] of x.ties) changeTie(personOf(w2, id2), HOUSE, n2);
-      if (x.name) known(w2, x.name);
-      w2.constitution.justice = fit(w2.constitution.justice + x.justice, 0, 100);
-      if (x.pays) ctx.pay(w2, x.pays);
-      if (x.owes) owe(w2, x.owes, you(w2), "support");
-    }
-    const { seller, buyer } = parties(w2, cmd.file), named4 = seller && buyer ? ` ${nameOf(w2, seller)} had sold eight sacks to ${nameOf(w2, buyer)}.` : "";
-    ctx.report("politics", "The short measure", `${findings[file.cause][1]}.${named4} ${score ? `You ruled: ${cmd.ruling ? rulings[cmd.index][cmd.ruling][0] : findings[cmd.index][1]}.` : "You had found otherwise, and were wrong."}`, "significant");
+    ctx.report(
+      "politics",
+      "The short measure \xB7 " + findings[file.cause][1],
+      `Your household\u2019s finding was ${score ? "upheld" : "overturned"}. Standing ${delta > 0 ? "+" : ""}${delta}.`,
+      "significant"
+    );
   }
 };
 
@@ -73837,6 +81647,12 @@ var OPENINGS = {
   "corinth-44": ["amphorae", "The Isthmus", "A sound jar", "\u201CLet other people dig for old pots among the ruins. I know a man in the eastern port who wants new ones.\u201D"],
   "sinope-45": ["fish", "The Pontic shore", "Across the market", "\u201CThey write up their business in Latin now. The people who salt the fish still bargain in Greek. I speak both.\u201D"],
   "lugdunum-43": ["wine", "Where the rivers meet", "Up the Arar", "\u201CA boatman will take the wine upriver for me. He remembers my people from before we were driven from Vienna.\u201D"],
+  "luna-177": ["timber", "The Macra mouth", "Wood with three owners", "\u201CIt floats down with nobody\u2019s mark on it. By the time it gets here three families have cut theirs in. Let\u2019s buy from all three.\u201D"],
+  "copia-193": ["wool", "Between the rivers", "Grass that nobody pays for", "\u201CThey\u2019re keeping a third of the land for people who haven\u2019t been born. The sheep don\u2019t know that. You should see the fleeces.\u201D"],
+  "copia-72": ["tools", "Between the rivers", "What he wants is iron", "\u201CHe won\u2019t have gold in the camp. Iron he can\u2019t get enough of. I\u2019m not saying we sell to him. I\u2019m saying buy now.\u201D"],
+  "turris-41": ["grain", "The river mouth", "Three buyers", "\u201COne Caesar, one Pompeius, one Antony, and every one of them eats bread. Buy now, and sell to whoever lands.\u201D"],
+  "buthrotum-43": ["fish", "The channel", "When the water turns", "\u201CIt runs in and then it thinks better of it. That\u2019s when you want to be standing there with a net. I know the man who is.\u201D"],
+  "aleria-81": ["timber", "The river mouth", "Masts", "\u201CRome sent twenty-five ships here once to found a city. They broke their masts on the trees and went home. That\u2019s in a book. So let\u2019s sell them the trees.\u201D"],
   "agyrium-73": ["grain", "The Sicilian uplands", "After the tenth", "\u201CThe collectors have had their tenth and more. Come to the agora. There\u2019s barley enough left for the hill farms.\u201D"],
   "generated-citizen-194": ["timber", "The new allotments", "The first door", "\u201CMy daughter wants to sleep behind a door again. Every other family here will want one too. Let us buy boards.\u201D"],
   "generated-citizen-184": ["tiles", "At the kiln", "A roof before the rain", "\u201CMy cousin has put his name down for Pisaurum. He can have my tent as soon as I have a roof. Will you go halves on these tiles?\u201D"],
@@ -73979,7 +81795,7 @@ var CLAIMS = [
 ];
 
 // src/polity/seal.js
-var KEEP = 12;
+var KEEP2 = 12;
 var GIFT2 = 20;
 var TERM = 120;
 var DECISION = { trust: "Took the seller\u2019s word", test: "Required sound goods", clear: "Required debts cleared", pass: "Walked away", help: "Covered the deposit" };
@@ -74025,14 +81841,14 @@ function lot(w2, id2) {
   const good = kind2(w2, id2), spec = GOODS2[good], [, place5, title2, story] = opening(w2);
   const flaw = draw(w2, id2, "quality", 100) < 40, pledged2 = draw(w2, id2, "debt", 100) < 36;
   const [paid2, held] = CLAIMS[draw(w2, id2, "witness", CLAIMS.length)];
-  const profit = 8 + 2 * draw(w2, id2, "price", 5), stake = 6 * profit;
+  const profit2 = 8 + 2 * draw(w2, id2, "price", 5), stake = 6 * profit2;
   return {
     good,
     spec,
     place: place5,
     title: id2 ? spec.title : title2,
     story: id2 ? spec.pitch : story,
-    profit,
+    profit: profit2,
     stake,
     flaw,
     pledged: pledged2,
@@ -74078,7 +81894,7 @@ function issue(w2, c3, snapshot2) {
   return purse(w2).wealth < cost5 ? no("OVER_BUDGET", "Your family needs " + cost5 + " coins in hand.") : null;
 }
 function outcome3(w2, x, l = lot(w2, x.id)) {
-  const { spec, stake, profit, pledged: pledged2, flaw } = l;
+  const { spec, stake, profit: profit2, pledged: pledged2, flaw } = l;
   function receipt(proceeds, story) {
     const solved = !!x.pans, bonus = solved && proceeds > 0 ? FEE : 0;
     const decision = (solved ? "Balanced the scales. " : "") + DECISION[x.act] + ".";
@@ -74090,7 +81906,7 @@ function outcome3(w2, x, l = lot(w2, x.id)) {
   if (pledged2 && x.act !== "clear") return receipt(-stake, "The seller is gone with the money. A creditor takes the entire lot." + (x.act === "test" ? " Your condition covered quality alone." : " The goods had been pledged."));
   if (flaw && x.act !== "test") return receipt(-stake / 2, spec.lost + " Your partner salvages half the price." + (x.act === "clear" ? " Your condition covered debts alone." : ""));
   const detail = flaw ? "The seller has to replace the bad stock. " : pledged2 ? "Before you pay, the seller must buy off a creditor. " : "";
-  return receipt(x.act === "trust" ? profit : profit / 2, detail + spec.sold + " Your partner counts out your share.");
+  return receipt(x.act === "trust" ? profit2 : profit2 / 2, detail + spec.sold + " Your partner counts out your share.");
 }
 function sealDay(w2, ctx) {
   const x = book3(w2)?.[0];
@@ -74118,7 +81934,7 @@ var SEAL_ORDER = {
       const p2 = neighbour(w2, c3.id), history = w2.constitution.seals ??= [];
       x = { id: c3.id, person: p2.id, name: p2.name, checked: 0, act: null, day: w2.day };
       history.unshift(x);
-      if (history.length > KEEP) history.pop();
+      if (history.length > KEEP2) history.pop();
     }
     if (c3.act === "weigh") {
       x.pans = c3.pans;
@@ -74151,7 +81967,7 @@ var sealed = (x, l) => promise[x.act] + " Your house has put up " + l.stake + " 
 function validateSeals(w2, must, record7, int10) {
   if (!Object.hasOwn(w2.constitution, "seals")) return;
   const rows = book3(w2);
-  must(Array.isArray(rows) && rows.length <= KEEP, "market book");
+  must(Array.isArray(rows) && rows.length <= KEEP2, "market book");
   let last7 = cycle(w2.day) + 1;
   for (const x of rows) {
     record7(x, "id person name checked act day", "pans");
@@ -74179,6 +81995,7 @@ function income(w2) {
     { id: "rents", name: let_ ? "Rents on public land" : "Old rents, half of them paid", coins: Math.floor((30 + Math.min(90, farms2)) * (let_ ? 100 : 55) / 100), from: 3, by: "lease" },
     { id: "dues", name: stalls ? "Stalls and measures" : "Stalls", coins: Math.floor((8 + w2.population / 40) * Math.min(2, works3(w2, ["market", "macellum"])) * (stalls ? 3 : 2) / 2), from: 2, by: "market" },
     { id: "harbour", name: "Harbour dues", coins: (works3(w2, ["landing"]) ? 10 : 0) + 14 * Math.min(2, works3(w2, ["harbor"])) + 16 * works3(w2, ["emporium"]), from: 2, by: "market" },
+    { id: "plots", name: "Plots let to shopkeepers", coins: w2.constitution.shops.reduce((n2, s) => n2 + s.rent, 0), from: 2, by: "lease" },
     { id: "fines", name: "Fines and entry gifts", coins: 6 + Math.floor(w2.population / 100), from: 3, by: "justice" }
   ].map((x) => ({ ...x, coins: Math.floor(x.coins * duesPaid(w2) * yieldOf(w2, x.by) / 1e4) })).filter((x) => x.coins > 0);
 }
@@ -74229,7 +82046,7 @@ function passersBy(w2) {
   return w2.people.filter((p2) => abroad2(w2, p2)).map((p2) => [p2, draw2(w2, "who", p2.id) + (p2.roles.includes("broker") ? 0.55 : 0) + (p2.sex === "m" ? 0.25 : 0) - (w2.constitution.agreements[p2.id] ? 0.5 : 0)]).sort((a, b) => b[1] - a[1] || a[0].id.localeCompare(b[0].id)).slice(0, MOST3).map(([p2]) => p2);
 }
 function meeting2(w2, p2, { named: named4, word, whispered = false }) {
-  const right = named4 === p2.id, own3 = Object.hasOwn(CONCERNS, p2.interest) ? p2.interest : "landed", minded = word === own3, tact = Math.trunc((personOf(w2, you(w2))?.skills.speech ?? 0) / 25);
+  const right = named4 === p2.id, own4 = Object.hasOwn(CONCERNS, p2.interest) ? p2.interest : "landed", minded = word === own4, tact = Math.trunc((personOf(w2, you(w2))?.skills.speech ?? 0) / 25);
   const gain = right ? (whispered ? 2 : 5) + (minded ? 4 + tact : 0) : -6 + (minded ? 2 : 0);
   return { right, minded, gain, wins: right && minded && !w2.constitution.agreements[p2.id] && tie(p2, HOUSE) + gain >= 40 };
 }
@@ -74265,9 +82082,9 @@ var WALKABOUT = {
 var NAMED2 = 8;
 var farms = (w2) => w2.country.reduce((n2, d) => n2 + d.households.voters + d.households.settlers + d.households.tenants, 0);
 function callUp(w2, ctx) {
-  const men3 = w2.activeLevy, all2 = farms(w2) || 1, want = Math.min(Math.floor(men3 * 2 / 3), Math.floor(all2 / 3)), away3 = w2.country.map((d) => Math.floor(want * (d.households.voters + d.households.settlers + d.households.tenants) / all2));
-  w2.constitution.muster = { day: w2.day, men: men3, away: away3, named: Array.from({ length: Math.min(NAMED2, Math.max(3, men3 >> 3)) }, (_, i) => ({ name: localName(w2, "latin", `soldier-${w2.day}-${i}`), from: i % 3 === 2 ? -1 : i % w2.country.length, state: "serving" })), lost: 0 };
-  for (const d of w2.country) if (away3[d.id]) d.mood = fit(d.mood - 3, 0, 100);
+  const men3 = w2.activeLevy, all2 = farms(w2) || 1, want = Math.min(Math.floor(men3 * 2 / 3), Math.floor(all2 / 3)), away5 = w2.country.map((d) => Math.floor(want * (d.households.voters + d.households.settlers + d.households.tenants) / all2));
+  w2.constitution.muster = { day: w2.day, men: men3, away: away5, named: Array.from({ length: Math.min(NAMED2, Math.max(3, men3 >> 3)) }, (_, i) => ({ name: localName(w2, "latin", `soldier-${w2.day}-${i}`), from: i % 3 === 2 ? -1 : i % w2.country.length, state: "serving" })), lost: 0 };
+  for (const d of w2.country) if (away5[d.id]) d.mood = fit(d.mood - 3, 0, 100);
   ctx.open("muster", {});
 }
 var risk = (w2) => (w2.living?.war ? 9 : 3) + (w2.constitution.service < 40 ? 2 : 0);
@@ -74386,7 +82203,7 @@ var man2 = (test) => (p2) => p2.sex === "m" && test(p2);
 var claimants = (w2) => some(w2, "claim", 3, man2((p2) => ["traders", "freed", "smallholders", "labourers", "veterans"].includes(p2.interest)));
 var debtors = (w2) => some(w2, "debtor", 2, man2((p2) => ["landed", "old", "tenants", "smallholders", "traders", "new"].includes(p2.interest) && !p2.roles.includes("candidate")));
 var neighbours2 = (w2) => some(w2, "plot", 2, man2((p2) => ["smallholders", "new", "veterans", "tenants"].includes(p2.interest)));
-var parties2 = (w2) => some(w2, "witness", 2, man2((p2) => p2.condition !== "enslaved"));
+var parties = (w2) => some(w2, "witness", 2, man2((p2) => p2.condition !== "enslaved"));
 var GROUPS2 = Object.freeze({ new: "Those who came with the last carts", veterans: "The old soldiers", tenants: "Those who have no plot yet", freed: "The freedmen" });
 var keeper = (w2) => yourOffices(w2).some((id2) => affairs(w2).spend.carryOut.includes(id2) && !affairs(w2).spend.decide.includes(id2));
 var founding = (w2) => w2.constitution.phase === "founding" && !yourOffices(w2).length;
@@ -74433,8 +82250,8 @@ var ACTS = Object.freeze({
     for (const q of neighbours2(w2)) if (q !== p2) changeTie(q, HOUSE, -3);
     return [p2, "You carry the stone between you. He sets it straight, steps back, and sets it straight again."];
   } },
-  witness: { when: founding, rest: 20, title: "Stand witness", text: "Two men each say that the other\u2019s ox is his. Both of them were there when you bought yours.", label: (p2) => `Stand witness for ${p2.name}`, who: parties2, run(w2, p2) {
-    for (const q of parties2(w2)) changeTie(q, HOUSE, q === p2 ? 12 : -9);
+  witness: { when: founding, rest: 20, title: "Stand witness", text: "Two men each say that the other\u2019s ox is his. Both of them were there when you bought yours.", label: (p2) => `Stand witness for ${p2.name}`, who: parties, run(w2, p2) {
+    for (const q of parties(w2)) changeTie(q, HOUSE, q === p2 ? 12 : -9);
     return [p2, "The ox goes with him. It goes very slowly, and everybody has time to look at everybody else."];
   } },
   gather: { when: free4, rest: 60, coins: 20, title: "Call people to your table", text: "Twelve couches, two kinds of fish, and whatever is said after the second jug.", label: () => "Send round the invitations \xB7 20", who: () => [null], run(w2) {
@@ -74506,7 +82323,7 @@ function validateAlone(w2, must, record_, int10) {
 }
 
 // src/polity/local-testimony.js
-var openings = {
+var openings2 = {
   "ostia-240": ["cart", "At the Tiber mouth cargo can pass from ship to river boat to cart. Who remembers the state of the cart before the loading began?", "Strabo 5.3.5 describes the offshore transfer of cargo in a later period."],
   "ostia-240-harbour": ["measure", "A deep ship may have to unload offshore. How many times was the grain measured before it reached the buyer?", "Strabo 5.3.5, a later account of the roadstead and its light craft."],
   "ostia-218": ["cart", "Scipio has sixty warships to supply. A carrier who loses the use of his cart can miss the whole sailing.", "Livy 21.26 on the fleet bound for Massilia. The cartage is imagined."],
@@ -74536,6 +82353,12 @@ var openings = {
   "corinth-44": ["surety", "Many of the new colonists came from families of freedmen. A trader beginning again at Corinth may have little security beyond a friend\u2019s word.", "Strabo 8.6.23 on the origins of the colonists."],
   "sinope-45": ["boundary", "At Sinope the Roman colonists held only part of the city and its territory. Ask who crossed this ground before it was divided.", "Strabo 12.3.11 on the division with the colonists."],
   "lugdunum-43": ["cart", "People driven from Vienna in Gaul took refuge where the Rh\xF4ne and Sa\xF4ne meet. A sound cart could be a family\u2019s livelihood.", "Cassius Dio 46.50 on the displaced settlers and the foundation."],
+  "luna-177": ["boundary", "Three commissioners cut the lots at Luna on land taken from the Ligurians. The Pisans remember an older line, and somebody on each side can walk it.", "Livy 41.13 on the settlement and 45.13 on the quarrel of 168."],
+  "copia-193": ["boundary", "A third of the land at Thurii was kept back for settlers who might come later. Somebody\u2019s cattle are on it already.", "Livy 35.9 on the land held in reserve."],
+  "copia-72": ["surety", "At Thurii the army of Spartacus let merchants come and go. A man who sold them iron may want a friend to answer for him afterwards.", "Appian, Civil Wars 1.117 on the dealings at Thurii."],
+  "turris-41": ["surety", "Freed people are prominent in the inscriptions of Turris. A freedman\u2019s word is good, and better with his old master\u2019s beside it.", "The inscriptions are later than the founding. Pliny, Natural History 3.85, on the colony."],
+  "buthrotum-43": ["boundary", "The land of Buthrotum was measured for settlers, and then its people were promised that no settlers would come. The lines and the promise are both still there.", "Cicero, Letters to Atticus 16.16A."],
+  "aleria-81": ["boundary", "Among the Corsi a honeycomb in a tree belongs to whoever found it first, and nobody disputes it. The surveyors have drawn a line past the tree.", "Diodorus 5.14 on the customs of the island."],
   "palma-123": ["measure", "Strabo tells of settlers brought across from Iberia. A familiar grain measure on one shore need not be familiar on the other.", "Strabo 3.5.1. The early settlement chronology remains uncertain."],
   "tarraco-218": ["cart", "Gnaeus Scipio landed at Emporion and wintered at Tarraco. After the army comes ashore the supplies still have to move inland.", "Livy 21.60\u201361 on the opening campaign and winter quarters."],
   "tarraco-197": ["measure", "Rome divided the Spanish commands between two praetors. At a supply base, small shortages can grow with every handover.", "Livy 32.28 on the commands in Spain."],
@@ -74548,7 +82371,7 @@ var openings = {
   "generated-post": ["cart", "The post depends on local carriers. The man who hired them must answer to a commander for late supplies.", "Imagined Spanish post. Livy 23.48\u201349 describes supply contracts for the armies in Spain."],
   "generated-greek": ["measure", "The tithe is due before a Sicilian grower can count his profit. A little grain lost at every sale soon adds up.", "Imagined Greek city. Cicero, Against Verres 2.3, is a partisan source on the grain tithe."]
 };
-var firstHearing = (w2) => openings[w2.constitution?.id]?.[0] ?? "measure";
+var firstHearing = (w2) => openings2[w2.constitution?.id]?.[0] ?? "measure";
 var second = {
   "cosa-197": "water",
   "cosa-218": "cloaks",
@@ -74579,6 +82402,12 @@ var second = {
   "corinth-44": "cargo",
   "sinope-45": "cargo",
   "lugdunum-43": "tiles",
+  "luna-177": "flock",
+  "copia-193": "offering",
+  "copia-72": "tiles",
+  "turris-41": "cargo",
+  "buthrotum-43": "water",
+  "aleria-81": "flock",
   "tarraco-218": "cloaks",
   "tarraco-197": "cargo",
   "palma-123": "cargo",
@@ -74591,8 +82420,8 @@ var second = {
   "generated-citizen": "water",
   "generated-latin": "flock"
 };
-var shipping = /^(brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
-var votives = /^(cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
+var shipping = /^(luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
+var votives = /^(luna|copia|buthrotum|aleria|cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
 var ORIGINAL_HEARINGS = ["boundary", "measure", "cart", "surety"];
 function hearingList(w2) {
   const id2 = w2.constitution.id, year3 = w2.startYearBCE;
@@ -74984,10 +82813,10 @@ function current2(w2, revision = 2) {
   if (prev && (!prev.reply || w2.day < prev.closed + HEARING_INTERVAL)) return prev;
   const kind3 = sequence(w2, revision, prev).find((k) => !chain.some((c3) => c3.kind === k));
   if (!kind3) return prev;
-  const parties3 = [party(w2, kind3, 0), party(w2, kind3, 1)];
-  if (parties3.some((p2) => !p2) || !w2.country.length) return null;
+  const parties2 = [party(w2, kind3, 0), party(w2, kind3, 1)];
+  if (parties2.some((p2) => !p2) || !w2.country.length) return null;
   const district2 = dice(w2, "hearing-country", chain.length, w2.country.length);
-  return { kind: kind3, ...revision === 2 ? { revision } : {}, parties: parties3, district: district2, witness: null, inquiry: null, plea: null, due: null, reply: null, closed: null };
+  return { kind: kind3, ...revision === 2 ? { revision } : {}, parties: parties2, district: district2, witness: null, inquiry: null, plea: null, due: null, reply: null, closed: null };
 }
 var stageOf2 = (w2, c3) => !c3.witness ? "witness" : !c3.inquiry ? "inquiry" : !c3.plea ? "plea" : w2.day < c3.due ? "wait" : c3.reply ? "end" : "return";
 function refusal(w2, c3, act2, revision = 2) {
@@ -75045,7 +82874,7 @@ function ending2(w2, c3, s) {
       return "No money changes hands. They part on better terms with your house.";
   }
 }
-function scene(w2, c3, s, stage) {
+function scene2(w2, c3, s, stage) {
   const i = truth(w2, c3), me3 = c3.parties[WITNESS.indexOf(c3.witness)];
   const decision = PLEA.indexOf(c3.plea);
   switch (stage) {
@@ -75097,7 +82926,7 @@ function answer2(w2, c3, act2, ctx) {
       lean(i, 12);
       lean(1 - i, -10);
     }
-    ctx.report("politics", s.title, scene(w2, c3, s, "wait")[2]);
+    ctx.report("politics", s.title, scene2(w2, c3, s, "wait")[2]);
   } else {
     c3.reply = act2;
     c3.closed = w2.day;
@@ -75148,7 +82977,7 @@ function hearingDay(w2, ctx) {
       mood(w2, c3.district, result * 4);
     }
     const s = HEARINGS[c3.kind];
-    ctx.report("politics", s.title, scene(w2, c3, s, "return")[2], "significant");
+    ctx.report("politics", s.title, scene2(w2, c3, s, "return")[2], "significant");
   }
   if (c3.reply && w2.day === c3.closed + HEARING_INTERVAL && w2.constitution.hearings.length < sequence(w2, c3.revision).length) {
     const next = current2(w2, c3.revision ?? 1);
@@ -75348,6 +83177,7 @@ var HOUSE_HEADS = 8;
 var core4 = null;
 function connect(functions) {
   core4 = functions;
+  lendSites(siteFree2);
 }
 var account = (w2) => {
   reconcileSociety(w2);
@@ -75377,6 +83207,7 @@ var context2 = (w2, base2) => {
     pay: payFamily,
     buildings: getBuildings,
     syncHouse,
+    raise: core4.raise,
     open: (kind3, data) => open5(w2, kind3, data, ctx),
     fall: (what, kind3, text6) => fall(w2, what, kind3, text6, ctx),
     may: (x, person2, c3, proxy) => gate(x, person2, c3, () => core4.validate(x, c3), { ...ctx, proxy }),
@@ -75417,8 +83248,9 @@ function whole(w2, run) {
 function completePolity(w2) {
   const g = w2.constitution;
   if (!g) return;
-  for (const [k, v2] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w2.people ? newPlace(w2) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, leaders: () => w2.neighbors && w2.peers ? seedNeighbours(w2) : [] })) g[k] ??= v2();
+  for (const [k, v2] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w2.people ? newPlace(w2) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, shops: () => adoptShops(w2), leaders: () => w2.neighbors && w2.peers ? seedNeighbours(w2) : [] })) g[k] ??= v2();
   for (const s of g.stakes) s.share ??= false;
+  for (const s of g.estate.shops) s.tile ??= null;
   for (const x of g.contracts) {
     x.offer ??= null;
     x.job ??= null;
@@ -75543,8 +83375,8 @@ function beginPolity(w2, options2, base2) {
   base2.report("politics", `${imagined(w2.options)?.title ?? getContent(w2).scenarios[w2.options.scenario].name.split(/ · |,/)[0]}, ${w2.startYearBCE} BCE`, `${rec2.summary} ${rec2.player.office ? `You are ${withArticle(titleIn(w2, rec2.player.office))}` : `You are ${rec2.player.role.replace(/^./, (x) => x.toLowerCase())}${/without office/.test(rec2.player.role) ? "" : ", and hold no office"}`}. On public money ${settles(w2, "spend")}, on lawsuits ${settles(w2, "justice")}, and on soldiers for Rome ${settles(w2, "levy")}.`, "significant");
 }
 var welcome = (w2, ctx) => {
-  const kind3 = "caller-boy", scene3 = MATTERS[kind3].ready(w2, kind3);
-  if (scene3) open5(w2, kind3, {}, ctx, scene3);
+  const kind3 = "caller-boy", scene4 = MATTERS[kind3].ready(w2, kind3);
+  if (scene4) open5(w2, kind3, {}, ctx, scene4);
 };
 function openingDecrees(w2) {
   for (const id2 of ["running", "rents", "measures"]) {
@@ -75575,7 +83407,7 @@ function scaleTown(w2, options2, content) {
     for (const k of ["wealth", "debt", "inventory"]) c3[k] = Math.floor(c3[k] * c3.count / Math.max(1, old));
   }
 }
-var SHARES = Object.freeze({ default: [52, 31, 11, 6], "latin-colony": [54, 28, 10, 8], "command-post": [58, 24, 14, 4], "provincial-city": [44, 32, 14, 10], "cosa-197": [50, 26, 10, 14], "cosa-218": [52, 28, 8, 12], "corinth-44": [36, 14, 44, 6], "puteoli-105": [34, 22, 36, 8], "narbo-118": [48, 24, 22, 6], "sinope-45": [42, 32, 18, 8], "ostia-240": [50, 26, 18, 6], "ostia-218": [46, 26, 22, 6], "ostia-240-harbour": [46, 24, 24, 6] });
+var SHARES = Object.freeze({ default: [52, 31, 11, 6], "latin-colony": [54, 28, 10, 8], "command-post": [58, 24, 14, 4], "provincial-city": [44, 32, 14, 10], "cosa-197": [50, 26, 10, 14], "cosa-218": [52, 28, 8, 12], "corinth-44": [36, 14, 44, 6], "turris-41": [40, 18, 36, 6], "puteoli-105": [34, 22, 36, 8], "narbo-118": [48, 24, 22, 6], "sinope-45": [42, 32, 18, 8], "ostia-240": [50, 26, 18, 6], "ostia-218": [46, 26, 22, 6], "ostia-240-harbour": [46, 24, 24, 6] });
 function wordKept(w2, kept3) {
   const p2 = personOf(w2, you(w2)), before2 = p2.standing;
   because(w2, kept3 ? "you kept what you had promised the town" : "you did not keep what you had promised the town", () => {
@@ -75660,6 +83492,7 @@ function dayOf2(w2, base2) {
     unrestMonth(w2, ctx);
     merchantsMonth(w2, ctx);
     yardsMonth(w2);
+    shopsMonth(w2, ctx);
     regardMonth(w2, ctx);
     neighboursMonth(w2, ctx);
     letter(w2, ctx);
@@ -75738,16 +83571,16 @@ var text5 = (s, n2 = 40) => typeof s === "string" && s.length > 0 && s.length <=
 var int6 = (v2, a, b) => Number.isSafeInteger(v2) && v2 >= a && v2 <= b;
 var keys2 = (c3, n2) => Object.keys(c3).length === n2;
 var motionTerms = (c3) => ({ purpose: c3.purpose, budget: c3.budget, limit: c3.limit, days: PURPOSES[c3.purpose].days, fund: c3.fund, ...c3.place ? { place: { tile: c3.place.tile, building: c3.place.building } } : {} });
-var termsSyntax = (c3) => typeof c3.purpose === "string" && Object.hasOwn(PURPOSES, c3.purpose) && int6(c3.budget, 0, 5e3) && int6(c3.limit, 0, 5e3) && ["public", "family"].includes(c3.fund) && (!Object.hasOwn(c3, "place") || !!c3.place && keys2(c3.place, 2) && int6(c3.place.tile, 0, 1e6) && typeof c3.place.building === "string" && !!PURPOSES[c3.purpose].works);
+var termsSyntax = (c3) => typeof c3.purpose === "string" && Object.hasOwn(PURPOSES, c3.purpose) && int6(c3.budget, 0, 5e3) && int6(c3.limit, 0, 5e3) && ["public", "family"].includes(c3.fund) && (!Object.hasOwn(c3, "place") || !!c3.place && keys2(c3.place, 2) && int6(c3.place.tile, 0, 1e6) && typeof c3.place.building === "string" && PURPOSES[c3.purpose].affair === "works");
 var terms = (c3, n2) => keys2(c3, Object.hasOwn(c3, "place") ? n2 + 1 : n2) && termsSyntax(c3);
 function siteIssue(w2, c3) {
   if (!c3.place) return null;
   const d = getBuildings(w2)[c3.place.building], t = w2.map.tiles[c3.place.tile];
-  if (!d || !t || !PURPOSES[c3.purpose].works.includes(d.role)) return no("BUILDING", "That is not what this proposal is for.");
+  if (!d || !t || !worksOf(w2, c3.purpose).includes(d.role)) return no("BUILDING", "That is not what this proposal is for.");
   if (d.cost > c3.budget) return no("OVER_BUDGET", `It costs ${d.cost} coins, and you ask for ${c3.budget}.`);
-  return siteFree(w2, c3.place);
+  return siteFree2(w2, c3.place);
 }
-var siteFree = (w2, place5) => whole(w2, () => {
+var siteFree2 = (w2, place5) => whole(w2, () => {
   const issue2 = core4.validate(w2, { type: "build", ...place5 });
   return issue2 && !["FUNDS", "RESOURCES", "LABOR"].includes(issue2.code) ? issue2 : null;
 });
@@ -75777,12 +83610,12 @@ var ORDERS2 = {
     parts: () => 1,
     issue: (w2, c3) => {
       const p2 = personOf(w2, c3.person);
-      return !p2 || p2.id === you(w2) ? no("NOT_ASKED", "There is nobody to ask.") : !inTown(w2, you(w2)) || !inTown(w2, p2.id) ? no("NOT_PRESENT", "You must both be in town.") : askedLately(w2, p2.id) ? no("BLOCKED", "You asked him not long ago.") : proposalIssue(w2, p2.id, motionTerms(c3)) ?? siteIssue(w2, c3);
+      return !p2 || p2.id === you(w2) ? no("NOT_ASKED", "There is nobody to ask.") : !inTown(w2, you(w2)) || !inTown(w2, p2.id) ? no("NOT_PRESENT", "You must both be in town.") : w2.constitution.asked?.[p2.id] > w2.day - 20 ? no("BLOCKED", "You asked him not long ago.") : proposalIssue(w2, p2.id, motionTerms(c3)) ?? siteIssue(w2, c3);
     },
     run: (w2, c3, ctx) => ask(w2, personOf(w2, c3.person), motionTerms(c3), ctx)
   },
   // Where a Roman decides, a friend at Rome can take it to him.
-  "polity.patron": { syntax: (c3) => terms(c3, 6) && int6(c3.friend, 0, 2), parts: () => 1, issue: (w2, c3) => PATRON_ORDER.issue(w2, c3, no, () => alreadyPut(w2, c3.purpose) ? no("BLOCKED", "This has been put already.") : siteIssue(w2, c3)), run: (w2, c3, ctx) => PATRON_ORDER.run(w2, c3, ctx, (more) => propose(w2, you(w2), motionTerms(c3), ctx, { ...more, at: table(w2, PURPOSES[c3.purpose].affair).findIndex((id2) => outside(w2, id2)) })) },
+  "polity.patron": { syntax: (c3) => terms(c3, 6) && int6(c3.friend, 0, 2), parts: () => 1, issue: (w2, c3) => PATRON_ORDER.issue(w2, c3, no, () => alreadyPut(w2, c3.purpose, false, c3.place) ? no("BLOCKED", "This has been put already.") : siteIssue(w2, c3)), run: (w2, c3, ctx) => PATRON_ORDER.run(w2, c3, ctx, (more) => propose(w2, you(w2), motionTerms(c3), ctx, { ...more, at: table(w2, PURPOSES[c3.purpose].affair).findIndex((id2) => outside(w2, id2)) })) },
   "polity.alone": { ...ALONE_ORDER, syntax: (c3) => ALONE_ORDER.syntax(c3, keys2), issue: (w2, c3) => ALONE_ORDER.issue(w2, c3, no, purse(w2)) },
   // What nobody voted, and what comes of it.
   "polity.overstep": BOLD_ORDER,
@@ -75795,7 +83628,7 @@ var ORDERS2 = {
     syntax: (c3) => keys2(c3, 3) && int6(c3.decree, 0, 1e9) && int6(c3.tile, 0, 1e5),
     parts: () => 1,
     issue(w2, c3) {
-      const d = w2.constitution.decrees.find((x) => x.id === c3.decree && !x.closed), works4 = d && PURPOSES[d.terms.purpose].works, t = w2.map.tiles[c3.tile];
+      const d = w2.constitution.decrees.find((x) => x.id === c3.decree && !x.closed), works4 = d && worksOf(w2, d.terms.purpose), t = w2.map.tiles[c3.tile];
       if (!works4) return no("NO_DECREE", "There is no such decree for public works.");
       if (carrier(w2, d) !== you(w2)) return no("NO_OFFICE", "Somebody else carries this out.");
       if (!inTown(w2, you(w2))) return no("NOT_PRESENT", "You are away from the town.");
@@ -75816,7 +83649,7 @@ var ORDERS2 = {
     issue(w2, c3) {
       const d = w2.constitution.decrees.find((x) => x.id === c3.decree && !x.closed), p2 = d && PURPOSES[d.terms.purpose];
       if (!d) return no("NO_DECREE", "There is no such decree.");
-      if (STANDING.has(d.terms.purpose)) return no("BLOCKED", "It works by being in force.");
+      if (inForce(d)) return no("BLOCKED", "It works by being in force.");
       if (carrier(w2, d) !== you(w2)) return no("NO_OFFICE", "Somebody else carries this out.");
       if (!inTown(w2, you(w2))) return no("NOT_PRESENT", "You are away from the town.");
       if (d.terms.purpose === "store") return !left2(d).grain ? no("OVER_BUDGET", "All that was voted has been handed out.") : c3.quantity < 1 || c3.quantity > left2(d).grain ? no("OVER_BUDGET", `The decree has ${left2(d).grain} grain left.`) : c3.quantity > w2.grain ? no("OVER_BUDGET", `The store holds ${w2.grain} grain.`) : null;
@@ -75894,12 +83727,12 @@ var ORDERS2 = {
   // Going to see a district takes days for the far ones; you know it afterwards.
   "polity.inspect": { syntax: (c3) => keys2(c3, 2) && int6(c3.district, 0, 15), parts: (w2, c3) => w2.country[c3.district] ? visitParts(w2, w2.country[c3.district]) : 0, issue: (w2, c3) => !w2.country[c3.district] ? no("NOT_ASKED", "There is no such place.") : !inTown(w2, you(w2)) ? no("NOT_PRESENT", "You are away.") : null, run(w2, c3, ctx) {
     const d = w2.country[c3.district], harvest2 = reaping(w2);
-    d.lastSeen = Math.max(1, w2.day);
+    d.lastSeen = w2.day;
     d.mood = fit(d.mood + 3, 0, 100);
     seen(w2, "farmer", harvest2 ? 8 : 3);
     personOf(w2, you(w2)).skills.farming = fit(personOf(w2, you(w2)).skills.farming + 1, 0, 100);
     for (const p2 of w2.people) if (p2.unit - 4 === d.id) changeTie(p2, HOUSE, harvest2 ? 10 : 6);
-    ctx.report("agriculture", harvest2 ? `You go to the harvest at ${placeIn(d.name)}` : `You ride out to ${placeIn(d.name)}`, `${harvest2 ? "You sleep in a barn and are up before the reapers. Two days, and not much of the first is spent sitting down. " : ""}The old corn will last ${breadMonths(d) === 1 ? "a month" : `${tally(breadMonths(d), "months")}`}. ${d.debt ? `They owe ${d.debt}.` : "They owe nothing."}`);
+    ctx.report("agriculture", harvest2 ? `You go to the harvest at ${d.name}` : `You ride out to ${d.name}`, `${harvest2 ? "You sleep in a barn and are up before the reapers. Two days, and not much of the first is spent sitting down. " : ""}The old corn will last ${breadMonths(d) === 1 ? "a month" : `${tally(breadMonths(d), "months")}`}. ${d.debt ? `They owe ${d.debt}.` : "They owe nothing."}`);
   } },
   "polity.seal": SEAL_ORDER,
   "polity.field": { ...FIELD_ORDER, syntax: (c3) => FIELD_ORDER.syntax(c3, keys2, int6), issue: (w2, c3) => FIELD_ORDER.issue(w2, c3, no) },
@@ -76034,7 +83867,7 @@ function validatePolity(w2, must, record7) {
   }
   must(Object.values(g.field).every((l) => Array.isArray(l) && l.length <= 16) && g.tokens.length <= 4 && (g.sacred === null || int6(g.sacred.coins, 0, 1e6)) && (g.hidden === null || int6(g.hidden, 0, w2.day)), "candidates, tokens and debts");
   validateFamilia(w2, must, record7, int6);
-  for (const v2 of [validateEstate, validateRenown, validateCustom, validateNeighbours, validateMuster, validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard, validateGap, validateShips, validateTales, validateReasons, validateAnswers, validateRaid, validateDeeds, validateSupply, validateVentures, validateAlone, validateSeals, validateHearings]) v2(w2, must, record7, int6);
+  for (const v2 of [validateEstate, validateRenown, validateCustom, validateNeighbours, validateMuster, validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard, validateGap, validateShips, validateTales, validateReasons, validateAnswers, validateRaid, validateDeeds, validateSupply, validateVentures, validateAlone, validateSeals, validateHearings, validateShops]) v2(w2, must, record7, int6);
   const b = bridge(w2);
   must(Object.keys(b).every((k) => b[k] === w2.authority[k]), "office authority");
 }
@@ -76058,6 +83891,11 @@ var ABSENT = Object.freeze({
   "carthage-122": [...CAMP, "tower"],
   "puteoli-194": ["emporium", "shipyard", "pottery", "compitum"],
   "lugdunum-43": CAMP.filter((x) => x !== "smithy"),
+  "luna-177": CAMP,
+  "copia-193": ["emporium", "shipyard", "dyeworks", "compitum"],
+  "turris-41": CAMP,
+  "buthrotum-43": ["emporium", "shipyard", "compitum"],
+  "aleria-81": ["emporium", "shipyard", "dyeworks", "barracks", "compitum"],
   "brundisium-244": ["emporium", "shipyard", "dyeworks", "harbor", "compitum"],
   "paestum-273": ["compitum"],
   "carteia-171": ["compitum"],
@@ -76085,6 +83923,9 @@ var STATES = Object.freeze({
   "narbo-45": { built: ["curia", "warehouse", "bakery", "tavern"] },
   "carthage-44": { ruins: 6 },
   "corinth-44": { ruins: 9 },
+  "copia-72": { built: ["comitium", "curia", "wall", "temple", "warehouse"] },
+  "buthrotum-43": { built: ["wall"] },
+  "aleria-81": { built: ["wall"] },
   "sinope-45": { built: ["harbor", "shipyard", "wall", "curia"] },
   "agyrium-73": { built: ["theatre", "curia", "temple"] },
   "carteia-171": { built: ["wall"] }
@@ -76103,8 +83944,8 @@ function prepareGround2(w2, options2) {
   for (const t of w2.map.tiles) if (t.building?.type === "annex" && gone.has(t.building.of)) t.building = null;
   const state = STATES[rec2.id];
   if (!state || w2.content.scenarios[w2.options.scenario].initial.settling === void 0) return;
-  const { width, tiles: tiles2 } = w2.map, at4 = (x, y) => x >= 0 && y >= 0 && x < width && y < w2.map.height ? tiles2[y * width + x] : null, away3 = (t) => Math.hypot(t.x - forum.x, t.y - forum.y), open9 = (t) => !!t && t.terrain === "grass" && !t.building && !t.road && t.estateId === void 0 && t.owner !== "sacred";
-  const beside = (t) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at4(t.x + x, t.y + y)?.road), near7 = tiles2.filter((t) => open9(t) && away3(t) >= 2 && away3(t) < 22).sort((a, b) => away3(a) - away3(b) || a.id - b.id), water = (t) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at4(t.x + x, t.y + y)?.terrain === "water");
+  const { width, tiles: tiles2 } = w2.map, at4 = (x, y) => x >= 0 && y >= 0 && x < width && y < w2.map.height ? tiles2[y * width + x] : null, away5 = (t) => Math.hypot(t.x - forum.x, t.y - forum.y), open9 = (t) => !!t && t.terrain === "grass" && !t.building && !t.road && t.estateId === void 0 && t.owner !== "sacred";
+  const beside = (t) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at4(t.x + x, t.y + y)?.road), near7 = tiles2.filter((t) => open9(t) && away5(t) >= 2 && away5(t) < 22).sort((a, b) => away5(a) - away5(b) || a.id - b.id), water = (t) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at4(t.x + x, t.y + y)?.terrain === "water");
   const raise = (t, type2, condition = 100) => {
     t.building = { type: type2, progress: 100, level: 1, condition };
   };
@@ -76112,7 +83953,7 @@ function prepareGround2(w2, options2) {
     const def2 = defs[type2];
     if (!def2) continue;
     const big = def2.footprint === 2, block3 = (t2) => big ? [t2, at4(t2.x + 1, t2.y), at4(t2.x, t2.y + 1), at4(t2.x + 1, t2.y + 1)] : [t2], shore = ["harbor", "shipyard", "landing"].includes(def2.role), edge = ["wall", "tower", "barracks"].includes(type2);
-    const pool = shore ? tiles2.filter((t2) => open9(t2) && water(t2) && away3(t2) < 40).sort((a, b) => away3(a) - away3(b) || a.id - b.id) : edge ? near7.filter((t2) => away3(t2) >= 7) : near7, t = pool.find((x) => block3(x).every(open9) && (shore || block3(x).some(beside))) ?? pool.find((x) => block3(x).every(open9));
+    const pool = shore ? tiles2.filter((t2) => open9(t2) && water(t2) && away5(t2) < 40).sort((a, b) => away5(a) - away5(b) || a.id - b.id) : edge ? near7.filter((t2) => away5(t2) >= 7) : near7, t = pool.find((x) => block3(x).every(open9) && (shore || block3(x).some(beside))) ?? pool.find((x) => block3(x).every(open9));
     if (!t) continue;
     raise(t, type2);
     t.owner = "public";
@@ -76121,7 +83962,7 @@ function prepareGround2(w2, options2) {
       o2.building = { type: "annex", progress: 100, level: 1, condition: 100, of: t.id };
     }
   }
-  for (const t of near7.filter((t2) => open9(t2) && away3(t2) >= 3 && beside(t2)).slice(0, state.ruins ?? 0)) {
+  for (const t of near7.filter((t2) => open9(t2) && away5(t2) >= 3 && beside(t2)).slice(0, state.ruins ?? 0)) {
     raise(t, "housing", 0);
     t.owner = "private";
   }
@@ -76192,7 +84033,7 @@ function journeyTo(w2, to) {
   }
   return w2.neighbors[to].name !== "Roma" && w2.peers.towns[to].mood === "well" && w2.routes.some((r) => r.from === to && r.open && r.closedUntil <= w2.day) ? { days: ridingDays(w2, to), coins: 20 + ridingDays(w2, to) * 4 } : null;
 }
-var away2 = (w2) => !!w2.peers?.visit;
+var away4 = (w2) => !!w2.peers?.visit;
 var arrived = (w2) => {
   const v2 = w2.peers?.visit;
   return !!v2 && v2.home === null && w2.day >= v2.arrive ? v2 : null;
@@ -76271,7 +84112,7 @@ function actIssue(w2, act2) {
 var go = Object.freeze({
   syntax: (c3) => Object.keys(c3).length === 2 && (c3.to === ROME2 || int7(c3.to, 0, 3 + EMPORIA.length)),
   issue(w2, c3) {
-    if (away2(w2)) return "You are on the road already.";
+    if (away4(w2)) return "You are on the road already.";
     if (!w2.authority.spend) return "Only a sitting magistrate travels for the town.";
     const way = c3.to < 4 && w2.neighbors[c3.to].name === "Roma" ? null : journeyTo(w2, c3.to);
     if (!way) return "There is no safe way there now.";
@@ -76300,7 +84141,7 @@ var turnBack = (w2, v2) => {
 };
 var home2 = Object.freeze({
   syntax: (c3) => Object.keys(c3).length === 1,
-  issue: (w2) => !away2(w2) ? "You are at home." : w2.peers.visit.home !== null ? "You are on the way home." : "",
+  issue: (w2) => !away4(w2) ? "You are at home." : w2.peers.visit.home !== null ? "You are on the way home." : "",
   run(w2, c3, ctx) {
     turnBack(w2, w2.peers.visit);
     ctx.report("politics", "You turn for home", `You will be at your own door on day ${w2.peers.visit.home}.`);
@@ -76319,11 +84160,11 @@ function visitDay(w2, ctx) {
   }
   const halfway = v2.home === null ? v2.left + Math.max(1, v2.arrive - v2.left >> 1) : null, legs2 = w2.constitution && w2.day === halfway ? journeyTo(w2, v2.to)?.legs : null;
   if (legs2?.some((l) => l.mode === "road") && roll(w2, "ambush", v2.left, 100) < (w2.settlement.world.repute < 40 ? 9 : 4) + (w2.settlement.world.threats.some((t) => t.kind === "brigands") ? 6 : 0)) {
-    const purse5 = w2.society.groups.find((g) => g.id === w2.society.actors.find((a) => a.id === w2.society.player).group), taken4 = Math.min(purse5.wealth, 20 + roll(w2, "ambush-purse", v2.left, 30));
-    purse5.wealth -= taken4;
-    w2.cohorts[0].wealth += taken4;
+    const purse5 = w2.society.groups.find((g) => g.id === w2.society.actors.find((a) => a.id === w2.society.player).group), taken3 = Math.min(purse5.wealth, 20 + roll(w2, "ambush-purse", v2.left, 30));
+    purse5.wealth -= taken3;
+    w2.cohorts[0].wealth += taken3;
     if (w2.day < v2.arrive) v2.arrive++;
-    ctx.report("politics", "Stopped at the ford", `Five men came out of the willows, and two more were behind you. They took ${taken4 ? `${taken4} coins, ` : ""}your cloak and the mule, and one of them wished you a good journey.`, "urgent");
+    ctx.report("politics", "Stopped at the ford", `Five men came out of the willows, and two more were behind you. They took ${taken3 ? `${taken3} coins, ` : ""}your cloak and the mule, and one of them wished you a good journey.`, "urgent");
   }
   if (v2.home === null && w2.day === v2.arrive) ctx.report("politics", `You are at ${name6}`, kindOf(v2.to) === "rome" ? "The road runs in between the tombs, and then the noise begins. You can walk down to the forum." : kindOf(v2.to) === "port" ? "The ship is tied up. You can go ashore." : "They have opened the gate for you. You can walk in.", "significant");
   if (v2.home === null && w2.day >= v2.arrive + LINGER && !(w2.constitution && waiting(w2))) turnBack(w2, v2);
@@ -76812,7 +84653,7 @@ var BOARD_GAMES = Object.freeze({
       invented("The first stone may not go to the middle.", "Whoever may begin there wins against any defence: the game is small enough to be reckoned to the end."),
       invented("A position that comes a third time ends the round, and so do forty pushes without a line. Nobody has won it then.", "Without this, two careful players never get up.")
     ],
-    source: "Ovid gives the game no name; this one is made of his words. Squares crossed by lines are scratched into pavements and steps in many Roman towns. The wheels with eight spokes that are found beside them were long taken for boards of the same game, which is now doubted (Heimann and Sch\xE4dler 2014)."
+    source: "Our only witness is Ovid, who wrote about 1 BCE, a generation after the Republic: for the years of these campaigns the game is a guess. He gives it no name; this one is made of his words. Squares crossed by lines are scratched into pavements and steps in many Roman towns. The wheels with eight spokes that are found beside them were long taken for boards of the same game, which is now doubted (Heimann and Sch\xE4dler 2014)."
   }
 });
 var LEVELS2 = Object.freeze(["easy", "normal", "hard"]);
@@ -76877,11 +84718,11 @@ var close3 = Object.freeze({
 });
 
 // src/ventures.js
-var ORDERS3 = Object.freeze({ [BATTLE_ORDER]: fight, [PURSUE_ORDER]: pursue, [MEND_ORDER]: mend, [RANSOM_ORDER]: ransom, [DEAL_ORDER]: deal, [AUDIENCE_ORDER]: audience, "visit.go": go, "visit.act": act, "visit.home": home2, [BOARD_OPEN]: open7, [BOARD_CLOSE]: close3 });
+var ORDERS3 = Object.freeze({ [BATTLE_ORDER]: fight, [PURSUE_ORDER]: pursue, [MEND_ORDER]: mend2, [RANSOM_ORDER]: ransom, [DEAL_ORDER]: deal, [AUDIENCE_ORDER]: audience, "visit.go": go, "visit.act": act, "visit.home": home2, [BOARD_OPEN]: open7, [BOARD_CLOSE]: close3 });
 var HERE = /* @__PURE__ */ new Set([BATTLE_ORDER, PURSUE_ORDER, DEAL_ORDER, AUDIENCE_ORDER, "games.open", "games.close", "civic.speech"]);
 var isVenture = (type2) => Object.hasOwn(ORDERS3, type2);
 var ventureSyntax = (c3) => ORDERS3[c3.type].syntax(c3);
-var ventureIssue = (w2, c3) => HERE.has(c3.type) && away2(w2) ? "You are away from the town." : isVenture(c3.type) ? ORDERS3[c3.type].issue(w2, c3) : "";
+var ventureIssue = (w2, c3) => HERE.has(c3.type) && away4(w2) ? "You are away from the town." : isVenture(c3.type) ? ORDERS3[c3.type].issue(w2, c3) : "";
 var runVenture = (w2, c3, ctx) => ORDERS3[c3.type].run(w2, c3, ctx);
 
 // src/embassies.js
@@ -76890,67 +84731,67 @@ var interval = 8;
 var grace = 16;
 var opening3 = 90;
 var STORY_LIMIT = opening3 + 3 * (interval + grace);
-var choice2 = (name6, result, people3, council, terms2 = {}) => ({ name: name6, result, people: people3, council, coins: 0, wages: 0, food: 0, ...terms2 });
-var scene2 = (art, title2, text6, options2) => ({ art, title: title2, text: text6, options: options2 });
+var choice3 = (name6, result, people3, council, terms2 = {}) => ({ name: name6, result, people: people3, council, coins: 0, wages: 0, food: 0, ...terms2 });
+var scene3 = (art, title2, text6, options2) => ({ art, title: title2, text: text6, options: options2 });
 var river = {
   title: "Across the bar",
   goal: "Secure a share of the cargo for Ostia before the ship sails.",
   source: "Strabo, Geography 5.3.5",
   evidence: "Writing centuries after the 240 BCE opening, Strabo describes silt at the Tiber mouth and small craft unloading ships offshore. We borrow that problem for an earlier settlement. The barges, prices and cargo are invented. No imperial harbour or state grain fleet is assumed.",
   acts: [
-    () => scene2(
+    () => scene3(
       "aquileia-169",
       "A sail beyond the shallows",
       "The master sounds the river mouth twice. His hull draws too much water. He will sell us part of his wheat if we get the rest across the bar. On the bank, two boatmen are already fighting over the hire.",
       [
-        choice2("Hire local boatmen", "Local crews beach their shallow boats beside the landing. They know a second channel.", 5, -2, { wages: 135 }),
-        choice2("Give a merchant the tow", "The merchant supplies boats on credit. He keeps first claim on the wheat.", -3, 5),
-        choice2("Fit out public boats", "The carpenters insist on broad, shallow hulls. The town keeps the carrying rights.", 3, 3, { timber: 45, wages: 60, coins: 45 })
+        choice3("Hire local boatmen", "Local crews beach their shallow boats beside the landing. They know a second channel.", 5, -2, { wages: 135 }),
+        choice3("Give a merchant the tow", "The merchant supplies boats on credit. He keeps first claim on the wheat.", -3, 5),
+        choice3("Fit out public boats", "The carpenters insist on broad, shallow hulls. The town keeps the carrying rights.", 3, 3, { timber: 45, wages: 60, coins: 45 })
       ]
     ),
-    ([crew2], { wet }) => scene2(
+    ([crew2], { wet }) => scene3(
       "warehouse",
       "A place to dry the sacks",
       (crew2 === 2 ? "The merchant\u2019s men have put their seals on the first consignment. " : "The first boat noses in. ") + (wet ? "Rain drums on the sacks. A roof will cost extra today." : "The lower seams are dark with bilge water. A porter splits a sack to show you the damp."),
       [
-        choice2("Rent a raised floor", "Air passes below the planks. Even the bottom sacks dry out.", 2, 4, { coins: wet ? 165 : 95 }),
-        choice2("Pay crews to turn the grain", "The crews spread wheat thin on mats and keep watch in shifts.", 6, -2, { wages: wet ? 140 : 65 }),
-        choice2("Leave it on the bank", "The lowest layer starts to sprout. The master cuts the offer in half.", -4, -3)
+        choice3("Rent a raised floor", "Air passes below the planks. Even the bottom sacks dry out.", 2, 4, { coins: wet ? 165 : 95 }),
+        choice3("Pay crews to turn the grain", "The crews spread wheat thin on mats and keep watch in shifts.", 6, -2, { wages: wet ? 140 : 65 }),
+        choice3("Leave it on the bank", "The lowest layer starts to sprout. The master cuts the offer in half.", -4, -3)
       ]
     ),
-    ([crew2, store], { supply: supply2 }) => scene2(
+    ([crew2, store], { supply: supply2 }) => scene3(
       "market",
       "The measure on the quay",
       (store === 3 ? "The master points to green shoots in the open sacks. " : "The master rubs a dry kernel between his teeth. ") + "His measure is a thumb narrower than ours. The crowd wants the two set side by side.",
       [
-        choice2("Weigh the lot in public", "The buyer accepts the town measure. Both parties put a seal on it.", 5, 2, { coins: 60, blocked: supply2.market < 100 ? "Serve half the homes with a market." : "" }),
-        choice2("Settle in bread", "Bread goes out to the households. The crews stay to finish the job.", 6, -3, { food: 180 }),
-        choice2("Accept the master\u2019s measure", "Traders cheer a quick settlement. The crowd counts the missing scoops.", -6, 5)
+        choice3("Weigh the lot in public", "The buyer accepts the town measure. Both parties put a seal on it.", 5, 2, { coins: 60, blocked: supply2.market < 100 ? "Serve half the homes with a market." : "" }),
+        choice3("Settle in bread", "Bread goes out to the households. The crews stay to finish the job.", 6, -3, { food: 180 }),
+        choice3("Accept the master\u2019s measure", "Traders cheer a quick settlement. The crowd counts the missing scoops.", -6, 5)
       ]
     ),
     ([crew2, store, measure2], { supply: supply2, storm }) => {
       const load2 = (store === 3 ? 300 : 600) + (measure2 === 1 ? 120 : 0);
       const fee = (crew2 === 2 ? 270 : crew2 === 1 ? 155 : 100) + (measure2 === 3 ? 70 : 0);
-      return scene2(
+      return scene3(
         "ostia-wartime-218",
         "The last crossing",
         "The master holds out a wax tablet. His wheat is still offshore. " + (storm ? "A squall has stopped the boats. Wait for calmer water or let the ship go." : crew2 === 2 ? "Your creditor has added his fee to the price." : "The last boats are ready. Who takes the cargo?"),
         [
-          choice2(
+          choice3(
             "Buy the town\u2019s share",
             "The boatmen haul the wheat up the bank. Each sack passes under the public seal.",
             6,
             -2,
             { coins: fee, imports: load2, blocked: storm ? "Wait for the storm to clear." : !supply2.granaries ? "Finish a granary to receive the wheat." : "" }
           ),
-          choice2(
+          choice3(
             "Split the cargo with the crews",
             "The public store keeps half. Households receive the other half before dusk.",
             9,
             -5,
             { coins: Math.ceil(fee / 2), imports: load2, food: load2 / 2, blocked: storm ? "Wait for the storm to clear." : crew2 === 2 ? "The merchant holds first claim." : measure2 === 3 ? "The crews refused the smaller measure." : "" }
           ),
-          choice2("Sell the carrying rights", "The wheat goes upriver in private hands. The landing earns a fee and the town keeps no grain.", -5, 6, { income: crew2 === 2 ? 80 : 190 })
+          choice3("Sell the carrying rights", "The wheat goes upriver in private hands. The landing earns a fee and the town keeps no grain.", -5, 6, { income: crew2 === 2 ? 80 : 190 })
         ]
       );
     }
@@ -76962,50 +84803,50 @@ var levy = {
   source: "Livy, 27.9\u201310 and 29.15",
   evidence: "In 209 BCE twelve Latin colonies, including Alba Fucens, pleaded exhaustion. Marcus Sextilius of Fregellae spoke for the eighteen that promised help. In 204 Rome imposed heavier demands on the twelve. You control one imagined district. Its response can diverge from the colony\u2019s recorded position. The numbers, timetable and six-month absence use game rules.",
   acts: [
-    (_, { alba }) => scene2(
+    (_, { alba }) => scene3(
       alba ? "alba-fucens-209" : "fregellae-177",
       "The consuls ask again",
       "Another demand for men and money. " + (alba ? "At Alba a father lays three belts on the steps. He has no sons left at home to wear them." : "At the Liris crossing an ox cart waits. The driver has been called up twice. This time his daughter holds the reins."),
       [
-        choice2("Hear the families first", "They name the farms that will need hands. A clerk takes down each claim.", 6, -3, { coins: 45 }),
-        choice2("Use the landowners\u2019 lists", "The council vouches for its own lists. Smallholders doubt the exemptions.", -5, 6),
-        choice2("Pay for a fresh count", "Clerks go from door to door with wax tablets. Neither side can conceal a name.", 4, 3, { coins: 130 })
+        choice3("Hear the families first", "They name the farms that will need hands. A clerk takes down each claim.", 6, -3, { coins: 45 }),
+        choice3("Use the landowners\u2019 lists", "The council vouches for its own lists. Smallholders doubt the exemptions.", -5, 6),
+        choice3("Pay for a fresh count", "Clerks go from door to door with wax tablets. Neither side can conceal a name.", 4, 3, { coins: 130 })
       ]
     ),
-    ([roll2]) => scene2(
+    ([roll2]) => scene3(
       "tenant-harvest",
       "Whose hands will reap?",
       (roll2 === 2 ? "A large estate claims all its sons are indispensable. " : "The clerk reads out the claims. ") + "A woman steps forward with a sickle. \u201CMy brothers can go. Who will bind the sheaves?\u201D",
       [
-        choice2("Hire labourers now", "The smallest farms have a promise of help. There are still hands to march.", 6, -2, { wages: roll2 === 1 ? 100 : 160 }),
-        choice2("Feed the families at public cost", "Bread reaches the households, but the farms still lack hands.", 5, -1, { food: 260 }),
-        choice2("Leave it to the patrons", "The rich offer their own terms. The first tenants pledge part of the crop.", -6, 6)
+        choice3("Hire labourers now", "The smallest farms have a promise of help. There are still hands to march.", 6, -2, { wages: roll2 === 1 ? 100 : 160 }),
+        choice3("Feed the families at public cost", "Bread reaches the households, but the farms still lack hands.", 5, -1, { food: 260 }),
+        choice3("Leave it to the patrons", "The rich offer their own terms. The first tenants pledge part of the crop.", -6, 6)
       ]
     ),
-    ([roll2, fields2], { supply: supply2 }) => scene2(
+    ([roll2, fields2], { supply: supply2 }) => scene3(
       "road",
       "The baggage train",
       (fields2 === 1 ? "The hired hands have freed two carts. " : "A carter says his team is needed in the fields. ") + "The drivers want sound axles and a promise that they will be paid on return.",
       [
-        choice2("Repair the carts", "The carts are ready. The army can travel without a second levy on the farms.", 3, 3, { timber: 30, wages: 45, blocked: supply2.haul < 100 ? "Connect three farms to the forum." : "" }),
-        choice2("Hire an outside train", "A contractor takes a deposit and guarantees transport.", -2, 5, { coins: roll2 === 2 ? 100 : 165 }),
-        choice2("Hold back the teams", "The oxen stay on the farms. A contingent would have to carry its own stores.", 4, -4)
+        choice3("Repair the carts", "The carts are ready. The army can travel without a second levy on the farms.", 3, 3, { timber: 30, wages: 45, blocked: supply2.haul < 100 ? "Connect three farms to the forum." : "" }),
+        choice3("Hire an outside train", "A contractor takes a deposit and guarantees transport.", -2, 5, { coins: roll2 === 2 ? 100 : 165 }),
+        choice3("Hold back the teams", "The oxen stay on the farms. A contingent would have to carry its own stores.", 4, -4)
       ]
     ),
-    ([roll2, fields2, carts], { alba }) => scene2(
+    ([roll2, fields2, carts], { alba }) => scene3(
       "levy",
       "What shall the envoys say?",
       (alba ? "Alba\u2019s envoys plead exhaustion." : "Sextilius will speak for those who pledge help.") + " The district clerk leaves a space for your seal. The men standing outside can hear every word.",
       [
-        choice2("Send a contingent", "The names are read aloud. Men leave their tools by the door and shoulder their packs.", fields2 === 1 ? -2 : -8, 7, { service: true }),
-        choice2(
+        choice3("Send a contingent", "The names are read aloud. Men leave their tools by the door and shoulder their packs.", fields2 === 1 ? -2 : -8, 7, { service: true }),
+        choice3(
           "Send men and protect their homes",
           "A clerk records the bread allowance beside each absent name. The column marches out together.",
           5,
           4,
           { service: true, food: 240, blocked: roll2 === 2 ? "The estates\u2019 lists omit dependants." : carts === 3 ? "No baggage train is ready." : "" }
         ),
-        choice2("Plead exhaustion", "The district withholds its contingent. The men return to the fields and council elders brace for reprisals.", 7, -9)
+        choice3("Plead exhaustion", "The district withholds its contingent. The men return to the fields and council elders brace for reprisals.", 7, -9)
       ]
     )
   ]
@@ -77016,56 +84857,56 @@ var market = {
   source: "Cato, On Agriculture 2 and 5 \xB7 Varro, On Agriculture 1.57",
   evidence: "Cato describes checking an estate\u2019s stores, accounts and labour. Varro discusses keeping grain dry and safe from pests. Both write from the owners\u2019 side. These sources inspire an imagined dispute, not a documented municipal ration system. Practices varied across the Mediterranean.",
   acts: [
-    () => scene2(
+    () => scene3(
       "narbo-45",
       "A debt in grain",
       "A tenant brings a split tally stick. The other half is with his landlord, who says the rent was never paid. Grain meant for the stalls is under lock and key.",
       [
-        choice2("Pay for witnesses", "Two neighbours remember the delivery. The tenant agrees to show his bins.", 5, -2, { coins: 65 }),
-        choice2("Trust the estate accounts", "The landlord keeps his claim and insists on naming the buyer.", -5, 6),
-        choice2("Buy out the disputed rent", "Both parties surrender their tallies and accept a public sale.", 4, 4, { coins: 150 })
+        choice3("Pay for witnesses", "Two neighbours remember the delivery. The tenant agrees to show his bins.", 5, -2, { coins: 65 }),
+        choice3("Trust the estate accounts", "The landlord keeps his claim and insists on naming the buyer.", -5, 6),
+        choice3("Buy out the disputed rent", "Both parties surrender their tallies and accept a public sale.", 4, 4, { coins: 150 })
       ]
     ),
-    ([claim], { wet }) => scene2(
+    ([claim], { wet }) => scene3(
       "granary",
       "A hollow sound",
       (claim === 2 ? "The steward opens the doors reluctantly. " : "The tenant turns the key. ") + "A porter taps the grain bins. One rings hollow. A trail of husks leads into a gap under the floor.",
       [
-        choice2("Lift the floor on timbers", "The carpenters close the gap and lift the sacks off the earth.", 4, 2, { timber: 35, wages: 60 }),
-        choice2("Hire sorters", "The sound kernels are set aside. The damaged grain is lost.", 5, -2, { wages: wet ? 125 : 75 }),
-        choice2("Seal the bins again", "The weevils go on feeding. Less will reach the market.", -5, 3)
+        choice3("Lift the floor on timbers", "The carpenters close the gap and lift the sacks off the earth.", 4, 2, { timber: 35, wages: 60 }),
+        choice3("Hire sorters", "The sound kernels are set aside. The damaged grain is lost.", 5, -2, { wages: wet ? 125 : 75 }),
+        choice3("Seal the bins again", "The weevils go on feeding. Less will reach the market.", -5, 3)
       ]
     ),
-    ([claim, store], { supply: supply2, seller }) => scene2(
+    ([claim, store], { supply: supply2, seller }) => scene3(
       "housing",
       "A queue before dawn",
       (store === 3 ? "Word of spoilage has spread. " : "Flour dust hangs in the doorway. ") + "The dealer demands cash. \u201CIf they take meal on credit, what do I pay the carter?\u201D",
       [
-        choice2("Pay a day\u2019s wages in advance", "Working families have coin to take to the stalls.", 6, -2, { wages: 110 }),
-        choice2("Open the public bins", "The crowd melts away with grain to grind at home.", 5, 1, { food: 220, blocked: supply2.market < 100 ? "Serve half the homes with a market." : "" }),
-        choice2("Let the patrons lend", "The " + seller + " has his cash. A line of debtors forms outside the great house.", -5, 6)
+        choice3("Pay a day\u2019s wages in advance", "Working families have coin to take to the stalls.", 6, -2, { wages: 110 }),
+        choice3("Open the public bins", "The crowd melts away with grain to grind at home.", 5, 1, { food: 220, blocked: supply2.market < 100 ? "Serve half the homes with a market." : "" }),
+        choice3("Let the patrons lend", "The " + seller + " has his cash. A line of debtors forms outside the great house.", -5, 6)
       ]
     ),
-    ([claim, store, dealer], { supply: supply2 }) => scene2(
+    ([claim, store, dealer], { supply: supply2 }) => scene3(
       "market",
       "The first measure",
       (dealer === 3 ? "The patron sends his steward to collect the debts. " : "The first buyers arrive before the carts. ") + "The disputed sacks are at the gate. Who will set the terms of sale?",
       [
-        choice2(
+        choice3(
           "Fund a public distribution",
           "The sellers receive payment. Families take home a share from the public store.",
           8,
           -3,
           { food: store === 3 ? 360 : 180, coins: claim === 3 ? 50 : 115 }
         ),
-        choice2(
+        choice3(
           "Share the cost with the estates",
           "The steward signs in front of the crowd. The estates cover the milling and the town provides bread.",
           6,
           5,
           { food: 120, blocked: claim === 2 ? "The landlord holds the claim." : store === 3 ? "The grain was left to spoil." : dealer === 3 ? "Patrons hold the debts." : supply2.share < 100 ? "Restore the supply of grain to the market." : "" }
         ),
-        choice2("Lease the right to sell", "A dealer pays for the concession. Those without coin must wait outside.", -7, 6, { income: 125 })
+        choice3("Lease the right to sell", "A dealer pays for the concession. Those without coin must wait outside.", -7, 6, { income: 125 })
       ]
     )
   ]
@@ -77088,10 +84929,10 @@ function storyClock(w2) {
   return { story, orders: orders5, stage, ready, due, done, expired: !done && w2.day >= due };
 }
 function validStoryHistory(w2) {
-  let after2 = 0;
+  let after3 = 0;
   return storyOrders(w2).every(({ day, command: c3 }, i) => {
-    const legal = c3.stage === i && day >= after2 && day < (i ? after2 + grace : opening3);
-    after2 = day + interval;
+    const legal = c3.stage === i && day >= after3 && day < (i ? after3 + grace : opening3);
+    after3 = day + interval;
     return legal;
   });
 }
@@ -77236,7 +85077,12 @@ var districts = {
   carthage: ["oil", "Gulf of Tunis", "Behind the peninsula, farms in the North African hinterland supply the coast. Oil jars fit easily into a mixed cargo."],
   palma: ["cloth", "Bay of Palma", "Beyond the broad bay, flocks graze the dry lowlands of Mallorca. Wool can be worked close to home."],
   sinope: ["fish", "Pontic headland", "The projecting headland shelters anchorages on the Black Sea. Crews follow shoals along the Pontic coast."],
-  lugdunum: ["wine", "Two rivers", "Merchants bring Mediterranean wine north up the Rh\xF4ne. Near the Sa\xF4ne, loads change boats for the journey inland."]
+  lugdunum: ["wine", "Two rivers", "Merchants bring Mediterranean wine north up the Rh\xF4ne. Near the Sa\xF4ne, loads change boats for the journey inland."],
+  luna: ["wine", "Lower Macra", "Pliny gave the wine of Luna the prize among those of Etruria. The first slopes behind the plain look south and drain well."],
+  copia: ["fish", "Gulf of Tarentum", "Pliny names Thurii among the places known for their fish brine. Boats land on an open beach, and salting begins the same day."],
+  turris: ["cloth", "North-west Sardinia", "Wool and skins come down from the tableland. Romans joked about the sheepskin coat of the Sardinians, the mastruca, and bought it."],
+  buthrotum: ["fish", "Lake and channel", "Fish run between the lake and the sea with the tide. Weirs across the channel take them on the way out."],
+  aleria: ["tools", "Foot of the hill", "Furnaces stood below this hill before any Roman came. Iron still crosses from Ilva, and the woods behind have charcoal to spare."]
 };
 var district = (w2) => districts[w2.geography?.placeId] ?? localSurvey(w2)?.district ?? ["tiles", "Local exchange", "Bulky roofing tiles are costly to haul. Look for a short road between kiln and market."];
 var lots2 = {
@@ -77357,7 +85203,7 @@ function finishFieldWork(w2, { estate, task }, report3) {
 }
 
 // src/map-plans.js
-var map_plans_default = { "ostia-harbour": { "rows": ["gggghhhhhhggggggtttttggggghgghgggggggggggggggggggggggggtggggggghhhhhhggggggttttt", "gggghhhhhhgggggggttggggggggggggggggggggggggggggggggggggttgggggghhhhhhhgggggttttt", "ggggghhhhhggggggggggggggggggggggggggggggggghhgghgggggtttttgggggghhhhhhggggggtttt", "ggggghhghhggggggggggggggggggggggggggggggggghhhhhgggggtttttgggggghhhhhhggggggtttt", "gggggghgggggggggggggggggggggggggtggtggggghhhhhhhhggggttttttggggghhhhhhgggggggttg", "ggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggg", "gggggggggggggggggggghhhhhhggggggtttttgggghhhhhhhhggggttttttgggggghhgghgggggggggg", "ggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhgggggtggtgggggggggggggggggggggg", "hggggggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhggg................................................................ttgggggg", "hhhhhggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................tttggggh", "hhhhgggg................................................................tttggggg", "hhhhgggg................................................................tttggggg", "gghhgggg................................................................tgtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ghgggggg................................................................gggggghg", "ghhggggg................................................................gggggghh", "hhhggggg................................................................gwwggggh", "hhhhgggg................................................................wwgwwwgh", "hhhhhhhg................................................................wttgggwg", "hhhhhhhg................................................................gtttgggw", "hhhhhhhh................................................................ttttgggg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttt", "ggghhhhh................................................................ggtttttt", "wggghhhh.....................................r..........................gggttttt", "gwggghhh.........................rrrrrrr.....r..........................ggggtttt", "tgwwghgg.......................rrr...........r..........................ggggtttt", "tgggwgww.................................r...r..........................gggggtgg", "gggggwwg.....................................r..........................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggwhggg................................................................gggggggg", "hhhwwggg................................................................tggggggg", "hhhhwhgg................................................................ttgtgggg", "hhhhhhgg................................................................tttttggg", "hhhhhhgg................................................................tttttggg", "ghhhhhgg....................................rrr.........................tttttggg", "ghhhhhgg................................................................tttttggg", "gghggggg................................................................gttggggg", "gggggggg................................................................ggtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hgggggtg................................................................ggggghgg", "hgggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................ggggghhh", "hhhggggg................................................................ttgggghh", "hhhhhggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhhg................................................................ttttgggg", "hhhhhhhg................................................................tttttggg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttg", "wwwhhhhw................................................................ggtttttt", "wwwwhgww................................................................gggttttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................gggggggt", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwtttgggghhhhhhhgggggttttttggggggghhgggggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwwtttttgggghhhhhhggggggttggtgggggggggggggggggggggggggggggggggttgggg", "wwwwwwwwwwwwwwttttttgggghhhhhhgggggggtggggggggggggggggggggggggghgghgggggtgtttggg", "wwwwwwwwwwwwwtttttggggggghhhhhgggggggggggggggggggggggggggggggghhhhhhggggttttttgg", "wwwwwwwwwwwwwttgttggggggghgggggggggggggggggggggggggttggtgggghhhhhhhhggggttttttgg", "wwwwwwwwwwwwwwggggggggggggggggggggggggggggghgggggggtttttgggghhhhhhhhggggttttttgg", "wwwwwwwwwwwwwwwwggggggggggggggggggggggghhhhhhggggggttttttgggghhhhhhhhggggtttttgg", "wwwwwwwwwwwwwwwwwwwwgggggggggggttgggggghhhhhhggggggttttttgggghhhhhhhhggggttgttgg"], "works": [[2525, "harbor"], [3566, "emporium"], [2599, "saltworks"], [2672, "shipyard"], [3477, "dyeworks"], [2671, "fishery"], [2833, "housing"], [2842, "housing"]] }, "ostia-levy": { "rows": ["gghhhhhhhgggggggttggggggggggggggggggggggggghggggggggtggtggggghhhhhhhggggttttttgg", "gghghhhhhgggggggggggggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggtttttgg", "ggggghhggggggggggggggggggggggggggggggggghhhhhgggggggtttttgggghhhhhhhhggggtttttgg", "ggggghhgggggggggggggggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhgggggtgttgg", "gggggggggggggggggggghgghgggggggtttgggggghhhhhhhgggggttttttgggghhhhhhhggggggggggg", "gggggggggggggggggggghhhhhggggtttttttgggghhhhhhhggggggtttttggggggghhggggggggggggg", "ggggggggggggtgggggghhhhhhggggttttttttgggghhhhhhggggggttggtgggggggggggggggggggggg", "hgggggggtttttggggghhhhhhhggggttttttgggggghhhhhhgggggggtggggggggggggggggggggggggg", "hhgggggg................................................................ggggghhh", "hhgggggg................................................................tgggghhh", "hhhggggg................................................................tgggghhh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................gtgggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggttg................................................................gggggggg", "gggggttg................................................................ggggghgg", "ggggggtt................................................................ggggghhg", "ggggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................gggggghh", "hhhhgggg................................................................wwwggghh", "hhhhgggg................................................................wttgwggh", "hhhhhggg................................................................tttgggwh", "hhhhhhhg................................................................ttttgggw", "hhhhhhhh................................................................tttttggg", "ghhhhhhh................................................................tttttggg", "ggghhhhh................................................................tttttttg", "gggghhhh................................................................gttttttt", "wggghhgh.....................................r..........................gggtttgt", "gwggghgg.....................................r..........................ggggttgg", "gwwwwgww.....................................r..........................gggggtgg", "ggwwwwwg.....................................r..........................gggggggg", "ggwwgggg......................rrrrrrrr..................................gggggggg", "ggwwgggg................................................................gggggggg", "wghwgggg.....................................r..........................gggggggg", "wwhwhggg.....................................r..........................gggggggg", "wwhwhggg................................................................tggggggg", "wwhhhggg................................................................ttgggggg", "hhhhhhgg.........................rr.....................................ttgggggg", "hhhhhhgg............................r...................................tttggggg", "hhhghggg............................r....r..............................tttggggg", "ghhggggg................................................................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "gggggttt................................................................gggghhgg", "gggggttt................................................................gggghhhh", "gggggttt................................................................gghhhhhh", "hgggggtt................................................................ggghhhhh", "hhggggtt................................................................gggghhhh", "hhhggggt................................................................ggggghhh", "hhhggggt................................................................ttgggghh", "hhhhgggg................................................................ttgggghh", "hhhhgggg................................................................tttggggh", "hhhhhggg................................................................ttttgggg", "hhhhhghg................................................................ttttgggg", "gghhhghg................................................................tttttggg", "ggghhgww................................................................tgtttggg", "wwwghwww................................................................gggttggg", "wwwwwwww................................................................ggggtggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwwgggghhhhhhhhggggtgtttggggggghgggggggggggggggggggggggggtggtggggg", "wwwwwwwwwwwwwwwttgggggghhhhhhgggggggtggggggggggggggggggggggggghhgggggggtttttgggg", "wwwwwwwwwwwwwttttggggggghhgghgggggggggggggggggggggggggggggghhhhhhggggggttttttggg", "wwwwwwwwwwwwwttttgggggggghgggggggggggggggggggggggggtggggggghhhhhhggggggttttttggg", "wwwwwwwwwwwwwtggggggggggggggggggggggggghggggggggggtttgggggghhhhhhhgggggttttttggg", "wwwwwwwwwwwwwwwwggggggggggggggggggggggghhhhhggggttttttgggggghhhhhhggggggtttttggg", "wwwwwwwwwwwwwwwwwwwwgggggggggggtggggghhhhhhhggggttttttgggggghhhhhhggggggtttggggg", "wwwwwwwwwwwwwwwwwwwwwgggggggttttggggghhhhhhhhggggtttttgggggghhhhhhgggggggggggggg"], "works": [[3640, "barracks"], [3716, "tower"], [3472, "smithy"], [2989, "granary"], [2917, "bakery"], [2679, "housing"], [2605, "housing"], [3010, "housing"], [3325, "housing"]] }, "ostia-castrum": { "rows": ["ghhhhhggggggggggggggggggggggggggggggggghhghhgggggtgtttgggggghhhhhhggggggtttttggg", "ghhghhggggggggggggggggggggggggggggggggghhhhhhggggtttttttgggghhhhhhhgggggttttttgg", "gghgghgggggggggggggggggggggggggtggggggghhhhhhggggttttttttgggghhhhhhggggggttgtggg", "ggggggggggggggggggghhgggggggtttttgggggghhhhhhggggttttttttgggghhhhhhggggggggggggg", "ggggggggggggggggghghhhggggggttttttgggghhhhhhhhggggtttttgtggggghhhhgggggggggggggg", "ggggggggtgggggggghhhhhhhggggttttttgggghhhhhhhhggggtggttggggggghggggggggggggggggg", "ggggggggttgtggggghhhhhhhgggggtttttgggggghhhhhhgggggggggggggggggggggggggggggggggh", "hgggggtttttttgggghhhhhhhgggggtttttggggggghhggggggggggggggggggggggggggggggggghhhh", "hgggggtt................................................................gggghhhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhgggggg................................................................ggggghhh", "gggggggg................................................................gggggghh", "gggggggg................................................................gggggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "ggtgtttg................................................................gghgghgg", "ggtttttt................................................................gghhhhhg", "gggttttt................................................................gghhhhhg", "ggggtttt................................................................gghhhhhh", "ggggggtt................................................................ggghhhhh", "hhggggtt...............................................................rrrrhhhhh", "hhhggggt........................................................rrrrrrrrwwrghhhh", "hhhhgggg................................................rrrrrrrrr.......wgrwgghh", "hhhhgggg........................................rrrrrrrrr...............ttrgwggh", "hhhhhggg...................................rrrrrr.......................ttrggwwh", "hhhhhggg................................................................ttrtgggw", "hhhhhhgg................................................................ttrtgggg", "ghhhhhgg................................................................ttrttggg", "ghgghhgg..............................................................rrrrrttggg", "gggggggg.........................rrrrrrr................................gtggtggg", "wgggggww................................................................gggggggg", "wwgwwwww................................................................gggggggg", "wwwwgggg................................................................gggggggg", "wwwwgggg...........................rrr..................................gggggggg", "wgwwgggg........................................r.......................gggggggh", "wwwhgggg........................................r.......................gggggggh", "hwhhgggg........................................r.......................tgggghhh", "wwhhgggg........................................r.......................tgggghhh", "wwhhgggg........................................r.......................tgggghhh", "hhhggggg........................................r.......................ttgggghh", "hhhggggg...........................r....................................ttgggghh", "ghgggggg................................rr..............................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggttgg................................................................gggghggg", "ggggtttg................................................................ghgghhgg", "ggtttttt................................................................ghhhhhgg", "ggtttttt................................................................ghhhhhhg", "gggttttt................................................................ghhhhhhh", "gggggttt................................................................gghhhhhh", "ggggggtt................................................................gghhhhhh", "hhggggtt................................................................ggghhhhh", "hhgggggt................................................................gggghhhh", "hhhggggg................................................................gggggghh", "hhhggggg................................................................tggggggh", "hhhhgggg................................................................tgtggggh", "hghhgggg................................................................tgtggggg", "hgghgggw................................................................tgttgggg", "gggggwww................................................................tggtgggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggh", "wwwwwwww................................................................gggggggh", "wwwwwwww................................................................gggggggh", "wwwwwwwwwwwwwwwwwwgghhhhhhgggggggtggggggggggggggggggggggggghgghgggggggtttgtggggh", "wwwwwwwwwwwwwwwtgwggghhhhhggggggggggggggggggggggggggggggggghhhhhggggttttttttgggg", "wwwwwwwwwwwwwwwgggggghgghggggggggggggggggggggggggggtggggggghhhhhggggttttttttgggg", "wwwwwwwwwwwwwtwwggwgggggggggggggggggggghggggggggtgttggggghhhhhhhhggggtttttttgggg", "wwwwwwwwwwwwwwwwwwwggggggggggggggggghghhhggggggttttttgggghhhhhhhhggggtttttgggggg", "wwwwwwwwwwwwwwwwwwwwgggggggtgggggggghhhhhhgggggttttttgggghhhhhhhhggggttgttgggggg", "wwwwwwwwwwwwwwwwwwwwgggggggttggggggghhhhhhggggggtttttggggghhhhhhhggggggggggggggg", "wwwwwwwwwwwwwwwwwwwwwggggtttttttgggghhhhhhggggggtttttggggghghhhggggggggggggggggg"], "works": [[2672, "saltworks"], [2994, "granary"], [2596, "emporium"], [2282, "shipyard"], [3004, "pottery"], [3167, "housing"], [3568, "housing"], [4124, "housing"], [3639, "housing"], [3635, "housing"]] }, "cosa-arx": { "rows": ["ghhghggggggggggggggggggggggggggggggghhhhhhggggggtttttggggghhhhhhhgggggtttttggggg", "ghhgggggggggggggggggggggggggtggggggghhhhhhhhggggttttttggggghhhhhhhggggggttgggggg", "ggggggggggggggggggghgggggggtttgtgggghhhhhhhhggggttttttgggggghhhhhhgggggggggggggg", "gggggggggggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghhgggggggggggggg", "ggggggggtggggggghhhhhggggggttttttgggghhhhhhhhggggtttttgggggggghggggggggggggggggg", "gggggtgttggggggghhhhhhggggtttttttgggghhhhhhgggggggtggggggggggggggggggggggggghggh", "gggggtttttgggggghhhhhhggggtgtttttggggghhhhhggggggggggggggggggggggggggggggggghhhh", "gggggtttttgggggghhhhhhgggggggttggggggghgggggggggggggggggggggggggggggtgggggghhhhh", "hggggttt................................................................gghhhhhh", "hggggttt................................................................gghhhhhh", "hgggggtt................................................................gghhhhhh", "ggggggtg................................................................ggghhhhh", "gggggggg................................................................ggghghhh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gttggggg................................................................ghgggggg", "gtttttgg................................................................ghhggggg", "gttttttg................................................................hhhggggg", "ggtttttg................................................................hhhhhhgg", "ggtttttt................................................................hhhhhhhg", "gggttttt................................................................ghhhhhhg", "gggttttt................................................................gghhhhhh", "ggggtttt................................................................gghhhhhh", "hgggggtt................................................................ggghhhhh", "hggggggt................................................................gggghhhh", "hhhggggg................................................................ggggghhh", "hhhhgggg................................................................tggggggh", "hhhhgggg................................................................tggggggg", "hhghhggg......................................r.........................ttgggggg", "hhgggggg................................................................ttgggggg", "gggggggg.........................................r......................ttgggggg", "gggggggg.........................................r......................gggggggg", "gggggggg.........................................r......................gggggggg", "gggggggg................................................................gggggggg", "gggggggt................................................................gggggggh", "gggggggt................................................................gggggggh", "hggggggt................................................................gggghhhh", "hggggggt................................................................gggghhhh", "hhgggggt................................................................gggghhhh", "hhgggggg................................................................gggghhhh", "hhgggggg................................................................tgggghhh", "hhgggggg.......................................rrrr.....................tgggghhh", "ghgggggg................................................................gggggghg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gtggrggg................................................................gggggggg", "rttttrgg................................................................hhgghgrr", "rtttttgg................................................................rhhhhggg", "gtwtttrg................................................................hhhhhhgw", "gtwwwttr................................................................wrhhhhrw", "ggwwwwtt................................................................whhhhhrw", "ggwwwwtt................................................................wwrhhhhw", "gggwwwwt................................................................wwwrhrrw", "gggwwwwt................................................................wwwhwwhw", "gggwwwww................................................................wwwwwwww", "gggwwwww................................................................wwwwwwww", "gggwwwww................................................................wwwwwwww", "gwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[3491, "fishery"], [3570, "garum"], [2366, "cistern"], [2849, "tower"], [2922, "housing"], [3239, "housing"], [3314, "housing"], [3068, "housing"], [2594, "housing"], [2273, "housing"]] }, "fregellae-plateau": { "rows": ["ghgggggggggggggggggggggggggtggggggghhhhhhggggttttwtwwgggghhhhhhhgggggttgttgggggg", "gggggggggggggggghgggggggttgttgggggghhhhhhhgggggttwwwwwggghhhhhhggggggggggggggggg", "ggggggggggggggghhhghggggttttttgggggghhhhhhggggggtwwwwwggwghwwwhggggggggggggggggg", "ggggggggggggghghhhhhgggggtttttgggggghhhhhhgggggggttgwwggwggwgwgggggggggggggggggg", "ggggttgttgggghhhhhhhhggggttttttggggghhhhhhgggggggttggwggwwgwgggggggggggggggghggg", "ggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggggggggwwgggggggggggggghghhhgh", "ggggtttttgggghhhhhhhhgggggtttttggggggghggggggggggggggggggwwgggggtgggggggghhhhhhh", "ggggttttttgggghhhhhhhgggggtggtgggggggggggggggggggggggggghwggggggttgttgggghhhhhhh", "ggggtttt................................................................ghhhhhhh", "gggggttt................................................................ghhhhhhh", "ggggggtg................................................................gghhhhhg", "gggggggg................................................................gghhghhg", "gggggggg................................................................ggghgggg", "gggggggg................................................................gggggggg", "grgrrggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ttgggggg................................................................gggggggg", "tttggggr................................................................hhgggggg", "ttttgggg................................................................hhhggggt", "ttttttgg................................................................hhhggggg", "ttttttgg................................................................hhhhgggg", "gttttttg................................................................hhhhhhgg", "ggtttttt................................................................hhhhhhhg", "gggttttt................................................................hhhhhhhg", "gggttttt.....................r..........................................hhhhhhhh", "ggggtgtt.....................r..........................................gghhhhhh", "gggggggt.....................r..........................................ggghhhhh", "hggggggg................................................................gggghhhh", "hggggggg................................................................ggggghgh", "hggggggg................................................................rrrrgggg", "hggggggg................................................................tgggrggg", "gggggggg....................................r...........................tggggggr", "gggggggg....................................r...........................ggggggrg", "gggggggg....................................r...........................gggggggg", "gggggggg................................................................gggggggg", "ggggggtt................................................................gggggghg", "ggggtgtt................................................................ggghhghh", "ggggtttt................................................................ggghhhhh", "ggggtttt................................................................ggghhhhh", "hggggttt................................r...............................fgghhhhh", "hggggttt................................................................fgghhhhh", "hggggttg................................................................fggghhhh", "hggggggg................................................................ffgghhhh", "gggggggg................................................................ffggghhg", "gggggggg................................................................ffgggggg", "gggffggg................................................................ffggffgf", "fffffggg................................................................gfggffff", "ttffffff................................................................hggggfff", "tttttfff................................................................hhgggfff", "tttttfff.....................................rr.........................hhgggfff", "ttttttff.....................................r..........................hhhgggff", "twwtttff....................................rr..........................hhhhhgff", "fwwwttff....................................r...........................hhhhhhff", "ftwwwttf................................................................hhhhhhgf", "fgwwwttf................................................................hhhhhhgf", "ggwtwgtf................................................................hhhhhhhg", "ggwgwwwg................................................................gghhhhhg", "ggwggwww................................................................ggghhghg", "wwwggwww................................................................ggghhggg", "wwwgggww................................................................fffggggg", "wggggggg................................................................fffggggg", "gggggggg................................................................ffffggfg", "gggggggg................................................................ffffggff", "gggggggg................................................................ffgfgggf", "gggggggg................................................................ffgggggf", "ggggggtg................................................................ffgggggg", "ggggggtt................................................................ffggghhg", "ggggggtt................................................................ffghghhh", "ggggggtt................................................................ffghhhhh", "ggggggtt................................................................ffghhhhh", "hggggggt................................................................fffhhhhh", "hggggggt................................................................fffghhhh", "hhggggggtttttggggggghhggggggggggggggggggggggwwgtffffggghhhhhhggfffttttttfffghhhh", "hhggggggttgggggggggggggggggggggggggggggggggwwgttffffggghhhhhhggfffftttttffffghhh", "hhggggggggggggggggggggggggggggggggghhghggggwtttttffffgghhhhhhgggfffttttttfffghhh", "hggggggggggggggggggggggggggggggghghhhhhhgggwttttttfffgghhhhhhhggffffttffffffgggg", "gggggggggggggggggggggggttgttgggghhhhhhhhgggwttttttfffggghhhhhhggffffftfffffffggg", "gggggggggggghghhgggggggtttttgggghhhhhhhhgggwttttttfffggghhhhhggfffffffffffggfggf", "ggggggggggghhhhhhggggggttttttgggghhhhhhhhggggtttttffffggghggggfffffffffggfgggfgf", "gggttgggggghhhhhhgggggtttttttgggghhhhhhgggggwttfffffffgggggfffffffffgffgggghgfgf"], "works": [[2519, "pottery"], [2841, "foundry"], [3240, "cistern"], [3886, "claypit"], [2991, "housing"], [2749, "housing"], [2347, "housing"], [1869, "housing"], [2195, "housing"], [2119, "housing"], [2444, "housing"]] }, "agyrium-height": { "rows": ["ggggggggggggggghgggggggtttttggggghhhhhhhhgggttttttgggggghhhhhhgggggggtgggggggggg", "gggggggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghhgggggggggggggggggg", "gggggggggggghhhhhhggggggtttttgggghhhhhhhhggggttgttgggggggghggggggggggggggggggggg", "gggttggggggghhhhhhggggggttttttgggghhhhhhhgggggtggtggggggggggggggggggggggggghgggg", "gtgtttgtgggghhhhhhhgggggttttttgggghghhhggggggggggggggggggggggggggggggggghhghhggg", "gtttttttgggghhhhhhhggggggtttttggggggghhgggggggggggggggggggggggggtggggggghhhhhhgg", "gtttttttggggghhhhhhggggggttggggggggggggggggggggggggghggggggggtgtttgggggghhhhhhgg", "ggtttttgggggghhhhhhggggggggggggggggggggggggggggggggghhghgggggtttttgggggghhhhhhgg", "ggtttttg................................................................hhhhhhhg", "ggtggttg................................................................ghhhhhhg", "gggggggg................................................................ghhhghgg", "gggggggg................................................................gghggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggghh................................................................gggggggg", "tggggghh................................................................gggggttg", "ttgggghh................................................................gggggttt", "tttggggh................................................................hgggggtt", "tttggggh................................................................hhggggtt", "ttttgggg................................................................hhhggggt", "ttttgggg................................................................hhhggggt", "ttttgggg................................................................hhhhgggg", "tttttggg................................................................hhhhgggg", "ggtttggg................................................................hhhhhggg", "gggttggg................................................................hhhhhghg", "ggggtggg................................r...............................hhhhhhhg", "gggggggg............................r...r...............................ggghhhgh", "gggggggg................................................................grrghhgh", "gggggggg................................................................gggrhgrg", "gggggggg................................................................gggggrgg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggttgtt..................r.............................................ggghgggg", "gggrtttt..................r.............................................gghhhghg", "gggttrtt..................r.............................................hghhhhhh", "grrtttrt................................................................hhhhhhhh", "grggtttr................................................................ghhhhhhh", "grggtttr................................................................ghhhhhhh", "gggggttg............................r...................................ghhhhhhh", "gggggtgg................................................................ghhhhhhg", "rggggggg................................................................gghgghhg", "ggffgggg................................................................gggggggg", "ffffgggg................................................................gggggggf", "fffffggg................................................................gfggffff", "tffffggg................................................................ggfgffff", "ttfffggg................................................................hgffffff", "ttffffgg................................................................hggffftt", "tttfffgg................................................................hhggfftt", "tttffffg................................................................hhgggftt", "tttffffg................................................................hhhggfft", "ttttfffg................................................................hhhgggff", "ftttffff................................................................hhhgggff", "fftfffff................................................................hhhhgggf", "fffgffff................................................................hhhhgggf", "fffgffff................................................................hghhgggf", "gffggfff................................................................ggghgfgf", "wgfgwfgf................................................................gggggfff", "wwwwwggg................................................................ggfggfff", "wfwwgwgw................................................................ggfggfgf", "gffgfgww................................................................gggfgfww", "ffffffgg................................................................wgggggww", "fftfffff................................................................wwgwggwf", "ffttftff................................................................gwhwwgwf", "fftttttf................................................................gwhhwhwf", "fftttttt................................................................ggwhwwwg", "fffttttt................................................................ggwhwwwg", "fffttttt................................................................gghhwwww", "gffftttt................................................................gghwwwww", "gffftttt................................................................ggghwhhw", "hgffftft................................................................fgghhhhh", "hgfffffftfffffgfggggggfffffffffggggggggffffttfttfffghhhhhhhhgfffttttttfffggghhhh", "hgffffffffffffgfgggfffffffffffgggghhgggfffftttttffffhhhhhhhhgfffttttttfffggghhhh", "ggfffffffffffgggfgffffffffffffghhhhhhgggfffttttttfffghhhhhhhhfffftttttffffggghgg", "gfffffffffggggggfffffffttffffgghhhhhhgggfffttttttfffghhhhhhhhgffftfftfffffgggggf", "ffffffffggghhghhgffftttttffffgghhhhhhhggfffttttttfffghhhhhhgggffffffffffffggfggf", "ffffffffggghhhhhgfffttttttfffggghhhhhhggfffftttttffffgggghggggfffffffffgggggffff", "tfftffffghhhhhhhgfffttttttfffggghhhhhhgggfffftfffffffggggggfffffffffggghggggffff", "tttttfffghhhhhhhhgffftttttffffggghhhhhgggffffffffffgfgggfffffffffffgggghhggggfff"], "works": [[3078, "granary"], [3235, "winepress"], [3070, "weaver"], [2666, "farm"], [2434, "housing"], [2115, "housing"], [1960, "housing"]] }, "alba-heights": { "rows": ["tgggggghhhhhhggggttttttttgggghhhhhhggggggttgggggggggggggggggggggggggggghgggggggt", "tgggggghhhhhhhgggggttttttgggghhhhhhggggggggggggggggggggggggggggggggghhhhgggggtgt", "ttgggggghhhhhhggggggtttttggggghgghggggggggggggggggggggggggggggggggghhhhhhggggttt", "ttgggggghhhhhhgggggggttggggggggggggggggggggggggggggggggggggttgggggghhhhhhgggggtt", "tttgggggghhhhhggggggggggggggggggggggggggggggggghhgggggggttttttggggghhhhhhhggggtt", "tttgggggghhgghggggggggggggggggggggggggggggggghhhhhghggggttttttggggghhhhhhhggggtg", "ttgggggggghgggggggggggggggggggggggggttggggggghhhhhhhgggggtttttgggggghhhhhhgggggg", "gggggggggggggggggggggggghhghhgggggggtttttgggghhhhhhhhggggtttttggggggghhhhhgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggghhgg................................................................gggggggg", "ghhhhhhg................................................................gggggggg", "ghhhhhhg................................................................gttgtggg", "ghhhhhhh................................................................gtttttgg", "gghhhhhh................................................................gtttttgg", "gghhhhhh................................................................gttttttg", "gghhhhhh................................................................gttttttg", "ggghhhhh................................................................ggtttttg", "gggghghh................................................................gggttttt", "gggggggh................................................................gggttgtt", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "rggggggg................................................................gggggggg", "grgggggr..................r.............................................gggggggg", "ggggghhr..................r.............................................gggggggg", "ggrggghh................................................................gggggggg", "gggrrgrh................................................................ggggggtg", "gggggghh................................................................ggggggrr", "gggggghh................................................................ggggggtt", "gggggggh..................rrr...........................................gggggrtt", "tgtggggh................................................................ggggggtt", "ttttgggg................................................................hggggggt", "ttttgggg................................................................hhgggggt", "tttttggg................................................................hhhgrggg", "tttttggg................................................................rhhhrggg", "tttttggg................................................................hrrhrggg", "gtgggggg................................................................hhhggggg", "gggggggg................................................................hhgggggg", "gggggggg................................................................ghgggggg", "gggggggh................................................................gggggggg", "gggghhgh................................................................gggggggg", "gggghhhh..........................rr....................................gggwwggw", "ggghhhhh................................................................ggwwwwww", "gghhhhhh................................................................gwwwwwww", "gghhhhhh................................................................gwwwwwww", "gggghhhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "gggggghg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "ghgghggg................................................................wwwwwwww", "ghhhhhgg................................................................wwwwwwww", "ghhhhhhg................................................................wwwwwwww", "gghhhhhh................................................................wwwwwwww", "gghhhhhh................................................................wwwwwwww", "ggghhhhh................................................................wwwwwwww", "gggghhhh................................................................wwwwwwww", "gggggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwtt", "tttggggh................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwg", "tttttggg................................................................wwwwwwww", "ttgttggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwgg", "gggggggg................................................................hwwwwggg", "ggggggggggggggggggttggggggghhhhhhgggggttttttgggghhhhhwwwwwwwwwwwwggggggggwggwggg", "ggggggghgghgggggtgtttgggggghhhhhhggggggttttttgggghhhhwwwwwwwwwwwgggggggggggggggg", "gggggghhhhhgggggtttttgggggghhhhhhggggggttttttgggghgghhwwwwwwwwwwwgwggggggggggggg", "gggghhhhhhhhggggttttttggggghhhhhhhggggggttggggggggggggwwwwwwwwwwwwwwggggggggggtt", "gggghhhhhhhhggggttttttgggggghhhhhggggggggtggggggggggwwwwwwwwwwwwwwwwwgggggggtttt", "gggghhhhhhhhggggttttttgggggghhhghggggggggggggggggggwwwwwwwwwwwwwwwwwwgggggggtttt", "tgggghhhhhhhgggggttgttggggggghgggggggggggggggggggggwwwwwwwwwwwwwwwwwwwhgggggtttt", "tgggghhhhhhggggggggggggggggggggggggggggggggghgghgggwwwwwwwwwwwwwwwwwwwhhwgggtttt"], "works": [[2438, "pasture"], [2682, "weaver"], [3080, "forester"], [3476, "wall"], [2992, "housing"], [2828, "housing"], [2505, "housing"], [1946, "housing"], [2194, "housing"], [2037, "housing"]] }, "paestum-plain": { "rows": ["wwwwwwwwwwwwwwwggtttttgggggghhhhhhgggrggggggggggggggggggggggggggggghhgggggggtttt", "wwwwwwwwwwwwwwwggtttttggggggghhgghgggggggggggggggggggggggggggggghhhhhhhhggggtttt", "wwwwwwwwwwwwwwwwggtgttggggggggggggggggggggggggggggggggggtggtggggghhhhhhhggggtttt", "wwwwwwwwwwwwwwwwggggggggggggggggggggrrgggggghgghhgggggggtttttgggghhhhhhhhggggttt", "wwwwwwwwwwwwwwwggggggggggggggggggggrgggggggghhhhhggggggttttttgggghhhhhhhhggggttt", "wwwwwwwwwwwwwwwggggggggggggggggggggrtggggggghhhhhhgggggttttttgggghhhhhhhhgggggtg", "wwwwwwwwwwwwwwwggggggggghggggggggtttttgggggghhhhhhggggggttttttgggghhhhhggggggggg", "wwwwwwwwwwwwwwwgggggghghhhhhgggggtttrtgggggghhhhhhggggggttttttgggghhghhggggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................ttgggggg", "wwwwwwww................................................................tttgtggg", "wwwwwwww................................................................tttttggg", "wwwwwwww................................................................ttttttgg", "wwwwwwww................................................................ttttttgg", "wwwwwwww................................................................ttttgggg", "wwwwwwww................................................................ggttgggg", "wwwwwwww................................................................gggtgggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................ggtggggg", "wwwwwwww................................................................ggttggtg", "wwwwwwww................................................................gggttttt", "wwwwwwww................................................................gggttttt", "wwwwwwww.....................................r..........................gggttttt", "wwwwwwww...........................r.........r..........................ggggtttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................hggggttt", "wwwwwwww................................................................hggggggt", "wwwwwwww................................................................hhgggggg", "wwwwwwww................................................................hhgggggg", "wwwwwwww................................................................hhgggggg", "wwwwwwww...................r............................................gggggggg", "wwwwwwww................................................................gggrggrg", "wwwwwwww................................................................ggrggrgg", "wwwwwwww................................................................gggtgggg", "wwwwwwww................................................................ttgtwggg", "wwwwwwww................................................................tttwtwgg", "wwwwwwww....................................r...........................ttwtttgg", "wwwwwwww....................................r...........................gwttttwg", "wwwwwwww................................................................gwttttgw", "wwwwwwww................................................................wwttgtgw", "wwwwwwww................................................................wwtggggw", "wwwwwwww................................................................wggggggw", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gtgggggg", "wwwwwwww................................................................gttggggg", "wwwwwwww................................................................gtttgggg", "wwwwwwww................................................................gtttttgg", "wwwwwwww................................................................gttttttg", "wwwwwwww................................................................ggtttttt", "wwwwwwww................................................................ggtttttt", "wwwwwwww................................................................gggttttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................ggggggtt", "wwwwwwww................................................................hggggggt", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwttttgggghhhhhhhhggggttttttgggggghhhhhggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwwtttttgggghhhhhhhhggggttttttgggggghhhhhggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwgttttttgggghhhhhhhhggggtgtttggggggghgggggggggggggggggggggggggttgtg", "wwwwwwwwwwwwwwgttttttgggghhhhhhhhggggggggggggggggggggggggggggggggghhgggggggttttt", "wwwwwwwwwwwwwwggtttttggggghghhggggggggggggggggggggggggggggggggghhhhhhggggggttttt", "wwwwwwwwwwwwwwggtttgtgggggggghgggggggggggggggggggggggggtggggggghhhhhhggggttttttt", "wwwwwwwwwwwwwwgggtggggggggggggggggggggggggghhgggggggtttttgggggghhhhhhggggttttttt", "wwwwwwwwwwwwwwgggggggggggggggggggggggggghhhhhhghggggttttttggggghhhhhhhggggtgtttg"], "works": [[3481, "temple"], [3637, "oilpress"], [3632, "pottery"], [3227, "pasture"], [2913, "housing"], [2594, "housing"], [2359, "housing"], [2445, "housing"], [3003, "housing"], [3325, "housing"], [3723, "housing"]] }, "placentia-padus": { "rows": ["gggghhhhhhggggggtttttggggggghhggggggggggggggggggggggggggggggggghhhhhhggggggttttt", "gggghhhhhhgggggggttgtggggggggggggggggggggggggggggggggggttggggggghhhhhhgggggttttt", "tgggghhhhhgggggggggggggggggggggggggggggggggghgghgggggtgtttgggggghhhhhhggggggtttt", "tgggghhhhhggggggggggggggggggggggggggggggggghhhhhgggggtttttgggggghhhhhhggggggtttt", "gggggghgggggggggggggggggggggggggtggtggggghhhhhhhhggggttttttggggghhhhhhgggggggttg", "ggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggg", "gggggggggggggggggggghhhhhhggggggtttttgggghhhhhhhhgggggtttttgggggghhhghgggggggggg", "ggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhhggggttgttggggggghggggggggggggg", "hggggggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhggg................................................................ttgggggg", "hhhhhhgg................................................................ttgggggh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................twwwgggh", "hhhhhhgg................................................................twtwwwgg", "hhhhgggw................................................................wwtgwwgg", "gghhgwww................................................................wwtgwwwg", "gwwgwwww................................................................wgggwwww", "wwwwwggg................................................................gggggwgw", "wggggggg................................................................gggggwgg", "gggggggg................................................................gggggwgg", "gggggggg................................................................ggggggwg", "ghgggggg................................................................gggggggg", "ghhggggg................................................................gggggggh", "hhhggggg................................................................gggggggh", "hhhhgggg................................................................gggggggh", "hhhhhhhg................................................................gttggggg", "hhhhhhhg...........................rrr..................................gtttgggg", "gghhhhhh................................................................tttttggg", "gghhhhhh................................................................tgtttttg", "ggghhhhh................................................................ggtttttt", "ggghhhhh................................................................gggtrttt", "gggghhhh................................................................gggttrrt", "tgggghhh.......................r........................................ggggttrt", "tgggghgh................................................................ggggtttt", "tggggggg................................................................ggggrtgt", "gggggggg................................................................hgggrggg", "gggggggg................................................................ggrgrggg", "gggggggg................................................................ggggrggg", "gggggggg................................................................gggggggg", "ggghhggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhhgg................................................................ttgtgggg", "hhhhhhgg................................................................tttttggg", "hhhhhhhg................................................................tttttggg", "ghhhhhhg................................................................tttttggg", "ghhhhhgg................................................................tttttggg", "gghhgggg................................................................gttggggg", "gggggggg................................................................ggtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggggggg................................................................ggggghgg", "hgggggtg................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhhggggg................................................................gggggghh", "hhhggggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................tttggggh", "hhhhhhhg................................................................ttttgggg", "hhhhhhhh................................................................ttttttgg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttt", "gggghghh................................................................gggttttt", "gggggggh................................................................ggggtttt", "gggggggg................................................................gggggggt", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggghgghg................................................................gggggggg", "ggghhhhhggggtttttttggwwwwhhhhhgggggtrrtttggggggghhgggggggggggggggggggggggggggggg", "gghhhhhhggggtttttttwwwwwwwhhhhggggggttgttgggggggghgggggggggggggggggggggggggtgggg", "gghhhhhhhgggttttwwwtwwwwwwwhhhgggggggtggggggggggggggggggggggggghgghgggggtgtttggg", "ghhhhhhhhggggttwttwtgwwwwhwhhhggggggrgggggggggggggggggggggggggghhhhhggggttttttgg", "ghhhhhhhhggggtttwwwwgwwwwwgggggggggggggrgggggggggggggggtgggghhhhhhhhggggttttttgg", "ghhhhhhhhggggggggwggwwgwggggggggggggggrgggghgggggggtttttgggghhhhhhhhggggttttttgg", "gghghhhggggggggggggggwgwgggggggggggggggghhrrhggggggttttttgggghhhhhhhhggggtttttgg", "ggggghgggggggggggggggggwgggggggttgggggghhhhhrggggggttttttgggghhhhhhhhggggttgttgg"], "works": [[3233, "foundry"], [2990, "forester"], [2670, "pasture"], [2194, "tower"], [2679, "housing"], [2842, "housing"], [3086, "housing"]] }, "brundisium-harbour": { "rows": ["ggggggggggghhhhhgggggtttttgtgggghhhhhhggggggtttttggggghghhhgggwwwwwwwwwwwwwwwwww", "gggtggggggghhhhhhggggtttttttgggghhhhhhhggggggttgtgggggggghggggwwwwwwwwwwwwwwwwww", "tggttgggggghhhhhhggggttttttttgggghhhhhhggggggttgggggggggggggggwwwwwwwwwwwwwwwwww", "tttttggggghhhhhhhggggttttttttgggghhhhhggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "ttttttgggghhhhhhhhggggtgtttggggggghgghggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "ttttttgggghhhhhhhhgggggggttgggggggggggggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "gtttttgggggghhhhhhggggggggggggggggggggggggggggggghghhgggggggwwwwwwwwwwwwwwwwwwww", "gtttttggggggghhgggggggggggggggggggggggggtggggggghhhhhhggggggtwwwwwwwwwwwwwwwwwww", "ggtggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "ggggghgg................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "tttggggh................................................................wwwwwwww", "tttggggg................................................................wwwwwwww", "ttttgggg................................................................wwwwwwww", "tgttgggg................................................................wwwwwwww", "tggtgggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg.......................rr.......................................wwwwwwww", "gggggggg........................r...r...................................wwwwwwww", "gggggggg........................r...r...................................wwwwwwww", "ggttgggg................................................................wwwwwwww", "ggrtgggg................................................................wwwwwwww", "rrtttggg................................................................wwwwwwww", "tttttttt................................................................wwwwwwww", "gtttttrt................................................................wwwwwwww", "gttttttr................................................................wwwwwwww", "gttttttt................................................................wwwwwwww", "ggggttgg................................................................wwwwwwww", "gggggtgg.....................................r..........................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggh................................................................wwwwwwww", "ggggghhh........................r...........r...........................wwwwwwww", "tgggghhh........................r...........r...........................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggggh................................................................wwwwwwww", "tttggggg................................................................wwwwwwww", "ggtggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggghg................................................................wwwwwwww", "gggggghh................................................................wwwwwwww", "gtgggggh................................................................wwwwwwww", "gttggggg................................................................wwwwwwww", "gttggggg................................................................wwwwwwww", "ttttgggg................................................................wwwwwwww", "tttttttg................................................................wwwwwwww", "gttttttg................................................................wwwwwwww", "ggtttttt................................................................wwwwwwww", "gggttttt................................................................wwwwwwww", "gggttttt................................................................wwwwwwww", "ggggtttt................................................................wwwwwwww", "ggggttgg................................................................wwwwwwww", "ggggggggggggggggggggggggggggggghhghgggggtgtttttgggghhhhhhhhgggwwwwwwwwwwwwwwwwww", "ggggggggggggggggggggggggggggggghhhhhggggttttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "ggggggggggggggggggggggttgggggghhhhhhggggttttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "ggggggggggghgggggggttttttgggghhhhhhhhggggtttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "gggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghgggggwwwwwwwwwwwwwwwwww", "tggggggghhhhhhggggggtttttgggghhhhhhhhgggggggttggggggggggggggggwwwwwwwwwwwwwwwwww", "ttgggggghhhhhhggggggtttttggggghhhhhhhgggggggggggggggggggggggggwwwwwwwwwwwwwwwwww", "ttttgggghhhhhhggggggtttttgggggggghgggggggggggggggggggggggggwwwwwwwwwwwwwwwwwwwww"], "works": [[3792, "shipyard"], [2350, "harbor"], [2511, "granary"], [2356, "dyeworks"], [2679, "emporium"], [2923, "housing"], [3246, "housing"], [3804, "housing"], [3557, "housing"]] }, "aquileia-lagoon": { "rows": ["ghhhhhhggggggggggggggggggggggggggrgggggghgghgggggggtttgtgggghhhhhhhgggggttttttgg", "ghhghhggggggggggggggggggggggggggrrggggghhhhhhgggwtttttttgggghhhhhhhhggggttttttgg", "gghgghgggggggggggggggggggggggggtgggggrghrhhhhgggwttttttttgggghhhhhhggggggttgttgg", "gggggggggggggggggggghgggggggtrrttggggrghrrhhhhggggtttttttgggghhhhhhgggggggtggggg", "ggggggggggggggggggghhhggggggttttttggggghrrhhhhggggtttttttggggghhhhhggggggggggggg", "ggggggggtgggggggghhhhhhhggggtrrtttggggghhhhhhhgggwggtttggggggghggggggggggggggggg", "ggggggggttgtggggghhhhhhhhggggttrttgggggghhhhhhgggwgggggggggggggggggggggggggggggg", "hggggggttttttgggghhhhhhhhggggtttttggggggghhhghggggwgggggggggggggggggggggggggghhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhgggggg................................................................ggggghhh", "ghgggggg................................................................gggggghh", "gggggggg................................................................gggggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "ggtggttg................................................................ggggghgg", "gggttttt................................................................gghhhhhg", "gggttttt................................................................gghhhhhg", "gggggttt................................................................gghhhhhh", "ggggggtt................................................................ggghhhhh", "hhggggtt................................................................ggghhhhh", "hhhggggt................................................................gggghhhh", "hhhhgggg................................................................gggggghh", "hhhhgggg................................................................ttrggggh", "hhhhhggg.....................r..........................................rttggggh", "hhhhhggg................................................................ttttgrrg", "hhhhhhgg................................................................tttttggr", "ghhhhhgg................................................................tttttggg", "gggghhgg................................................................tttttggg", "gggghhrg................................................................gtgttggg", "grrgrrgg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggggggg................................................................gggggggh", "hhhhgggg................................................................gggggggh", "hhhhgggg................................................................tggggggh", "hhhhgggg..................................r.............................tgggghhh", "hhhhhggg..................................r.............................ttgggghh", "hhhhhggg..................................r.............................ttgggghh", "hhhggggg..................................r.............................ttgggghh", "ghhggggg................................................................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggttgg................................................................gggghggg", "ggggtttg................................................................ghgghhgg", "ggtgwwtt................................................................ghhhhhgg", "ggwwwwtt................................................................ghhhhhhg", "ggwwwwwt................................................................ghhhhhhh", "ggwwwwww................................................................gghhhhhh", "gggwwwww................................................................gghhhhhh", "hhgwwwww................................................................wwghhhhh", "hhhwwwgw................................................................wwwgghhh", "hhhwwwgg................................................................gggwwghh", "hhhhwwgg................................................................ttggwwwh", "hwhwwggg................................................................ttwggggw", "wwwwwggg................................................................ttwwgggg", "wggwgggg................................................................twwwwggg", "ggggggww................................................................wwwwwwww", "ggwggwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2520, "amberworks"], [2684, "foundry"], [3169, "landing"], [3561, "granary"], [3157, "housing"], [3152, "housing"], [2828, "housing"], [2268, "housing"], [2355, "housing"]] }, "tarraco-base": { "rows": ["gghhhhhhhggggwwgttggggggggggggggggggggggggggggggggggtggtggggghhhhhhhhggggtttttgg", "gggghhhhhhggggwwgtggggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttg", "ggggghhghgggggwwwggggggggggggggggggggggghhhhhgggggggtttttgggghhhhhhhhggggttttttg", "ggggghhggggggggwgwgwwgggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhhggggtgttgg", "gggggggggggggggwggwwwwghgggggggtttgtgggghhhhhhhhggggttttttgggghhhhhhhhgggggggggg", "ggggggggggggggggggwwhwhhhggggtttttttggggghhhhhhggggggtttttggggggghhggggggggggggg", "ggggggggggggtgggggwwwwhhhggggttttttttgggghhhhhhggggggttggtgggggggghggggggggggggg", "hgggggggtttttgggggwwwhhhhhggggtttttttgggghhhhhhgggggggtggggggggggggggggggggggggg", "hhgggggg................................................................gggggggh", "hhgggggg................................................................tgggghhh", "hhhggggg................................................................tgggghhh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggggtg................................................................ggggghgg", "ggggggtt................................................................ggggghhg", "ggggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................gggggghh", "hhhhgggg................................................................gggggghh", "hhhhgggg................................................................tttggggh", "hhhhhhgg..................................r.............................tttggggg", "hhhhhhhg................................................................ttttgggg", "hhhhhhhh................................................................trtttrrg", "ghhhhhhh................................................................ttttttgg", "ggghhhhh................................................................rttttttt", "fggghhhh................................................................gttttttt", "fggghhhh................................................................gggttttt", "gfgfghgg................................................................ggggttgg", "ffgfgggg................................................................gggggtgg", "fggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggf................................................................gggggggg", "hgghgggf................................................................gggggggg", "hhhhhggf................................................................gggggggg", "hhhhhggf..........................r.....................................tggggggg", "hhhhhggf..........................r.....................................ttgggggg", "hhhhhhgf..........................r.....................................tttggggg", "hhhhhhgf................................................................tttggggg", "hhhhhhgf................................................................tttggggg", "ghhggggf................................................................tttggggg", "gggggggg................................................................gggggggg", "gggfffff................................................................gggggggg", "gfffwwff................................................................gggggggg", "gwwwwwww................................................................gggggggg", "gwwwwwww................................................................gggghhgg", "gwwwwwww................................................................gggghhhh", "hwwwwwww................................................................gggghhhh", "hhwwwwww................................................................gggghhhh", "hhwwwwww................................................................ggggghhh", "whwwwwww................................................................ggggghhh", "wwwwwwww................................................................twwggghh", "wwwwwwww................................................................wwwwgggh", "wwwwwwww................................................................wwwwwwgh", "wwwwwwww................................................................wwwwwwwg", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2517, "tower"], [2201, "barracks"], [2206, "smithy"], [2531, "granary"], [2925, "housing"], [3245, "housing"], [3481, "housing"], [3475, "housing"]] }, "puteoli-bay": { "rows": ["gggggggghhhhhhggggggtttttggggghhhhhhhggrggtgttgggggggghggggggggggggggggggggggggg", "tggtgggghhhhhhhhggggttttttggggghhhhhhhgrgggggtggggggggggggggggggggggggghgggggggg", "ttttgggghhhhhhhhggggttttttgggggghhhhhhgggggggggggggggggggggggggggggghgghhggggggg", "tttttgggghhhhhhhhggggtttttggggggghhggggggggggggggggggggggggggggggggghhhhhhgggggg", "tttttgggghhhhhhhhggggttggtggggggggggggrgggggggggggggggggggggttgggggghhhhhhhhgggg", "tttttggggghhhhhggggggggggggggggggggggggggggggggghhghhggggggtttttgggghhhhhhhhgggg", "tttttggggghhghhggggggggggggggggggggggrgggggggggghhhhhggggttttttttgggghhhhhhggggg", "gttggggggggggggggggggggggggggggggggggrgttggggghhhhhhhggggttttttttgggghhhhhhggggg", "gggggggg................................................................hhhggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggghhgg................................................................gggggggg", "gggghhhh................................................................ggggtggg", "gghhhhhh................................................................ggtgttgg", "gghhhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttt", "ggggghhh................................................................ggtttttt", "gggggghh................................................................gggttttt", "gggggggh................................................................ggggggtt", "gggggggh................................................................ggggggtt", "fgfggggg................................................................gggggggt", "gfffgggg................................................................hggggggg", "gfffgggg................................................................hggggggg", "fgfffggf................................................................hggggggg", "fffggggg................................................................hggggggg", "ffgggggg................................................................gggggggg", "fffgfggg................................................................gggggggg", "ffffffgh................................................................gggggggg", "ffffffgh................................................................gggggggg", "ffffffgh................................................................gggggggr", "fgtffffh................................................................ggggggrt", "trtrfffg................................................................ggggggrt", "ttttrfff................................................................hghggrrg", "tttttrgf................................................................hhhhgrgg", "tttttgrr................................................................hhhhgggg", "ttttttgg................................................................rhhhhggg", "ttttttgg................................................................hrhhhggg", "gtttttgg................................................................hhrhhggg", "gtgggggg................................................................hhhhrggg", "gggggggg................................................................hhhghggg", "gggggggg................................................................ghgggggg", "gggggggg................................................................gggggggg", "gggggggh................................................................gggggggg", "gggghhhh................................................................ggggtggt", "gggghhhh......................rrr...r.......r...........................ggggwwww", "ggggghhh............................r.......rrrr........................ggwwwwww", "tgggghhh............................r...................................ggwwwwww", "wgggghhh................................................................ggwwwwww", "wwgggghh................................................................gwwwwwww", "wwgggghh................................................................wwwwwwww", "wwwggggg................................................................wwwwwwww", "wwwggggg................................................................wwwwwwww", "wwwwggww................................................................wwwwwwww", "wwwwgwww................................................................wwwwwwww", "wwwwgwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2674, "beadworks"], [2519, "pottery"], [2603, "emporium"], [3728, "shipyard"], [3322, "housing"], [3559, "housing"], [3795, "housing"], [3629, "housing"], [3151, "housing"]] } };
+var map_plans_default = { "ostia-harbour": { "rows": ["gggghhhhhhggggggtttttggggghgghgggggggggggggggggggggggggtggggggghhhhhhggggggttttt", "gggghhhhhhgggggggttggggggggggggggggggggggggggggggggggggttgggggghhhhhhhgggggttttt", "ggggghhhhhggggggggggggggggggggggggggggggggghhgghgggggtttttgggggghhhhhhggggggtttt", "ggggghhghhggggggggggggggggggggggggggggggggghhhhhgggggtttttgggggghhhhhhggggggtttt", "gggggghgggggggggggggggggggggggggtggtggggghhhhhhhhggggttttttggggghhhhhhgggggggttg", "ggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggg", "gggggggggggggggggggghhhhhhggggggtttttgggghhhhhhhhggggttttttgggggghhgghgggggggggg", "ggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhgggggtggtgggggggggggggggggggggg", "hggggggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhggg................................................................ttgggggg", "hhhhhggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................tttggggh", "hhhhgggg................................................................tttggggg", "hhhhgggg................................................................tttggggg", "gghhgggg................................................................tgtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ghgggggg................................................................gggggghg", "ghhggggg................................................................gggggghh", "hhhggggg................................................................gwwggggh", "hhhhgggg................................................................wwgwwwgh", "hhhhhhhg................................................................wttgggwg", "hhhhhhhg................................................................gtttgggw", "hhhhhhhh................................................................ttttgggg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttt", "ggghhhhh................................................................ggtttttt", "wggghhhh.....................................r..........................gggttttt", "gwggghhh.........................rrrrrrr.....r..........................ggggtttt", "tgwwghgg.......................rrr...........r..........................ggggtttt", "tgggwgww.................................r...r..........................gggggtgg", "gggggwwg.....................................r..........................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggwhggg................................................................gggggggg", "hhhwwggg................................................................tggggggg", "hhhhwhgg................................................................ttgtgggg", "hhhhhhgg................................................................tttttggg", "hhhhhhgg................................................................tttttggg", "ghhhhhgg....................................rrr.........................tttttggg", "ghhhhhgg................................................................tttttggg", "gghggggg................................................................gttggggg", "gggggggg................................................................ggtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hgggggtg................................................................ggggghgg", "hgggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................ggggghhh", "hhhggggg................................................................ttgggghh", "hhhhhggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhhg................................................................ttttgggg", "hhhhhhhg................................................................tttttggg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttg", "wwwhhhhw................................................................ggtttttt", "wwwwhgww................................................................gggttttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................gggggggt", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwtttgggghhhhhhhgggggttttttggggggghhgggggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwwtttttgggghhhhhhggggggttggtgggggggggggggggggggggggggggggggggttgggg", "wwwwwwwwwwwwwwttttttgggghhhhhhgggggggtggggggggggggggggggggggggghgghgggggtgtttggg", "wwwwwwwwwwwwwtttttggggggghhhhhgggggggggggggggggggggggggggggggghhhhhhggggttttttgg", "wwwwwwwwwwwwwttgttggggggghgggggggggggggggggggggggggttggtgggghhhhhhhhggggttttttgg", "wwwwwwwwwwwwwwggggggggggggggggggggggggggggghgggggggtttttgggghhhhhhhhggggttttttgg", "wwwwwwwwwwwwwwwwggggggggggggggggggggggghhhhhhggggggttttttgggghhhhhhhhggggtttttgg", "wwwwwwwwwwwwwwwwwwwwgggggggggggttgggggghhhhhhggggggttttttgggghhhhhhhhggggttgttgg"], "works": [[2525, "harbor"], [3566, "emporium"], [2599, "saltworks"], [2672, "shipyard"], [3477, "dyeworks"], [2671, "fishery"], [2833, "housing"], [2842, "housing"]] }, "ostia-levy": { "rows": ["gghhhhhhhgggggggttggggggggggggggggggggggggghggggggggtggtggggghhhhhhhggggttttttgg", "gghghhhhhgggggggggggggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggtttttgg", "ggggghhggggggggggggggggggggggggggggggggghhhhhgggggggtttttgggghhhhhhhhggggtttttgg", "ggggghhgggggggggggggggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhgggggtgttgg", "gggggggggggggggggggghgghgggggggtttgggggghhhhhhhgggggttttttgggghhhhhhhggggggggggg", "gggggggggggggggggggghhhhhggggtttttttgggghhhhhhhggggggtttttggggggghhggggggggggggg", "ggggggggggggtgggggghhhhhhggggttttttttgggghhhhhhggggggttggtgggggggggggggggggggggg", "hgggggggtttttggggghhhhhhhggggttttttgggggghhhhhhgggggggtggggggggggggggggggggggggg", "hhgggggg................................................................ggggghhh", "hhgggggg................................................................tgggghhh", "hhhggggg................................................................tgggghhh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................gtgggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggttg................................................................gggggggg", "gggggttg................................................................ggggghgg", "ggggggtt................................................................ggggghhg", "ggggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................gggggghh", "hhhhgggg................................................................wwwggghh", "hhhhgggg................................................................wttgwggh", "hhhhhggg................................................................tttgggwh", "hhhhhhhg................................................................ttttgggw", "hhhhhhhh................................................................tttttggg", "ghhhhhhh................................................................tttttggg", "ggghhhhh................................................................tttttttg", "gggghhhh................................................................gttttttt", "wggghhgh.....................................r..........................gggtttgt", "gwggghgg.....................................r..........................ggggttgg", "gwwwwgww.....................................r..........................gggggtgg", "ggwwwwwg.....................................r..........................gggggggg", "ggwwgggg......................rrrrrrrr..................................gggggggg", "ggwwgggg................................................................gggggggg", "wghwgggg.....................................r..........................gggggggg", "wwhwhggg.....................................r..........................gggggggg", "wwhwhggg................................................................tggggggg", "wwhhhggg................................................................ttgggggg", "hhhhhhgg.........................rr.....................................ttgggggg", "hhhhhhgg............................r...................................tttggggg", "hhhghggg............................r....r..............................tttggggg", "ghhggggg................................................................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "gggggttt................................................................gggghhgg", "gggggttt................................................................gggghhhh", "gggggttt................................................................gghhhhhh", "hgggggtt................................................................ggghhhhh", "hhggggtt................................................................gggghhhh", "hhhggggt................................................................ggggghhh", "hhhggggt................................................................ttgggghh", "hhhhgggg................................................................ttgggghh", "hhhhgggg................................................................tttggggh", "hhhhhggg................................................................ttttgggg", "hhhhhghg................................................................ttttgggg", "gghhhghg................................................................tttttggg", "ggghhgww................................................................tgtttggg", "wwwghwww................................................................gggttggg", "wwwwwwww................................................................ggggtggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwwgggghhhhhhhhggggtgtttggggggghgggggggggggggggggggggggggtggtggggg", "wwwwwwwwwwwwwwwttgggggghhhhhhgggggggtggggggggggggggggggggggggghhgggggggtttttgggg", "wwwwwwwwwwwwwttttggggggghhgghgggggggggggggggggggggggggggggghhhhhhggggggttttttggg", "wwwwwwwwwwwwwttttgggggggghgggggggggggggggggggggggggtggggggghhhhhhggggggttttttggg", "wwwwwwwwwwwwwtggggggggggggggggggggggggghggggggggggtttgggggghhhhhhhgggggttttttggg", "wwwwwwwwwwwwwwwwggggggggggggggggggggggghhhhhggggttttttgggggghhhhhhggggggtttttggg", "wwwwwwwwwwwwwwwwwwwwgggggggggggtggggghhhhhhhggggttttttgggggghhhhhhggggggtttggggg", "wwwwwwwwwwwwwwwwwwwwwgggggggttttggggghhhhhhhhggggtttttgggggghhhhhhgggggggggggggg"], "works": [[3640, "barracks"], [3716, "tower"], [3472, "smithy"], [2989, "granary"], [2917, "bakery"], [2679, "housing"], [2605, "housing"], [3010, "housing"], [3325, "housing"]] }, "ostia-castrum": { "rows": ["ghhhhhggggggggggggggggggggggggggggggggghhghhgggggtgtttgggggghhhhhhggggggtttttggg", "ghhghhggggggggggggggggggggggggggggggggghhhhhhggggtttttttgggghhhhhhhgggggttttttgg", "gghgghgggggggggggggggggggggggggtggggggghhhhhhggggttttttttgggghhhhhhggggggttgtggg", "ggggggggggggggggggghhgggggggtttttgggggghhhhhhggggttttttttgggghhhhhhggggggggggggg", "ggggggggggggggggghghhhggggggttttttgggghhhhhhhhggggtttttgtggggghhhhgggggggggggggg", "ggggggggtgggggggghhhhhhhggggttttttgggghhhhhhhhggggtggttggggggghggggggggggggggggg", "ggggggggttgtggggghhhhhhhgggggtttttgggggghhhhhhgggggggggggggggggggggggggggggggggh", "hgggggtttttttgggghhhhhhhgggggtttttggggggghhggggggggggggggggggggggggggggggggghhhh", "hgggggtt................................................................gggghhhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhgggggg................................................................ggggghhh", "gggggggg................................................................gggggghh", "gggggggg................................................................gggggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "ggtgtttg................................................................gghgghgg", "ggtttttt................................................................gghhhhhg", "gggttttt................................................................gghhhhhg", "ggggtttt................................................................gghhhhhh", "ggggggtt................................................................ggghhhhh", "hhggggtt...............................................................rrrrhhhhh", "hhhggggt........................................................rrrrrrrrwwrghhhh", "hhhhgggg................................................rrrrrrrrr.......wgrwgghh", "hhhhgggg........................................rrrrrrrrr...............ttrgwggh", "hhhhhggg...................................rrrrrr.......................ttrggwwh", "hhhhhggg................................................................ttrtgggw", "hhhhhhgg................................................................ttrtgggg", "ghhhhhgg................................................................ttrttggg", "ghgghhgg..............................................................rrrrrttggg", "gggggggg.........................rrrrrrr................................gtggtggg", "wgggggww................................................................gggggggg", "wwgwwwww................................................................gggggggg", "wwwwgggg................................................................gggggggg", "wwwwgggg...........................rrr..................................gggggggg", "wgwwgggg........................................r.......................gggggggh", "wwwhgggg........................................r.......................gggggggh", "hwhhgggg........................................r.......................tgggghhh", "wwhhgggg........................................r.......................tgggghhh", "wwhhgggg........................................r.......................tgggghhh", "hhhggggg........................................r.......................ttgggghh", "hhhggggg...........................r....................................ttgggghh", "ghgggggg................................rr..............................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggttgg................................................................gggghggg", "ggggtttg................................................................ghgghhgg", "ggtttttt................................................................ghhhhhgg", "ggtttttt................................................................ghhhhhhg", "gggttttt................................................................ghhhhhhh", "gggggttt................................................................gghhhhhh", "ggggggtt................................................................gghhhhhh", "hhggggtt................................................................ggghhhhh", "hhgggggt................................................................gggghhhh", "hhhggggg................................................................gggggghh", "hhhggggg................................................................tggggggh", "hhhhgggg................................................................tgtggggh", "hghhgggg................................................................tgtggggg", "hgghgggw................................................................tgttgggg", "gggggwww................................................................tggtgggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggh", "wwwwwwww................................................................gggggggh", "wwwwwwww................................................................gggggggh", "wwwwwwwwwwwwwwwwwwgghhhhhhgggggggtggggggggggggggggggggggggghgghgggggggtttgtggggh", "wwwwwwwwwwwwwwwtgwggghhhhhggggggggggggggggggggggggggggggggghhhhhggggttttttttgggg", "wwwwwwwwwwwwwwwgggggghgghggggggggggggggggggggggggggtggggggghhhhhggggttttttttgggg", "wwwwwwwwwwwwwtwwggwgggggggggggggggggggghggggggggtgttggggghhhhhhhhggggtttttttgggg", "wwwwwwwwwwwwwwwwwwwggggggggggggggggghghhhggggggttttttgggghhhhhhhhggggtttttgggggg", "wwwwwwwwwwwwwwwwwwwwgggggggtgggggggghhhhhhgggggttttttgggghhhhhhhhggggttgttgggggg", "wwwwwwwwwwwwwwwwwwwwgggggggttggggggghhhhhhggggggtttttggggghhhhhhhggggggggggggggg", "wwwwwwwwwwwwwwwwwwwwwggggtttttttgggghhhhhhggggggtttttggggghghhhggggggggggggggggg"], "works": [[2672, "saltworks"], [2994, "granary"], [2596, "emporium"], [2282, "shipyard"], [3004, "pottery"], [3167, "housing"], [3568, "housing"], [4124, "housing"], [3639, "housing"], [3635, "housing"]] }, "cosa-arx": { "rows": ["ghhghggggggggggggggggggggggggggggggghhhhhhggggggtttttggggghhhhhhhgggggtttttggggg", "ghhgggggggggggggggggggggggggtggggggghhhhhhhhggggttttttggggghhhhhhhggggggttgggggg", "ggggggggggggggggggghgggggggtttgtgggghhhhhhhhggggttttttgggggghhhhhhgggggggggggggg", "gggggggggggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghhgggggggggggggg", "ggggggggtggggggghhhhhggggggttttttgggghhhhhhhhggggtttttgggggggghggggggggggggggggg", "gggggtgttggggggghhhhhhggggtttttttgggghhhhhhgggggggtggggggggggggggggggggggggghggh", "gggggtttttgggggghhhhhhggggtgtttttggggghhhhhggggggggggggggggggggggggggggggggghhhh", "gggggtttttgggggghhhhhhgggggggttggggggghgggggggggggggggggggggggggggggtgggggghhhhh", "hggggttt................................................................gghhhhhh", "hggggttt................................................................gghhhhhh", "hgggggtt................................................................gghhhhhh", "ggggggtg................................................................ggghhhhh", "gggggggg................................................................ggghghhh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gttggggg................................................................ghgggggg", "gtttttgg................................................................ghhggggg", "gttttttg................................................................hhhggggg", "ggtttttg................................................................hhhhhhgg", "ggtttttt................................................................hhhhhhhg", "gggttttt................................................................ghhhhhhg", "gggttttt................................................................gghhhhhh", "ggggtttt................................................................gghhhhhh", "hgggggtt................................................................ggghhhhh", "hggggggt................................................................gggghhhh", "hhhggggg................................................................ggggghhh", "hhhhgggg................................................................tggggggh", "hhhhgggg................................................................tggggggg", "hhghhggg......................................r.........................ttgggggg", "hhgggggg................................................................ttgggggg", "gggggggg.........................................r......................ttgggggg", "gggggggg.........................................r......................gggggggg", "gggggggg.........................................r......................gggggggg", "gggggggg................................................................gggggggg", "gggggggt................................................................gggggggh", "gggggggt................................................................gggggggh", "hggggggt................................................................gggghhhh", "hggggggt................................................................gggghhhh", "hhgggggt................................................................gggghhhh", "hhgggggg................................................................gggghhhh", "hhgggggg................................................................tgggghhh", "hhgggggg.......................................rrrr.....................tgggghhh", "ghgggggg................................................................gggggghg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gtggrggg................................................................gggggggg", "rttttrgg................................................................hhgghgrr", "rtttttgg................................................................rhhhhggg", "gtwtttrg................................................................hhhhhhgw", "gtwwwttr................................................................wrhhhhrw", "ggwwwwtt................................................................whhhhhrw", "ggwwwwtt................................................................wwrhhhhw", "gggwwwwt................................................................wwwrhrrw", "gggwwwwt................................................................wwwhwwhw", "gggwwwww................................................................wwwwwwww", "gggwwwww................................................................wwwwwwww", "gggwwwww................................................................wwwwwwww", "gwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[3491, "fishery"], [3570, "garum"], [2366, "cistern"], [2849, "tower"], [2922, "housing"], [3239, "housing"], [3314, "housing"], [3068, "housing"], [2594, "housing"], [2273, "housing"]] }, "fregellae-plateau": { "rows": ["ghgggggggggggggggggggggggggtggggggghhhhhhggggttttwtwwgggghhhhhhhgggggttgttgggggg", "gggggggggggggggghgggggggttgttgggggghhhhhhhgggggttwwwwwggghhhhhhggggggggggggggggg", "ggggggggggggggghhhghggggttttttgggggghhhhhhggggggtwwwwwggwghwwwhggggggggggggggggg", "ggggggggggggghghhhhhgggggtttttgggggghhhhhhgggggggttgwwggwggwgwgggggggggggggggggg", "ggggttgttgggghhhhhhhhggggttttttggggghhhhhhgggggggttggwggwwgwgggggggggggggggghggg", "ggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggggggggwwgggggggggggggghghhhgh", "ggggtttttgggghhhhhhhhgggggtttttggggggghggggggggggggggggggwwgggggtgggggggghhhhhhh", "ggggttttttgggghhhhhhhgggggtggtgggggggggggggggggggggggggghwggggggttgttgggghhhhhhh", "ggggtttt................................................................ghhhhhhh", "gggggttt................................................................ghhhhhhh", "ggggggtg................................................................gghhhhhg", "gggggggg................................................................gghhghhg", "gggggggg................................................................ggghgggg", "gggggggg................................................................gggggggg", "grgrrggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ttgggggg................................................................gggggggg", "tttggggr................................................................hhgggggg", "ttttgggg................................................................hhhggggt", "ttttttgg................................................................hhhggggg", "ttttttgg................................................................hhhhgggg", "gttttttg................................................................hhhhhhgg", "ggtttttt................................................................hhhhhhhg", "gggttttt................................................................hhhhhhhg", "gggttttt.....................r..........................................hhhhhhhh", "ggggtgtt.....................r..........................................gghhhhhh", "gggggggt.....................r..........................................ggghhhhh", "hggggggg................................................................gggghhhh", "hggggggg................................................................ggggghgh", "hggggggg................................................................rrrrgggg", "hggggggg................................................................tgggrggg", "gggggggg....................................r...........................tggggggr", "gggggggg....................................r...........................ggggggrg", "gggggggg....................................r...........................gggggggg", "gggggggg................................................................gggggggg", "ggggggtt................................................................gggggghg", "ggggtgtt................................................................ggghhghh", "ggggtttt................................................................ggghhhhh", "ggggtttt................................................................ggghhhhh", "hggggttt................................r...............................fgghhhhh", "hggggttt................................................................fgghhhhh", "hggggttg................................................................fggghhhh", "hggggggg................................................................ffgghhhh", "gggggggg................................................................ffggghhg", "gggggggg................................................................ffgggggg", "gggffggg................................................................ffggffgf", "fffffggg................................................................gfggffff", "ttffffff................................................................hggggfff", "tttttfff................................................................hhgggfff", "tttttfff.....................................rr.........................hhgggfff", "ttttttff.....................................r..........................hhhgggff", "twwtttff....................................rr..........................hhhhhgff", "fwwwttff....................................r...........................hhhhhhff", "ftwwwttf................................................................hhhhhhgf", "fgwwwttf................................................................hhhhhhgf", "ggwtwgtf................................................................hhhhhhhg", "ggwgwwwg................................................................gghhhhhg", "ggwggwww................................................................ggghhghg", "wwwggwww................................................................ggghhggg", "wwwgggww................................................................fffggggg", "wggggggg................................................................fffggggg", "gggggggg................................................................ffffggfg", "gggggggg................................................................ffffggff", "gggggggg................................................................ffgfgggf", "gggggggg................................................................ffgggggf", "ggggggtg................................................................ffgggggg", "ggggggtt................................................................ffggghhg", "ggggggtt................................................................ffghghhh", "ggggggtt................................................................ffghhhhh", "ggggggtt................................................................ffghhhhh", "hggggggt................................................................fffhhhhh", "hggggggt................................................................fffghhhh", "hhggggggtttttggggggghhggggggggggggggggggggggwwgtffffggghhhhhhggfffttttttfffghhhh", "hhggggggttgggggggggggggggggggggggggggggggggwwgttffffggghhhhhhggfffftttttffffghhh", "hhggggggggggggggggggggggggggggggggghhghggggwtttttffffgghhhhhhgggfffttttttfffghhh", "hggggggggggggggggggggggggggggggghghhhhhhgggwttttttfffgghhhhhhhggffffttffffffgggg", "gggggggggggggggggggggggttgttgggghhhhhhhhgggwttttttfffggghhhhhhggffffftfffffffggg", "gggggggggggghghhgggggggtttttgggghhhhhhhhgggwttttttfffggghhhhhggfffffffffffggfggf", "ggggggggggghhhhhhggggggttttttgggghhhhhhhhggggtttttffffggghggggfffffffffggfgggfgf", "gggttgggggghhhhhhgggggtttttttgggghhhhhhgggggwttfffffffgggggfffffffffgffgggghgfgf"], "works": [[2519, "pottery"], [2841, "foundry"], [3240, "cistern"], [3886, "claypit"], [2991, "housing"], [2749, "housing"], [2347, "housing"], [1869, "housing"], [2195, "housing"], [2119, "housing"], [2444, "housing"]] }, "agyrium-height": { "rows": ["ggggggggggggggghgggggggtttttggggghhhhhhhhgggttttttgggggghhhhhhgggggggtgggggggggg", "gggggggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghhgggggggggggggggggg", "gggggggggggghhhhhhggggggtttttgggghhhhhhhhggggttgttgggggggghggggggggggggggggggggg", "gggttggggggghhhhhhggggggttttttgggghhhhhhhgggggtggtggggggggggggggggggggggggghgggg", "gtgtttgtgggghhhhhhhgggggttttttgggghghhhggggggggggggggggggggggggggggggggghhghhggg", "gtttttttgggghhhhhhhggggggtttttggggggghhgggggggggggggggggggggggggtggggggghhhhhhgg", "gtttttttggggghhhhhhggggggttggggggggggggggggggggggggghggggggggtgtttgggggghhhhhhgg", "ggtttttgggggghhhhhhggggggggggggggggggggggggggggggggghhghgggggtttttgggggghhhhhhgg", "ggtttttg................................................................hhhhhhhg", "ggtggttg................................................................ghhhhhhg", "gggggggg................................................................ghhhghgg", "gggggggg................................................................gghggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggghh................................................................gggggggg", "tggggghh................................................................gggggttg", "ttgggghh................................................................gggggttt", "tttggggh................................................................hgggggtt", "tttggggh................................................................hhggggtt", "ttttgggg................................................................hhhggggt", "ttttgggg................................................................hhhggggt", "ttttgggg................................................................hhhhgggg", "tttttggg................................................................hhhhgggg", "ggtttggg................................................................hhhhhggg", "gggttggg................................................................hhhhhghg", "ggggtggg................................r...............................hhhhhhhg", "gggggggg............................r...r...............................ggghhhgh", "gggggggg................................................................grrghhgh", "gggggggg................................................................gggrhgrg", "gggggggg................................................................gggggrgg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggttgtt..................r.............................................ggghgggg", "gggrtttt..................r.............................................gghhhghg", "gggttrtt..................r.............................................hghhhhhh", "grrtttrt................................................................hhhhhhhh", "grggtttr................................................................ghhhhhhh", "grggtttr................................................................ghhhhhhh", "gggggttg............................r...................................ghhhhhhh", "gggggtgg................................................................ghhhhhhg", "rggggggg................................................................gghgghhg", "ggffgggg................................................................gggggggg", "ffffgggg................................................................gggggggf", "fffffggg................................................................gfggffff", "tffffggg................................................................ggfgffff", "ttfffggg................................................................hgffffff", "ttffffgg................................................................hggffftt", "tttfffgg................................................................hhggfftt", "tttffffg................................................................hhgggftt", "tttffffg................................................................hhhggfft", "ttttfffg................................................................hhhgggff", "ftttffff................................................................hhhgggff", "fftfffff................................................................hhhhgggf", "fffgffff................................................................hhhhgggf", "fffgffff................................................................hghhgggf", "gffggfff................................................................ggghgfgf", "wgfgwfgf................................................................gggggfff", "wwwwwggg................................................................ggfggfff", "wfwwgwgw................................................................ggfggfgf", "gffgfgww................................................................gggfgfww", "ffffffgg................................................................wgggggww", "fftfffff................................................................wwgwggwf", "ffttftff................................................................gwhwwgwf", "fftttttf................................................................gwhhwhwf", "fftttttt................................................................ggwhwwwg", "fffttttt................................................................ggwhwwwg", "fffttttt................................................................gghhwwww", "gffftttt................................................................gghwwwww", "gffftttt................................................................ggghwhhw", "hgffftft................................................................fgghhhhh", "hgfffffftfffffgfggggggfffffffffggggggggffffttfttfffghhhhhhhhgfffttttttfffggghhhh", "hgffffffffffffgfgggfffffffffffgggghhgggfffftttttffffhhhhhhhhgfffttttttfffggghhhh", "ggfffffffffffgggfgffffffffffffghhhhhhgggfffttttttfffghhhhhhhhfffftttttffffggghgg", "gfffffffffggggggfffffffttffffgghhhhhhgggfffttttttfffghhhhhhhhgffftfftfffffgggggf", "ffffffffggghhghhgffftttttffffgghhhhhhhggfffttttttfffghhhhhhgggffffffffffffggfggf", "ffffffffggghhhhhgfffttttttfffggghhhhhhggfffftttttffffgggghggggfffffffffgggggffff", "tfftffffghhhhhhhgfffttttttfffggghhhhhhgggfffftfffffffggggggfffffffffggghggggffff", "tttttfffghhhhhhhhgffftttttffffggghhhhhgggffffffffffgfgggfffffffffffgggghhggggfff"], "works": [[3078, "granary"], [3235, "winepress"], [3070, "weaver"], [2666, "farm"], [2434, "housing"], [2115, "housing"], [1960, "housing"]] }, "alba-heights": { "rows": ["tgggggghhhhhhggggttttttttgggghhhhhhggggggttgggggggggggggggggggggggggggghgggggggt", "tgggggghhhhhhhgggggttttttgggghhhhhhggggggggggggggggggggggggggggggggghhhhgggggtgt", "ttgggggghhhhhhggggggtttttggggghgghggggggggggggggggggggggggggggggggghhhhhhggggttt", "ttgggggghhhhhhgggggggttggggggggggggggggggggggggggggggggggggttgggggghhhhhhgggggtt", "tttgggggghhhhhggggggggggggggggggggggggggggggggghhgggggggttttttggggghhhhhhhggggtt", "tttgggggghhgghggggggggggggggggggggggggggggggghhhhhghggggttttttggggghhhhhhhggggtg", "ttgggggggghgggggggggggggggggggggggggttggggggghhhhhhhgggggtttttgggggghhhhhhgggggg", "gggggggggggggggggggggggghhghhgggggggtttttgggghhhhhhhhggggtttttggggggghhhhhgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggghhgg................................................................gggggggg", "ghhhhhhg................................................................gggggggg", "ghhhhhhg................................................................gttgtggg", "ghhhhhhh................................................................gtttttgg", "gghhhhhh................................................................gtttttgg", "gghhhhhh................................................................gttttttg", "gghhhhhh................................................................gttttttg", "ggghhhhh................................................................ggtttttg", "gggghghh................................................................gggttttt", "gggggggh................................................................gggttgtt", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "rggggggg................................................................gggggggg", "grgggggr..................r.............................................gggggggg", "ggggghhr..................r.............................................gggggggg", "ggrggghh................................................................gggggggg", "gggrrgrh................................................................ggggggtg", "gggggghh................................................................ggggggrr", "gggggghh................................................................ggggggtt", "gggggggh..................rrr...........................................gggggrtt", "tgtggggh................................................................ggggggtt", "ttttgggg................................................................hggggggt", "ttttgggg................................................................hhgggggt", "tttttggg................................................................hhhgrggg", "tttttggg................................................................rhhhrggg", "tttttggg................................................................hrrhrggg", "gtgggggg................................................................hhhggggg", "gggggggg................................................................hhgggggg", "gggggggg................................................................ghgggggg", "gggggggh................................................................gggggggg", "gggghhgh................................................................gggggggg", "gggghhhh..........................rr....................................gggwwggw", "ggghhhhh................................................................ggwwwwww", "gghhhhhh................................................................gwwwwwww", "gghhhhhh................................................................gwwwwwww", "gggghhhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "gggggghg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "ghgghggg................................................................wwwwwwww", "ghhhhhgg................................................................wwwwwwww", "ghhhhhhg................................................................wwwwwwww", "gghhhhhh................................................................wwwwwwww", "gghhhhhh................................................................wwwwwwww", "ggghhhhh................................................................wwwwwwww", "gggghhhh................................................................wwwwwwww", "gggggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwtt", "tttggggh................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwt", "ttttgggg................................................................wwwwwwwg", "tttttggg................................................................wwwwwwww", "ttgttggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwgg", "gggggggg................................................................hwwwwggg", "ggggggggggggggggggttggggggghhhhhhgggggttttttgggghhhhhwwwwwwwwwwwwggggggggwggwggg", "ggggggghgghgggggtgtttgggggghhhhhhggggggttttttgggghhhhwwwwwwwwwwwgggggggggggggggg", "gggggghhhhhgggggtttttgggggghhhhhhggggggttttttgggghgghhwwwwwwwwwwwgwggggggggggggg", "gggghhhhhhhhggggttttttggggghhhhhhhggggggttggggggggggggwwwwwwwwwwwwwwggggggggggtt", "gggghhhhhhhhggggttttttgggggghhhhhggggggggtggggggggggwwwwwwwwwwwwwwwwwgggggggtttt", "gggghhhhhhhhggggttttttgggggghhhghggggggggggggggggggwwwwwwwwwwwwwwwwwwgggggggtttt", "tgggghhhhhhhgggggttgttggggggghgggggggggggggggggggggwwwwwwwwwwwwwwwwwwwhgggggtttt", "tgggghhhhhhggggggggggggggggggggggggggggggggghgghgggwwwwwwwwwwwwwwwwwwwhhwgggtttt"], "works": [[2438, "pasture"], [2682, "weaver"], [3080, "forester"], [3476, "wall"], [2992, "housing"], [2828, "housing"], [2505, "housing"], [1946, "housing"], [2194, "housing"], [2037, "housing"]] }, "paestum-plain": { "rows": ["wwwwwwwwwwwwwwwggtttttgggggghhhhhhgggrggggggggggggggggggggggggggggghhgggggggtttt", "wwwwwwwwwwwwwwwggtttttggggggghhgghgggggggggggggggggggggggggggggghhhhhhhhggggtttt", "wwwwwwwwwwwwwwwwggtgttggggggggggggggggggggggggggggggggggtggtggggghhhhhhhggggtttt", "wwwwwwwwwwwwwwwwggggggggggggggggggggrrgggggghgghhgggggggtttttgggghhhhhhhhggggttt", "wwwwwwwwwwwwwwwggggggggggggggggggggrgggggggghhhhhggggggttttttgggghhhhhhhhggggttt", "wwwwwwwwwwwwwwwggggggggggggggggggggrtggggggghhhhhhgggggttttttgggghhhhhhhhgggggtg", "wwwwwwwwwwwwwwwggggggggghggggggggtttttgggggghhhhhhggggggttttttgggghhhhhggggggggg", "wwwwwwwwwwwwwwwgggggghghhhhhgggggtttrtgggggghhhhhhggggggttttttgggghhghhggggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................ttgggggg", "wwwwwwww................................................................tttgtggg", "wwwwwwww................................................................tttttggg", "wwwwwwww................................................................ttttttgg", "wwwwwwww................................................................ttttttgg", "wwwwwwww................................................................ttttgggg", "wwwwwwww................................................................ggttgggg", "wwwwwwww................................................................gggtgggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................ggtggggg", "wwwwwwww................................................................ggttggtg", "wwwwwwww................................................................gggttttt", "wwwwwwww................................................................gggttttt", "wwwwwwww.....................................r..........................gggttttt", "wwwwwwww...........................r.........r..........................ggggtttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................hggggttt", "wwwwwwww................................................................hggggggt", "wwwwwwww................................................................hhgggggg", "wwwwwwww................................................................hhgggggg", "wwwwwwww................................................................hhgggggg", "wwwwwwww...................r............................................gggggggg", "wwwwwwww................................................................gggrggrg", "wwwwwwww................................................................ggrggrgg", "wwwwwwww................................................................gggtgggg", "wwwwwwww................................................................ttgtwggg", "wwwwwwww................................................................tttwtwgg", "wwwwwwww....................................r...........................ttwtttgg", "wwwwwwww....................................r...........................gwttttwg", "wwwwwwww................................................................gwttttgw", "wwwwwwww................................................................wwttgtgw", "wwwwwwww................................................................wwtggggw", "wwwwwwww................................................................wggggggw", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwww................................................................gtgggggg", "wwwwwwww................................................................gttggggg", "wwwwwwww................................................................gtttgggg", "wwwwwwww................................................................gtttttgg", "wwwwwwww................................................................gttttttg", "wwwwwwww................................................................ggtttttt", "wwwwwwww................................................................ggtttttt", "wwwwwwww................................................................gggttttt", "wwwwwwww................................................................ggggtttt", "wwwwwwww................................................................ggggggtt", "wwwwwwww................................................................hggggggt", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................hggggggg", "wwwwwwww................................................................gggggggg", "wwwwwwwwwwwwwwwwttttgggghhhhhhhhggggttttttgggggghhhhhggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwwtttttgggghhhhhhhhggggttttttgggggghhhhhggggggggggggggggggggggggggg", "wwwwwwwwwwwwwwgttttttgggghhhhhhhhggggtgtttggggggghgggggggggggggggggggggggggttgtg", "wwwwwwwwwwwwwwgttttttgggghhhhhhhhggggggggggggggggggggggggggggggggghhgggggggttttt", "wwwwwwwwwwwwwwggtttttggggghghhggggggggggggggggggggggggggggggggghhhhhhggggggttttt", "wwwwwwwwwwwwwwggtttgtgggggggghgggggggggggggggggggggggggtggggggghhhhhhggggttttttt", "wwwwwwwwwwwwwwgggtggggggggggggggggggggggggghhgggggggtttttgggggghhhhhhggggttttttt", "wwwwwwwwwwwwwwgggggggggggggggggggggggggghhhhhhghggggttttttggggghhhhhhhggggtgtttg"], "works": [[3481, "temple"], [3637, "oilpress"], [3632, "pottery"], [3227, "pasture"], [2913, "housing"], [2594, "housing"], [2359, "housing"], [2445, "housing"], [3003, "housing"], [3325, "housing"], [3723, "housing"]] }, "placentia-padus": { "rows": ["gggghhhhhhggggggtttttggggggghhggggggggggggggggggggggggggggggggghhhhhhggggggttttt", "gggghhhhhhgggggggttgtggggggggggggggggggggggggggggggggggttggggggghhhhhhgggggttttt", "tgggghhhhhgggggggggggggggggggggggggggggggggghgghgggggtgtttgggggghhhhhhggggggtttt", "tgggghhhhhggggggggggggggggggggggggggggggggghhhhhgggggtttttgggggghhhhhhggggggtttt", "gggggghgggggggggggggggggggggggggtggtggggghhhhhhhhggggttttttggggghhhhhhgggggggttg", "ggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttgggggghhhhhgggggggggg", "gggggggggggggggggggghhhhhhggggggtttttgggghhhhhhhhgggggtttttgggggghhhghgggggggggg", "ggggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhhggggttgttggggggghggggggggggggg", "hggggggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhggg................................................................ttgggggg", "hhhhhhgg................................................................ttgggggh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................twwwgggh", "hhhhhhgg................................................................twtwwwgg", "hhhhgggw................................................................wwtgwwgg", "gghhgwww................................................................wwtgwwwg", "gwwgwwww................................................................wgggwwww", "wwwwwggg................................................................gggggwgw", "wggggggg................................................................gggggwgg", "gggggggg................................................................gggggwgg", "gggggggg................................................................ggggggwg", "ghgggggg................................................................gggggggg", "ghhggggg................................................................gggggggh", "hhhggggg................................................................gggggggh", "hhhhgggg................................................................gggggggh", "hhhhhhhg................................................................gttggggg", "hhhhhhhg...........................rrr..................................gtttgggg", "gghhhhhh................................................................tttttggg", "gghhhhhh................................................................tgtttttg", "ggghhhhh................................................................ggtttttt", "ggghhhhh................................................................gggtrttt", "gggghhhh................................................................gggttrrt", "tgggghhh.......................r........................................ggggttrt", "tgggghgh................................................................ggggtttt", "tggggggg................................................................ggggrtgt", "gggggggg................................................................hgggrggg", "gggggggg................................................................ggrgrggg", "gggggggg................................................................ggggrggg", "gggggggg................................................................gggggggg", "ggghhggg................................................................gggggggg", "hhhhhggg................................................................gggggggg", "hhhhhhgg................................................................ttgtgggg", "hhhhhhgg................................................................tttttggg", "hhhhhhhg................................................................tttttggg", "ghhhhhhg................................................................tttttggg", "ghhhhhgg................................................................tttttggg", "gghhgggg................................................................gttggggg", "gggggggg................................................................ggtggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggggggg................................................................ggggghgg", "hgggggtg................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhhggggg................................................................gggggghh", "hhhggggg................................................................ttgggghh", "hhhhhhgg................................................................tttggggh", "hhhhhhgg................................................................tttggggh", "hhhhhhhg................................................................ttttgggg", "hhhhhhhh................................................................ttttttgg", "gghhhhhh................................................................tttttttg", "ggghhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttt", "gggghghh................................................................gggttttt", "gggggggh................................................................ggggtttt", "gggggggg................................................................gggggggt", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggghgghg................................................................gggggggg", "ggghhhhhggggtttttttggwwwwhhhhhgggggtrrtttggggggghhgggggggggggggggggggggggggggggg", "gghhhhhhggggtttttttwwwwwwwhhhhggggggttgttgggggggghgggggggggggggggggggggggggtgggg", "gghhhhhhhgggttttwwwtwwwwwwwhhhgggggggtggggggggggggggggggggggggghgghgggggtgtttggg", "ghhhhhhhhggggttwttwtgwwwwhwhhhggggggrgggggggggggggggggggggggggghhhhhggggttttttgg", "ghhhhhhhhggggtttwwwwgwwwwwgggggggggggggrgggggggggggggggtgggghhhhhhhhggggttttttgg", "ghhhhhhhhggggggggwggwwgwggggggggggggggrgggghgggggggtttttgggghhhhhhhhggggttttttgg", "gghghhhggggggggggggggwgwgggggggggggggggghhrrhggggggttttttgggghhhhhhhhggggtttttgg", "ggggghgggggggggggggggggwgggggggttgggggghhhhhrggggggttttttgggghhhhhhhhggggttgttgg"], "works": [[3233, "foundry"], [2990, "forester"], [2670, "pasture"], [2194, "tower"], [2679, "housing"], [2842, "housing"], [3086, "housing"]] }, "brundisium-harbour": { "rows": ["ggggggggggghhhhhgggggtttttgtgggghhhhhhggggggtttttggggghghhhgggwwwwwwwwwwwwwwwwww", "gggtggggggghhhhhhggggtttttttgggghhhhhhhggggggttgtgggggggghggggwwwwwwwwwwwwwwwwww", "tggttgggggghhhhhhggggttttttttgggghhhhhhggggggttgggggggggggggggwwwwwwwwwwwwwwwwww", "tttttggggghhhhhhhggggttttttttgggghhhhhggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "ttttttgggghhhhhhhhggggtgtttggggggghgghggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "ttttttgggghhhhhhhhgggggggttgggggggggggggggggggggggggggggggggwwwwwwwwwwwwwwwwwwww", "gtttttgggggghhhhhhggggggggggggggggggggggggggggggghghhgggggggwwwwwwwwwwwwwwwwwwww", "gtttttggggggghhgggggggggggggggggggggggggtggggggghhhhhhggggggtwwwwwwwwwwwwwwwwwww", "ggtggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "ggggghgg................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ggggghhh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "tttggggh................................................................wwwwwwww", "tttggggg................................................................wwwwwwww", "ttttgggg................................................................wwwwwwww", "tgttgggg................................................................wwwwwwww", "tggtgggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg.......................rr.......................................wwwwwwww", "gggggggg........................r...r...................................wwwwwwww", "gggggggg........................r...r...................................wwwwwwww", "ggttgggg................................................................wwwwwwww", "ggrtgggg................................................................wwwwwwww", "rrtttggg................................................................wwwwwwww", "tttttttt................................................................wwwwwwww", "gtttttrt................................................................wwwwwwww", "gttttttr................................................................wwwwwwww", "gttttttt................................................................wwwwwwww", "ggggttgg................................................................wwwwwwww", "gggggtgg.....................................r..........................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggh................................................................wwwwwwww", "ggggghhh........................r...........r...........................wwwwwwww", "tgggghhh........................r...........r...........................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggghh................................................................wwwwwwww", "ttgggggh................................................................wwwwwwww", "tttggggg................................................................wwwwwwww", "ggtggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggggg................................................................wwwwwwww", "gggggghg................................................................wwwwwwww", "gggggghh................................................................wwwwwwww", "gtgggggh................................................................wwwwwwww", "gttggggg................................................................wwwwwwww", "gttggggg................................................................wwwwwwww", "ttttgggg................................................................wwwwwwww", "tttttttg................................................................wwwwwwww", "gttttttg................................................................wwwwwwww", "ggtttttt................................................................wwwwwwww", "gggttttt................................................................wwwwwwww", "gggttttt................................................................wwwwwwww", "ggggtttt................................................................wwwwwwww", "ggggttgg................................................................wwwwwwww", "ggggggggggggggggggggggggggggggghhghgggggtgtttttgggghhhhhhhhgggwwwwwwwwwwwwwwwwww", "ggggggggggggggggggggggggggggggghhhhhggggttttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "ggggggggggggggggggggggttgggggghhhhhhggggttttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "ggggggggggghgggggggttttttgggghhhhhhhhggggtttttttgggghhhhhhggggwwwwwwwwwwwwwwwwww", "gggggggghhhhhggggggttttttgggghhhhhhhhggggtttttggggggghhghgggggwwwwwwwwwwwwwwwwww", "tggggggghhhhhhggggggtttttgggghhhhhhhhgggggggttggggggggggggggggwwwwwwwwwwwwwwwwww", "ttgggggghhhhhhggggggtttttggggghhhhhhhgggggggggggggggggggggggggwwwwwwwwwwwwwwwwww", "ttttgggghhhhhhggggggtttttgggggggghgggggggggggggggggggggggggwwwwwwwwwwwwwwwwwwwww"], "works": [[3792, "shipyard"], [2350, "harbor"], [2511, "granary"], [2356, "dyeworks"], [2679, "emporium"], [2923, "housing"], [3246, "housing"], [3804, "housing"], [3557, "housing"]] }, "aquileia-lagoon": { "rows": ["ghhhhhhggggggggggggggggggggggggggrgggggghgghgggggggtttgtgggghhhhhhhgggggttttttgg", "ghhghhggggggggggggggggggggggggggrrggggghhhhhhgggwtttttttgggghhhhhhhhggggttttttgg", "gghgghgggggggggggggggggggggggggtgggggrghrhhhhgggwttttttttgggghhhhhhggggggttgttgg", "gggggggggggggggggggghgggggggtrrttggggrghrrhhhhggggtttttttgggghhhhhhgggggggtggggg", "ggggggggggggggggggghhhggggggttttttggggghrrhhhhggggtttttttggggghhhhhggggggggggggg", "ggggggggtgggggggghhhhhhhggggtrrtttggggghhhhhhhgggwggtttggggggghggggggggggggggggg", "ggggggggttgtggggghhhhhhhhggggttrttgggggghhhhhhgggwgggggggggggggggggggggggggggggg", "hggggggttttttgggghhhhhhhhggggtttttggggggghhhghggggwgggggggggggggggggggggggggghhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................gggghhhh", "hhggggtt................................................................ggggghhh", "hhgggggt................................................................ggggghhh", "hhgggggg................................................................ggggghhh", "ghgggggg................................................................gggggghh", "gggggggg................................................................gggggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggtgg................................................................gggggggg", "ggtggttg................................................................ggggghgg", "gggttttt................................................................gghhhhhg", "gggttttt................................................................gghhhhhg", "gggggttt................................................................gghhhhhh", "ggggggtt................................................................ggghhhhh", "hhggggtt................................................................ggghhhhh", "hhhggggt................................................................gggghhhh", "hhhhgggg................................................................gggggghh", "hhhhgggg................................................................ttrggggh", "hhhhhggg.....................r..........................................rttggggh", "hhhhhggg................................................................ttttgrrg", "hhhhhhgg................................................................tttttggr", "ghhhhhgg................................................................tttttggg", "gggghhgg................................................................tttttggg", "gggghhrg................................................................gtgttggg", "grrgrrgg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "hggggggg................................................................gggggggh", "hhhhgggg................................................................gggggggh", "hhhhgggg................................................................tggggggh", "hhhhgggg..................................r.............................tgggghhh", "hhhhhggg..................................r.............................ttgggghh", "hhhhhggg..................................r.............................ttgggghh", "hhhggggg..................................r.............................ttgggghh", "ghhggggg................................................................ttgggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggttgg................................................................gggghggg", "ggggtttg................................................................ghgghhgg", "ggtgwwtt................................................................ghhhhhgg", "ggwwwwtt................................................................ghhhhhhg", "ggwwwwwt................................................................ghhhhhhh", "ggwwwwww................................................................gghhhhhh", "gggwwwww................................................................gghhhhhh", "hhgwwwww................................................................wwghhhhh", "hhhwwwgw................................................................wwwgghhh", "hhhwwwgg................................................................gggwwghh", "hhhhwwgg................................................................ttggwwwh", "hwhwwggg................................................................ttwggggw", "wwwwwggg................................................................ttwwgggg", "wggwgggg................................................................twwwwggg", "ggggggww................................................................wwwwwwww", "ggwggwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2520, "amberworks"], [2684, "foundry"], [3169, "landing"], [3561, "granary"], [3157, "housing"], [3152, "housing"], [2828, "housing"], [2268, "housing"], [2355, "housing"]] }, "tarraco-base": { "rows": ["gghhhhhhhggggwwgttggggggggggggggggggggggggggggggggggtggtggggghhhhhhhhggggtttttgg", "gggghhhhhhggggwwgtggggggggggggggggggggggggghhgggggggtttttgggghhhhhhhhggggttttttg", "ggggghhghgggggwwwggggggggggggggggggggggghhhhhgggggggtttttgggghhhhhhhhggggttttttg", "ggggghhggggggggwgwgwwgggggggggggtggggggghhhhhhggggggttttttgggghhhhhhhhggggtgttgg", "gggggggggggggggwggwwwwghgggggggtttgtgggghhhhhhhhggggttttttgggghhhhhhhhgggggggggg", "ggggggggggggggggggwwhwhhhggggtttttttggggghhhhhhggggggtttttggggggghhggggggggggggg", "ggggggggggggtgggggwwwwhhhggggttttttttgggghhhhhhggggggttggtgggggggghggggggggggggg", "hgggggggtttttgggggwwwhhhhhggggtttttttgggghhhhhhgggggggtggggggggggggggggggggggggg", "hhgggggg................................................................gggggggh", "hhgggggg................................................................tgggghhh", "hhhggggg................................................................tgggghhh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggghh", "hhhggggg................................................................ttgggggh", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "ggggggtg................................................................ggggghgg", "ggggggtt................................................................ggggghhg", "ggggggtt................................................................ggggghhh", "hhggggtt................................................................ggggghhh", "hhhggggt................................................................gggggghh", "hhhhgggg................................................................gggggghh", "hhhhgggg................................................................tttggggh", "hhhhhhgg..................................r.............................tttggggg", "hhhhhhhg................................................................ttttgggg", "hhhhhhhh................................................................trtttrrg", "ghhhhhhh................................................................ttttttgg", "ggghhhhh................................................................rttttttt", "fggghhhh................................................................gttttttt", "fggghhhh................................................................gggttttt", "gfgfghgg................................................................ggggttgg", "ffgfgggg................................................................gggggtgg", "fggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggggggf................................................................gggggggg", "hgghgggf................................................................gggggggg", "hhhhhggf................................................................gggggggg", "hhhhhggf..........................r.....................................tggggggg", "hhhhhggf..........................r.....................................ttgggggg", "hhhhhhgf..........................r.....................................tttggggg", "hhhhhhgf................................................................tttggggg", "hhhhhhgf................................................................tttggggg", "ghhggggf................................................................tttggggg", "gggggggg................................................................gggggggg", "gggfffff................................................................gggggggg", "gfffwwff................................................................gggggggg", "gwwwwwww................................................................gggggggg", "gwwwwwww................................................................gggghhgg", "gwwwwwww................................................................gggghhhh", "hwwwwwww................................................................gggghhhh", "hhwwwwww................................................................gggghhhh", "hhwwwwww................................................................ggggghhh", "whwwwwww................................................................ggggghhh", "wwwwwwww................................................................twwggghh", "wwwwwwww................................................................wwwwgggh", "wwwwwwww................................................................wwwwwwgh", "wwwwwwww................................................................wwwwwwwg", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2517, "tower"], [2201, "barracks"], [2206, "smithy"], [2531, "granary"], [2925, "housing"], [3245, "housing"], [3481, "housing"], [3475, "housing"]] }, "puteoli-bay": { "rows": ["gggggggghhhhhhggggggtttttggggghhhhhhhggrggtgttgggggggghggggggggggggggggggggggggg", "tggtgggghhhhhhhhggggttttttggggghhhhhhhgrgggggtggggggggggggggggggggggggghgggggggg", "ttttgggghhhhhhhhggggttttttgggggghhhhhhgggggggggggggggggggggggggggggghgghhggggggg", "tttttgggghhhhhhhhggggtttttggggggghhggggggggggggggggggggggggggggggggghhhhhhgggggg", "tttttgggghhhhhhhhggggttggtggggggggggggrgggggggggggggggggggggttgggggghhhhhhhhgggg", "tttttggggghhhhhggggggggggggggggggggggggggggggggghhghhggggggtttttgggghhhhhhhhgggg", "tttttggggghhghhggggggggggggggggggggggrgggggggggghhhhhggggttttttttgggghhhhhhggggg", "gttggggggggggggggggggggggggggggggggggrgttggggghhhhhhhggggttttttttgggghhhhhhggggg", "gggggggg................................................................hhhggggg", "gggggggg................................................................gggggggg", "gggggggg................................................................gggggggg", "gggghhgg................................................................gggggggg", "gggghhhh................................................................ggggtggg", "gghhhhhh................................................................ggtgttgg", "gghhhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttg", "ggghhhhh................................................................ggtttttt", "ggggghhh................................................................ggtttttt", "gggggghh................................................................gggttttt", "gggggggh................................................................ggggggtt", "gggggggh................................................................ggggggtt", "fgfggggg................................................................gggggggt", "gfffgggg................................................................hggggggg", "gfffgggg................................................................hggggggg", "fgfffggf................................................................hggggggg", "fffggggg................................................................hggggggg", "ffgggggg................................................................gggggggg", "fffgfggg................................................................gggggggg", "ffffffgh................................................................gggggggg", "ffffffgh................................................................gggggggg", "ffffffgh................................................................gggggggr", "fgtffffh................................................................ggggggrt", "trtrfffg................................................................ggggggrt", "ttttrfff................................................................hghggrrg", "tttttrgf................................................................hhhhgrgg", "tttttgrr................................................................hhhhgggg", "ttttttgg................................................................rhhhhggg", "ttttttgg................................................................hrhhhggg", "gtttttgg................................................................hhrhhggg", "gtgggggg................................................................hhhhrggg", "gggggggg................................................................hhhghggg", "gggggggg................................................................ghgggggg", "gggggggg................................................................gggggggg", "gggggggh................................................................gggggggg", "gggghhhh................................................................ggggtggt", "gggghhhh......................rrr...r.......r...........................ggggwwww", "ggggghhh............................r.......rrrr........................ggwwwwww", "tgggghhh............................r...................................ggwwwwww", "wgggghhh................................................................ggwwwwww", "wwgggghh................................................................gwwwwwww", "wwgggghh................................................................wwwwwwww", "wwwggggg................................................................wwwwwwww", "wwwggggg................................................................wwwwwwww", "wwwwggww................................................................wwwwwwww", "wwwwgwww................................................................wwwwwwww", "wwwwgwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwww................................................................wwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"], "works": [[2674, "beadworks"], [2519, "pottery"], [2603, "emporium"], [3728, "shipyard"], [3322, "housing"], [3559, "housing"], [3795, "housing"], [3629, "housing"], [3151, "housing"]] }, "buthrotum-lake": { "rows": [], "works": [[3545, "theatre"]] } };
 
 // src/enlarge-map.js
 var land = { g: "grass", f: "field", h: "hill", t: "forest", w: "water", r: "grass" };
@@ -77871,7 +85717,7 @@ function marketNumber(w2, id2) {
 }
 var NAMED3 = Object.freeze({ "visit.go": ["to", journeyNumber], "realm.voyage": ["market", marketNumber] });
 function located(w2, c3) {
-  const plain4 = (key2) => c3 && typeof c3 === "object" ? Object.getOwnPropertyDescriptor(c3, key2)?.value : void 0, type2 = plain4("type"), rule = typeof type2 === "string" && Object.hasOwn(NAMED3, type2) ? NAMED3[type2] : null, id2 = rule && plain4(rule[0]);
+  const plain5 = (key2) => c3 && typeof c3 === "object" ? Object.getOwnPropertyDescriptor(c3, key2)?.value : void 0, type2 = plain5("type"), rule = typeof type2 === "string" && Object.hasOwn(NAMED3, type2) ? NAMED3[type2] : null, id2 = rule && plain5(rule[0]);
   if (typeof id2 !== "string") return c3;
   const n2 = rule[1](w2, id2);
   return n2 === null ? c3 : { ...c3, [rule[0]]: n2 };
@@ -78298,8 +86144,8 @@ function removableWork(w2, t) {
 }
 function buildIssue(w2, c3) {
   const d = getBuildings(w2)[c3.building], t = w2.map.tiles[c3.tile];
-  const own3 = benefaction(w2);
-  if (!own3 && (!w2.authority.construct || !w2.authority.spend)) return fail9("AUTHORITY", "Your office cannot commission public works.");
+  const own4 = benefaction(w2);
+  if (!own4 && (!w2.authority.construct || !w2.authority.spend)) return fail9("AUTHORITY", "Your office cannot commission public works.");
   if (!d?.placeable || !int9(d.days, 1, 1e3) || !Object.hasOwn(getBuildings(w2), c3.building) || !int9(c3.tile, 0, (w2?.map?.tiles.length ?? 784) - 1) || !t) return fail9("BUILDING", "Choose a valid public work and parcel.");
   if (t.owner !== "public") return fail9("OWNERSHIP", t.owner === "sacred" ? "Sacred ground cannot be appropriated." : "Purchase private land before building.");
   if (d.role === "bridge") {
@@ -78314,9 +86160,9 @@ function buildIssue(w2, c3) {
     if (era2) return fail9(era2.code, era2.message);
   }
   for (const [key2, q] of Object.entries(d.materials ?? {})) if (stock2(w2, key2) < q + (key2 === "timber" ? d.timber : key2 === "stone" ? d.stone : 0)) return fail9("RESOURCES", "Additional commodity stores cannot cover this work.");
-  const issue2 = economy.commission(own3, own3 ? family(w2).wealth : 0, w2.treasury, w2.timber, w2.stone, w2.labor, d.cost, d.timber, d.stone);
+  const issue2 = economy.commission(own4, own4 ? family(w2).wealth : 0, w2.treasury, w2.timber, w2.stone, w2.labor, d.cost, d.timber, d.stone);
   if (issue2 === 1) return fail9("FUNDS", `Out of office you build at your own cost: ${benefactionCost(d)} coins from the family purse, materials bought from the town.`);
-  if (issue2 === 2) return fail9("RESOURCES", own3 ? "The town\u2019s yards do not hold the timber and stone to sell you." : "The treasury or material stores cannot cover this work.");
+  if (issue2 === 2) return fail9("RESOURCES", own4 ? "The town\u2019s yards do not hold the timber and stone to sell you." : "The treasury or material stores cannot cover this work.");
   if (issue2 === 3) return fail9("LABOR", "Not enough available labor for another work crew.");
   return null;
 }
@@ -78693,8 +86539,8 @@ function apply2(w2, c3) {
     }
     case "build": {
       const d = getBuildings(w2)[c3.building], t = w2.map.tiles[c3.tile];
-      const own3 = benefaction(w2);
-      if (own3) {
+      const own4 = benefaction(w2);
+      if (own4) {
         const a = w2.society.actors.find((a2) => a2.id === w2.society.player);
         changeGroupWealth(w2, a.group, -benefactionCost(d));
         w2.treasury += benefactionCost(d) - d.cost;
@@ -78710,10 +86556,10 @@ function apply2(w2, c3) {
       }
       t.building = { type: c3.building, progress: 0, level: 1, condition: 100, work: 0, required: d.days * 6, started: w2.day, private: false };
       touchBuilt(w2);
-      if (newContracts(w2)) Object.assign(t.building, { priority: 0, crew: 6, funding: own3 ? "benefaction" : "municipal" });
+      if (newContracts(w2)) Object.assign(t.building, { priority: 0, crew: 6, funding: own4 ? "benefaction" : "municipal" });
       placeAnnexes(w2, d, t);
       schedule(w2, w2.day + 1, 2, "construction", { tile: t.id });
-      report2(w2, "construction", d.name + " commissioned", own3 ? `Your family pays for it: ${benefactionCost(d)} coins, pecunia sua. The town will remember the name on the inscription.` : "Materials are committed; a six-person crew begins work.");
+      report2(w2, "construction", d.name + " commissioned", own4 ? `Your family pays for it: ${benefactionCost(d)} coins, pecunia sua. The town will remember the name on the inscription.` : "Materials are committed; a six-person crew begins work.");
       refresh(w2);
       break;
     }
@@ -78807,7 +86653,7 @@ function construction(w2, e2, allocation) {
     if (!b.private) inscribe(w2, b.type, role3(w2, b.type), t.id);
     if (b.private) w2.stats.privateBuildings++;
     else w2.stats.publicBuildings++;
-    report2(w2, "construction", getBuildings(w2)[b.type].name + " completed", "This improvement now serves the community.");
+    report2(w2, "construction", getBuildings(w2)[b.type].name + " completed", b.private && b.type !== "housing" && w2.constitution ? "The boards are down, and the first customers look in." : "This improvement now serves the community.");
     refresh(w2);
     if (role3(w2, b.type) === "road") privateInvestment(w2);
   }
@@ -79020,11 +86866,16 @@ function privateInvestment(w2) {
     addStock(w2, k, -q);
     consumeCommodity(w2, k, q);
   }
-  t.building = { type: "housing", progress: 0, level: 1, condition: 100, work: 0, required: d.days * 6, started: w2.day, private: true };
+  raisePrivate(w2, t, "housing");
+  report2(w2, "population", "A private courtyard takes shape", crowded ? "Crowding and road access draw private investment. Municipal timber and stone must be bought." : "A family builds on the lot allotted to it, now that a street reaches it. It buys timber and stone from the town.");
+}
+var keptPrivately = (w2, b) => !!w2.constitution && !!b.private && Object.hasOwn(SHOPS, b.type);
+function raisePrivate(w2, t, type2) {
+  t.owner = "private";
+  t.building = { type: type2, progress: 0, level: 1, condition: 100, work: 0, required: getBuildings(w2)[type2].days * 6, started: w2.day, private: true };
   touchBuilt(w2);
   schedule(w2, w2.day + 1, 2, "construction", { tile: t.id });
   refresh(w2);
-  report2(w2, "population", "A private courtyard takes shape", crowded ? "Crowding and road access draw private investment. Municipal timber and stone must be bought." : "A family builds on the lot allotted to it, now that a street reaches it. It buys timber and stone from the town.");
 }
 function allotted(w2, starts2, lot2) {
   const f = w2.map.tiles[starts2[0]];
@@ -79034,12 +86885,7 @@ function allotted(w2, starts2, lot2) {
 }
 function settlerHouse(w2, t, crowded) {
   if (!t) return;
-  const d = getBuildings(w2).housing;
-  t.owner = "private";
-  t.building = { type: "housing", progress: 0, level: 1, condition: 100, work: 0, required: d.days * 6, started: w2.day, private: true };
-  touchBuilt(w2);
-  schedule(w2, w2.day + 1, 2, "construction", { tile: t.id });
-  refresh(w2);
+  raisePrivate(w2, t, "housing");
   report2(w2, "population", "A settler builds", crowded ? "The lodgings are full. A family puts up walls of clay and timber on the lot that was drawn for it." : "A family puts up a first house on the lot that was drawn for it, with timber it has cut itself.");
 }
 function resources(w2) {
@@ -79073,7 +86919,7 @@ function addDecision(w2, kind3, title2, text6, choices, days2 = 90) {
   schedule(w2, d.expires, 6, "decisionExpire", { id: d.id });
   report2(w2, "politics", title2, text6, "significant");
 }
-var choice3 = (id2, label, description) => ({ id: id2, label, description });
+var choice4 = (id2, label, description) => ({ id: id2, label, description });
 function expireDecision(w2, id2) {
   const d = w2.decisions.find((d2) => d2.id === id2);
   if (!d || d.expires > w2.day) return;
@@ -79103,12 +86949,12 @@ function petitions(w2) {
   const pressure = district2 ? w2.logistics?.deposits.some((d) => d.commodity === "timber" && d.capacity > 0 && d.remaining * 4 < d.capacity) : w2.deposits.timber < 1e3;
   for (const d of [...w2.decisions]) if (d.expires <= w2.day) expireDecision(w2, d.id);
   if (w2.cohorts[0].debt > 150) addDecision(w2, "debt", "A plea from indebted households", "Laboring families report rising debts. Their grain needs and ability to pay are not the same.", [
-    choice3("relief", "Fund debt relief \xB7 180 coins", "Pay creditors, reduce poor households\u2019 debt by up to 180 and restore common support; landed patrons resent intervention."),
-    choice3("defer", "Leave contracts untouched", "No public cost; common households lose support and debts continue.")
+    choice4("relief", "Fund debt relief \xB7 180 coins", "Pay creditors, reduce poor households\u2019 debt by up to 180 and restore common support; landed patrons resent intervention."),
+    choice4("defer", "Leave contracts untouched", "No public cost; common households lose support and debts continue.")
   ]);
   if ((!district2 || !w2.ration) && (settlementLevel(w2) >= 6 ? w2.weather === "dry" : w2.harvestForecast < 85)) addDecision(w2, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", [
-    choice3("ration", "Open the civic ration", "Monthly grain distributions use the actual public reserve."),
-    choice3("watch", "Watch the stores", "Keep the reserve intact; households must continue to purchase their own grain.")
+    choice4("ration", "Open the civic ration", "Monthly grain distributions use the actual public reserve."),
+    choice4("watch", "Watch the stores", "Keep the reserve intact; households must continue to purchase their own grain.")
   ]);
   if (feastDue && w2.day - w2.lastFestival >= 180 && complete2(w2, "temple")) addDecision(
     w2,
@@ -79116,17 +86962,17 @@ function petitions(w2) {
     district2 ? year3 % 2 ? "The last sheaf" : "A feast before reaping" : "A feast for the community",
     district2 ? year3 % 2 ? "With the sheaves in, the reapers ask to share a table with the families who hired them." : "The priests ask for bread and three days of games. Can the stores spare it before harvest?" : "The priesthood asks for a civic gathering with shared food and visiting neighbors.",
     [
-      choice3("fund", "Fund the feast \xB7 100 coins, 120 grain", "Three days away from work, food distributed and improved regional ties."),
-      choice3("postpone", "Postpone this season", "Preserve resources; the priesthood loses some confidence.")
+      choice4("fund", "Fund the feast \xB7 100 coins, 120 grain", "Three days away from work, food distributed and improved regional ties."),
+      choice4("postpone", "Postpone this season", "Preserve resources; the priesthood loses some confidence.")
     ]
   );
   if ((w2.pasture < 60 || pressure) && (!district2 || !w2.conserve)) addDecision(w2, "woodland", "Commons under pressure", "Woodcutters and herders are drawing down the same landscape.", [
-    choice3("protect", "Protect woodland and grazing", "Slower timber extraction, faster woodland and pasture recovery."),
-    choice3("work", "Keep existing access", "Protect current output, but do not arrest ecological depletion.")
+    choice4("protect", "Protect woodland and grazing", "Slower timber extraction, faster woodland and pasture recovery."),
+    choice4("work", "Keep existing access", "Protect current output, but do not arrest ecological depletion.")
   ]);
   if (w2.population > w2.housing * 95 / 100) addDecision(w2, "crowding", "Room for new households", "Households are crowded. Private builders need serviced land, materials and capital.", [
-    choice3("credit", "Offer a building credit \xB7 120 coins", "A public grant to prospective private builders; road access remains necessary."),
-    choice3("wait", "Let owners invest", "No public expenditure; building remains autonomous.")
+    choice4("credit", "Offer a building credit \xB7 120 coins", "A public grant to prospective private builders; road access remains necessary."),
+    choice4("wait", "Let owners invest", "No public expenditure; building remains autonomous.")
   ]);
 }
 function decisionIssue(w2, d, c3) {
@@ -79269,8 +87115,8 @@ function boundary(w2) {
     const title2 = recorded ? "Fregellae\u2019s recorded pledge, 209 BCE" : w2.constitution ? "Rome calls for men" : "A recruitment demand from Rome";
     const text6 = recorded ? "Livy 27.9\u201310 places Fregellae among the eighteen Latin colonies continuing support; Marcus Sextilius speaks for them. This campaign lets the community administer that obligation. The request\u2019s 90th game day, 200-grain contribution and 180-day service are authored; choosing exemption creates a local departure from the recorded pledge." : w2.constitution ? "The consuls have written how many men they want. They take 200 measures for the march and are away for half a year. Until the number is made up the " + w2.neighbors[id2].name + " road is kept for the army." : "Regional military preparations restrict the " + w2.neighbors[id2].name + " road. The town must supply men and grain or negotiate an expensive exemption.";
     addDecision(w2, "levy", title2, text6, [
-      choice3("accept", "Supply the dilectus \xB7 200 grain", republicanGovernance(w2) ? "Dispatch a registered eligible contingent; its local labor returns after 180 game days." : "Lose one fifth of the available labor force for 180 days."),
-      choice3("refuse", "Negotiate exemption \xB7 200 coins", "Avoid labor loss; council confidence and regional trust suffer.")
+      choice4("accept", "Supply the dilectus \xB7 200 grain", republicanGovernance(w2) ? "Dispatch a registered eligible contingent; its local labor returns after 180 game days." : "Lose one fifth of the available labor force for 180 days."),
+      choice4("refuse", "Negotiate exemption \xB7 200 coins", "Avoid labor loss; council confidence and regional trust suffer.")
     ], 45);
   }
   schedule(w2, w2.day + (w2.historyMode === "chronology" ? 720 : 660 + roll(w2, "boundary-interval", w2.day, 121)), 0, "boundary");
@@ -79352,7 +87198,7 @@ function month2(w2, regionalEconomy = true) {
   refresh(w2);
   privateInvestment(w2);
   petitions(w2);
-  if (w2.living) monthlyLiving(w2, { report: (...a) => report2(w2, ...a), refresh: () => refresh(w2), addDecision: (...a) => addDecision(w2, ...a), choice: choice3 });
+  if (w2.living) monthlyLiving(w2, { report: (...a) => report2(w2, ...a), refresh: () => refresh(w2), addDecision: (...a) => addDecision(w2, ...a), choice: choice4 });
   else if (w2.day % 90 === 0 && w2.cohorts[0].food >= 85 && w2.population + 3 < w2.housing && w2.health >= 70) {
     w2.cohorts[0].count += 2;
     w2.cohorts[2].count++;
@@ -79462,7 +87308,7 @@ function afterCivic(w2) {
   constructionReservations.delete(w2);
   inspectionDays.delete(w2);
   if (governed(w2)) {
-    if (w2.living) chronicle(w2, { report: (...a) => report2(w2, ...a), refresh: () => refresh(w2), addDecision: (...a) => addDecision(w2, ...a), choice: choice3 });
+    if (w2.living) chronicle(w2, { report: (...a) => report2(w2, ...a), refresh: () => refresh(w2), addDecision: (...a) => addDecision(w2, ...a), choice: choice4 });
     polityDay(w2, polityBase(w2));
     syncHomes(w2);
   }
@@ -79544,7 +87390,7 @@ function advance(w2, days2 = 1, options2 = {}) {
           inspectionDays.delete(w2);
           return (governed(w2) ? 1 : 0) | (w2.living ? 2 : 0);
         },
-        chronicle: () => chronicle(w2, { ...base2, addDecision: (...a) => addDecision(w2, ...a), choice: choice3 }),
+        chronicle: () => chronicle(w2, { ...base2, addDecision: (...a) => addDecision(w2, ...a), choice: choice4 }),
         polity: () => polityDay(w2, base2)
       });
     } else while (w2.day < target) {
@@ -79614,10 +87460,10 @@ function validateSchema(w2) {
         requireState2(["work", "required", "started", "private"].every((k) => Object.hasOwn(b, k)), "project fields");
         requireState2(int9(b.required, 1, 1e4) && b.required === getBuildings(w2)[b.type].days * 6 && int9(b.work, 0, b.required + 6) && int9(b.started, 0, w2.day) && typeof b.private === "boolean", "project accounting");
         requireState2(b.progress === Math.min(100, Math.floor(b.work * 100 / b.required)), "project progress");
-        requireState2(b.private && t.owner === "private" && ["housing", "producer"].includes(role3(w2, b.type)) || !b.private && t.owner === "public" && getBuildings(w2)[b.type].placeable, "project ownership");
+        requireState2(b.private && t.owner === "private" && ["housing", "producer"].includes(role3(w2, b.type)) || keptPrivately(w2, b) || !b.private && t.owner === "public" && getBuildings(w2)[b.type].placeable, "project ownership");
       }
       if (["priority", "crew", "funding"].some((k) => Object.hasOwn(b, k))) requireState2(newContracts(w2) && project2 && !b.private && int9(b.priority, 0, 10) && int9(b.crew, 0, 24) && ["municipal", "benefaction"].includes(b.funding), "project controls/funding");
-      requireState2(t.owner !== "private" || ["housing", "farm", "producer"].includes(role3(w2, b.type)), "public work on private property");
+      requireState2(t.owner !== "private" || ["housing", "farm", "producer"].includes(role3(w2, b.type)) || keptPrivately(w2, b), "public work on private property");
       requireState2(t.owner !== "sacred" || role3(w2, b.type) === "temple", "sacred use");
     }
   }
@@ -79850,12 +87696,12 @@ function validateSnapshot(w2, baseline) {
   validateCivic(w2, requireState2, int9, record6, baseline);
   validatePeers(w2, requireState2, record6);
   validatePolity(w2, requireState2, record6);
-  let promised2 = baseline ? w2.promise?.pledge : w2.origin?.state?.promise?.pledge;
+  let promised3 = baseline ? w2.promise?.pledge : w2.origin?.state?.promise?.pledge;
   for (const entry2 of w2.journal) if (entry2.command.type === "promise") {
-    requireState2(!promised2 && entry2.day < promiseDeadline(w2), "promise already made or too late");
-    promised2 = entry2.command.choice;
+    requireState2(!promised3 && entry2.day < promiseDeadline(w2), "promise already made or too late");
+    promised3 = entry2.command.choice;
   }
-  requireState2(promised2 === w2.promise?.pledge, "promise and journal disagree");
+  requireState2(promised3 === w2.promise?.pledge, "promise and journal disagree");
   if (w2.origin) {
     record6(w2.origin, "state");
     const s = w2.origin.state;
@@ -79915,7 +87761,7 @@ function loadWorld(text6) {
   deepFreeze2(e2.state.content);
   return e2.state;
 }
-connect({ validate: validateOrder, apply: apply2, decisionIssue: (w2, d, id2) => decisionIssue(w2, d, id2), resolveDecision: (w2, d, id2) => resolveDecision(w2, d, id2), romeDays: romeTravelDays });
+connect({ validate: validateOrder, apply: apply2, raise: (w2, id2, type2) => raisePrivate(w2, w2.map.tiles[id2], type2), decisionIssue: (w2, d, id2) => decisionIssue(w2, d, id2), resolveDecision: (w2, d, id2) => resolveDecision(w2, d, id2), romeDays: romeTravelDays });
 
 // src/network.js
 var NETWORK_COMPATIBILITY = Object.freeze({ protocol: 1, version: VERSION, contentHash: CONTENT_HASH });

@@ -4,8 +4,11 @@
 // season (149), the yield of a flock (150), and the working of oil (64-67). Quantities and prices are game values.
 import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
-import { HOUSE, YEAR, fit, personOf, placeIn, you } from './state.js';
+import { HOUSE, YEAR, fit, personOf, placeIn, yearNow, you } from './state.js';
 import { changeTie, feeling, owe, tie } from './people.js';
+import { SHOPS, chance, openShop, rentFor, shopAt } from './shops.js';
+import { TRADERS } from '../private-trade.js';
+import { getBuildings } from '../content.js';
 
 /** Days of the farmer's year, counted from 1 March: shearing, the sale of last year's wine and oil, the vintage, the pasture let, the olives, the dear months. */
 export const DATES = Object.freeze({ shear: 50, cellar: 64, vintage: 212, pasture: 184, olives: 276, dear: 320 });
@@ -22,6 +25,13 @@ export const PRESS = 90, EWES = 20, FLOCK = 80, SHOP = 100, LOANS = Object.freez
 /** Simple interest for a year, in the hundred. A twelfth of the capital was the old legal ceiling (Tacitus, Annals 6.16; its meaning is disputed). */
 const INTEREST = 12;
 export const TRADES = Object.freeze({ bakery: 'a bakery', cloth: 'a cloth shop', metal: 'a metalworker’s shop', wine: 'a wine shop' });
+/** Before the war with Perseus nobody at Rome baked for a living; there were mills (Pliny 18.107). */
+const FIRST_BAKERS = 171;
+export const tradeName = (w, trade) => trade === 'bakery' && yearNow(w) > FIRST_BAKERS ? 'a flour mill' : TRADES[trade];
+/** What one of your people keeps: a shop on a plot of its own, or the front room of a house. */
+export const shopName = (w, s) => s.tile === null ? tradeName(w, s.trade) : SHOPS[s.trade].a;
+/** An order for a shop on a plot of its own names the trade behind this word. */
+export const PLOT = 'plot:';
 export const newEstate = () => ({ uses: { grain: 'sell', vines: 'sell', olives: 'sell', flock: 'let' }, store: { grain: 0, wine: 0, oil: 0 }, press: false, ewes: 0, loans: [], shops: [], book: [] });
 
 const book = (w, text, coins) => { const b = w.constitution.estate.book; b.push({ day: w.day, text, coins }); if (b.length > 14) b.shift(); };
@@ -55,8 +65,12 @@ export function estateDay(w, ctx) {
 }
 /** Your freed people pay in what they agreed: a third of what the shop makes. A capable one makes more, and grows rich on the rest. */
 function shopsMonth(w) {
-  const e = w.constitution.estate; e.shops = e.shops.filter(s => personOf(w, s.person));
-  for (const s of e.shops) { const p = personOf(w, s.person), made = 6 + Math.floor((p.skills.trade + tie(p, HOUSE) / 2) / 12); s.worth = Math.min(5000, s.worth + made); s.due += Math.floor(made / 3) + 1; }
+  const e = w.constitution.estate; e.shops = e.shops.filter(s => personOf(w, s.person) && (s.tile === null || shopAt(w, s.tile)));
+  for (const s of e.shops) {
+    const p = personOf(w, s.person), ability = Math.floor((p.skills.trade + tie(p, HOUSE) / 2) / 12), shop = s.tile === null ? null : shopAt(w, s.tile);
+    // A shop on its own plot brings what is really bought there; the front room of a house, what such rooms bring.
+    const made = !shop ? 6 + ability : shop.net > 0 && w.map.tiles[s.tile].building.progress === 100 ? shop.net + Math.floor(ability / 2) : 0; if (!made) continue; s.worth = Math.min(5000, s.worth + made); s.due += Math.floor(made / 3) + 1;
+  }
 }
 /** The lender wants his money: it is paid, or what was pledged goes to him. */
 function callIn(w, l, ctx) {
@@ -76,13 +90,13 @@ export const ESTATE_ORDER = {
   syntax: (c, keys, text) => keys(c, 4) && ESTATE_ACTS.includes(c.act) && text(c.what) && typeof c.person === 'string' && c.person.length < 20,
   parts: (w, c) => ['borrow', 'shop'].includes(c.act) ? 1 : 0,
   issue(w, c, no, purse) {
-    const e = w.constitution.estate;
+    const e = w.constitution.estate, plot = c.act === 'shop' && c.what.startsWith(PLOT) ? chance(w, c.what.slice(PLOT.length)) : null;
     switch (c.act) {
       case 'use': { const [kind, use] = c.what.split(':'), u = USES[kind]; return !u || !Object.hasOwn(u.list, use ?? '') ? no('MALFORMED', 'Nobody does that with it.') : e.uses[kind] === use ? no('BLOCKED', 'That is the instruction already.') : use === 'press' && !e.press ? no('BLOCKED', 'You have no press.') : use === 'keep' && !e.ewes ? no('BLOCKED', 'You have no ewes.') : null; }
       case 'press': return e.press ? no('BLOCKED', 'The press stands already.') : purse.wealth < PRESS ? no('OVER_BUDGET', `A press, vats and jars cost ${tally(PRESS, 'coins')}.`) : null;
       case 'ewes': return e.ewes ? no('BLOCKED', 'You have a flock.') : purse.wealth < FLOCK ? no('OVER_BUDGET', `${EWES} ewes and two dogs cost ${tally(FLOCK, 'coins')}.`) : null;
       case 'borrow': return !lenders(w).some(p => p.id === c.person) ? no('NOT_ASKED', 'He will not lend to you.') : !LOANS.includes(+c.what) ? no('MALFORMED', 'Nobody lends that sum.') : !freeField(w) ? no('BLOCKED', 'You have no field left to pledge.') : null;
-      case 'shop': return !keepers(w).some(p => p.id === c.person) ? no('NOT_ASKED', 'That person cannot take a shop for you.') : !Object.hasOwn(TRADES, c.what) ? no('MALFORMED', 'There is no such trade.') : e.shops.length > 3 ? no('BLOCKED', 'Four shops are as many as you can watch.') : purse.wealth < SHOP ? no('OVER_BUDGET', `The stock costs ${tally(SHOP, 'coins')}.`) : null;
+      case 'shop': return !keepers(w).some(p => p.id === c.person) ? no('NOT_ASKED', 'That person cannot take a shop for you.') : c.what.startsWith(PLOT) && !plot ? no('BLOCKED', 'There is no plot for it, or nobody goes without it.') : !plot && !Object.hasOwn(TRADES, c.what) ? no('MALFORMED', 'There is no such trade.') : e.shops.length > 3 ? no('BLOCKED', 'Four shops are as many as you can watch.') : purse.wealth < (plot?.coins ?? SHOP) ? no('OVER_BUDGET', plot ? `The building and the stock cost ${tally(plot.coins, 'coins')}.` : `The stock costs ${tally(SHOP, 'coins')}.`) : null;
       default: return e.shops.some(s => s.person === c.person && s.due > 0) ? null : no('BLOCKED', 'Nothing is due.');
     }
   },
@@ -93,8 +107,12 @@ export const ESTATE_ORDER = {
       case 'press': ctx.pay(w, PRESS); e.press = true; book(w, 'A press and vats', -PRESS); ctx.report('agriculture', 'A press for the farm', 'Beam, stone, vats and jars. Say now which crop it is for.'); break;
       case 'ewes': ctx.pay(w, FLOCK); e.ewes = EWES; e.uses.flock = 'keep'; book(w, `${EWES} ewes bought`, -FLOCK); ctx.report('agriculture', 'A flock of your own', `${EWES} ewes, bought with the usual warranty that they are sound (Varro 2.2.6).`); break;
       case 'borrow': { const { d, i } = freeField(w), coins = +c.what; ctx.pay(w, -coins); e.loans.push({ person: p.id, coins, from: w.day, due: w.day + 2 * YEAR, district: d.id, field: i }); book(w, `Borrowed from ${p.name}`, coins); ctx.report('economy', `${p.name} lends you ${tally(coins, 'coins')}`, `For two years, at ${INTEREST} in the hundred. A field in ${placeIn(d.name)} is pledged for it, and witnesses have seen the stones.`, 'significant'); break; }
-      case 'shop': { ctx.pay(w, SHOP); e.shops.push({ person: p.id, trade: c.what, since: w.day, worth: SHOP, due: 0 }); if (!w.obligations.some(o => o.settled === null && o.debtor === p.id && o.creditor === you(w))) owe(w, p.id, you(w), 'support', { open: true }); changeTie(p, HOUSE, 10); book(w, `Stock for ${TRADES[c.what]}`, -SHOP); ctx.report('economy', `${p.name} opens ${TRADES[c.what]}`, 'Your money, and somebody else’s name over the door. A third of what it makes is yours.', 'significant'); break; }
-      default: { const s = e.shops.find(x => x.person === c.person), coins = s.due; s.due = 0; ctx.pay(w, -coins); book(w, `From ${p.name}’s shop`, coins); ctx.report('economy', `${p.name} pays in`, `${tally(coins, 'coins')} from ${TRADES[s.trade]}. It is worth ${s.worth} now, and ${p.sex === 'f' ? 'she is' : 'he is'} ${feeling(tie(p, HOUSE))}.`); }
+      case 'shop': {
+        const plot = c.what.startsWith(PLOT) ? chance(w, c.what.slice(PLOT.length)) : null, coins = plot?.coins ?? SHOP, s = { person: p.id, trade: plot?.type ?? c.what, since: w.day, worth: coins, due: 0, tile: plot?.tile ?? null };
+        if (plot) openShop(w, { type: plot.type, tile: plot.tile, stands: 'freed', person: p.id, name: p.name, rent: rentFor(w) }, () => ctx.pay(w, coins), ctx); else ctx.pay(w, SHOP);
+        e.shops.push(s); if (!w.obligations.some(o => o.settled === null && o.debtor === p.id && o.creditor === you(w))) owe(w, p.id, you(w), 'support', { open: true }); changeTie(p, HOUSE, 10); book(w, plot ? `For ${shopName(w, s)}` : `Stock for ${shopName(w, s)}`, -coins); ctx.report('economy', `${p.name} opens ${shopName(w, s)}`, `Your money, and somebody else’s name over the door. A third of what it makes is yours.${plot ? ` The builders need about ${tally(getBuildings(w)[plot.type].days, 'days')}.` : ''}`, 'significant'); break;
+      }
+      default: { const s = e.shops.find(x => x.person === c.person), coins = s.due; s.due = 0; if (s.tile !== null) w.cohorts[TRADERS].wealth -= Math.min(w.cohorts[TRADERS].wealth, coins); ctx.pay(w, -coins); book(w, `From ${p.name}’s shop`, coins); ctx.report('economy', `${p.name} pays in`, `${tally(coins, 'coins')} from ${shopName(w, s)}. It is worth ${s.worth} now, and ${p.sex === 'f' ? 'she is' : 'he is'} ${feeling(tie(p, HOUSE))}.`); }
     }
   },
 };
@@ -108,5 +126,5 @@ export function validateEstate(w, must, record, int) {
   must(Object.entries(USES).every(([k, u]) => Object.hasOwn(u.list, e.uses[k])) && Object.values(e.store).every(n => int(n, 0, 1e6)) && int(e.ewes, 0, 200) && typeof e.press === 'boolean', 'estate book');
   must(e.loans.length <= 16 && e.shops.length <= 4 && e.book.length <= 14, 'estate bounds');
   for (const l of e.loans) { record(l, 'person coins from due district field'); must(LOANS.includes(l.coins) && int(l.from, 0, w.day) && int(l.due, l.from, 1e9), 'pledge'); }
-  for (const s of e.shops) { record(s, 'person trade since worth due'); must(Object.hasOwn(TRADES, s.trade) && int(s.worth, 0, 5000) && int(s.due, 0, 1e6), 'shop'); }
+  for (const s of e.shops) { record(s, 'person trade since worth due tile'); must((s.tile === null ? Object.hasOwn(TRADES, s.trade) : Object.hasOwn(SHOPS, s.trade) && int(s.tile, 0, w.map.tiles.length - 1)) && int(s.worth, 0, 5000) && int(s.due, 0, 1e6), 'shop'); }
 }

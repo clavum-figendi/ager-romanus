@@ -3,6 +3,7 @@ import {atWork,civicCore} from './civic-engine.js';
 import {agree} from './number-words.js';
 import { roofState, waterState } from './river.js';
 import {governed,connect,completePolity,wordKept,beginPolity,polityDay,scaleTown,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
+import {SHOPS} from './polity/shops.js';
 import {romeTravelDays} from './republican-governance.js';
 import {prepareGround} from './polity/ground.js';
 import {lotsOpen,watered} from './polity/regard.js';
@@ -664,7 +665,7 @@ function construction(w,e,allocation) {
   if(['road','bridge'].includes(role(w,b.type))) {t.road=true;t.building=null;touchBuilt(w);}
   if(!b.private)inscribe(w,b.type,role(w,b.type),t.id);
   if(b.private) w.stats.privateBuildings++;else w.stats.publicBuildings++;
-  report(w,'construction',getBuildings(w)[b.type].name+' completed','This improvement now serves the community.');refresh(w);
+  report(w,'construction',getBuildings(w)[b.type].name+' completed',b.private&&b.type!=='housing'&&w.constitution?'The boards are down, and the first customers look in.':'This improvement now serves the community.');refresh(w);
   if(role(w,b.type)==='road') privateInvestment(w);
  }
 }
@@ -826,9 +827,15 @@ function privateInvestment(w) {
  const t=ready,d=getBuildings(w).housing;if(!t||!int(d.days,1,1000)||!w.peers&&(!w.authority.spend||!w.authority.trade)||w.cohorts[3].wealth<d.cost||w.timber<d.timber||w.stone<d.stone||Object.entries(d.materials??{}).some(([k,q])=>stock(w,k)<q+(k==='timber'?d.timber:k==='stone'?d.stone:0))||d.terrain&&d.terrain!==t.terrain||d.adjacentTerrain&&!adjacent(w,t).some(n=>n.terrain===d.adjacentTerrain)) return;
  w.timber-=d.timber;w.stone-=d.stone;consumeCommodity(w,'timber',d.timber);consumeCommodity(w,'stone',d.stone);w.cohorts[3].wealth-=d.cost;w.treasury+=d.cost;w.stats.privateMaterialSales+=d.cost;
  for(const [k,q] of Object.entries(d.materials??{})){addStock(w,k,-q);consumeCommodity(w,k,q);}
- t.building={type:'housing',progress:0,level:1,condition:100,work:0,required:d.days*6,started:w.day,private:true};touchBuilt(w);
- schedule(w,w.day+1,2,'construction',{tile:t.id});refresh(w);
+ raisePrivate(w,t,'housing');
  report(w,'population','A private courtyard takes shape',crowded?'Crowding and road access draw private investment. Municipal timber and stone must be bought.':'A family builds on the lot allotted to it, now that a street reaches it. It buys timber and stone from the town.');
+}
+/** Under a constitution townspeople keep taverns, bakeries and schoolrooms of their own. */
+const keptPrivately=(w,b)=>!!w.constitution&&!!b.private&&Object.hasOwn(SHOPS,b.type);
+/** Somebody builds for himself: the parcel is his, and the builders begin tomorrow. */
+function raisePrivate(w,t,type) {
+ t.owner='private';t.building={type,progress:0,level:1,condition:100,work:0,required:getBuildings(w)[type].days*6,started:w.day,private:true};touchBuilt(w);
+ schedule(w,w.day+1,2,'construction',{tile:t.id});refresh(w);
 }
 /** The lot nearest the forum that nobody uses: town land given to a settler, a parcel at a time. */
 function allotted(w,starts,lot){
@@ -839,8 +846,7 @@ function allotted(w,starts,lot){
 }
 function settlerHouse(w,t,crowded){
  if(!t)return;
- const d=getBuildings(w).housing;t.owner='private';t.building={type:'housing',progress:0,level:1,condition:100,work:0,required:d.days*6,started:w.day,private:true};touchBuilt(w);
- schedule(w,w.day+1,2,'construction',{tile:t.id});refresh(w);
+ raisePrivate(w,t,'housing');
  report(w,'population','A settler builds',crowded?'The lodgings are full. A family puts up walls of clay and timber on the lot that was drawn for it.':'A family puts up a first house on the lot that was drawn for it, with timber it has cut itself.');
 }
 function resources(w) {monthlyLogistics(w,societyContext(w));}
@@ -1220,10 +1226,10 @@ function validateSchema(w) {
     requireState(['work','required','started','private'].every(k=>Object.hasOwn(b,k)),'project fields');
     requireState(int(b.required,1,10000)&&b.required===getBuildings(w)[b.type].days*6&&int(b.work,0,b.required+6)&&int(b.started,0,w.day)&&typeof b.private==='boolean','project accounting');
     requireState(b.progress===Math.min(100,Math.floor(b.work*100/b.required)),'project progress');
-    requireState((b.private&&t.owner==='private'&&['housing','producer'].includes(role(w,b.type)))||(!b.private&&t.owner==='public'&&getBuildings(w)[b.type].placeable),'project ownership');
+    requireState((b.private&&t.owner==='private'&&['housing','producer'].includes(role(w,b.type))||keptPrivately(w,b))||(!b.private&&t.owner==='public'&&getBuildings(w)[b.type].placeable),'project ownership');
     }
     if(['priority','crew','funding'].some(k=>Object.hasOwn(b,k)))requireState(newContracts(w)&&project&&!b.private&&int(b.priority,0,10)&&int(b.crew,0,24)&&['municipal','benefaction'].includes(b.funding),'project controls/funding');
-   requireState(t.owner!=='private'||['housing','farm','producer'].includes(role(w,b.type)),'public work on private property');
+   requireState(t.owner!=='private'||['housing','farm','producer'].includes(role(w,b.type))||keptPrivately(w,b),'public work on private property');
    requireState(t.owner!=='sacred'||role(w,b.type)==='temple','sacred use');
   }
  }
@@ -1437,7 +1443,7 @@ export function loadWorld(text) {
 validateWorld(e.state);deepFreeze(e.state.content);return e.state;
 }
 // The government borrows the simulation's own checks and hands, so that nobody has rules of his own.
-connect({validate:validateOrder,apply,decisionIssue:(w,d,id)=>decisionIssue(w,d,id),resolveDecision:(w,d,id)=>resolveDecision(w,d,id),romeDays:romeTravelDays});
+connect({validate:validateOrder,apply,raise:(w,id,type)=>raisePrivate(w,w.map.tiles[id],type),decisionIssue:(w,d,id)=>decisionIssue(w,d,id),resolveDecision:(w,d,id)=>resolveDecision(w,d,id),romeDays:romeTravelDays});
 export function exportReplay(w) {
  validateWorld(w);replayBudget(w.day,w.journal);
  const data={format:'ager-romanus-replay',version:VERSION,contentHash:w.contentHash,content:w.content,seed:w.seed,options:w.options,day:w.day,journal:w.journal,origin:w.origin??null,finalHash:stateHash(w)};

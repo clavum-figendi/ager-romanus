@@ -10,7 +10,7 @@ import { days, none, order } from './polity-ui-kit.js';
 import { left } from './polity/decrees.js';
 import { YEAR } from './polity/state.js';
 import { INTERESTS } from './polity/people.js';
-import { PURPOSES, purposeOfWork } from './polity/purposes.js';
+import { PURPOSES, purposeOfWork, worksOf } from './polity/purposes.js';
 import { mendCost, mendDays, mendable, sites, street } from './polity/plans.js';
 import { harvestDay } from './polity/fields.js';
 
@@ -46,12 +46,14 @@ function repair(w, d, t) {
 /** What the engineer lays before you for a decree that you carry out yourself. */
 export function plans(w, d) {
   if (d.mend) return `<p>The mason is at work on the ${e(getBuildings(w)[w.map.tiles[d.mend.tile].building?.type]?.name.toLowerCase() ?? 'building')}. He needs ${days(Math.max(1, d.mend.until - w.day))} more.</p>`;
-  const { works } = PURPOSES[d.terms.purpose], cards = [];
+  const works = worksOf(w, d.terms.purpose), { place } = d.terms, cards = [];
   if (d.terms.purpose === 'streets') {
     const plots = street(w); if (!plots.length) return none('Every house has a street to the forum.');
     cards.push(card('A street to the nearest house without one', [['Ground', 'The town’s own'], ['Length', plots.length === 1 ? 'One plot' : `${tally(n(plots.length), 'plots')}`], ['Hands', 'Laid by those who owe the town their days'], ['Thanks', e(thanks(w, 'road', 'streets'))]], order(w, { type: 'polity.carry', decree: d.id, quantity: 0 }, 'Lay it', { hint: 'One part of the day' })));
   } else {
-    cards.push(...sites(w, works, left(d).coins).map(s => newWork(w, d, s)).filter(Boolean).slice(0, 2));
+    // First what was voted for a plot; the yards decree then has no other choice.
+    const voted = place && newWork(w, d, { building: place.building, plots: [place] }); if (voted) cards.push(voted);
+    else if (!place || PURPOSES[d.terms.purpose].works) cards.push(...sites(w, works, left(d).coins).map(s => newWork(w, d, s)).filter(Boolean).slice(0, 2));
     const worn = mendable(w, works); if (worn && mendCost(w, worn) <= left(d).coins) cards.push(repair(w, d, worn));
   }
   return `<div class="pl-plans"><h4>The engineer’s plan</h4>${cards.length ? cards.join('') : none('He has found no site that this money would pay for.')}<p class="fine-print">Or choose the work and the site yourself on the map.</p></div>`;

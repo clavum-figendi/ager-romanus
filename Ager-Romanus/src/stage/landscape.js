@@ -1,7 +1,7 @@
 // What a stage needs to know of the town it stands outside: how high the country rises, and whether the sea is near.
 import { mannersOf } from '../local-life.js';
 
-const HIGH = { 'alba-fucens': 1, agyrium: .85, corinth: .8, tarraco: .5, narbo: .3, cosa: .45, sinope: .6, lugdunum: .5, brundisium: .12, ostia: .22, aquileia: .15, placentia: .18, carthage: .35 };
+const HIGH = { 'alba-fucens': 1, agyrium: .85, corinth: .8, tarraco: .5, narbo: .3, cosa: .45, sinope: .6, lugdunum: .5, brundisium: .12, ostia: .22, aquileia: .15, placentia: .18, carthage: .35, luna: .3, copia: .15, turris: .2, buthrotum: .45, aleria: .3 };
 const INLAND = /alba|agyrium|fregellae|placentia|lugdunum|generated/;
 export const landscapeOf = w => {
   const id = w.geography?.placeId ?? w.options.scenario;

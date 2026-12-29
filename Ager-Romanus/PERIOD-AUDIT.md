@@ -1,5 +1,19 @@
 # Ager Romanus · Period audit
 
+## Shops of the townspeople (5.1)
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| The town lets plots for shops and has a rent | The shops round the forum of Rome were the state’s and were let: Livy 26.27, 27.11; Cato bought four for the public in 184 (39.44), and the censors of 179 sold those round their fish market (40.51); in 174 the censors spent money of Calatia and Auximum on shops round their fora (41.27). | Attested for Rome and those two towns; inferred for others. The sum is invented. |
+| A freedman or a slave keeps the shop, with somebody else’s money | *Digest* 14.3 on the *institor*, the manager of a shop, often a slave; Cato lent through a freedman (Plutarch, *Cato* 21.6). | The arrangement is attested, chiefly in later law. Names and proportions are invented. |
+| Kilns stand away from the houses | The charter of Urso, chapter 76, forbids large tile works in the town. | Attested for Urso, 44 BCE; borrowed for earlier towns. The distance in parcels is invented. |
+| Shops in the front rooms of houses | The House of Diana at Cosa has two, open to the forum, of the second century; the excavators think that one may have sold wine (Fentress, *Cosa V*). | Attested. |
+| Few fine houses, most of them by the forum | At Cosa the larger houses stood on the forum and the main processional streets. | The pattern is attested, one house in four is invented. |
+| No bakers before 171 BCE | Pliny 18.107. | Attested for Rome. Mills are older. |
+| No olives on the Po and at Lugdunum, hardly any vines at Lugdunum | The climatic limit of the olive; wine went up into Gaul in jars (Diodorus 5.26). | Inferred. Vines on the Po are attested (Polybius 2.15). |
+
+Who opens what, all prices, distances, the number of shops for a population and the month in which one is shut are game values.
+
 ## Under your seal
 
 **Attested in their own settings.** I checked the following Latin passages in The Latin Library. These are paraphrases.
@@ -309,6 +323,23 @@ The towns differ by what is known of each or, where little is, by what is known 
 | The play | Cicero, *Brutus* 72: Livius Andronicus staged the first Latin play in 240 BCE. | Plays are offered from 240 onwards, in every town at once. The scenes are pastiche, not a surviving text. |
 | The speech | *Rhetorica ad Herennium* 1.4 (parts), 3.19–27 (voice and gesture). Cicero, *For Flaccus* 15–16: Romans listened standing. | Division is folded into the narrative. The handbook is of the 80s BCE and written for Rome. That a colony's magistrate held a contio in this form is a reconstruction. The crowd includes women, whose presence at such meetings is debated. |
 | Paved streets | Livy 41.27: contracts of 174 BCE for flint paving in the city and gravel outside it. | Used as one date for all towns. |
+
+## Gladiators, knucklebones, flashing fingers (5.2)
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| Gladiators at funerals, in the forum | Three pairs for Brutus Pera in 264 BCE (summary of Livy 16; Valerius Maximus 2.4.7); 22 pairs in 216 (Livy 23.30); 74 men in 174 (Livy 41.28). | Three pairs on strewn sand between benches of wood. The forum is a type, like the others. |
+| The Samnite | Livy 9.40: a long shield, one greave on the left leg, a crested helmet; the Campanians armed their gladiators so. | Slow and hard to open. |
+| The Gaul | Polybius 2.30 and 2.33 on Gallic swords that only cut and bend at the first blow. | A long reach, useless close in, and the blade may bend on a shield. Finds make many doubt that they bent, and the game says so. |
+| The Thracian | Cicero, *Philippics* 6.13 and 7.17. | The small shield, two greaves and curved blade are mostly known from later pictures. |
+| Release | Cicero, *Tusculan Disputations* 2.41; Livy 41.20 (some shows until a wound, some without mercy); Gaius 3.146 (a man who does not come back is paid for, second century CE). | The benches make their wish known and the giver decides. No thumb is shown: it is first heard of under the emperors. No death is shown. |
+| Not used | Net-men, visored helmets, the amphitheatre in every town. | All later than the Republic, or not known before its end. |
+| Pacideianus | Lucilius, second century BCE, who matches him with the Samnite Aeserninus. | The hardest opponent bears his name. |
+| Knucklebones, *tali* | Four sides counting 1, 3, 4 and 6: Pollux 9.99–100. Venus and the vultures: Plautus, *Asinaria* 905 and *Curculio* 357–359; Cicero, *On Divination* 1.23. | F. N. David (1962) gives each broad side four throws in ten and each narrow one one in ten; the game uses .39 and .37 for the three and the four, .12 each for the one and the six. |
+| Playing for coins | Augustus’ letter in Suetonius, *Augustus* 71. | A generation later than the Republic. That a player may throw up to three times, and that the evening ends with the third Venus, is ours. |
+| The law on dice | Plautus, *Miles Gloriosus* 164 (perhaps a joke about it); Cicero, *Philippics* 2.56; four times the stake in Pseudo-Asconius on *Against Caecilius* 24. | The knock at the door, and that one in three is the aedile’s man, are ours. |
+| Flashing fingers | Cicero, *On Duties* 3.77 (“in the dark”) and 3.90, *On Divination* 2.85. | Rules after the Italian morra, which seems to be the same game. The game in the dark is ours. The noun *micatio* is modern and is not used. |
+| Three pebbles | Ovid alone, who wrote under Augustus. | Kept, and marked in the game as slightly later than the Republic. |
 
 ## 4.10 · Board games
 

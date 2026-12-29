@@ -10,6 +10,7 @@ const WAYPOINTS = Object.freeze({
   ionian: [20.3, 38.2], gulf: [22.6, 38.1], taenarum: [22.5, 36.3], malea: [23.3, 36.3], saronic: [23.4, 37.6], cyclades: [25.3, 37.3], icaria: [26.6, 37.6], carpathian: [27.6, 36.1],
   crete: [24.0, 34.6], libyan: [26.5, 32.8], pharos: [29.8, 31.4], cyprus: [32.6, 34.4], phoenicia: [35.0, 33.4],
   hellespont: [26.1, 40.0], bosporus: [29.1, 41.25], euxine: [33.4, 42.25],
+  taphros: [9.2, 41.3], sardoum: [7.9, 39.8],
 });
 const LANES = Object.freeze([
   ['gades', 'pillars'], ['pillars', 'alboran'], ['alboran', 'palos'], ['palos', 'iberus'], ['iberus', 'lion'], ['lion', 'ligurian'], ['ligurian', 'corsica'], ['corsica', 'tyrrhenian'],
@@ -19,6 +20,7 @@ const LANES = Object.freeze([
   ['ionian', 'gulf'], ['ionian', 'taenarum'], ['taenarum', 'malea'], ['taenarum', 'crete'], ['malea', 'saronic'], ['malea', 'cyclades'], ['saronic', 'cyclades'], ['cyclades', 'icaria'],
   ['cyclades', 'carpathian'], ['icaria', 'carpathian'], ['crete', 'carpathian'], ['crete', 'libyan'], ['syrtis', 'libyan'], ['libyan', 'pharos'], ['carpathian', 'pharos'], ['carpathian', 'cyprus'],
   ['cyprus', 'phoenicia'], ['pharos', 'phoenicia'], ['icaria', 'hellespont'], ['hellespont', 'bosporus'], ['bosporus', 'euxine'],
+  ['taphros', 'corsica'], ['taphros', 'tyrrhenian'], ['sardoum', 'sardinia'],
 ]);
 const RAD = Math.PI / 180;
 /** Great-circle kilometres between two [lon, lat] points. */

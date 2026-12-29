@@ -8,19 +8,24 @@ const TOWNS = Object.freeze({
   ostia: [ITALIC, 'alba-longa', 'lamps-on-the-tiber', 'governor', 'mediterranean'],
   fregellae: [ITALIC, 'mountain-idyll', 'ingenuity', 'elysian', 'governor'],
   'alba-fucens': [ITALIC, 'mountain-idyll', 'honor', 'juno', 'elysian'],
+  luna: [ITALIC, 'macra', 'etruscan-hills', 'waters-edge', 'juno'],
+  aleria: [ITALIC, 'two-horns', 'etruscan-hills', 'mediterranean', 'honor'],
   placentia: [GALLIC, 'cisalpine', 'waters-edge', 'northern-frontier', 'governor'],
   aquileia: [GALLIC, 'northern-frontier', 'cisalpine', 'mediterranean', 'sunrise'],
   narbo: [GALLIC, 'celtica', 'waters-edge', 'mediterranean', 'ingenuity'],
   lugdunum: [GALLIC, 'sunrise', 'celtica', 'waters-edge', 'governor'],
   paestum: [GREEK, 'helen', 'olive-courts', 'city-state', 'juno'],
+  copia: [GREEK, 'five-beat-paean', 'helen', 'harvest', 'olive-courts'],
   brundisium: [GREEK, 'mediterranean', 'helen', 'honor', 'city-state'],
   agyrium: [GREEK, 'harvest', 'olive-courts', 'hellespont', 'city-state'],
   puteoli: [GREEK, 'olive-courts', 'lamps-on-the-tiber', 'mediterranean', 'elysian'],
   corinth: [GREEK, 'city-state', 'hellespont', 'elysian', 'helen'],
   sinope: [GREEK, 'expedition', 'hellespont', 'elysian', 'city-state'],
+  buthrotum: [GREEK, 'pelodes', 'five-beat-paean', 'hellespont', 'elysian'],
   carthage: [WEST, 'every-corner', 'atlas', 'harsh-lands', 'mediterranean'],
   carteia: [WEST, 'pillars', 'harsh-lands', 'warhorse', 'mediterranean'],
   palma: [WEST, 'warhorse', 'pillars', 'mediterranean', 'every-corner'],
+  turris: [WEST, 'three-pipes', 'pillars', 'mediterranean', 'atlas'],
   tarraco: [WEST, 'harsh-lands', 'warhorse', 'honor', 'atlas'],
   italia: [ITALIC, 'salt-road', 'governor', 'juno', 'ingenuity']
 });
@@ -52,7 +57,8 @@ const LOUD = Object.freeze({
   governor: -12.5, ingenuity: -13.2, harvest: -17, juno: -16.8, helen: -13.8, celtica: -12.7, hellespont: -17.1, atlas: -13.9, honor: -16.2, mediterranean: -16.6, elysian: -14.9,
   'waters-edge': -14.3, sunrise: -13.4, cisalpine: -11.5, pillars: -16.1, 'harsh-lands': -14.8, 'city-state': -13.9, warhorse: -12.9, 'every-corner': -17.4, 'harvest-moon': -15, expedition: -17.4,
   'northern-frontier': -18.5, 'salt-road': -19.7, 'olive-courts': -18.2, 'lamps-on-the-tiber': -20.2, 'etruscan-hills': -18.5, 'mountain-idyll': -17.8, 'alba-longa': -14.2, seikilos: -17.1,
-  'seikilos-sung': -10.9, 'seikilos-midi': -21.8, 'delphic-hymn': -17.2, carnyx: -15.5, atrium: -19.6, via: -18.1, rostra: -18.2, ara: -19.1, caupona: -17.4, ager: -19.1, mare: -18.8
+  'seikilos-sung': -10.9, 'seikilos-midi': -21.8, 'delphic-hymn': -17.2, carnyx: -15.5, atrium: -19.6, via: -18.1, rostra: -18.2, ara: -19.1, caupona: -17.4, ager: -19.1, mare: -18.8,
+  'five-beat-paean': -19, 'three-pipes': -19, 'two-horns': -19, macra: -18.9, pelodes: -19
 }), EVEN = -16, LEVEL = .5;
 /** The gain at which a piece sounds as loud as the others. */
 export const levelOf = key => Math.min(.95, LEVEL * 10 ** ((EVEN - (LOUD[key] ?? EVEN)) / 20));

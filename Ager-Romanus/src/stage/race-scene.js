@@ -6,12 +6,13 @@ import { TRACK, LAP, project, onCourse } from '../race-model.js';
 import { openStage, LIGHTS, at, country, townside, statue, soils, vec, plies, lay, Dust, noise } from './set.js';
 import { meta, counter, altar, pillar, pedestal, benches, tribunal, awning, booth } from './furnishings.js';
 import { workShape } from '../works.js';
-import { CLOTHS, bodyFor, dressFor, vehicleFor } from '../local-life.js';
+import { CLOTHS, vehicleFor } from '../local-life.js';
 import { madeOf } from '../domus.js';
 import { temple } from '../building-ways.js';
 import { raiseTown } from './town-seen.js';
 import { Poses, Rig, bodyMaterial, troop, part, placed, weld } from './sculpt.js';
-import { horseRig, horseShape, gallop, bodyRig, person, choreography, CLIPS, HAIR_COLOURS } from './creatures.js';
+import { horseRig, horseShape, gallop, bodyRig, person, CLIPS } from './creatures.js';
+import { createCrowd } from './crowd.js';
 
 const { half, bank, width } = TRACK, RIM = bank + width, TAU = Math.PI * 2;
 /** White and red are the oldest colours (Tertullian, On the Shows 9); the other two drive in undyed and in ochre wool. */
@@ -40,7 +41,6 @@ function carShape() {
 
 /** Where the horses stand to the car: a yoked pair at the pole and a trace horse outside each. */
 const SPANS = [[-1.18, 2.0], [-.4, 2.15], [.4, 2.15], [1.18, 2.0]];
-const CROWD = ['sit', 'cheer', 'acclaim', 'clap', 'fist', 'stand'];
 
 export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = true, own = 0, reduced = false } = {}) {
   const light = LIGHTS.games, stage = openStage(canvas, light, quality, place), { scene, camera, ways, look, manner } = stage, { soil, turf } = soils(look), cloths = CLOTHS[manner.culture], hues = cloths[0].concat(cloths[1]);
@@ -133,31 +133,16 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
   stage.plant(spots, [4, 9, 15][quality]);
 
   // ── People ──
-  const moves = choreography(CROWD), poses = new Poses(bodyRig(), moves.rows); moves.fill(poses);
-  const wear = bodyMaterial(poses), shapes = {}, shapeOf = kind => shapes[kind] ??= person(kind, [.115, .09, .066][quality]), share = [.42, .62, .8][quality], fans = [];
-  // Seats and rope are drawn by sector, so that what is behind the eye costs nothing.
-  const audience = new Map(), folk = (role, x) => { const seed = Math.round(x * 97) + audience.size * 7 + Math.floor(random() * 4096); return [bodyFor(manner, role, seed), seed]; }, join = (kind, seed, x, y, z, turn, seated) => { const key = kind + (z > 0 ? 's' : 'n') + Math.round(x / 50); if (!audience.has(key)) audience.set(key, { kind, list: [] }); audience.get(key).list.push([x, y, z, turn, seated, seed]); };
-  for (const [x, y, z, turn, tier] of seats) if (random() < share) join(...folk(tier === 0 && z < 0 ? 'citizen' : random() < .3 ? 'woman' : 'man', x), x, y - .52, z, turn + (random() - .5) * .3, true);
+  const crowd = createCrowd(stage, { quality, random }), share = [.42, .62, .8][quality], toCourse = (x, z) => { const q = project(x, z); return Math.atan2(q.tz, -q.tx); };
+  // Seats and rope are drawn by sector.
+  const sector = (x, z) => ({ part: (z > 0 ? 's' : 'n') + Math.round(x / 50) });
+  for (const [x, y, z, turn, tier] of seats) if (random() < share) crowd.add(tier === 0 && z < 0 ? 'citizen' : random() < .3 ? 'woman' : 'man', x, y - .52, z, turn + (random() - .5) * .3, { seated: true, ...sector(x, z) });
   // The rest stand along the rope at the bends.
-  for (let i = 0; i < [120, 320, 480][quality]; i++) { const right = i % 2, a = (random() * .92 + .04) * Math.PI, R = RIM + 1.4 + random() ** 2 * 7; join(...folk(random() < .25 ? 'woman' : 'man', i), (right ? 1 : -1) * (half + Math.sin(a) * R), 0, Math.cos(a) * R, 0, false); }
-  const matrix = new THREE.Matrix4(), toCourse = (x, z) => { const q = project(x, z); return Math.atan2(q.tz, -q.tx); };
-  for (const { kind, list } of audience.values()) {
-    const mesh = troop(shapeOf(kind), wear, list.length, { shadow: quality > 0 });
-    list.forEach(([x, y, z, turn, seated, seed], i) => {
-      mesh.setMatrixAt(i, at(x, y, z, seated ? turn : toCourse(x, z), .95 + random() * .1));
-      mesh.userData.dress(i, ...dressFor(manner, kind, seed));
-      fans.push({ mesh, i, x, z, at: random(), pace: .5 + random() * .5, seated, noble: kind === 'toga' || kind === 'himation', heart: random(), clip: seated ? 'sit' : 'stand' });
-    });
-    mesh.computeBoundingSphere(); mesh.frustumCulled = true; scene.add(mesh);
-  }
-  for (const shape of Object.values(shapes)) shape.dispose();
+  for (let i = 0; i < [120, 320, 480][quality]; i++) { const a = (random() * .92 + .04) * Math.PI, R = RIM + 1.4 + random() ** 2 * 7, x = (i % 2 ? 1 : -1) * (half + Math.sin(a) * R), z = Math.cos(a) * R; crowd.add(random() < .25 ? 'woman' : 'man', x, 0, z, toCourse(x, z), sector(x, z)); }
+  crowd.raise();
   // The bench of the magistrates.
-  const bench = [[0, tz + 1.2, 'toga'], [-2, tz + 1, 'toga'], [2.1, tz + 1, 'toga'], [-4, tz + .8, 'palla'], [4, tz + .9, 'toga'], [-5.2, tz + 2, 'tunica'], [5.2, tz + 2, 'tunica']];
-  for (const kind of ['toga', 'palla', 'tunica']) {
-    const list = bench.filter(b => b[2] === kind), mesh = troop(person(kind, .034), wear, list.length);
-    list.forEach(([x, z], i) => { mesh.setMatrixAt(i, at(x, 1.82, z)); mesh.userData.dress(i, '#e9e0cd', kind === 'toga' ? '#efe7d4' : '#a65348', pick(HAIR_COLOURS, random)); fans.push({ mesh, i, x, z, at: random(), pace: .6, seated: false, noble: true, heart: .5, clip: 'stand' }); });
-    scene.add(mesh);
-  }
+  crowd.honour([[0, tz + 1.2, 'toga'], [-2, tz + 1, 'toga'], [2.1, tz + 1, 'toga'], [-4, tz + .8, 'palla'], [4, tz + .9, 'toga'], [-5.2, tz + 2, 'tunica'], [5.2, tz + 2, 'tunica']].map(([x, z, kind]) => [x, z, kind, '#e9e0cd', kind === 'toga' ? '#efe7d4' : '#a65348']), 1.82);
+  const matrix = new THREE.Matrix4();
 
   // ── The teams ──
   const strides = new Poses(horseRig(), 16), hides = bodyMaterial(strides, { roughness: .6, cloth: false }), horses = troop(horseShape(quality ? .036 : .052), hides, 16);
@@ -176,7 +161,7 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
 
   const state = race.cars.map(() => ({ spin: 0, stride: Math.random(), roll: 0, wreck: 0, x: 0, z: 0 }));
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), wantEye = new THREE.Vector3(), wantLook = new THREE.Vector3();
-  let time = 0, roar = 0, view = 'behind', first = true, marked = 0, shake = 0;
+  let time = 0, view = 'behind', first = true, marked = 0, shake = 0;
   function pose(dt) {
     race.cars.forEach((c, i) => {
       const s = state[i], fx = Math.cos(c.heading), fz = Math.sin(c.heading), turn = Math.atan2(fx, fz), pace = Math.min(1, c.v / 10.5);
@@ -217,15 +202,7 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
     if (time - marked > .35) { marked = time; ruts.needsUpdate = true; }
   }
   function people(dt) {
-    roar = Math.max(0, roar - dt * .22);
-    const lead = race.cars[race.order[0]], mine = race.cars[Math.max(0, race.player)];
-    for (const f of fans) {
-      const close = c => Math.max(0, 1 - Math.hypot(c.x - f.x, c.z - f.z) / 34), heat = roar + Math.max(close(lead), close(mine)) * .75 * (race.count > 0 ? 0 : 1);
-      f.at += dt * f.pace;
-      if (f.at >= 1) { f.at %= 1; f.clip = heat > .35 + f.heart * .5 ? (f.noble ? 'acclaim' : f.heart < .3 ? 'clap' : f.heart < .42 ? 'fist' : f.heart < .7 ? 'acclaim' : 'cheer') : f.seated ? 'sit' : 'stand'; }
-      f.mesh.userData.rows.setX(f.i, moves.row(f.clip, reduced ? .1 : f.at));
-      f.mesh.userData.rows.needsUpdate = true;
-    }
+    const close = (c, f) => Math.max(0, 1 - Math.hypot(c.x - f.x, c.z - f.z) / 34), lead = race.cars[race.order[0]], mine = race.cars[Math.max(0, race.player)]; crowd.update(dt, f => race.count > 0 ? 0 : Math.max(close(lead, f), close(mine, f)) * .75, !reduced);
   }
   function film(dt) {
     const c = race.cars[Math.max(0, race.player)] ?? race.cars[0], fx = Math.cos(c.heading), fz = Math.sin(c.heading), narrow = Math.max(1, 1.15 / camera.aspect);
@@ -257,7 +234,7 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
       const lap = race.cars[race.order[0]].lap;
       for (const tokens of counters) tokens.forEach((m, i) => { if (i >= lap) return; if (m.position.y > 3) m.position.y -= dt * 2.2; m.visible = m.position.y > 3; });
     },
-    cheer(n) { roar = Math.min(1.2, roar + n); }, get roar() { return roar; },
+    cheer: crowd.cheer, get roar() { return crowd.roar; },
     turnView() { view = view === 'behind' ? 'driver' : 'behind'; first = true; return view; },
     draw() { stage.draw(reduced ? 0 : time); }, size: fit, ease: stage.ease, close: stage.close,
     root: scene, stats: () => ({ ...stage.renderer.info.render, memory: { ...stage.renderer.info.memory } })
@@ -266,4 +243,3 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
 const UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), NONE = new THREE.Vector3(1e-4, 1e-4, 1e-4);
 const hash = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
 const seeded = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-const pick = (list, random) => list[Math.floor(random() * list.length)];

@@ -35,6 +35,12 @@ export const AIMS = Object.freeze({
   'palma-123': ['An island that lives by ships', aim('Lay in what the sea brings', 'received', 1800, 'grain', 3500), aim('Pay for the crossings', 'sold', 250, 'coins', 4500)],
   'sinope-45': ['Half of an old city', aim('Live beside the Greeks', 'people', 65, 'council', 65), aim('Fish, timber and red earth', 'sold', 350, 'coins', 5000)],
   'lugdunum-43': ['A city where two rivers meet', aim('Settle the height', 'homes', 4, 'works', 12), aim('Trade on both rivers', 'sold', 300, 'received', 1500)],
+  'luna-177': ['A harbour at the edge of a war', aim('Hold the plain', 'homes', 4, 'grain', 4500), aim('A harbour that pays', 'works', 12, 'received', 1200)],
+  'copia-193': ['A city too big for its people', aim('Put the old ground to use', 'grain', 5000, 'works', 12), aim('Bring people in', 'population', 640, 'fed', 93)],
+  'copia-72': ['A winter with Spartacus', aim('Keep the town fed', 'grain', 4500, 'fed', 93), aim('Keep the town together', 'people', 65, 'council', 65)],
+  'turris-41': ['A port between three masters', aim('Corn for whoever comes', 'received', 1200, 'grain', 4000), aim('A town of its own', 'homes', 4, 'works', 12)],
+  'buthrotum-43': ['A colony nobody wanted', aim('Live with the townspeople', 'people', 65, 'council', 65), aim('Fish, cattle and the crossing', 'sold', 300, 'coins', 4500)],
+  'aleria-81': ['Old soldiers, new farms', aim('Make farmers of them', 'homes', 4, 'grain', 4500), aim('A river port that pays', 'sold', 300, 'works', 12)],
   'agyrium-73': ['After the tithe collectors', aim('Keep something back', 'grain', 4500, 'coins', 5000), aim('Let nobody leave his farm', 'distributed', 1000, 'people', 65)],
 });
 /** A town that nobody planned has the aims of any new colony. */

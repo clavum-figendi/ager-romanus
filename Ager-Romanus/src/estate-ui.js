@@ -6,13 +6,15 @@ import { ahead } from './civil-calendar.js';
 import { upper } from './kernel.js';
 import { escapeHTML as e, familyOf, number as n } from './view.js';
 import { ico } from './icons.js';
-import { date, none, order, person, section } from './polity-ui-kit.js';
+import { date, fold, none, order, person, section } from './polity-ui-kit.js';
 import { HOUSE, YEAR, nameOf, personOf, recordOf } from './polity/state.js';
 import { feeling, tie } from './polity/people.js';
 import { PLANS, bearing, fieldName, harvestDay } from './polity/fields.js';
-import { BEARS, DATES, EWES, FLOCK, LOANS, PRESS, SHOP, TRADES, USES, balance, keepers, lenders } from './polity/estate.js';
+import { BEARS, DATES, EWES, FLOCK, LOANS, PLOT, PRESS, SHOP, TRADES, USES, balance, keepers, lenders, shopName, tradeName } from './polity/estate.js';
+import { SHOPS, chances } from './polity/shops.js';
 import { NEEDS, costOf, knows } from './polity/neighbours.js';
 import { chargeCard } from './charges-ui.js';
+import { trouble, whoComes } from './shops-ui.js';
 
 const soilWord = v => v >= 108 ? 'strong soil' : v >= 92 ? 'good soil' : v >= 78 ? 'thin soil' : 'tired soil', wetWord = v => v >= 75 ? 'drains well' : v >= 45 ? 'wet in spring' : 'stands in water', slopeWord = v => v >= 30 ? 'steep ground' : v >= 14 ? 'sloping ground' : 'level ground';
 const TENURE = Object.freeze({ yours: 'yours', farms: 'citizen farms', tenants: 'tenants', estate: 'a large owner’s' });
@@ -33,6 +35,15 @@ function farms(w) {
   return section('Your farms on the map', `<ul class="pl-list">${list.map(t => { const x = w.estates.find(y => y.id === t.estate); return `<li><strong>${e(x.name ?? `Farm ${x.id + 1}`)}</strong>: ${n(x.area)} iugera, soil ${x.soil} of 100, ${n(x.grain)} measures in its barn. ${t.tenant ? `Let to ${e(name(t.tenant))} for ${tally(t.rent, 'coins')} every thirty days${t.arrears ? `; ${n(t.arrears)} owed` : ''}.` : 'Worked by your own people.'}</li>`; }).join('')}</ul><div class="pl-row"><button type="button" class="secondary" data-view-level="hinterland">See them in the countryside</button><button type="button" class="secondary" data-panel="tenants">Land and tenants</button></div>`);
 }
 const act = (w, what, label, { person: who = '', name = 'use', hint = '', kind } = {}) => order(w, { type: 'polity.estate', act: name, what, person: who }, label, { hint, ...(kind ? { kind } : {}) });
+/** What your people keep with your money, and what one of them could begin today: on a plot of its own, where houses go without, or in the front room of a house. */
+function family(w, est, can) {
+  const mine = est.shops.map(s => { const p = personOf(w, s.person); return p ? `<li>${person(w, p.id)}<small>${shopName(w, s)}, worth ${n(s.worth)} · ${feeling(tie(p, HOUSE))}</small>${s.tile === null ? '' : trouble(w, s.tile)}${act(w, 'rent', `Collect ${tally(n(s.due), 'coins')}`, { name: 'collect', person: p.id })}</li>` : ''; }).join('');
+  if (!can.length) return `${mine ? `<ul class="pl-people">${mine}</ul>` : none('None.')}<p class="fine-print">Only freed people who think well of you will do it.</p>`;
+  const who = can.slice(0, 3), row = (what, kind) => `<div class="pl-row">${who.map(p => act(w, what, e(p.name), { name: 'shop', person: p.id, kind, hint: e(feeling(tie(p, HOUSE))) })).join('')}</div>`, wanting = est.shops.length > 3 ? [] : chances(w);
+  return `${mine ? `<ul class="pl-people">${mine}</ul>` : none('None.')}
+    ${wanting.length ? `<details open><summary>What the town goes without</summary>${wanting.map(x => `<p><strong>${upper(SHOPS[x.type].a)}</strong> · ${tally(n(x.coins), 'coins')}. ${whoComes(x)} <button type="button" class="pl-link" data-tile="${x.tile}">See the plot</button></p>${row(PLOT + x.type, 'secondary')}`).join('')}</details>` : ''}
+    <details><summary>A front room of a house · ${tally(SHOP, 'coins')}</summary>${Object.keys(TRADES).map(k => `<p><strong>${upper(tradeName(w, k))}</strong></p>${row(k)}`).join('')}</details>`;
+}
 export function estatePanel(w) {
   const est = w.constitution.estate, b = balance(w, familyOf(w)), fields = w.country.flatMap(d => d.fields.map((f, i) => ({ d, f, i }))).filter(x => x.f.tenure === 'yours'), can = keepers(w), lend = lenders(w), next = season(w), held = w.desk.mandates.find(m => m.scope.includes('estate'));
   const has = { grain: fields.some(x => x.f.planted === null), vines: fields.some(x => x.f.plan === 'vines' && x.f.planted !== null), olives: fields.some(x => x.f.plan === 'olives' && x.f.planted !== null), flock: true };
@@ -46,8 +57,7 @@ export function estatePanel(w) {
       ${est.loans.length ? `<ul class="pl-list">${est.loans.map(l => `<li>${tally(n(l.coins), 'coins')} from ${person(w, l.person)}, due ${date(w, l.due)}, on ${e(fieldName(w.country[l.district].fields[l.field]))} in ${e(w.country[l.district].name)}.</li>`).join('')}</ul>` : ''}
       <details><summary>Borrow on a field</summary>${lend.length ? `<div class="pl-row">${lend.slice(0, 3).flatMap(p => LOANS.map(c => act(w, String(c), `${c} from ${e(p.name)}`, { name: 'borrow', person: p.id }))).join('')}</div><p class="fine-print">For two years at twelve in the hundred. If you cannot pay on the day, the field is his.</p>` : none('Nobody will lend to you.')}</details>
       ${est.book.length ? `<details><summary>Lately</summary><ul class="pl-list">${est.book.slice().reverse().map(x => `<li>${e(x.text)}${x.coins ? `: ${x.coins > 0 ? '+' : '−'}${n(Math.abs(x.coins))}` : ''} <small>${date(w, x.day)}</small></li>`).join('')}</ul></details>` : ''}`)}
-    ${section('Shops run by your freed people', `${est.shops.length ? `<ul class="pl-people">${est.shops.map(s => { const p = personOf(w, s.person); return p ? `<li>${person(w, p.id)}<small>${TRADES[s.trade]}, worth ${n(s.worth)} · ${feeling(tie(p, HOUSE))}</small>${act(w, 'rent', `Collect ${tally(n(s.due), 'coins')}`, { name: 'collect', person: p.id })}</li>` : ''; }).join('')}</ul>` : none('None.')}
-      ${can.length ? `<details><summary>Set somebody up</summary>${can.slice(0, 4).map(p => `<p><strong>${e(p.name)}</strong>, ${feeling(tie(p, HOUSE))}</p><div class="pl-row">${Object.entries(TRADES).map(([k, t]) => act(w, k, e(upper(t.replace(/^a /, ''))), { name: 'shop', person: p.id })).join('')}</div>`).join('')}<p class="fine-print">${tally(SHOP, 'coins')} for the stock. A third of what the shop makes is yours. The rest makes a free person of substance.</p></details>` : '<p class="fine-print">Only freed people who think well of you will do it.</p>'}`)}
+    ${fold('Shops run by your freed people', family(w, est, can), 'A third of what a shop makes is yours. The rest makes a free person of substance.', can.length > 0)}
     </div>`;
 }
 /** The towns next door as people: who speaks for each, who would like to, what they want, and what stands between you. */
