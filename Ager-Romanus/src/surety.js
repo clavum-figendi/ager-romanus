@@ -5,7 +5,7 @@ import { escapeHTML as e } from './view.js';
 import { bare, vouches } from './citations.js';
 
 export const SURE = Object.freeze({
-  attested: ['Attested', 'A source says so for this town and this time.'], partly: ['Attested in part', 'A source says part of it. The rest is worked out or made up.'],
+  attested: ['Attested', 'A source says so.'], partly: ['Attested in part', 'A source says part of it. The rest is worked out or made up.'],
   inferred: ['Inferred', 'Worked out from other towns, or from later sources.'], invented: ['Invented', 'Made up for the game, because no source says.']
 });
 const MADE = /\b(?:invent\w*|made up|imagined|the game’s|not recorded|unknown|not known|no source|nothing is known|assum\w*|fair guess)\b/i, WORKED = /^(?:reconstruct|borrowed|worked out|inferred)|\b(?:reconstruct\w*|infer\w*|borrowed|a type|general(?: knowledge| Roman)?|comparative|parallel)\b/i, CITED = /\d|\b(?:Livy|Cicero|Cato|Varro|Pliny|Polybius|Plautus|Strabo|Plutarch|Appian|Festus|Gellius|Digest|Urso|Bantia|Puteoli|excavat\w*|inscription|coins?)\b/i;

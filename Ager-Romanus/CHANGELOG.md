@@ -8,6 +8,7 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 
 * Under each answer stands its price in a few words: coins and from which chest, grain, parts of the day, a good turn that you will owe, who is against it.
 * **Rest on an answer, or press the ⓘ beside it on a phone, and a card tells the rest:** what each figure is and will be, who takes it to heart and how he will feel, which groups shift, what is promised. What is not certain is told with its odds. Nothing is shown that you could not know.
+* **Of a matter that somebody else decides you read how he leans.** The card of an answer says how likely it is with a word from you and without it, and what comes of it then.
 * A proposal tells who brings it, who speaks well of it and who does not, how many voices are for it and against it, and how likely it is to pass. Behind that stand those who speak loudest.
 * An answer that is open only to somebody who has gone to see stands there all the same, and says so.
 * **Any name, figure or underlined word opens a card too:** who somebody is, what he can bring before the council, why he likes or dislikes you, what a group wants, what a good turn is, how much a modius holds, where a thing comes from and what it is spent on. Cards open further cards.
@@ -25,7 +26,7 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 
 **What you do leaves its mark**
 
-* **What you have left behind:** matters settled, works, decrees, rides and promises stand in one list, on the map under “Your mark”, in the street before the house or work, on the page of your position, in the annals and at the end of the year.
+* **What you have left behind:** matters settled, works, decrees, shops on your money, rides and promises stand in one list, on the map under “Your mark”, in the street before the house or work, on the page of your position, in the annals and at the end of the year.
 * Aims have a bar that moves, and the answers that bring you nearer say so on their cards. One that counts only from a later day says so, and how it stands meanwhile.
 * **One country:** the hamlets on the map are the districts of the books, by the same names and with the same farms. Press one, and you read how its people live and ride out to them from there.
 * **A charge occupies whoever has it.** One to each. You see beforehand how much of your instructions somebody will follow, and later on what terms he has them and what he settled for you. He is not free to be sent elsewhere.
@@ -44,7 +45,7 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 
 **Music**
 
-* Forty pieces instead of nineteen: fourteen more from 0 A.D. and seven written for the game. Every town has its own, and the title page plays them as you turn the towns over.
+* Forty-five pieces instead of twenty-four: fourteen more from 0 A.D. and seven written for the game. Every town has its own, and the title page plays them as you turn the towns over.
 * The music changes with the place: town, street, house, forum, temple, tavern, granary, country, sea and world, and goes on where it was when you come back.
 
 **Put right**
@@ -54,6 +55,7 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 * At Malaca the voting groups voted at once and were read out by lot. The note had said that they voted one after another.
 * On a phone no page is wider than the screen.
 * What Rome asks for a colony’s soldiers is what the petition says, and goes by the lists of the new year. It had grown with every family that arrived while the letter lay on the desk.
+* A landed family that sets up a shop pays for it alone. Yours had paid a share of every one.
 * A small grumble no longer counts as an unfair judgement: whoever pays the soldiers loses nothing by it. Seeing to public money makes a man of business of you, not a farmer.
 * A ride out on the very first day is remembered.
 * Where nobody in town may bring a proposal, the page says who may, instead of offering people who always refuse. Those who can be asked stand in the order of how willing they are.

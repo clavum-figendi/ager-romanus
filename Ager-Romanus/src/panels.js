@@ -145,11 +145,11 @@ const HOWTO={
    ['people','Faces','About sixty people are known by name: what they want, whom they owe, what they think of your house. A favour given can be called in once.','faces','bar:tie'],
    ['domus','Your house','Each of your kin is good at something. A son can stand for office or go to the army, a marriage joins two houses, and somebody has to be named in the will.','realm:house','path:family'],
    ['workshop','People you hold as slaves','How they live is your decision, and what they do is their answer to it. You may let them save, promise them freedom, and keep the promise.','familia','bar:resentment'],
+   ['market','Shops of the townspeople','People open taverns, bakeries, kilns and presses with their own money, and houses near them grow. Leave empty plots along the streets. You can also set up one of your freed people, and a third of what the shop makes is yours.','resources','thing:shops'],
    ['forum','What is said of the town','Water, bread, justice, quiet and good streets give a town its name. Families come to a good one and leave a bad one. The worst is listed first, with the decree that would mend it.','government','bar:regard'],
   ]],
   ['The world outside',[
    ['region','Next door','Each neighbour has somebody who speaks for it, a rival, and a wish. Learn them, keep your word, and they will help you in a bad year.','region','order:polity.neighbour'],
-   ['market','Shops of the townspeople','People open taverns, bakeries, kilns and presses with their own money, and houses near them grow. Leave empty plots along the streets. You can also set up one of your freed people, and a third of what the shop makes is yours.','resources','thing:shops'],
    ['ship','Your own trade','Lend on somebody’s voyage, take up to a third of a cargo, or let one of your people run a small ship or a string of mules. A loan is lost with the ship, and a share is as good as the sale.','business','thing:trade'],
    ['amphora','Contracts for your house','Somebody lets a work, and you may bid for it: a price, a day, a surety. Then you find lime and hands, and somebody comes with a plumb line. Whoever lets a work, approves it or pays for it cannot bid.','business','thing:contract'],
    ['rome','Rome','Rome is as far away as it was. You need letters from the town, a man to bring you in, and time to wait.','realm:rome','bar:rome'],
