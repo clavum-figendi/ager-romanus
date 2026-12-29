@@ -18,6 +18,7 @@ What was seen, heard and said in one town had come to be much the same in the ne
 * In the six other languages about one report in seven still had English words in it: rows of names, the month’s letter, raids, caravans, elections, the year’s account. They are translated whole now, and the peoples round the towns have their names in each language.
 * **The same news in other words.** Fires, fevers, burials, harvests, dry springs, caravans, envoys, weddings, wolves, wrecks: some forty reports and petitions that came back year after year in one wording now have two to six, and each campaign begins with one of its own. In a town of five years 29 reports in 100 had been heard before in the same words; now 20 are. `docs/DEVELOPING.md` says how that is measured and what still makes towns alike.
 * **People dress for the weather.** Hooded cloaks come out in the rain and in the winter months, black ones in Spain, mantles among Greeks; in summer they stay at home and the straw hats come out.
+* The game could freeze for good when two people who wait for you stood close together on the map and the view moved. It cannot any more.
 * Scenes in the town are put up where there is no tree, bench or rampart in the way, sacrifices stand before the doors of the temple, and a crossroads feast at a crossroads. The people of a harbour stand on the boards of the landing and no longer under them.
 
 ## 5.2.0 · Gladiators, knucklebones, flashing fingers
