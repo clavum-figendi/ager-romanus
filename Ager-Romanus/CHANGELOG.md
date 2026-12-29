@@ -1,5 +1,13 @@
 # Ager Romanus · Changelog
 
+## Unreleased · An app on your phone
+
+* **The web game can be installed.** Where the browser allows it, **Install** stands at the foot of the title page and in Settings, and puts the game among the apps, with a picture of its own and without the browser’s bars.
+* **It plays without a network.** An installed game fetches the rest of itself once, about 80 MB, unless the device spares data. In a tab, “Play without a network” in Settings does the same, says how far it has got and lets it all go again. After a new release only what has changed is fetched. Saves are not touched by any of this.
+* **The Back button of a phone closes what is open**: a page, a dialog, a card, a scene, the streets. From the country and the region it leads back to the town. With nothing left to close it says so, and the next press leaves the game.
+* Escape now also folds the setup on the title page and the sheets at the foot of a phone.
+* When two people who wait for you came to stand at one place on the map, the game could stop for good, on some phones as soon as you looked at the country. They stand side by side again.
+
 ## 5.2.0 · Gladiators, knucklebones, flashing fingers
 
 Three more pastimes on the title page, under “Games and pastimes”. They have nothing to do with a campaign yet.

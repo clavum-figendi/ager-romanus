@@ -16,6 +16,7 @@ import {removableWork} from './sim.js';
 import {housingLens} from './settlement-ui.js';
 import {bindWalkStick} from './walk-stick.js';
 import { guardBack } from './back-button.js';
+import { canKeep, dropGame, keepGame } from './kept-game.js';
 import { leaveScene } from './stage/layer.js';
 import {electionForecast} from './society.js';
 import {townCoordinates} from './country-relief.js';
@@ -87,7 +88,7 @@ import { earshot, streetSources } from './sound-routing.js';
 import { situationsOf } from './situations.js';
 import { nextPoll } from './polity/government.js';
 import { skyOf, pavedStreets } from './scene-model.js';
-import { Soundscape } from './audio.js';
+import { Soundscape, lacksVorbis } from './audio.js';
 import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
 import { languages, languageOptions } from './languages.js';
 import { ahead, CIVIL_MONTHS } from './civil-calendar.js';
@@ -228,7 +229,7 @@ async function switchLanguage(code, save = false) {
   }
   if (request !== languageRequest) return;
   settings.language = code;
-  setLanguage(code, messages, settings.latin);
+  setLanguage(code, messages, settings.latin); if (save) keepWhole(); // with the dictionary of this language
   $('#latin-names').checked = latinNames();
   $('#latin-names').disabled = code === 'la';
   if (save) persistSettings();
@@ -244,6 +245,33 @@ async function switchLanguage(code, save = false) {
 setLatinNames(settings.latin);
 $('#latin-names').checked = !!settings.latin;
 function persistSettings() { try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch { /* storage unavailable */ } }
+
+// ── The game as an app, and the whole of it on this device ──────────────────
+// The browser offers to install the hosted page when it sees fit; its offer waits here for the button that takes it up.
+let installOffer = null;
+function offerInstall(offer) { installOffer = offer; $('#install-app').hidden = !offer; if (panel === 'settings') renderPanel(); }
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); offerInstall(ev); });
+addEventListener('appinstalled', () => offerInstall(null));
+// An installed game keeps itself whole (kept-game.js), unless the device spares data. In a tab it is for the player to say.
+const asApp = matchMedia('(display-mode: standalone)').matches, UNKEPT = `about ${document.documentElement.dataset.weight} MB`;
+const keeps = () => canKeep() && (settings.keep ?? (asApp && !navigator.connection?.saveData));
+let keptShare = UNKEPT, keepHalted = false;
+function showKept(text) { keptShare = text; const out = $('#keep-state'); if (out) out.textContent = text; }
+async function keepWhole() {
+  if (!keeps()) return;
+  const megabytes = bytes => Math.round(bytes / 1e6); keepHalted = false;
+  try {
+    const first = await keepGame([currentLanguage(), lacksVorbis() && 'mp3'], (here, all) => showKept(`${megabytes(here)} of ${megabytes(all)} MB`));
+    showKept('Ready'); if (first) notify('The whole game is on this device now. It opens and plays without a network.', false, 'amphora');
+  } catch (err) {
+    if (err.name === 'AbortError') return; // the player, or a newer call, put an end to it
+    keepHalted = true; const full = err.name === 'QuotaExceededError';
+    if (full) { settings.keep = false; persistSettings(); await dropGame(); showKept(UNKEPT); if (panel === 'settings') renderPanel(); }
+    if (full || panel === 'settings') notify(full ? 'There is no room on this device for the whole game.' : 'The network does not answer. The rest is fetched when it does.', true);
+  }
+}
+// What was cut short goes on when there is a network again, or when somebody looks at the page again.
+for (const [target, type] of [[window, 'online'], [document, 'visibilitychange']]) target.addEventListener(type, () => { if (keepHalted && !document.hidden) keepWhole(); });
 
 // Shortcuts are presentation preferences, never campaign or replay state.
 const KEY_COMMANDS = {
@@ -2384,7 +2412,7 @@ function setHeader(name, title, kicker = '') {
   $('#modal-title').textContent = readable(title);
   $('#modal-kicker').textContent = readable(kicker);
 }
-const toggle = (id, label, icon, checked, tipText = '', disabled = false) => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><i class="switch"></i></label>`;
+const toggle = (id, label, icon, checked, tipText = '', disabled = false, state = '') => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span>${state}<input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><i class="switch"></i></label>`;
 
 /** Soundtrack menu: pick a piece; the shuffle continues from there. */
 function soundtrackChoice() {
@@ -2423,6 +2451,7 @@ function simpleSettings() {
    ${toggle('sources-setting', 'Sources', 'history', !!settings.sources, 'Show where names and rules come from')}
    ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods, crops and dates in Latin', currentLanguage() === 'la')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
+   ${canKeep() ? toggle('keep-setting', 'Play without a network', 'amphora', keeps(), 'Keeps the whole game on this device. An installed game does so by itself', false, `<small id="keep-state">${keptShare}</small>`) : ''}
   </div>
   ${renderer.software ? `<p class="slow-hint">${ico('info', 22)}<span>${UNAIDED}</span></p>` : ''}
   <div class="tiles">
@@ -2432,6 +2461,7 @@ function simpleSettings() {
    <button class="tile-btn" data-action="keys" data-tip="Keyboard controls">${ico('keyboard', 40)}<span>Keys</span></button>
    <button class="tile-btn" data-panel="advanced" data-tip="Replays, content packs, multiplayer, authoring, diagnostics">${ico('key', 40)}<span>Advanced</span></button>
    <button class="tile-btn" data-panel="credits" data-tip="Credits and licences">${ico('laurel', 40)}<span>Credits</span></button>
+   ${installOffer ? `<button class="tile-btn" data-action="install-app" data-tip="Put the game among the apps of this device">${ico('forum', 40)}<span>Install</span></button>` : ''}
    ${started ? `<button class="tile-btn" data-action="menu" data-tip="Save and return to the title screen">${ico('wall', 40)}<span>Title page</span></button>` : ''}
   </div>
   ${started ? `<p class="fine-print">${e(saveStatus || 'Autosaves every 30 seconds in this browser.')}</p>${campaignEvidence(world)}` : ''}`;
@@ -3612,6 +3642,7 @@ async function action(name, el = null) {
       break;
     }
     case 'fullscreen': (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => notify('This browser would not go full screen.', true)); break;
+    case 'install-app': { const offer = installOffer; offerInstall(null); await offer?.prompt(); break; } // an offer can be taken up once
     case 'keys': toggleKeys(); break;
     case 'reset-keys': keyBindings = defaultBindings(); settings.keyBindings = {...keyBindings}; persistSettings(); rebinding = null; toggleKeys(true); $('#keys [data-action="reset-keys"]').focus(); $('#key-status').textContent = 'Keyboard defaults restored.'; break;
     case 'under-seal': openSeal(); break;
@@ -4113,6 +4144,7 @@ document.addEventListener('change', ev => {
   else if (el.id === 'year-setting') { settings.yearCards = el.checked; persistSettings(); }
   else if (el.id === 'hover-setting') { settings.hoverCards = el.checked; persistSettings(); hideHoverCard(); }
   else if (el.id === 'text-setting') { settings.fontSize = Number(el.value); document.documentElement.style.setProperty('--font', `${settings.fontSize}px`); document.documentElement.style.setProperty('--ts', settings.fontSize === 17 ? String(17 / 15) : '1'); persistSettings(); }
+  else if (el.id === 'keep-setting') { settings.keep = el.checked; persistSettings(); if (el.checked) keepWhole(); else dropGame().then(() => showKept(UNKEPT)); }
   else if (el.id === 'log-filter') { logFilter = el.value; renderPanel(); }
   else if (el.id === 'land-filter') { landFilter = el.value; renderPanel(); }
 });
@@ -4495,7 +4527,7 @@ if (settings.language && settings.language !== 'en') switchLanguage(settings.lan
 else revealTitle();
 // The town is made ready while the title page is idle and its own pictures are in. “Begin” finds it done, or waits for the rest.
 {
-  const idle = globalThis.requestIdleCallback ?? (run => setTimeout(run, 200)), ahead = () => idle(() => { if (!started) furnished(null, 'low').catch(() => {}); }, { timeout: 3000 });
+  const idle = globalThis.requestIdleCallback ?? (run => setTimeout(run, 200)), ahead = () => idle(async () => { if (!started) await furnished(null, 'low').catch(() => {}); keepWhole(); }, { timeout: 3000 });
   if (document.readyState === 'complete') ahead(); else addEventListener('load', ahead, { once: true });
 }
 // A bar that scrolls sideways says so: its cut edge fades while more lies beyond it.
