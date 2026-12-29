@@ -5,15 +5,16 @@ import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { stale } from './tales.js';
 import { YEAR, HOUSE, affairs, fit, holdersOf, inTown, isOffice, personOf, recordOf, yearNow, you } from './state.js';
+import { slaveName } from '../onomastics.js';
 import { changeTie, makePerson, owe, tie } from './people.js';
 
 export const TERMS = Object.freeze({ kind: 'Enough food, rest days kept, families together', ordinary: 'As most houses do', harsh: 'Little rest, short rations' });
 const PLACES = [['steward', 'm', 41, { law: 50, trade: 55, farming: 45 }], ['secretary', 'm', 29, { law: 60, speech: 45 }], ['bailiff', 'm', 44, { farming: 65, building: 45 }], ['nurse', 'f', 47, { rites: 45 }], ['weaver', 'f', 26, { trade: 45 }], ['groom', 'm', 21, { war: 45 }], ['cook', 'm', 35, {}], ['kitchen maid', 'f', 17, {}]];
-const NAMES = Object.freeze({ m: ['Dama', 'Syrus', 'Stichus', 'Philo', 'Geta', 'Sosia', 'Diphilus'], f: ['Phrygia', 'Eutychis', 'Chreste', 'Melissa', 'Thallusa'] });
 export function seedFamilia(w) {
   w.familia = { terms: 'ordinary', members: [], freed: 0, fled: 0, last: null, deputy: null };
   PLACES.forEach(([job, sex, age, skills], i) => {
-    const freed = job === 'steward', p = makePerson(w, { sex, household: HOUSE, name: NAMES[sex][(roll(w, 'familia', 0, 7) + i) % NAMES[sex].length], condition: freed ? 'freed' : 'enslaved', citizenship: freed ? recordOf(w).status === 'latin-colony' ? 'latin' : 'roman' : 'none', roles: ['household', job], ties: {}, interest: 'freed', standing: 25 });
+    let name; for (let t = 0; !name || w.people.some(x => x.name === name); t++) name = slaveName(w.startYearBCE, (k, n) => roll(w, `familia-${k}-${t}`, i, n), sex);
+    const freed = job === 'steward', p = makePerson(w, { sex, household: HOUSE, name, condition: freed ? 'freed' : 'enslaved', citizenship: freed ? recordOf(w).status === 'latin-colony' ? 'latin' : 'roman' : 'none', roles: ['household', job], ties: {}, interest: 'freed', standing: 25 });
     p.born = w.day - age * YEAR - i * 17; Object.assign(p.skills, skills);
     if (!freed) w.familia.members.push({ person: p.id, since: w.day - (2 + roll(w, 'familia-years', i, 9)) * YEAR, savings: 0, promise: null, resentment: 25 + roll(w, 'familia-mood', i, 16), willed: false, kin: job === 'nurse' ? 'kitchen maid' : job === 'kitchen maid' ? 'nurse' : null });
   });

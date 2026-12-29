@@ -26,6 +26,7 @@ import { legalPopulations } from './legal-population.js';
 import { institutionalProfile } from './republican-governance.js';
 import { yearOf } from './realm.js';
 import { bump } from './settlement-story.js';
+import { SONS, familyName, hers, singleNames } from './onomastics.js';
 import { changeTie, marriedInto, marryOut } from './polity/people.js';
 import { HOUSE, personOf } from './polity/state.js';
 
@@ -44,7 +45,13 @@ const GREEK_WOMEN = Object.freeze(['Aristokleia', 'Nikarete', 'Timareta', 'Kalli
 const GREEK_BRIDES = Object.freeze(['Damo', 'Xenokleia', 'Philinna', 'Theano']);
 /** Whether the town is a Greek city under a Roman governor: its names, gods and feasts are its own. */
 export const greekCity = w => institutionalProfile(w) === 'provincial-city';
-const brides = w => greekCity(w) ? GREEK_BRIDES : BRIDES;
+const placeOf = w => w.geography?.placeId ?? '';
+/** A bride from another family of the place. Towns without a constitution keep the short lists they were released with. */
+function bride(w, id) {
+  const greek = greekCity(w); if (!w.options.constitutionRevision) return (greek ? GREEK_BRIDES : BRIDES)[roll(w, 'house-bride', id, BRIDES.length)];
+  if (greek) { const list = singleNames('greek', placeOf(w), 'f'); return list[roll(w, 'house-bride', id, list.length)]; }
+  const own = hers(player(w).name.split(' ')[1] ?? ''); for (let t = 0; ; t++) { const name = hers(familyName(placeOf(w), (k, n) => roll(w, `house-bride-${t}`, id, n))); if (name !== own || t > 9) return name; }
+}
 const fail = (code, message) => ({ ok: false, code, message });
 
 const realm = w => w.settlement?.realm ?? null;
@@ -60,8 +67,9 @@ export const civicStatus = w => townOf(w.options.scenario)?.profile === 'latin-c
 
 function named(w, h, sex) {
   const [, nomen, cognomen] = player(w).name.split(' '), greek = greekCity(w), daughters = Math.min(ORDINALS.length - 1, h.members.filter(m => m.tie === 'daughter').length);
-  if (sex === 'f') return greek ? GREEK_WOMEN[daughters] : nomen.replace(/us$/, 'a') + ORDINALS[daughters];
-  const pool = greek ? GREEK_MEN : PRAENOMINA, taken = new Set(h.members.map(m => m.name.split(' ')[0])), k = roll(w, 'house-name', h.next, pool.length), order = pool.map((_, i) => pool[(k + i) % pool.length]);
+  const wide = w.options.constitutionRevision;
+  if (sex === 'f') { if (!greek) return hers(nomen) + ORDINALS[daughters]; const list = wide ? singleNames('greek', placeOf(w), 'f') : GREEK_WOMEN; return list[((wide ? roll(w, 'house-daughter', 0, list.length) : 0) + daughters) % list.length]; }
+  const pool = greek ? wide ? singleNames('greek', placeOf(w)) : GREEK_MEN : wide ? SONS : PRAENOMINA, taken = new Set(h.members.map(m => m.name.split(' ')[0])), k = roll(w, 'house-name', h.next, pool.length), order = pool.map((_, i) => pool[(k + i) % pool.length]);
   const first = order.find(p => !taken.has(p)) ?? order[0];
   return greek ? first : [first, nomen, cognomen].filter(Boolean).join(' ');
 }
@@ -73,7 +81,7 @@ function join(w, h, tie, sex, age, served = false, name = named(w, h, sex)) {
 export function createHouse(w) {
   const h = { members: [], next: 0, head: 0, candidate: -1, last: 0, citizenship: civicStatus(w), alliances: [] };
   join(w, h, 'head', 'm', 40, true, player(w).name);
-  join(w, h, 'wife', 'f', 33, false, brides(w)[roll(w, 'house-bride', 0, BRIDES.length)]);
+  join(w, h, 'wife', 'f', 33, false, bride(w, 0));
   join(w, h, 'brother', 'm', 34, true); join(w, h, 'son', 'm', 16); join(w, h, 'daughter', 'f', 13); join(w, h, 'son', 'm', 6);
   return h;
 }
@@ -218,7 +226,7 @@ function succeed(w, h, ctx) {
   const widow = h.members.find(m => m.tie === 'wife'), extinct = !h.members.length;
   const heir = successionPool(w,h)[0] ?? join(w, h, 'head', 'm', OFFICE_AGE, true);
   h.head = heir.id;
-  if (heir.sex === 'm') { heir.tie = 'head'; if (widow) widow.tie = 'widow'; if (heir.wed) join(w, h, 'wife', 'f', 24, false, brides(w)[roll(w, 'house-bride', heir.id, BRIDES.length)]); }
+  if (heir.sex === 'm') { heir.tie = 'head'; if (widow) widow.tie = 'widow'; if (heir.wed) join(w, h, 'wife', 'f', 24, false, bride(w, heir.id)); }
   ctx.report?.('politics', `${heir.name} heads the house`, extinct ? 'No one of the old line is left. A cousin from the mother city takes up the name, the land and the clients.'
     : heir.sex === 'm' ? 'The masks of the ancestors, the land and the clients pass to him.' : 'Until a son comes of age she holds the house together as its guardians allow.', 'significant');
 }

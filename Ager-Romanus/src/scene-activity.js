@@ -1,5 +1,5 @@
 import {stockExchange, merchantInfo} from './scene-exchange.js';
-import {identity,testimony,minor} from './residents.js';
+import {calledIn,identity,testimony,minor} from './residents.js';
 import {weatherAt} from './scene-weather.js';
 import {buildSignals} from './signal-scene.js';
 import {battleScene} from './encounter.js';
@@ -62,7 +62,7 @@ function unitInfo(a,world,definitions,picture){
    const m=roll.market.find(m=>m.id===h.id),plea=roll.pleas.findLast(q=>q.home===h.id);
    const errand=a.kind==='seller'?'Selling '+a.goods:a.kind==='customer'?'Shopping for '+a.goods:j?'Walking to '+toward(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'At the building site':'Buying provisions';
    const concern=m?.why|| (m?.loan?'We borrowed to eat.':g?.health<80?'There is illness at home.':'We have enough for now.');
-   return {kind:a.kind,icon:'people',title:person.name.replace(/ · \d+$/,''),text:errand+'. '+concern,house:h.id,
+   return {kind:a.kind,icon:'people',title:calledIn(world,p,h),text:errand+'. '+concern,house:h.id,
     rows:[['House '+h.id,g?.name??'Residents','housing'],['In town since',dateLabel(person.since,world.startYearBCE),'clepsydra'],
      ...(m?[['Grain',m.fed+' / '+m.need+' · '+dayLabel(world,m.day),'grain']]:[]),...(plea?[['Council',plea.answer,'council']]:[])]};
   }

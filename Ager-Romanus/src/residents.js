@@ -10,6 +10,8 @@ export function beginRoll(w){
 import {engineOf} from './engine.js';
 import bytes from './wasm/households.js';
 import {builtTiles} from './built.js';
+import {keyedRandom} from './kernel.js';
+import {NATIVE,familyName,homeName,inPublic,singleNames,slaveName,tongueName} from './onomastics.js';
 // Only transfer households on changes to the population or a distribution.
 // A snapshot is invalidated by turnover and never retained by saves or clones.
 const balanced = new WeakMap();
@@ -63,7 +65,8 @@ export function familyChanges(w,stratum,births,deaths){
 export const reformed=w=>latest(w.options.civicRevision);
 const head=(w,h)=>{
  const grown=h.people.filter(p=>!minor(w,p));
- return identity(w,(reformed(w)&&grown.find(p=>p[0]%2))||grown[0]||h.people[0]);
+ const p=(reformed(w)&&grown.find(p=>p[0]%2))||grown[0]||h.people[0];
+ return {...identity(w,p),name:calledIn(w,p,h)+' · '+p[0]};
 };
 /** Days after a ruling on which a household recalls it. The quarterly disputes are recalled once. */
 export const recalls=(w,kind)=>reformed(w)&&kind.startsWith('household-')?[360]:[360,720];
@@ -84,13 +87,29 @@ export function syncHomes(w){
 }
 const latin=[['Aelia','Livia','Tertia','Quarta','Vibia','Fausta','Prima','Secunda','Marcia','Gaia','Tullia'],['Dama','Felix','Lucius','Titus','Sextus','Gaius','Publius','Quintus','Marcus','Aulus','Statius']];
 const greek=[['Thais','Daphne','Myrto','Philista','Niko','Kleio'],['Dion','Agathon','Menon','Hermon','Glaukon','Damon']];
-/** A Greek city under a governor has Greek citizens. The names are common ones of Sicily, most of them borne by somebody in Cicero’s speeches against Verres. */
-const sicilian=[['Philista','Nymphodora','Kleio','Aristoboule','Timo','Damarete','Lysis','Archippe','Zopyra','Megallis','Artemisia'],['Apollodoros','Sosippos','Philinos','Nymphodoros','Sostratos','Eubulidas','Artemidoros','Diokles','Herakleios','Philon','Dexon','Andron','Zosippos']];
+const GREEK=/corinth|sinope|agyr|paestum|copia|buthrotum/,placeOf=w=>w.geography?.placeId??'';
+const draws=(w,id,what='resident')=>(key,n)=>keyedRandom(w.seed??0,what,placeOf(w),key,id)%n;
+/** Whether a resident has one name, as Greeks have: all of a Greek city under a governor, and some of the towns where Greeks were at home. */
+const single=(w,id)=>institutionalProfile(w)==='provincial-city'||GREEK.test(w.options.scenario)&&id%3>0;
+/** Who a resident is, by the number on the roll. The name is what he is called at home; the few of the short lists are those of towns without a constitution. */
 export function identity(w,[id,since,born]){
- const bank=w.constitution&&institutionalProfile(w)==='provincial-city'?sicilian:/corinth|sinope|agyr|paestum|copia|buthrotum/.test(w.options.scenario)&&id%3?greek:latin;
- const female=id%2===0;
- const names=bank[+!female],name=names[(id*37+(w.seed>>>0))%names.length];
+ const female=id%2===0,sex=female?'f':'m';let name;
+ if(w.constitution){
+  const list=single(w,id)&&singleNames('greek',placeOf(w),sex);
+  name=list?list[draws(w,id)('name',list.length)]:homeName(placeOf(w),draws(w,id),sex);
+ }else{const names=(GREEK.test(w.options.scenario)&&id%3?greek:latin)[+!female];name=names[(id*37+(w.seed>>>0))%names.length];}
  return {id,since,female,born:!!born,name:name+' · '+id};
+}
+/** The family name of a house on the roll, or an empty string where its people have none. */
+export const familyIn=(w,h)=>!w.constitution||institutionalProfile(w)==='provincial-city'||groupOf(w,h)?.legalCondition==='enslaved'?'':familyName(placeOf(w),draws(w,h.id,'house-of'));
+const groupOf=(w,h)=>w.society.groups.find(g=>g.id===h.group);
+/** What a resident answers to outside his house: his own name with the family’s; a freedman’s third name; one name only for a slave, a Greek or a foreigner. */
+export function calledIn(w,p,h){
+ const {name,female}=identity(w,p),plain=name.replace(/ · \d+$/,''),sex=female?'f':'m',g=groupOf(w,h),draw=draws(w,p[0]);
+ if(!w.constitution||single(w,p[0]))return plain;
+ if(g?.legalCondition==='enslaved')return slaveName(w.startYearBCE,draw,sex);
+ if(g?.citizenship==='peregrine')return tongueName(NATIVE[placeOf(w)]??'oscan',placeOf(w),draw,sex);
+ const full=inPublic(plain,familyIn(w,h),sex);return g?.legalCondition==='freed'&&full.split(' ').length<3?full+' '+slaveName(0,draw,sex):full;
 }
 export function weigh(w,meals){
  const r=w.civic?.roll;
@@ -106,7 +125,7 @@ export function weigh(w,meals){
  for(let i=1;i<out[0];i+=4){
    const h=r.homes[out[i]],{cut,limited}=byGroup.get(h.group),need=h.people.length*3,fed=out[i+2];
    r.market.push({id:h.id,group:h.group,day:w.day,need,fed,loan:out[i+3],
-    name:identity(w,h.people[out[i+1]]).name,why:fed===need?'':cut?'No cart or market within reach':limited?'No saleable grain above seed':'Household cash and credit exhausted'});
+    name:calledIn(w,h.people[out[i+1]],h)+' · '+h.people[out[i+1]][0],why:fed===need?'':cut?'No cart or market within reach':limited?'No saleable grain above seed':'Household cash and credit exhausted'});
  }
 }
 export function spokesman(w,d){
