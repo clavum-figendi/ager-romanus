@@ -59,7 +59,7 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 
 * Copia in the streets of Thurii (193 BCE, and again in the winter of Spartacus, 72), Luna on the Macra (177), Aleria under Sulla’s soldiers (81), Buthrotum, which nobody wanted (43), and Turris Libisonis among the towers of Sardinia (41). Each has its paintings, its music and matters of its own, thirty in all. Their texts are in English for now.
 
-* **Buthrotum has its long bridge.** Most of its fields lie beyond the channel, and no road had led there. The bridge that carried the road to the plain is dated to the colony’s first decades; here it stands from the start, in timber, and every road reaches the forum. The ferryman has an opinion about it.
+* **Buthrotum has its long bridge.** Most of its fields lie beyond the channel, and no road had led there. The bridge that carried the road to the plain is dated to the colony’s first decades; here it stands from the start, in timber, and every road reaches the forum. The ferryman has an opinion about it. A campaign already begun keeps the map it has.
 
 **Put right**
 
@@ -75,6 +75,7 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 * A small grumble no longer counts as an unfair judgement: whoever pays the soldiers loses nothing by it. Seeing to public money makes a man of business of you, not a farmer.
 * A soldier comes “from the river fields”, seed goes “to the hill farms”, and several farms “are raided”.
 * A ride out on the very first day is remembered.
+* The prepared mornings tell you where to press by the names that the pages now bear, and where ▶ really stands.
 * Where nobody in town may bring a proposal, the page says who may, instead of offering people who always refuse. Those who can be asked stand in the order of how willing they are.
 * A name from an extension can no longer put markup into the page of the wider world.
 * **A sentence is said in one language.** Names of offices, groups, buildings and places, dates, lists and sums are put into a sentence as that language would have them. Where a piece of it has no words yet, the whole sentence stays in English instead of half of it.
