@@ -20,7 +20,7 @@ So a new message needs whole sentences with slots for names and figures. Do not 
 | Spanish | Every message. Written anew as far as `polity/local-testimony.js`; from `polity/seal-lots.js` on they are raw machine drafts. |
 | Italian | Every message, but all the texts below are raw machine drafts. |
 | Latin, Greek | 1,171 messages are missing, nearly all of them from the texts below. They show in English. |
-| All six | The texts of Luna, Copia, Aleria, Turris Libisonis and Buthrotum, about 470 sentences, show in English. |
+| All six | The texts of Luna, Copia, Aleria, Turris Libisonis and Buthrotum, about 500 sentences, and those of Equestris and Muranum, about 520, show in English. |
 
 The texts in question, by source: `balance-ui.js`, `board-games.js`, `board-ui.js`, `boards/lore.js`, `hearing-ui.js`, `inquest.js`, `iudicium-ui.js`, `main.js`, `pastimes-ui.js`, `polity-ui.js`, `polity/{boldness,entries,hearing-stories,hearing-trades,hearing,inquest,iudicium,local-testimony,seal-lots,seal,walkabout}.js`, `rounds-ui.js`, `scene-exchange.js`, `seal-ui.js`, `street-rounds.js`, `survey-economy.js`, `walkabout-ui.js`.
 
