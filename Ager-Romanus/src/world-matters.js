@@ -13,7 +13,7 @@ import { sealView } from './polity/seal.js';
 import { inDays } from './polity-ui-kit.js';
 import { nextPoll, yourCandidate } from './polity/government.js';
 import { inTown, personOf, titleIn, you } from './polity/state.js';
-import { footed, overlaps, within } from './map-chrome.js';
+import { beside, footed, overlaps, within } from './map-chrome.js';
 
 /** How many matters of the desk are shown at once, and how near a vote must be to walk the forum for it, in days. */
 const MOST = 9, CANVASS = 150;
@@ -61,9 +61,8 @@ export class WorldMatters {
     const on = show && this.marks.length > 0; if (this.layer.hidden === on) this.layer.hidden = !on; if (!on) { this.boxes = NONE; this.seen = ''; return; } if (seen === this.seen && bars === this.bars) return; this.seen = seen; this.bars = bars;
     const r = this.tools.renderer, lift = Math.min(70, 260 / r.span), boxes = [];
     for (const m of this.marks) {
-      const p = r.screenForPoint(m.x, m.z); let box = p && footed(p.x, p.y - lift, WIDE, TALL), before;
       // Whoever would stand in front of another stands beside him.
-      if (box) while (before = boxes.find(b => overlaps(b, box))) box = footed(before[2] + WIDE / 2, box[3], WIDE, TALL);
+      const p = r.screenForPoint(m.x, m.z), box = p && beside(footed(p.x, p.y - lift, WIDE, TALL), boxes);
       const hide = !box || p.z > 1 || m.id === this.now || !within(box, r.width, r.height) || bars.some(b => overlaps(b, box)); if (m.el.hidden !== hide) m.el.hidden = hide; if (hide) continue;
       const x = box[0] + WIDE / 2; boxes.push(box); m.el.classList.toggle('leftward', x > r.width - LINE);
       m.el.style.transform = `translate(${x.toFixed(1)}px,${box[3].toFixed(1)}px) translate(-50%,-100%)`;

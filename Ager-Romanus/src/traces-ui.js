@@ -5,7 +5,7 @@ import { ico } from './icons.js';
 import { date } from './polity-ui-kit.js';
 import { traceIcon } from './about.js';
 import { spotOf } from './visit-ui.js';
-import { footed, overlaps, within } from './map-chrome.js';
+import { beside, footed, overlaps, within } from './map-chrome.js';
 import { traces } from './traces.js';
 import { hamletSpot, hinterlandModel } from './hinterland-model.js';
 
@@ -42,6 +42,6 @@ export class TraceMarks {
   /** Keeps the signs over their places as the view moves; those that would lie over one another stand side by side. */
   place(show, view, bars = []) {
     const on = this.on && show; if (this.layer.hidden === on) this.layer.hidden = !on; if (!on || view === this.seen) return; this.seen = view; const r = this.tools.renderer, lift = Math.min(60, 220 / r.span), boxes = [];
-    for (const m of this.marks) { const p = r.screenForPoint(m.x, m.z); let box = p && footed(p.x, p.y - lift, WIDE, TALL), before; if (box) while (before = boxes.find(b => overlaps(b, box))) box = footed(before[2] + WIDE / 2, box[3], WIDE, TALL); const hide = !box || !within(box, r.width, r.height) || bars.some(b => overlaps(b, box)); m.el.hidden = hide; if (hide) continue; boxes.push(box); m.el.style.transform = `translate(${(box[0] + WIDE / 2).toFixed(1)}px,${box[3].toFixed(1)}px) translate(-50%,-100%)`; }
+    for (const m of this.marks) { const p = r.screenForPoint(m.x, m.z), box = p && beside(footed(p.x, p.y - lift, WIDE, TALL), boxes), hide = !box || !within(box, r.width, r.height) || bars.some(b => overlaps(b, box)); m.el.hidden = hide; if (hide) continue; boxes.push(box); m.el.style.transform = `translate(${(box[0] + WIDE / 2).toFixed(1)}px,${box[3].toFixed(1)}px) translate(-50%,-100%)`; }
   }
 }

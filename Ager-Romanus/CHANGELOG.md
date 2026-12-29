@@ -49,6 +49,8 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 
 **Put right**
 
+* **The page could stand still for good** when two faces came to lie over one another on the map, at one place in fifty: rounding put one a hair over the other again and again. On phones the way out into the country often did it. They now stand side by side at once.
+* The card of a hamlet or farm no longer has its way out under the button of the town reports, and keeps it in sight while you read on.
 * At Malaca the voting groups voted at once and were read out by lot. The note had said that they voted one after another.
 * On a phone no page is wider than the screen.
 * What Rome asks for a colony’s soldiers is what the petition says, and goes by the lists of the new year. It had grown with every family that arrived while the letter lay on the desk.
