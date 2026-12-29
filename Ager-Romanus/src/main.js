@@ -829,7 +829,7 @@ const SCENES = [
   [/has died$|dies out$|heads the house$/i, null, 'house-death'],
   [/\bcensus\b/i, null, 'census'],
   [/^(A recruitment demand|Rome calls for|The legions need|War (?:with|is declared|at)\b)|\b(?:levy|dilectus)\b/i, 'barracks', 'levy'],
-  [/^(Raiders|Brigands|War bands|Pirates strike|Pirate ships|Foragers|Enemy foragers|The raiders take)/i, 'tower', 'raid'],
+  [/^(Raiders|Brigands|War bands|Pirates strike|(?:Pirate|Enemy) ships|Foragers|Enemy foragers|The raiders take)/i, 'tower', 'raid'],
   [/^(Envoys (?:set out|to the senate)|A legate leaves for Rome|A delegation sets out)/i, 'caravan', 'caravan'],
   [/festival|feast|days of holiday|games/i, 'festival-procession', 'festival-procession'],
   [/^(Office transferred|Second of the two magistrates)/, 'forum', 'office'],

@@ -7,8 +7,8 @@ import { alarm } from './signals.js';
 import { dice } from './kernel.js';
 import { getBuildings } from './content.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
-import { HOME, THREAT_NAMES, targetOf } from './settlement-world.js';
-import { defenceParts, peopleDef } from './realm.js';
+import { HOME, THREAT_NAMES, raidersIn, targetOf } from './settlement-world.js';
+import { defenceParts } from './realm.js';
 import { changePublic, consumeCommodity, publicStock } from './logistics.js';
 import { bump, working } from './settlement-story.js';
 import { ignite } from './fire.js';
@@ -60,8 +60,8 @@ function sitesOf(w, t, role, from, ground) {
   const kinds = { granary: ['grain', 10], warehouse: ['grain', 6], market: ['coins', 8], macellum: ['coins', 8], emporium: ['coins', 10], housing: ['houses', 3], harbor: ['coins', 6], landing: ['coins', 5], fishery: ['coins', 3], stabulum: ['cattle', 4], pasture: ['cattle', 4] };
   const list = all.filter(p => p.building?.progress === 100 && p.building.condition > 0 && kinds[role(p)]).map(p => { const [kind, worth] = kinds[role(p)], [x, y] = centre(p); return { x, y, tile: p.id, kind, worth: sheltered && kind === 'cattle' ? 1 : worth, d: Math.abs(x - from[0]) + Math.abs(y - from[1]) }; }).sort((a, b) => a.d - b.d || a.tile - b.tile);
   // Men with an hour to spend go for what stands nearest; those who land from ships do not go far from them.
-  const most = list.map(({ d, ...p }) => p); if (w.constitution && t.kind === 'pirates') { const shore = ashore(w, most, ground); if (shore.length) return shore; }
-  return most.slice(0, t.kind === 'pirates' ? 10 : 24);
+  const most = list.map(({ d, ...p }) => p); if (w.constitution && t.from === 'sea') { const shore = ashore(w, most, ground); if (shore.length) return shore; }
+  return most.slice(0, t.from === 'sea' ? 10 : 24);
 }
 /** The point at the edge of the fields where they form up: on the side they come from, or the beach. */
 function comingFrom(w, t, ground, aim) {
@@ -87,8 +87,8 @@ const forumOf = (w, role) => { const f = w.map.tiles.find(p => role(p) === 'foru
 /** Everything that decides the fight this threat would be today. */
 export function planOf(w, t) {
   const role = roles(w), ground = groundFor(w), forum = forumOf(w, role), field = t.target === 'estate', farm = field ? w.map.tiles.filter(p => p.estateId === t.site) : [], quay = t.target === 'coast' && w.map.tiles.find(p => ['harbor', 'landing', 'emporium', 'fishery'].includes(role(p)));
-  const beach = w.constitution && t.kind === 'pirates' && !quay ? sitesOf(w, t, role, forum, ground)[0] : null, aim = farm.length ? centre(farm[farm.length >> 1]) : quay ? centre(quay) : beach ? [beach.x, beach.y] : forum, from = comingFrom(w, t, ground, aim), town = defenders(w, t), far = p => { const [x, y] = centre(p); return (x - from[0]) ** 2 + (y - from[1]) ** 2; };
-  return { ground, foe: { kind: t.kind, count: t.strength, from, field, ladders: !w.constitution, ...(w.constitution && t.kind === 'pirates' ? { shy: SHY } : {}) }, town, sites: sitesOf(w, t, role, from, ground), forum, muster: farm.length ? centre(farm.reduce((a, b) => far(b) < far(a) ? b : a)) : forum, seed: dice(w, 'battle', t.id * 64 + w.day % 64, 2147483647) };
+  const beach = w.constitution && t.from === 'sea' && !quay ? sitesOf(w, t, role, forum, ground)[0] : null, aim = farm.length ? centre(farm[farm.length >> 1]) : quay ? centre(quay) : beach ? [beach.x, beach.y] : forum, from = comingFrom(w, t, ground, aim), town = defenders(w, t), far = p => { const [x, y] = centre(p); return (x - from[0]) ** 2 + (y - from[1]) ** 2; };
+  return { ground, foe: { kind: t.kind, count: t.strength, from, field, ladders: !w.constitution, ...(w.constitution && t.from === 'sea' ? { shy: SHY } : {}) }, town, sites: sitesOf(w, t, role, from, ground), forum, muster: farm.length ? centre(farm.reduce((a, b) => far(b) < far(a) ? b : a)) : forum, seed: dice(w, 'battle', t.id * 64 + w.day % 64, 2147483647) };
 }
 /** That fight, ready to be stepped. */
 export const fightOf = (w, t) => createFight(planOf(w, t));
@@ -147,7 +147,7 @@ export function settle(w, t, ctx, orders = []) {
   world.threats = world.threats.filter(x => x.id !== t.id);
   if (t.prepared === 'tribute') { world.repute = Math.max(0, world.repute - 12); if (t.from !== 'sea') world.relations[t.from].fear = Math.max(0, world.relations[t.from].fear - 10); ctx.report('region', 'The raiders take their price', `Paid off, the ${t.kind} go by without a blow. Word gets round that the town pays.`); if (w.constitution) raidOver(w, t, { how: 'paid', lost: { coins: 0, chest: 0, grain: 0, cattle: 0, captives: 0, burnt: 0, gates: 0, farm: 0 } }); return; }
   // Before anybody sees the wall, the farms on the way have seen the enemy.
-  if (w.constitution && t.kind !== 'pirates') countryRaid(w, t.strength, ctx);
+  if (w.constitution && t.from !== 'sea') countryRaid(w, t.strength, ctx);
   const s = fought(planOf(w, t), w.civic?.watch.formation === 'withdraw' && !orders.length ? [[0, 'garrison', 'forum'], [0, 'militia', 'forum']] : orders), r = raidSpares(w, t, s.outcome, t.target === 'estate'), q = r.taken, where = t.target === 'estate' ? targetOf(w, t) : t.target === 'coast' ? 'the harbour' : 'the town', field = t.target === 'estate';
   w.battles.last = record(w, s, r, t.target, t.kind); bury(w, r, ctx);
   const watch = w.civic?.watch; if (watch) { watch.last = r.won ? 'held' : 'retreat'; watch.day = w.day; watch.morale = Math.max(0, Math.min(100, watch.morale + (r.won ? 8 : -12))); }
@@ -158,17 +158,17 @@ export function settle(w, t, ctx, orders = []) {
   if(r.burnt.length)touchHousing(w);
   for (const id of r.burnt) { const b = w.map.tiles[id].building; if (!b) continue; b.condition = Math.max(0, b.condition - (field ? 60 : 25)); if (!field) ignite(w, id); }
   for (const gate of r.gates) if (!w.battles.gates.some(g => g.gate === gate)) w.battles.gates.push({ gate, day: w.day });
-  if (r.foeLeft >= 5 && (heads || coins + grain + cattle > 0) && t.kind !== 'pirates') { const [x, y] = s.foe.from; w.battles.camp = { kind: t.kind, from: t.from, men: r.foeLeft, coins, grain, cattle, captives: heads, day: w.day, until: w.day + CAMP_DAYS, x, y }; }
+  if (r.foeLeft >= 5 && (heads || coins + grain + cattle > 0) && t.from !== 'sea') { const [x, y] = s.foe.from; w.battles.camp = { kind: t.kind, from: t.from, men: r.foeLeft, coins, grain, cattle, captives: heads, day: w.day, until: w.day + CAMP_DAYS, x, y }; }
   if (heads) w.battles.captives = { heads: heads + (w.battles.captives?.heads ?? 0), kind: t.kind, until: w.day + RANSOM_DAYS };
   const dead = `They left ${r.foeDead} dead of ${t.strength}; we lost ${r.dead || 'nobody'}.`, lost = [coins && `${coins} coins`, chest && `${chest} coins out of the chest`, grain && `${grain} grain`, cattle && `${cattle} cattle`, heads && `${heads === 1 ? 'one person' : `${heads} people`}`].filter(Boolean), gates = r.gates.length ? ` ${r.gates.length > 1 ? 'Gates lie' : 'A gate lies'} broken.` : '', fires = r.burnt.length ? ` ${r.burnt.length} ${r.burnt.length > 1 ? 'places' : 'place'} set alight.` : '';
   if (r.won) {
     world.repelled++; world.repute = Math.min(100, world.repute + 10); if (w.settlement.story) w.settlement.story.career.points++;
-    for (const p of w.settlement.realm.peoples) if (p.stance === 'hostile' && t.kind === 'raiders' && peopleDef(w, p.id).from === t.from) p.strength = Math.max(5, p.strength - 5 - r.foeDead);
+    const p = raidersIn(w, t); if (p?.stance === 'hostile') p.strength = Math.max(5, p.strength - 5 - r.foeDead);
     for (const x of world.relations) x.fear = Math.min(100, x.fear + 5); bump(w, [2, 2, 1]);
     ctx.report('region', field ? 'The band is caught in the fields' : 'Raiders driven off', `${dead}${gates}${fires}`, 'significant');
   } else {
-    world.repute = Math.max(0, world.repute - 8); shut(t.from, t.kind === 'pirates' ? 45 : 25); bump(w, [heads ? -5 : -3, -3, 0]);
-    ctx.report('region', field ? 'An estate is plundered' : t.kind === 'pirates' ? 'Pirates strike' : t.kind === 'foragers' ? 'Foragers strip the countryside' : 'Raiders are in the streets', `The ${t.kind} fell on ${where}${byNight(w, t) ? ' before first light' : ''} and carried off ${lost.join(', ') || 'little'}. ${dead}${gates}${fires}${w.battles.camp?.day === w.day ? ` They are camped within sight, and will be gone in ${CAMP_DAYS} days.` : ''}`, 'urgent');
+    world.repute = Math.max(0, world.repute - 8); shut(t.from, t.from === 'sea' ? 45 : 25); bump(w, [heads ? -5 : -3, -3, 0]);
+    ctx.report('region', field ? 'An estate is plundered' : t.kind === 'pirates' ? 'Pirates strike' : t.from === 'sea' ? 'Enemy ships strike the coast' : t.kind === 'foragers' ? 'Foragers strip the countryside' : 'Raiders are in the streets', `The ${t.kind} fell on ${where}${byNight(w, t) ? ' before first light' : ''} and carried off ${lost.join(', ') || 'little'}. ${dead}${gates}${fires}${w.battles.camp?.day === w.day ? ` They are camped within sight, and will be gone in ${CAMP_DAYS} days.` : ''}`, 'urgent');
   }
   if (w.constitution) raidOver(w, t, { r, lost: { coins, chest, grain, cattle, captives: heads, burnt: r.burnt.length, gates: r.gates.length, farm: 0 } });
   ctx.refresh();

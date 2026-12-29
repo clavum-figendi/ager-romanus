@@ -59,7 +59,7 @@ test('R9, R10: danger is counted by stretch, an escort helps only in home waters
   const w = startCampaign('cosa-218', { era: 1 }), far = port('Rhodes'), near = port('Massalia'); w.day = 120;
   assert.ok(danger(w, far).percent > danger(w, near).percent); const summer = danger(w, near).percent; w.day = 285; assert.ok(danger(w, near).percent > summer * 2);
   assert.ok(WEATHER_RISK[9] > WEATHER_RISK[4] * 5 && SEASON_DAYS[9] > SEASON_DAYS[4]);
-  w.settlement.world.threats = [{ kind: 'pirates' }]; w.day = 120; const list = legs(w, near); assert.ok(list[0].pirates > list[1].pirates);
+  w.settlement.world.threats = [{ kind: 'pirates', from: 'sea' }]; w.day = 120; const list = legs(w, near); assert.ok(list[0].pirates > list[1].pirates);
   assert.ok(danger(w, near, true).percent < danger(w, near).percent);
   const kinds = new Set(); w.day = 285; for (let id = 0; id < 400; id++) { const m = mishap(w, { id }, far, false); kinds.add(m?.kind ?? 'safe'); } assert.deepEqual([...kinds].sort(), ['late', 'lost', 'part', 'safe']);
 });

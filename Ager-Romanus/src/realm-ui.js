@@ -13,8 +13,8 @@ import { FASTI } from './fasti.js';
 import { validateCommand, getBuildings, ERRANDS } from './sim.js';
 import { menAgainst } from './battle.js';
 import { FROM } from './polity/registers.js';
-import { defenceOf, targetOf, sallyCap, visibleDefence } from './settlement-world.js';
-import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, vesselOf, CARRIERS, CARAVAN_HOLD, HIRED_HOLD, CARGO, godOf, GOD_IDS, REQUESTS, PEOPLE_ACTS, MAX_GARRISON, MAX_VOYAGES, defenceParts, peopleDef, treatyAuthority, cargoValue, importCost, carrierFee, marketOf, marketCount, passage, idle, muleBusy, HAMLET_ACTS, DUES, yearOf } from './realm.js';
+import { defenceOf, foeOf, targetOf, sallyCap, visibleDefence } from './settlement-world.js';
+import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, vesselOf, CARRIERS, CARAVAN_HOLD, HIRED_HOLD, CARGO, godOf, GOD_IDS, REQUESTS, PEOPLE_ACTS, MAX_GARRISON, MAX_VOYAGES, defenceParts, peopleDef, treatyAuthority, cargoValue, importCost, carrierFee, marketOf, marketCount, passage, idle, muleBusy, HAMLET_ACTS, DUES, peoplesHere, yearOf } from './realm.js';
 import { COMMODITIES, REALM_COMMODITIES } from './settlement-catalog.js';
 import { publicStock } from './logistics.js';
 
@@ -32,7 +32,7 @@ const bar = (v, max, cls = '') => `<span class="rl-bar ${cls}"><i style="width:$
 /** Tabs of the realm, each shown inside its hub: id, icon, title, kicker. */
 export const REALM_TABS = [['trade', 'ship', 'Markets & carriers', 'Sell abroad, bring goods home, keep a fleet'], ['arms', 'shield', 'Defence', 'Garrison, dilectus, arms and walls'], ['peoples', 'peoples', 'Border peoples', 'Truce, trade, raid and treaty'], ['gods', 'temple', 'Gods & vows', 'Dedications and public vows'], ['rome', 'rome', 'Rome', 'Friends in the senate and what they can win you'],
   ['house', 'domus', 'Your house', 'Kin, candidates, marriages and the family’s standing']];
-const STANCE = { hostile: 'At war', truce: 'Truce', friendly: 'Friendly', tributary: 'Pays tribute', ally: 'Allied' };
+const STANCE = { hostile: 'At war', truce: 'Truce', friendly: 'At peace', tributary: 'Pays tribute', ally: 'Allied' };
 // What each approach to a people does, as the realm rules carry it out (realm.js executePeople).
 const ACT_HELP = { gifts: 'Gifts and hostages buy two years of peace, at 100 coins and 3 more for each point of their strength.', parley: 'Envoys ask for a year’s truce. They accept if the town’s defence matches their strength; if not, they grow bolder.',
   raid: 'Half the garrison burns their villages. A win brings plunder and weakens them; a failure costs men and emboldens them.', demand: 'They become tributary and pay 60 coins a year, and 3 more for each point of strength.',
@@ -152,7 +152,7 @@ function trade(w, r) {
 
 // ── Arms ──────────────────────────────────────────────────────────────────
 function arms(w, r, t) {
-  const hostile = r.peoples.filter(p => p.stance === 'hostile').length;
+  const near = peoplesHere(w), hostile = near.filter(p => p.stance === 'hostile').length;
   const field = t && (t.target === 'estate' || t.target === 'village'), world = w.settlement.world;
   // At the town every part of the defence stands; in the fields only the men sent out, a muster and allies.
   const met = w.peers && menAgainst(w, t).map(([k, v]) => [k, v]), parts = met || (t && field ? [['sally', t.sally], ['muster', t.prepared === 'muster' ? 25 : 0], ['friends', t.prepared === 'allies' ? 20 : 0]].filter(([, v]) => v > 0)
@@ -161,14 +161,14 @@ function arms(w, r, t) {
   const total = parts.reduce((n, [, v]) => n + v, 0), scale = Math.max(total, t?.strength ?? 0, 60), W = 560, name = k => (met ? FROM : PART)[k];
   let x = 0;
   const segs = parts.map(([k, v], i) => { const wd = v * W / scale, s = `<rect x="${x}" y="8" width="${wd}" height="22" fill="${SWATCH[i % SWATCH.length]}"><title>${name(k)}: ${v}</title></rect>`; x += wd; return s; }).join('');
-  const marker = t ? `<line x1="${t.strength * W / scale}" x2="${t.strength * W / scale}" y1="2" y2="36" stroke="#2b1d14" stroke-width="2.5" stroke-dasharray="4 3"/><text x="${Math.min(W - 4, t.strength * W / scale + 4)}" y="48" font-size="12" fill="#2b1d14">${esc(t.kind.replace(/^[a-z]/, c => c.toUpperCase()))} · ${t.strength}</text>` : '';
+  const marker = t ? `<line x1="${t.strength * W / scale}" x2="${t.strength * W / scale}" y1="2" y2="36" stroke="#2b1d14" stroke-width="2.5" stroke-dasharray="4 3"/><text x="${Math.min(W - 4, t.strength * W / scale + 4)}" y="48" font-size="12" fill="#2b1d14">${esc(upper(foeOf(w, t)))} · ${t.strength}</text>` : '';
   const legend = parts.map(([k, v], i) => `<span><i style="background:${SWATCH[i % SWATCH.length]}"></i>${name(k)} ${v}</span>`).join('');
   const on = (until, label) => until > w.day ? `<b class="rl-badge">${label}: ${tally(until - w.day, 'days')}</b>` : '';
   const repute = world.repute, seen = visibleDefence(w), cap = sallyCap(w);
   // A slider without its button would ask for something and do nothing.
   const send = t && button(w, { type: 'settlement.sally', men: 0 }, 'data-action="realm-sally"', `${ico('military', 18)}${t.sally ? 'Change the men sent out' : 'Send them out'}`, 'cta');
   const band = t ? `<article class="rl-band">
-     <div class="rl-band-head">${ico(t.from === 'sea' ? 'trireme' : 'military', 34)}<div><strong>${esc(t.kind.replace(/^[a-z]/, c => c.toUpperCase()))}, ${t.strength} strong, making for ${esc(targetOf(w, t))}</strong>
+     <div class="rl-band-head">${ico(t.from === 'sea' ? 'trireme' : 'military', 34)}<div><strong>${esc(upper(foeOf(w, t)))}, ${t.strength} strong, making for ${esc(targetOf(w, t))}</strong>
       <small>${tally(t.arrives - w.day, 'days')} away. ${field ? 'Out in the territory your towers and walls do not reach them: only men you send out, or a mustered militia, can stand in their way.' : t.target === 'coast' ? 'They will come in from the sea. Warships, a garrison and men on the shore can meet them.' : 'They mean to strike the town itself. Everything in the bar stands against them.'}</small></div></div>
      ${t.prepared === 'tribute' ? '<p class="rl-note">They have been paid to stay away.</p>' : `${send && `<label class="rl-slider">Send men to meet them <input id="realm-sally" type="range" min="0" max="${cap}" step="5" value="${t.sally}" oninput="this.nextElementSibling.textContent=this.value"><output>${t.sally}</output></label>`}
      <small>Up to ${cap}: the garrison and a quarter of the working hands. They leave their work until the band is met. ${met ? 'Of those struck down in the fight one in three is killed.' : 'If they win, a man falls for every twelve of the enemy; if they lose, a third of them.'}</small>
@@ -182,7 +182,7 @@ function arms(w, r, t) {
      <span class="rl-bar ${repute >= 60 ? 'good' : repute >= 30 ? 'gold' : 'poor'}" role="img" aria-label="${repute} of 100"><i style="width:${repute}%"></i></span></div>
     <div class="rl-threats">
      <article>${ico('caravan', 26)}<div><strong>Brigands and pirates</strong><small>Always somewhere on the roads and the sea, 20 to 60 strong, more often when a neighbour resents you. They strike an outlying estate more often than the town, sometimes the villages of your subject people; pirates strike the coast.</small></div></article>
-     <article>${ico('peoples', 26)}<div><strong>Peoples on your borders</strong><small>${r.peoples.length ? `${hostile} of ${r.peoples.length} ${hostile === 1 ? 'is' : 'are'} hostile now.` : 'None border this town.'} Each has a strength and a stance you can change in Border peoples.</small></div></article>
+     <article>${ico('peoples', 26)}<div><strong>Peoples on your borders</strong><small>${near.length ? `${hostile} of ${near.length} ${hostile === 1 ? 'is' : 'are'} hostile now.` : 'None border this town.'} Each has a strength and a stance you can change in Border peoples.</small></div></article>
      <article>${ico('military', 26)}<div><strong>Armies of Rome’s wars</strong><small>${w.living?.war ? 'Rome is at war: foragers and requisitions follow the armies.' : 'Rome is at peace in this country for now.'} You can ask Rome for a cohort; an army that passes or winters must be lodged and fed.</small></div></article>
     </div>
     <div class="rl-cards">
@@ -198,25 +198,26 @@ function arms(w, r, t) {
 
 // ── Peoples ───────────────────────────────────────────────────────────────
 function peoples(w, r) {
-  if (!r.peoples.length) return `<p class="rl-empty">${ico('peoples', 40)}No independent peoples border this town: its neighbours are Roman or allied communities. Threats come from brigands, pirates and war.</p>`;
+  const near = peoplesHere(w);
+  if (!near.length) return `<p class="rl-empty">${ico('peoples', 40)}No independent peoples border this town: its neighbours are Roman or allied communities. Threats come from brigands, pirates and war.</p>`;
   const law = treatyAuthority(w), shown = new Set();
   const hosts = !!w.constitution && recordOf(w).status === 'command-post';
-  const cards = r.peoples.map((p, i) => {
-    const d = peopleDef(w, i), from = d.from === 'sea' ? 'across the sea' : `beyond ${w.neighbors[d.from].name}`;
-    const acts = PEOPLE_ACTS.map(a => { const c = { type: 'realm.people', people: i, act: a }; return { a, c, v: validateCommand(w, c) }; }).filter(({ a, v }) => !['STANCE', 'SUBJECT', 'SET'].includes(v.code) && (!HAMLET_ACTS.includes(a) || p.stance !== 'hostile') && !(d.subject && ['war', 'alliance', 'demand'].includes(a)));
+  const cards = near.map(p => {
+    const i = p.id, d = peopleDef(w, i), from = d.where ?? (d.from === 'sea' ? 'across the sea' : `beyond ${w.neighbors[d.from].name}`);
+    const acts = PEOPLE_ACTS.map(a => { const c = { type: 'realm.people', people: i, act: a }; return { a, c, v: validateCommand(w, c) }; }).filter(({ a, v }) => !['STANCE', 'SUBJECT', 'SET', 'PARTY'].includes(v.code) && (!HAMLET_ACTS.includes(a) || p.stance !== 'hostile') && !(d.subject && ['war', 'alliance', 'demand'].includes(a)));
     for (const { a } of acts) shown.add(a);
     const { open = [], shut = [] } = Object.groupBy(acts, x => x.v.ok ? 'open' : 'shut');
     const named = a => hosts && HOSTS[a] || ACT[a][1], village = d.subject && p.stance !== 'hostile', due = Math.floor(p.strength * DUES[p.dues].grain / 10);
-    return `<article class="rl-people ${p.stance}${d.subject ? ' subject' : ''}"><header><span class="rl-shield">${personPortrait('envoy-' + localCulture(w.geography, true)) || personPortrait('envoy') || ico(d.subject ? 'city' : 'shield', 34)}</span><div><strong>${esc(d.name)}</strong><small>${d.subject ? `${hosts ? 'whose country this is' : 'villages within your territory'}, ${d.from === 'sea' ? 'along the shore' : `on the road to ${w.neighbors[d.from].name}`}` : from}</small></div><b class="rl-stance">${village ? hosts ? 'Your hosts' : 'Your villages' : STANCE[p.stance]}</b></header>
+    return `<article class="rl-people ${p.stance}${d.subject ? ' subject' : ''}"><header><span class="rl-shield">${d.party ? ico('military', 34) : personPortrait('envoy-' + localCulture(w.geography, true)) || personPortrait('envoy') || ico(d.subject ? 'city' : 'shield', 34)}</span><div><strong>${esc(upper(d.name))}</strong><small>${d.subject ? `${hosts ? 'whose country this is' : 'villages within your territory'}, ${d.from === 'sea' ? 'along the shore' : `on the road to ${w.neighbors[d.from].name}`}` : from}</small></div><b class="rl-stance">${village ? hosts ? 'Your hosts' : 'Your villages' : d.party && p.stance === 'truce' ? 'Keeping quiet' : STANCE[p.stance]}</b></header>
       <div class="rl-row"><small>${d.subject ? 'Numbers' : 'Strength'}</small>${bar(p.strength, 90, d.subject ? '' : p.strength >= 50 ? 'poor' : p.strength >= 25 ? 'fair' : 'good')}<small>${p.strength}</small></div>
       ${village ? `<div class="rl-row"><small>Temper</small>${bar(p.temper, 100, p.temper >= 60 ? 'good' : p.temper >= 30 ? 'fair' : 'poor')}<small>${p.temper}</small></div>
       <small class="rl-meta">${ico('grain', 14)}${hosts ? `Supplies for the post: ${due} grain a month, by agreement` : `${['Light', 'Customary', 'Heavy'][p.dues]} dues: ${due} grain a month for the ager publicus they hold`}${p.dues === 2 ? '; their temper falls 3 a month' : p.dues === 0 ? '; their temper rises 2 a month' : ''}.${p.temper >= 70 ? ' They send slingers when the town is threatened: defence +5.' : p.temper < 30 ? ' Below 20 they will take to the hills.' : ''}</small>
       ${p.client ? `<small class="rl-meta">${ico('domus', 14)}Guest-friends of your house: a gift of ${tally(p.strength, 'coins')} a year, and their temper will not fall below 30.</small>` : ''}` : ''}
-      ${p.stance === 'truce' ? `<small class="rl-meta">Truce for ${Math.max(0, p.truceUntil - w.day)} more days</small>` : ''}${p.trade ? `<small class="rl-meta">${ico('leather', 14)}Trading hides and wool</small>` : ''}
+      ${p.stance === 'truce' && !d.party ? `<small class="rl-meta">Truce for ${Math.max(0, p.truceUntil - w.day)} more days</small>` : ''}${p.trade ? `<small class="rl-meta">${ico('leather', 14)}Trading hides and wool</small>` : ''}
       ${d.note ? `<p class="rl-meta">${esc(d.note)}</p>` : ''}
       <div class="rl-acts">${open.map(({ a, c }) => act(w, c, ACT[a][0], named(a), a === 'war' || a === 'raid' ? 'danger-soft' : 'secondary')).join('')}</div>${shut.length ? `<details class="rl-shut"><summary>Not open to you now (${shut.length})</summary><ul>${shut.map(({ a, v }) => `<li><strong>${named(a)}</strong>: ${esc(v.message ?? v.code)}</li>`).join('')}</ul></details>` : ''}</article>`;
   }).join('');
-  const villages = r.peoples.some((p, i) => peopleDef(w, i).subject) ? hosts ? `<p class="rl-note">${ico('info', 16)}You hold a post in somebody else’s country. Its people keep their own leaders. They have agreed to feed the camp, and they can change their minds.</p>` : `<p class="rl-note">${ico('info', 16)}Villages inside the territory belong to it. They hold ager publicus and owe the town dues in kind for it, a few days’ labour a year, and obedience to its magistrate’s judgment; their men may be settled in the town as resident foreigners one household at a time. They do not vote.</p>` : '';
+  const villages = near.some(p => peopleDef(w, p.id).subject) ? hosts ? `<p class="rl-note">${ico('info', 16)}You hold a post in somebody else’s country. Its people keep their own leaders. They have agreed to feed the camp, and they can change their minds.</p>` : `<p class="rl-note">${ico('info', 16)}Villages inside the territory belong to it. They hold ager publicus and owe the town dues in kind for it, a few days’ labour a year, and obedience to its magistrate’s judgment; their men may be settled in the town as resident foreigners one household at a time. They do not vote.</p>` : '';
   const help = explainer(PEOPLE_ACTS.filter(a => shown.has(a)).map(a => [ACT[a][0], hosts && HOSTS[a] || ACT[a][1], hosts && HOSTS_HELP[a] || ACT_HELP[a]]), 'What each approach does');
   return `${villages}<p class="rl-note">${law ? 'You may make war, peace and alliances.' : `${ico('info', 16)}${w.constitution ? `On war, peace and what another people owes ${settles(w, 'foreign')}.` : 'War, peace, alliances and tribute belong to the senate. Ask a friend at Rome for its sanction, or answer raids within the year.'}`}</p><div class="rl-peoples">${cards}</div>${help}`;
 }
@@ -252,7 +253,7 @@ function rome(w, r) {
   const ring = `<svg class="rl-ring" viewBox="0 0 100 100" role="img" aria-label="Influence ${ro.influence}"><circle cx="50" cy="50" r="42" fill="none" stroke="#e2d6b9" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#c99a45" stroke-width="10" stroke-dasharray="${C * ro.influence / 100} ${C}" transform="rotate(-90 50 50)" stroke-linecap="round"/><text x="50" y="56" text-anchor="middle" font-size="22" font-weight="700" fill="#2b2118">${ro.influence}</text></svg>`;
   const friends = ro.friends.map((f, i) => `<article class="rl-friend">${ico('council', 28)}<div><strong>${personHTML(f.name)}</strong><div class="rl-row">${bar(f.favour, 100, f.favour >= 50 ? 'good' : f.favour >= 30 ? 'fair' : 'poor')}<small>${f.favour}</small></div></div>${act(w, { type: 'realm.rome', act: 'gift', friend: i }, 'coin', 'Gift · 100')}</article>`).join('');
   const provincial = institutionalProfile(w) === 'provincial-city';
-  const asks = Object.entries(REQUESTS).filter(([k]) => k !== 'sanction' || (r.peoples.length && !treatyAuthority(w) || r.sanctionUntil > w.day)).map(([k, q]) => `<article class="rl-ask"><strong>${esc(k === 'colonists' && provincial ? 'Invite settlers' : q.label)}</strong><small>${esc(q.text)}</small>${act(w, { type: 'realm.rome', act: k, friend: best }, 'rome', `${q.cost} influence`)}</article>`).join('');
+  const asks = Object.entries(REQUESTS).filter(([k]) => k !== 'sanction' || (peoplesHere(w).length && !treatyAuthority(w) || r.sanctionUntil > w.day)).map(([k, q]) => `<article class="rl-ask"><strong>${esc(k === 'colonists' && provincial ? 'Invite settlers' : q.label)}</strong><small>${esc(q.text)}</small>${act(w, { type: 'realm.rome', act: k, friend: best }, 'rome', `${q.cost} influence`)}</article>`).join('');
   return `<div class="rl-rome">${ring}<div><h3>Influence at Rome</h3><p class="rl-note">Friends with favour 50 or more, a curia and a temple of Jupiter raise it each month. Requests go through ${esc(ro.friends[best].name)}, your best-placed friend.</p>
     ${act(w, { type: 'realm.rome', act: 'envoy', friend: 0 }, 'route', 'Send envoys to the senate · 60')}</div></div>
     <div class="rl-friends">${friends}</div><h3 class="vnotes-title">Requests</h3><div class="rl-asks">${asks}</div>`;

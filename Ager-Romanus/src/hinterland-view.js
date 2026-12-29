@@ -3,7 +3,9 @@ import {CountryRelief} from './country-relief.js';
 import {miniature,drawMiniature} from './map-studio.js';
 import {TERRITORY_LAND} from './atlas-data.js';
 import {pixelDensity} from './scene-scale.js';
-import {townOf} from './towns.js';
+import {upper} from './kernel.js';
+import {foeOf} from './settlement-world.js';
+import {peoplesOf} from './towns.js';
 
 import {cityEncounter} from './encounter.js';
 import {ruralAsset} from './hinterland-art.js';
@@ -190,21 +192,21 @@ export class HinterlandView{
   const rider=kit?.rider??standing(c,(x,y,cloak)=>{c.fillStyle='#2f2a1c44';c.beginPath();c.ellipse(x+5,y+3,17,5,0,0,7);c.fill();c.fillStyle='#8f7355';c.beginPath();c.ellipse(x,y-9,14,7,0,0,7);c.fill();c.beginPath();c.ellipse(x+15,y-15,6,5,-.5,0,7);c.fill();c.fillRect(x+13,y-23,2,5);c.fillRect(x+17,y-23,2,5);for(const u of [-9,-4,6,10])c.fillRect(x+u,y-5,2.4,9);c.fillStyle=cloak;c.fillRect(x-4,y-25,8,14);c.fillStyle='#b9946b';c.beginPath();c.arc(x,y-29,4.2,0,7);c.fill();c.fillStyle='#4a3a2a';c.beginPath();c.arc(x,y-30.5,4.2,Math.PI,0);c.fill();});
   const pack=kit?.pack??standing(c,(x,y)=>{c.fillStyle='#2f2a1c44';c.beginPath();c.ellipse(x+5,y+3,17,5,0,0,7);c.fill();c.fillStyle='#a08663';c.beginPath();c.ellipse(x,y-9,13,6.5,0,0,7);c.fill();c.beginPath();c.ellipse(x+14,y-14,5.5,4.5,-.5,0,7);c.fill();for(const u of [-9,-4,6,10])c.fillRect(x+u,y-5,2.4,9);c.fillStyle='#d9c898';c.beginPath();c.ellipse(x-1,y-16,9,5,0,0,7);c.fill();c.strokeStyle='#6f5236';c.lineWidth=1;c.beginPath();c.moveTo(x-1,y-21);c.lineTo(x-1,y-4);c.stroke();});
   const spearmen=kit?(x,y,n,tunic)=>(tunic==='#a5483a'?kit.legion:tunic==='#6a5a4a'?kit.pirates:kit.warband)(x,y):standing(c,(x,y,n,tunic,shield)=>{for(let i=0;i<n;i++){const u=x+(i%4-1.5)*11+(Math.floor(i/4)%2)*5,v=y+Math.floor(i/4)*9;c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(u+3,v+2,6,2,0,0,7);c.fill();c.fillStyle=tunic;c.fillRect(u-3,v-13,6,10);c.fillStyle='#b9946b';c.beginPath();c.arc(u,v-16,3,0,7);c.fill();c.fillStyle=shield;c.beginPath();c.ellipse(u-4,v-8,3,5,0,0,7);c.fill();c.strokeStyle='#5c5040';c.lineWidth=1;c.beginPath();c.moveTo(u+4,v-2);c.lineTo(u+4,v-24);c.stroke();}});
-  // Villages of subject and allied peoples, out along the road they live by, on the first dry ground to either side of it.
-  const realm=w.settlement?.realm,peoples=townOf(w.options.scenario)?.peoples??[];
+  // Villages of subject and allied peoples, and the camps of armies, out along the road they live by, on the first dry ground to either side of it.
+  const realm=w.settlement?.realm,peoples=peoplesOf(w.options);
   this.villages=[];
   for(const [i,p] of peoples.entries()){
-   if(!realm?.peoples[i] || (!p.subject&&p.from==='sea'))continue;
-   const distance=p.subject?.72:.94,side=bearing(p.from);
+   if(!realm?.peoples[i]?.strength||!p.subject&&p.from==='sea')continue;
+   const distance=p.subject?.72:.94,[px,py]=p.at&&geo?geo.project(...p.at):[],side=p.at&&geo?Math.atan2(py-town.y,px-town.x):bearing(p.from);
    const site=[.22,-.22,.5,-.5,.8,-.8].map(turn=>at(side+turn,distance)).find(([px,py])=>{if(!geo)return true;const [lon,lat]=geo.unproject(px,py);return geo.onLand(lon,lat)&&!marshAt(lon,lat);});
    if(!site&&!p.subject)continue;
    const [x,plain]=site??at(side+.22,distance),y=up(x,plain),stance=realm.peoples[i].stance,angry=stance==='hostile';
    const culture=ruralCulture(w);
-   if(kit)kit.village(x,y);else for(const [dx,dy,k] of [[-26,4,.5],[4,-10,.6],[30,8,.45]])upright(c,x+dx,y+dy,()=>drawRuralBuilding(c,0,0,{culture,rank:0,scale:k}));
+   if(kit)(p.party?kit.camp:kit.village)(x,y);else if(p.party)spearmen(x,y,8,'#6a5a4a','#8a3a2a');else for(const [dx,dy,k] of [[-26,4,.5],[4,-10,.6],[30,8,.45]])upright(c,x+dx,y+dy,()=>drawRuralBuilding(c,0,0,{culture,rank:0,scale:k}));
    if(angry){c.fillStyle='#8a2f22';c.beginPath();c.moveTo(x+44,y-34);c.lineTo(x+62,y-28);c.lineTo(x+44,y-22);c.closePath();c.fill();c.fillRect(x+43,y-34,2,30);}
    const temper=realm.peoples[i].temper;
-   const standing=p.subject?(angry?'risen':temper>=70?'loyal':temper<30?'sullen':'quiet'):({hostile:'at war',ally:'allied',tributary:'pays tribute'})[stance]??stance;
-   tag(x,y+18,`${p.name} · ${standing}${realm.peoples[i].client?' · your guest-friends':''}`,angry?'#e9c8b8':p.subject&&temper<30?'#ecdcc0':'#e6ecd2');this.villages.push({people:i,x,y:plain,name:p.name});
+   const standing=p.subject?(angry?'risen':temper>=70?'loyal':temper<30?'sullen':'quiet'):({hostile:'at war',ally:'allied',tributary:'pays tribute',friendly:'at peace',truce:p.party?'keeping quiet':'truce'})[stance];
+   tag(x,y+18,`${upper(p.name)} · ${standing}${realm.peoples[i].client?' · your guest-friends':''}`,angry?'#e9c8b8':p.subject&&temper<30?'#ecdcc0':'#e6ecd2');this.villages.push({people:i,x,y:plain,name:p.name});
   }
   // Everyone the town has sent out: messengers, caravans and ships, grain on its way in, voters walking to Rome and men
   // marching to the legions, each on the bearing of the place they travel to, as far out as their days say.
@@ -259,7 +261,7 @@ export class HinterlandView{
    if(held){const m=Math.min(1,Math.max(0,(30-left)/26)),meet=[goal[0]+(start[0]-goal[0])*.08,goal[1]+(start[1]-goal[1])*.08],sx=town.x+(meet[0]-town.x)*m,sy=up(sx,town.y+(meet[1]-town.y)*m);turned=meet[0]<town.x;
     spearmen(sx,sy,Math.min(12,3+Math.floor((t.sally||25)/6)),'#a5483a','#b8893a');tag(sx,sy+12,`${t.sally?`${t.sally} of your men`:'The militia'} ${m<1?'marching out':'in line'}`,'#f0d9a0');}
    if(fight){c.save();c.strokeStyle='#5a1f16';c.lineWidth=3;for(const s of [-1,1]){c.beginPath();c.moveTo(x-12*s,y-46);c.lineTo(x+12*s,y-22);c.stroke();}c.restore();}
-   tag(x,y+12,`${t.kind[0].toUpperCase()+t.kind.slice(1)} · ${t.strength} strong · ${fight?'fighting':`${left} d`}${estate||village?` · for ${estate?estate.name:village.name}`:''}`,'#e9c8b8','#5a1f16');
+   tag(x,y+12,`${upper(foeOf(w,t))} · ${t.strength} strong · ${fight?'fighting':`${left} d`}${estate||village?` · for ${estate?estate.name:village.name}`:''}`,'#e9c8b8','#5a1f16');
   }
   // An army in quarters: a ditched camp of leather tents outside the walls, the standard before the commander's tent.
   if(realm?.quartered>w.day){

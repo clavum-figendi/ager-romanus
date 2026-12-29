@@ -32,7 +32,7 @@ const yearOf = w => w.startYearBCE - Math.floor(w.day / 360), within = (list, ye
 export const monthOf = day => Math.floor((day % 360) / 30);
 /** Where the town’s ships put to sea, or null inland. Ostia loads by lighter across the bar, Aquileia through the lagoon. */
 export const harbourOf = w => TOWNS[w.options.scenario]?.harbour ?? (w.geography?.placeId === 'ostia' || w.routes.some(r => r.type === 'sea') ? OSTIA : null);
-const near = w => w.settlement?.world?.threats.some(t => t.kind === 'pirates') ?? false;
+const near = w => w.settlement?.world?.threats.some(t => t.from === 'sea') ?? false;
 /** The stretches a voyage crosses, with what threatens each today. */
 export function legs(w, port, day = w.day) {
   const home = harbourOf(w); if (!home) return null;

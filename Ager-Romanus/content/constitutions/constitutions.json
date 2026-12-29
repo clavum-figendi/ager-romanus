@@ -15831,7 +15831,7 @@
    "scenario": "paestum-273",
    "startBCE": 216,
    "status": "latin-colony",
-   "summary": "After Cannae the town offers Rome its golden bowls.",
+   "summary": "In the year of Cannae the town offers Rome its golden bowls.",
    "offices": {
     "chief-magistrate": {
      "title": {
@@ -40979,7 +40979,7 @@
    "scenario": "copia-193",
    "startBCE": 72,
    "status": "municipium",
-   "summary": "The army of the enslaved is coming south, and the town must decide what it will do before it arrives.",
+   "summary": "The army of the enslaved has wintered in your country. It is marching north now, and will be back.",
    "offices": {
     "board-of-four": {
      "title": {

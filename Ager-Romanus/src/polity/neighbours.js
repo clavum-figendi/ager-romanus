@@ -16,8 +16,10 @@ export const NEEDS = Object.freeze({
   pasture: { name: 'your hill pasture in August', text: 'Their springs dry up before yours.', grain: 0, coins: 25 },
 });
 /** Whose names people bear there. A place without an entry is Latin or Roman. */
-const SPEECH = Object.freeze({ greek: ['Massalia', 'Emporiae', 'Velia', 'Neapolis', 'Cumae', 'Tarentum', 'Apollonia', 'Sicyon', 'Argos', 'Athens', 'Patrae', 'Amisus', 'Amastris', 'Heraclea Pontica', 'Amaseia', 'Herbita', 'Henna', 'Catina', 'Syracuse'], etruscan: ['Rusellae', 'Vulci', 'Graviscae', 'Telamon'], oscan: ['Aquinum', 'Fabrateria Vetus', 'Frusino', 'Marruvium', 'Amiternum', 'Volcei', 'Nuceria', 'Capua', 'Uria', 'Lupiae'], gallic: ['Clastidium', 'Mutina', 'Tolosa', 'Baeterrae', 'Ruscino', 'Vienna', 'Matisco', 'Genava', 'Bibracte'], venetic: ['Patavium', 'Ateste', 'Tergeste', 'Altinum'], iberian: ['Ilerda', 'Hibera', 'Pollentia', 'Bocchoris', 'Corduba', 'Tarraco'], punic: ['Gades', 'Malaca', 'Tingis', 'Ebusus', 'Utica', 'Tunes', 'Hippo Diarrhytus', 'Clupea'] });
+const SPEECH = Object.freeze({ greek: ['Massalia', 'Emporiae', 'Velia', 'Neapolis', 'Cumae', 'Tarentum', 'Apollonia', 'Sicyon', 'Argos', 'Athens', 'Patrae', 'Amisus', 'Amastris', 'Heraclea Pontica', 'Amaseia', 'Herbita', 'Henna', 'Catina', 'Syracuse', 'Heraclea', 'Phoenice', 'Corcyra', 'Ambracia'], etruscan: ['Rusellae', 'Vulci', 'Graviscae', 'Tarquinii', 'Telamon', 'Populonium'], oscan: ['Aquinum', 'Fabrateria', 'Fabrateria Vetus', 'Frusino', 'Marruvium', 'Amiternum', 'Volcei', 'Nuceria', 'Capua', 'Uria', 'Lupiae', 'Consentia', 'Petelia', 'Nerulum', 'Grumentum'], gallic: ['Clastidium', 'Mutina', 'Tolosa', 'Baeterrae', 'Ruscino', 'Vienna', 'Matisco', 'Genava', 'Bibracte', 'Eburodunum', 'Vesontio', 'Octodurus'], venetic: ['Patavium', 'Opitergium', 'Ateste', 'Tergeste', 'Altinum'], iberian: ['Ilerda', 'Hibera', 'Bocchoris', 'Corduba', 'Tarraco'], punic: ['Gades', 'Malaca', 'Tingis', 'Ebusus', 'Utica', 'Tunes', 'Hippo Diarrhytus', 'Clupea', 'Carales', 'Olbia', 'Bosa'] });
 const TONGUE = new Map(Object.entries(SPEECH).flatMap(([k, list]) => list.map(n => [n, k])));
+/** Mutina is a colony of Roman citizens from 183 on (Livy 39.55). */
+const tongueOf = (w, name) => name === 'Mutina' && w.startYearBCE <= 183 ? undefined : TONGUE.get(name);
 /** First names and family names, or single names, as inscriptions of each people give them. */
 const NAMES = Object.freeze({
   etruscan: [['Larth', 'Arnth', 'Vel', 'Avle', 'Laris', 'Sethre', 'Ramsa'], ['Vipina', 'Velcha', 'Tite', 'Seianti', 'Ane', 'Camna', 'Spurinna']], oscan: [['Pakis', 'Statis', 'Trebis', 'Numis', 'Maras', 'Upfals', 'Vibis'], ['Kluvatiis', 'Magiis', 'Blaisiis', 'Herenniis', 'Viriis', 'Sadiris']],
@@ -26,7 +28,7 @@ const NAMES = Object.freeze({
 });
 /** Two neighbours never have the same man, and nobody is his own rival (`not`). */
 function name(w, i, salt, not = '') {
-  const list = NAMES[TONGUE.get(w.neighbors[i].name) ?? charterOf(w.options)?.tongue]; if (!list) return localName(w, 'latin', `leader-${i}-${salt}`);
+  const list = NAMES[tongueOf(w, w.neighbors[i].name) ?? charterOf(w.options)?.tongue]; if (!list) return localName(w, 'latin', `leader-${i}-${salt}`);
   const at = roll(w, `leader-name-${salt}`, 0, 97) + i * 2 + (String(salt).startsWith('b') ? 1 : 0); const called = n => list.map((x, k) => x[(n * (k ? 5 : 1)) % x.length]).join(' '), first = called(at); return first === not ? called(at + 1) : first;
 }
 export function seedNeighbours(w) {

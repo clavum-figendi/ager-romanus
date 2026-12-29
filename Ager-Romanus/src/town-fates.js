@@ -56,7 +56,7 @@ export const FATES = Object.freeze({
   paestum: {
     town: 'Paestum',
     text: [
-      'After the disaster at Cannae in 216 BCE envoys from Paestum brought golden bowls to Rome; the senate thanked them and would not take the gold. The colony sent ships in 210 and stood among the eighteen loyal colonies in 209. As a mark of favour it kept the right to strike its own bronze coins until the reign of Tiberius, long after every other town in Italy had lost it.',
+      'In the spring of 216 BCE, before the disaster at Cannae, envoys from Paestum brought golden bowls to Rome; the senate thanked them and would not take the gold. The colony sent ships in 210 and stood among the eighteen loyal colonies in 209. As a mark of favour it kept the right to strike its own bronze coins until the reign of Tiberius, long after every other town in Italy had lost it.',
       'The river silted, the plain turned to marsh and fever, and in late antiquity the people withdrew to the hills. The three Greek temples stood alone in the scrub until travellers found them again in the eighteenth century.'
     ],
     sources: 'Livy 22.36.9, 26.39.5, 27.10; Strabo 5.4.13 on the unhealthy marsh; the town’s coinage.'

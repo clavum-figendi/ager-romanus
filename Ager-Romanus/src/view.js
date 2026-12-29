@@ -3,7 +3,7 @@ import { agree } from './number-words.js';
 import {appointed,appraisal} from './civic-year.js';
 import { civil, civilYear, yearLabel, romanDay, CIVIL_MONTHS, LATIN_MONTHS } from './civil-calendar.js';
 import { latinNames } from './localization.js';
-import { townOf } from './towns.js';
+import { peoplesOf } from './towns.js';
 import { electionForecast } from './society.js';
 import { sitsIn } from './house.js';
 /** The months of the farmer's year, by the sun: tables of sowing and harvest use these, not the civil date. */
@@ -40,8 +40,7 @@ export function whereabouts(map, tile, forum = forumOf(map)) {
 export const familyOf=w=>w.society?.groups.find(g=>g.id===w.society.actors.find(a=>a.id===w.society.player)?.group)??null;
 /** Messengers on the road, soonest first: { command, sent, due }. */
 export const errandsOf=w=>w.queue.filter(e=>e.type==='errand').map(e=>({command:e.data.command,sent:e.data.sent,due:e.day})).sort((a,b)=>a.due-b.due);
-const ERRAND_NAMES={'realm.people':(w,c)=>`Envoys to the ${townPeoples(w)[c.people]?.name??'border'}`,'realm.rome':()=>'Legate to Rome','society.negotiate':(w,c)=>`Delegation to ${w.neighbors[c.neighbor].name}`,diplomacy:(w,c)=>`Delegation to ${w.neighbors[c.neighbor].name}`,festival:()=>'Festival being made ready'};
-const townPeoples=w=>townOf(w.options.scenario)?.peoples??[];
+const ERRAND_NAMES={'realm.people':(w,c)=>`Envoys to the ${peoplesOf(w.options)[c.people]?.name??'border'}`,'realm.rome':()=>'Legate to Rome','society.negotiate':(w,c)=>`Delegation to ${w.neighbors[c.neighbor].name}`,diplomacy:(w,c)=>`Delegation to ${w.neighbors[c.neighbor].name}`,festival:()=>'Festival being made ready'};
 /** What a messenger is about, in a few words. */
 export const errandName=(w,c)=>ERRAND_NAMES[c.type](w,c);
 /** The seat the player's household contests, and whether another household holds it. */

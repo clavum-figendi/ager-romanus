@@ -285,6 +285,9 @@ export const LOCAL_CHRONICLE = Object.freeze([
   ...ERA,
   // Each town reads its entries in order of date; a later entry must not stand in front of an earlier one.
 ].sort((a, b) => b.yearBCE - a.yearBCE || a.at - b.at));
+const ENTRIES = new Map([...CHRONICLE, ...LOCAL_CHRONICLE].map(e => [e.id, e]));
+/** An entry of either chronicle by its id, or undefined. */
+export const chronicleEntry = id => ENTRIES.get(id);
 /**
  * Where the sources fix the season more closely than the older list does, a governed campaign follows them. Days run from
  * 1 March by the sun, so a battle of the years when the calendar was adrift stands where the sun had it: Pydna by the
@@ -295,11 +298,13 @@ const SUN = Object.freeze({
   'colline-gate': { at: 241 }, 'boii-rise': { at: 104 }, 'junonia-omens': { at: 104 }, 'rubria-repealed': { at: 136 }, philippi: { at: 234 },
   // The colony was still Caesar’s own work: the news of it comes before that of his death, a fortnight into the campaign.
   'corinth-refounded': { at: 1 },
+  // The senate gave the order after Mutina, for fear that the two would join Antony (Cassius Dio 46.50): in May.
+  'lugdunum-founded': { at: 75 },
 });
 /** What a town now settles for itself, and may settle otherwise than the record, is not also told as news. */
 const OWN_STORY = Object.freeze({ 'placentia-218': ['placentia-sacked'], 'fregellae-209': ['fregellae-razed'], 'paestum-273': ['paestum-paterae', 'paestum-ships'], 'alba-fucens-303': ['alba-refuses', 'alba-punished'], 'sicily-agyrium': ['verres-trial'] });
 /** Dates that 4.4 gave, and its saves still hold. */
-const FORMER_DATES = Object.freeze({ 'corinth-refounded': { yearBCE: 44, at: 30 } });
+const FORMER_DATES = Object.freeze({ 'corinth-refounded': { yearBCE: 44, at: 30 }, 'lugdunum-founded': { yearBCE: 43, at: 30 } });
 const byDate = (a, b) => when(b).yearBCE - when(a).yearBCE || when(a).at - when(b).at, when = e => ({ yearBCE: e.yearBCE, at: e.at, ...SUN[e.id] });
 const localLists = new Map();
 /** The dated entries of a campaign's own town, in the order in which it hears them. */

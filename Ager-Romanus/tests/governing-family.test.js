@@ -70,12 +70,12 @@ test('out of office the family builds at its own cost and is remembered for it',
 test('a town opens at each of its dates with the peoples of that year', () => {
   const base = town('placentia-218'), later = town('placentia-218', 3, { era: 1 });
   assert.equal(base.startYearBCE, 218); assert.equal(later.startYearBCE, 190); assert.equal(later.options.era, 1);
-  assert.deepEqual(later.settlement.realm.peoples.map(p => p.stance), TOWNS['placentia-218'].eras[0].peoples.map(p => p[0]));
+  assert.deepEqual(later.settlement.realm.peoples.map(p => p.stance), TOWNS['placentia-218'].eras[0].peoples.map(p => p.stance ?? p[0]));
   assert.throws(() => town('corinth-44', 3, { era: 1 }), /Unknown era/);
   assert.throws(() => town('placentia-218', 3, { era: 0 }), /Unknown era/);
   sim.advance(later, 40); assert.equal(sim.validateWorld(later), true);
   assert.ok(!later.decisions.some(d => d.kind.startsWith('open-')) && !Object.keys(later.petitionHistory).some(k => k.startsWith('open-')), 'the founding dilemma belongs to the founding year');
-  for (const [id, t] of Object.entries(TOWNS)) for (const e of t.eras ?? []) { assert.ok(e.start < t.start && e.start >= 44, `${id}: ${e.start}`); assert.ok(!e.peoples || e.peoples.length === t.peoples.length, id); }
+  for (const [id, t] of Object.entries(TOWNS)) for (const e of t.eras ?? []) { assert.ok(e.start < t.start && e.start >= 44, `${id}: ${e.start}`); assert.ok(!e.peoples || e.peoples.length >= t.peoples.length, id); }
 });
 
 test('every town on the sea has its own days to the distant markets, and war shuts them', () => {

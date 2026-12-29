@@ -40,7 +40,7 @@ const RULES = [
   [/has fallen$|^They are before the walls|^The gate was forced/, 'flight', 'gate', 8, 8],
   [/^Damp and rats|^Grain (?:spoils|rots)|^Flooded stores|^Water in the store/, 'stores', 'granary', 8, 12],
   [/^Dealers hold back|^Grain is becoming dear|^Bread is getting dear|^Grain is dear|^Farmers ask for a reserve|^A dry spring|^Free grain|^Cheap grain/, 'queue', 'granary', 10, 10],
-  [/^Brigands|^War bands on|^Pirate ships off|^The Boii attack|^The Aequi|village burns|burn the farms|estate is plundered|^Pirates strike|taken off Cosa|^Hannibal at the gates|^Enemy foragers/, 'flight', 'gate', 12, 12],
+  [/^Brigands|^War bands on|^(?:Pirate|Enemy) ships (?:off|strike)|^The Boii attack|^The Aequi|village burns|burn the farms|estate is plundered|^Pirates strike|taken off Cosa|^Hannibal at the gates|^Enemy foragers/, 'flight', 'gate', 12, 12],
   [/^A feast|^The last sheaf|^The civic feast|^Three days of holiday|^A rival feasts|grain dole|^Guests at/, 'feast', 'temple', 3, 4],
   [/^A country shrine/, 'shrine', 'country', 4, 40],
   [/^Hail/, 'hail', 'field', 24, 24],

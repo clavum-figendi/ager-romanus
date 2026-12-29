@@ -12,7 +12,7 @@ const HAIR = { italic: ['#2a1c14', '#1c1512', '#3d281a', '#4a3020', '#5a3c24'], 
 const SKINS = { italic: [[1.06, 1.05, 1.04], [1, 1, 1], [.92, .88, .84], [.86, .80, .74]], gallic: [[1.14, 1.16, 1.16], [1.08, 1.08, 1.06], [1, 1, 1]], punic: [[.96, .93, .9], [.86, .8, .74], [.74, .65, .58], [.52, .42, .36]] };
 const MEN = { italic: { tunica: 5, rusticus: 2, paenula: 1 }, hellenic: { himation: 4, tunica: 4, rusticus: 2 }, punic: { punicus: 5, tunica: 4 }, iberian: { sagatus: 5, tunica: 3 }, gallic: { bracatus: 5, tunica: 3, paenula: 1 } };
 const WOMEN = { italic: { palla: 4, chiton: 2 }, hellenic: { chiton: 4, palla: 3 }, punic: { palla: 3, chiton: 3 }, iberian: { palla: 3, chiton: 2 }, gallic: { palla: 3, chiton: 3 } };
-const FOES = { gaul: 'bellator', iberian: 'iberus', pirate: 'pirata', brigand: 'rusticus', italic: 'italicus' };
+const FOES = { gaul: 'bellator', iberian: 'iberus', libyan: 'libycus', pirate: 'pirata', brigand: 'rusticus', rustic: 'rusticus', italic: 'italicus' };
 /** Cattle, by coat and size: great white Umbrian oxen, small dun Gauls, red Spaniards, the narrow beasts of Africa (Columella 6.1; Varro 2.5). */
 const HERDS = { italic: { size: 1.06, coats: [['#d8d2c4', '#b8b0a0'], ['#cfc4ae', '#a89a84'], ['#b8aa94', '#8f826e'], ['#a5714a', '#7d5236']] }, gallic: { size: .86, coats: [['#8a5f3f', '#5d3f2a'], ['#5f4433', '#33251c'], ['#b39372', '#8b6d50'], ['#2f2620', '#1e1814']] }, iberian: { size: .95, coats: [['#7d3f26', '#5a2c1b'], ['#2f2620', '#1e1814'], ['#9c5a34', '#6f3f25']] }, punic: { size: .82, coats: [['#a8784c', '#6f4a30'], ['#8a6a4c', '#4f3a2a'], ['#c2a37c', '#8d7050']] }, hellenic: { size: .92, coats: [['#9c6a42', '#6a4529'], ['#c9bca6', '#9c8d76'], ['#3a2d24', '#241b15'], ['#b08a5e', '#7d5f40']] } };
 /** Fleeces: white in Apulia and at Mutina, black at Pollentia, red-brown in Baetica (Pliny 8.190–191). */
@@ -43,7 +43,7 @@ const deal = (shares, draw) => { let left = draw * Object.values(shares).reduce(
 /** Which body stands for a figure. Colonists keep to Italian dress among the people of the place, about half and half. */
 export function bodyFor(m, v, seed, foe) {
   const r = noise(seed, 611), home = m.native || noise(seed, 612) < .55 ? m.culture : 'italic';
-  if (v === 'soldier') return m.year <= 107 ? 'legionary' : r < .3 ? 'miles' : r < .82 ? 'hastatus' : 'veles';
+  if (v === 'soldier' || v === 'warrior' && foe === 'roman') return m.year <= 107 ? 'legionary' : r < .3 ? 'miles' : r < .82 ? 'hastatus' : 'veles';
   if (v === 'warrior') return foe === 'italic' && ['punic'].includes(m.culture) ? 'libycus' : FOES[foe] ?? 'italicus';
   if (v === 'child') return 'tunica'; if (v === 'citizen') return m.culture === 'hellenic' && home === 'hellenic' ? 'himation' : 'toga';
   return deal((v === 'woman' ? WOMEN : MEN)[home], r);

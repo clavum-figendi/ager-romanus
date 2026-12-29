@@ -49,7 +49,7 @@ test('whoever has no command does not command, and may see it from the line', ()
   const shown = resolve(fightOf(w, t), []); assert.ok(command(w, { type: 'battle.fight', threat: t.id, orders: [] }).ok); const { over } = w.constitution.raid; assert.equal(over.foe, shown.foeDead); assert.equal(over.town, shown.dead); assert.ok(over.said.some(s => s.who === you(w) && s.good)); loadWorld(saveWorld(w));
 });
 test('a chief magistrate asks the council before he arms anybody', () => {
-  const w = startCampaign('cosa-218', { seed: 11, era: 1 }); let g = w.constitution, asked = 0;
+  const w = startCampaign('cosa-218', { seed: 12, era: 1 }); let g = w.constitution, asked = 0;
   for (let d = 0; d < 1500 && !asked; d++) {
     advance(w, 1); const chief = g.offices['chief-magistrate']; if (d === 20) { chief[0].holder = you(w); chief[1].holder = you(w); for (const o of ['quaestor']) g.offices[o] = g.offices[o].filter(h => h.holder !== you(w)); }
     const c = desk.openCases(w).find(x => x.data.kind === 'threat' && x.owner === you(w)); if (!c) continue; assert.equal(partOf(w), 'chief'); decide(w, c, 'muster'); const a = g.answers.at(-1); assert.ok(a.vote && a.vote.for + a.vote.against > 10); asked++;

@@ -46,8 +46,8 @@ export const CUES=Object.freeze({
 /** The cue for a chronicle entry, or null: what kind of news it is decides what is heard. First match wins. */
 const EVENT_CUES=[
  [/collapses?\b|falls? (?:in|down)|in ruins|flood carries/i,'ruin'],
- [/^(Raiders|Brigands raid|War bands? (?:strike|fall)|Pirates strike|Foragers|The raiders take|Fire\b|.*\bis burning|.*\bburns?\b)/i,'alarm'],
- [/^(Brigands in the hills|War bands on the border|Pirate ships off the coast|Enemy foragers|.* asks for help$)/,'alarm'],
+ [/^(Raiders|Brigands raid|War bands? (?:strike|fall)|Pirates strike|Enemy ships strike|Foragers|The raiders take|Fire\b|.*\bis burning|.*\bburns?\b)/i,'alarm'],
+ [/^(Brigands in the hills|War bands on the border|(?:Pirate|Enemy) ships off the coast|Enemy foragers|.* asks for help$)/,'alarm'],
  [/^(Office transferred|Second of the two magistrates|The auspices forbid the vote|Comitia called|Citizens set out for the comitia|They set out to vote)/,'vote'],
  [/\bcensus\b/i,'census'],
  [/festival|feast|days of holiday|games\b|triumph/i,'feast'],
