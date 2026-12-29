@@ -1,3 +1,4 @@
+import {feastNow} from './feasts.js';
 import {weatherAt} from './scene-weather.js';
 import {layerClasses,foodShare} from './landscape-engine.js';
 import {hourTint} from './hour-tint.js';
@@ -640,7 +641,7 @@ export class Renderer{
   if(!this.company){this.companyArt=this.art;this.companyHome=home;this.company=createCompany(this.scene,this.budget!=='economy',120,{world:this.world,art:this.art,redraw:()=>{if(!this.destroyed)this.touch();}});}
   this.company.group.visible=true;
   // From the map a face is made out only when the view is brought right down to the street.
-  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime,this.walk?.camera);
+  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime,this.walk?.camera,feastNow(this.world));
  }
  leaveWalk(){if(!this.walk)return;this.leaveInterior();const at=this.walk.info();if(this.unit)this.selectUnit(null);this.walk.leave();this.walk=null;this.streetBusy=false;this.lastDraw=undefined;this.resize();this.landscape?.updateView?.(this.camera,null,this.pace.at);this.rig.set({x:at.x,z:at.z});this.updateCamera();this.updateMarkers();this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
  /** Movement keys of the walk: forward, back, left, right, turn-left, turn-right, run. */

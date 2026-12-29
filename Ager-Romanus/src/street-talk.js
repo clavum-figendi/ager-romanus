@@ -4,7 +4,8 @@
 import { keyedRandom } from './kernel.js';
 import { FASTI } from './fasti.js';
 import { civil, consularYear, NUNDINAE } from './civil-calendar.js';
-import { feria, feriaeAhead, greekCity } from './house.js';
+import { greekCity } from './house.js';
+import { feastNow, feastOn } from './feasts.js';
 import { foodSummary } from './food-summary.js';
 import { lastGames, lastPlay } from './games.js';
 import { NATIVE } from './onomastics.js';
@@ -162,7 +163,7 @@ const HARBOUR = new Set(['harbor', 'landing', 'fishery', 'shipyard', 'garum', 'e
 export const placeKind = b => !b ? null : b.progress < 100 ? 'site' : HARBOUR.has(b.type) ? 'harbour' : SHRINE.has(b.type) ? 'temple' : DRINK.has(b.type) ? 'tavern' : IRON.has(b.type) ? 'smithy' : WATER.has(b.type) ? 'well' : null;
 /** What the town talks about on a day: `sky` and `night` come from the picture. */
 export function talkOf(w, { sky = 'fair', night = false } = {}) {
-  const year = consularYear(civil(w.day, w.startYearBCE)), greek = greekCity(w), today = greek ? null : feria(w, w.day)?.[2] ?? null, next = greek ? null : feriaeAhead(w, 10).find(([day]) => day > w.day)?.[1] ?? null, play = lastPlay(w), games = lastGames(w), office = w.society?.offices?.find(o => o.id === w.society.primaryOffice);
+  const year = consularYear(civil(w.day, w.startYearBCE)), greek = greekCity(w), today = feastNow(w)?.name ?? null, next = [1, 2, 3, 4, 5, 6, 7, 8].map(n => feastOn(w, w.day + n)?.name).find(Boolean) ?? null, play = lastPlay(w), games = lastGames(w), office = w.society?.offices?.find(o => o.id === w.society.primaryOffice);
   const names = y => w.historyMode === 'counterfactual' || greek ? null : FASTI[y]?.slice(0, 2).map(n => n.replace(/ [IVX]+$/, '')), recorded = names(year), before = names(year + 6);
   return {
     year, greek, season: season(w.day), sky, night, price: w.price ?? 100, hungry: !!w.cohorts?.length && foodSummary(w) < 92, sick: !!w.settlement?.world?.epidemic, fire: !!w.fires?.length, danger: !!w.settlement?.world?.threats?.length, vote: !!office && office.nextElection >= w.day && office.nextElection - w.day < 24,

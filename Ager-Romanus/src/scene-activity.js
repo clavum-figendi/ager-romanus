@@ -545,7 +545,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     // Working down the row: a step, a stoop to the ground, and up again.
     const row=Math.sin(time*.06+a.seed)*.3;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.06+a.seed)<0?Math.PI:0);a.tilt=.3+Math.sin(time*2.4+a.seed)*.28;a.moving=false;y=ground(x,z);
    }
-   else if(a.kind==='ploughteam'){const row=Math.sin(time*.05+a.seed)*.42;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.05+a.seed)<0?Math.PI:0);a.moving=true;y=ground(x,z);}
+   else if(a.kind==='ploughteam'){const row=Math.sin(time*.05+a.seed)*.42;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.05+a.seed)<0?Math.PI:0);a.moving=true;y=ground(x,z);if(a.leaps)y+=Math.max(0,Math.sin((k*3-.25)*2*Math.PI))*.05;}
    else if(a.kind==='builder'){
     // Out along the street grid to the site and back: east–west first, then north–south.
     const f=((time*.022+a.slot*.31+a.seed*.07)%2+2)%2,k=f<=1?f:2-f,dx=a.to.x-a.from.x,dz=a.to.y-a.from.y,total=Math.abs(dx)+Math.abs(dz)||1,d=k*total,onX=d<Math.abs(dx);

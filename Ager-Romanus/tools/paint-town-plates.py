@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Paint a town plate from a capture of the game's own 3D town (tools/render-town-plates.mjs).
+"""Paint a town plate from a capture of the game's own 3D town (tools/render-town-plates.mjs), or a feast's picture (tools/render-feast-plates.mjs).
 
 The town in the picture is the town as the game builds it. Above it this script paints what the flat view cannot show:
 a sky and the far country each place is known for (the horned mountain across the gulf from Carthage, the Rock above
 Carteia, Acrocorinth, the snow of the Alps beyond Lugdunum), then works the whole into brushwork.
-Requires NumPy and OpenCV with the contrib modules (cv2.xphoto). Usage: paint-town-plates.py <captures dir> [place ...]
+Requires NumPy and OpenCV with the contrib modules (cv2.xphoto). Usage: paint-town-plates.py <captures dir> [place | feast-name ...]
 """
 import sys
 from pathlib import Path
 import cv2
 import numpy as np
 
-OUT = Path(__file__).resolve().parents[1] / 'assets/plates'
+ASSETS = Path(__file__).resolve().parents[1] / 'assets'
+OUT, ART = ASSETS / 'plates', ASSETS / 'city/art'
+FEAST = (720, 400)  # the size of a feast's picture
 SIZE, HORIZON = 627, 288  # plate edge, and the row where the far country meets the near
 
 # Far country by place: sky (zenith, horizon), sea beyond the town or none, and ridges from far to near as
@@ -90,6 +92,32 @@ def backdrop(place, rng):
     return np.clip(canvas, 0, 255).astype(np.uint8)
 
 
+def brushwork(plate, rng):
+    """Strokes, then a warmer and fuller palette, a low sun from the left and a darkened edge."""
+    plate = cv2.xphoto.oilPainting(plate, 2, 1)
+    plate = cv2.detailEnhance(plate, sigma_s=6, sigma_r=.1)
+    hsv = cv2.cvtColor(plate, cv2.COLOR_BGR2HSV)
+    hsv[..., 1] = cv2.LUT(hsv[..., 1], np.clip(np.arange(256) * 1.16, 0, 255).astype(np.uint8))
+    plate = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR).astype(np.float32)
+    h, w = plate.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) / np.array([h, w], np.float32)[:, None, None]
+    plate *= (1.08 - .16 * xx - .06 * yy)[..., None] * np.array([.96, 1, 1.05], np.float32)
+    plate *= (1 - .42 * np.clip(np.hypot(xx - .5, yy - .5) * 1.45 - .42, 0, 1) ** 1.6)[..., None]
+    grain = cv2.GaussianBlur(rng.normal(0, 5, (h, w)).astype(np.float32), (0, 0), .7)[..., None]
+    return np.clip(plate + grain, 0, 255).astype(np.uint8)
+
+
+def feast(name, captures):
+    """A feast is painted as it was seen, evened in its light so that nothing is lost in the shade."""
+    shot = cv2.imread(str(captures / f'{name}.png'))
+    if shot is None: raise SystemExit(f'No capture for {name} in {captures}')
+    lab = cv2.cvtColor(cv2.resize(shot, FEAST, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2LAB)
+    level = lab[..., 0].mean()
+    lab[..., 0] = cv2.LUT(lab[..., 0], (255 * (np.arange(256) / 255) ** np.clip(np.log(.5) / np.log(level / 255), .55, 1.1)).astype(np.uint8))
+    cv2.imwrite(str(ART / f'scene-{name}.webp'), brushwork(cv2.cvtColor(lab, cv2.COLOR_LAB2BGR), np.random.default_rng(sum(map(ord, name)))), [cv2.IMWRITE_WEBP_QUALITY, 74])
+    print('painted', name)
+
+
 def paint(place, captures):
     rng = np.random.default_rng(sum(map(ord, place)))
     shot = cv2.imread(str(captures / f"{PLACES[place]['capture']}.png"))
@@ -112,21 +140,13 @@ def paint(place, captures):
     under[:far.shape[0] - rise] = far[rise:].astype(np.float32)
     under[far.shape[0] - rise:] = lower[far.shape[0] - rise:]
     plate[rise:] = np.clip(under * (1 - ramp) + lower * ramp, 0, 255).astype(np.uint8)
-    # Brushwork, then a warmer and fuller palette, a low sun from the left and a darkened edge.
-    plate = cv2.xphoto.oilPainting(plate, 2, 1)
-    plate = cv2.detailEnhance(plate, sigma_s=6, sigma_r=.1)
-    hsv = cv2.cvtColor(plate, cv2.COLOR_BGR2HSV)
-    hsv[..., 1] = cv2.LUT(hsv[..., 1], np.clip(np.arange(256) * 1.16, 0, 255).astype(np.uint8))
-    plate = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR).astype(np.float32)
-    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32) / SIZE
-    plate *= (1.08 - .16 * xx - .06 * yy)[..., None] * np.array([.96, 1, 1.05], np.float32)
-    plate *= (1 - .42 * np.clip(np.hypot(xx - .5, yy - .5) * 1.45 - .42, 0, 1) ** 1.6)[..., None]
-    grain = cv2.GaussianBlur(rng.normal(0, 5, (SIZE, SIZE)).astype(np.float32), (0, 0), .7)[..., None]
+    plate = brushwork(plate, rng)
     OUT.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(OUT / f'{place}.webp'), np.clip(plate + grain, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 84])
+    cv2.imwrite(str(OUT / f'{place}.webp'), plate, [cv2.IMWRITE_WEBP_QUALITY, 84])
     print('painted', place)
 
 
 if __name__ == '__main__':
     if len(sys.argv) < 2: raise SystemExit(__doc__)
-    for name in sys.argv[2:] or PLACES: paint(name, Path(sys.argv[1]))
+    folder = Path(sys.argv[1])
+    for name in sys.argv[2:] or [*PLACES]: (feast if name.startswith('feast-') else paint)(name, folder)

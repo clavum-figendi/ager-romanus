@@ -52,6 +52,35 @@
 | The wine and the wedding dated by consuls | Wine jars carried the consuls’ names. | The custom is attested, the jar is not. |
 | Everything without a source beside it | | Invented. |
 
+### Feasts
+
+The twelve feasts that a council votes money for stay as they were (`FERIAE` in `house.js`). The others are to be seen and heard only: they cost nothing, and no rule reads them (`feasts.js`, `scene-feasts.js`).
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| The days of the Quinquatrus (19 March), Lemuria (9 May), Matralia (11 June), Little Quinquatrus (13 June), Neptunalia (23 July), Volcanalia (23 August), Fontinalia (13 October), Armilustrium (19 October), Parentalia (13–21 February) | Ovid, *Fasti*; Varro, *On the Latin Language* 6.12–34; the painted calendar of Antium, the only one from the Republic. | Attested for Rome. That a colony kept them all, and on the same days, is inferred. |
+| The sowing holiday on 24 January, for two days | Varro 6.26 and Ovid 1.657–704: the priests announced it each year. | The feast is attested, the day is invented. |
+| Old women with ivy, honey cakes and a hearth (Liberalia); white dress (Cerialia); leaping over straw fires (Parilia); mill asses with loaves (Vestalia); pipers in masks and long dresses; huts of leaves; small fish in the fire; crowned wells; dolls and balls of wool at the crossroads; felt caps, wax lights and clay dolls (Saturnalia) | Varro 6.14; Ovid, *Fasti* 4.619–620, 4.727, 4.781–782, 6.311–318, 6.651–692; Festus 519 L. on *umbrae*, 274 L. on fish for Vulcan, 108 and 272 L. on the dolls; Varro 6.22 and 6.20; Macrobius, *Saturnalia* 1.7.31 and 1.11.49; Martial for the caps. | Attested. Macrobius and Martial are later. |
+| A greased hide to run over, and garlanded mules (Consualia) | Varro in Nonius 21; Plutarch, *Roman Questions* 48. | Attested. |
+| The god on a couch and tables in the open (Saturnalia) | Livy 22.1.19–20: a feast for the god and a public meal at Rome in 217. | Attested for Rome in 217. That a town did the same is inferred, and before 217 it is invented. |
+| Violets, salt and bread in wine on a tile at a tomb; the nine black beans at midnight | Ovid, *Fasti* 2.533–570 and 5.429–444. | Attested. |
+| At Agyrium: the games of Heracles, with boys’ hair for Iolaus and slaves at the common table; the homecoming of Kore; ten days of jests at the sowing | Diodorus 4.24 and 5.4, who was born there. | The customs are attested, the days are chosen by the season and invented. |
+| How many wear a wreath, a cap or white | | Invented. |
+| The pictures of the feasts | Taken of the scenes in the game itself (`tools/render-feast-plates.mjs`) and worked into brushwork. | They show what the game shows, and nothing more. |
+
+### Six more callers
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| A wager on being a good man | Cicero, *On Duties* 3.77: Gaius Fimbria would not judge it. | Attested at Rome. The man at your door is invented, as in all six. |
+| A sheet of lead with a nail through it | Curse tablets in Oscan from Capua and Cumae, in Greek from Sicily; many about lawsuits. | The custom is attested. |
+| An ox lost at dice | Plautus, *Miles* 164, speaks of a law against dicing. | The law is attested for Rome. Loaded dice are known to Aristotle, *Problems* 16.3. |
+| A man who reads the stars, from 180 on | Cato 5.4: the steward is to consult no soothsayer, augur, diviner or Chaldaean. | Attested. |
+| A girl’s name on the eighth day, and her string of charms | Festus 107 L.; Macrobius, *Saturnalia* 1.16.36; Plautus, *Rudens* 1154–1171. | Attested. |
+| A ball, a barber’s hand and the man in his chair, from 295 on | Digest 9.2.11 pr. | A later question for lawyers. The first barbers: Varro, *On Farming* 2.11.10. |
+
+The six new disputes stand with the others under “Private hearings”.
+
 ## Shops of the townspeople (5.1)
 
 | In the game | What it rests on | Attested, inferred or invented |
@@ -103,10 +132,16 @@ Section numbers alone refer to the [Latin text of Cato’s *On Agriculture*](htt
 | The cloak on the roll | Polybius 6.39 describes deductions for clothing from a Roman soldier’s pay. | A private seller’s second bill. The family has no authority over the army account. |
 | The tenth behind the door | Cicero, *Against Verres* 2.3.67–74, alleges abuses in collecting the Sicilian tithe at Agyrium. | A duplicate credit, a carrier and a label on a potsherd. The collector’s demand stands. |
 | Two feet of clay | The sanctuary of Aesculapius at Fregellae has yielded anatomical terracotta votives. | The order placed by a family, its vow and the faulty firing. The local sanctuary and rite can differ. |
+| Whose rain is it? | Cicero, *Topica* 39, on rainwater that does harm by the lie of the land or by somebody’s hand; the Twelve Tables in *Digest* 40.7.21 pr. | The two farms, the stakes and the frogs. |
+| Two oxen at one trough | Quintus Mucius Scaevola (consul in 95) in *Digest* 9.1.1.11: nothing is owed for the beast that attacked. Hay on the horns of a goring ox: Horace, *Satires* 1.4.34. | The wounds, the witnesses and the second trough. |
+| A lamp on a stone | Alfenus Varus (consul in 39) in *Digest* 9.2.52.1, a case put to him. | Which of the two struck first. In Alfenus it was the man with the whip. |
+| Eight months of letters | Varro, *On Farming* 3.2.18, on the pupil’s fee; Plutarch, *Roman Questions* 59, on the first school for a fee, about 230. Not heard before 230. | The quarrel, the tablets and the barber’s tally. |
+| The trunk in the net | Plautus, *Rudens* 938–1190. Goods thrown overboard keep their owner in later law, *Digest* 14.2.2.8 and 41.1.9.8. | Whose trunk it is. |
+| A house with other tenants | Cicero, *On Duties* 3.54–57 and 3.66. Snakes kept in houses: Pliny 29.72. Marsians as snake charmers: Cicero, *On Divination* 2.70. | The plaster, the dishes and the maid. |
 
-The historical note in each opening gives the local context and its source. In the seven generated settings it gives a comparison. Each town has eight to eleven of the twelve disputes. The landing, cloak, offering and tithe stories depend on trade routes, recruitment, Italian votive practice and Sicilian taxation respectively. The other households can trade goods of the same kinds across the Mediterranean.
+The historical note in each opening gives the local context and its source. In the seven generated settings it gives a comparison. Each town has thirteen to seventeen of the eighteen disputes. The first two belong to the place and the year; the others come in an order drawn for each campaign. The landing, trunk, cloak, offering, tithe and school stories depend on trade routes, recruitment, Italian votive practice, Sicilian taxation and the date respectively. The other households can trade goods of the same kinds across the Mediterranean.
 
-The speakers, clues, private agreements and outcomes are fictional. In eight disputes a specific observation or witness can bring the families to an agreement. None of the sources prescribes such a procedure. Time costs, fees, the three to twelve days before a return and the thirty days between matters are game rules. They imply no uniform market cycle or court calendar.
+The speakers, clues, private agreements and outcomes are fictional. In fourteen disputes a specific observation or witness can bring the families to an agreement. None of the sources prescribes such a procedure. Time costs, fees, the three to twelve days before a return and the thirty days between matters are game rules. They imply no uniform market cycle or court calendar.
 
 ## Household grain accounts
 

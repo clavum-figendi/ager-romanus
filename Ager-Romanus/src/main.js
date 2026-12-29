@@ -155,7 +155,7 @@ import { SETTLEMENT_REVISION } from './settlement.js';
 import { GENERATED_SCENARIO } from './settlement-catalog.js';
 import { storyPanel } from './settlement-story-ui.js';
 import { worldPanel, animalsPanel, healthPanel, defenceWatch, shown } from './settlement-world-ui.js';
-import { realmPanel, setRealmTab, realmTab, setRealmPlan, realmPlanCommand, REALM_TABS, FERIA_RITES } from './realm-ui.js';
+import { realmPanel, setRealmTab, realmTab, setRealmPlan, realmPlanCommand, REALM_TABS } from './realm-ui.js';
 import { tenantsPanel } from './tenants-ui.js';
 import { PLATES, plateFor } from './plates.js';
 import { shopCard, shopsPanel } from './shops-ui.js';
@@ -184,7 +184,8 @@ import { campaignEvidence } from './evidence-ui.js';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const STORAGE = 'ager-romanus.save.v1', SETTINGS = 'ager-romanus.settings.v1';
-import {dayRate,paces,FestivalDiary,festivalScene} from './quiet-town.js';
+import {dayRate,paces,FestivalDiary} from './quiet-town.js';
+import {feastOn,VOTED} from './feasts.js';
 import {lastPoll} from './election-day.js';
 import {dedication,dedicationAt} from './town-fates.js';
 import {comitiaPanel,comitiaSteps} from './election-day-ui.js';
@@ -1242,9 +1243,10 @@ function paintHUD(redraw, effects) {
     const previous=feastDay; feastDay=world.day;
     if(!panel && !lessonOf(world) && settings.feastCards!==false && event?.severity!=='urgent') {
       for(let d=world.day;d>Math.max(previous,world.day-32);d--){
-        const feast=feriaOn(world,d);
-        if(!feast || world.events.some(x=>x.day===d && x.title.endsWith(' unkept')))continue;
-        festivalCard(feast[2].replace(/^t/,'T'),FERIA_RITES[feast[2]],festivalScene(feast[2]),'realm:gods');
+        const feast=feastOn(world,d);
+        // Those the town votes money for are announced when it has paid; what is kept at home needs nobody's vote.
+        if(!feast || VOTED.has(feast.name) && (!feriaOn(world,d) || world.events.some(x=>x.day===d && x.title.endsWith(' unkept'))))continue;
+        festivalCard(feast.title,feast.text,feast.art,'realm:gods');
         break;
       }
     }

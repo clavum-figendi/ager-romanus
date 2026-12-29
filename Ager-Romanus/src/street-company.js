@@ -12,6 +12,8 @@ import { STREET_MEDIA } from './street-media.js';
 import { ADULT_HEIGHT } from './scene-scale.js';
 import { mannersOf, mannersFrom, bodyFor, burdenFor, dressFor, greyOf, headFor, vehicleFor, beastFor } from './local-life.js';
 import { life } from './building-ways.js';
+import { FESTIVE_KINDS, dyed, festive } from './stage/festive.js';
+import { noise } from './scene-model.js';
 
 /** Parcels within which a walker sees bodies, and within which they have a portrait's face. */
 export const COMPANY_REACH = 9;
@@ -19,7 +21,7 @@ const CLOSE = 2.6;
 const DOING = { seller: 'sermo', customer: 'listen', candidate: 'contentio', petitioner: 'listen', worker: 'clap', shopper: 'listen', fieldhand: 'hoe', reveller: 'acclaim', bucket: 'haul' };
 /** How each load is carried, and how much slower. */
 const GAIT = { baiulus: ['bear', .85], saccarius: ['stoop', .72], aquaria: ['balance', .8], corbularia: ['basket', .95], senex: ['lean', .62] };
-const GRACES = 'stand walk listen sermo contentio clap acclaim haul hoe ride guard march strike bear stoop balance basket lean'.split(' ');
+const GRACES = 'stand walk listen sermo contentio clap acclaim cheer fist scorn haul hoe ride guard march strike bear stoop balance basket lean run sit fallen'.split(' '), FESTIVE = new Set(FESTIVE_KINDS);
 const ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
 /**
  * `fine` asks for the smoother bodies; `crowd` is how many people may be shown at once; `world` gives the place its people and
@@ -35,6 +37,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   for (const skin of [cloth, face, localFace, hide]) skin.material.allowOverride = false;
   const pending = shapeQueue(fine, pools);
   function make(key) {
+    if (FESTIVE.has(key)) return [festive(key), key === 'garland' || key === 'loaves' ? hide : cloth, key === 'garland' || key === 'loaves' ? HERD : crowd];
     const shape = pending.take(key) ?? streetShape(key, fine);
     if (BEASTS[key]) return [shape, hide, HERD];
     if (key.startsWith('face ')) return [shape, onStreetSheet(key.slice(5)) ? localFace : face, 16];
@@ -54,7 +57,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   group.add(contact);
   const floor = new THREE.Matrix4().makeScale(1, 1, .77).setPosition(0, .025, 0), footprint = new THREE.Matrix4();
   scene.add(group);
-  const local = new THREE.Matrix4(), at = new THREE.Matrix4(), size = new THREE.Vector3(), spot = new THREE.Vector3(), turn = new THREE.Quaternion(), upright = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), counts = {}, adult = ADULT_HEIGHT / 1.78;
+  const local = new THREE.Matrix4(), at = new THREE.Matrix4(), size = new THREE.Vector3(), spot = new THREE.Vector3(), turn = new THREE.Quaternion(), upright = new THREE.Quaternion(), laid = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), up = new THREE.Vector3(0, 1, 0), counts = {}, adult = ADULT_HEIGHT / 1.78;
   const put = (key, row, dress) => {
     const mesh = pool(key), i = counts[key] ??= 0;
     if (i >= mesh.instanceMatrix.count) return false;
@@ -63,9 +66,14 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   };
   /** What an actor is and wears is settled once: the same man keeps his hat. */
   const settled = a => {
-    let it = known.get(a), sign = `${a.traffic ?? ''}/${a.loaded ?? ''}`; if (it?.sign === sign) return it;
+    let it = known.get(a), sign = `${a.traffic ?? ''}/${a.loaded ?? ''}/${day?.name ?? ''}`; if (it?.sign === sign) return it;
     const stock = a.stock && art?.house ? vehicleFor(manners, a) : null, ways = a.speech ? mannersFrom(manners, a.speech) : manners, people = (a.bodies ?? []).map((b, k) => { const free = a.moving !== false && a.kind !== 'seller' && !DOING[a.kind] && !a.clip && !a.stock && !a.beasts?.length && !a.military && !a.speech && !(b.y > .05), kind = free && burdenFor(b.v, a.seed * 5 + k) || bodyFor(ways, b.v, a.seed * 5 + k, a.culture); return { kind, wear: dressFor(ways, kind, a.seed * 5 + k, k), head: headFor(ways, kind, b.v, a.seed * 5 + k, greyOf(kind, a.seed * 5 + k, k)) }; });
-    for (const p of people) Object.assign(p, complexion(p.head, p.wear));
+    // What the day asks for: a colour for so many in a hundred, and something on the head for so many of those who bear no arms.
+    people.forEach((p, k) => {
+      const chance = n => noise(a.seed * 5 + k, n) * 100, common = !a.speech && !ARMED.has(p.kind), hue = a.dress ?? (common && day ? ['white', 'gay', 'dark'].find(c => chance(881) < (day.wear[c] ?? 0)) : null); if (hue) p.wear = dyed(p.wear, hue, a.seed + k);
+      p.worn = a.worn ?? (common && day ? ['cap', 'ivy', 'wreath'].find(c => chance(883) < (day.wear[c] ?? 0) && (c !== 'cap' || a.bodies[k].v !== 'woman') && (c !== 'ivy' || a.bodies[k].v === 'woman')) : null); if (COVERED.has(p.kind) && p.worn && p.worn !== 'mask') p.worn = p.kind === 'palla' ? p.worn : null;
+      Object.assign(p, complexion(p.head, p.wear));
+    });
     const team = (a.beasts ?? []).map((b, k) => beastFor(manners, b.kind, a.seed * 3 + k)); it = { sign, stock, people, team }; known.set(a, it); return it;
   };
   const vehicle = (a, { name, size: k, style }) => {
@@ -75,7 +83,10 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   let strides = 0;
   /** `actors` are the town's (scene-activity.js); those with `near` set are drawn here. Nobody has a face from `eye` further off than CLOSE. */
   const frustum = new THREE.Frustum(), bounds = new THREE.Sphere();
-  function update(actors, eye, time, camera) {
+  let day = null;
+  /** `feast` is what the town is keeping (feasts.js), or null. */
+  function update(actors, eye, time, camera, feast = null) {
+    day = feast;
     if (camera) frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const key of Object.keys(counts)) counts[key] = 0;
     contact.count = 0; strides = 0; for (const mesh of fleet.values()) mesh.count = 0;
@@ -108,12 +119,14 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
       const stance = a.kind === 'fieldhand' ? upright.setFromAxisAngle(up, a.facing) : turn, place = (x, y, z, k, girth = 1) => at.compose(spot, stance, size.setScalar(scale)).multiply(local.makeTranslation(x, y, z)).scale(size.set(k * girth / scale, k / scale, k * girth / scale));
       if (stock) vehicle(a, stock);
       const crew = stock?.crew; for (const [k, b] of (crew ?? a.bodies ?? []).entries()) {
-        const { kind, wear, head, faceTone } = a.guest ?? people[Math.min(k, people.length - 1)] ?? { kind: 'tunica', wear: dressFor(manners, 'tunica', s, k), head: 'crop' }, arms = ARMED.has(kind), seated = !crew && b.y > .05;
-        const clip = crew ? b[3] : seated ? 'ride' : arms ? a.tilt ? 'stand' : a.kind === 'fighter' && !a.cheer ? 'strike' : walking ? 'march' : 'guard' : walking ? GAIT[kind]?.[0] ?? 'walk' : a.clip ?? DOING[a.kind] ?? 'stand';
+        const { kind, wear, head, faceTone, worn } = a.guest ?? people[Math.min(k, people.length - 1)] ?? { kind: 'tunica', wear: dressFor(manners, 'tunica', s, k), head: 'crop' }, arms = ARMED.has(kind), seated = !crew && b.y > .05;
+        const clip = crew ? b[3] : a.clip === 'fallen' ? 'fallen' : seated ? 'ride' : arms ? a.tilt ? 'stand' : a.kind === 'fighter' && !a.cheer ? 'strike' : walking ? 'march' : 'guard' : walking ? GAIT[kind]?.[0] ?? 'walk' : a.clip ?? DOING[a.kind] ?? 'stand';
         const own = n => ((s * 7 + k * 13) * n % 17) / 17, pace = (clip === 'walk' || clip === 'march' ? 1.05 : GAIT[kind] && walking ? 1.05 * GAIT[kind][1] : clip === 'strike' ? .62 : clip === 'hoe' ? .5 : .34) * (.9 + .2 * own(3)), row = moves.row(clip, time * pace + s * .37 + k * .21), tall = adult * big * (b.v === 'child' ? .56 + .2 * own(5) : b.v === 'woman' ? .89 + .09 * own(5) : .94 + .13 * own(5)), girth = .92 + .22 * own(11);
         if (crew) place(b[0] * adult * stock.size, b[1] * adult * stock.size, b[2] * adult * stock.size, tall, girth);
         else if (a.guest) place(b.x, b.y, b.z, adult * a.guest.height);
         else place(b.x, seated ? b.y - .02 : b.y, b.z, tall, girth);
+        if (clip === 'fallen') at.multiply(local.makeRotationFromQuaternion(laid));
+        if (worn && !crew) put(worn, row, wear);
         if (!crew && !seated && far < CLOSE && contact.count < crowd) {
           contact.setMatrixAt(contact.count++, footprint.multiplyMatrices(at, floor));
         }
@@ -127,7 +140,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
         if (strides >= HERD) break;
         const { kind, dress, size: own } = stock?.team ? beastFor(manners, b.kind, s * 3 + k) : team[k], [, modelled, stands] = BEASTS[kind], i = strides, graze = kind === 'sheep' || kind === 'cattle' || kind === 'goat';
         place(b.x, 0, b.z, stands / modelled * adult * own);
-        if (put(kind, i, dress)) { strides++; gait.set(i, graze ? { ...amble(time * .3 + s, .35), 1: [.62 + .4 * Math.sin(time * .21 + s * 1.7), .14 * Math.sin(time * .5 + s), 0], 2: [.25, 0, 0] } : amble(time * 1.05 + s + k * .4, walking ? 1 : 0)); }
+        if (put(kind, i, dress)) { if (a.decked) put(a.decked, i, dress); strides++; gait.set(i, graze ? { ...amble(time * .3 + s, .35), 1: [.62 + .4 * Math.sin(time * .21 + s * 1.7), .14 * Math.sin(time * .5 + s), 0], 2: [.25, 0, 0] } : amble(time * 1.05 + s + k * .4, walking ? 1 : 0)); }
       }
       // A dog goes with the flock.
       if (a.kind === 'sheep' && s % 7 === 2 && strides < HERD) { const i = strides, dog = beastFor(manners, 'ass', s); place(.32, 0, .1, .58 / 1.3 * adult * (.85 + .3 * (s % 5) / 5)); if (put('dog', i, [dog.dress[0], dog.dress[2]])) { strides++; gait.set(i, amble(time * .9 + s, .5)); } }

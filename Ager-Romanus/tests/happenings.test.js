@@ -6,6 +6,8 @@ import { advance, command, stateHash } from '../src/sim.js';
 import { getBuildings } from '../src/content.js';
 import { answerOf, happenings, meetAt, eventPlace, bustle, ruleOf, squareOf, courseOf } from '../src/happenings.js';
 import { SCENES, THING_NAMES, thingShape } from '../src/scene-happenings.js';
+import { FEAST_SCENES } from '../src/scene-feasts.js';
+import { feastOn } from '../src/feasts.js';
 import { createActivity } from '../src/scene-activity.js';
 import { terrainHeights } from '../src/scene-model.js';
 import { insideCircuit } from '../src/town-circuit.js';
@@ -31,7 +33,7 @@ test('every report of two years has a place, and looking for it leaves the campa
   assert.ok(seen > 40);
 });
 test('a scene lasts while its petition waits; a refusal ends it and consent changes it', () => {
-  const [w, defs] = campaign(); bare(w); const scenes = () => happenings(w, defs).map(h => h.scene);
+  const [w, defs] = campaign(); bare(w); const scenes = () => happenings(w, defs).map(h => h.scene).filter(s => !FEAST_SCENES[s]);
   report(w, 'Players at the gate'); w.decisions.push({ id: 'p', kind: 'players', title: 'Players at the gate', text: '', choices: [], expires: w.day + 40 });
   assert.deepEqual(scenes(), ['players']); w.day += 20; assert.deepEqual(scenes(), ['players'], 'still waiting');
   w.decisions = []; report(w, 'The council answers', 'Players at the gate: Hire them for the town · 40 coins'); assert.deepEqual(scenes(), ['play']);
@@ -49,11 +51,15 @@ test('an army camps outside the walls, and the people meet before the hall of th
 test('every scene can be put up, with people on dry land, and fewer of them on a plain machine', () => {
   const titles = { crier: 'New consuls at Rome', camp: null, circus: null, play: null, assembly: null, poll: null, meeting: null }, named = new Set(Object.keys(titles)), pieces = new Set();
   const art = { house: true, materials: { edifice: skin }, thing: name => { pieces.add(name); return shape; } };
-  const [w, defs] = campaign(); bare(w);
+  const latin = campaign(), greek = campaign('sicily-agyrium'); bare(latin[0]);
+  // The day of the year on which a feast is kept, in a town of its people.
+  const dayOf = (town, scene) => { for (let d = 0; d < 380; d++) if (feastOn(town, d)?.scene === scene) return d; return -1; };
   for (const [i, scene] of Object.keys(SCENES).filter(s => !GATE.has(s)).entries()) {
-    const rule = PROBES.find(t => ruleOf(t)?.[1] === scene); if (!rule && !named.has(scene)) assert.fail('no report leads to ' + scene);
+    const abroad = !!FEAST_SCENES[scene] && dayOf(latin[0], scene) < 0, [w, defs] = abroad ? greek : latin;
+    const rule = PROBES.find(t => ruleOf(t)?.[1] === scene); if (!rule && !named.has(scene) && !FEAST_SCENES[scene]) assert.fail('no report leads to ' + scene);
     bare(w); w.journal = w.journal.filter(e => !['games.open', 'civic.speech'].includes(e.command.type)); w.day = 5 + i;
-    if (scene === 'circus' || scene === 'play') w.journal.push({ day: w.day, seq: 1e6, command: { type: 'games.open', show: scene === 'circus' ? 'circus' : 'comedy', purse: 1, grant: true, bread: true } });
+    if (FEAST_SCENES[scene]) { w.day = dayOf(w, scene); assert.ok(w.day >= 0, scene + ' has a day'); }
+    else if (scene === 'circus' || scene === 'play') w.journal.push({ day: w.day, seq: 1e6, command: { type: 'games.open', show: scene === 'circus' ? 'circus' : 'comedy', purse: 1, grant: true, bread: true } });
     else if (scene === 'assembly') w.journal.push({ day: w.day, seq: 1e6, command: { type: 'civic.speech', lines: '00000', voices: '00000', heard: '99999' } });
     else if (scene === 'meeting') meetAt({ id: 'case-1/0', where: 'forum', tile: null, title: 'A matter', people: ['man', 'woman', 'child'] });
     else if (scene === 'poll') w.day = w.society.offices[0].nextElection;
@@ -65,6 +71,7 @@ test('every scene can be put up, with people on dry land, and fewer of them on a
     assert.ok(folk(full).length > 0, scene + ' has people'); assert.ok(folk(plain).length <= folk(full).length, scene); assert.equal(folk(drawn(w, defs, 'high', art, found.tile)).length, 0, scene + ' makes way for a stage'); meetAt(null);
     assert.match(full.describe(folk(full)[0])?.title ?? '', /./, scene); full.dispose(); plain.dispose();
   }
+  const [w, defs] = latin;
   // Written ballots, and the baskets for them, come with the law of 139.
   w.startYearBCE = 120; w.day = w.society.offices[0].nextElection; drawn(w, defs, 'high', art).dispose();
   for (const name of THING_NAMES) if (!pieces.has(name)) assert.fail(name + ' is drawn nowhere');
