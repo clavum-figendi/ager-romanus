@@ -99,7 +99,16 @@ try {
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.__AGER__.open('day'));
   assert.equal(await page.locator('#modal-title').textContent(), 'Der Tag');
+  // Whoever stands before you says whole sentences in the player’s language, not a word of it here and there.
+  await page.keyboard.press('Escape');
+  await page.locator('#knock:not([hidden]), #matter-marks [data-matter]:not([hidden])').first().evaluate(b => b.click());
+  await page.waitForFunction(() => ['tell', 'choose'].includes(window.__AGER_CORAM__?.stage));
+  const told = await page.locator('.coram-beat').innerText();
+  assert.ok(told.length > 30, told);
+  assert.doesNotMatch(told, /\b(?:the|and|he|she|his|her|with|has|is|are|you)\b/i);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.__AGER_CORAM__);
   assert.equal(await hash(), before);
   assert.deepEqual(errors, []);
-  console.log('PASS language changes, accessible labels, persistence, mobile settings, every page on a phone and campaign hash');
+  console.log('PASS language changes, accessible labels, persistence, mobile settings, every page on a phone, a scene and the campaign hash');
 } finally { await browser.close(); }

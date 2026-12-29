@@ -9,6 +9,9 @@ import { translator } from '../src/localization.js';
 import { DAY_SHARE, hourNote, romanHour } from '../src/roman-day.js';
 import { HISTORICAL_CLAIMS, SOURCE_RECORDS } from '../src/knowledge.js';
 import { windNames } from '../src/local-weather.js';
+import { openCases, view } from '../src/polity/desk.js';
+import { advance } from '../src/sim.js';
+import { startCampaign } from '../tools/start-campaign.mjs';
 import sicily from '../content/sicily-coverage-v1.json' with { type: 'json' };
 import constitutions from '../content/constitutions/constitutions.json' with { type: 'json' };
 
@@ -93,7 +96,7 @@ test('composed lines: a name in either case, a list, an office with its holder, 
     ['Decree → Site → Bids', 'Décret → Emplacement → Offres'],
     ['Public well ×3', 'Puits public ×3'],
     ['Your door · in 12 days', 'Votre porte · dans 12 jours'],
-    ['Ask Sextus Ligustius: a public festival', 'S’adresser à Sextus Ligustius\u00a0: une fête publique']
+    ['Ask Sextus Ligustius: a public festival', 'Demander à Sextus Ligustius\u00a0: une fête publique']
   ]) assert.equal(t(said), heard);
   assert.equal(translator('de', de)('traders'), 'Händler', 'a German noun keeps its capital');
   // “by {0}” is meant for days: the group By the gate is no “at the latest the gate”.
@@ -127,6 +130,25 @@ test('the catalogs support the same source messages; Greek and Latin may still l
     assert.deepEqual(Object.keys(catalog).filter(key => !Object.hasOwn(reference, key)), [], code);
     if (code === 'el' || code === 'la') assert.ok(missing.length < sources.length / 20, `${code} lacks ${missing.length}`);
     else assert.deepEqual(missing, [], code);
+  }
+});
+
+test('what four towns report and ask in a season has words in every living language', async () => {
+  const texts = new Set(), prose = /\b(?:the|and|of|is|was|are|were|has|his|her|you|they|with)\b/;
+  for (const town of ['wartime-218', 'sicily-agyrium', 'corinth-44', 'narbo-118']) {
+    const w = startCampaign(town, { seed: 7 }); let last = 0;
+    for (let day = 0; day < 90; day++) {
+      advance(w, 1);
+      for (const e of w.events) { if (e.id <= last) break; texts.add(e.title).add(e.text); }
+      last = w.events[0]?.id ?? last;
+      if (day % 10 === 0) for (const c of openCases(w)) { const v = view(w, c); for (const text of [v.title, v.text, v.fallback, ...v.options.flatMap(o => [o.label, o.text])]) if (text) texts.add(text); }
+    }
+  }
+  assert.ok(texts.size > 300, `${texts.size}`);
+  for (const code of ['fr', 'es', 'it', 'de']) {
+    const say = translator(code, (await languages[code][1]()).default);
+    const left = [...texts].flatMap(text => { const said = say(text); return text.split(/(?<=[.!?][”’)]?) (?=[A-Z“])/).filter(s => s.length > 15 && prose.test(s) && said.includes(s)); });
+    assert.deepEqual([...new Set(left)], [], code);
   }
 });
 

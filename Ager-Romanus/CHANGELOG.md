@@ -64,7 +64,8 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 * A ride out on the very first day is remembered.
 * Where nobody in town may bring a proposal, the page says who may, instead of offering people who always refuse. Those who can be asked stand in the order of how willing they are.
 * A name from an extension can no longer put markup into the page of the wider world.
-* In the other languages offices, groups and lists of names keep their words inside a sentence, and a hundred and fifty sentences that stayed in English are translated.
+* **A sentence is said in one language.** Names of offices, groups, buildings and places, dates, lists and sums are put into a sentence as that language would have them. Where a piece of it has no words yet, the whole sentence stays in English instead of half of it.
+* The private hearings, the bargains, the board games and the round of the forum are written anew in French and German, the hearings and the board games in Spanish as well, and some 570 messages that stayed in English are translated.
 
 ## 5.2.0 · Gladiators, knucklebones, flashing fingers
 

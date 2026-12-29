@@ -22,7 +22,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 | `src/*-ui.js`, `src/main.js` | Pages, map cards, input |
 | `rust/src/` | The engines |
 | `content/constitutions/` | One record for each town: offices, bodies, who may do what, and when that changed. The schema is compiled by `tools/build-schema.mjs` |
-| `src/locales/` | Six dictionaries |
+| `src/locales/` | Six dictionaries ([how texts are said](TRANSLATIONS.md)) |
 | `tools/`, `tests/` | Builds and measurements, unit tests (`*.test.js`) and browser checks (`*.browser.mjs`) |
 
 ## Rules
