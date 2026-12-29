@@ -6,7 +6,7 @@ import { tally } from '../number-words.js';
 import { counted, roll } from '../kernel.js';
 import { cropOutlook } from '../climate.js';
 import { TOWNS } from '../towns.js';
-import { YEAR, affairs, fit, placeIn, recordOf, yearNow, you } from './state.js';
+import { YEAR, affairs, afterWord, fit, placeIn, recordOf, yearNow, you } from './state.js';
 import { sumHouseholds } from './purposes.js';
 import { divided } from './people.js';
 import { openDecrees } from './decrees.js';
@@ -25,7 +25,7 @@ const families = g => Math.floor(g.count / PER_HOUSEHOLD);
 const arriving = g => /^New settlers|^New families/.test(g.name);
 export function seedCountry(w) {
   const rec = recordOf(w), out = rec.people.filter(g => g.lives === 'country'), place = w.geography?.placeId, clusters = TOWNS[w.options.scenario]?.landscape?.clusters ?? ['River farms', 'Hill farms', 'Plain farms', 'Road farms'];
-  const names = NAMES[place] ?? clusters.flatMap((n, i) => [[n, i % 2], [`The far ${/^(Natiso|Trebia|Arar|Iberian)/.test(n) ? n : n.replace(/^./, x => x.toLowerCase())}`, 2]]).sort((a, b) => a[1] - b[1]);
+  const names = NAMES[place] ?? clusters.flatMap((n, i) => [[n, i % 2], [`The far ${afterWord(n)}`, 2]]).sort((a, b) => a[1] - b[1]);
   w.country = names.map(([name, days], id) => ({ id, name, daysFromTown: days, households: { voters: 0, settlers: 0, neighbours: 0, tenants: 0, estates: 0, waiting: 0 }, grain: 0, men: 0, debt: 0, mood: 55, lastSeen: 0 }));
   for (const g of out) {
     if (arriving(g)) { w.constitution.arrivals.country += families(g); continue; }

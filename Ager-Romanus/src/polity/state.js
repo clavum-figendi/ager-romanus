@@ -2,6 +2,7 @@
 // who holds what, since when, and under which decree. No town's politics are written in code.
 import DATA from '../../content/constitutions/constitutions.json' with { type: 'json' };
 import NAMED from '../../content/constitutions/holders.json' with { type: 'json' };
+import { lower } from '../kernel.js';
 import { affairsIn, AFFAIRS } from './check.js';
 
 export { AFFAIRS };
@@ -109,8 +110,10 @@ export function whoDecides(w, affair) {
   if (!ids.length) return 'nobody here';
   return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${theTitle(w, id)} ${nameOf(w, holdersOf(w, id)[0].holder)}` : theTitle(w, id)).join(' and ');
 }
+/** The name of a district after another word: “river farms”, but “Crathis farms”. */
+export const afterWord = name => /^(?:Trebia|Natiso|Arar|Iberian|Crathis|Sybaris|Macra)\b/.test(name) ? name : lower(name);
 /** The name of a district inside a sentence: “the river farms”, “the farms beyond the lagoon”, “Val d’Oro”. */
-export const placeIn = name => name.startsWith('The ') ? `the ${name.slice(4)}` : name.startsWith('Beyond ') ? `the farms b${name.slice(1)}` : name.startsWith('Val ') ? name : `the ${/^(?:Trebia|Natiso|Arar|Iberian)\b/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}`;
+export const placeIn = name => name.startsWith('The ') ? `the ${name.slice(4)}` : name.startsWith('Beyond ') ? `the farms b${name.slice(1)}` : name.startsWith('Val ') ? name : `the ${afterWord(name)}`;
 /** Whoever has a matter on his table, in words. */
 export const ownerName = (w, id) => personOf(w, id)?.name ?? (isOffice(w, id) || bodyDef(w, id) ? theTitle(w, id) : 'somebody else');
 /** Whether a verb after `whoDecides` is in the plural: several who must agree, or a body named in the plural (the decurions, the colonists). */

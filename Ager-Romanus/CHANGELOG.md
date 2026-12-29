@@ -48,6 +48,10 @@ Under every answer now stands what it asks of you. Rest on it and a card tells e
 * Forty-five pieces instead of twenty-four: fourteen more from 0 A.D. and seven written for the game. Every town has its own, and the title page plays them as you turn the towns over.
 * The music changes with the place: town, street, house, forum, temple, tavern, granary, country, sea and world, and goes on where it was when you come back.
 
+**Five more colonies**
+
+* Copia in the streets of Thurii (193 BCE, and again in the winter of Spartacus, 72), Luna on the Macra (177), Aleria under Sulla’s soldiers (81), Buthrotum, which nobody wanted (43), and Turris Libisonis among the towers of Sardinia (41). Each has its paintings, its music and matters of its own, thirty in all. Their texts are in English for now.
+
 **Put right**
 
 * **The page could stand still for good** when two faces came to lie over one another on the map, at one place in fifty: rounding put one a hair over the other again and again. On phones the way out into the country often did it. They now stand side by side at once.
