@@ -8,7 +8,7 @@ import { counted, lower, roll } from '../kernel.js';
 import { graphPass } from '../logistics.js';
 import { civilYearDays, dayText } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
-import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, recordOf, rights, titleIn, titleOf, voters, yearNow, you } from './state.js';
+import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, titleIn, titleOf, voters, yearNow, you } from './state.js';
 import { ageOf, changeTie, divided, makePerson, tie, joined } from './people.js';
 import { PURPOSES, purposesOf, sumHouseholds, worksOf } from './purposes.js';
 import { harvestDay } from './fields.js';
@@ -129,7 +129,7 @@ const PLACES = ['first', 'second', 'third', 'fourth', 'fifth'];
 export function outlook(w, p) {
   const all = p.held.length + p.close.length + p.lost.length, sure = p.held.length * 2 > all, hopeless = p.lost.length * 3 > all * 2, far = p.close.find(g => g.far) ?? p.held.find(g => g.far), hinge = p.close.find(g => g.speaker);
   const first = hopeless ? 'He will not get in as things stand.' : sure ? `Likely ${PLACES[p.place] ?? 'last'}.` : `${p.place < p.seats ? 'In front' : 'Behind'}, and it could go either way.`;
-  return `${first} ${hinge ? `The group “${hinge.name}” is undecided, and listens to ${nameOf(w, hinge.speaker)}.` : ''} ${far ? `Vulnerable if the men from ${far.name.replace(/^The /, 'the ')} stay at home.` : ''}`.replace(/\s+/g, ' ').trim();
+  return `${first} ${hinge ? `The group “${hinge.name}” is undecided, and listens to ${nameOf(w, hinge.speaker)}.` : ''} ${far ? `Vulnerable if the men from ${placeIn(far.name)} stay at home.` : ''}`.replace(/\s+/g, ' ').trim();
 }
 /** The ten groups that vote, with who sways each and how many of its men can come today. */
 export function units(w, day = w.day) {
@@ -373,7 +373,7 @@ export function execute(w, d, person, ctx) {
     case 'seed': {
       const g = Math.min(left(d).grain, w.grain), hungry = [...w.country].sort((a, b) => a.grain * Math.max(1, sumHouseholds(b)) - b.grain * Math.max(1, sumHouseholds(a)) || a.id - b.id)[0]; if (g < 20 || !hungry) return close(d);
       w.grain -= g; w.stats.grainLedger.aid += g; hungry.grain += g; hungry.debt += Math.ceil(g * 11 / 10); gov(w).seedOwed += Math.ceil(g * 11 / 10); d.terms.used += g; pay(w, d, Math.min(left(d).coins, 40));
-      ctx.report('agriculture', 'Seed is lent out', `${g} grain goes to ${hungry.name}, to be returned with a tenth after the harvest.`); return close(d);
+      ctx.report('agriculture', 'Seed is lent out', `${g} grain goes to ${placeIn(hungry.name)}, to be returned with a tenth after the harvest.`); return close(d);
     }
     case 'store': { if (w.day % 8 && !ctx.now) return; const q = Math.min(left(d).grain, ctx.now > 1 ? ctx.now : Math.ceil(d.terms.limit / 8), w.grain), jars = w.cohorts.map(c => c.inventory); if (q > 0 && act({ type: 'release', quantity: q })) for (const [i, c] of w.cohorts.entries()) { const paid = Math.min(c.inventory - jars[i], Math.floor(c.wealth / 3)); c.wealth -= paid; w.treasury += paid; } return; }
     // Bought on market days while it is cheap: from the estates, and from farms that have more than they eat.

@@ -8,6 +8,7 @@ import {calendarHarvestDay} from './crop-calendars.js';
 import {frontierLandscape} from './frontier-art.js';
 import {settlementLevel} from './settlement.js';
 import {ruralGeography,RURAL_WIDTH,RURAL_HEIGHT} from './hinterland-geo.js';
+import {hamletPlan} from './hamlet-plan.js';
 function ruralRegion(w){
  const sicily=w.options?.scenario==='sicily-agyrium',day=(w.day-1+360)%360+1,seasonName=['Spring','Summer','Autumn','Winter'][Math.floor((((w.day%360)+360)%360)/90)],frontier=frontierLandscape(w.options?.scenario);
  const id=w.geography?.atlasId,site=id?.startsWith('survey-')?id.slice(7):null;
@@ -20,21 +21,22 @@ function production(w,crop){
  return {harvestDay,daysUntil:(harvestDay-day+360)%360,commodity:definition.commodity??'grain',destination:(definition.commodity??'grain')==='grain'?'Private estate reserve; civic tax share':'Owner cohort inventory',baseYield:definition.yield??0,stage:(harvestDay-day+360)%360<35?'Ripening':(harvestDay-day+360)%360>290?'Stubble / recovery':'Growing'};
 }
 
-/** The middle of a hamlet on the map of the town, and how many of its farms stand there; null when none does. */
+/** Where a hamlet stands on the map of the town, and how many of its farms are there; null when none is. */
 export function hamletSpot(w,model,hamlet){
  const {width}=w.map,own=model.estates.filter(e=>e.hamlet===hamlet.id&&Number.isInteger(e.tile)),mean=f=>own.reduce((n,e)=>n+f(e.tile),0)/own.length+.5;
- return own.length?{x:mean(t=>t%width),z:mean(t=>Math.floor(t/width)),farms:own.length}:null;
+ return !own.length?null:{...hamlet.spot??{x:mean(t=>t%width),z:mean(t=>Math.floor(t/width))},farms:own.length};
 }
 // A deliberately authored local rural composition, NOT georeferenced parcels.
 // IDs/membership are presentation only; every store, title and person stays in core.
 export function hinterlandModel(w){
  const source=w.estates??[],tiles=w.map?.tiles??[],db=getBuildings(w),groups=w.society?.groups??[],region=ruralRegion(w);
  const names=region.clusters??(w.options?.scenario==='sicily-agyrium'?['Upland terraces','East grainlands','Valley farms','Lower orchards']:['Upper farms','East farms','Meadow end','Lower farms']);
- // Where the town keeps books of its country (polity/country.js), a hamlet is one of their districts, and bears its name.
- const hamlets=Array.from({length:Math.ceil(source.length/5)},(_,i)=>{const own=w.country?.find(d=>d.name===names[i])??w.country?.[i];return {kind:'hamlet',id:'rural-'+i,name:own?.name??names[i]??`Farm cluster ${i+1}`,district:own?.id??null,x:240+(i%2)*650,y:240+Math.floor(i/2)*420,members:source.slice(i*5,i*5+5).map(e=>e.id)};});
+ // Where the town keeps books of its country (polity/country.js), a hamlet is one of their districts: the one whose name fits its ground.
+ const districts=Array.from({length:Math.ceil(source.length/5)},(_,i)=>w.country?.find(d=>d.name===names[i])??w.country?.[i]),plan=w.country&&districts.every(Boolean)?hamletPlan(w,districts.map(d=>d.name)):null;
+ const hamlets=districts.map((_,i)=>{const own=districts[plan?plan.order[i]:i];return {kind:'hamlet',id:'rural-'+i,name:own?.name??names[i]??`Farm cluster ${i+1}`,district:own?.id??null,x:240+(i%2)*650,y:240+Math.floor(i/2)*420,...(plan?{spot:plan.spots[i]}:{}),members:source.filter((_,j)=>(plan?plan.of[j]:Math.floor(j/5))===i).map(e=>e.id)};});
  const graph=w.logistics?logisticsGraph(w):{edges:[]};
  const estates=source.map((e,i)=>{
-  const h=hamlets[Math.floor(i/5)],j=i%5,angle=[-2.55,-1.3,-.08,1.13,2.4][j],x=h.x+Math.cos(angle)*168,y=h.y+Math.sin(angle)*145;
+  const h=hamlets[plan?plan.of[i]:Math.floor(i/5)],angle=[-2.55,-1.3,-.08,1.13,2.4][h.members.indexOf(e.id)],x=h.x+Math.cos(angle)*168,y=h.y+Math.sin(angle)*145;
   const polygon=[];
   const tile=tiles.find(t=>t.estateId===e.id),tenure=w.society?.tenures.find(t=>t.estate===e.id),crop=w.logistics?.crops.find(c=>c.estate===e.id),edge=graph.edges.find(a=>a.id===`estate${e.id}:haul`);
   const grazing=(w.logistics?.grazing??[]).filter(g=>g.estate===e.id).map(g=>({...g,...w.herds.find(h=>h.id===g.herd)}));
@@ -83,7 +85,7 @@ export function hinterlandModel(w){
 
  }
  else if(grid){
-  for(const e of estates){const c=e.id%5,r=Math.floor(e.id/5),x=grid.x0+c*grid.cw,y=grid.y0+r*grid.ch,g=12;e.x=x+grid.cw/2;e.y=y+grid.ch/2;e.polygon=[[x+g,y+g],[x+grid.cw-g,y+g],[x+grid.cw-g,y+grid.ch-g],[x+g,y+grid.ch-g]];}
+  for(const [r,h] of hamlets.entries())for(const [c,id] of h.members.entries()){const e=estates.find(e=>e.id===id),x=grid.x0+c*grid.cw,y=grid.y0+r*grid.ch,g=12;e.x=x+grid.cw/2;e.y=y+grid.ch/2;e.polygon=[[x+g,y+g],[x+grid.cw-g,y+g],[x+grid.cw-g,y+grid.ch-g],[x+g,y+grid.ch-g]];}
   for(const [i,h] of hamlets.entries()){h.x=grid.x0-28;h.y=grid.y0+i*grid.ch+grid.ch/2;}
  }
  // Adjacent irregular domains fill one local rural envelope. Boundaries are

@@ -6,7 +6,7 @@
 // `family`, `coins`, `grain`: what it costs the purse, the chest and the store (negative: what it brings).
 import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
-import { HOUSE, YEAR, affairs, fit, holds, isOffice, nameOf, personOf, recordOf, yearNow, you } from './state.js';
+import { HOUSE, YEAR, affairs, fit, holds, isOffice, nameOf, personOf, placeIn, recordOf, yearNow, you } from './state.js';
 import { changeTie, divided, makePerson, owe, tie } from './people.js';
 import { divide } from './country.js';
 import { bidOptions, contractOf, sendBack, settle, thing } from './contracts.js';
@@ -82,7 +82,7 @@ export const MATTERS = Object.freeze({
       w.estates[0].grain += late;                                   // what missed the carts is sold privately in the end
       const profit = d.share ? 60 + Math.floor(up / 12) : 0; if (profit) ctx.pay(w, -profit);
       w.constitution.episodes.push({ caseId: c.id, day: w.day, lost: d.lot - dry, spent: paid, seed: Math.ceil(seed * 11 / 10), missed: d.missed, conflict: d.share === 1 }); if (w.constitution.episodes.length > 6) w.constitution.episodes.shift();
-      ctx.report('economy', 'The account of the seed ship', `Lost to damp: ${d.lot - dry} of ${d.lot}. Late on the road: ${late}. Paid: ${tally(paid, 'coins')}. Seed owed by ${far.name}: ${Math.ceil(seed * 11 / 10)}. Families who found the stalls shut: ${d.missed}.${profit ? ` Your house has ${tally(profit, 'coins')} of it.` : ''}`, 'significant');
+      ctx.report('economy', 'The account of the seed ship', `Lost to damp: ${d.lot - dry} of ${d.lot}. Late on the road: ${late}. Paid: ${tally(paid, 'coins')}. Seed owed by ${placeIn(far.name)}: ${Math.ceil(seed * 11 / 10)}. Families who found the stalls shut: ${d.missed}.${profit ? ` Your house has ${tally(profit, 'coins')} of it.` : ''}`, 'significant');
     },
   },
   street: { yearly: true, affair: 'justice', days: 14, place: 'The streets', source: 'Reconstructed: the ordinary business of a small town, not recorded events.',

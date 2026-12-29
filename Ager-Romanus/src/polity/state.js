@@ -119,6 +119,8 @@ export const ownerName = (w, id) => personOf(w, id)?.name ?? (isOffice(w, id) ||
 /** Whether a verb after `whoDecides` is in the plural: several who must agree, or a body named in the plural (the decurions, the colonists). */
 const several = (w, affair) => { const ids = affairs(w)[affair].decide; return ids.length > 1 || ids.length === 1 && !isOffice(w, ids[0]) && many(theTitle(w, ids[0])); };
 /** Whether a body is named in the plural. */
+/** A district and its verb, as a sentence begins: “The hill slopes are”, “Val d’Oro is”. */
+export const placeIs = name => { const n = name.startsWith('Beyond ') ? `The farms b${name.slice(1)}` : name; return `${n} ${/^(?:The (?:far )?)?farms\b|s$/i.test(n) ? 'are' : 'is'}`; };
 export const many = title => /^the .*s$/i.test(title.split(/ (?:of|in|at) /)[0]);
 /** The same as a clause: "the council decides", "the decurions decide", or "you decide" where it is your office alone. */
 export const settles = (w, affair, verb = 'decide') => { const [id, more] = affairs(w)[affair].decide; return id && !more && isOffice(w, id) && holdersOf(w, id)[0]?.holder === you(w) ? `you ${verb}` : `${whoDecides(w, affair)} ${verb}${several(w, affair) ? '' : 's'}`; };

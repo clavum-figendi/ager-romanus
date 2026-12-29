@@ -62,7 +62,7 @@ export function sowing(w, ctx) {
   const steward = mandateHolder(w, 'estate') ?? w.people.find(p => p.household === HOUSE && p.roles.includes('steward')) ?? null, kept = obeys(steward), slack = [];
   for (const d of w.country) for (const f of d.fields) if (f.tenure === 'yours') {
     f.kept = f.plan === 'careful' || roll(w, 'instruction', w.day + d.id * 4 + f.kind, 100) < kept;
-    if (!f.kept) slack.push(`${fieldName(f)} in ${d.name}`); else { if (PLANS[f.plan].coins) ctx.pay(w, PLANS[f.plan].coins); if (!PLANTED[f.plan]) f.planted = null; else if (f.planted === null) f.planted = w.day; }
+    if (!f.kept) slack.push(`${fieldName(f)} in ${placeIn(d.name)}`); else { if (PLANS[f.plan].coins) ctx.pay(w, PLANS[f.plan].coins); if (!PLANTED[f.plan]) f.planted = null; else if (f.planted === null) f.planted = w.day; }
   }
   if (slack.length) ctx.report('agriculture', 'Instructions not followed', `${steward ? steward.name : 'The hands'} did otherwise with ${slack.join(' and ')}: the oxen were lame, or the letter came late.`);
 }
