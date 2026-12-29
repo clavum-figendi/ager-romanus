@@ -827,7 +827,7 @@ dialog.campaign-briefing .briefing-caption { font-size: calc(max(12px, var(--lea
 .neighbor .primary{font-size: calc(max(12px, var(--least)) * var(--ts, 1)); padding: 8px 12px;}
 .neighbor .tag{align-self: start;}
 .route-line{font-size: calc(max(11px, var(--least)) * var(--ts, 1)); color: var(--muted); margin: 4px 0;}
-.log-entry{display: grid; grid-template-columns: 150px 1fr; gap: 15px; padding: 15px 0; border-bottom: 1px solid var(--border);}
+.log-entry{display: grid; grid-template-columns: 180px 1fr; gap: 15px; padding: 15px 0; border-bottom: 1px solid var(--border);}
 .log-entry time{display: flex; align-items: flex-start; gap: 8px; font-size: calc(max(11px, var(--least)) * var(--ts, 1)); color: var(--muted);}
 .log-entry time .ico{flex: none;}
 .log-entry h4{font: calc(17px * var(--ts, 1)) var(--display); margin: 0 0 5px;}
@@ -1789,7 +1789,7 @@ body.sources .fn { display: block; }
 @media (max-width: 599px), (max-width: 760px) and (min-height: 501px) { .reserves, .gathering-forms { grid-template-columns: 1fr; } .codex-index { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {
   .rl-houses { min-width: 560px; } .rl-houses td:first-child { min-width: 150px; }
-  .rl-wide { grid-template-columns: 26px minmax(0, 1fr); } .rl-plans { grid-template-columns: 1fr; } .rl-feasts { grid-template-columns: 1fr; } .rl-feasts li { grid-template-columns: 6.5em 1fr auto; }
+  .rl-wide { grid-template-columns: 26px minmax(0, 1fr); } .rl-plans { grid-template-columns: 1fr; } .rl-feasts { grid-template-columns: 1fr; } .rl-feasts li { grid-template-columns: 1fr auto; gap: 0 6px; } .rl-feasts time { grid-column: 1 / -1; }
   .rl-gods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vhero { overflow: hidden; }
   /* A 63px column broke "Administration" in two: on a phone the date and office sit above the entry. */
@@ -2542,11 +2542,11 @@ body.local-sky[data-weather="storm"] .weather-veil {background-color:#19233b25}
 .wf .fo-facts {margin:4px 0}
 .wf-note {font:italic calc(16px * var(--ts, 1))/1.35 var(--display);margin:6px 0}
 .wf-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
-.wf-days button {display:flex;align-items:center;justify-content:center;text-align:left;gap:6px;padding:7px 2px;border-radius:5px;color:#51301c;background:#fff0d3;border:1px solid #ae9363;font:bold calc(15px * var(--ts, 1)) var(--display)}
+.wf-days button {display:grid;justify-items:center;align-content:start;text-align:center;gap:1px;padding:7px 2px;border-radius:5px;color:#51301c;background:#fff0d3;border:1px solid #ae9363;font:bold calc(15px * var(--ts, 1)) var(--display)}
 .wf-days small {display:block;font:calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans)}
 .wf-days button[aria-pressed=true],.wf .fo-job:not(:disabled) {background:#23515b;color:#fff4d8}
 .wf summary {cursor:pointer;font-weight:bold}
-@media(max-width:900px){.wf-days button {display:grid;text-align:center;justify-items:center;gap:1px;font-size: calc(13px * var(--ts, 1))}}
+@media(max-width:900px){.wf-days button {font-size: calc(13px * var(--ts, 1))}}
 @media(max-width:780px){.wf .fo-layout {grid-template-columns:100%}.wf-days {grid-template-columns:repeat(4,minmax(0,1fr))}.wf-days small {font-size: calc(max(11px, var(--least)) * var(--ts, 1))}}
 .wf-sheet {position:relative;overflow:hidden;border-radius:6px;box-shadow:0 2px 6px #37271966}
 .wf-sky {position:absolute;top:3%;right:3%;background:#162e35ed;color:#fff4d5;padding:6px 10px;border-radius:4px;pointer-events:none;font:bold calc(13px * var(--ts, 1)) var(--display)}
@@ -3530,6 +3530,7 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-other > summary { min-height: 44px; align-content: center; }
 .pl-other > summary span { color: var(--muted); }
 .pl-other > .pl-card { margin-top: 6px; }
+.pl-send { min-width: 0; }
 .pl-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .pl-form.stacked {scroll-margin-top:84px; display: grid; gap: 10px; justify-items: start; margin-top: 8px; }
 .pl-form label { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
