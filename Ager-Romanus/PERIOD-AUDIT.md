@@ -1,5 +1,75 @@
 # Ager Romanus · Period audit
 
+## Peoples, neighbours and crossings
+
+I went through every opening for who lives around the town, which places are its neighbours, and how its roads get over the water. The ancient passages below were read in translation or in the original. Where only a web page was read, the page is linked. Strengths, moods and prices are the game’s throughout.
+
+**The opening day.** Every campaign opens on 1 March of its year. Most colonies were led out later in it, on a day that nobody records. Four openings are certainly early:
+
+- Placentia: the settlers were told to be there within thirty days while the consuls of 218 were still enrolling their legions (Polybius 3.40).
+- Tarraco: Gnaeus Scipio landed in Spain in the second half of 218 and wintered there (Livy 21.60–61).
+- Palma: Metellus was consul only from January 123, and first had to take the island.
+- Lugdunum: the senate gave the order after Mutina, for fear that Lepidus and Plancus would join Antony (Cassius Dio 46.50). The news of it now comes in May. Until then the exiles are in their camp.
+
+**Peoples.** Pirates are not a people. The rules send them to every coast in the years when there were most of them, so they are gone from the lists of the towns. Armies and bands of a civil war stand there instead for as long as they were in the country. Each change has its date in [towns.js](src/towns.js).
+
+| Town | What is there now | What it rests on | Attested, inferred or invented |
+|---|---|---|---|
+| Cosa 218 | Carthaginian ships, in place of Ligurian ones, until 201 | Livy 21.51, 22.11: they took a convoy off Cosa’s own harbour | Attested |
+| Cosa 197 | Slaves of the great estates, until their rising is put down in 196 | Livy 32.26, 33.36 | Attested for Etruria. That there were some near Cosa is inferred. |
+| Fregellae | The Samnites are at peace in 209 | Livy 22.61: of all Samnites the Pentri stayed with Rome | Attested |
+| Alba 303, 91 | A war with the Marsi in 302 and 301. The Vestini live beyond the mountains. In 91 nobody has risen yet, and the Paeligni are there as well | Livy 9.45, 10.3; Strabo 5.4.2; Appian, Civil Wars 1.39, 1.52 | Attested |
+| Paestum | The Greeks of the old city, under the colony. The Picentini come only in 268, and go over to Hannibal | Aristoxenus in Athenaeus 14.632; Strabo 5.4.13 | Attested |
+| Placentia 218, 190 | Boii and Insubres keep quiet until June 218. Ligurians in 190 | Polybius 3.40; Livy 34.56 | Attested |
+| Brundisium | No war with the Illyrians in 244 or 200 | Polybius 2.8; Livy 31.28 | Attested |
+| Aquileia | The Carni live in the mountains to the north. The Iapydes are at peace until a consul plunders them in 171 | Livy 43.1, 43.5 | Attested |
+| Tarraco | Carthaginians beyond the Ebro until 206. The Ilergetes change sides three times. In 197 they are friends, and the Bergistani are not | Livy 21.61, 27.17, 28.24, 29.1–3, 34.11–21 | Attested |
+| Puteoli | Campanians. Later the armed slaves of Titus Vettius (104), the Samnites of Gaius Papius (90 to 89), and Gaius Norbanus at Capua, of the party of Marius (83 to 82) | Livy 26.16, 34.45; Diodorus 36.2; Appian, Civil Wars 1.42, 1.50, 1.84–86 | Attested for Campania. That any of them came as far as Puteoli is not. |
+| Carteia | The Lusitani come from the north-west. The Moors are at peace | Diodorus 5.34 | The raids are inferred |
+| Narbo 118 | Arecomici and Ruteni at peace. The Tectosages rise in 107. The Cimbri are in the country from October 105 to the next summer | Caesar, Gallic War 1.45; Cassius Dio, fragment 90; [Livy, Periochae 67](https://www.livius.org/sources/content/livy/livy-periochae-66-70?level=2) | Attested. The month in which the Cimbri left is a guess. |
+| Narbo 45 | Sextus Pompeius in the Pyrenees after Munda | Strabo 3.4.10; Appian, Civil Wars 3.4 | Attested |
+| Corinth | Marcus Brutus at Athens from the autumn of 44. Agrippa in the gulf in 31 | Plutarch, Brutus 24; Cassius Dio 50.13 | Attested |
+| Carthage 122, 44 | The Gaetuli are at peace. In 44 Titus Sextius governs the new province next door, and Arabio is about to come home | Sallust, Jugurtha 80; Appian, Civil Wars 4.53–56 | Attested |
+| Palma | Islanders in the hills, in place of raiders from Sardinia, until the triumph of 121 | Florus 1.43; Strabo 3.5.1 | Attested |
+| Sinope | Bosporans of Asander. The Heniochi, who were there before, are pirates in Strabo (11.2.12) | Strabo 13.4.3; Cassius Dio 42.48 | Attested. That they were a danger to Sinope is plausible, and no more. |
+| Lugdunum | Vienna is the city of the Allobroges: they had changed places with the Aedui. Lepidus and Antony are beyond the Isara from June to September 43 | Cicero, Letters to Friends 10.23, 11.13a; Appian, Civil Wars 3.97 | Attested |
+| Copia | Lucanians and Bruttians at peace in 193. In 72 the men of Spartacus, in 40 those of Sextus Pompeius | Florus 2.8; Appian, Civil Wars 1.117, 5.56–58 | Attested |
+| Turris | Sextus Pompeius’ men. Menodorus’ two changes of side are dated | Appian, Civil Wars 5.56–80 | Attested |
+| Buthrotum | Marcus Brutus about Apollonia, until Philippi. The young Caesar’s army goes by in 31 | Plutarch, Brutus 26; Cassius Dio 50.12 | Attested |
+| Aleria | The old soldiers of Marius at Mariana, in place of pirates. The army of Lepidus in Sardinia in 77 | Pliny 3.80; Appian, Civil Wars 1.107 | Attested. How the two colonies got on is invented. |
+| Equestris | Helvetii and Sequani at peace. The Raeti beyond them raid | Cicero, For Balbus 32; Strabo 4.6.8 | Attested |
+| Muranum | Herdsmen of the pass. Later the men of Spartacus (72 to 71) and of Sextus Pompeius (40) | The stone of Polla; Livy 39.29; Appian, Civil Wars 1.117, 5.56–58 | The herdsmen are inferred from both texts. The two armies are attested at Thurii, a day below. |
+
+**Neighbours.** Three towns had a neighbour that was not there yet, or not next to them. Cosa has Tarquinii in place of Graviscae, a colony of 181 (Livy 40.29). Fregellae has Fabrateria, which was called Vetus only after Fabrateria Nova was founded in 124. Aquileia has Opitergium in place of Ateste, which lies beyond Patavium. Five sieges of neighbours have been added with their dates: Grumentum and Carsioli in 90, Apollonia in 43, Carales and Consentia in 40.
+
+**Crossings.** A road goes over the water where a bridge is known or likely in that year. Elsewhere it stops at a ford or a ferry. A few river lines have been straightened by a parcel or two so that the banks are dry where the road meets them.
+
+| Town | On the sheet | What it rests on | Attested, inferred or plausible |
+|---|---|---|---|
+| Fregellae 209 | A gap in the road. What the council rebuilds appears on the map | The townspeople broke the bridge down in 211 (Livy 26.9) | Attested |
+| Fregellae 177 | A bridge over the Liris, above the confluence | The Via Latina ran over it | Inferred |
+| Paestum | A bridge before the south gate | Remains over the Salso at Porta Giustizia, dated to the fourth century ([1](https://ermakvagus.com/Europe/Italy/paestrum/paestrum.htm), [2](https://naples-napoli.org/en/campania-region/paestum-campania-region/history-of-paestum-en)) | Attested |
+| Aquileia 181, 169 | None at first. Then a bridge above the quays | Remains of two bridges on the east side, without a date ([Cencigh](https://caiscuola.cai.it/wp-content/uploads/2024/07/cencigh.pdf)). An army marched out that way in 178 (Livy 41.1) | Inferred |
+| Narbo 118, 45 | A ford at first. A bridge in Caesar’s time | The road to Spain crossed the Atax on a Roman bridge that is still there under the [Pont des Marchands](https://en.wikipedia.org/wiki/Pont_des_Marchands). Its date is not known | Inferred |
+| Equestris | Seven wooden bridges over four streams | The road along the shore is older than the colony ([Inventory of Swiss roads, GE 1](https://data.geo.admin.ch/ch.astra.ivs-nat/PDF/GE00010000.pdf)) | Inferred on that road, plausible on the lanes |
+| Muranum | A bridge on the consul’s road, and two on village lanes | The stone of Polla: he made all the bridges (CIL I² 638) | The first is attested in general, and its place inferred. The two others are plausible. |
+| Copia | A bridge over the Sybaris | The Greek city had a road that way | Plausible |
+| Palma, Luna, Buthrotum, Aleria | One small wooden bridge each, over a stream | No text and no remains | Plausible |
+| Placentia | The road goes down to the Trebia and stops | The army waded it in December 218 (Livy 21.54) | Attested |
+| Tarraco, Carteia, Turris, and the greater rivers of Paestum, Copia, Luna and Aleria | A ford or a ferry | I know of no bridge of the Republic there. That of Turris is imperial | Not known |
+
+**Muranum.** It was no colony, and nobody says who founded it.
+
+| Claim | What it rests on | Attested, inferred or plausible |
+|---|---|---|
+| A place of that name on the consul’s road, 74 miles from Capua and 49 from Consentia. All the bridges of the road were his, and he put ploughmen in the place of shepherds | The stone of Polla (CIL I² 638) | Attested |
+| It stood on the cone of rock | The later road book has the stop “below Muranum”. Roman masonry is reported under the castle ([V. Condino, as summarised here](https://it.wikipedia.org/wiki/Muranum)) | Inferred |
+| People farmed by the stream long before the road | Graves with Greek vases and coins of Thurii at Foce and Sant’Agada (G. Renda, on the same page) | Inferred: that the village goes back to them is not shown |
+| The name comes from the estate of a Murrus | The ending -anum | Plausible |
+| The land commission of the Gracchi settled people here | Traces of old survey lines, and the law of 111 on villagers beside the roads (CIL I² 585, lines 11–13) | Plausible |
+| A Roman foundation after the consul Barbula took Nerulum in 317 | Livy 9.20 has Nerulum only | Possible, and not used |
+| Two yearly masters | Festus on villages | Inferred from other villages |
+
 ## Shops of the townspeople (5.1)
 
 | In the game | What it rests on | Attested, inferred or invented |
@@ -380,14 +450,14 @@ For the plans I compared the opening data and placement instructions in [surveye
 
 ## Town sheets
 
-Dates are BCE. The table covers every fixed opening and later date. Twenty fixed starts share eighteen sites. The additional generated colony is fictional, with an adjustable survey and a 194 BCE setting. On the current 96-parcel sheets, relative directions and major landforms take priority. Compass bearings, distances, centuriation, household addresses, warehouses and individual plots remain schematic. Earlier saves keep their existing parcels. Later starts usually share a ground plan, even across major changes in settlement.
+Dates are BCE. The table covers every fixed opening and later date. Twenty-seven fixed starts and fourteen later dates share twenty-five sites. The additional generated colony is fictional, with an adjustable survey and a 194 BCE setting. On the current 96-parcel sheets, relative directions and major landforms take priority. Compass bearings, distances, centuriation, household addresses, warehouses and individual plots remain schematic. Earlier saves keep their existing parcels. Later starts usually share a ground plan, even across major changes in settlement.
 
 | Site | Openings | What the plan means | Reference |
 |---|---|---|---|
 | Ostia | 240 (two openings), 218 | The early tufa fort stands south of the Tiber, west of the lagoon. The salt beds suggest the work of the delta. Their divisions and the angle of the town grid are schematic. | [Salomon et al., Tiber delta](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/ItalyWest/Portus/Ostia-Salomon2018.pdf) |
 | Agyrium | 73 | Sicel and Greek Agyrium rises above the Chrysas valley. The hill and grain country matter here. The regular blocks and civic offices simplify an existing Sicilian city. | [Cicero, Against Verres 2.3](https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Ver.+2.3) |
 | Cosa | 218, 197 | The arx and the boundary follow the promontory. The changing port works and drainage of the lagoon cannot all be assigned to one year. | [Cosa Excavations](https://www.cosaexcavations.org/welcome) |
-| Fregellae | 209, 177 | The Via Latina crosses the Liris below the confluence. The colony predates the destruction of 125 BCE. Individual house plots and bridges are conjectural. | [Museo Archeologico A. Maiuri](https://www.sifcultura.it/museo-archeologico-a-maiuri-di-ceprano/) |
+| Fregellae | 209, 177 | The Via Latina crosses the Liris above the confluence. The colony predates the destruction of 125 BCE. Individual house plots and bridges are conjectural. | [Museo Archeologico A. Maiuri](https://www.sifcultura.it/museo-archeologico-a-maiuri-di-ceprano/) |
 | Alba Fucens | 303, 209, 167, 91 | The Valeria crosses a saddle above the undrained Fucine basin. The dressed stone, terraces and gate forms may belong to different phases. | [Livy 10.1](https://www.perseus.tufts.edu/hopper/text?doc=Liv.+10.1) |
 | Paestum | 273, 216 | The colony inherits the Greek sanctuaries. Athena stands north of the forum, the two great temples south. Their column counts follow the buildings, their footprints shrink to fit the survey. | [Pleiades · Poseidonia/Paestum](https://pleiades.stoa.org/places/442733) |
 | Placentia | 218, 190 | The colony stands south of the Po. The straight streets suggest the survey. The stages of rebuilding after the war and the river channels remain uncertain. | [Polybius 3.40](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/3*.html) |
@@ -402,6 +472,11 @@ Dates are BCE. The table covers every fixed opening and later date. Twenty fixed
 | Palma | 123 | The town faces the bay. Republican occupation beneath later Palma is difficult to map. Streets and allotments are especially uncertain. | [Strabo 3.5.1, Livy, Periochae 60, Pliny, Natural History 3.77](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3E*.html) |
 | Sinope | 45 | The colony inherits a Greek port on the neck of a peninsula. The two shores constrain movement. Interior streets simplify a much older city. | [Strabo 12.3.11, Pliny, Natural History 6.6](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/12C*.html) |
 | Lugdunum | 43 | The colony occupies the height above the Saône. River courses have shifted. The settlement begins before the great imperial monuments on Fourvière. | [Cassius Dio 46.50, CIL X 6087 (the epitaph of Plancus at Caieta)](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/46*.html) |
+| Luna | 177 | The shore lay about two kilometres further in than today, and the harbour lies under silt. The forum, theatre and amphitheatre at the site belong to later generations. The camp of the settlers is a hypothesis. | [Livy 41.13](https://www.perseus.tufts.edu/hopper/text?doc=Liv.+41.13) |
+| Copia | 193, 72 | The colony used part of the great Greek plan of Thurii. How much of it was inhabited in the first years is uncertain. | [Livy 35.9](https://www.perseus.tufts.edu/hopper/text?doc=Liv.+35.9) |
+| Turris Libisonis | 41 | No building of the first colony has been identified for certain. The bridge, the baths, the aqueduct and the wall came long after. No ancient text gives the year. | [Pliny, Natural History 3.85](https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.85) |
+| Buthrotum | 43 | The theatre, the stoas and the sanctuary of Asclepius are older than the colony. Where the first settlers lived is uncertain. | [Cicero, Letters to Atticus 16.16](https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Att.+16.16) |
+| Aleria | 81 | The wall along the south side is older than the colony. What closed the other sides is uncertain. The year lies between the end of 82 and 79. | [Pliny, Natural History 3.80](https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+3.80) |
 | Equestris | 45 | The colony stands on a terrace above Lake Lemannus. Hardly anything of the first settlement has been found, so the streets follow the grid of the next generation. No town wall is known and none is drawn. The year is a convention: modern views run from 50 to 44. East of 6.55° E the relief is drawn from known summits and valley floors and is not measured. | [Pliny, Natural History 4.106](https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+4.106) |
 | Muranum | 132 | A village on the road from Capua to Rhegium, and no colony. The stone of Polla gives its distance, and no ancient writer names it. That it stood on the cone of rock is inferred from the later name of the stop, “below Muranum”; Roman walls are noted under the castle there. Its lanes, its masters and its numbers are the game’s. The relief is measured as far as 16.4° E, on a grid of 700 metres, and the rock is put in by hand. | [CIL I² 638](https://it.wikipedia.org/wiki/Muranum) |
 
