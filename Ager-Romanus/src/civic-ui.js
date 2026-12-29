@@ -71,8 +71,8 @@ function bargains(w){
  if(othersToGive(w,LOWER)){const way=askInstead(w,LOWER);return `<details class="street-bid"><summary>${ico('grain', 20)}Bargain for grain</summary><p class="pl-why">${e(beside(way,refusal(w,LOWER)))}</p>${way}</details>`;}
  const sellers=w.neighbors.map((n,i)=>{
   const q=brokerQuote(w,i),load=(size,terms)=>{
-   const {now,balance,reason}=contractQuote(w,i,size,terms);
-   return `<td><button class="secondary" data-action="contract" data-size="${size}" data-term="${terms}" data-seller="${i}" ${closed(n.name,reason||refusal(w,{type:'civic.contract',neighbor:i,quantity:size,terms}))}>${now?balance?`${now} + ${balance}`:now:'–'}</button></td>`;
+   const {now,balance}=contractQuote(w,i,size,terms,true);
+   return `<td><button class="secondary" data-action="contract" data-size="${size}" data-term="${terms}" data-seller="${i}" ${closed(n.name,refusal(w,{type:'civic.contract',neighbor:i,quantity:size,terms}))}>${now?balance?`${now} + ${balance}`:now:'–'}</button></td>`;
   },lower=off=>`<td><button class="secondary" data-action="bid" data-seller="${i}" data-off="${off}" ${closed(n.name,refusal(w,{type:'civic.bid',neighbor:i,discount:off}))}>−${off}% · ${Math.ceil(q.cost*(100-off)/100)}</button></td>`;
   return `<tbody><tr><th colspan="3">${e(n.name)} <small>${w.options.information==='strict'?'':`${n.trust} trust · `}${q?`${q.days} days`:'No route available'}</small></th></tr>
   ${q?`${w.civic.roll?[200,400].map(size=>`<tr><th>${size} grain</th>${load(size,'cash')}${load(size,'credit')}</tr>`).join(''):''}<tr><th>Lower bid for 200</th>${lower(5)}${lower(10)}</tr>`:''}</tbody>`;

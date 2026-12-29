@@ -334,11 +334,11 @@ export function gate(w, person, c, core, ctx) {
   if (!issue) return { ok: true, decree: d, family: false };
   if (chest || empowered(w, look) !== null) return issue;
   // The chest could pay, and this decree does not allow it. What you order yourself, and no decree names, is paid by another that has the money left.
-  const want = purposeOf(w, c), open = payers(w, c, affair), other = ctx.direct && want === null && !SENT.has(c.type) ? open.find(x => !under(x)) : null;
+  const want = purposeOf(w, c), open = payers(w, c, affair), any = ctx.direct && want === null && !SENT.has(c.type), other = any && open.find(x => !under(x));
   if (other) return { ok: true, decree: other, family: false };
   if (!open.length) return no('NO_DECREE', `Public money needs a decree. ${mustAgree(w, 'spend')}`);
   if (want && !open.some(x => x.terms.purpose === want)) return no('OVER_BUDGET', `Nothing is decreed for this yet. ${mustAgree(w, affair)}`);
-  const most = want ? d : open.reduce((a, b) => left(b).coins > left(a).coins ? b : a), funds = left(most);
+  const most = any ? open.reduce((a, b) => left(b).coins > left(a).coins ? b : a) : d, funds = left(most);
   return no('OVER_BUDGET', `The decree has ${tally(funds.coins, 'coins')}${most.terms.limit ? ` and ${funds.grain} grain` : ''} left. ${yourCall(w, most.affair) ? 'You may propose more.' : `Ask ${whoDecides(w, most.affair)} for more.`}`);
 }
 /** Business that goes on while a man is on the road. */

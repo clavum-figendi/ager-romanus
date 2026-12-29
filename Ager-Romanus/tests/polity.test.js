@@ -61,6 +61,13 @@ test('at Ostia in 240 the player holds no office and Rome governs', () => {
   const w = town('colony'); assert.deepEqual(yourOffices(w), []); assert.equal(w.authority.spend, false);
   assert.equal(affairs(w).spend.decide.every(x => !['duumvir', 'council'].includes(x)), true);
 });
+test('your own farm is let without an office, and another man’s is his own affair', () => {
+  for (const id of scenarios) {
+    const w = town(id), house = w.society.actors.find(a => a.id === w.society.player).group, tenant = w.society.groups.find(g => g.id !== house && g.tenure === 'tenant').id, farm = mine => w.society.tenures.find(t => t.owner === house === mine && !t.tenant && t.owner !== tenant);
+    const lease = t => ({ type: 'society.lease', estate: t.estate, tenant, rent: w.estates[t.estate].area, days: 360 });
+    assert.equal(code(w, lease(farm(true))), 'ok', id); assert.equal(code(w, lease(farm(false))), 'NOT_ASKED', id);
+  }
+});
 test('at Palma the officer loses his command when the settlers form an association', () => {
   const w = town('palma-123'), held = yourOffices(w); assert.ok(held.length);
   const t = recordOf(w).transitions.find(x => x.from === w.constitution.phase && !recordOf(w).phases[x.to].offices.includes(held[0])) ?? recordOf(w).transitions.find(x => !recordOf(w).phases[x.to].offices.includes(held[0]));

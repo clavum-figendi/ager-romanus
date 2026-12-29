@@ -8,7 +8,7 @@ import { CITY_MEDIA } from './city-media.js';
 import { personPortrait } from './city-sprites.js';
 import { cultureOf } from './place-look.js';
 import { ico, explainer, footnote } from './icons.js';
-import { housesOf, followed, followerVotes, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE_PRICE } from './town-houses.js';
+import { houseOfActor, housesOf, followed, followerVotes, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE_PRICE } from './town-houses.js';
 import { FASTI } from './fasti.js';
 import { validateCommand, getBuildings, ERRANDS } from './sim.js';
 import { menAgainst } from './battle.js';
@@ -308,7 +308,7 @@ const gift = p => { const [skill, value] = Object.entries(p.skills).sort((a, b) 
 const gens = name => { const parts = name.replace(/ \([^)]*\)$/, '').split(' '); return parts[1] ?? parts[0]; };
 function house(w, r) {
   const h = r.house, byAppointment = appointed(w), next = w.constitution && nextPoll(w), voted = w.constitution ? phaseOf(w).offices.filter(id => ['election', 'meeting'].includes(officeDef(w, id).filledBy)) : [], face = m => w.constitution ? personOf(w, `h${m.id}`) : null, stands = m => face(m) && voted.filter(id => eligible(w, face(m), id)), runner = byAppointment ? null : w.constitution ? next && h.members.find(m => `h${m.id}` === yourCandidate(w, next.office)?.id) : houseRunner(w), purse = familyOf(w), actorName = id => w.society.actors.find(a => a.id === id)?.name ?? id;
-  const rivals = w.society.actors.filter(a => a.id !== w.society.player && ['candidate', 'elite'].includes(a.kind));
+  const rivals = w.society.actors.filter(a => a.id !== w.society.player && ['candidate', 'elite'].includes(a.kind) && (!w.constitution || houseOfActor(w, a.id)));
   const latin = civicStatus(w) === 'latin', inOffice = sitsIn(w, w.society.offices.find(o => o.id === w.society.primaryOffice), w.society.player);
   const [head, ...line] = successorOrder(w), heir = line[0];
   const relation = m => m.id === h.head ? 'Head of the house' : TIE[m.tie];
@@ -335,7 +335,7 @@ function house(w, r) {
     const buttons = [
       ...(w.constitution ? stands(m).filter(id => w.constitution.standing[id] !== `h${m.id}` && !(id === next?.office && m.id === runner?.id)).slice(0, 3).map(id => act(w, { type: 'polity.stand', office: id, person: `h${m.id}` }, 'laurel', `Put forward for ${titleIn(w, id)}`)) : [!byAppointment && mayStand(w,m) ? (h.candidate === m.id ? '<b class="rl-badge">Named to stand</b>' : act(w, cmd('stand'), 'laurel', 'Name him to stand')) : '']),
       m.sex === 'm' && age >= MAJORITY && age < OFFICE_AGE && !m.served && !m.service ? act(w, cmd('serve'), 'military', `Send to the army · ${SERVICE_COST}`) : '',
-      ...(!m.wed && ['son', 'daughter', 'brother'].includes(m.tie) && age >= (m.sex === 'f' ? BRIDE_AGE : MAJORITY) ? [`<details class="rl-wed"><summary class="secondary">${ico('vow', 16)}Arrange a marriage${m.sex === 'f' ? ` · dowry ${DOWRY}` : ''}</summary>${rivals.map(a => act(w, cmd('wed', a.id), 'vow', `House of ${gens(a.name)}`)).join('')}</details>`] : [])].filter(Boolean);
+      ...(!m.wed && ['son', 'daughter', 'brother'].includes(m.tie) && age >= (m.sex === 'f' ? BRIDE_AGE : MAJORITY) ? [`<details class="rl-wed"><summary class="secondary">${ico('vow', 16)}Arrange a marriage${m.sex === 'f' ? ` · dowry ${DOWRY}` : ''}</summary>${rivals.map(a => act(w, cmd('wed', a.id), 'vow', `House of ${gens(a.name)}`)).join('') || '<p class="pl-why">The other leading houses of this town are not on record.</p>'}</details>`] : [])].filter(Boolean);
     const isHead = m.id === h.head;
     const isHeir = heir && heir.id === m.id;
     return `<article id="kin-${m.id}" tabindex="-1" class="rl-kin${isHead ? ' head' : ''}${isHeir && !isHead ? ' heir' : ''}${m.id === runner?.id ? ' lit' : ''}"><header>${portrait(m)}<div><strong>${esc(m.name)}</strong><small>${relation(m)} · ${age < 1 ? 'an infant' : `${tally(age, 'years')}`}${status(m)}</small></div>${isHead || isHeir ? `<span class="rl-head-mark">${isHead?'Head':'Heir'}</span>` : ''}</header>

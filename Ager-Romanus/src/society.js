@@ -166,8 +166,8 @@ export function changeGroupWealth(w,id,delta){
 }
 // A world is its own projection when reconciling would change nothing: groups carry their defaults, every
 // cohort and its published aggregate already equal its groups' tally, and the powers match the offices.
-function settled(w){
- const s=w.society,held=powers(w);
+function settled(w,granted=false){
+ const s=w.society,held=granted?w.authority:powers(w);
  if(newContracts(w)&&s.groups.some(g=>g.hungryMonths==null||!legalPopulations(w)&&g.legalStatus==null))return false;
  const totals=ledger(w,false);
  return w.population===sum(w.cohorts,'count')&&ROOT_POWERS.every(cap=>w.authority[cap]===held[cap])&&w.cohorts.every(c=>{
@@ -175,9 +175,10 @@ function settled(w){
   return old&&s.groups.some(g=>g.cohort===c.id)&&['count','wealth','debt','inventory','food','health'].every((k,j)=>c[k]===totals[i+j]&&old[k]===totals[i+j]);
  });
 }
-function projection(w){
- if(settled(w))return w;
- const p={...w,authority:clone(w.authority),cohorts:clone(w.cohorts),society:clone(w.society)};reconcile(p);authority(p);return p;
+/** `granted` keeps the powers that stand in the world: a governed town has decided whose an order is before it is weighed here. */
+function projection(w,granted=false){
+ if(settled(w,granted))return w;
+ const p={...w,authority:clone(w.authority),cohorts:clone(w.cohorts),society:clone(w.society)};reconcile(p);if(!granted)authority(p);return p;
 }
 const tenure=(w,id)=>w.society.tenures.find(t=>t.estate===id);
 /** Splits a named household off a group and returns its id. */
@@ -349,7 +350,8 @@ export function validateSocietyCommand(w,c,ctx={}){
  if(!shape(c))return failure('MALFORMED','Unexpected society command shape.');
  if(!w.society)return failure('UNAVAILABLE','No society state.');
  if(c.type==='society.split'&&serviceGroupLocked(w,c.group)||c.type==='society.merge'&&(serviceGroupLocked(w,c.from)||serviceGroupLocked(w,c.into)))return failure('SERVICE','Men of these households are away on service. Wait until they are home.');
- w=projection(w);
+ // A messenger's business is weighed again when he arrives, by the powers that games begun before would have found.
+ w=projection(w,!!w.constitution&&c.type!=='society.negotiate');
  if(legalPopulations(w)){
   const ids=c.type==='society.landSale'?[c.buyer,w.society.tenures.find(t=>t.estate===c.estate)?.owner]:c.type==='society.lease'?[c.tenant]:c.type==='society.credit'?[c.lender,c.borrower]:[];
   if(ids.some(id=>group(w,id)&&!populationRights(w,group(w,id)).contract))return failure('LEGAL_CONDITION','People held as slaves cannot own land, lease it or borrow. They can be given grain.');

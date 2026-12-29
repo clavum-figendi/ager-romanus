@@ -677,10 +677,12 @@ function chooseRoute(w,neighbor,q) {
  const id=Number(plan.edges[0].match(/^r(\d+):/)[1]);return {...w.routes[id],travelDays:plan.days,freight:plan.cost,plan};
 }
 const tradeCost=(n,r,q)=>economy.grain_price(q,n.price,r.freight??NaN,r.type==='road');
-export function contractQuote(w,i,quantity,terms){
+/** What a seller wants for a load. `asked` leaves out whether it is yours to buy: the page asks the town for that. */
+export function contractQuote(w,i,quantity,terms,asked=false){
  const n=w.neighbors[i],route=chooseRoute(w,i,quantity),credit=terms==='credit';
  if(!route)return {reason:'No room on the route'};
- if(!w.authority.trade||!w.authority.spend||!complete(w,'market'))return {reason:complete(w,'market')&&notYours(w,'market')||'Requires a market and trading authority'};
+ if(!complete(w,'market'))return {reason:'A working market is required.'};
+ if(!asked&&(!w.authority.trade||!w.authority.spend))return {reason:notYours(w,'market')??'Only an office that may trade and spend for the town can do this.'};
  if(w.journal.some(e=>e.day===w.day&&['civic.bid','civic.contract'].includes(e.command.type)))return {reason:'Next offer tomorrow'};
  if(n.grain<quantity)return {reason:'Insufficient stock'};
  if(credit&&w.civic.roll.notes.some(p=>p.balance))return {reason:'Settle outstanding credit first'};
