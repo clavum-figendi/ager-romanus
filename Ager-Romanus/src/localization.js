@@ -13,7 +13,7 @@ const articles = {
   }
 };
 const quotes = { fr: ['«\u00a0', '\u00a0»'], de: ['„', '“'] }, word = /[a-zA-Z]+/g;
-const sentenceEnd = /[.!?] [A-Z“]/;
+const sentenceEnd = /[.!?] [A-Z“]/, labelled = /[:;] /;
 const names = new Set(Object.values(LATIN_NAMES));
 /** Names in a row: words with a capital each, commas between them and a conjunction. */
 const NAMES = /^\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*(?:(?:, | and )\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*)+$/u;
@@ -29,8 +29,9 @@ function indexTemplates(messages) {
     const parts = source.split(/\{\d+\}/);
 
     if (!index.has(anchor)) index.set(anchor, []);
-    const numeric = source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source);
-    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length });
+    // A count is one only with its number: “{0} of {1}” is a tally, and no pattern for “the Gulf of Massalia”.
+    const needs = source === '{0} of {1}' ? /^[\d,.]+ of [\d,.]+$/ : source === '{0}: {1} of {2}' ? /: [\d,.]+ of [\d,.]+$/ : source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|measures|years|votes|fires|months)$/.test(source) ? /^[+±−-]?[\d.,]+ / : null;
+    index.get(anchor).push({ parts, target, needs, weight: parts.join('').length });
   }
   return index;
 }
@@ -130,11 +131,10 @@ export function translator(code, messages, useLatin = false) {
     let best, args;
     for (const token of new Set(s.match(word))) {
       for (const entry of patterns.get(token) ?? []) {
-        if (entry.numeric && !/^[+±−-]?[\d.,]+ /.test(s)) continue;
-        if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
-        if (best && entry.weight <= best.weight) continue;
+        if (entry.needs && !entry.needs.test(s) || best && entry.weight <= best.weight) continue;
         const match = argumentsOf(s, entry.parts, messages);
-        if (match) { best = entry; args = match; }
+        // A short template such as “{0} under {1}” must not reach across the colon of a label.
+        if (match && !(entry.weight < 12 && !entry.parts.some(part => /[:;]/.test(part)) && match.some(arg => labelled.test(arg)))) { best = entry; args = match; }
       }
     }
     // A general prefix such as “Ask {0}” must not consume the first
@@ -191,7 +191,7 @@ export function translator(code, messages, useLatin = false) {
     if (edge) return edge[1] + inner(edge[2]) + edge[3];
     if (s.includes(', ')) return s.split(', ').map(inner).join(', ');
     // The name of a building or a decree loses its capital in a list. German nouns keep theirs.
-    const named = /^[a-z]{3}/.test(s) && lookup(s[0].toUpperCase() + s.slice(1));
+    const named = /^[a-z]/.test(s) && s.length > 2 && lookup(s[0].toUpperCase() + s.slice(1));
     if (named) return code === 'de' ? named : named[0].toLowerCase() + named.slice(1);
     return useLatin ? latinize(s) : s;
   }

@@ -25,7 +25,7 @@ function news(w, ctx) {
 }
 function home(w, ctx) {
   const m = w.constitution.muster, back = m.named.filter(s => s.state === 'serving'), hurt = back.filter((s, i) => roll(w, 'soldier-hurt', w.day * 16 + i, 6) === 0); w.constitution.muster = null;
-  ctx.report('politics', 'The men come home', `Of those whose names you wrote down, ${listed(back.map(s => s.name)) || 'nobody'} ${back.length === 1 ? 'is' : 'are'} back${m.lost ? `, and ${m.named.filter(s => s.state === 'dead').map(s => s.name).join(' and ')} ${m.lost === 1 ? 'is' : 'are'} not` : ''}.${hurt.length ? ` ${hurt[0].name} walks with a stick.` : ''} They stand in the forum for a while, as if somebody had to dismiss them.`, 'significant');
+  ctx.report('politics', 'The men come home', `Of those whose names you wrote down, ${back.length ? `${listed(back.map(s => s.name))} ${back.length === 1 ? 'is' : 'are'} back${m.lost ? `, and ${m.named.filter(s => s.state === 'dead').map(s => s.name).join(' and ')} ${m.lost === 1 ? 'is' : 'are'} not` : ''}` : 'nobody is back'}.${hurt.length ? ` ${hurt[0].name} walks with a stick.` : ''} They stand in the forum for a while, as if somebody had to dismiss them.`, 'significant');
   if (m.lost && roll(w, 'pay-owed', w.day, 2) === 0) ctx.open('pay-owed', { men: back.length, soldier: (hurt[0] ?? back[0])?.name ?? 'A centurion' });
 }
 export function musterDay(w, ctx) {
