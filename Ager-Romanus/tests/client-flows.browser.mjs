@@ -94,7 +94,7 @@ test('keyboard submit retains equivalent control, disclosure, scroll and modal T
 test('lease field states days, bounds whole months, and expiry honours days',async t=>{
  const page=await fresh(t);await panel(page,'people');await panel(page,'society');await page.locator('#modal-body details').evaluateAll(es=>es.forEach(e=>e.open=true));
  const form=page.locator('[data-society-command=lease]'),days=form.locator('[name=days]');
- assert.match(await days.locator('..').innerText(),/Duration \(days; 30 per month\)/);
+ assert.match(await days.locator('..').innerText(),/For how many days/);
  assert.equal(await days.getAttribute('min'),'30');assert.equal(await days.getAttribute('max'),'3600');assert.equal(await days.getAttribute('step'),'30');
  for(const invalid of ['1','31','3630']){await days.fill(invalid);assert.equal(await days.evaluate(el=>el.checkValidity()),false);}
  for(const valid of ['30','360','3600']){await days.fill(valid);assert.equal(await days.evaluate(el=>el.checkValidity()),true);}

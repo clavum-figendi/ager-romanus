@@ -51,7 +51,7 @@ try {
  const point=await page.evaluate(id=>__AGER__.screenForTile(id),tile.id);
  await page.mouse.click(point.x,point.y);
  await page.keyboard.press('Escape');
- await page.locator('#inspector .more > summary').click();
+ await page.locator('#inspector .more > summary',{hasText:'Details'}).click();
  const downloadEvent=page.waitForEvent('download');
  await page.locator('[data-action=export-object]').click();
  const download=await downloadEvent;

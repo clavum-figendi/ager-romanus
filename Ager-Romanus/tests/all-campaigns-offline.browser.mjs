@@ -33,7 +33,7 @@ try{
   if(id==='sicily-agyrium'){assert.equal(initial.coverage[id].revision,'coverage-v1');assert.equal(await page.locator('[data-view-level="world"]').isDisabled(),false);}
   if(await page.locator('#modal').isVisible())await page.keyboard.press('Escape');
   await page.locator('[data-panel="settings"]').first().click();await page.locator('[data-action="save"]').click();const hash=await page.evaluate(()=>__AGER__.hash());
-  await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-action="continue"]').click();assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
+  await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-action="continue"]').click();await page.locator('#welcome').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
   await page.screenshot({path:resolve(out,id+'.png')});
   results.push({id,options:initial.options,mapWidth:initial.width,contentHash:initial.contentHash,saveReloadHash:hash,status:'PASS'});
   await context.close();await writeFile(resolve(out,'receipt.json'),JSON.stringify({candidate,sha256:createHash('sha256').update(await readFile(candidate)).digest('hex'),browser:browser.version(),expected,results,network,errors,complete:results.length===expected.length},null,2));

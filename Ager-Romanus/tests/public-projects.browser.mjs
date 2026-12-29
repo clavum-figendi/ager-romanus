@@ -68,7 +68,7 @@ try{
  const office=lost.society.offices.find(o=>o.id===lost.society.primaryOffice);office.holder='fabia';
  await importWorld(lost);await page.evaluate(()=>__AGER__.open('economy'));
  assert.equal(await form().locator('button[type="submit"]').isDisabled(),true);
- assert.match(await page.locator('#public-projects').innerText(),/current office/i);
+ assert.match(await page.locator('#public-projects').innerText(),/Your office may not order public works/);
  const legacy=createWorld(73);await importWorld(legacy);await page.evaluate(()=>__AGER__.open('economy'));
  assert.equal(await page.locator('#public-projects').count(),0);
  assert.deepEqual(errors,[]);
