@@ -63,7 +63,7 @@ I went through every opening for who lives around the town, which places are its
 
 | Claim | What it rests on | Attested, inferred or plausible |
 |---|---|---|
-| A place of that name on the consul’s road, 74 miles from Capua and 49 from Consentia. All the bridges of the road were his, and he put ploughmen in the place of shepherds | The stone of Polla (CIL I² 638) | Attested |
+| A place of that name on the consul’s road, 74 miles south of the stone and 49 short of Consentia. All the bridges of the road were his, and he put ploughmen in the place of shepherds | The stone of Polla (CIL I² 638) | Attested |
 | It stood on the cone of rock | The later road book has the stop “below Muranum”. Roman masonry is reported under the castle ([V. Condino, as summarised here](https://it.wikipedia.org/wiki/Muranum)) | Inferred |
 | People farmed by the stream long before the road | Graves with Greek vases and coins of Thurii at Foce and Sant’Agada (G. Renda, on the same page) | Inferred: that the village goes back to them is not shown |
 | The name comes from the estate of a Murrus | The ending -anum | Plausible |
