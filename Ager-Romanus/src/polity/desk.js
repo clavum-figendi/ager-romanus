@@ -18,7 +18,7 @@ import { monthlyUpkeep } from '../civic-costs.js';
 import { sources } from './voice.js';
 import { because } from './reasons.js';
 import { hearing, persuaded, reckoned, record, sentTo, wordTaken } from './answers.js';
-import { answered, note, stale, tell, words } from './tales.js';
+import { answered, note, opening, stale, tell, words } from './tales.js';
 import { CALLERS } from './callers.js';
 import { PETITION_SIGHTS, SIGHTS } from './sights.js';
 import { callToArms, partSource } from './raids.js';
@@ -79,7 +79,7 @@ const KNOWN = new Set(('guardian/near guardian/far legacy/fight divorce/end divo
 const untold = o => o.closed ? o : { ...o, text: '', after: o.text };
 export function view(w, c) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: 'The council house', source: source || null, fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
-  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(x => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN.has(`${c.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
+  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: opening(w, c, s.text), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(x => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN.has(`${c.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
 }
 /** Somebody who has come to you: you need not go anywhere to hear him. */
 export const atHome = c => !!matter(c)?.home;

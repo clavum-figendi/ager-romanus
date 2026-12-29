@@ -86,6 +86,7 @@ The twelve feasts that a council votes money for stay as they were (`FERIAE` in 
 | A shipmaster with a ring in his ear | A joke about Carthaginians in Plautus, *Poenulus* 980–981. | Attested as a joke. |
 | Women paid to weep, and pipers, at funerals | Varro, *On the Latin Language* 7.70; Cicero, *On the Laws* 2.59. | Attested. That they were hoarse, or paid by the day, is invented. |
 | All the rest that is said of fires, fevers, harvests, caravans, weddings and wolves | | Invented. |
+| The second beginnings of the stories at your door and in the town (`src/polity/openings.js`) | What each story rests on is in its source line and has not changed. | Invented. |
 
 ### Six more callers
 

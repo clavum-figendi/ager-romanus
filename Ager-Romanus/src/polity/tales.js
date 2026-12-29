@@ -5,13 +5,17 @@ import { roll } from '../kernel.js';
 import { YEAR, inTown, personOf, you } from './state.js';
 import { economy } from '../economy-engine.js';
 import { pick } from './kit.js';
+import { OPENINGS } from './openings.js';
 
 /** Within how many days nothing is told twice. */
 export const FRESH = 2 * YEAR + 60;
 /** The shortest quiet after a matter of yours, and how much longer it may last. In winter people stay at home. */
 const SPREAD = 26;
-/** Notes that something of a kind has been told. `stage` is the scene, `was` the answer to it, `who` the person it was about. */
-export function note(w, kind, stage = 0) { const t = w.constitution.told[kind]; w.constitution.told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, stage, was: null, who: null }; }
+/**
+ * Notes that something of a kind has been told. `n` counts the scenes and `times` how often the story began, `stage` is the scene, `was` the answer to it, `who` the
+ * person it was about. Campaigns of 5.2 and before have no `times`.
+ */
+export function note(w, kind, stage = 0) { const t = w.constitution.told[kind]; w.constitution.told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, times: (t ? t.times ?? 1 : 0) + (stage ? 0 : 1), stage, was: null, who: null }; }
 export const toldOf = (w, kind) => w.constitution.told[kind] ?? null;
 /** How often a kind of thing had come up before this time: chooses among several ways of putting it. */
 export const turn = (w, kind, list) => list[Math.max(0, (toldOf(w, kind)?.n ?? 1) - 1) % list.length];
@@ -23,6 +27,10 @@ const PRONOUNS = Object.freeze({ m: { he: 'he', He: 'He', him: 'him', his: 'his'
 export const words = (w, id) => ({ ...PRONOUNS[personOf(w, id)?.sex ?? 'm'], name: personOf(w, id)?.name ?? 'a neighbour' });
 
 const say = (v, w, c) => typeof v === 'function' ? v(w, c, words(w, c.data.man)) : v;
+/** The first words of a story, `first` or one of its other beginnings: a campaign starts with one of them, and each time the story comes back it takes the next. */
+export function opening(w, c, first) {
+  const others = c.step || c.data.stage ? null : OPENINGS[c.kind], k = others ? (roll(w, `opening-${c.kind}`, 0, others.length + 1) + (toldOf(w, c.kind)?.times ?? 1) - 1) % (others.length + 1) : 0; return k ? say(others[k - 1], w, c) : first(w, c);
+}
 /**
  * A matter in one scene or several. `who` picks the person, `when` says where and in what season it can happen; a later
  * scene has `after`, which looks at the last answer, and `wait`, the days before it. `once` belongs to one year of history.
@@ -70,5 +78,5 @@ export function tell(w, matters, open, busy, datedOnly = matters) {
 }
 export function validateTales(w, must, record, int) {
   const { told, lastCall } = w.constitution; must(told && typeof told === 'object' && !Array.isArray(told) && Object.keys(told).length <= 400 && int(lastCall, 0, w.day), 'tales');
-  for (const t of Object.values(told)) { record(t, 'day n stage was who'); must(int(t.day, 0, w.day) && int(t.n, 1, 1e6) && int(t.stage, 0, 9) && (t.was === null || typeof t.was === 'string') && (t.who === null || typeof t.who === 'string'), 'tale'); }
+  for (const t of Object.values(told)) { record(t, Object.hasOwn(t, 'times') ? 'day n times stage was who' : 'day n stage was who'); must(int(t.day, 0, w.day) && int(t.n, 1, 1e6) && int(t.times ?? 1, 0, t.n) && int(t.stage, 0, 9) && (t.was === null || typeof t.was === 'string') && (t.who === null || typeof t.who === 'string'), 'tale'); }
 }

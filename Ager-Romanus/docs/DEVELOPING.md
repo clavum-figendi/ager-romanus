@@ -51,12 +51,12 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 5.3.0 went through the game for what repeats: the seed of every campaign, names, plays, streets where nobody spoke, feasts without a scene, disputes with one opening, news in one wording. The [changelog](../CHANGELOG.md) says what was done, the [period audit](../PERIOD-AUDIT.md) what it rests on.
 
-`node tools/measure-variety.mjs` plays twelve towns for five years and counts the reports that a town has already had in the same words, names and numbers apart. They were 29 in 100 in 5.2.0 and are 20 in 100 now; the sentence that comes back most often does so five or six times, not ten. A text that is new to the rules should come with two or three wordings (`pick`, `turn` and `OTHERWISE` in `src/polity/voice.js`).
+`node tools/measure-variety.mjs` plays twelve towns for five years and counts what a town has already had in the same words, names and numbers apart. Of 100 reports that was 29 in 5.2.0 and is 16 now, of 100 stories at the desk 15 and now 6; the sentence that comes back most often does so five or six times, not ten. A text that is new to the rules should come with two or three wordings: `pick`, `turn` and `OTHERWISE` in `src/polity/voice.js` for reports and petitions, `src/polity/openings.js` for the first words of a story.
 
 What is left, the most worth doing first:
 
 1. **The five newest colonies speak English.** About 350 texts of Luna, Copia, Turris Libisonis, Aleria and Buthrotum have no translation, and Latin and Greek lack some 1,300 older ones. In French, Spanish, Italian and German the twelve older disputes were translated word for word and read stiffly.
-2. **Callers.** There are 180 stories of them, but one that comes back some years later begins with the same scene. A second opening for each, as the disputes have, would double them.
+2. **The stories of a single town.** There are 148 of them. Unlike the callers at your door and the common matters, they still begin with the same scene when they come back after two years. `src/polity/openings.js` takes a second beginning for each.
 3. **Voices.** What people say in the street is written, and only their calls are heard. A few dozen lines spoken in Latin, Greek and Punic by people who can would do more than another recording of a crowd.
 4. **Faces.** Everybody in the streets has one of 14 heads, and there are 22 painted portraits: six for the houses, seven for the kin, five for envoys, four for the rest.
 5. **Behind the counters** of the shop-houses there are only five trades: potter, smith, cobbler, carpenter, fuller.
