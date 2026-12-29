@@ -16,10 +16,16 @@
 // carry `estate` (0–19) to say where an estate stands; that is one addition to the rules, made in both cores;
 // the others are `deposits`, `settling`, `purses` and `townSupply` (see openGround).
 // The colony keeps exactly the buildings it had: only where they stand, and the ground they stand on, is redrawn.
+//
+// Bridges. One is drawn where a text or remains speak for it, where a road built by Rome or used by its armies had to cross
+// (from the years when it was so used), or where beams would reach across a small stream on the way out of the town. Any
+// other road stops at the bank and goes on beyond: people waded there or were taken over, and the town may build a bridge
+// of its own. PERIOD-AUDIT.md says of each crossing which it is.
 import {sheet, SIZE} from './survey-sheet.js';
 import {SURVEYED_GREEK_TEMPLES} from './surveyed-temples.js';
 import {canonicalHash} from './kernel.js';
 import {deepFreeze} from './content.js';
+import {TOWNS} from './towns.js';
 
 const exp = Math.exp, bump = (v, at, width) => exp(-(((v - at) / width) ** 2));
 const all = () => true;
@@ -70,7 +76,7 @@ function cosa(s, works) {
     .blob('water', 71, 56, 15, 3.6, .25).river([[56, 57], [55, 66]], 1.6, .1).blob('water', 6, 42, 12, 9, .3)
     .blob('hill', 40, 53, 15, 11.5, .22);
   const t = s.town({ x: 32, y: 46, cols: 4, rows: 3, shape: (x, y) => (x - 31) + (y - 45) > 3 && (49 - x) + (y - 45) > 2 });
-  s.road([0, 34], [28, 33], [60, 37], [95, 33]).road(t.gate('n'), [40, 34]).road(t.gate('e'), [52, 54], [54, 60]).road(t.gate('w', .3), [22, 50], [14, 56], [0, 57]);
+  s.road([0, 26], [15, 29], [28, 33], [60, 37], [95, 33]).road(t.gate('n'), [40, 34]).road(t.gate('e'), [52, 54], [54, 60]).road(t.gate('w', .3), [22, 50], [14, 56], [0, 57]);
   s.band('forest', [[0, 58], [22, 58]], 4, .3, [0]).band('hill', [[0, 5], [48, 2], [95, 7]], 10, .5).woods((x, y) => y < 18, .55)
     .fields((x, y) => y > 12 && y < 44 && x > 16, { pitch: 7, ox: 3, oy: 5 }).woods(all, .07);
   s.allot().settle(works, { temple: [[34, 57, 'hill']], landing: [[53, 60]], fishery: [[58, 61]], garum: [[52, 61]], tower: [[55, 62]] });
@@ -86,7 +92,7 @@ function cosaRefounded(s, works) {
     .blob('water', 73, 56, 14, 3.6, .25).river([[58, 57], [57, 66]], 1.6, .1).blob('water', 6, 42, 12, 9, .3)
     .blob('hill', 41, 52, 17, 12.5, .22);
   const t = s.town({ x: 30, y: 44, cols: 5, rows: 3, forum: [2, 1], shape: (x, y) => (x - 29) + (y - 43) > 3 && (51 - x) + (y - 43) > 2 });
-  s.road([0, 34], [28, 33], [60, 37], [95, 33]).road(t.gate('n'), [42, 34]).road(t.gate('e'), [54, 54], [55, 60]).road(t.gate('w', .3), [22, 50], [14, 56], [0, 57]).road([42, 34], [45, 22], [44, 0]).road([45, 22], [70, 20], [95, 16]);
+  s.road([0, 26], [15, 29], [28, 33], [60, 37], [95, 33]).road(t.gate('n'), [42, 34]).road(t.gate('e'), [54, 54], [55, 60]).road(t.gate('w', .3), [22, 50], [14, 56], [0, 57]).road([42, 34], [45, 22], [44, 0]).road([45, 22], [70, 20], [95, 16]);
   s.band('forest', [[0, 58], [22, 58]], 4, .3, [0]).band('hill', [[0, 5], [38, 2]], 9, .5).band('hill', [[52, 1], [95, 6]], 9, .5).woods((x, y) => y < 12, .5)
     .fields((x, y) => y > 8 && y < 42 && x > 12, { pitch: 7, ox: 3, oy: 5, fallow: .2, waste: .22 }).woods(all, .07);
   s.allot().settle(works, { temple: [[32, 55, 'hill']], landing: [[54, 60]], tower: [[56, 61]] }, { share: .62, vacant: 24 });
@@ -95,11 +101,12 @@ function cosaRefounded(s, works) {
 // Fregellae. A long plateau on the left bank of the Liris, just below the point where the Trerus (Sacco) joins it
 // from the north-west. The Via Latina was the town's main street: it came down the Sacco valley, crossed the Liris
 // and ran the length of the plateau toward Casinum. The Apennines rise to the north-east, the Aurunci to the south-west.
-function fregellae(s, works) {
+// The townspeople broke the bridge down in 211 to hold Hannibal up (Livy 26.9). By 177 it stands again.
+function fregellae(s, works, year) {
   s.river([[30, 0], [28, 16], [33, 30], [30, 46], [37, 60], [50, 72], [62, 82], [70, 95]], 2.6).river([[0, 20], [14, 25], [29, 22]], 2)
     .blob('hill', 51, 38, 14, 16, .2).band('hill', [[66, 0], [95, 26]], 26, .35).blob('hill', 8, 82, 15, 13, .4);
   const t = s.town({ x: 43, y: 27, cols: 4, rows: 5, forum: [2, 2] });
-  s.road([0, 8], [18, 13], [27, 16]).road([32, 18], [44, 22], t.gate('n')).road(t.gate('s'), [56, 62], [72, 80], [95, 88]).road(t.gate('e'), [78, 40], [95, 44]).road(t.gate('w'), [36, 38]);
+  s.road([0, 8], [18, 13], [27, 17])[year > 200 ? 'road' : 'bridge']([27, 17], [32, 17]).road([32, 17], [44, 22], t.gate('n')).road(t.gate('s'), [56, 62], [72, 80], [95, 88]).road(t.gate('e'), [78, 40], [95, 44]).road(t.gate('w'), [36, 38]);
   s.woods((x, y) => x - y > 46 || (x < 26 && y > 66), .6).fields(all, { pitch: 7, ox: 2, oy: 4 }).woods(all, .08);
   s.allot().settle(works, { landing: [[35, 38]] });
 }
@@ -121,12 +128,12 @@ function albaFucens(s, works) {
 // Salso (Capodifiume) runs under the south wall; the Sele, with Hera's sanctuary at its mouth, bounds the plain to
 // the north; the mountains rise abruptly behind. The town's blocks are long and narrow and run north to south; down
 // its middle runs a band of public ground, with Athena's temple at the north end and the two great temples of Hera
-// at the south, and the Roman forum laid between them.
+// at the south, and the Roman forum laid between them. A bridge older than the colony crosses the Salso before the south gate.
 function paestum(s, works) {
   s.water((x, y) => x < 13 + s.n(x, y, 12, 1.8)).river([[95, 62], [72, 59], [57, 58], [42, 59], [26, 62], [12, 60]], 2).river([[95, 4], [62, 9], [32, 7], [12, 11]], 3)
     .band('hill', [[92, 0], [86, 44], [94, 95]], 15, .35);
   const t = s.town({ x: 38, y: 36, cols: 6, rows: 3, bw: 2, bh: 5, forum: [3, 1] });
-  s.road(t.gate('n'), [47, 14], [47, 0]).road(t.gate('s'), [47, 56]).road([47, 62], [46, 95]).road(t.gate('e'), [76, 46], [95, 44]).road(t.gate('w'), [15, 45]);
+  s.road(t.gate('n'), [47, 14], [47, 0]).road(t.gate('s'), [47, 56]).bridge([47, 56], [47, 62]).road([47, 62], [46, 95]).road(t.gate('e'), [76, 46], [95, 44]).road(t.gate('w'), [15, 45]);
   s.band('forest', [[17, 14], [18, 56], [17, 95]], 4, .4, [0]).woods((x, y) => x > 76, .5)
     .fields(all, { pitch: 6, ox: 2, oy: 0 }).woods(all, .05);
   s.allot().settle(works, { temple: [[48, 38], [48, 51], [48, 53], [16, 13]], landing: [[15, 46]] });
@@ -161,12 +168,13 @@ function brundisium(s, works) {
 // Aquileia. Low, wet, wooded ground at the head of the Adriatic, a few miles in from the lagoons. The Natiso ran
 // down the east side of the town, deep enough for sea-going ships, and the quays lay along it. The plain to the north
 // and west was divided among the colonists; roads ran west into Italy, north to the Alpine passes and east toward
-// the Save, past the edge of the Karst.
-function aquileia(s, works) {
+// the Save, past the edge of the Karst. The consul's army went out that way against the Istrians in 178; the bridge is of
+// that time at the earliest.
+function aquileia(s, works, year) {
   s.river([[63, 0], [61, 18], [64, 36], [61, 56], [65, 74], [62, 86]], 2.8).water((x, y) => y > 86 + s.n(x, y, 9, 2.6) - 3 * bump(x, 62, 8))
     .blob('grass', 30, 92, 6, 2, .3, [4]).blob('grass', 80, 93, 5, 1.6, .3, [4]).band('hill', [[95, 2], [92, 22]], 9, .4);
   const t = s.town({ x: 41, y: 30, cols: 4, rows: 5, forum: [2, 2] });
-  s.road(t.gate('n'), [48, 12], [50, 0]).road([0, 38], [22, 40], t.gate('w')).road(t.gate('w', .8), [26, 62], [8, 76], [0, 80]).road(t.gate('e'), [60, 40]).road([67, 40], [82, 36], [95, 30]);
+  s.road(t.gate('n'), [48, 12], [50, 0]).road([0, 38], [22, 40], t.gate('w')).road(t.gate('w', .8), [26, 62], [8, 76], [0, 80]).road(t.gate('e', .2), [60, 34])[year > 178 ? 'road' : 'bridge']([60, 34], [67, 34]).road([67, 34], [82, 36], [95, 30]);
   s.woods((x, y) => x > 66 || y > 74, .4).fields((x, y) => y < 80, { pitch: 7, ox: 5, oy: 2 }).woods(all, .12);
   s.allot().settle(works, { landing: [[59, 38], [59, 46]] });
 }
@@ -215,12 +223,13 @@ function carteia(s, works) {
 // Narbo Martius. A plain of vines and wheat where the Via Domitia, the road from Italy to Spain, crosses the Atax
 // (Aude). The river ran past the town into the Lacus Rubresus, the wide lagoon that was its harbour; beyond the
 // lagoon the limestone mass of La Clape stood almost as an island between it and the open sea. The road to Tolosa
-// and the Ocean leaves here for the west.
-function narbo(s, works) {
-  s.river([[18, 0], [34, 14], [50, 24], [61, 38], [60, 56], [58, 74]], 3).water((x, y) => y > 75 + s.n(x, y, 10, 2.6) - 4 * bump(x, 58, 10))
+// and the Ocean leaves here for the west. When the colony was founded the road was only being built; by Caesar's time it had
+// carried armies for seventy years, and is given its bridge.
+function narbo(s, works, year) {
+  s.river([[18, 0], [34, 14], [49, 22.5], [53, 26], [53.6, 29.5], [59.4, 35.5], [61, 40], [60, 56], [58, 74]], 3).water((x, y) => y > 75 + s.n(x, y, 10, 2.6) - 4 * bump(x, 58, 10))
     .blob('grass', 28, 88, 5, 2, .3, [4]).blob('hill', 85, 58, 11, 17, .3).blob('hill', 5, 58, 6, 9, .4).water((x, y) => x > 93 + s.n(x, y, 9, 1.5) && y > 20);
   const t = s.town({ x: 32, y: 35, cols: 6, rows: 4, forum: [3, 2] });
-  s.road([95, 6], [72, 20], [57, 27]).road([50, 30], t.gate('n', .66)).road(t.gate('s', .5), [36, 62], [22, 68], [0, 72]).road(t.gate('w'), [0, 40]).road(t.gate('e'), [58, 44]);
+  s.road([95, 6], [72, 20], [57, 28])[year > 117 ? 'road' : 'bridge']([57, 28], [49, 28]).road([49, 28], [48, 31], t.gate('n', .66)).road(t.gate('s', .5), [36, 62], [22, 68], [0, 72]).road(t.gate('w'), [0, 40]).road(t.gate('e'), [58, 44]);
   s.woods((x, y) => x > 72 && y > 38, .45).fields((x, y) => y < 72, { pitch: 7, ox: 4, oy: 6 }).woods(all, .06);
   s.allot().settle(works, { landing: [[58, 45]] });
 }
@@ -261,7 +270,7 @@ function palma(s, works) {
   s.water((x, y) => ((x - 30) / 56) ** 2 + ((y - 112) / 54) ** 2 + s.n(x, y, 11, .05) < 1)
     .cover('hill', (x, y) => x + 1.35 * y < 58 + s.n(x, y, 13, 8), [0]).river([[45, 0], [47, 28], [48, 48], [47, 64]], 1.6);
   const t = s.town({ x: 51, y: 52, cols: 3, rows: 2 });
-  s.road(t.gate('n'), [62, 34], [80, 18], [95, 8]).road(t.gate('e'), [78, 58], [95, 62]).road(t.gate('w'), [50, 56]).road([44, 57], [30, 56], [14, 50], [0, 50]);
+  s.road(t.gate('n'), [62, 34], [80, 18], [95, 8]).road(t.gate('e'), [78, 58], [95, 62]).road(t.gate('w'), [50, 56]).bridge([50, 56], [44, 56]).road([44, 56], [30, 56], [14, 50], [0, 50]);
   s.woods((x, y) => x + 1.35 * y < 74, .5).fields((x, y) => x > 50, { fallow: .22 }).woods(all, .1);
   s.allot().settle(works, { landing: [[55, 63]] });
 }
@@ -299,10 +308,10 @@ function lugdunum(s, works) {
 function luna(s, works) {
   s.water((x, y) => y > 60 + .17 * (x - 20) + s.n(x, y, 12, 1.6)).band('hill', [[8, 0], [11, 40], [12, 76]], 13, .3).water((x, y) => x < 4 + s.n(x, y, 9, 1.4) && y > 22)
     .river([[30, 0], [26, 14], [30, 28], [25, 42], [24, 54], [23, 66]], 3.6).blob('water', 33, 59, 4.6, 3.6, .12).river([[33, 60], [31, 68]], 2.6, .1)
-    .blob('water', 74, 63, 9, 2.6, .25).river([[86, 26], [79, 38], [76, 50], [74, 62]], 1.6)
+    .blob('water', 74, 63, 9, 2.6, .25).river([[86, 26], [79, 38], [76, 50], [74, 62]], 2.1)
     .band('hill', [[58, 0], [80, 14], [95, 42]], 24, .3).blob('hill', 47, 3, 8, 5, .4);
   const t = s.town({ x: 39, y: 38, cols: 5, rows: 4, forum: [2, 2] });
-  s.road(t.gate('e'), [70, 48], [82, 56], [95, 62]).road(t.gate('w'), [28, 46]).road(t.gate('n'), [45, 24], [36, 12], [34, 0]).road(t.gate('s'), [51, 62]).road(t.gate('w', 1), [37, 57]);
+  s.road(t.gate('e'), [68, 47], [72, 50]).bridge([72, 50], [79, 50]).road([79, 50], [84, 57], [95, 62]).road(t.gate('w'), [28, 46]).road(t.gate('n'), [45, 24], [36, 12], [34, 0]).road(t.gate('s'), [51, 62]).road(t.gate('w', 1), [37, 57]);
   s.woods((x, y) => x < 22 + s.n(x, y, 10, 3) || (x > 56 && y < .9 * (x - 48)), .62).band('forest', [[56, 65], [70, 68], [90, 72]], 2.6, .3, [0])
     .fields((x, y) => x > 31 && y > 9 && y < 60, { pitch: 7, ox: 4, oy: 5 }).woods(all, .1);
   s.allot().settle(works, { landing: [[37, 58]], tower: [[34, 30], [64, 34]] });
@@ -318,7 +327,7 @@ function copia(s, works) {
     .river([[0, 90], [14, 80], [32, 70], [50, 63], [68, 65], [88, 64]], 3.2).river([[0, 15], [18, 22], [40, 26], [62, 23], [86, 23]], 2.2)
     .band('hill', [[0, 3], [40, 0]], 15, .4).blob('hill', 5, 50, 8, 10, .4).band('hill', [[26, 95], [64, 93]], 9, .4).blob('water', 74, 72, 4, 1.4, .2);
   const t = s.town({ x: 47, y: 36, cols: 6, rows: 3, bw: 2, bh: 5, forum: [3, 1] });
-  s.road(t.gate('n'), [56, 24], [60, 12], [66, 0]).road(t.gate('s'), [56, 63], [62, 78], [70, 95]).road(t.gate('w'), [30, 48], [14, 62], [0, 72]).road(t.gate('e'), [80, 48])
+  s.road(t.gate('n'), [56, 28]).bridge([56, 28], [56, 19]).road([56, 19], [60, 10], [66, 0]).road(t.gate('s'), [56, 63], [62, 78], [70, 95]).road(t.gate('w'), [30, 48], [14, 62], [0, 72]).road(t.gate('e'), [80, 48])
     .road([43, 36], [28, 36]).road([43, 42], [34, 42]).road([38, 26], [38, 45]).road([38, 51], [38, 60]);
   s.band('forest', [[24, 76], [50, 67], [66, 69]], 3, .5, [0]).woods((x, y) => y < 14 + s.n(x, y, 12, 5) || x < 16 + s.n(x, y, 11, 5) || y > 86, .5)
     .fields(all, { pitch: 7, ox: 5, oy: 4, fallow: .2, waste: .43 }).woods(all, .05);
@@ -351,9 +360,9 @@ function buthrotum(s, works) {
   s.water((x, y) => x < 13 + s.n(x, y, 11, 1.6) + 9 * bump(y, 64, 6)).blob('hill', 0, 20, 4.5, 15, .3, [4])
     .blob('water', 58, 20, 18, 27, .1).river([[54, 44], [51, 52], [42, 57], [31, 60], [18, 64]], 3.4, .3).blob('hill', 70, 36, 5, 4.4, .2)
     .band('hill', [[29, 0], [30, 20], [31, 30]], 8, .3).band('hill', [[91, 0], [94, 44], [87, 95]], 13, .35).blob('hill', 28, 93, 13, 5, .4)
-    .river([[95, 62], [76, 66], [58, 74], [38, 70], [20, 68]], 1.8).blob('hill', 39, 44, 10, 5.4, .12);
+    .river([[95, 62], [76, 66], [58, 74], [38, 70], [20, 68]], 2.2).blob('hill', 39, 44, 10, 5.4, .12);
   const t = s.town({ x: 31, y: 42, cols: 4, rows: 3, forum: [1, 2], shape: (x, y) => ((x - 39) / 9.6) ** 2 + ((y - 47.5) / 7.2) ** 2 <= 1.1 });
-  s.road(t.gate('w', .3), [25, 40], [19, 30], [19, 0]).road([39, 53], [40, 55]).road([41, 61], [46, 72], [58, 84], [66, 95]).road([46, 72], [70, 72], [78, 60], [80, 40], [79, 0]);
+  s.road(t.gate('w', .3), [25, 40], [19, 30], [19, 0]).road([39, 53], [40, 55]).road([41, 61], [44, 67]).bridge([44, 67], [44, 76]).road([44, 76], [58, 85], [66, 95]).road([44, 67], [62, 66], [77, 57], [80, 40], [79, 0]);
   s.woods((x, y) => (x > 20 && x < 37 + s.n(x, y, 9, 4) && y < 40) || x > 82, .55).fields((x, y) => y > 60 && x > 22, { fallow: .24 }).fields((x, y) => x > 74 && x < 86, { fallow: .3 }).fields((x, y) => x > 15 && x < 25 && y < 40, { fallow: .3 }).woods(all, .12);
   s.allot(undefined, 46).hold([33, 47], [32, 48], [33, 48]).settle(works, { temple: [[34, 51]], theatre: [[32, 47]], landing: [[41, 55]], fishery: [[25, 61]], farm: [[20, 10], [18, 22], [23, 37]] });
 }
@@ -369,9 +378,9 @@ function aleria(s, works) {
   s.band('hill', [[0, 0], [5, 40], [0, 95]], 15, .35).cover('hill', (x, y) => ((x - 48.5) / 15) ** 4 + ((y - 40.5) / 11) ** 4 + s.n(x, y, 7, .16) < 1).band('hill', [[48, 44], [43, 57], [38, 66]], 17, .16)
     .water((x, y) => x > 87 + s.n(x, y, 12, 1.3)).blob('water', 77, 16.5, 6.4, 11.5, .14).river([[80, 9], [89, 5]], 1.6, .1)
     .river([[0, 13], [12, 19], [25, 20], [37, 24], [51, 24], [63, 28], [70, 38], [77, 47], [92, 49]], 2.8)
-    .river([[0, 92], [22, 86], [38, 83], [55, 76], [69, 64], [78, 49]], 1.8).blob('water', 81.4, 70, 3.4, 6.5, .4);
+    .river([[0, 92], [22, 86], [38, 83], [55, 76], [69, 64], [78, 49]], 2.1).blob('water', 81.4, 70, 3.4, 6.5, .4);
   const t = s.town({ x: 38, y: 34, cols: 5, rows: 3, forum: [2, 1], shape: (x, y) => !(x < 42 && y < 38) && !(x > 54 && y > 42) });
-  s.road(t.gate('n', .4), [47, 15], [53, 0]).road(t.gate('s', .4), [45, 58], [51, 70], [50, 95]).road(t.gate('e', .7), [61, 42], [69, 40]).road(t.gate('w', .7), [28, 40], [14, 30], [0, 26]).road([47, 15], [69, 17]);
+  s.road(t.gate('n', .4), [47, 15], [53, 0]).road(t.gate('s', .4), [45, 58], [51, 70], [53, 73]).bridge([53, 73], [53, 82]).road([53, 82], [50, 95]).road(t.gate('e', .7), [61, 42], [69, 40]).road(t.gate('w', .7), [28, 40], [14, 30], [0, 26]).road([47, 15], [69, 17]);
   s.band('forest', [[85, 54], [85, 92]], 3, .4, [0]).band('forest', [[4, 9], [26, 16], [42, 21]], 2.4, .4, [0]).woods((x, y) => x < 21 + s.n(x, y, 11, 6), .55)
     .fields((x, y) => x > 13 && x < 85, { pitch: 7, ox: 3, oy: 2, fallow: .2, waste: .3 }).woods(all, .1);
   s.allot().settle(works, { landing: [[70, 40]], tower: [[84, 45]] });
@@ -389,11 +398,11 @@ function equestris(s, works) {
   const shore = x => { const i = Math.max(1, LEMANNUS.findIndex(([u]) => u >= x)), [[a, b], [c, d]] = [LEMANNUS[i - 1], LEMANNUS[i]]; return x < a ? 99 : b + (d - b) * (x - a) / (c - a); }, across = (x, y) => (x - 78) / 17 + (y - 94) / 20 > .15;
   s.water((x, y) => y > shore(x) + s.n(x, y, 9, 1.1) && !across(x, y)).cover('hill', across, [0]).cover('forest', (x, y) => across(x, y) && s.n(x, y, 6, 1) > -.2, ['hill'])
     .cover('hill', (x, y) => ((x - 43) / 10.4) ** 4 + ((y - 41.8) / 9.8) ** 4 < 1 && y < shore(x) - 1.5, [0]).cover('hill', (x, y) => x * .8 + y < 22 + s.n(x, y, 13, 5), [0])
-    .river([[0, 20], [14, 24], [26, 27], [38, 30], [50, 33], [60, 38], [66, 42]], 1.5, .3).river([[16, 41], [25, 46], [32, 52], [39, 57], [44, 62], [47, 63]], 1.8, .2).river([[0, 52], [12, 60], [22, 70], [31, 77], [36, 84]], 1.6, .4).river([[42, 0], [56, 9], [70, 16], [82, 21], [91, 25]], 1.6, .4);
-  // The roads ford the small streams; the Promenthouse has neither ford nor bridge yet.
-  s.cover('grass', (x, y) => [[57, 36], [42.5, 31], [11.5, 23.5], [34.5, 55], [25, 71]].some(([u, v]) => Math.hypot(x - u, y - v) < 1.9), ['water']);
+    .river([[0, 20], [14, 24], [26, 27], [38, 30], [50, 33], [60, 38], [66, 42]], 2.1, .3).river([[16, 41], [25, 46], [32, 53.5], [40, 55.5], [44, 62], [47, 63]], 2.1, .2).river([[0, 52], [12, 60], [21, 71.8], [31, 73.2], [36, 84]], 2.1, .3).river([[42, 0], [45, 2.6], [51, 4], [58, 10], [70, 16], [82, 21], [91, 25]], 2.1, .3);
   const t = s.town({ x: 36, y: 36, cols: 4, rows: 3, forum: [2, 1], shape: (x, y) => ((x - 42.5) / 8.6) ** 4 + ((y - 42) / 7.4) ** 4 <= 1.1 && y < shore(x) - 3 });
-  s.road(t.gate('s', .3), [36, 54], [29, 64], [19, 79], [8, 95]).road(t.gate('e', .3), [60, 33], [71, 26], [83, 19], [95, 12]).road(t.gate('n', .4), [40, 25], [30, 13], [21, 0]).road([0, 30], [16, 18], [30, 13], [52, 0]).road(t.gate('w', .5), [27, 43], [10, 34], [4, 28]).road(t.gate('e', .7), [54, 47]);
+  s.road(t.gate('s', .3), [36, 51]).bridge([36, 51], [36, 59]).road([36, 59], [26, 68]).bridge([26, 68], [26, 77]).road([26, 77], [18, 84], [8, 95])
+    .road(t.gate('e', .3), [58, 40]).bridge([58, 40], [58, 32]).road([58, 32], [70, 27], [80, 23]).bridge([80, 23], [80, 15]).road([80, 15], [95, 9])
+    .road(t.gate('n', .4), [43, 34]).bridge([43, 34], [43, 27]).road([43, 27], [40, 23], [30, 13], [21, 0]).road([0, 30], [10, 26]).bridge([10, 26], [10, 18]).road([10, 18], [30, 13], [47, 7]).bridge([47, 7], [47, 0]).road(t.gate('w', .5), [27, 43], [10, 34], [4, 28]).road(t.gate('e', .7), [54, 47]);
   s.band('forest', [[0, 24], [10, 14], [26, 0]], 9, .5, [0]).woods((x, y) => x * .8 + y < 34, .6).fields((x, y) => !across(x, y) && x * .8 + y > 30, { pitch: 7, ox: 3, oy: 4, fallow: .22, waste: .34 }).woods((x, y) => !across(x, y), .34);
   s.allot((x, y) => !across(x, y)).settle(works, { landing: [[54, 48]], fishery: [[64, 36]] });
 }
@@ -411,11 +420,11 @@ function muranum(s, works) {
   // Mountains, their woods, and the open pastures among them that the flocks come up to in summer.
   s.cover('hill', high).cover('forest', (x, y) => s.n(x, y, 11, 1, 2) > .08, ['hill']).cover('grass', (x, y) => s.n(x, y, 13, 1, 5) > .2, ['hill', 'forest'])
     .blob('hill', 77, 35, 11, 7.5, .3).blob('hill', 43, 45, 8.6, 8.3, .1)
-    .river([[31, 20], [40, 23], [49, 27], [57, 34], [61, 45], [66, 58], [75, 71], [85, 82], [95, 89]], 2, .4).river([[53, 11], [52, 20], [49, 27]], 1.6, .3);
-  s.cover('grass', (x, y) => y === 19 && Math.abs(x - 52) < 3 || y === 41 && Math.abs(x - 60) < 3 || x === 38 && Math.abs(y - 22) < 3, ['water']);
+    .river([[31, 20], [40, 23], [49, 27], [57, 34], [61, 45], [66, 58], [75, 71], [85, 82], [95, 89]], 2, .4).river([[53, 11], [52, 20], [49, 27]], 2.1, .3);
   s.town({ x: 36, y: 38, cols: 5, rows: 5, bw: 2, bh: 2, forum: [2, 2], shape: (x, y) => ((x - 43) / 7.2) ** 2 + ((y - 45) / 7) ** 2 <= 1,
     lanes: [[[42, 44], [45, 44], [45, 47], [42, 47], [42, 44]], [[43, 40], [46, 41], [47, 43], [47, 47], [45, 50], [41, 50], [39, 47], [39, 43], [40, 41], [43, 40]], [[43, 44], [43, 40]], [[45, 45], [47, 45]], [[43, 47], [43, 50]], [[42, 45], [39, 45]]] });
-  s.road([30, 0], [31, 8], [34, 14], [40, 16], [49, 19], [55, 19], [61, 27], [65, 38], [70, 47], [78, 54], [95, 66]).road([47, 45], [53, 42], [57, 41], [63, 41], [65, 38]).road([44, 40], [44, 33], [38, 25], [38, 16]).road([43, 50], [47, 57], [52, 64], [60, 76], [72, 95]).road([39, 45], [32, 46], [20, 38]);
+  s.road([30, 0], [31, 8], [34, 14], [40, 16], [49, 17]).bridge([49, 17], [55, 17]).road([55, 17], [61, 27], [65, 38], [70, 47], [78, 54], [95, 66])
+    .road([47, 45], [53, 42], [56, 40]).bridge([56, 40], [62, 40]).road([62, 40], [65, 38]).road([44, 40], [44, 33], [40, 27]).bridge([40, 27], [40, 19]).road([40, 19], [40, 16]).road([43, 50], [47, 57], [52, 64], [60, 76], [72, 95]).road([39, 45], [32, 46], [20, 38]);
   s.woods((x, y) => x > 22 && x < 34 || x > 62 && y < 20, .4).fields((x, y) => !high(x, y) && !(x > 66 && y < 30), { pitch: 7, ox: 2, oy: 5, fallow: .24, waste: .3 }).woods(all, .2);
   s.allot().settle(works);
 }
@@ -465,7 +474,7 @@ export function openGround(initial, parcels, id) {
 export function surveyOf(scenario, works, year = null) {
   const plan = AT[scenario]?.[year] ?? PLANS[scenario]; if (!plan) return null;
   const s = sheet(SURVEYED.indexOf(scenario) + 1);
-  plan(s, works);
+  plan(s, works, year ?? TOWNS[scenario]?.start);
   return { parcels: s.parcels(), warnings: s.warnings };
 }
 /**

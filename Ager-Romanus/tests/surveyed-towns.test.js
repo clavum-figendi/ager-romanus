@@ -44,7 +44,7 @@ test('every campaign town has a surveyed sheet that both rules and renderer acce
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) { const t = at(after, forum.x + dx, forum.y + dy); assert.ok(!t.building && t.terrain === 'grass', `${scenario}: the forum square is open`); }
     const onStreet = homes.filter(t => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(after, t.x + dx, t.y + dy)?.road)).length;
     assert.ok(onStreet >= homes.length * .6, `${scenario}: ${onStreet} of ${homes.length} houses front a street`);
-    for (const t of after.map.tiles) { assert.ok(!(t.terrain === 'water' && (t.road || t.building)), `${scenario}: nothing stands in the water`); if (t.building?.type === 'landing') assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(after, t.x + dx, t.y + dy)?.terrain === 'water'), `${scenario}: the landing is on the water`); }
+    for (const t of after.map.tiles) { assert.ok(!(t.terrain === 'water' && t.building), `${scenario}: nothing stands in the water`); if (t.building?.type === 'landing') assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(after, t.x + dx, t.y + dy)?.terrain === 'water'), `${scenario}: the landing is on the water`); }
     const walls = townWalls(after.map); assert.ok(walls.length >= 1, `${scenario} has a circuit`);
     assert.ok(surveyOf(scenario, count(before)).warnings.length === 0, `${scenario}: ${surveyOf(scenario, count(before)).warnings.join('; ')}`);
   }

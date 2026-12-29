@@ -4,7 +4,7 @@
 // measure the magistrate. Every change goes through journaled petitions or the monthly step.
 import { charterOf, sicilian } from './founding.js';
 import { clamp, roll } from './kernel.js';
-import {touchHousing, builtTiles, functioning } from './built.js';
+import {touchBuilt, touchHousing, builtTiles, functioning } from './built.js';
 import { getBuildings } from './content.js';
 import { consumeCommodity } from './logistics.js';
 import { dignitas, resolveLivingDecision, livingDecisionIssue } from './living.js';
@@ -161,10 +161,19 @@ function restoreWorst(w) {
 }
 const LIRIS = 'Frusino';
 const lirisRoute = w => { const i = w.neighbors.findIndex(n => n.name === LIRIS); return w.routes[i < 0 ? 0 : i]; };
+/** The water between two ends of a road that stop opposite each other on the banks: where a bridge has been. */
+function brokenSpan({ tiles, width }) {
+  for (const t of tiles) if (t.road && t.terrain !== 'water') for (const step of [1, width]) {
+    const span = []; let o = tiles[t.id + step];
+    while (o?.terrain === 'water' && !o.road && !o.building && span.length < 3) { span.push(o); o = tiles[o.id + step]; }
+    if (span.length && o?.road && o.terrain !== 'water' && (step > 1 || o.y === t.y)) return span;
+  }
+  return [];
+}
 export const PETITIONS = Object.freeze({
   // Fregellae
   'liris-bridge': { title: () => 'The Liris bridge lies broken', text: () => 'In 211 BCE the Fregellans cut their bridge to delay Hannibal’s march on Rome (Livy 26.9). Carts still cross by ferry; the road to Frusino is slow and carries half its load.', choices: [
-    c('rebuild', 'Rebuild in stone · 300 coins, 20 timber, 30 stone', 'The road to Frusino carries full loads again and is two days shorter. Rome notices.', { cost: { coins: 300, timber: 20, stone: 30 }, support: [2, 3, 0], favour: { patron: 10, trader: 10 }, points: 2, effect: w => { const r = lirisRoute(w); r.capacity = r.capacity * 2 + 100; r.travelDays = Math.max(2, r.travelDays - 2); } }),
+    c('rebuild', 'Rebuild in stone · 300 coins, 20 timber, 30 stone', 'The road to Frusino carries full loads again and is two days shorter. Rome notices.', { cost: { coins: 300, timber: 20, stone: 30 }, support: [2, 3, 0], favour: { patron: 10, trader: 10 }, points: 2, effect: w => { const r = lirisRoute(w); r.capacity = r.capacity * 2 + 100; r.travelDays = Math.max(2, r.travelDays - 2); for (const t of brokenSpan(w.map)) t.road = true; touchBuilt(w); } }),
     c('ferry', 'Keep the ferry', 'No cost. The merchants grumble.', { favour: { trader: -5 } })] },
   'hasdrubal': { title: () => 'Hasdrubal crosses the Alps', text: () => 'A second Carthaginian army is coming over the Alps. Rome asks the loyal colonies to guard the roads and feed the troops passing south (Livy 27.38–43).', choices: [
     c('guard', 'Guard the roads · 150 coins, 200 grain', 'Men and grain for the passing army. Rome and the landed families approve.', { cost: { coins: 150, grain: 200 }, support: [-1, 3, 0], favour: { patron: 10 }, points: 1 }),

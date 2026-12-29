@@ -879,7 +879,8 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   if(!(t.id%64)||t.building)yield;
   {const edge=beach(t),lost=edge?null:yielded(t);
    if(coast(t)){surface('sea',t,-.012);if(edge)surface('grass',t);}
-   else if(edge)surface(t.terrain==='field'?'wheat':'grass',t);
+   // At the mouth of a river the sheet runs on over the bed until the sea takes it up.
+   else if(edge){if(t.terrain==='water')surface('water',t,-.012);surface(t.terrain==='field'?'wheat':'grass',t);}
    else if(lost){surface(lost.name,t,undefined,lost.index);surface(cover(t),t,undefined,lost.index,false);}else surface(cover(t),t);}
   // Shore parcels carry a water sheet too, so the coast follows the sloping bank, not the parcel grid.
   if(t.terrain!=='water'){let wet=null;for(let dz=-1;dz<=1&&!wet;dz++)for(let dx=-1;dx<=1;dx++){const n=t.x+dx>=0&&t.x+dx<map.width?map.tiles[(t.y+dz)*map.width+t.x+dx]:null;if(n?.terrain==='water'){wet=n;break;}}if(wet)surface(coast(wet)?'sea':'water',t,-.012);}
