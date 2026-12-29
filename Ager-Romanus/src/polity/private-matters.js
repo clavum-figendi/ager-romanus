@@ -73,12 +73,16 @@ const FIND = Object.freeze({
 const APART = Object.freeze({ 'two-stories': 0, 'sealed-lot': 75, 'missing-sack': 120 }), KINDS = Object.keys(FIND);
 /** The quiet before one of them: from the start of a campaign, between the first few, and later on, each with what may be added to it. */
 const WAITS = Object.freeze([[2, 3], [7, 9], [12, 14], [26, 34]]), WINTER = between([265, 350]), IN_WINTER = 14;
+/** Towns in which the journal of an earlier release is played on, which knew nothing of these callers: its orders name the matters by number. */
+const older = new WeakSet();
+/** Plays on in a town without them, as long as `run` lasts. */
+export function withoutCallers(w, run) { older.add(w); try { return run(); } finally { older.delete(w); } }
 /**
  * Lets one of them come when the house has been quiet for a while; `busy` is how much waits for you already. Never two at once, and
  * never one kind twice running while there is another. `open(kind, data)` puts it on the desk.
  */
 export function privateDay(w, busy, open) {
-  if (busy > 1 || w.day - w.constitution.lastCall < 2 || isLesson(w) || w.fate.over || w.fate.town || w.fate.house || !inTown(w, you(w))) return;
+  if (busy > 1 || w.day - w.constitution.lastCall < 2 || older.has(w) || isLesson(w) || w.fate.over || w.fate.town || w.fate.house || !inTown(w, you(w))) return;
   const told = KINDS.map(kind => ({ kind, day: toldOf(w, kind)?.day ?? -1, n: toldOf(w, kind)?.n ?? 0 })), last = told.reduce((a, b) => b.day > a.day ? b : a), n = told.reduce((sum, t) => sum + t.n, 0);
   const [least, more] = WAITS[Math.min(n, WAITS.length - 1)], from = Math.max(0, last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= WAITS.length && WINTER(w) ? IN_WINTER : 0)) return;
   const ready = told.flatMap(({ kind, day }) => { const found = day >= 0 && w.day - day < APART[kind] ? null : FIND[kind](w); return found ? [{ kind, ...found }] : []; }); if (!ready.length) return;

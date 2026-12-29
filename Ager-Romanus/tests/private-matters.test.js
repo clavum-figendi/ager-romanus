@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { advance, command, exportReplay, loadWorld, playReplay, saveWorld, stateHash, validateWorld } from '../src/sim.js';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { LESSONS } from '../src/lessons.js';
-import { PRIVATE_MATTERS, sceneAfter } from '../src/polity/private-matters.js';
+import { PRIVATE_MATTERS, sceneAfter, withoutCallers } from '../src/polity/private-matters.js';
 import { freeParts, isYours, openCases, view } from '../src/polity/desk.js';
 import { hearingList } from '../src/polity/local-testimony.js';
 import { hearingView } from '../src/polity/hearing.js';
@@ -75,4 +75,11 @@ test('they want you: nobody who looks after your house answers for you, and whoe
   assert.equal(command(w, { type: 'polity.mandate', to: steward.id, scope: 'house', ceiling: 100, reserve: 0, report: 'after' }).ok, true);
   const c = until(w, 'two-stories'); advance(w, c.due - w.day - 1); assert.equal(openCases(w).some(x => x.id === c.id), true, 'it still waits for you'); advance(w, 2);
   const over = w.desk.cases.find(x => x.id === c.id); assert.equal(over.state, 'settled'); assert.equal(over.outcome.option, ''); assert.equal(hearingView(w), null);
+});
+
+test('the journal of an earlier release, which knew nothing of them, is played on without them', () => {
+  const w = startCampaign('cosa-218', { seed: 240 }), knocked = () => w.desk.cases.filter(isPrivate).length;
+  withoutCallers(w, () => { for (let d = 0; d < 40; d++) { clear(w); advance(w, 1); } }); assert.equal(knocked(), 0);
+  for (let d = 0; d < 40 && !knocked(); d++) { clear(w); advance(w, 1); } assert.equal(knocked(), 1, 'afterwards they come');
+  assert.throws(() => withoutCallers(w, () => { throw new Error('a journal can end badly'); }), /badly/); for (let d = 0; d < 90 && knocked() < 2; d++) { clear(w); advance(w, 1); } assert.equal(knocked(), 2);
 });
