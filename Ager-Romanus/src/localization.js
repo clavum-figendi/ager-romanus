@@ -180,7 +180,8 @@ export function translator(code, dictionary, useLatin = false) {
     if (s.includes(' · ')) return s.split(' · ').map(part => phrase(part, depth + 1)).join(' · ');
     if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+\.\d+$/.test(s))
       return number.format(Number(s.replaceAll(',', '')));
-    if (!/[a-zA-Z]/.test(s)) return s;
+    // “2,981 → 2,927” has no words, and its figures are written as the language writes them.
+    if (!/[a-zA-Z]/.test(s)) return s.includes(' → ') ? s.split(' → ').map(x => phrase(x, depth + 1)).join(' → ') : s;
     const inner = x => phrase(x, depth + 1);
     // In a full date, the day and month form one phrase. The year takes
     // the era suffix. Let each use the same forms as the calendar.
