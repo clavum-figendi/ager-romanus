@@ -19,11 +19,20 @@ import { breadHTML } from '../src/bread-ui.js';
 import { foresight } from '../src/polity/foresight.js';
 import { openCases, view } from '../src/polity/desk.js';
 import { PURPOSES } from '../src/polity/purposes.js';
-import { personOf, you } from '../src/polity/state.js';
+import { personOf, purse, you } from '../src/polity/state.js';
 import { pages } from './helpers/pages.mjs';
 
 const TOWNS = [['cosa-218', 1], ['tarraco-218', 0], ['corinth-44', 0]], start = ([id, era]) => startCampaign(id, { seed: 240, era });
 const answers = w => openCases(w).flatMap(c => (view(w, c)?.options ?? []).map(o => ({ type: 'polity.case', case: c.id, way: 'decide', option: o.id, person: '' })));
+
+test('what the day itself costs or brings your house is not laid at the door of an answer', () => {
+  const w = start(TOWNS[0]); let settled = 0;
+  for (let day = 1; day <= 64; day++) {
+    advance(w, 1); if (figures(w).get('purse') !== purse(w).wealth - purse(w).debt) settled++;
+    assert.ok(!outcome(w, { type: 'polity.inspect', district: w.country[0].id }).moves.some(m => m.key === 'purse'), `day ${day}: a ride costs no money`);
+  }
+  assert.ok(settled > 0, 'the purse is shown as it stands once the month is paid');
+});
 
 test('an answer moves what its signs say, and asking about it changes nothing', () => {
   let certain = 0, witnesses = 0;

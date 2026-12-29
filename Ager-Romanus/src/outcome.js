@@ -7,7 +7,8 @@ import { trialTown, trialWorld } from './trial-world.js';
 import { ORDERS } from './polity/index.js';
 import { firstFree, hoursOf, openCases, view } from './polity/desk.js';
 import { contractOf } from './polity/contracts.js';
-import { HOUSE, inTown, personOf, purse, you } from './polity/state.js';
+import { HOUSE, inTown, personOf, you } from './polity/state.js';
+import { familyOf } from './view.js';
 import { waterOf } from './water-measure.js';
 import { poorFood } from './polity/purposes.js';
 import { aimsFor } from './polity/aims.js';
@@ -22,7 +23,7 @@ const DIGEST = 512;
 // ── What is looked at ──
 /** The figures of one state of the town by key. A person is `p:` and his id, a district `d:`, a neighbour `n:`, a people beyond the border `b:`, a skill `s:`, a name for you `k:`. */
 export function figures(w) {
-  const g = w.constitution, rome = w.settlement.realm.rome, me = personOf(w, you(w)), own = purse(w), out = new Map([
+  const g = w.constitution, rome = w.settlement.realm.rome, me = personOf(w, you(w)), own = familyOf(w), out = new Map([
     ['chest', w.treasury], ['store', w.grain], ['purse', own.wealth - own.debt], ['timber', w.timber], ['stone', w.stone], ['people', w.population],
     ['name', me?.standing ?? 0], ['rome', rome.influence], ['patron', rome.friends[0].favour], ['service', g.service], ['justice', g.justice], ['unrest', g.unrest.stage],
     ['price', w.price], ['bread', poorFood(w)], ['water', waterOf(w).share], ['labour', g.labourDays], ['men', w.settlement.realm.garrison], ['levy', w.activeLevy], ['roof', g.roof],

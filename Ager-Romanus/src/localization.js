@@ -55,7 +55,8 @@ function indexTemplates(messages) {
     const parts = source.split(/\{\d+\}/);
 
     if (!index.has(anchor)) index.set(anchor, []);
-    const numeric = source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source);
+    // Which texts these can stand for: a figure and its unit, never “Wood” for “{0}d”.
+    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source)) && /^[+±−-]?[\d.,]+ /;
     // “Bread: 3 of 8” counts; “Stay out of it” does not.
     const counts = parts.indexOf(' of ', 1);
     index.get(anchor).push({ parts, target, numeric, counts, weight: parts.join('').length });
@@ -184,7 +185,7 @@ export function translator(code, dictionary, useLatin = false) {
     let best, args;
     for (const token of new Set(s.match(word))) {
       for (const entry of patterns.get(token) ?? []) {
-        if (entry.numeric && !/^[+±−-]?[\d.,]+ /.test(s)) continue;
+        if (entry.numeric && !entry.numeric.test(s)) continue;
         if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
         if (best && entry.weight <= best.weight) continue;
         const match = argumentsOf(s, entry.parts, messages);

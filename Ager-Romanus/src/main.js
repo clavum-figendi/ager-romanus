@@ -1255,8 +1255,9 @@ function updateFlows() {
     stat.dataset.tip = stat.dataset.baseTip + (projection ? ' · Recent pace ' + signed(projection.monthly) + ' per 30 days' + (projection.days !== null ? ' · At this pace, depleted in ' + projection.days + ' days' : '') : '');
     let outlook = stat.querySelector('.outlook');
     if (seasonal[key]) {
-      if (!outlook) { outlook = document.createElement('small'); outlook.className = 'outlook'; outlook.innerHTML = `<span>${e(stat.dataset.label)}</span><span></span>`; stat.append(outlook); }
-      outlook.lastChild.textContent = seasonal[key];
+      if (!outlook) { outlook = document.createElement('small'); outlook.className = 'outlook'; outlook.innerHTML = `<span>${e(stat.dataset.label)}</span><span></span><span class="outlook-signs" role="img"></span>`; stat.append(outlook); }
+      const [, words, signs] = outlook.children, [sign, what] = seasonal.signs[key];
+      words.textContent = seasonal[key]; signs.setAttribute('aria-label', seasonal[key]); signs.innerHTML = ico(sign, 14) + (/^\d/.test(what) ? `<b>${what}</b>` : ico(what, 14));
       stat.dataset.tip += ' · ' + (key === 'grain' ? `${seasonal.grain} · Regional estimate ${world.harvestForecast}%, not a guaranteed delivery` : seasonal.migration);
     } else outlook?.remove();
     let cue = stat.querySelector('.runway');

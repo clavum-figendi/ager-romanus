@@ -4,7 +4,7 @@
 import { tally } from './number-words.js';
 import { ahead } from './civil-calendar.js';
 import { upper } from './kernel.js';
-import { escapeHTML as e, number as n } from './view.js';
+import { escapeHTML as e, familyOf, number as n } from './view.js';
 import { ico } from './icons.js';
 import { date, none, order, person, section } from './polity-ui-kit.js';
 import { HOUSE, YEAR, personOf, placeIn, recordOf } from './polity/state.js';
@@ -13,7 +13,6 @@ import { PLANS, bearing, fieldName, harvestDay } from './polity/fields.js';
 import { BEARS, DATES, EWES, FLOCK, LOANS, PRESS, SHOP, TRADES, USES, balance, keepers, lenders } from './polity/estate.js';
 import { NEEDS, costOf, knows } from './polity/neighbours.js';
 import { chargeCard } from './charges-ui.js';
-import { purse } from './polity/index.js';
 
 const soilWord = v => v >= 108 ? 'strong soil' : v >= 92 ? 'good soil' : v >= 78 ? 'thin soil' : 'tired soil', wetWord = v => v >= 75 ? 'drains well' : v >= 45 ? 'wet in spring' : 'stands in water', slopeWord = v => v >= 30 ? 'steep' : v >= 14 ? 'sloping' : 'level';
 const TENURE = Object.freeze({ yours: 'yours', farms: 'citizen farms', tenants: 'tenants', estate: 'a large owner’s' });
@@ -30,12 +29,12 @@ function season(w) {
 }
 /** The holdings of yours that stand in the land register and on the map of the countryside, with their soil, their barn and whoever works them. */
 function farms(w) {
-  const mine = purse(w).id, list = w.society.tenures.filter(t => t.owner === mine), name = id => w.society.groups.find(g => g.id === id)?.name ?? 'somebody'; if (!list.length) return '';
+  const mine = familyOf(w).id, list = w.society.tenures.filter(t => t.owner === mine), name = id => w.society.groups.find(g => g.id === id)?.name ?? 'somebody'; if (!list.length) return '';
   return section('Your farms on the map', `<ul class="pl-list">${list.map(t => { const x = w.estates.find(y => y.id === t.estate); return `<li><strong>${e(x.name ?? `Farm ${x.id + 1}`)}</strong>: ${n(x.area)} iugera, soil ${x.soil} of 100, ${n(x.grain)} measures in its barn. ${t.tenant ? `Let to ${e(name(t.tenant))} for ${tally(t.rent, 'coins')} every thirty days${t.arrears ? `; ${n(t.arrears)} owed` : ''}.` : 'Worked by your own people.'}</li>`; }).join('')}</ul><div class="pl-row"><button type="button" class="secondary" data-view-level="hinterland">See them in the countryside</button><button type="button" class="secondary" data-panel="tenants">Land and tenants</button></div>`);
 }
 const act = (w, what, label, { person: who = '', name = 'use', hint = '', kind } = {}) => order(w, { type: 'polity.estate', act: name, what, person: who }, label, { hint, ...(kind ? { kind } : {}) });
 export function estatePanel(w) {
-  const est = w.constitution.estate, b = balance(w, purse(w)), fields = w.country.flatMap(d => d.fields.map((f, i) => ({ d, f, i }))).filter(x => x.f.tenure === 'yours'), can = keepers(w), lend = lenders(w), next = season(w);
+  const est = w.constitution.estate, b = balance(w, familyOf(w)), fields = w.country.flatMap(d => d.fields.map((f, i) => ({ d, f, i }))).filter(x => x.f.tenure === 'yours'), can = keepers(w), lend = lenders(w), next = season(w);
   const has = { grain: fields.some(x => x.f.planted === null), vines: fields.some(x => x.f.plan === 'vines' && x.f.planted !== null), olives: fields.some(x => x.f.plan === 'olives' && x.f.planted !== null), flock: true };
   return `<div class="pl two"><p class="pl-lead">${recordOf(w).status === 'command-post' ? `${b.fields} fields are worked for you while you hold the post, by leave of the people whose country it is.` : `${b.fields} fields of your own.`} </p>${chargeCard(w, 'estate')}
     ${section('Your fields', fields.length ? `<ul class="pl-list">${fields.map(({ d, f, i }) => fieldLine(w, d, f, i, { place: true })).join('')}</ul>` : none('You have no field left.'), 'Instructions are carried out at the autumn sowing. Walk a field in the countryside to see for yourself.')}

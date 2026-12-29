@@ -134,12 +134,12 @@ const whenIdle = globalThis.requestIdleCallback ? fn => requestIdleCallback(fn, 
 let waiting = [], running = false;
 /**
  * Puts the signs beside the answers under `root`: at once where they are known, the others as soon as there is time for it, in
- * the order of the page. What is folded away waits until it is unfolded. `world` gives the town of the moment.
+ * the order of the page. An answer that is folded away waits until it is unfolded; its empty place for signs may be hidden by the page. `world` gives the town of the moment.
  */
 export function fillSigns(root, world, paint) {
   const w = world(); if (!w?.constitution) return; const put = (el, c) => { el.innerHTML = signsHTML(w, c); el.parentElement.classList.toggle('plain', !el.firstChild); if (!el.firstChild) el.append(document.createComment('')); paint(el); };
   waiting = waiting.filter(x => x.el.isConnected && !root.contains(x.el));
-  for (const el of root.querySelectorAll(EMPTY)) { const { order, command } = el.parentElement.querySelector('[data-order],[data-command]').dataset, c = JSON.parse(order ?? command); if (recall(w, c)) put(el, c); else if (el.checkVisibility?.() ?? true) waiting.push({ el, c, put: () => world() === w && put(el, c) }); }
+  for (const el of root.querySelectorAll(EMPTY)) { const { order, command } = el.parentElement.querySelector('[data-order],[data-command]').dataset, c = JSON.parse(order ?? command); if (recall(w, c)) put(el, c); else if (el.parentElement.checkVisibility?.() ?? true) waiting.push({ el, c, put: () => world() === w && put(el, c) }); }
   if (running || !waiting.length) return; running = true;
   whenIdle(function next(time) {
     do { const x = waiting.shift(); if (x?.el.isConnected && !x.el.firstChild) x.put(); } while (waiting.length && time.timeRemaining() > SPARE);

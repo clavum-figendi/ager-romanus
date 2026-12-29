@@ -14,6 +14,7 @@ import { isYours, openCases, view } from './desk.js';
 import { offered } from './alone.js';
 import { powers, reasonsFor, rightsIn } from './reasons.js';
 import { ageOf as ageInHouse, houseOf } from '../house.js';
+import { familyOf } from '../view.js';
 
 const LATELY = 200, list = (xs, or = 'or') => listed(xs, or);
 const spanOf = n => n === 1 ? 'a day' : `${tally(n, 'days')}`;
@@ -24,7 +25,6 @@ const offer = (w, id, way) => { const name = lower(PURPOSES[id].name); return wa
 /** Up to three things that the town needs most, each with one button: you bring it, or you ask somebody who may. */
 export const suggested = w => Object.entries(PURPOSES).filter(([id, p]) => affairs(w)[p.affair].decide.length && !alreadyPut(w, id) && p.need(w) > 0).map(([id, p]) => ({ id, own: !!rights(w, you(w), p.affair).propose, need: p.need(w) }))
   .sort((a, b) => b.own - a.own || b.need - a.need || a.id.localeCompare(b.id)).flatMap(({ id }) => { const way = wayToPut(w, termsOf(w, id)); return way.issue ? [] : [offer(w, id, way)]; }).slice(0, 3);
-const purse = w => w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === w.society.player).group);
 
 /** The kind of place you are in: it chooses the sentences, never the rules. */
 export function kindOf(w) {
@@ -64,7 +64,7 @@ export function standing(w) {
     status === 'command-post' ? { id: 'service', ref: 'bar:service', name: 'The commander’s trust', value: w.constitution.service, word: w.constitution.service >= 60 ? 'He leaves things to you' : w.constitution.service >= 40 ? 'He is content' : w.constitution.service >= 25 ? 'He has begun to ask others' : 'He is looking for somebody else', good: 'He gave you the post and can take it back. He counts stores, letters and quiet.', why: why('service') }
       : { id: 'rome', ref: 'bar:rome', name: 'Rome', value: rome.influence, word: rome.influence >= 60 ? 'Your town is listened to' : rome.influence >= 35 ? 'They know where your town is' : 'Hardly anybody has heard of your town', good: 'The senate answers the town’s letters by it.', why: why('rome') },
     { id: 'patron', ref: 'bar:patron', name: `${rome.friends[0].name}, your patron`, value: rome.friends[0].favour, word: rome.friends[0].favour >= 60 ? 'He opens your letters first' : rome.friends[0].favour >= 30 ? 'He would bring you before the senate' : 'He answers when he remembers', good: 'Nobody is heard at Rome without somebody who brings him in.', why: why('patron') },
-    { id: 'purse', ref: 'bar:purse', name: 'Your family’s purse', value: null, word: `${tally(purse(w).wealth.toLocaleString('en'), 'coins')}${purse(w).debt ? `, and ${purse(w).debt.toLocaleString('en')} owed` : ''}`, good: 'It pays for dinners, gifts and journeys, and for whatever the town will not pay for.', why: [] },
+    { id: 'purse', ref: 'bar:purse', name: 'Your family’s purse', value: null, word: `${tally(familyOf(w).wealth.toLocaleString('en'), 'coins')}${familyOf(w).debt ? `, and ${familyOf(w).debt.toLocaleString('en')} owed` : ''}`, good: 'It pays for dinners, gifts and journeys, and for whatever the town will not pay for.', why: [] },
   ];
 }
 
@@ -123,7 +123,7 @@ function swayers(w) {
   return w.people.filter(x => x.roles.includes('broker') && x.household !== HOUSE && inTown(w, x.id) && !w.constitution.agreements[x.id]).map(x => ({ x, t: tie(x, HOUSE) + (hinge.has(x.id) ? 60 : 0) })).filter(q => tie(q.x, HOUSE) > -40).sort((a, b) => b.t - a.t || a.x.id.localeCompare(b.x.id)).map(({ x }) => ({ id: x.id, name: x.name, speaksFor: interests[x.interest] ?? 'some', hinge: hinge.has(x.id) }));
 }
 export function paths(w) {
-  const p = me(w), out = [], office = nextOffice(w), brokers = swayers(w), known = knownFor(w), house = houseOf(w), rome = w.settlement.realm.rome, seat = p?.roles.includes('council'), body = who(w).body, owing = debtsOf(w, you(w)).filter(o => o.creditor === you(w)), wealth = purse(w).wealth;
+  const p = me(w), out = [], office = nextOffice(w), brokers = swayers(w), known = knownFor(w), house = houseOf(w), rome = w.settlement.realm.rome, seat = p?.roles.includes('council'), body = who(w).body, owing = debtsOf(w, you(w)).filter(o => o.creditor === you(w)), wealth = familyOf(w).wealth;
   if (office) {
     const title = titleIn(w, office.id), day = office.day, need = officeDef(w, office.id).requires, stands = runners(w, office.id).filter(x => x.household !== HOUSE), look = prospects(w, office.id), ours = yourCandidate(w, office.id);
     out.push({ id: 'office', ref: `office:${office.id}`, title: `Become ${withArticle(title)}`, lines: [
@@ -181,7 +181,7 @@ export function steps(w) {
 
 // ── 6. What can cost you ──
 export function dangers(w) {
-  const g = w.constitution, p = purse(w), realm = w.settlement.realm, lines = [], add = (ref, text, day = null, panel = null) => lines.push({ ref, text, day, panel });
+  const g = w.constitution, p = familyOf(w), realm = w.settlement.realm, lines = [], add = (ref, text, day = null, panel = null) => lines.push({ ref, text, day, panel });
   if (g.auditDue !== null) add('matter:audit', 'Your accounts are read.', g.auditDue, 'books');
   for (const c of openCases(w)) if (c.kind === 'charge') add('matter:charge', 'A charge against you is heard.', c.due, 'desk');
   for (const o of debtsOf(w, you(w))) if (o.debtor === you(w) && o.due !== null) add('bar:debts', `You have promised ${nameOf(w, o.creditor)}: ${KINDS[o.kind] ?? o.kind}.`, o.due, 'faces');

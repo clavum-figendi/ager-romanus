@@ -5,7 +5,7 @@ import { translate } from './localization.js';
 import { invitation } from './seal-ui.js';
 import { tally } from './number-words.js';
 import { counted, listed, lower, upper } from './kernel.js';
-import { escapeHTML as e, number as n, prose } from './view.js';
+import { escapeHTML as e, familyOf, number as n, prose, whereabouts } from './view.js';
 import { date, days, fold, foldRest, inDays, line, mark, none, order, owner, person, section, why as ask } from './polity-ui-kit.js';
 import { estatePanel, fieldLine } from './estate-ui.js';
 import { changedBlock, positionPanel } from './position-ui.js';
@@ -20,7 +20,6 @@ import { placeId } from './places.js';
 import { monthOf, harbourOf, WEATHER_RISK } from './seaways.js';
 import { source, supply } from './polity/dealers.js';
 import { getContent } from './content.js';
-import { whereabouts } from './view.js';
 import { AFFAIRS, AFFAIR_NAMES, HOUSE, affairIn, affairs, bodyDef, councilId, dutiesNow, holdersOf, inTown, isOffice, nameIn, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, table, theTitle, titleIn, titleOf, voters, yearNow, you, yourOffices } from './polity/state.js';
 import { INTERESTS, KINDS, ageOf, debtsOf, feeling, hasYourWord, standingWord, tie } from './polity/people.js';
 import { PURPOSES } from './polity/purposes.js';
@@ -41,7 +40,7 @@ import { income } from './polity/revenue.js';
 import { overseer, regardWord, talk, yieldOf } from './polity/regard.js';
 import { MOOD, TERMS, countOpen, jobOf, rodHolder, taxOf, valueOf } from './polity/familia.js';
 import { FAMINE, FATES, mayGoOn } from './polity/fates.js';
-import { deedsIn, knownFor, leaving, monthlyLines, purse } from './polity/index.js';
+import { deedsIn, knownFor, leaving, monthlyLines } from './polity/index.js';
 import { KNOWN } from './polity/renown.js';
 import { breadAnswers, reckoning } from './polity/bread.js';
 import { reasonsFor } from './polity/reasons.js';
@@ -100,7 +99,7 @@ function troubles(w) {
 function dayPanel(w) {
   const me = you(w), here = inTown(w, me), v = w.peers.visit, mine = openCases(w).filter(c => isYours(w, c)).sort((a, b) => a.due - b.due), others = openCases(w).filter(c => mayspeak(w, c)).sort((a, b) => a.due - b.due), far = [...w.country].sort((a, b) => a.lastSeen - b.lastSeen || b.daysFromTown - a.daysFromTown)[0], s = steward(w), letter = monthlyLines(w), ahead = w.agenda.filter(a => a.person === me && a.day > w.day).sort((a, b) => a.day - b.day);
   const held = yourOffices(w).map(o => titleOf(w, o)), known = knownFor(w);
-  return `<div class="pl pl-day"><p class="pl-lead"><strong>${e(personOf(w, me)?.name ?? '')}</strong>, ${held.length ? e(held.map(lower).join(' and ')) : 'without office'}, ${standingWord(personOf(w, me)?.standing ?? 40)}${ask('bar:name', 'your name')}. <button type="button" class="pl-link" data-panel="position">Your position</button>. ${known.length ? `People call you ${known.map(k => KNOWN[k].name).join(' and ')}. ` : ''}${here ? 'You are in town.' : v?.home === null ? `You are away: ${w.day < v.arrive ? `there ${inDays(w, v.arrive)}` : 'you have arrived'}.` : `You are on the way home, there ${inDays(w, v?.home ?? w.day)}.`}</p>
+  return `<div class="pl pl-day"><p class="pl-lead"><strong>${e(personOf(w, me)?.name ?? '')}</strong>, ${held.length ? e(held.map(lower).join(' and ')) : 'without office'}, ${standingWord(personOf(w, me)?.standing ?? 40)}. ${ask('bar:name', 'your name')} <button type="button" class="pl-link" data-panel="position">Your position</button>. ${known.length ? `People call you ${known.map(k => KNOWN[k].name).join(' and ')}. ` : ''}${here ? 'You are in town.' : v?.home === null ? `You are away: ${w.day < v.arrive ? `there ${inDays(w, v.arrive)}` : 'you have arrived'}.` : `You are on the way home, there ${inDays(w, v?.home ?? w.day)}.`}</p>
     <ol class="pl-parts" aria-label="The parts of today">${daysAhead(w, w.day)}</ol>
     <div class="pl-dispatch"><div class="pl-morning">${s ? `<p><strong>${e(s.name)}, your steward.</strong> ${e(counsel(w)[0])}</p>` : `<p>${e(counsel(w)[0])}</p>`}
       ${mine[0] ? `<p><strong>At the door.</strong> <button type="button" class="pl-link" data-action="coram" data-case="${e(mine[0].id)}">${e(view(w, mine[0]).title)}</button>${mine.length > 1 ? `, and ${mine.length - 1} more.` : /[?!.]$/.test(view(w, mine[0]).title) ? '' : '.'}</p>` : ''}
@@ -342,7 +341,7 @@ function booksPanel(w) {
     ${section('What it was spent on', spent.length ? `<ul class="pl-list">${spent.map(d => `<li>${e(PURPOSES[d.terms.purpose].name)}: ${tally(n(d.spent), 'coins')}, brought by ${e(nameOf(w, d.proposer))}</li>`).join('')}</ul>` : none('Nothing yet under a decree.'))}
     ${section('The public store', `<p><strong>${n(w.grain)}</strong> measures, of about five modii each.</p>${claims.length ? `<ul class="pl-list">${claims.map(([t, q]) => `<li>${e(t)}: ${n(q)}</li>`).join('')}</ul>` : ''}${army ? '<p>Rome may ask for some of it at any time.</p>' : ''}`)}
     ${section('Since the beginning', `<table class="pl-table"><tbody>${accountsToDate(w).map(([k, v]) => `<tr><td>${k}</td><td>${n(v)}</td></tr>`).join('')}</tbody></table>`)}
-    ${section('Your family', `<p>${tally(n(purse(w).wealth), 'coins')}${purse(w).debt ? `, and ${n(purse(w).debt)} owed` : ''}. ${(k => k ? `${k} ${k === 1 ? 'farm' : 'farms'} in the family’s name.` : 'No farm in the family’s name.')(w.society.tenures.filter(t => t.owner === purse(w).id).length)}</p><button type="button" class="secondary" data-panel="estate">Your estate</button>`)}
+    ${section('Your family', `<p>${tally(n(familyOf(w).wealth), 'coins')}${familyOf(w).debt ? `, and ${n(familyOf(w).debt)} owed` : ''}. ${(k => k ? `${k} ${k === 1 ? 'farm' : 'farms'} in the family’s name.` : 'No farm in the family’s name.')(w.society.tenures.filter(t => t.owner === familyOf(w).id).length)}</p><button type="button" class="secondary" data-panel="estate">Your estate</button>`)}
     ${cargoes(w)}
     ${g.episodes.length ? section('Cargoes remembered', `<ul class="pl-list">${g.episodes.slice(-4).reverse().map(x => `<li>${date(w, x.day)}: ${n(x.lost)} lost to damp, ${tally(n(x.spent), 'coins')} paid, ${n(x.seed)} of seed owed, ${tally(n(x.missed), 'families')} missed${x.conflict ? ', and your family’s money in it' : ''}</li>`).join('')}</ul>`) : ''}</div>`;
 }

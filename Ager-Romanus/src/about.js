@@ -3,11 +3,11 @@
 // What holds for every town is in polity/entries.js; what is counted here is counted from the campaign.
 import { tally } from './number-words.js';
 import { upper } from './kernel.js';
-import { escapeHTML as e, number as n } from './view.js';
+import { escapeHTML as e, familyOf, number as n } from './view.js';
 import { ico } from './icons.js';
 import { date, mark } from './polity-ui-kit.js';
 import { faceHTML } from './face-picture.js';
-import { AFFAIRS, HOUSE, affairIn, affairs, holdersOf, isOffice, officesOf, personOf, purse, titleIn, you } from './polity/state.js';
+import { AFFAIRS, HOUSE, affairIn, affairs, holdersOf, isOffice, officesOf, personOf, titleIn, you } from './polity/state.js';
 import { KINDS, ageOf, debtsOf, feeling, standingWord, tie } from './polity/people.js';
 import { PURPOSES } from './polity/purposes.js';
 import { jobOf } from './polity/familia.js';
@@ -89,7 +89,7 @@ const signed = q => `${q < 0 ? '−' : '+'}${n(Math.abs(q))}`;
 const RES = Object.freeze({
   chest: w => { const list = income(w), up = monthlyUpkeep(w), sum = list.reduce((t, x) => t + x.coins, 0) - up; return { value: w.treasury, unit: 'coins', what: 'The town’s money. It is paid out only under a decree.', rows: [...list.map(x => [x.name, x.coins]), ['Repairs and wages', -up]], sum: ['In a month', sum], more: ['rents', 'measures', 'levy'], panel: ['books', 'The books'] }; },
   store: w => { const g = w.stats.grainLedger ?? {}; return { value: w.grain, unit: 'measures', what: 'The town’s own grain, under seal. Households buy their bread at the market; the store is opened by a decree.', rows: [g.imports && ['Bought and landed', g.imports], g.aid && ['Handed out', -g.aid]].filter(Boolean), more: ['stock', 'purchase', 'dealers'], also: 'unit:measure', panel: ['books', 'The books'] }; },
-  purse: w => { const p = purse(w); return { value: p.wealth, unit: 'coins', what: 'The money of your own house. It pays for gifts, journeys, your fields, and whatever the town will not pay for.', rows: [p.debt && ['Owed', -p.debt]].filter(Boolean), how: 'Your crops, rents, shops and voyages fill it.', panel: ['estate', 'Your estate'] }; },
+  purse: w => { const p = familyOf(w); return { value: p.wealth, unit: 'coins', what: 'The money of your own house. It pays for gifts, journeys, your fields, and whatever the town will not pay for.', rows: [p.debt && ['Owed', -p.debt]].filter(Boolean), how: 'Your crops, rents, shops and voyages fill it.', panel: ['estate', 'Your estate'] }; },
   timber: w => ({ value: w.timber, unit: 'loads', what: 'Timber in the public yard, for works and for householders who build.', rows: [], more: ['yards'], panel: ['resources', 'Works & trades'] }), stone: w => ({ value: w.stone, unit: 'loads', what: 'Stone in the public yard, for works and for householders who build.', rows: [], more: ['yards'], panel: ['resources', 'Works & trades'] }),
   people: w => ({ value: w.population, unit: 'people', what: 'Those who live inside the walls.', rows: [], more: ['plots', 'settlers', 'water'], panel: ['people', 'Households'] }), labour: w => ({ value: w.constitution.labourDays, unit: 'days', what: 'Days of work that citizens owe the town. They stand in for hired hands on public works.', rows: [], panel: ['government', 'Who decides'] }),
 });

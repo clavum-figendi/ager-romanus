@@ -70,18 +70,20 @@ export const roomAdvice = w => ownerPlots(w).length
   ? `Owners build on their own vacant plots once a street reaches them${w.content.scenarios[w.options.scenario].initial.settling ? ', one house a season, and faster when the town is nearly full. They buy the timber and stone from your stores.' : ' and the town is nearly full.'} Lay streets to those plots.`
   : `No owner has a vacant plot left here. Room grows as houses do: water within 4 parcels and a market within 6 let a house be rebuilt for ${tally(houseCapacity(w,2), 'people')} instead of ${houseCapacity(w,1)}.`;
 
+/** What the season brings, in words for a wide bar and in `signs` for a narrow one: a sign, then the days until it comes or the sign of what is missing. */
 export function seasonalOutlook(w) {
   if (w.options.information === 'strict') return {};
-  const next = w.queue.find(item => item.type === 'harvest');
-  const outlook = {};
-  if (next) outlook.grain = `Harvest ${next.day - w.day}d`;
+  const next = w.queue.find(item => item.type === 'harvest'), outlook = { signs: {} };
+  if (next) {
+    const days = `${next.day - w.day}d`;
+    outlook.grain = `Harvest ${days}`; outlook.signs.grain = ['sickle', days];
+  }
   // Mirror living.migration before the random party size. These are conditions now,
   // not a forecast of population change or a promise that the gates stay open.
   if (w.living) {
     const days = daysToSettlers(w), missing = settlerConditions(w).find(c => !c.met);
-    const [label, reason] = missing ? [missing.label, missing.reason] : [`Settlers in ${days}d`, 'Conditions favour new settlers at the next quarter day'];
-    outlook.population = label;
-    outlook.migration = `Migration in ${tally(days, 'days')} if conditions allow · ${reason}`;
+    outlook.population = missing?.label ?? `Settlers in ${days}d`; outlook.signs.population = ['wagon', missing?.icon ?? `${days}d`];
+    outlook.migration = `Migration in ${tally(days, 'days')} if conditions allow · ${missing?.reason ?? 'Conditions favour new settlers at the next quarter day'}`;
   }
   return outlook;
 }
