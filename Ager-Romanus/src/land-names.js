@@ -67,10 +67,12 @@ const SLIDES = [0, -1.1, 1.1, -2.2, 2.2, -3.3, 3.3];
 export class LandNames {
   /** `layer` is the element the names are written into; `onPick` hears of a name that was pressed, and whether it stood at the edge of the picture to point beyond it. */
   constructor(layer, renderer, onPick) {
-    this.layer = layer; this.renderer = renderer; this.items = []; this.key = null; this.seen = ''; this.taken = []; layer.addEventListener('click', e => { const b = e.target.closest('[data-name]'), item = b && this.items.find(i => i.key === b.dataset.name); if (item) onPick(item, item.element.classList.contains('aside')); });
+    this.layer = layer; this.renderer = renderer; this.items = []; this.world = this.stamp = this.key = null; this.seen = ''; this.taken = []; layer.addEventListener('click', e => { const b = e.target.closest('[data-name]'), item = b && this.items.find(i => i.key === b.dataset.name); if (item) onPick(item, item.element.classList.contains('aside')); });
   }
   setWorld(world) {
-    const land = this.renderer.land, folk = land && world?.map ? peopleNames(world, land, this.renderer.villages?.seats ?? []) : [], key = land && world?.map ? `${currentLanguage()}/${folk.map(f => f.key + f.stance + f.note)}/${world.geography?.placeId}/${world.startYearBCE - Math.floor(world.day / 360)}/${world.estates?.length}/${land.scale}/${world.country?.map(farmsIn)}` : null; if (key === this.key && land === this.land) return;
+    // Asked with every picture: nothing can have changed without another day, an order or another language.
+    const { land, villages } = this.renderer, stamp = `${world?.day}/${world?.journal?.length}/${currentLanguage()}`; if (world === this.world && land === this.land && stamp === this.stamp) return; this.world = world; this.stamp = stamp;
+    const folk = land && world?.map ? peopleNames(world, land, villages?.seats ?? []) : [], key = land && world?.map ? `${currentLanguage()}/${folk.map(f => f.key + f.stance + f.note)}/${world.geography?.placeId}/${world.startYearBCE - Math.floor(world.day / 360)}/${world.estates?.length}/${land.scale}/${world.country?.map(farmsIn)}` : null; if (key === this.key && land === this.land) return;
     this.key = key; this.land = land; this.seen = ''; this.layer.replaceChildren(); this.items = key ? [...folk, ...namesOf(world, land)].sort((a, b) => a.rank - b.rank) : [];
     for (const i of this.items) { const b = document.createElement(i.kind === 'sea' || i.kind === 'stream' ? 'span' : 'button'); if (b.type) b.type = 'button'; b.className = `land-name ${i.kind}${i.stance ? ` ${i.stance}` : ''}`; b.dataset.name = i.key; b.tabIndex = -1; b.append(i.name); if (i.note) { const s = document.createElement('small'); s.append(i.note); b.append(s); } b.hidden = true; i.element = b; this.layer.append(b); }
   }
