@@ -1,5 +1,11 @@
 # Ager Romanus · Changelog
 
+## 6.5.1 · Room for long words
+
+* On a phone the links under a goal lay on one another where a language needs two lines for them. Each has its own room now, large enough for a thumb.
+* The line under the figures tells the harvest and the settlers to the end in Greek and Spanish, too. On a narrow phone it broke off.
+* “How you stand” had the name of its page in German and Greek, a page that of its group in Italian and Greek, and in Latin the country was called like the land. Each has a name of its own.
+
 ## 6.5.0 · One name, one sign
 
 Every page, card, plan and scene was opened in nine towns, on a desk, a tablet and a phone, by day and at night, and set beside the others. This release puts right what did not agree. Everything that could be done before can still be done.

@@ -16783,7 +16783,7 @@ export default {
   "The count of citizens and of what each one has.": "Numerus civium et aestimatio bonorum cuiusque.",
   "The counter on the street. The whole front of a taberna opens by day; at night grooved boards slide across it and are barred.": "Mensa ad viam. Interdiu tota taberna a fronte patet. Noctu tabulae per sulcos inductae repagulis clauduntur.",
   "The counter, with cups of the black-glazed ware and a mixing bowl. Wine is drunk with water, hot in winter.": "Mensa cum poculis nigro vernicio oblitis et cratere. Vinum aqua miscetur, hieme calida.",
-  "The country": "Ager",
+  "The country": "Rus",
   "The country boy turns out to be as bad as the other, and at his uncle’s expense. The uncle is not put out.": "Puer rusticus altero nihilo melior esse apparet, et quidem patrui sumptu. Patruus aequo animo fert.",
   "The country of Thurii": "Ager Thurinus",
   "The country of the Salassi": "Fines Salassorum",

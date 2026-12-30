@@ -11,7 +11,7 @@ try {
   assert.equal(await page.evaluate(() => __AGER__.graphics().mode), 'canvas');
   // It opens on the forum. From the whole of the town's land the same button goes back there.
   const forumAt = () => page.evaluate(() => { const f = __AGER__.snapshot().map.tiles.find(t => t.building?.type === 'forum'), p = __AGER__.screenForTile(f.id); return Math.hypot(p.x - innerWidth / 2, p.y - innerHeight / 2); }); assert.ok(await forumAt() < 40, 'the forum is in the middle at first');
-  await page.locator('[data-action="home"]').first().click(); assert.ok(await forumAt() > 40); await page.locator('[data-action="civic"]').first().click(); assert.ok(await forumAt() < 40, 'and again at a press'); await page.locator('[data-action="home"]').first().click();
+  await page.locator('[data-action="home"]').first().click(); assert.ok(await forumAt() > 40); await page.locator('[data-action="civic"]').first().click(); assert.ok(await forumAt() < 40, 'and again at a press'); await page.locator('[data-action="home"]').first().click(); await page.waitForTimeout(400); // names and faces follow with the next picture
   const face = page.locator('#matter-marks [data-matter]:not([hidden])').first(); await face.waitFor();
   const corners = () => page.evaluate(() => ['#matter-marks [data-matter]:not([hidden])', '#city-landmarks [data-landmark]:not([hidden])'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
   await page.waitForFunction(() => { const r = document.querySelector('#matter-marks [data-matter]:not([hidden])').getBoundingClientRect(); return r.x > 60 && r.y > 60; }); const [a, forum] = await corners();
