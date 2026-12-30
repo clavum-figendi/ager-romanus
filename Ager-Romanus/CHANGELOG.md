@@ -47,7 +47,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * The road inspector stays on the roads. A round of the night watch begins on its own page, “Walk from here to another street”, and the map asks where it turns back.
 * In an alarm your steward speaks of nothing else.
 * On a phone the painting on the card of a building fills its frame.
-* A visit face to face has a cross to leave it by, at any moment.
+* A visit face to face has a cross to leave it by, at any moment. What would come of an answer stands over the answers, where it had covered the words of the caller. On a phone held sideways the caller, the answers and your figures each have their place.
 * On the map of the region the days of travel make room for the names of the roads, and no road runs through a figure.
 * The card of a feast tells its sentence to the end, with a larger picture. At the Parilia people do leap over the fires.
 * On a phone the line under the figures says two things in full: when the harvest comes, and whether settlers will. It broke off in the middle.
@@ -78,6 +78,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 **Put right**
 
 * A tenant called Aelia was taken for your daughter, wherever her name stood.
+* The card of an answer went out after a blink when you moved to it straight from the one above.
 * When the judge of a matter died in the night, it was “for the p44” until morning.
 * In a sealed bargain your purse held another sum than over the map.
 * The envoys at the forum were received for “trust +6”. What it does is said in words, as everywhere.
