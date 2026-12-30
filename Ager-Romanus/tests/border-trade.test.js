@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { KEPT, STAY, atMarket, borderMarket, hasMarket, marketWord, onTerms, soughtHere, toSpare, visitLine, visitsOf, waresOf } from '../src/border-trade.js';
 import { getBuildings } from '../src/content.js';
 import { happenings } from '../src/happenings.js';
 import { commodityBalance, publicStock } from '../src/logistics.js';
 import { localDay } from '../src/local-weather.js';
 import { traded } from '../src/private-trade.js';
+import { createActivity } from '../src/scene-activity.js';
+import { terrainHeights } from '../src/scene-model.js';
 import { TOWNS, peoplesOf } from '../src/towns.js';
 import { advance, loadWorld, saveWorld, stateHash, validateWorld } from '../src/sim.js';
 import { scenarios, startCampaign } from '../tools/start-campaign.mjs';
@@ -56,6 +59,15 @@ test('the first visit of a people is reported once, its people stand in the mark
   let w = open(); const seen = []; for (let d = 0; d < 120; d++) { w = advance(w, 1); const today = atMarket(w); if (!today.length) continue; const scene = happenings(w, getBuildings(w)).find(h => h.scene === 'hillfolk'); assert.ok(scene, `day ${w.day}`); assert.equal(scene.folk.length, today.length); assert.equal(scene.until, today[0].day + STAY); assert.match(scene.title, / at market$/); for (const g of today) seen.push(g.people); }
   const told = w.events.filter(e => / at market$/.test(e.title)); assert.deepEqual(told.map(e => e.title).sort(), [...new Set(seen)].map(id => `The ${peoplesOf(w.options)[id].name} at market`).sort());
   const p = peoplesIn(w).find(p => onTerms(w, p) && soughtHere(w, p)); assert.match(marketWord(w, p), /^They come to market by themselves/); p.stance = 'hostile'; assert.match(marketWord(w, p), /before there is peace/); p.stance = 'friendly'; w.settlement.exports = false; assert.match(marketWord(w, p), /no goods out/);
+});
+test('their loads, beasts and people stand in the market, up to three peoples side by side, whatever they brought', () => {
+  const any = value => new Proxy({}, { get: () => value }), shape = new THREE.BoxGeometry(), skin = new THREE.MeshBasicMaterial(), things = new Set(), art = { house: true, materials: { edifice: skin }, thing: name => { things.add(name); return shape; } };
+  for (const id of ['copia-193', 'equestris-45', 'carthage-122', 'aquileia-181']) {
+    const w = open(id), defs = getBuildings(w), friends = peoplesIn(w).filter(p => waresOf(peoplesOf(w.options)[p.id])).slice(0, 3); w.day = 40; w.settlement.realm.guests = friends.map(p => { const { wants, brings } = waresOf(peoplesOf(w.options)[p.id]); return { people: p.id, first: 40, day: 40, visits: 1, took: { good: wants[0], quantity: 6 }, brought: brings.map(good => ({ good, quantity: 8 })) }; });
+    const people = quality => { const a = createActivity(w, defs, terrainHeights(w.map, w.geography), any(shape), any(skin), quality, null, false, art, null), list = a.actors.filter(x => x.happening?.scene === 'hillfolk'); for (const x of list) { assert.ok(Number.isFinite(x.matrix.elements[12] + x.matrix.elements[14]), id); assert.notEqual(w.map.tiles[Math.floor(x.z) * w.map.width + Math.floor(x.x)].terrain, 'water', id); } assert.match(a.describe(list[0]).title, / at market$/); a.dispose(); return list.length; };
+    const full = people('high'); assert.ok(full >= friends.length * 6, `${id}: ${full}`); assert.ok(people('low') <= full);
+  }
+  assert.ok(['sacks', 'packs', 'timber'].every(name => things.has(name)), [...things].join());
 });
 test('the record is kept in the save, is not asked of older saves, and is not taken from a forged one', () => {
   const w = advance(open(), 120), text = saveWorld(w); assert.ok(w.settlement.realm.guests.length); assert.equal(stateHash(loadWorld(text)), stateHash(w)); assert.equal(stateHash(advance(open(), 120)), stateHash(w));

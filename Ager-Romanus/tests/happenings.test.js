@@ -18,8 +18,8 @@ import { CITY_MEDIA } from '../src/city-media.js';
 const campaign = (id = 'harbor') => { const w = startCampaign(id); return [w, getBuildings(w)]; };
 let serial = 1e6;
 const report = (w, title, text = 'x', severity = 'significant') => w.events.unshift({ id: ++serial, day: w.day, category: 'politics', severity, title, text });
-/** A town without news and without neighbours: what they bring to the gate has its own tests (the-wider-world.test.js). */
-const bare = w => { w.events = []; w.decisions = []; delete w.peers; return w; }, GATE = new Set(['pedlars', 'captain', 'drover', 'refuge', 'column', 'watchers', 'ladders', 'horizon']);
+/** A town without news and without neighbours: what they bring to the gate has its own tests (the-wider-world.test.js, border-trade.test.js). */
+const bare = w => { w.events = []; w.decisions = []; delete w.peers; return w; }, GATE = new Set(['hillfolk', 'pedlars', 'captain', 'drover', 'refuge', 'column', 'watchers', 'ladders', 'horizon']);
 const shape = new THREE.BoxGeometry(), skin = new THREE.MeshBasicMaterial(), any = value => new Proxy({}, { get: () => value });
 const drawn = (w, defs, quality = 'high', art = null, held = null) => createActivity(w, defs, terrainHeights(w.map, w.geography), any(shape), any(skin), quality, null, false, art, held);
 
