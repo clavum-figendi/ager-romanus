@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWorld,advance,command,validateWorld,saveWorld,loadWorld,playReplay,exportReplay,stateHash} from '../src/sim.js';
+import {createWorld,advance,command,validateCommand,validateWorld,saveWorld,loadWorld,playReplay,exportReplay,stateHash} from '../src/sim.js';
+import {startCampaign} from '../src/new-campaign.js';
 import {fieldLabor,workOutlook,advanceAgriculturalWork} from '../src/agriculture-work.js';
 import {fieldQuote,fieldJobs} from '../src/field-work.js';
 import {immersiveContent} from '../src/immersive-campaign.js';
@@ -24,6 +25,14 @@ test('manuring costs money, finishes once and replays across a mid-job save',()=
  assert.equal(stateHash(playReplay(exportReplay(w))),stateHash(w));
  const baseline=createWorld(240,rules);advance(baseline,120);advance(w,120-w.day);
  assert.ok(w.stats.lastHarvest>baseline.stats.lastHarvest);
+});
+test('in a governed town a family works its own fields out of its own purse, and nobody else’s',()=>{
+ const w=startCampaign('cosa-218',{seed:240}),house=w.society.groups.find(g=>g.id===w.society.actors.find(a=>a.id===w.society.player).group);
+ const mine=w.society.tenures.find(t=>t.owner===house.id).estate,other=w.society.tenures.find(t=>t.owner!==house.id).estate,purse=house.wealth,chest=w.treasury;
+ for(const c of [order(other),{type:'furrow',estate:other,task:'mulch',delay:0}])assert.equal(validateCommand(w,c).code,'NOT_ASKED');
+ assert.equal(validateCommand(w,order(mine,'seed')).code,'NO_DECREE');
+ assert.ok(command(w,order(mine)).ok);assert.equal(fieldJobs(w).length,1);
+ assert.equal(w.treasury,chest);assert.ok(house.wealth<purse);
 });
 test('contract limit, spending power, schema, old rules and corrupt queues',()=>{
  const w=createWorld(240,rules);

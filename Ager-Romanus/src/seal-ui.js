@@ -7,7 +7,7 @@ import { freeParts } from './polity/desk.js';
 import { faceHTML, paintFaces } from './face-picture.js';
 import { sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
-import { escapeHTML as e, number as n, dateLabel } from './view.js';
+import { escapeHTML as e, number as n, dateLabel, familyOf } from './view.js';
 import { inDays } from './polity-ui-kit.js';
 import { ico } from './icons.js';
 import { basis } from './surety.js';
@@ -74,7 +74,7 @@ function table(w, v, canWait) {
     </div>
     <div class="seal-right">
       <div class="seal-tools"><span>Under your seal</span><button aria-label="Close bargain" data-back>${ico('close',26)}</button></div>
-      <div class="seal-purse">${ico('coin',26)} Family purse <b>${n(v.purse)}</b></div>
+      <div class="seal-purse">${ico('domus',26)} Your purse <b>${n(familyOf(w).wealth)}</b></div>
       <div class="seal-terms">
         ${offer ? '' : seal(v.good)}
         <h3>${offer ? 'Name your terms' : settled ? 'The reckoning' : 'Sealed until dawn'}</h3>
@@ -83,12 +83,11 @@ function table(w, v, canWait) {
       ${offer && last?.day === w.day ? `<div class="prior-deal"><b>${e(last.title)} · ${last.net > 0 ? '+' : ''}${n(last.net)} coins</b> ${e(last.text)}</div>` : ''}
       <div class="seal-options">${v.choices.map(c => line(c, false)).join('')}</div>
       <div class="seal-foot">
-        <small>${e(deadline(w,v))}</small>
+        <small>${e(deadline(w,v))} ${basis(v.source)}</small>
         ${v.phase === 'waiting' && canWait ? '<button data-next>Wait for dawn · 1 day →</button>' : ''}
         ${!offer && v.person ? `<button data-meet>Speak to ${e(v.name)} →</button>` : ''}
-        ${!offer ? '<button data-back>Back to town</button>' : ''}
+        ${!offer ? `<button data-back>${ico('city', 22)} Back to the town</button>` : ''}
         ${history(w, v.record.slice(settled ? 1 : 0))}
-        ${basis(v.source)}
       </div>
     </div>`;
 }
@@ -132,13 +131,11 @@ export function hearOffer(w, { issue, canWait, done, sound }) {
   };
   dialog.onclose = () => {
     dialog.remove();
-    document.body.classList.remove('staged');
     done(dialog.returnValue === 'wait', dialog.returnValue === 'meet' && view.person);
   };
   document.body.append(dialog);
   paint();
   if (!view) { dialog.remove(); done(false); return; }
-  document.body.classList.add('staged');
   dialog.showModal();
   dialog.querySelector('#seal-title').focus({preventScroll:true});
 }

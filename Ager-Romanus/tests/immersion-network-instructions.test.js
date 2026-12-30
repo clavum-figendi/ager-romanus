@@ -17,8 +17,8 @@ test('explicit evidence profiles offer honest guidance and disable join and reco
  for(const evidenceProfile of ['mediterranean-v1','legacy-v1']){
   const w=createWorld(240,{content:immersiveContent(),rules:'living',evidenceProfile}),before=structuredClone(w);
   const html=networkPanel({...remote,saved:()=>({})},undefined,{world:w,immersive:true});
-  assert.equal(command(html),undefined);assert.match(html,/Network evidence profiles are unsupported/);assert.ok(html.includes(evidenceProfile));
-  assert.match(html,/Released calendar/);assert.match(html,/new campaign/);assert.match(html,/not.*convert/i);
+  assert.equal(command(html),undefined);assert.match(html,/cannot be shared/);assert.ok(html.includes(evidenceProfile));
+  assert.match(html,/Released calendar/);assert.match(html,/new campaign/);assert.match(html,/stays as it is/);
   assert.match(html,/data-action="network-connect" disabled/);assert.match(html,/data-action="network-reconnect" disabled/);assert.deepEqual(w,before);
  }
 });

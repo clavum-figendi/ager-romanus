@@ -8,6 +8,8 @@ import { startCampaign } from '../tools/start-campaign.mjs';
 import { openings } from './helpers/openings.mjs';
 import { pages } from './helpers/pages.mjs';
 import { advance, getBuildings } from '../src/sim.js';
+import { entry, index } from '../src/polity/entries.js';
+import { TOWN_HUBS, titleOf } from '../src/pages.js';
 import { role } from '../src/polity/asking.js';
 import { purposeOfWork, worksOf } from '../src/polity/purposes.js';
 import { siteSearch } from '../src/works-impact.js';
@@ -39,17 +41,25 @@ test('the building menu leaves out nothing but what a lesson leaves out', async 
   const main = await read('../src/main.js'), from = main.indexOf('function availableWorks'), body = main.slice(from, main.indexOf('\n}', from)); assert.ok(from > 0); assert.equal(body.split('.filter(').length - 1, 2); assert.doesNotMatch(body, /asks|world|authority/);
 });
 test('nothing that a page offered has gone', async () => {
-  const [main, index] = await Promise.all([read('../src/main.js'), read('../index.html')]), hubs = main.slice(main.indexOf('const TOWN_HUBS'), main.indexOf('};', main.indexOf('const TOWN_HUBS')));
-  const now = { tabs: all(hubs, /\['([\w:]+)', '/g), frame: controls(index), pages: everyPage().flatMap(([, html]) => controls(html)) };
+  const index = await read('../index.html');
+  const now = { tabs: Object.values(TOWN_HUBS).flatMap(([, tabs]) => tabs.map(([key]) => key)), frame: controls(index), pages: everyPage().flatMap(([, html]) => controls(html)) };
   for (const k of Object.keys(now)) now[k] = [...new Set(now[k])].sort();
   if (process.env.AGER_RECORD) await writeFile(LIST, `${JSON.stringify(now, null, 1)}\n`);
   const before = JSON.parse(await readFile(LIST, 'utf8')); assert.ok(before.pages.length > 100 && before.tabs.length > 30);
   for (const k of Object.keys(before)) assert.deepEqual(before[k].filter(x => !now[k].includes(x)), [], `${k}: gone. If that was meant, write the list anew (see the top of this file)`);
 });
+test('an explanation that leads to a page leads to one that has a name', () => {
+  for (const w of openings()) for (const [, refs] of index(w)) for (const ref of refs) { const go = entry(w, ref)?.go; if (go) assert.ok(titleOf(go, true), `${ref} leads to ${go}`); }
+});
 test('no slider or list stands without the button that uses it', () => {
   const USES = { 'realm-temple': 'realm-dedicate', 'realm-garrison': 'realm-garrison', 'realm-sally': 'realm-sally' };
   const raided = startCampaign('colony', { seed: 240 }); while (!raided.settlement.world.threats.length && raided.day < 3600) advance(raided, 5); assert.ok(raided.settlement.world.threats.length, 'somebody comes');
   for (const [name, html] of [...everyPage(), ...pages(raided)]) for (const [field, action] of Object.entries(USES)) if (html.includes(`id="${field}"`)) assert.ok(html.includes(`data-action="${action}"`), `${field} on ${name}`);
+});
+test('every key of the keyboard card does something', async () => {
+  const main = await read('../src/main.js'), cut = (from, to) => main.slice(main.indexOf(from), main.indexOf(to, main.indexOf(from))), press = cut("if (id === 'keys')", '}, true);');
+  const keys = [...cut('const KEY_COMMANDS', '};').matchAll(/(?:'([a-z0-9-]+)'|([a-z]+)): \[/g)].map(m => m[1] ?? m[2]); assert.ok(keys.length > 20);
+  for (const k of keys) assert.ok(k.startsWith('speed-') || press.includes(`'${k}'`) || main.includes(`case '${k}':`), `the key for “${k}” does nothing`);
 });
 test('every answer to a press has something that can be pressed', async () => {
   const names = (await readdir(new URL('../src', import.meta.url), { recursive: true })).filter(f => f.endsWith('.js') && !/locales|schema/.test(f)), src = (await Promise.all(names.map(f => read(`../src/${f}`)))).join('\n') + await read('../index.html') + await read('../rust/src/panel.rs');

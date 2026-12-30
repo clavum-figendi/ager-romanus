@@ -105,7 +105,7 @@ export const CHAPTERS = Object.freeze([
     ],
   },
   {
-    id: 'hands', opens: ['hub:people'], practice: 'lesson-5', refs: ['order:polity.mandate'], title: 'Your people', icon: 'sella', flow: [['plough', 'A charge'], ['people', 'Somebody able'], ['clepsydra', 'He is taken'], ['coin', 'More comes in']],
+    id: 'hands', opens: ['hub:people'], practice: 'lesson-5', refs: ['order:polity.mandate'], title: 'Your people', icon: 'messenger', flow: [['plough', 'A charge'], ['people', 'Somebody able'], ['clepsydra', 'He is taken'], ['coin', 'More comes in']],
     lesson: 'You cannot see to everything. Leave a charge to somebody who is good at it. One charge to each: whoever has one has no time for another.',
     more: 'About sixty people in and around the town are known to you by name. What they think of your house, what they want and who owes whom decides votes, bids and testimony. Some of the people under your own roof are held as slaves. You decide how they live and whether they go free, and nothing else about them is a business here.',
     source: 'Cato, On Agriculture 5, on the duties of the steward.',
@@ -171,7 +171,7 @@ export const CHAPTERS = Object.freeze([
     id: 'alarm', opens: [], practice: 'lesson-7', refs: ['thing:raid', 'bar:talk-safety'], title: 'The alarm', icon: 'shield', flow: [['tower', 'A watch'], ['military', 'Men'], ['wall', 'The wall'], ['shield', 'It holds']],
     lesson: 'Raiders do not wait for a decree. Who stands at the wall is settled beforehand.',
     source: 'Charter of Urso, chapter 103, on arming the colonists and those who live with them in defence of the town.',
-    steps: [page('posts', 'See who would stand at the wall if a band came today.', 'These are the men whom a fight counts: those on guard, and those who come when they are called.', 'See the posts', ['#modal[data-panel="posts"] .pl-block'])],
+    steps: [page('realm:arms', 'See who would stand at the wall if a band came today.', 'These are the men whom a fight counts: those on guard, and those who come when they are called.', 'See the posts', ['#modal[data-panel="realm:arms"] .rl-defence'])],
   },
   {
     id: 'year', opens: ['goals'], practice: 'lesson-6', refs: ['bar:name', 'order:polity.stand', 'order:polity.canvass'], title: 'The vote', icon: 'laurel', flow: [['ring', 'A name'], ['clasp', 'Friends'], ['uti', 'The vote'], ['laurel', 'An office']],

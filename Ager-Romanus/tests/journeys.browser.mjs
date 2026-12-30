@@ -13,7 +13,8 @@ try {
   {
     const { page, errors } = await begin({ viewport: { width: 1280, height: 800 } }), peers = () => page.evaluate(() => __AGER__.snapshot().peers.visit);
     await page.evaluate(() => __AGER__.open('region')); await page.locator('.peers [data-go="1"]').click(); assert.equal((await peers()).to, 1);
-    assert.match(await page.locator('.peers').innerText(), /On the way to Lavinium/); await page.keyboard.press('Escape');
+    // Whoever sets out sees the map; the page tells the days that are left.
+    await page.locator('#modal').waitFor({ state: 'hidden' }); await page.evaluate(() => __AGER__.open('region')); assert.match(await page.locator('.peers').innerText(), /On the way to Lavinium/); await page.keyboard.press('Escape');
     // Let the days run; whatever stops the calendar is let go on.
     for (let i = 0; i < 90 && await page.evaluate(() => { const w = __AGER__.snapshot(); return w.day < w.peers.visit.arrive; }); i++) {
       if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');

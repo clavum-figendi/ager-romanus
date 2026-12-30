@@ -3,7 +3,8 @@
 import { tally } from './number-words.js';
 import { upper } from './kernel.js';
 import { escapeHTML as e, number as n, whereabouts } from './view.js';
-import { ico } from './icons.js';
+import { ico, workIcon } from './icons.js';
+import { getBuildings } from './content.js';
 import { date, none, person, why } from './polity-ui-kit.js';
 import { LACKS, OBSTACLE, SHOPS, openings, shopAt, shopsOf, standsWords } from './polity/shops.js';
 
@@ -26,8 +27,9 @@ export function shopCard(w, id) {
 export function shopsPanel(w) {
   if (!w.constitution) return '';
   const list = shopsOf(w), missing = openings(w).filter(x => Object.hasOwn(OBSTACLE, x.state) && (x.state !== 'goods' || x.type === 'winepress' || x.type === 'oilpress'));
+  const line = (type, text) => `<li>${ico(workIcon(type, getBuildings(w)[type]), 28)}<span>${text}</span></li>`;
   return `<section class="trades"><h3>${ico('market', 22)}Shops of the townspeople ${why('thing:shops', 'shops that people open for themselves')}</h3>
     <p class="intro">People open a shop with their own money where houses go without something, on a plot that the town lets to them. A shop that brings nothing for more than a year is shut again.</p>
-    ${list.length ? `<ul class="pl-list">${list.map(s => `<li><button type="button" class="pl-link" data-tile="${s.tile}">${upper(SHOPS[s.type].a)}</button>, ${whereabouts(w.map, w.map.tiles[s.tile])}<br><small>${keeper(w, s)}${own(w, s) ? ', with your money' : ''} · ${state(w, s)}</small></li>`).join('')}</ul>` : none('Nobody has opened one yet.')}
-    ${missing.length ? `<h4>What nobody offers yet</h4><ul class="pl-list">${missing.map(x => `<li><strong>${upper(SHOPS[x.type].a)}</strong>. ${x.state === 'ready' || x.state === 'money' || x.houses ? `${x.tile === null ? `${tally(n(x.houses), 'houses')} go without.` : whoComes(x)} ` : ''}${OBSTACLE[x.state]}</li>`).join('')}</ul><div class="button-row"><button type="button" class="secondary with-ico" data-panel="estate">${ico('estate', 18)}Set up one of your own people</button></div>` : ''}</section>`;
+    ${list.length ? `<ul class="pl-list shop-list">${list.map(s => line(s.type, `<button type="button" class="pl-link" data-tile="${s.tile}">${upper(SHOPS[s.type].a)}</button>, ${whereabouts(w.map, w.map.tiles[s.tile])}<br><small>${keeper(w, s)}${own(w, s) ? ', with your money' : ''} · ${state(w, s)}</small>`)).join('')}</ul>` : none('Nobody has opened one yet.')}
+    ${missing.length ? `<h4>What nobody offers yet</h4><ul class="pl-list shop-list">${missing.map(x => line(x.type, `<strong>${upper(SHOPS[x.type].a)}</strong>. ${x.state === 'ready' || x.state === 'money' || x.houses ? `${x.tile === null ? `${tally(n(x.houses), 'houses')} go without.` : whoComes(x)} ` : ''}${OBSTACLE[x.state]}`)).join('')}</ul><div class="button-row"><button type="button" class="secondary with-ico" data-panel="estate">${ico('estate', 18)}Set up one of your own people</button></div>` : ''}</section>`;
 }

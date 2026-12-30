@@ -25,7 +25,7 @@ try {
  await page.locator('#pause').click();
  after=await page.evaluate(()=>__AGER__.snapshot());assert.equal(after.map.tiles[tile.id].building.progress,100);
  await page.locator('.rail [data-hub="trade"]').click();if(await page.locator('#hub-tabs [data-panel="region"]').count())await page.locator('#hub-tabs [data-panel="region"]').click();
- await page.locator('[data-import="0"]').click();
+ await page.locator('.itinerary [data-fill="rate"]').click();await page.locator('.itinerary [data-hire]').click();
  assert.ok((await page.evaluate(()=>__AGER__.snapshot())).shipments.some(s=>s.status==='transit'));
  await page.locator('[data-action="close"]').click();
  for(const name of ['people','council','chronicle','history','settings']){

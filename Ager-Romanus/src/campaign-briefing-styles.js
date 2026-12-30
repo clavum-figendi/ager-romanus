@@ -4,11 +4,9 @@ const briefingCSS = `
 dialog.campaign-briefing.arrival {
   --edge:clamp(20px,2.4vw,36px);
   width:min(1100px,96vw); max-width:none; max-height:94dvh; padding:0; overflow:auto;
-  border:1px solid #e4c68a; border-radius:5px; background:radial-gradient(ellipse at 68% 34%,#294038,#0e2021);
-  box-shadow:0 0 0 4px #18201d,0 0 0 5px #bf995b,0 22px 110px #000b; color:#efe7d4;
+  background:radial-gradient(ellipse at 68% 34%,#294038,#0e2021); color:#efe7d4;
 }
 dialog.campaign-briefing.arrival[open] { display:grid; grid-template-columns:55% minmax(0,1fr); grid-template-areas:"art art" "report entry"; }
-dialog.arrival::backdrop { background:#091515c9; backdrop-filter:none; }
 .arrival .briefing-art {
   grid-area:art; position:relative; isolation:isolate; display:grid; align-items:end;
   min-height:clamp(212px,34dvh,372px); border-bottom:1px solid #caae75; background-color:#233b36;
@@ -18,7 +16,7 @@ dialog.arrival::backdrop { background:#091515c9; backdrop-filter:none; }
 }
 .arrival .briefing-art::before { content:""; position:absolute; inset:0; z-index:-1;
   background:linear-gradient(90deg,#081613ab,transparent 76%),linear-gradient(transparent 25%,#0e201f08 40%,#0e201fe8); }
-.arrival .brief-tour { top:18px; right:18px; bottom:auto; border-color:#efcf85a6; background:#0c1a18cf; }
+.arrival .brief-tour { top:18px; right:18px; bottom:auto; }
 .arrival-title { padding:26px var(--edge); text-shadow:0 2px 6px #000a; }
 .arrival-title > span { display:flex; align-items:center; gap:13px; font:600 14px var(--sans); letter-spacing:.14em; color:#f6d794; }
 .arrival-title > span::before { content:""; width:46px; height:1px; background:#e6be79; }
@@ -30,16 +28,10 @@ dialog.arrival .arrival-title h1 { font:500 calc(clamp(33px,3.8vw,52px) * var(--
   text-wrap:balance; margin:9px 0; color:#fff1d2; }
 dialog.arrival .arrival-title .briefing-office { margin:0; letter-spacing:0; font-size:calc(20px * var(--ts,1)); color:#fae3af; }
 .arrival-entry { grid-area:entry; padding:var(--edge); display:grid; gap:10px; align-content:start; }
-.arrival-entry .hearing-link { border:1px solid #b6965a; border-radius:3px; }
+.arrival-entry .hearing-link { border:1px solid #b6965a; }
 .arrival-entry .hearing-link small { color:#efce86; }
-.arrival-entry .seal-invite { margin:0; }
-.arrival-entry .arrival-rounds { display:flex; justify-content:center; gap:10px; align-items:center; min-height:48px;
-  font:500 calc(17px * var(--ts,1)) var(--display); background:#e5ba730c; color:#ffe4a8; border:1px solid #c8ab6e87; border-radius:3px; }
-.arrival .arrival-rounds:hover,.arrival .brief-tour:hover { background:#3d5246; }
 dialog.arrival .arrival-entry .briefing-ways { display:grid; grid-template-columns:1fr; gap:10px; position:static; margin:0; padding:0; }
-dialog.arrival .arrival-entry .briefing-ways button.cta { min-height:48px; padding:9px 14px; justify-content:center; font:600 calc(17px * var(--ts,1))/1.2 var(--display); }
-dialog.arrival .arrival-entry .briefing-ways button.cta:not(.plain,.tale) { background:var(--do); }
-dialog.arrival .arrival-entry .briefing-ways button.cta:hover { filter:brightness(1.16); }
+dialog.arrival .arrival-entry .briefing-ways button { min-height:48px; padding:9px 14px; justify-content:center; font:600 calc(17px * var(--ts,1))/1.2 var(--display); }
 .arrival-report { grid-area:report; padding:var(--edge) 0 var(--edge) var(--edge); }
 .arrival-report .briefing-stakes { margin:0; padding:0; font:calc(15px * var(--ts,1))/1.46 var(--sans); color:#e7ded0; }
 .arrival-report .briefing-stakes p { margin:0 0 12px; }

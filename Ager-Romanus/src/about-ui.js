@@ -3,10 +3,11 @@
 // up from the lower edge. No page is left for it, and what lies beneath stays as it was.
 import { about } from './about.js';
 import { onBack } from './back-button.js';
+import { ico } from './icons.js';
 import { outcomeCard } from './outcome-ui.js';
 
-/** How long somebody must point before a card opens, how long it waits for a pointer that has left it, and its distance from what it is about. */
-const WAIT = 200, GRACE = 240, GAP = 8, EDGE = 8;
+/** How long somebody must point before a card opens, how long it waits for a pointer that has left it, its distance from what it is about, and what the head of a visit takes. */
+const WAIT = 200, GRACE = 240, GAP = 8, EDGE = 8, HEAD = 62;
 const MARKED = '[data-about],[data-why],[data-face],.pl-do.opt>button:is([data-order],[data-foretold]),.coram-answer[data-command]';
 /** The button of an answer itself: pressing it gives the order. */
 const ANSWER = '[data-order],[data-command],[data-foretold]';
@@ -42,18 +43,24 @@ export function createCards({ world, paint, heard }) {
   const lastAway = () => drop(stack.length - 1, true);
   /**
    * Where a card stands: below what it is about if there is room, else above it, else beside it, and always within the window. Where the
-   * next answer lies right beneath the one that is pointed at, beside it first: the way down to the others stays free.
+   * next answer lies right beneath the one that is pointed at, beside it first: the way down to the others stays free. In a visit the
+   * place beside the answers belongs to the words of the caller: the card lies over the answers, as wide as they are, if there is room.
    */
   function place({ box, el }) {
-    if (sheet.matches) return; const answer = el.matches(ANSWER) ? el.closest('.pl-do,.coram-option') : null, a = (answer ?? el).getBoundingClientRect(), b = box.getBoundingClientRect(), next = answer?.nextElementSibling?.getBoundingClientRect(), column = !!next?.height && next.top >= a.bottom - 1 && next.left < a.right;
+    if (sheet.matches) return; const answer = el.matches(ANSWER) ? el.closest('.pl-do,.coram-option') : null, list = answer?.closest('.coram-answers')?.getBoundingClientRect();
+    if (list) {
+      box.classList.add('broad'); box.style.width = `${list.width}px`; const top = list.top - GAP - box.offsetHeight;
+      if (top >= HEAD) { box.style.left = `${list.left}px`; box.style.top = `${top}px`; return; } box.classList.remove('broad'); box.style.width = '';
+    }
+    const a = (answer ?? el).getBoundingClientRect(), b = box.getBoundingClientRect(), next = answer?.nextElementSibling?.getBoundingClientRect(), column = !!next?.height && next.top >= a.bottom - 1 && next.left < a.right;
     const spots = { below: [a.left, a.bottom + GAP], above: [a.left, a.top - GAP - b.height], right: [a.right + GAP, a.top], left: [a.left - GAP - b.width, a.top] }, room = { below: spots.below[1] + b.height <= innerHeight - EDGE, above: spots.above[1] >= EDGE, right: spots.right[0] + b.width <= innerWidth - EDGE, left: spots.left[0] >= EDGE };
     const [x, y] = spots[(column ? ['right', 'left', 'above', 'below'] : ['below', 'above', 'right', 'left']).find(k => room[k]) ?? 'below'];
     box.style.left = `${Math.max(EDGE, Math.min(innerWidth - b.width - EDGE, x))}px`; box.style.top = `${Math.max(EDGE, Math.min(innerHeight - b.height - EDGE, y))}px`;
   }
   function open(el, pinned) {
-    const body = html(el); if (!body) return false; const level = levelOf(el) + 1; drop(level);
+    const body = html(el); if (!body) return false; const level = levelOf(el) + 1; clearTimeout(closing); drop(level); // what was about to close has given way to this one
     const box = document.createElement('div'); box.className = `about-card${sheet.matches ? ' sheet' : ''}${pinned ? ' pinned' : ''}`; box.setAttribute('role', 'dialog'); box.tabIndex = -1; box.popover = 'manual';
-    box.innerHTML = `<div class="about-bar">${level && sheet.matches ? '<button type="button" class="about-back" data-about-back aria-label="Back">←</button>' : ''}<button type="button" class="about-close" data-about-close aria-label="Close">×</button></div><div class="about-body">${body}</div>`;
+    box.innerHTML = `<div class="about-bar">${level && sheet.matches ? '<button type="button" class="about-back" data-about-back aria-label="Back">←</button>' : ''}<button type="button" class="about-close" data-about-close aria-label="Close">${ico('close', 18)}</button></div><div class="about-body">${body}</div>`;
     if (el.matches('.trace-mark')) box.querySelector('[data-trace]')?.remove(); // it is on the map already
     // Beneath a native dialog the rest of the page is shut: the card belongs to the dialog then.
     (el.closest('dialog[open]') ?? el.closest('.stage') ?? document.body).append(box); if (sheet.matches) stack.at(-1)?.box.classList.add('under');

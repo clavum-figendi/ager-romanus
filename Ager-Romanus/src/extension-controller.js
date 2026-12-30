@@ -8,7 +8,7 @@ export class ExtensionController{
   this.onOverlayChange=onOverlayChange;this.host=new ExtensionHost({read,dispatch});this.renderer=renderer;this.notify=notify;this.download=download;this.close=close;this.refreshPanel=refreshPanel;this.active=null;this.packages=[];this.importGeneration=0;
   // Legacy oversized stored arrays are ignored as a whole, not migrated or truncated.
   // Storage stays untouched on startup; the next successful edit saves the fallback library.
-  let initial=[CIVIC_LEDGER];try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length<=16)initial=parsed;}}catch{/* Storage is optional for play. */}
+  let initial=[];try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length<=16)initial=parsed;}}catch{/* Storage is optional for play. */}
   for(const pack of initial){try{const safe=parseExtension(JSON.stringify(pack));this.host.registerDeclarative(safe);this.packages.push(safe);}catch{/* Invalid local packages never execute. */}}
   this.input=document.createElement('input');this.input.type='file';this.input.accept='.rpanel,.json';this.input.hidden=true;this.input.id='extension-file';document.body.append(this.input);
   this.input.addEventListener('change',async()=>{const generation=++this.importGeneration;try{

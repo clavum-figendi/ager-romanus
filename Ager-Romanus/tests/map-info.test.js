@@ -22,7 +22,7 @@ test('parcel fact sheets explain the rule behind each work and never touch the c
   const open = w.map.tiles.find(t => !t.building && !t.road && t.owner === 'public' && t.terrain === 'grass');
   const ground = parcelFacts(w, open.id);
   assert.match(ground.lead, /grassland/);
-  assert.ok(ground.lines.some(l => l.tone === 'ok' && /build a public work/.test(l.text)));
+  assert.ok(ground.lines.some(l => l.tone === 'ok' && /public work may stand/.test(l.text)));
   assert.ok(ground.lines.some(l => /Soil fertility/.test(l.text)));
   const unfinished = w.map.tiles.find(t => !t.building && !t.road && t.owner === 'public' && t.terrain === 'grass' && w.map.tiles.some(o => o.road && Math.abs(o.x - t.x) + Math.abs(o.y - t.y) === 1));
   assert.ok(command(w, { type: 'build', building: Object.keys(getBuildings(w)).find(k => getBuildings(w)[k].role === 'well'), tile: unfinished.id }).ok);

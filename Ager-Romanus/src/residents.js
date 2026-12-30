@@ -87,6 +87,8 @@ export function syncHomes(w){
 }
 const latin=[['Aelia','Livia','Tertia','Quarta','Vibia','Fausta','Prima','Secunda','Marcia','Gaia','Tullia'],['Dama','Felix','Lucius','Titus','Sextus','Gaius','Publius','Quintus','Marcus','Aulus','Statius']];
 const greek=[['Thais','Daphne','Myrto','Philista','Niko','Kleio'],['Dion','Agathon','Menon','Hermon','Glaukon','Damon']];
+/** What somebody is called, without the number by which the roll tells two of the same name apart. */
+export const givenName=name=>name.replace(/ · \d+$/,'');
 const GREEK=/corinth|sinope|agyr|paestum|copia|buthrotum/,placeOf=w=>w.geography?.placeId??'';
 const draws=(w,id,what='resident')=>(key,n)=>keyedRandom(w.seed??0,what,placeOf(w),key,id)%n;
 /** Whether a resident has one name, as Greeks have: all of a Greek city under a governor, and some of the towns where Greeks were at home. */
@@ -107,7 +109,7 @@ const groupOf=(w,h)=>w.society.groups.find(g=>g.id===h.group);
 export const tongueAt=(w,h)=>!w.constitution?'latin':institutionalProfile(w)==='provincial-city'?'greek':groupOf(w,h)?.citizenship==='peregrine'?NATIVE[placeOf(w)]??'latin':'latin';
 /** What a resident answers to outside his house: his own name with the family’s; a freedman’s third name; one name only for a slave, a Greek or a foreigner. */
 export function calledIn(w,p,h){
- const {name,female}=identity(w,p),plain=name.replace(/ · \d+$/,''),sex=female?'f':'m',g=groupOf(w,h),draw=draws(w,p[0]);
+ const {name,female}=identity(w,p),plain=givenName(name),sex=female?'f':'m',g=groupOf(w,h),draw=draws(w,p[0]);
  if(!w.constitution||single(w,p[0]))return plain;
  if(g?.legalCondition==='enslaved')return slaveName(w.startYearBCE,draw,sex);
  if(g?.citizenship==='peregrine')return tongueName(NATIVE[placeOf(w)]??'oscan',placeOf(w),draw,sex);
@@ -146,8 +148,8 @@ export function testimony(w,d){
  const p=spokesman(w,d);
  if(!p)return '';
  const l=p.last;
- if(w.constitution)return p.name.replace(/ · \d+$/,'')+' speaks for '+['the poorer families','the owners of land','those who keep the rites'][p.faction]+'.'+(l&&l.answer!=='No reply'?' The last time they came, the answer was: “'+l.answer+'”.':'');
- return p.name.replace(/ · \d+$/,'')+' of house '+p.home+' speaks for the '+w.factions[p.faction].name[0].toLowerCase()+w.factions[p.faction].name.slice(1)+'. '+(l?'Last time you recorded “'+l.answer+'”. ':'')+'The delegation recalls your reply for '+(recalls(w,d.kind).length>1?'two years':'a year')+'.'+(['harvest','woodland'].includes(d.kind)?' Rescinding the policy before review costs 1 support instead.':'');
+ if(w.constitution)return givenName(p.name)+' speaks for '+['the poorer families','the owners of land','those who keep the rites'][p.faction]+'.'+(l&&l.answer!=='No reply'?' The last time they came, the answer was: “'+l.answer+'”.':'');
+ return givenName(p.name)+' of house '+p.home+' speaks for the '+w.factions[p.faction].name[0].toLowerCase()+w.factions[p.faction].name.slice(1)+'. '+(l?'Last time you recorded “'+l.answer+'”. ':'')+'The delegation recalls your reply for '+(recalls(w,d.kind).length>1?'two years':'a year')+'.'+(['harvest','woodland'].includes(d.kind)?' Rescinding the policy before review costs 1 support instead.':'');
 }
 export function rememberHearing(w,kind,title,option){
  const choice=option?{id:1,label:option.name}:null;
@@ -181,7 +183,7 @@ export function recallPlea(w,ctx,p,delta,reversed){
   const f=w.factions[p.faction];
   const before=f.support;
   f.support=Math.max(0,Math.min(100,before+delta));
-  ctx.report('politics',(reformed(w)?p.name.replace(/ · \d+$/,'')+' of house '+p.home:p.name)+' remembers the hearing',p.title+' · '+p.answer+'. '+(reversed?'You reversed the order. ':'')+f.name+' support '+before+' → '+f.support+'.');
+  ctx.report('politics',(reformed(w)?givenName(p.name)+' of house '+p.home:p.name)+' remembers the hearing',p.title+' · '+p.answer+'. '+(reversed?'You reversed the order. ':'')+f.name+' support '+before+' → '+f.support+'.');
 }
 export function settleNote(w,ctx,note,paid,trust,report){
   const n=w.neighbors[note.neighbor];

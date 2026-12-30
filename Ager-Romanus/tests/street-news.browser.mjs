@@ -41,7 +41,7 @@ try {
   await page.waitForFunction(id => __AGER__.snapshot().map.tiles[id].building?.progress === 100, target, {timeout:60000});
   await page.locator('#pause').click();
   await page.locator('#dispatch').click();
-  await page.locator('.news-row[data-tile="' + target + '"]', { hasText:'completed' }).waitFor();
+  await page.locator('#modal-body', { hasText: /well completed/i }).waitFor(); assert.equal(await page.locator('.news-row[data-tile="' + target + '"]').count(), 0, 'what is finished is no longer under way');
   await page.keyboard.press('Escape');
   await page.locator('[data-flow="treasury"]').click();
   await page.locator('#flow-pop .projection').waitFor();

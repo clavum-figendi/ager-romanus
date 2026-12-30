@@ -1,4 +1,4 @@
-import {beat,protectedSites,postIssue,watchDays} from './quarter.js';
+import {beat,protectedSites,watchDays} from './quarter.js';
 import {serviceSites} from './settlement.js';
 import {fireRisk,guardSites} from './fire.js';
 import {feverReview,floodSite,floodChance} from './settlement-geography.js';
@@ -46,7 +46,7 @@ export function watchModel(w,duty){
  const hot=[...risk.keys()].sort((a,b)=>(fires.get(b)?.intensity??0)-(fires.get(a)?.intensity??0)||risk.get(b)-risk.get(a)||a-b);
  function preview(id){
   const reach=beat(w.map,id),{count}=score(reach);
-  const issue=postIssue(w,id,duty)||(!count?'No additional exposed buildings in reach.':'');
+  const idle=count?'':'No additional exposed buildings in reach.';
   let detail;
   if(duty==='fire'){
    const scores=[...reach.keys()].filter(k=>risk.has(k)&&!active.has(k)).map(k=>risk.get(k));
@@ -64,7 +64,7 @@ export function watchModel(w,duty){
    const before=loss(false),after=loss(true);
    detail=`Seasonal health loss at the next two reviews · ${before} → ${after} at current occupancy. ${before===after?'No projected benefit this term. Save the fee for the fever season.':'Care limits illness in exposed homes. The marsh remains.'}`;
   }
-  return {reach,count,detail,issue};
+  return {reach,count,detail,idle};
  }
  return {risk,active,best,hot,posts,preview,fires,defs,dates,term:watchDays};
 }

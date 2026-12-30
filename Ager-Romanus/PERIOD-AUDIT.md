@@ -101,7 +101,7 @@ Forty-eight wide paintings and four portraits of envoys came out of an image gen
 | The first days of eighteen openings: palisades, tents, stakes, reeds, ruins | The plans under “Town sheets” below. | Inferred. The distances between hills, shore and town are a painter’s. |
 | A veiled founder ploughs the first furrow (citizen colony) | Varro, *On the Latin Language* 5.143, by quotation: a bull and a cow under one yoke. | The rite is attested. The colony is imagined, like the other six kinds. |
 | Twelve chapters of the embassies | The stories in `src/embassies.js`, which name their sources. | Invented, as the chapters are. |
-| Envoys: a Ligurian, a Sardinian, a Corsican, a man of Italy | Cicero, *On the Consular Provinces* 15, opened, has robbers in Sardinia dressed in sheepskins; behind the Sardinian stands a nuraghe. Nothing in particular for the other three. | Types, and no evidence of how a people looked. Each goes with his people (`src/realm-ui.js`), so that a Pisan at Luna is no Ligurian. |
+| Envoys: a Ligurian, a Sardinian, a Corsican, a man of Italy | Cicero, *On the Consular Provinces* 15, opened, has robbers in Sardinia dressed in sheepskins; behind the Sardinian stands a nuraghe. Nothing in particular for the other three. | Types, and no evidence of how a people looked. Each goes with his people (`src/place-look.js`), so that a Pisan at Luna is no Ligurian. The Carni were Gauls to the Romans (*de Galleis Karneis*, the triumph of 115), and Ebusus was a Punic city (Diodorus 5.16). |
 
 ## Dates, roads, names and plays (6.1)
 

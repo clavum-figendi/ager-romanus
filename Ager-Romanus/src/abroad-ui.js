@@ -9,6 +9,7 @@ import { mannersOf } from './local-life.js';
 import { showChallenge } from './board-ui.js';
 import { HOST, boardIssue } from './board-games.js';
 import { ico } from './icons.js';
+import { reword, sceneTool } from './stage-plan.js';
 import { tuckPassages } from './surety.js';
 import { escapeHTML as e } from './view.js';
 
@@ -34,12 +35,12 @@ export async function runAbroad(w, { issue, settings, sound, onDone }) {
    <ul class="abroad-list${people ? ' lower' : ''}">${acts.map(([id, a]) => `<li data-aim="${id}">${e(a.name)}</li>`).join('')}</ul>
    <section class="abroad-sight" hidden aria-live="polite"></section>
    <div class="race-pad"><button class="pad turn-left" aria-label="Turn left">${ico('chevron', 34)}</button><button class="pad go" aria-label="Walk on">${ico('chevron', 34)}</button><button class="pad turn-right" aria-label="Turn right">${ico('chevron', 34)}</button></div>
-   <div class="race-tools">${plan.great ? '<button data-do="height" aria-pressed="false">See it from above</button>' : ''}<button data-do="leave">To your lodging</button><button data-do="home">Set out for home</button></div><p class="hint abroad-hint">Arrows or W A S D to walk, drag to look about.</p>`;
+   <div class="race-tools">${plan.great ? sceneTool('height', 'mountain', 'See it from above', 'aria-pressed="false"') : ''}${sceneTool('leave', 'housing', 'To your lodging')}${sceneTool('home', 'road', 'Set out for home')}</div><p class="hint abroad-hint">Arrows or W A S D to walk, drag to look about.</p>`;
   const $ = s => ui.querySelector(s), box = $('.abroad-sight'); let shown = '', said = '', beat = 0;
   for (const [s, k] of [['.turn-left', 'left'], ['.turn-right', 'right'], ['.go', 'up']]) layer.hold($(s), k);
   let grip = null; layer.listen(layer.canvas, 'pointerdown', ev => { grip = [ev.clientX, ev.clientY]; layer.canvas.setPointerCapture?.(ev.pointerId); }); layer.listen(layer.canvas, 'pointermove', ev => { if (!grip) return; scene.look(ev.clientX - grip[0], ev.clientY - grip[1]); grip = [ev.clientX, ev.clientY]; }); for (const t of ['pointerup', 'pointercancel']) layer.listen(layer.canvas, t, () => { grip = null; });
   layer.onKey('escape', () => seated || leave()); layer.onSize(scene.size); layer.onSlow(scene.ease);
-  layer.listen(ui, 'click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.act === 'board') sit(() => { shown = ''; }); else if (b.dataset.act) { said = deed(b.dataset.act); sound?.cue?.('order'); shown = ''; } else if (b.dataset.do === 'height') { const up = !scene.me.high; scene.me.high = up ? 34 : 0; scene.me.pitch = up ? -.2 : .02; b.textContent = up ? 'Down to the street' : 'See it from above'; b.setAttribute('aria-pressed', up); } else if (b.dataset.do === 'leave') leave(); else if (b.dataset.do === 'home') { issue({ type: 'visit.home' }); leave(); } });
+  layer.listen(ui, 'click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.act === 'board') sit(() => { shown = ''; }); else if (b.dataset.act) { said = deed(b.dataset.act); sound?.cue?.('order'); shown = ''; } else if (b.dataset.do === 'height') { const up = !scene.me.high; scene.me.high = up ? 34 : 0; scene.me.pitch = up ? -.2 : .02; reword(b, up ? 'Down to the street' : 'See it from above'); b.setAttribute('aria-pressed', up); } else if (b.dataset.do === 'leave') leave(); else if (b.dataset.do === 'home') { issue({ type: 'visit.home' }); leave(); } });
   function show() {
     const here = sightAt(plan, scene.me.x, scene.me.z); if (music && ![here?.id].flat().includes('curia')) { music(); music = null; } const key = (here?.latin ?? '') + '/' + v.done.length + said; if (key === shown) return; if (here?.latin !== shown.split('/')[0]) said = shown ? '' : said; shown = (here?.latin ?? '') + '/' + v.done.length + said;
     box.hidden = !here; if (here) { box.innerHTML = `<h3>${e(here.name)}</h3><p class="latin" lang="la">${e(here.latin)}</p><p>${e(said || here.text)}</p>${here.id ? acts.filter(([, a]) => [here.id].flat().includes(a.at)).map(button).join('') : ''}`; tuckPassages(box); }

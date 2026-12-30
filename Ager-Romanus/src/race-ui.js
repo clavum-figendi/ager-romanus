@@ -3,6 +3,7 @@ import { createRace, step, call, result, STEP, TRACK, TEAMS } from './race-model
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
 import { StageSound } from './stage/stage-sound.js';
 import { ico } from './icons.js';
+import { sceneTool } from './stage-plan.js';
 import { escapeHTML as e } from './view.js';
 
 const PLACES = ['', 'First', 'Second', 'Third', 'Last'], NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -37,7 +38,7 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
    ${ride ? `<div class="race-body"><label>Wind<i class="gauge wind"><b></b></i></label><label>Wheels<i class="gauge axle"><b></b></i></label></div>
    <div class="race-pad"><button class="pad turn-left" aria-label="Pull left, towards the bank">${ico('chevron', 34)}</button><button class="pad turn-right" aria-label="Pull right, away from the bank">${ico('chevron', 34)}</button></div>
    <div class="race-pad east"><button class="pad call" aria-label="Call the horses"><b class="calls"></b><small>Call</small></button><button class="pad rein" aria-label="Rein in"><small>Rein in</small></button><button class="pad whip" aria-label="Whip up"><small>Whip</small></button></div>` : ''}
-   <div class="race-tools">${ride ? '<button data-do="view">View</button>' : ''}<button data-do="pause">Pause</button></div>
+   <div class="race-tools">${ride ? sceneTool('view', 'eye', 'View') : ''}${sceneTool('pause', 'pause', 'Pause')}</div>
    <div class="stage-card" hidden></div>`;
   const $ = s => ui.querySelector(s), shout = $('.race-shout'), order = $('.race-order'), dots = [...ui.querySelectorAll('.race-map circle')], card = $('.stage-card');
   let rest = 0, quiet = 0, paused = false, ended = false, finish, shown = '', leaving = false;
@@ -102,7 +103,7 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
         card.innerHTML = `<p class="stage-kicker">${e(title)}</p><h2>${['Naufragium', 'The palm is yours', 'Second', 'Third', 'Last'][place]}</h2>
           <p>${['“Shipwreck” is the word they use for it. You walked away.', 'The herald calls your colour. A palm branch, a wreath, and the crowd on its feet.', 'A length behind. They will know your colour next year.', 'You brought four horses home whole.', 'The dust of three teams, and all of it yours.'][place]}</p>
           <ol class="race-order still">${race.order.map(i => `<li class="${i === own.id ? 'own' : ''}"><i style="background:${livery[i].css}"></i>${e(name(i))}<b>${race.cars[i].wreck ? 'wrecked' : race.cars[i].finish ? race.cars[i].finish.toFixed(1) + ' s' : ''}</b></li>`).join('')}</ol>
-          <div class="stage-choices"><button class="cta" data-do="done">${ico('laurel', 22)} Leave the field</button></div>`;
+          <div class="stage-choices"><button class="cta" data-do="done">${ico('walk', 22)} Leave the field</button></div>`;
         card.querySelector('.cta').focus(); if (place === 1) sound?.cue?.('feast');
       }
     });

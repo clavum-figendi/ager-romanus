@@ -90,6 +90,8 @@ test('supersampling respects pixel budgets and maximum texture dimensions',()=>{
 
 test('people and carts share scale and Doric colonnades fit their plots',()=>{
  assert.equal(actorScale({kind:'cart'}),actorScale({human:true}));
+ // A mule standing by itself among people is no bigger than one that is led.
+ assert.equal(actorScale({kind:'delegate',beasts:[{kind:'mule'}]}),actorScale({human:true}));
  const shaft=doricShaft();
  shaft.computeBoundingBox();
  assert.equal(shaft.boundingBox.min.y,0);

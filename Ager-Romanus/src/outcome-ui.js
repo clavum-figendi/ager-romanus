@@ -12,7 +12,7 @@ import { groupTag, link, personTag } from './about.js';
 import { against } from './polity/bread.js';
 import { partsWord } from './polity/desk.js';
 import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SERVES, SIGNS, SKILLS, weight } from './signs.js';
-import { HOUSE, isOffice, nameOf, personOf, theTitle, you } from './polity/state.js';
+import { HOUSE, isOffice, isPerson, nameOf, personOf, theTitle, you } from './polity/state.js';
 import { leaning } from './polity/index.js';
 import { INTERESTS, KINDS, feeling, tie } from './polity/people.js';
 import { KNOWN } from './polity/renown.js';
@@ -76,8 +76,8 @@ export function termsOf(w, c, o = outcome(w, c)) {
   return [...(put ? costOf(c) : alone ? costOf({ budget: alone.budget, limit: alone.grain }) : []), ...[...s.price, ...s.gain].filter(m => GOODS[m.key]).map(m => `${m.odds < 62 ? 'perhaps ' : ''}${goods(m.key, m.n)}`),
     o.parts && partsWord(o.parts), o.day > w.day && `today is full: ${inDays(w, o.day)}`, owe && (owe.what === 'support' ? 'you will owe a good turn' : 'you give your word'), foes && `against it: ${foes}`].filter(Boolean);
 }
-/** These words, with the way to the card for a hand that cannot point. */
-export const termsHTML = (w, c) => { const words = termsOf(w, c).join(' · '); return `${words ? `<span>${e(words)}</span>` : ''}<button type="button" class="pl-tell" data-about="outcome" aria-label="All that comes of it">${ico('info', 16)}</button>`; };
+/** These words, with the way to the card for a hand that cannot point. A sum that the `label` names is not said again: “Lend 40 coins”. */
+export const termsHTML = (w, c, label = '') => { const words = termsOf(w, c).filter(t => { const sum = /^[\d,]+/.exec(t); return !sum || !RegExp(`(?<!\\d)${sum[0]}(?!\\d)`).test(label); }).join(' · '); return `${words ? `<span>${e(words)}</span>` : ''}<button type="button" class="pl-tell" data-about="outcome" aria-label="All that comes of it">${ico('info', 16)}</button>`; };
 
 // ── A proposal ──
 /** Who would speak well of a purpose, and who would not. */
@@ -122,7 +122,7 @@ function effects(w, o, past = false) {
   return list;
 }
 /** Whoever decides something, by name or by what he is. */
-const decider = (w, id) => personOf(w, id) ? named(w, id) : link(`${isOffice(w, id) ? 'office' : 'body'}:${id}`, `<span>${e(upper(theTitle(w, id)))}</span>`, 'bare');
+const decider = (w, id) => personOf(w, id) ? named(w, id) : isPerson(id) ? `<span>${e(upper(nameOf(w, id)))}</span>` : link(`${isOffice(w, id) ? 'office' : 'body'}:${id}`, `<span>${e(upper(theTitle(w, id)))}</span>`, 'bare');
 /** What you ask of somebody else: how likely it is to be done, with your word and without, and what comes of it then. */
 function pleaHTML(w, { who, due, why, free, odds: likely, ...then }) {
   const line = (icon, name, q) => row(ico(icon, 20), `<span>${name}</span>`, `<em class="odds">${chance(q)}</em>`), moved = effects(w, then);
@@ -141,7 +141,7 @@ export function outcomeCard(w, c, label = '') {
   const list = [], moved = effects(w, o), felt = !!o.plea || c.type === 'polity.case' && c.way === 'decide', put = PUTS[c.type] && PURPOSES[c.purpose], asked = c.type === 'polity.ask' ? o.events.find(x => x.purpose)?.odds ?? 0 : 100;
   if (o.locked) list.push(row(ico('eye', 20), `<span>${e(o.why)}</span>`));
   if (o.parts) list.push(row(ico('clepsydra', 20), `<span>${upper(partsWord(o.parts))}</span>${o.day > w.day ? ` <small>${inDays(w, o.day)}: today is full</small>` : ''}`));
-  if (put) for (const [icon, name, q] of [[c.fund === 'family' ? 'domus' : 'coin', c.fund === 'family' ? 'Your family’s purse' : 'The chest', c.budget], ['grain', 'The public store', c.limit]]) if (q) list.push(row(ico(icon, 20), `<span>${name}</span> <b class="down">−${n(q)}</b>`));
+  if (put) for (const [icon, name, q] of [[c.fund === 'family' ? 'domus' : 'coin', (c.fund === 'family' ? SIGNS.purse : SIGNS.chest).name, c.budget], ['grain', SIGNS.store.name, c.limit]]) if (q) list.push(row(ico(icon, 20), `<span>${name}</span> <b class="down">−${n(q)}</b>`));
   if (asked < 95) list.push(row(ico('petition', 20), `${named(w, c.person)} <span>${asked > 60 ? 'will probably agree to bring it' : asked ? 'may agree to bring it' : 'will hardly agree to bring it'}</span>`));
   list.push(...moved); if (put) list.push(...forPurpose(w, c, PUTS[c.type](c)(w)));
   return `${headed(label, 'What comes of it')}${list.length ? linesOf(list) : felt ? '' : '<p>Nothing that anybody could name today.</p>'}${o.plea ? pleaHTML(w, o.plea) : felt && !moved.length ? UNFELT : ''}`;
@@ -161,7 +161,7 @@ let waiting = [], running = false;
  * told of every line that was written.
  */
 export function fillTerms(root, world, done) {
-  const w = world(); if (!w?.constitution) return; const put = (el, c) => { el.innerHTML = termsHTML(w, c); done(el); };
+  const w = world(); if (!w?.constitution) return; const put = (el, c) => { el.innerHTML = termsHTML(w, c, el.parentElement.firstElementChild.textContent); done(el); };
   waiting = waiting.filter(x => x.el.isConnected && !root.contains(x.el));
   for (const el of root.querySelectorAll(EMPTY)) { const { order, command } = el.parentElement.querySelector('[data-order],[data-command]').dataset, c = JSON.parse(order ?? command); if (recall(w, c)) put(el, c); else if (el.parentElement.checkVisibility?.() ?? true) waiting.push({ el, c, put: () => world() === w && put(el, c) }); }
   if (running || !waiting.length) return; running = true;

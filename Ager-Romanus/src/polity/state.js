@@ -65,8 +65,10 @@ export function personOf(w,id){
   }
   return null;
 }
+/** Whether an id is that of a person, still here or not: a letter and a number. */
+export const isPerson = id => /^[a-z]\d+$/.test(id ?? '');
 /** Whoever has died or gone away is still known by his name where something that he did is told. Saves from before 6.4 did not keep it. */
-export const nameOf = (w, id) => personOf(w, id)?.name ?? w.constitution.gone[id] ?? (/^[a-z]\d+$/.test(id ?? '') ? 'somebody who is no longer here' : id ? titleOf(w, id) : '');
+export const nameOf = (w, id) => personOf(w, id)?.name ?? w.constitution.gone[id] ?? (isPerson(id) ? 'somebody who is no longer here' : id ? titleOf(w, id) : '');
 /** You are the head of your house, whoever that is today. */
 export const you = w => `h${w.settlement.realm.house.head}`;
 export const player = w => w.society.actors.find(a => a.id === w.society.player);
@@ -109,12 +111,12 @@ export function actorFor(w, ids, not = null) {
 /** A title with "the" before it, whatever it begins with. */
 export const theTitle = (w, id) => titleIn(w, id).replace(/^(?!the |an? )/, 'the ');
 /** Whoever it is, inside a sentence: a person by name, an office or a body with its article. */
-export const nameIn = (w, id) => personOf(w, id) || !id || /^[a-z]\d+$/.test(id) ? nameOf(w, id) : theTitle(w, id);
-/** Who settles an affair, in words: "the council", "the chief magistrate Lucius Titius". */
-export function whoDecides(w, affair) {
+export const nameIn = (w, id) => personOf(w, id) || !id || isPerson(id) ? nameOf(w, id) : theTitle(w, id);
+/** Who settles an affair, in words: "the council", "the chief magistrate Lucius Titius", and only his name if his office is `named` before. */
+export function whoDecides(w, affair, named = []) {
   const ids = affairs(w)[affair].decide;
   if (!ids.length) return 'nobody here';
-  return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${theTitle(w, id)} ${nameOf(w, holdersOf(w, id)[0].holder)}` : theTitle(w, id)).join(' and ');
+  return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${named.includes(id) ? '' : `${theTitle(w, id)} `}${nameOf(w, holdersOf(w, id)[0].holder)}` : theTitle(w, id)).join(' and ');
 }
 /** The name of a district after another word: “river farms”, but “Crathis farms”. */
 export const afterWord = name => /^(?:Trebia|Natiso|Arar|Iberian|Crathis|Sybaris|Macra)\b/.test(name) ? name : lower(name);
@@ -128,14 +130,16 @@ const several = (w, affair) => { const ids = affairs(w)[affair].decide; return i
 /** A district and its verb, as a sentence begins: “The hill slopes are”, “Val d’Oro is”. */
 export const placeIs = name => { const n = name.startsWith('Beyond ') ? `The farms b${name.slice(1)}` : name; return `${n} ${/^(?:The (?:far )?)?farms\b|s$/i.test(n) ? 'are' : 'is'}`; };
 export const many = title => /^the .*s$/i.test(title.split(/ (?:of|in|at) /)[0]);
+/** Whether an affair is settled by one office, and you hold it. */
+export const yourCall = (w, affair) => { const [id, more] = affairs(w)[affair].decide; return !!id && !more && isOffice(w, id) && holdersOf(w, id)[0]?.holder === you(w); };
 /** The same as a clause: "the council decides", "the decurions decide", or "you decide" where it is your office alone. */
-export const settles = (w, affair, verb = 'decide') => { const [id, more] = affairs(w)[affair].decide; return id && !more && isOffice(w, id) && holdersOf(w, id)[0]?.holder === you(w) ? `you ${verb}` : `${whoDecides(w, affair)} ${verb}${several(w, affair) ? '' : 's'}`; };
+export const settles = (w, affair, verb = 'decide', named) => yourCall(w, affair) ? `you ${verb}` : `${whoDecides(w, affair, named)} ${verb}${several(w, affair) ? '' : 's'}`;
 /** Why somebody without the office cannot do a thing: whose it is. Null in a town that one magistrate rules by himself, which keeps its own words. */
 export function notYours(w, affair) {
   if (!w.constitution) return null;
   const a = affairs(w)[affair]; if (!a.decide.length && !a.carryOut.length) return 'Nobody here does this.';
   if (a.decide.length === 1 && a.carryOut.includes(a.decide[0])) return `This is for ${whoDecides(w, affair)}.${instead(w, affair)}`;
-  return `${a.carryOut.length ? `This is for ${a.carryOut.map(id => theTitle(w, id)).join(' or ')}` : 'Nobody here does this'}; ${settles(w, affair)}.${instead(w, affair)}`;
+  return `${a.carryOut.length ? `This is for ${a.carryOut.map(id => theTitle(w, id)).join(' or ')}` : 'Nobody here does this'}; ${settles(w, affair, 'decide', a.carryOut)}.${instead(w, affair)}`;
 }
 /** What somebody who may not do a thing can do about it. */
 export function instead(w, affair) {

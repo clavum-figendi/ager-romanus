@@ -25,10 +25,10 @@ try {
     await page.locator('.pastimes [data-x]').click(); assert.equal(await page.locator('dialog[open]').count(), 0); await close();
   }
   // ── An afternoon at the play: any piece can be asked for, its lines are given in its own words, and the benches have the last one ──
-  for (const [size, touch, id, tongue, line] of [[DESK, false, 'aulularia', 'la', /[a-z]{3}/], [PHONE, true, 'troades', 'grc', /[α-ω]{3}/]]) {
-    const { page, close } = await open(size, touch); await begin(page, 'play', ['play', id]); await page.locator('.contio-page [data-next]').waitFor(wait); let lines = 0; assert.ok(await fits(page), id);
+  for (const [size, touch, kind, id, tongue, line] of [[DESK, false, 'comedy', 'aulularia', 'la', /[a-z]{3}/], [PHONE, true, 'tragedy', 'troades', 'grc', /[α-ω]{3}/]]) {
+    const { page, close } = await open(size, touch); await begin(page, 'play', ['show', kind], ['play', id]); await page.locator('.contio-page [data-next]').waitFor(wait); let lines = 0; assert.ok(await fits(page), id);
     for (let i = 0; i < 4; i++) { const said = page.locator('.play-line'); if (await said.count()) { lines++; assert.match(await said.locator(`[lang="${tongue}"]`).innerText(), line); assert.ok((await said.locator('cite').innerText()).length > 4, 'the place is given'); if (lines === 1) await page.screenshot({ path: `artifacts/pastime-play-${size.width}.png` }); } await page.locator('[data-next]').click(); }
-    assert.ok(lines > 0); const after = page.locator('dialog.played'); await after.waitFor(wait); assert.ok((await after.locator('h2').innerText()).length > 3); await after.locator('[data-x]').click(); await page.locator('.stage-plan [data-go]').waitFor(wait); await close();
+    assert.ok(lines > 0); const after = page.locator('dialog.played'); await after.waitFor(wait); assert.ok((await after.locator('h2').innerText()).length > 3); await after.locator('.cta[data-x]').click(); await page.locator('.stage-plan [data-go]').waitFor(wait); await close();
   }
   // ── Knucklebones in a back room: four dogs, a knock, the coins swept up; then the evening to its end ──
   {

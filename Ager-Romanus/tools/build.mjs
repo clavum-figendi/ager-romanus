@@ -1,4 +1,3 @@
-import {syncHinterlandStyles} from './hinterland-styles.mjs';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {basename,resolve,dirname} from 'node:path';
@@ -29,7 +28,6 @@ const dictionaries={name:'dictionaries',setup(b){
 }};
 export async function buildGame({candidateOnly=false,full=process.argv.includes('--full-media')||process.env.AGER_FULL_MEDIA==='1'}={}){
  await validateContent();
- if (!candidateOnly) await syncHinterlandStyles();
  const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),lean=leanMedia({root,full});
  const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',define:{AGER_RELEASE:'true'},plugins:[dictionaries,sharedJson,lean.plugin]});
  const [html,sheet]=await Promise.all(['index.html','styles.css'].map(p=>readFile(resolve(root,p),'utf8')));

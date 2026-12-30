@@ -16,8 +16,8 @@ const ship=(x,y,k=1)=>`<g data-piece="coastal-ship" transform="translate(${x} ${
 const SNOW='<g data-layer="snow" fill="#f1eee6" opacity=".9"><path d="M262 108 280 98l18 11-8 4-10-6-9 5Z"/><path d="M666 121 683 111l17 11-7 3-10-6-9 5Z"/><path d="M873 117 890 107l18 12-8 3-10-6-9 5Z"/></g>';
 const LAKE=prefix=>`<g data-layer="lake"><ellipse cx="850" cy="262" rx="270" ry="36" fill="url(#${prefix}-water)"/><path d="M600 258q120-14 250-10t250 8" stroke="#d3dfc8" fill="none" opacity=".7"/><path d="M590 270q260 30 520-6" stroke="#5e7a6a" stroke-width="2" fill="none" opacity=".6"/></g>`;
 const CAMP='<g data-layer="camp"><path d="M430 238h120v34H430Z" fill="#b9a77d" stroke="#6f5f43" stroke-width="2"/><path d="M430 238h120" stroke="#7c6a4a" stroke-width="5" stroke-dasharray="3 3"/><g fill="#e6dcc0" stroke="#7d6c4c"><path d="m446 266 10-14 10 14Z"/><path d="m472 266 10-14 10 14Z"/><path d="m498 266 10-14 10 14Z"/><path d="m524 266 10-14 10 14Z"/></g><path d="M490 238v-22" stroke="#5b4a33" stroke-width="2"/><path d="M490 216h12l-3 4 3 4h-12" fill="#a3362a"/></g>';
-export function frontierPanorama(scenario,context='briefing'){
- const p=frontierLandscape(scenario);if(!p)return '';const scenery=new Set(p.scenery??[]),coast=p.coastal,prefix='frontier-'+p.id+'-'+(context==='inspector'?'inspector':'briefing');
+export function frontierPanorama(scenario){
+ const p=frontierLandscape(scenario);if(!p)return '';const scenery=new Set(p.scenery??[]),coast=p.coastal,prefix='frontier-'+p.id+'-briefing';
  let details='';for(let i=0;i<(coast?11:24);i++)details+=tree(25+i*41,coast?236+(i%3)*7:219+(i%4)*9,.45+(i%3)*.12);
  let fields='';for(let i=0;i<27;i++)fields+=`<path d="M${-80+i*43} 360l155-103" stroke="${i%3?'#e8c77f':'#8c915b'}" stroke-width="3" opacity=".6"/>`;
  let town='';for(let i=0;i<12;i++)town+=house(122+(i%6)*38,154+Math.floor(i/6)*22-(i%3)*5,.57);

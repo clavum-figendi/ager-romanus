@@ -4,7 +4,7 @@ import { rulesOf } from '../civic-engine.js';
 // belongs to somebody, and he settles it whether you look at it or not.
 import { tally } from '../number-words.js';
 import { roll, settledAs, upper } from '../kernel.js';
-import { HOUSE, affairs, bodyDef, councillors, fit, holdersOf, inCouncil, inTown, isOffice, nameOf, officesOf, many, ownerName, personOf, rights, titleOf, you } from './state.js';
+import { HOUSE, affairs, bodyDef, councillors, fit, holdersOf, inCouncil, inTown, isOffice, isPerson, nameOf, officesOf, many, ownerName, personOf, rights, titleOf, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { MATTERS, affairOfPetition } from './matters.js';
 import { carrier, execute } from './government.js';
@@ -159,6 +159,8 @@ function byCustom(w, c, ctx) {
   settleCase(w, c, o.id, you(w), { ...ctx, delegated: true }); r.used++; ctx.report('politics', `As before: ${v.title}`, `${o.label}. You have settled this before, and nothing in it has changed.`); return true;
 }
 export const caseOfDecision = (w, id) => w.desk.cases.find(c => c.state !== 'settled' && c.data.decision === id) ?? null;
+/** The petitions that wait for your answer: in a town with desks those that lie on yours, elsewhere all of them. */
+export const petitionsToYou = w => w.constitution ? w.decisions.filter(d => caseOfDecision(w, d.id)?.owner === you(w)) : w.decisions;
 
 // ── Choosing ──
 const CROWD = Object.freeze({ landed: 1, old: 1, traders: 1, smallholders: 0, tenants: 0, labourers: 0, new: 0, freed: 0, veterans: 0, foreigners: 0, earlier: 0, soldiers: 0, women: 2 });
@@ -286,7 +288,6 @@ export function deskDay(w, ctx) {
   }
   sales(w, ctx);
 }
-const isPerson = id => /^[hrp]\d/.test(id);
 const drop = (w, c) => { c.state = 'settled'; c.outcome = { decidedBy: c.owner, option: '', day: w.day }; if (c.kind === 'petition') w.decisions = w.decisions.filter(d => d.id !== c.data.decision); };
 /** A delegate keeps to his terms: he takes the sound course he can pay for. A greedy one takes the other. */
 function delegated(w, c, m, delegate, ctx) {

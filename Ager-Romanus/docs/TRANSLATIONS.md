@@ -12,6 +12,8 @@ The simulation, saves and replays hold English only. `src/localization.js` says 
 
 A slot that follows a word or a stop without a space, as in `… had of your house.{1}`, may be empty. A Roman date with the Gregorian one in brackets counts as one word, so its stops end no sentence. French, Spanish and Italian prepositions join the article of what follows: write `à {0}`, `de {0}`, `in {0}`.
 
+What stands in a slot fits into its sentence: an article that opens it is small there (“aux mains de l’armée d’Hannibal”). In German, Latin and Greek a slot can only hold the nominative, and it may hold one man or many, so say who decides after a colon: “Zustimmung: {0}”. A Greek article before a slot gives way to the one that an office brings with it: “Ο {0}” with “οι άποικοι” is “Οι άποικοι”.
+
 So a new message needs whole sentences with slots for names and figures. Do not glue words together in the source (`'s'`, `' was '`): write one message for each case.
 
 ## Where it stands

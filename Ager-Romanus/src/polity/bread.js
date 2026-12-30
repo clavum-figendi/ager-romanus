@@ -6,7 +6,7 @@ import { daysPlayed } from '../towns.js';
 import { tally } from '../number-words.js';
 import { dayText } from '../civil-calendar.js';
 import { INTERESTS } from './people.js';
-import { fit, recordOf, whoDecides } from './state.js';
+import { fit, recordOf, whoDecides, yourCall } from './state.js';
 import { portion } from './government.js';
 import { PURPOSES, poorFood, sumHouseholds } from './purposes.js';
 import { alreadyPut, bring, wayToPut } from './decrees.js';
@@ -55,7 +55,7 @@ export const BREAD_MATTERS = Object.freeze({
     title: w => `Your steward has been counting${recent(w, 'bread-ahead', 540) && w.desk.cases.filter(c => c.kind === 'bread-ahead').length > 1 ? ' again' : ''}`,
     text: w => `${reckoning(w) ?? 'It comes out better than he feared.'} He has put a mark beside each thing that could still be proposed.`,
     fallback: 'He puts the tablet away, and will be asked about it.',
-    options: w => [...breadAnswers(w).map(a => o(a.purpose, a.label, `${a.terms.budget ? `${tally(a.terms.budget, 'coins')} of the town’s. ` : ''}${a.way.self ? `You bring it; ${whoDecides(w, PURPOSES[a.purpose].affair)} must agree.` : a.way.through ? `${a.way.through.name} would have to bring it, and you would owe him a good turn.` : a.way.issue.message}${a.against ? ` Against it: ${a.against}.` : ''}`, { closed: !!a.way.issue, effect: (v, c, ctx) => { v.constitution.shown = v.day; bring(v, a.terms, ctx); } })),
+    options: w => [...breadAnswers(w).map(a => o(a.purpose, a.label, `${a.terms.budget ? `${tally(a.terms.budget, 'coins')} of the town’s. ` : ''}${a.way.self ? yourCall(w, PURPOSES[a.purpose].affair) ? 'You bring it, and you decide.' : `You bring it; ${whoDecides(w, PURPOSES[a.purpose].affair)} must agree.` : a.way.through ? `${a.way.through.name} would have to bring it, and you would owe him a good turn.` : a.way.issue.message}${a.against ? ` Against it: ${a.against}.` : ''}`, { closed: !!a.way.issue, effect: (v, c, ctx) => { v.constitution.shown = v.day; bring(v, a.terms, ctx); } })),
       o('own', 'Fill your own barn, and say nothing', 'Sixty coins now, or two hundred in the winter. Somebody will see the carts.', { family: 60, fair: -1, leans: { labourers: -6, tenants: -6 }, effect: (v, c, ctx) => ownBarn(v, ctx) }),
       o('wait', 'Thank him, and wait for the harvest', 'It may be better than ordinary.', {})] },
 });

@@ -14,7 +14,7 @@ import { validateCommand } from './sim.js';
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
-import { stagePlan } from './stage-plan.js';
+import { planHead, sceneTool, stagePlan } from './stage-plan.js';
 import { POSTERS } from './stage-plates.js';
 
 const die = (n, spent) => { const at = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n]; return `<svg viewBox="0 0 40 40" class="${spent ? 'spent' : ''}" role="img" aria-label="${n}${spent ? ', played' : ''}"><rect x="1.5" y="1.5" width="37" height="37" rx="6"/>${at.map(([x, y]) => `<g transform="translate(${20 + x * 9.5} ${20 + y * 9.5})"><circle r="4.1"/><circle r="1.5" class="dot"/></g>`).join('')}</svg>`; };
@@ -76,7 +76,7 @@ export async function playBoard({ game, level = 'normal', stones: number, rival,
   const lore = BOARD_GAMES[game], rules = RULES[game], keep = KEEPERS[game](rules), count = number ?? lore.stones[0][0], goal = game === 'lapilli' ? 2 : 1, she = rival.sex === 'f' ? 'She' : 'He', known = w?.people && personOf(w, rival.id), looks = known ? guiseOf(w, known) : guise(rival), faces = w?.options.seed ?? 0;
   const sit = await sitDown({
     lore, w, faces, settings, sound, rivals: [{ ...rival, looks, known }], keys: keysHTML(game), held: 'The stones stay where they are', wait: 'The board is brought out',
-    tools: `${again && game !== 'scripta' ? '<button data-do="undo" disabled title="Nothing to take back yet">Take back</button>' : ''}${game === 'scripta' ? '<button data-do="way" aria-pressed="false">The way</button>' : ''}`,
+    tools: `${again && game !== 'scripta' ? sceneTool('undo', 'undo', 'Take back', 'disabled title="Nothing to take back yet"') : ''}${game === 'scripta' ? sceneTool('way', 'road', 'The way', 'aria-pressed="false"') : ''}`,
     build: async (canvas, quality, reduced) => (await import('./stage/board-scene.js')).createBoardScene(canvas, { game, stones: count, quality, place, seed, rival: { guise: looks, seed: faces, world: w }, reduced }),
     strike: (noise, what, strength) => { if (what === 'stone') noise.knock(.1 + .1 * strength, game === 'lapilli' ? 1700 : 2300, .045); else if (what === 'die') noise.knock(.05 + .1 * strength, 3100, .035); else noise.knock(.09, 1500, .05); }
   }); if (!sit) return 'unseen';
@@ -208,7 +208,7 @@ const SKILL = { easy: 'Plays for company.', normal: 'Plays well enough.', hard: 
 /** You have gone round to a friend, or your host has asked you: which board shall it be? `onDone` when a game has been played, `onClose` in any case. */
 export function showChallenge(w, id, { issue, settings, sound, onDone, onClose }) {
   const d = stagePlan('board-plan challenge'), rival = rivalOf(w, id), why = boardIssue(w, id), her = rival.sex === 'f' ? 'her' : 'his'; let playing = false;
-  const paint = (refusal = why) => { d.innerHTML = `<header><div><p class="stage-kicker">${id === HOST ? 'After supper' : `At ${her} table`}</p><h2>${e(rival.name)}</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header>
+  const paint = (refusal = why) => { d.innerHTML = `${planHead('tabula', id === HOST ? 'After supper' : `At ${her} table`, rival.name)}
     <div class="board-host">${faceHTML(rival.id, rival.name, 'large')}<p class="lead">${id === HOST ? 'A board has been brought out.' : `You are shown in, and ${her === 'her' ? 'she' : 'he'} clears a place on the table.`} It takes ${id === HOST ? 'an hour or two' : 'one part of the day'}. You will be thought of a little more kindly afterwards, and most of all if you win.</p></div>
     <div class="shows">${Object.entries(BOARD_GAMES).map(([g, x]) => `<button class="show" data-game="${g}" ${refusal ? `disabled title="${e(refusal)}"` : ''}><img src="${POSTERS[g]}" alt=""><span><b>${e(x.name)}</b><i lang="la">${e(x.latin)}</i><small>${e(x.text)}</small><small class="skill">${SKILL[strengthOf(w, id, g)]}</small></span></button>`).join('')}</div>${refusal ? `<p class="refusal" role="alert">${e(refusal)}</p>` : ''}`; if (id === HOST) paintStranger(d.querySelector('.face'), guise(rival), w.seed, w); else paintFaces(d, w); };
   d.addEventListener('click', async ev => {

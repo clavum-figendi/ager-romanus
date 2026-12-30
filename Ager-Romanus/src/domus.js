@@ -44,6 +44,8 @@ export class Builder {
       this.face([at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)], stuff, paint, { normals: [lean(k), lean(k + 1), lean(k + 1), lean(k)] });
     }
   }
+  /** A full sack, tied at the neck. */
+  sack(x, y, z, paint = 'cream') { this.turned(x, y, z, this.fine ? [[.2, 0], [.27, .05], [.29, .2], [.27, .38], [.2, .51], [.06, .6], [.12, .69], [.01, .67]] : [[.22, 0], [.29, .2], [.06, .6], [.1, .69]], 'linen', paint, this.fine ? 12 : 5); }
   post(x, y, z, r, h, stuff = 'wood', paint = 'oak') { this.turned(x, y, z, [[r, 0], [r, h]], stuff, paint, this.fine ? 8 : 4); }
   column(x, y, z, r, h, paint = 'white') {
     this.turned(x, y, z, this.fine ? [[r * 1.4, 0], [r * 1.4, .1], [r * 1.2, .16], [r * 1.02, .22], [r, h * .35], [r * .86, h - .26], [r * .98, h - .22], [r * 1.3, h - .12], [r * 1.35, h - .1]] : [[r, 0], [r, h - .1]], 'plaster', paint, this.fine ? 16 : 6);

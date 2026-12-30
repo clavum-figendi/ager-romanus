@@ -28,20 +28,20 @@ function withdraw(w,source,q){
 }
 export function validateReligious(w,c){
  if(!['public','owned'].includes(c.source))return fail('SOURCE','Choose public stores or the player family’s owned grain.');
- if(c.source==='public'&&!w.authority.spend)return fail('AUTHORITY','Your office cannot spend public resources.');
+ if(c.source==='public'&&!w.authority.spend)return fail('AUTHORITY','Your office cannot spend what belongs to the town.');
  const payer=playerGroup(w);
  if(c.type==='society.charity'){
-  if(!getGroup(w,c.group)||!Number.isSafeInteger(c.quantity)||c.quantity<1||c.quantity>1000000000)return fail('GRAIN','Choose a real group and a bounded grain quantity.');
-  if((c.source==='public'?w.grain:ownedGrain(w,payer))<c.quantity)return fail('GRAIN','The donor does not own enough grain.');
+  if(!getGroup(w,c.group)||!Number.isSafeInteger(c.quantity)||c.quantity<1||c.quantity>1000000000)return fail('GRAIN','Choose a group and how much grain.');
+  if((c.source==='public'?w.grain:ownedGrain(w,payer))<c.quantity)return fail('GRAIN','There is not so much grain to give.');
   return {ok:true};
  }
  const n=network(w,c.network);
  if(!n)return fail('NETWORK','Unknown religious network.');
- if(c.source==='public'&&!w.authority.ritual)return fail('AUTHORITY','Your office has no civic ritual powers.');
+ if(c.source==='public'&&!w.authority.ritual)return fail('AUTHORITY','Your office does not hold public rites.');
  if(c.type==='society.calendar')return typeof c.enabled==='boolean'?{ok:true}:fail('MALFORMED','Calendar enabled requires a boolean.');
- if(w.day-w.society.religion.lastRitual<7)return fail('CALENDAR','A community gathering was held in the last seven days.');
- if(!w.map.tiles.some(t=>t.owner==='sacred'&&t.building?.progress===100&&(t.building.condition??100)>=25)&&['civic','sanctuary'].includes(n.kind))return fail('SANCTUARY','The gathering needs a functioning sanctuary.');
- if((c.source==='public'?w.grain:ownedGrain(w,payer))<n.food||(c.source==='public'?w.treasury:payer.wealth)<n.money)return fail('RESOURCES','Ritual food and service payments must be covered before gathering.');
+ if(w.day-w.society.religion.lastRitual<7)return fail('CALENDAR','There was a gathering in the last seven days.');
+ if(!w.map.tiles.some(t=>t.owner==='sacred'&&t.building?.progress===100&&(t.building.condition??100)>=25)&&['civic','sanctuary'].includes(n.kind))return fail('SANCTUARY','It needs a sanctuary in good order.');
+ if((c.source==='public'?w.grain:ownedGrain(w,payer))<n.food||(c.source==='public'?w.treasury:payer.wealth)<n.money)return fail('RESOURCES','There is not enough grain or money for it.');
  return {ok:true};
 }
 function visitors(w,n,day,ctx){

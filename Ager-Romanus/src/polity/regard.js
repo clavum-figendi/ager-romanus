@@ -22,10 +22,10 @@ const share = (part, whole) => whole > 0 ? Math.min(100, Math.floor(part * 100 /
 export const watered = w => waterOf(w).share;
 const poor = w => w.cohorts.slice(0, 2);
 const threatened = w => !!w.living.war || w.settlement.world.threats.length > 0;
-/** Each thing said, with its weight, how it stands (0 to 100), and the decree that would mend it. */
+/** Each thing said, with its weight, how it stands (0 to 100), and the decree that would mend it. From `plain` upwards, 60 unless given, its words complain of nothing. */
 export const TALK = Object.freeze([
   { id: 'bread', name: 'Bread', weight: 3, purpose: 'store', value: w => fit(poorFood(w), 0, 100), text: w => `The poorer half eats ${Math.min(100, poorFood(w))}% of what it needs.` },
-  { id: 'justice', name: 'Fair dealing', weight: 3, purpose: null, value: w => w.constitution.justice, text: w => w.constitution.justice >= 65 ? 'A poor man gets a hearing here.' : w.constitution.justice >= 40 ? 'Judgements are like those anywhere.' : 'It is said that everything here has a price.' },
+  { id: 'justice', name: 'Fair dealing', weight: 3, purpose: null, plain: 40, value: w => w.constitution.justice, text: w => w.constitution.justice >= 65 ? 'A poor man gets a hearing here.' : w.constitution.justice >= 40 ? 'Judgements are like those anywhere.' : 'It is said that everything here has a price.' },
   { id: 'water', name: 'Water', weight: 2, purpose: 'water', value: watered, text: w => waterText(waterOf(w)) },
   { id: 'debt', name: 'Debts', weight: 2, purpose: 'relief', value: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return 100 - share(owed, owed + poor(w).reduce((n, c) => n + c.wealth, 0) || 1); }, text: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return owed ? `The poorer half owes ${tally(owed.toLocaleString('en'), 'coins')}.` : 'The poorer half owes nothing.'; } },
   { id: 'quiet', name: 'Quiet streets', weight: 2, purpose: null, value: w => 100 - w.constitution.unrest.stage * 16, text: w => w.constitution.unrest.stage ? 'There is talk against those who govern.' : 'Nobody gathers at night.' },
@@ -35,7 +35,7 @@ export const TALK = Object.freeze([
 ]);
 const WEIGHT = TALK.reduce((n, t) => n + t.weight, 0);
 /** Everything said today, worst first. */
-export const talk = w => TALK.map(t => ({ id: t.id, name: t.name, weight: t.weight, purpose: t.purpose, value: t.value(w), text: t.text(w) })).sort((a, b) => a.value - b.value || b.weight - a.weight);
+export const talk = w => TALK.map(t => ({ id: t.id, name: t.name, weight: t.weight, purpose: t.purpose, plain: t.plain ?? 60, value: t.value(w), text: t.text(w) })).sort((a, b) => a.value - b.value || b.weight - a.weight);
 /** Two parts the whole, one part the worst of the things nobody can do without: a town with bread and no water is a town without water. */
 export function regardOf(w) { let sum = 0, worst = 100; for (const t of TALK) { const v = t.value(w); sum += v * t.weight; if (t.weight > 1) worst = Math.min(worst, v); } return rulesOf(w).civic_regard(sum, WEIGHT, worst); }
 export const WORDS = Object.freeze([[84, 'People speak of it as far as Rome'], [73, 'A good place to live'], [62, 'A town like others'], [50, 'Some think of leaving'], [0, 'Whoever can leave does']]);
