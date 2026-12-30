@@ -1,4 +1,4 @@
-# Ager Romanus 6.6.0 · Credits and licences
+# Ager Romanus 6.7.0 · Credits and licences
 
 ## The game
 
