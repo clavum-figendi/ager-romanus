@@ -86,10 +86,10 @@ vec3 countryside(){
  float road=smoothstep(.16,.62,ways.r+.12*(N(p*.8)-.5)),verge=smoothstep(.05,.2,ways.r)*(1.-road);c=mix(c,earth*.72,verge*.55);
  vec2 press=vec2(0.);vec4 stones=skin(ways.r>.93?${SURFACES.basalt.layer}.:${SURFACES.gravel.layer}.,p,11.,press,3.);c=mix(c,(ways.r>.93?vec3(.60,.58,.54):earth*1.32)*(.62+.55*stones.a),road);lean=mix(lean,press,road);
  // The stream: reeds and mud at the edge, then water taking the light of the sky.
- float damp=smoothstep(.08,.30,ways.g),fen=smoothstep(.36,.40,ways.g)*smoothstep(.46,.43,ways.g),wet=smoothstep(.40,.58,ways.g+.10*(N(p*.7)-.5)+fen*.62*(B(p*.045+9.)-.42));c=mix(c,mix(vec3(.33,.39,.19),vec3(.45,.45,.25),B(p*.06+5.))*(.72+.5*N(p*1.3)),damp*(1.-wet)*.9);
+ float damp=smoothstep(.08,.30,ways.g),fen=smoothstep(.36,.40,ways.g)*(1.-smoothstep(.43,.46,ways.g)),wet=smoothstep(.40,.58,ways.g+.10*(N(p*.7)-.5)+fen*.62*(B(p*.045+9.)-.42));c=mix(c,mix(vec3(.33,.39,.19),vec3(.45,.45,.25),B(p*.06+5.))*(.72+.5*N(p*1.3)),damp*(1.-wet)*.9);
  if(wet>.01){vec2 flow=p*.23+vec2(time*.5,time*.2);float w=N(flow*vec2(1.,3.))*.6+N(flow*3.1)*.4;vec3 deep=mix(vec3(.14,.27,.25),vec3(.055,.17,.20),smoothstep(.6,1.,ways.g));c=mix(c,deep*(.8+.5*w)+vec3(.05,.08,.09)*smoothstep(.55,.8,w),wet);lean=mix(lean,vec2(w-.5,N(flow*2.+9.)-.5)*.5,wet);shine=wet;}
  // The strand, and what lies under the shallows.
- float inland=-texture2D(bed,uv).g,strand=smoothstep(15.,4.,inland+9.*(wander-.45))*step(land.y,14.);c=mix(c,vec3(.80,.72,.54)*(.84+.24*soil.a),strand*(1.-wet)*(1.-road));
+ float inland=-texture2D(bed,uv).g,strand=(1.-smoothstep(4.,15.,inland+9.*(wander-.45)))*step(land.y,14.);c=mix(c,vec3(.80,.72,.54)*(.84+.24*soil.a),strand*(1.-wet)*(1.-road));
  c=mix(c,vec3(.93,.94,.97)*(.9+.12*wander),snow*(1.-cliff*.6)*(1.-wet)*smoothstep(.2,.5,macro+wander*.5));
  bent=vec3(-lean.x,0.,-lean.y);return c*c*mix(1.,.98,season);
 }
@@ -109,8 +109,8 @@ void main(){vec2 uv=p/sheet;vec4 b=texture2D(bed,uv);float depth=2.2-b.r,out_=ma
  vec3 shallow=vec3(.20,.50,.46),mid=vec3(.06,.245,.285),deep=vec3(.020,.105,.165);float d=smoothstep(0.,9.,out_+depth*.35+1.4*(w-.5));
  vec3 c=mix(shallow,mid,smoothstep(0.,.55,d));c=mix(c,deep,smoothstep(.35,1.,smoothstep(4.,60.,out_)));c*=tone*(.74+.5*w);
  vec3 view=normalize(vec3(0.,.72,.69)),h=normalize(sun+view);float spark=pow(max(0.,dot(n,h)),190.);c+=vec3(1.,.93,.78)*spark*.55;c+=vec3(.10,.16,.20)*pow(1.-max(0.,dot(n,view)),3.);
- float line=out_*.62-time*.35+2.2*N(p*.05),swell=smoothstep(.80,.97,sin(line*1.6)*.5+.5)*smoothstep(9.,1.5,out_)*smoothstep(.35,.7,N(p*.35+time*.05));
- float lace=smoothstep(1.35,.1,out_+1.1*(N(p*.42+time*.12)-.5))*smoothstep(.30,.66,N(p*1.4-time*.1));c=mix(c,vec3(.80,.86,.84),clamp(swell*.55+lace*.85,0.,.9));
+ float line=out_*.62-time*.35+2.2*N(p*.05),swell=smoothstep(.80,.97,sin(line*1.6)*.5+.5)*(1.-smoothstep(1.5,9.,out_))*smoothstep(.35,.7,N(p*.35+time*.05));
+ float lace=(1.-smoothstep(.1,1.35,out_+1.1*(N(p*.42+time*.12)-.5)))*smoothstep(.30,.66,N(p*1.4-time*.1));c=mix(c,vec3(.80,.86,.84),clamp(swell*.55+lace*.85,0.,.9));
  float a=smoothstep(-.35,1.5,depth+.5*(w-.5));gl_FragColor=vec4(c,clamp(a*mix(.74,1.,d)+lace*.5*step(0.,depth+.6),0.,1.));
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -222,7 +222,7 @@ export function buildCountry(model, world, surface, { forge, fine = true, defini
   for (const [kind, places] of Object.entries(flocks)) { if (!places.length) continue; const mesh = new THREE.InstancedMesh(kind === 'hands' ? hands : beasts[kind], flesh, places.length); places.forEach(([x, z, size, turn], i) => { dummy.position.set(x, at(x, z), z); dummy.rotation.set(0, turn, 0); dummy.scale.setScalar(size); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); }); mesh.castShadow = true; scene.add(mesh); }
 
   // The ground: finer than the survey, with small folds of its own on the slopes.
-  const nx = fine ? 520 : 260, nz = Math.round(nx * H / W), plane = new THREE.PlaneGeometry(W, H, nx, nz).rotateX(-Math.PI / 2).translate(W / 2, 0, H / 2), pos = plane.attributes.position, beds = new Float32Array((nx + 1) * (nz + 1) * 2);
+  const nx = fine ? 520 : 260, nz = Math.round(nx * H / W), plane = new THREE.PlaneGeometry(W, H, nx, nz).rotateX(-Math.PI / 2).translate(W / 2, 0, H / 2), pos = plane.attributes.position, beds = new Uint16Array((nx + 1) * (nz + 1) * 2);
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), h = at(x, z), lift = clamp((h - 6) / 40, 0, 1); pos.setY(i, h + lift * (fbm(x * .035, z * .035, 91, 4) - .5) * Math.min(14, 2 + h * .06)); }
   plane.computeVertexNormals();
   // How far each point lies out to sea, or (below nought) inland: two passes over the grid.
@@ -232,8 +232,9 @@ export function buildCountry(model, world, surface, { forge, fine = true, defini
     for (let i = far.length - 1; i >= 0; i--) { if (i % sx < sx - 1) far[i] = Math.min(far[i], far[i + 1] + unit); if (i + sx < far.length) far[i] = Math.min(far[i], far[i + sx] + unit, far[i + sx - 1] + unit * 1.41); }
     return far;
   }, out = reachFrom(y => y > 2), inland = reachFrom(y => y <= 2);
-  for (let i = 0; i < pos.count; i++) { beds[i * 2] = pos.getY(i); beds[i * 2 + 1] = out[i] - inland[i]; }
-  const bed = own(new THREE.DataTexture(beds, sx, nz + 1, THREE.RGFormat, THREE.FloatType)); bed.magFilter = bed.minFilter = THREE.LinearFilter; bed.needsUpdate = true;
+  // Half the length: many a phone cannot blend whole floats, reads them as nought, and would have foam for sea and sand for land.
+  for (let i = 0; i < pos.count; i++) { beds[i * 2] = THREE.DataUtils.toHalfFloat(pos.getY(i)); beds[i * 2 + 1] = THREE.DataUtils.toHalfFloat(out[i] - inland[i]); }
+  const bed = own(new THREE.DataTexture(beds, sx, nz + 1, THREE.RGFormat, THREE.HalfFloatType)); bed.magFilter = bed.minFilter = THREE.LinearFilter; bed.needsUpdate = true;
   const pal = model.region.palette, meadow = new THREE.Color(pal.land), sun = new THREE.DirectionalLight('#ffe6bd', 3.5), time = { value: 0 }, soil = new THREE.Color(...look.earth), crag = new THREE.Color(...look.rock);
   const tints = [['#8fa552', '#a7b066'], ['#b3aa62', '#c4b473'], ['#a59a5c', '#a88f58'], ['#8b9458', '#97935f']][season], v3 = c => new THREE.Vector3(c.r, c.g, c.b), encoded = hex => { const c = new THREE.Color(hex).lerp(meadow, .22).convertLinearToSRGB(); return new THREE.Vector3(c.r, c.g, c.b); };
   const map = own(plan.texture(plan.colour)), ways = own(plan.texture(plan.ways)), lie = own(plan.texture(plan.lie)), surfaceMaterial = own(new THREE.MeshLambertMaterial());

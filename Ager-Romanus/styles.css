@@ -61,7 +61,8 @@
   --head-edge: inset 0 -3px 0 #6e2219, inset 0 -4px 0 #c99a4566;
   /* The sign that opens and closes whatever is folded; lighter on the dark plates. */
   --fold: #8a6a3a;
-  color-scheme: light;
+  /* `only`: a phone set to darken pages leaves the parchment and the signs as they are painted. */
+  color-scheme: light; color-scheme: only light;
   scrollbar-color: #98703a transparent; /* inherited: readable on travertine and on the dark plates */
 }
 * { scrollbar-width: thin; }
@@ -427,6 +428,7 @@ body:is(.visiting, .fighting, :has(#modal-backdrop:not([hidden]))) #toasts > :no
 .toast { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; font-size: calc(14px * var(--ts, 1)); animation: drop .35s; transition: opacity .4s, transform .4s; max-width: 520px; }
 .toast.error { box-shadow: var(--plate-edge), inset 0 0 0 1px #e0644c; }
 .toast.out { opacity: 0; transform: translateY(-8px); }
+button.toast { pointer-events: auto; text-align: left; cursor: pointer; }
 
 /* keys */
 .keys { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: #0006; }

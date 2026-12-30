@@ -505,7 +505,13 @@ $('#modal-body').before(modalNotice);
 $('#world').addEventListener('wheel', () => sound.cameraMoved(), { passive: true });
 /** Said once, and in the settings, where a browser leaves the graphics chip idle: nothing the game does makes up for that. */
 const UNAIDED = 'This browser draws without your graphics chip, which makes the game slow. Turn on graphics acceleration in the browser’s own settings (System or Performance) and start it again.';
-const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl', level: settings.graphicsLevel, onLevel: found => { settings.graphicsLevel = found; if (renderer.software && !settings.toldUnaided) { settings.toldUnaided = true; notify(UNAIDED, false, 'info'); } persistSettings(); } });
+/** A browser that took the graphics chip from the page and does not give it back leaves an empty map: only a fresh page gets another. */
+function missChip(present) {
+  $('#chip-gone')?.remove(); if (present) return;
+  raiseToasts(); const t = document.createElement('button'); Object.assign(t, { id: 'chip-gone', type: 'button', className: 'toast over error' }); t.dataset.action = 'load-again';
+  t.innerHTML = `${ico('cross', 26)}<span>The browser has taken the graphics chip from this page and has not given it back. Press here to load the page again; the game is saved first.</span>`; $('#toasts').prepend(t);
+}
+const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, onContext: missChip, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl', level: settings.graphicsLevel, onLevel: found => { settings.graphicsLevel = found; if (renderer.software && !settings.toldUnaided) { settings.toldUnaided = true; notify(UNAIDED, false, 'info'); } persistSettings(); } });
 const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: enterAtlasPlace });
 let weatherState={},signalState={},watchState={},fairState={},waterState={};
 const landState = {};
@@ -3953,6 +3959,7 @@ async function action(name, el = null) {
       $('#mutation-explanation').textContent=JSON.stringify(m?{action:m.action,changes:m.changes.filter(c=>c.path===path||c.path.startsWith(path+'.')),notice:'Last action only; 200-path cap. Empty does not prove no earlier mutation.'}:{notice:'No captured action.'},null,2);break;
     }
     case 'save': await saveNow(); if (panel) renderPanel(); break;
+    case 'load-again': if (started && !remote.view) await saveNow(); location.reload(); break;
     case 'download-save':
       if (remote.view) throw new Error('Use the host server snapshot to preserve shared trades.');
       if (started) download(saveWorld(world), `${fileStem()}-day-${world.day}.rsave`);

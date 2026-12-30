@@ -63,6 +63,7 @@ export function createBuildingPreview(type,size=144,definitions=null){
   const canvas=document.createElement('canvas');let renderer;
   try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});}catch{return null;}
   renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+  canvas.addEventListener('webglcontextlost',()=>{if(previewState?.canvas===canvas)previewState=null;});
   const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,30);camera.position.set(3.2,3,3.5);camera.lookAt(.5,.62,.5);
   previewState={canvas,renderer,scene,camera,geometries:createGeometries('high'),materialSet:createMaterials('economy'),cache:new Map()};
   const state=previewState;state.art=createArtResources('economy',{onChange:()=>{if(previewState===state)state.cache.clear();}});
@@ -115,7 +116,7 @@ export class Renderer{
  constructor(canvas,options={}){
   const context=options.graphics==='canvas'?null:openContext(canvas);
   if(!context)return fallback(canvas,options,'WebGL 2 unavailable or Canvas requested');
-  this.canvas=canvas;this.onSelect=options.onSelect||(()=>{});this.onUnit=options.onUnit||(()=>{});this.unit=null;this.onHover=options.onHover||(()=>{});this.mode='webgl';this.quality=options.quality==='low'?'low':'high';
+  this.canvas=canvas;this.onContext=options.onContext||(()=>{});this.onSelect=options.onSelect||(()=>{});this.onUnit=options.onUnit||(()=>{});this.unit=null;this.onHover=options.onHover||(()=>{});this.mode='webgl';this.quality=options.quality==='low'?'low':'high';
   this.drift=new THREE.Vector2();this.world=null;this.definitions=null;this.overlay='none';this.customOverlay=null;this.tool=null;this.selected=null;this.hovered=null;this.reducedMotion=false;this.livingLight=false;this.walk=null;this.walker=null;this.striding=false;this.lookSense=-1;this.placementTest=null;this.indoor=null;this.interior=null;this.hourOverride=null;this.lightStart=.16;this.hourLight=null;this.lamps=null;this.visible=true;this.paused=false;this.speed=1;this.animationTime=0;this.destroyed=false;this.contextLost=false;this.dirty=true;this.listeners=[];this.rebuilds=0;this.retired=[];this.stale=false;this.restUntil=0;this.frames=0;this.renderSamples=[];
   this.width=1;this.height=1;this.rig=new Rig();this.target=new THREE.Vector3();this.fingers=new Map();
   try{this.webgl=new THREE.WebGLRenderer({canvas,context});}catch(error){
@@ -166,8 +167,8 @@ export class Renderer{
   listen(canvas,'contextmenu',e=>e.preventDefault());listen(canvas,'wheel',e=>{e.preventDefault();if(this.walk){this.walk.raise(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-150,150)*.0035));return;}this.zoomBy(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-150,150)*.0026),local(e));},{passive:false});
   // Scoped to the focused canvas, so forms and application shortcuts are untouched.
   listen(canvas,'keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||this.walk)return;let handled=true;if(e.key.toLowerCase()==='q')this.rig.fly({yaw:this.yaw-Math.PI/8},.35);else if(e.key.toLowerCase()==='e')this.rig.fly({yaw:this.yaw+Math.PI/8},.35);else if(e.key==='ArrowLeft')this.pan(70,0);else if(e.key==='ArrowRight')this.pan(-70,0);else if(e.key==='ArrowUp')this.pan(0,70);else if(e.key==='ArrowDown')this.pan(0,-70);else handled=false;if(handled){e.preventDefault();this.updateCamera();}});
-  listen(document,'visibilitychange',()=>{this.lastFrame=null;if(document.hidden){cancelAnimationFrame(this.raf);this.raf=null;}else this.dirty=true;});
-  listen(canvas,'webglcontextlost',e=>{e.preventDefault();this.contextLost=true;this.gpuFence=null;this.compiling=null;this.lightingReady=null;cancelAnimationFrame(this.raf);this.raf=null;});listen(canvas,'webglcontextrestored',()=>{this.contextLost=false;this.dirty=true;});
+  listen(document,'visibilitychange',()=>{this.lastFrame=null;if(document.hidden){cancelAnimationFrame(this.raf);this.raf=null;}else{this.dirty=true;if(this.contextLost)this.awaitContext();}});
+  listen(canvas,'webglcontextlost',e=>{e.preventDefault();this.contextLost=true;this.gpuFence=null;this.compiling=null;this.lightingReady=null;cancelAnimationFrame(this.raf);this.raf=null;this.awaitContext();});listen(canvas,'webglcontextrestored',()=>this.restore());
   this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(canvas);listen(window,'resize',()=>this.resize());this.resize();
   // Start the shared lighting passes as the title opens. Without a flush
   // a hidden canvas can hold all these jobs until the town is submitted.
@@ -217,6 +218,17 @@ export class Renderer{
   return this.preparing=Promise.all([loadModels(priority),grain]).then(()=>{if(!this.destroyed)this.furnish();}).catch(error=>{this.preparing=null;throw error;});
  }
  prime(){return this.lightingReady??=this.lighting.prime(this.camera).catch(()=>{});}
+ /**
+  * A phone takes the chip from a page that lies behind another app, and gives it back when the page is seen again. Three.js then
+  * sends once more all that the page holds; what was painted on the chip alone is painted here anew, and so is a town in work.
+  */
+ restore(){
+  this.contextLost=false;clearTimeout(this.missing);this.lighting.restore();this.materialSet?.restore();
+  if(this.renewing){this.renewing=null;this.signature=null;this.stale=true;}
+  this.prime();this.dirty=true;this.onContext(true);
+ }
+ /** A chip that stays away for some seconds while the page is seen does not come back to it: only a fresh page gets another. */
+ awaitContext(){clearTimeout(this.missing);this.missing=setTimeout(()=>{if(this.contextLost&&!this.destroyed&&!document.hidden)this.onContext(false);},6000);}
  furnish(){
   if(this.materialSet)return;
   this.materialSet=createMaterials(this.budget,this.webgl);this.materials=this.materialSet.materials;this.geometries=createGeometries(this.budget==='high'?'high':'economy');

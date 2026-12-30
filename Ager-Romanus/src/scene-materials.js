@@ -5,7 +5,7 @@ import {figureMaterial} from './scene-figures.js';
 import * as THREE from 'three';
 import {noise} from './scene-model.js';
 import {PALETTE,weathered} from './art-palette.js';
-import {forgeSurfaces,squared,wearSurface} from './forge.js';
+import {forgeSurfaces,paintSurfaces,squared,wearSurface} from './forge.js';
 import {Tiers} from './tiers.js';
 import {complete} from './scene-preparation.js';
 /** Materials that weather with a building's age: `name~stage` variants for stages 0, 2, 3 and 4. */
@@ -235,7 +235,7 @@ export function createMaterials(quality,renderer=null){
  materials.flame=new THREE.MeshBasicMaterial({color:'#ff9a2e',transparent:true,opacity:.85,depthWrite:false});materials.ember=new THREE.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:.9,depthWrite:false});materials.soot=new THREE.MeshBasicMaterial({color:'#4a423c',transparent:true,opacity:.2,depthWrite:false});
  materials.ghost=new THREE.MeshBasicMaterial({color:'#b8e4b8',transparent:true,opacity:.28,depthWrite:false});
 
- return {materials,time,forge:forged,dispose(){forge?.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(maps))t.dispose();}};
+ return {materials,time,forge:forged,restore(){if(forge)paintSurfaces(renderer,forge);},dispose(){forge?.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(maps))t.dispose();}};
 }
 // 'high' adds facets for rounder figures, trees and columns; instancing keeps the cost low.
 /** A tunic as a lathe with folds at the hem. */

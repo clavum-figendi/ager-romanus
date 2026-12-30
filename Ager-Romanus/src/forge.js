@@ -55,7 +55,7 @@ void main(){
   float who=mix(own,cover,ridge);h=top+.05*(fine-.5)+.03*(who-.5);
   vec3 fired=mix(vec3(.70,.37,.255),vec3(.80,.50,.355),who);fired=mixed(fired,vec3(.55,.275,.20),smoothstep(.78,.96,fract(who*7.3)));fired=mixed(fired,vec3(.80,.62,.46),smoothstep(.86,.98,fract(who*3.7))*.7);
   c=fired*(.82+.22*mid+.18*(fine-.5)+.08*(grain-.5));float edge=smoothstep(.0,.07,lap)*smoothstep(0.,.05,v+.02);
-  c*=mix(.52,1.,edge)*mix(mix(.62,1.,smoothstep(.62,.30,x)),1.,ridge);h*=mix(.6,1.,smoothstep(.0,.05,lap));
+  c*=mix(.52,1.,edge)*mix(mix(.62,1.,(1.-smoothstep(.30,.62,x))),1.,ridge);h*=mix(.6,1.,smoothstep(.0,.05,lap));
   float lichen=smoothstep(.60,.74,F(p+.17,10.))*smoothstep(.4,.6,fine);c=mixed(c,vec3(.64,.62,.47),lichen*.55);c=mixed(c,c*.62,smoothstep(.55,.85,broad)*.35);
  }else if(layer<3.5){ // One dressed face, without joints: claw-chisel lines and shell pits
   float tool=N(vec2(p.x*220.,p.y*40.+6.*mid),220.);float pit=smoothstep(.66,.84,F(p+.2,40.,3.));
@@ -77,8 +77,8 @@ void main(){
  }else if(layer<7.5){ // Turf: blades in crossing layers over thatch, clover and bare soil
   h=.12;c=vec3(.40,.355,.205)*(.7+.5*mid);
   for(float i=0.;i<9.;i++){float a=i*2.39+.8*(F(p+.1*i,5.,3.)-.5),n=30.+7.*mod(i,4.);vec2 d=vec2(sin(a),cos(a));vec2 cell=floor(p*n+i*3.7),f=fract(p*n+i*3.7)-.5;float own=H(mod(cell,n)+i*19.);f+=.5*(H2(mod(cell,n)+i)-.5);
-   float turn=6.283*own;vec2 e=vec2(cos(turn),sin(turn));float along=dot(f,e),side=abs(dot(f,vec2(-e.y,e.x))+.35*along*along);float blade=smoothstep(.055,.02,side*(1.+.9*max(along,0.)))*smoothstep(.5,.4,abs(along));
-   float top=.2+.075*i+.12*own+.12*along;blade*=step(h,top);vec3 g=mix(vec3(.47,.53,.26),vec3(.63,.655,.37),own);g=mixed(g,vec3(.74,.69,.45),step(.84,fract(own*9.)));c=mixed(c,g*(.62+.075*i+.35*along+.2*smoothstep(.05,.0,side)),blade);h=mix(h,top,blade);}
+   float turn=6.283*own;vec2 e=vec2(cos(turn),sin(turn));float along=dot(f,e),side=abs(dot(f,vec2(-e.y,e.x))+.35*along*along);float blade=(1.-smoothstep(.02,.055,side*(1.+.9*max(along,0.))))*(1.-smoothstep(.4,.5,abs(along)));
+   float top=.2+.075*i+.12*own+.12*along;blade*=step(h,top);vec3 g=mix(vec3(.47,.53,.26),vec3(.63,.655,.37),own);g=mixed(g,vec3(.74,.69,.45),step(.84,fract(own*9.)));c=mixed(c,g*(.62+.075*i+.35*along+.2*(1.-smoothstep(.0,.05,side))),blade);h=mix(h,top,blade);}
   c*=.86+.26*mid;
  }else if(layer<8.5){ // Silex: great polygons of basalt, closely fitted and worn round
   vec3 v=V(p+.012*vec2(mid,fine),7.,.82);float joint=smoothstep(.02,.055,v.x),dome=smoothstep(.0,.28,v.x);
@@ -116,16 +116,16 @@ void main(){
   float t=fract(v.y*7.);c=(t<.4?vec3(.62,.61,.58):t<.7?vec3(.74,.71,.64):t<.88?vec3(.52,.46,.42):vec3(.62,.49,.40))*(.82+.2*(fine-.5)+.2*dome);c=mixed(vec3(.63,.57,.46)*(.76+.4*grain),c,m);
  }else if(layer<20.5){ // Daub: clay and chopped straw, smeared by hand over rods and cracked in drying
   float hand=N(vec2(p.x*7.+2.*mid,p.y*34.),7.),lump=F(p+.3,9.,4.);vec3 v=V(p+.03*vec2(mid,fine),6.,.9),w=V(p+.02*vec2(fine,mid)+.4,15.,.9);float crack=(1.-smoothstep(.0,.02+.02*fine,v.x))*smoothstep(.35,.6,F(p+.5,5.))+.5*(1.-smoothstep(.0,.03,w.x))*smoothstep(.5,.66,F(p+.8,6.));
-  float a=6.283*H(floor(p*60.)),straw=smoothstep(.10,.03,abs(dot(fract(p*60.)-.5,vec2(cos(a),sin(a)))))*step(.55,H(floor(p*60.)+4.));h=.55+.2*(lump-.5)+.14*(hand-.5)+.12*(fine-.5)-.34*min(crack,1.)+.05*straw;
+  float a=6.283*H(floor(p*60.)),straw=(1.-smoothstep(.03,.10,abs(dot(fract(p*60.)-.5,vec2(cos(a),sin(a))))))*step(.55,H(floor(p*60.)+4.));h=.55+.2*(lump-.5)+.14*(hand-.5)+.12*(fine-.5)-.34*min(crack,1.)+.05*straw;
   c=vec3(.74,.62,.45)*(.80+.22*lump+.16*hand+.1*(fine-.5));c=mixed(c,vec3(.87,.77,.53),straw*.55);c*=1.-.45*min(crack,1.);
  }else if(layer<21.5){ // Split oak or fir shingles, three deep, silvered by the weather
   vec2 q=p*vec2(15.,7.);float r=floor(q.y);q.x+=.5*mod(r,2.);float col=floor(q.x),own=H(vec2(mod(col,15.),r)),jag=.10*(own-.5),v=fract(q.y+jag),u=fract(q.x);r=floor(q.y+jag);float gap=smoothstep(.0,.05,min(u,1.-u)),fibre=N(vec2(p.x*330.,p.y*14.+own),330.),split=smoothstep(.8,.9,N(vec2(p.x*80.+own*9.,p.y*4.),80.));
-  h=(.24+.46*(1.-v)+.16*(fibre-.5)+.1*(own-.5)-.24*split)*mix(.4,1.,gap);c=mix(vec3(.47,.42,.36),vec3(.68,.64,.57),own)*(.72+.34*fibre+.2*(1.-v));c=mixed(c,vec3(.62,.46,.30),smoothstep(.86,.95,own)*.7);c*=mix(.4,1.,gap)*mix(.5,1.,smoothstep(.98,.86,v))*(1.-.4*split);
+  h=(.24+.46*(1.-v)+.16*(fibre-.5)+.1*(own-.5)-.24*split)*mix(.4,1.,gap);c=mix(vec3(.47,.42,.36),vec3(.68,.64,.57),own)*(.72+.34*fibre+.2*(1.-v));c=mixed(c,vec3(.62,.46,.30),smoothstep(.86,.95,own)*.7);c*=mix(.4,1.,gap)*mix(.5,1.,(1.-smoothstep(.86,.98,v)))*(1.-.4*split);
  }else if(layer<22.5){ // Mortar of crushed tile, polished, with rows of white stones set in it
   float bits=F(p+.1,90.,2.);vec3 v=V(p,44.,.95);c=vec3(.60,.35,.265)*(.84+.18*mid+.12*(fine-.5));c=mixed(c,mix(vec3(.72,.48,.36),vec3(.46,.24,.19),fract(v.y*9.)),step(.55,v.y)*smoothstep(.02,.1,v.x)*.65);h=.62+.05*(bits-.5)+.04*(fine-.5);
-  vec2 g=fract(p*18.)-.5;float set=smoothstep(.115,.095,max(abs(g.x),abs(g.y)));c=mixed(c,vec3(.92,.89,.82)*(.86+.2*H(floor(p*18.))),set);h+=.05*set-.08*smoothstep(.7,.86,F(p+.6,30.,3.));
+  vec2 g=fract(p*18.)-.5;float set=(1.-smoothstep(.095,.115,max(abs(g.x),abs(g.y))));c=mixed(c,vec3(.92,.89,.82)*(.86+.2*H(floor(p*18.))),set);h+=.05*set-.08*smoothstep(.7,.86,F(p+.6,30.,3.));
  }else if(layer<23.5){ // Tuff: soft brown rock, pocked where harder stones have dropped out, scored by water
-  float swell=F(p+.05*vec2(broad),3.),bed=F(p*vec2(1.,3.),4.),score=abs(F(p+.05*vec2(mid),5.,4.)-.5);vec3 v=V(p+.01*vec2(fine),18.,.95);float pock=step(.68,v.y)*smoothstep(.34,.1,v.z),lump=step(v.y,.22)*smoothstep(.3,.12,v.z),bare=smoothstep(.42,.58,swell);
+  float swell=F(p+.05*vec2(broad),3.),bed=F(p*vec2(1.,3.),4.),score=abs(F(p+.05*vec2(mid),5.,4.)-.5);vec3 v=V(p+.01*vec2(fine),18.,.95);float pock=step(.68,v.y)*(1.-smoothstep(.1,.34,v.z)),lump=step(v.y,.22)*(1.-smoothstep(.12,.3,v.z)),bare=smoothstep(.42,.58,swell);
   h=.24+.36*bare+.26*(bed-.5)+.14*(fine-.5)-.2*pock+.12*lump-.2*(1.-smoothstep(.0,.04,score));c=mix(vec3(.60,.49,.34),vec3(.74,.62,.44),bed)*(.8+.24*mid+.14*(fine-.5));c=mixed(vec3(.58,.49,.35)*(.8+.3*grain),c,bare);c=mixed(c,vec3(.36,.32,.28),lump*.7);c*=1.-.35*pock;
  }else{ // Slaty rock standing on edge: thin leaves, broken steps and splinters in the soil
   vec2 q=vec2(p.x+.04*(F(p+.4,4.)-.5),p.y+.10*(F(p+.7,3.)-.5));float leaf=N(vec2(q.x*5.,q.y*70.),5.),plate=N(vec2(q.x*3.,q.y*18.),3.),brk=abs(F(p*vec2(3.,1.)+.2,6.,3.)-.5),bare=smoothstep(.46,.62,F(p+.15,4.)*.7+.3*plate);
@@ -135,11 +135,16 @@ void main(){
  gl_FragColor=vec4(clamp(c,0.,1.),clamp(h,0.,1.));
 }`;
 
-/** Paints every layer once into an array texture on this renderer; `size` is the side of each square in pixels. */
+/** An array texture on this renderer with every layer painted once; `size` is the side of each square in pixels. */
 export function forgeSurfaces(renderer, size) {
   const layers = Object.keys(SURFACES).length;
   const target = new THREE.WebGLArrayRenderTarget(size, size, layers, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping });
   target.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  paintSurfaces(renderer, target); return target;
+}
+/** Paints the layers of `target`. They exist on the chip alone: one that was taken away and given back has to paint them anew. */
+export function paintSurfaces(renderer, target) {
+  const layers = target.depth;
   const material = new THREE.ShaderMaterial({ uniforms: { layer: { value: 0 } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: bake });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material), view = new THREE.Camera(), scene = new THREE.Scene(), before = renderer.getRenderTarget();
   quad.frustumCulled = false; scene.add(quad);
@@ -150,7 +155,6 @@ export function forgeSurfaces(renderer, size) {
     renderer.setRenderTarget(target, i); renderer.render(scene, view);
   }
   renderer.setRenderTarget(before); quad.geometry.dispose(); material.dispose();
-  return target;
 }
 
 // Each piece is mapped in its own measure: the surface runs over it in metres however its shape was stretched, stays with
@@ -277,16 +281,16 @@ flat varying vec2 fgSkin;flat varying vec3 fgLife;varying vec3 fgPlace,fgFace;fl
  if(layer==0&&role>.5){
   // Paint bleaches and streaks; the coat comes away first at the foot, where the damp is, and round the edges of old falls.
   float streak=texture(forge,vec3(flatly.x*4.1+fgLife.z,flatly.y*.23,4.)).a,grey=dot(c,vec3(.35,.5,.15));c=mix(c,vec3(grey)*vec3(1.04,1.,.92),worn*.34);c*=1.-worn*.34*smoothstep(.45,.8,streak);
-  float loose=worn*(.24+.42*worn)+.26*worn*smoothstep(.16,.02,high)+.10*(blot-.5)*worn,gone=smoothstep(-.012,.012,loose-blot*.86-.06*(s.a-.5));
+  float loose=worn*(.24+.42*worn)+.26*worn*(1.-smoothstep(.02,.16,high))+.10*(blot-.5)*worn,gone=smoothstep(-.012,.012,loose-blot*.86-.06*(s.a-.5));
   if(gone>.0){vec2 k=flatly*forgeScales[int(houseCore)]+fgLife.z*3.;vec4 q=texture(forge,vec3(k,houseCore));float qu=texture(forge,vec3(k+vec2(e,0.),houseCore)).a,qv=texture(forge,vec3(k+vec2(0.,e),houseCore)).a;
    float lip=smoothstep(.0,.05,loose-blot*.86);c=mix(c,q.rgb*q.rgb*mix(.6,1.1,q.a)*wallTint*mix(.55,.96,lip),gone);bend=mix(bend,forgeReliefs[int(houseCore)]*((qu-q.a)*U+(qv-q.a)*W),gone);}
  }
  // Lichen and moss on old tiles where the air is damp, dust where it is dry; here and there a new tile.
- if((clay||layer==12||layer==21)&&high>.18){float up=smoothstep(.2,.75,fgFace.y),moss=smoothstep(.62,.30,blot+.25*(1.-s.a)-.25*worn)*worn*up;c=mix(c,vec3(.17,.19,.075)*(.6+.8*s.a),moss*houseDamp);c=mix(c,vec3(.52,.47,.36),worn*.34*(1.-houseDamp)*up*smoothstep(.4,.7,blot));
+ if((clay||layer==12||layer==21)&&high>.18){float up=smoothstep(.2,.75,fgFace.y),moss=(1.-smoothstep(.30,.62,blot+.25*(1.-s.a)-.25*worn))*worn*up;c=mix(c,vec3(.17,.19,.075)*(.6+.8*s.a),moss*houseDamp);c=mix(c,vec3(.52,.47,.36),worn*.34*(1.-houseDamp)*up*smoothstep(.4,.7,blot));
   if(clay){float own=fract(sin(dot(floor(flatly*vec2(21.,19.)),vec2(12.7,78.2))+fgLife.z*91.)*4375.5);c*=mix(1.,.72+.5*own,.35+.5*worn);c=mix(c,vec3(.62,.27,.15)*stuff*1.5,step(1.-.09*worn,own));}else c=mix(c,vec3(dot(c,vec3(.4,.4,.2)))*vec3(.98,.96,.9),worn*.75);}
  if(layer==4||layer==13)c=mix(c,vec3(dot(c,vec3(.4,.45,.15)))*1.12,.2+.5*worn);
  // Damp rises from the ground, and rain throws the soil of the street against the wall.
- float foot=smoothstep(.09,.0,high+.03*(s.a-.5)),splash=smoothstep(.052,.0,high+.05*(blot-.5));if(built){c*=mix(vec3(1.),vec3(.74,.70,.60),foot*(.5+.6*worn));c=mix(c,houseSoil*houseSoil*(.7+.5*s.a),splash*(.35+.4*worn));}
+ float foot=(1.-smoothstep(.0,.09,high+.03*(s.a-.5))),splash=(1.-smoothstep(.0,.052,high+.05*(blot-.5)));if(built){c*=mix(vec3(1.),vec3(.74,.70,.60),foot*(.5+.6*worn));c=mix(c,houseSoil*houseSoil*(.7+.5*s.a),splash*(.35+.4*worn));}
  diffuseColor.rgb*=c;fgNormal=normalize(fgFrame*(fgFace-bend));
 }`).replace('#include <color_fragment>', '').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=gl_FrontFacing?fgNormal:-fgNormal;')}`;
   };

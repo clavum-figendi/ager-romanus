@@ -1,7 +1,7 @@
 // The open-air stage of the great scenes: a sky with a sun in it, the light it throws, the country round about, and the
 // means to put up buildings and plant trees in it after the manner of the place. Nothing here knows the rules of a race or a speech.
 import * as THREE from 'three';
-import { SURFACES, forgeSurfaces } from '../forge.js';
+import { SURFACES, forgeSurfaces, paintSurfaces } from '../forge.js';
 import { houseSurface, houseOf, madeOf } from '../domus.js';
 import { waysOf, dwelling, placeColours, life } from '../building-ways.js';
 import { lookFor, localTrees, treeFor, DEFAULT_LOOK } from '../place-look.js';
@@ -48,7 +48,7 @@ function finisher(renderer, camera, toSun, light) {
        vec3 n=normalize(cross(dFdx(p),dFdy(p)));float spin=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,reach=min(.85,far*.12),dark=0.;
        float scale=project[1][1]*reach/far*.5;
        for(int i=0;i<14;i++){float k=(float(i)+.5)/14.,a=spin+float(i)*2.39996;vec2 q=st+vec2(cos(a)*grain.x/grain.y,sin(a))*scale*sqrt(k);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue;
-        vec3 v=place(q)-p;float l=length(v);dark+=max(0.,dot(n,v)/(l+1e-4)-.14)*smoothstep(reach*2.2,reach*.4,l);}
+        vec3 v=place(q)-p;float l=length(v);dark+=max(0.,dot(n,v)/(l+1e-4)-.14)*(1.-smoothstep(reach*.4,reach*2.2,l));}
        dark=dark/14.;dark-=dFdx(dark)*(mod(floor(gl_FragCoord.x),2.)-.5);dark-=dFdy(dark)*(mod(floor(gl_FragCoord.y),2.)-.5);
        c*=mix(vec3(1.),vec3(.30,.27,.30),clamp(dark*2.6,0.,1.)*(1.-smoothstep(120.,240.,far)));
       }
@@ -85,7 +85,7 @@ export function openStage(canvas, light, quality, place = {}) {
      void main(){vec3 v=normalize(d);float h=max(v.y,0.),s=max(dot(v,sun),0.);
       vec3 mid=mix(high,vec3(.62,.78,.92),.62),c=mix(low,mid,smoothstep(0.,.2,h));c=mix(c,high,smoothstep(.1,.85,h));c=mix(c,glow*1.15,pow(s,5.)*pow(1.-h,3.)*.7);c+=glow*(pow(s,60.)*.35+pow(s,1400.)*7.);
       vec2 q=v.xz/(h+.16)*1.25+vec2(time*.004,0.);float n=fbm(q+fbm(q*1.7)*.6),k=smoothstep(.44,.68,n)*smoothstep(.015,.16,h);
-      float lit=smoothstep(.3,-.25,fbm(q+sun.xz*.22+fbm(q*1.7)*.6)-n);
+      float lit=(1.-smoothstep(-.25,.3,fbm(q+sun.xz*.22+fbm(q*1.7)*.6)-n));
       c=mix(c,mix(low*.72+high*.1,vec3(1.18,1.1,.98),lit)+glow*pow(s,10.)*.35,k*.86);
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
@@ -94,14 +94,12 @@ export function openStage(canvas, light, quality, place = {}) {
   sky.renderOrder = -1;
   scene.add(sky);
   // The sky lights what the sun does not reach.
-  const maker = new THREE.PMREMGenerator(renderer), dome = new THREE.Scene(), copy = new THREE.Mesh(sky.geometry, sky.material), floor = new THREE.Mesh(new THREE.CircleGeometry(800, 24).rotateX(-Math.PI / 2).translate(0, -20, 0), new THREE.MeshBasicMaterial({ color: light.ground }));
-  dome.add(copy, floor);
-  const mapping = renderer.toneMapping;
-  renderer.toneMapping = THREE.NoToneMapping;
-  const ambient = maker.fromScene(dome, 0, .1, 1000);
-  renderer.toneMapping = mapping;
-  scene.environment = ambient.texture; scene.environmentIntensity = light.fill;
-  floor.geometry.dispose(); floor.material.dispose(); maker.dispose();
+  const skylight = () => {
+    const maker = new THREE.PMREMGenerator(renderer), dome = new THREE.Scene(), copy = new THREE.Mesh(sky.geometry, sky.material), floor = new THREE.Mesh(new THREE.CircleGeometry(800, 24).rotateX(-Math.PI / 2).translate(0, -20, 0), new THREE.MeshBasicMaterial({ color: light.ground })), mapping = renderer.toneMapping;
+    dome.add(copy, floor); renderer.toneMapping = THREE.NoToneMapping; const drawn = maker.fromScene(dome, 0, .1, 1000); renderer.toneMapping = mapping;
+    scene.environment = drawn.texture; floor.geometry.dispose(); floor.material.dispose(); maker.dispose(); return drawn;
+  };
+  let ambient = skylight(); scene.environmentIntensity = light.fill;
   const sun = new THREE.DirectionalLight(light.colour, light.power), size = [1024, 2048, 3072][quality], reach = 34;
   sun.castShadow = true; sun.shadow.mapSize.set(size, size); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; sun.shadow.radius = 2.5;
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 190 });
@@ -110,6 +108,8 @@ export function openStage(canvas, light, quality, place = {}) {
   const forge = forgeSurfaces(renderer, [256, 512, 1024][quality]), ways = waysOf(place.geography), look = lookFor(place.geography), leaves = [leafMaterial(), leafMaterial(true)];
   const fabric = houseSurface({ value: forge.texture }, placeColours(place.geography, look)); fabric.side = THREE.DoubleSide;
   let finish = quality ? finisher(renderer, camera, toSun, light) : null;
+  // A phone that took the chip away and gave it back has lost what was painted on it.
+  canvas.addEventListener('webglcontextrestored', () => { ambient = skylight(); paintSurfaces(renderer, forge); });
   const stage = {
     forge: { value: forge.texture }, ways, look, manner: place.manner ?? mannersOf({ geography: place.geography }),
     /** Puts up copies of a shape made with the builder's tools: [matrix, life]. Metres; `far` ones do with the plain twin. */
@@ -215,7 +215,7 @@ export function country(stage, { relief = .4, sea = false, plain = false }, ligh
     s.uniforms.forge = stage.forge; s.vertexShader = 'varying vec3 far;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfar=position;');
     // Woods in the folds, hedges between the fields, and bare rock where it is steep.
     s.fragmentShader = noise + plies + 'varying vec3 far;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      float grove=smoothstep(.5,.6,fbm(far.xz*.021+far.y*.02)+${(look.relief.wood * .05 - .02).toFixed(3)});Ply rough=${lay('grass', 'far.xz*.11+far.y*.05')},crag=${lay(stage.ways.rock, 'vec2(far.x+far.z,far.y*1.6)*.13')};float steep=smoothstep(.93,.74,abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y));
+      float grove=smoothstep(.5,.6,fbm(far.xz*.021+far.y*.02)+${(look.relief.wood * .05 - .02).toFixed(3)});Ply rough=${lay('grass', 'far.xz*.11+far.y*.05')},crag=${lay(stage.ways.rock, 'vec2(far.x+far.z,far.y*1.6)*.13')};float steep=(1.-smoothstep(.74,.93,abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)));
       diffuseColor.rgb*=mix(rough.tone,crag.tone,steep)*(.8+.4*fbm(far.xz*.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.075,.028)*(.6+.9*vn(far.xz*.45)),grove*.8*(1.-steep)*step(-.1,far.y));`);
   } })));
   if (sea) scene.add(new THREE.Mesh(new THREE.RingGeometry(inner + 26, 890, 96, 1).rotateX(-Math.PI / 2).translate(0, -.9, 0), new THREE.MeshStandardMaterial({ color: new THREE.Color('#2f6f8c').multiply(new THREE.Color(...look.sea)), roughness: .24, metalness: .1, onBeforeCompile: s => {
@@ -256,7 +256,7 @@ export function paved({ forge, ways, look }, x, z, half, deep, grown = false) {
      vec3 slab(vec2 p,out vec2 lean){float row=floor(p.y/.92);vec2 q=vec2(p.x+h21(vec2(row,3.))*2.3,p.y);float w=1.15+.5*h21(vec2(row,9.));vec2 id=vec2(floor(q.x/w),row),f=vec2(fract(q.x/w)*w,fract(p.y/.92)*.92);
       float e=min(min(f.x,w-f.x),min(f.y,.92-f.y))+(vn(p*7.)-.5)*.03;lean=(vec2(h21(id),h21(id+7.))-.5)*.09;return vec3(smoothstep(.004,.034,e),h21(id+1.),e);}\n` +
       s.fragmentShader.replace('#include <map_fragment>', `
-      vec2 lean;vec3 k=slab(g.xz,lean);float far=smoothstep(12.,60.,length(vViewPosition)),in_=smoothstep(1.5,-1.5,max(abs(g.x-(${x.toFixed(1)}))-${half.toFixed(1)},abs(g.z-(${z.toFixed(1)}))-${deep.toFixed(1)})+(vn(g.xz*.8)-.5)*2.);
+      vec2 lean;vec3 k=slab(g.xz,lean);float far=smoothstep(12.,60.,length(vViewPosition)),in_=(1.-smoothstep(-1.5,1.5,max(abs(g.x-(${x.toFixed(1)}))-${half.toFixed(1)},abs(g.z-(${z.toFixed(1)}))-${deep.toFixed(1)})+(vn(g.xz*.8)-.5)*2.));
       vec3 stone=mix(vec3(.40,.33,.235),vec3(.52,.45,.345),k.y)*(.75+.42*fbm(g.xz*2.3))*(.9+.2*vn(g.xz*31.));Ply dressed=${lay('hewn', 'g.xz+k.y*7.')},pebbles=${lay('cobble', 'g.xz')},trod=${lay('earth', 'g.xz*.9')};
       stone=stone*${vec(cut)}*dressed.tone;stone=mix(vec3(.17,.135,.085)*${vec(soil)}*trod.tone,stone,mix(k.x,.88,far));vec2 lie=mix(trod.slope,dressed.slope*.8,k.x);${cobbled ? 'stone=vec3(.36,.33,.28)*pebbles.tone;lie=pebbles.slope;k=vec3(1.);lean=vec2(0.);' : ''}
       vec3 earth=mix(vec3(.33,.235,.13),vec3(.5,.38,.23),fbm(g.xz*.6)*1.1)*(.8+.4*vn(g.xz*9.))*${vec(soil)}*trod.tone;lie=mix(trod.slope,lie,in_);${grown ? `Ply sod=${lay('grass', 'g.xz')};float bare=smoothstep(.55,.75,fbm(g.xz*.09)+.25*exp(-abs(g.z)*.12));earth=mix(mix(vec3(.17,.2,.06),vec3(.36,.31,.12),smoothstep(.25,.7,fbm(g.xz*.13)+.2*vn(g.xz*3.)))*${vec(turf)}*sod.tone,earth,bare);lie=mix(mix(sod.slope,trod.slope,bare),lie,in_);` : ''}
@@ -278,7 +278,7 @@ export class Dust {
       vertexShader: `attribute vec4 place;attribute vec2 look;varying vec2 q;varying vec2 l;
        void main(){q=position.xy*2.;l=look;float c=cos(look.y),s=sin(look.y);vec4 v=modelViewMatrix*vec4(place.xyz,1.);v.xy+=mat2(c,s,-s,c)*position.xy*place.w;gl_Position=projectionMatrix*v;}`,
       fragmentShader: `${noise}varying vec2 q;varying vec2 l;uniform vec3 tint;
-       void main(){float r=length(q),a=smoothstep(1.,.15,r)*(.35+.9*fbm(q*1.6+l.y*7.))*l.x;if(a<.004)discard;gl_FragColor=vec4(tint*(.86+.3*q.y*.4),a);
+       void main(){float r=length(q),a=(1.-smoothstep(.15,1.,r))*(.35+.9*fbm(q*1.6+l.y*7.))*l.x;if(a<.004)discard;gl_FragColor=vec4(tint*(.86+.3*q.y*.4),a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
        }` }));

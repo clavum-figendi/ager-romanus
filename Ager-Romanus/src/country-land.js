@@ -145,7 +145,7 @@ function roadMesh(lines, land, tone) {
   } }
   if (!index.length) return null; const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); geometry.setAttribute('along', new THREE.Float32BufferAttribute(along, 2)); geometry.setIndex(index); geometry.computeVertexNormals();
   const material = new THREE.MeshLambertMaterial({ color: new THREE.Color(...tone.map(c => (c * 1.12) ** 2.1)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide });
-  material.onBeforeCompile = s => { s.vertexShader = `attribute vec2 along;varying vec2 vAlong;\n${s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong=along;')}`; s.fragmentShader = `varying vec2 vAlong;\n${s.fragmentShader.replace('#include <map_fragment>', 'float across=abs(vAlong.x);diffuseColor.rgb*=1.-.22*smoothstep(.14,.0,abs(across-.45));diffuseColor.a*=1.-smoothstep(.62,1.,across+.12*sin(vAlong.y*5.3)*sin(vAlong.y*1.7));')}`; };
+  material.onBeforeCompile = s => { s.vertexShader = `attribute vec2 along;varying vec2 vAlong;\n${s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong=along;')}`; s.fragmentShader = `varying vec2 vAlong;\n${s.fragmentShader.replace('#include <map_fragment>', 'float across=abs(vAlong.x);diffuseColor.rgb*=1.-.22*(1.-smoothstep(.0,.14,abs(across-.45)));diffuseColor.a*=1.-smoothstep(.62,1.,across+.12*sin(vAlong.y*5.3)*sin(vAlong.y*1.7));')}`; };
   const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/roads'; mesh.renderOrder = 1; mesh.frustumCulled = false; mesh.receiveShadow = true; return mesh;
 }
 

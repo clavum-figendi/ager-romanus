@@ -19,6 +19,8 @@ export const faceHTML = (id, name, size = '') => `<span class="face ${size}" dat
 function open() {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = SIZE;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(20, 1, .05, 6);
+  // The next likeness is drawn on another chip if this one is taken away.
+  canvas.addEventListener('webglcontextlost', () => { if (studio?.canvas === canvas) studio = null; });
   renderer.setPixelRatio(1); renderer.setSize(SIZE, SIZE, false); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
   scene.background = new THREE.Color('#b9a988'); const sun = new THREE.DirectionalLight('#fff0d8', 2.6); sun.position.set(-1.4, 2.6, 2.2); scene.add(sun, new THREE.HemisphereLight('#e8e2d2', '#6d5a44', 1.5));
   return { canvas, renderer, scene, camera, sheets: [faceMap(), sheetMap(STREET_MEDIA.portraits)] };
@@ -38,18 +40,19 @@ async function finish(renderer) {
   } finally { gl.deleteSync(fence); }
 }
 async function likeness(seed, world, looks) {
-  const { canvas, renderer, scene, camera } = studio, figures = createFigures(scene, seed, world, true);
+  const own = studio, { canvas, renderer, scene, camera } = own, figures = createFigures(scene, seed, world, true);
   figures.set([{ ...looks, pose: 'stand', act: 'idle', x: 0, z: 0, turn: .22, label: '', text: '' }]);
   figures.update(1.1, .01, null); const tall = scene.children.at(-1).scale.y;
   camera.position.set(.05, 1.655 * tall, 1.15 * tall); camera.lookAt(0, 1.628 * tall, 0);
   try {
-    if (!studio.linked) {
+    if (!own.linked) {
       await renderer.compileAsync(scene, camera);
       await finish(renderer);
-      studio.linked = true;
+      own.linked = true;
     }
     renderer.render(scene, camera);
     await finish(renderer);
+    if (studio !== own) throw new Error('Portrait unavailable');
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .86));
     if (!blob) throw new Error('Portrait unavailable');
     return URL.createObjectURL(blob);
@@ -59,10 +62,10 @@ async function work() {
   if (drawing) return; drawing = true;
   try {
     while (!available()) await new Promise(resolve => setTimeout(resolve, 48));
-    studio ??= open(); await Promise.all(studio.sheets.map(painted));
     while (queue.length) {
       const { el, key, draw } = queue.shift(); if (!el.isConnected) continue;
       if (!kept.has(key)) {
+        studio ??= open(); await Promise.all(studio.sheets.map(painted));
         const url = await draw();
         if (kept.size >= 256) {
           const oldest = kept.keys().next().value;
