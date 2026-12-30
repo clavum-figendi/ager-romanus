@@ -536,13 +536,13 @@ var ge = { type: "object", additionalProperties: false, properties: { cite: { ty
 var W = new RegExp("^[a-z][a-z0-9-]{1,47}$", "u");
 var ve = new RegExp("^https?://", "u");
 var C = le().default;
-var oe = { type: "object", additionalProperties: false, properties: { id: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, scenario: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, startBCE: { type: "integer", minimum: 1, maximum: 509 }, status: { enum: ["latin-colony", "roman-colony", "municipium", "allied-town", "command-post", "provincial-city", "rome", "founding", "citizen-association"] }, summary: { type: "string", minLength: 1, maxLength: 300 }, offices: { type: "object", minProperties: 1, propertyNames: { $ref: "#/$defs/id" }, additionalProperties: { $ref: "#/$defs/office" } }, bodies: { type: "object", propertyNames: { $ref: "#/$defs/id" }, additionalProperties: { $ref: "#/$defs/body" } }, affairs: { $ref: "#/$defs/affairs" }, phases: { type: "object", minProperties: 1, propertyNames: { $ref: "#/$defs/id" }, additionalProperties: { $ref: "#/$defs/phase" } }, firstPhase: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, transitions: { type: "array", maxItems: 24, items: { $ref: "#/$defs/transition" } }, duties: { type: "array", maxItems: 12, items: { $ref: "#/$defs/duty" } }, player: { type: "object", additionalProperties: false, properties: { office: { type: ["string", "null"], pattern: "^[a-z][a-z0-9-]{1,47}$" }, role: { type: "string", minLength: 1, maxLength: 120 }, evidence: { $ref: "#/$defs/evidence" } }, required: ["office", "role", "evidence"] }, people: { type: "array", minItems: 1, maxItems: 32, items: { $ref: "#/$defs/group" } } }, required: ["id", "scenario", "startBCE", "status", "summary", "offices", "bodies", "affairs", "phases", "firstPhase", "transitions", "duties", "player", "people"] };
+var oe = { type: "object", additionalProperties: false, properties: { id: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, scenario: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, startBCE: { type: "integer", minimum: 1, maximum: 509 }, status: { enum: ["latin-colony", "roman-colony", "municipium", "allied-town", "command-post", "provincial-city", "rome", "founding", "citizen-association", "road-village"] }, summary: { type: "string", minLength: 1, maxLength: 300 }, offices: { type: "object", minProperties: 1, propertyNames: { $ref: "#/$defs/id" }, additionalProperties: { $ref: "#/$defs/office" } }, bodies: { type: "object", propertyNames: { $ref: "#/$defs/id" }, additionalProperties: { $ref: "#/$defs/body" } }, affairs: { $ref: "#/$defs/affairs" }, phases: { type: "object", minProperties: 1, propertyNames: { $ref: "#/$defs/id" }, additionalProperties: { $ref: "#/$defs/phase" } }, firstPhase: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, transitions: { type: "array", maxItems: 24, items: { $ref: "#/$defs/transition" } }, duties: { type: "array", maxItems: 12, items: { $ref: "#/$defs/duty" } }, player: { type: "object", additionalProperties: false, properties: { office: { type: ["string", "null"], pattern: "^[a-z][a-z0-9-]{1,47}$" }, role: { type: "string", minLength: 1, maxLength: 120 }, evidence: { $ref: "#/$defs/evidence" } }, required: ["office", "role", "evidence"] }, people: { type: "array", minItems: 1, maxItems: 32, items: { $ref: "#/$defs/group" } } }, required: ["id", "scenario", "startBCE", "status", "summary", "offices", "bodies", "affairs", "phases", "firstPhase", "transitions", "duties", "player", "people"] };
 var me = Object.prototype.hasOwnProperty;
 var ye = { type: "object", additionalProperties: false, properties: { title: { $ref: "#/$defs/title" }, seats: { type: "integer", minimum: 1, maximum: 12 }, term: { $ref: "#/$defs/term" }, filledBy: { enum: ["election", "appointment", "co-option", "founder", "hire", "meeting"] }, chosenBy: { type: "array", items: { $ref: "#/$defs/id" }, minItems: 1, maxItems: 12, uniqueItems: true }, requires: { type: "array", items: { $ref: "#/$defs/id" }, minItems: 0, maxItems: 12, uniqueItems: true }, playable: { type: "boolean" }, decides: { type: "boolean", description: "false for attendants, who only carry out." }, evidence: { $ref: "#/$defs/evidence" } }, required: ["title", "seats", "term", "filledBy", "chosenBy", "requires", "playable", "decides", "evidence"] };
 var ke = { description: "text is null when the evidence disagrees; the interface then shows generic.", type: "object", additionalProperties: false, properties: { text: { type: ["string", "null"], maxLength: 80 }, generic: { type: "string", minLength: 1, maxLength: 80 }, candidates: { type: "array", items: { type: "string", minLength: 1, maxLength: 60 }, maxItems: 6 } }, required: ["text", "generic", "candidates"], if: { properties: { text: { type: "null" } } }, then: { properties: { candidates: { minItems: 1 } } } };
 var re = ce().default;
 var be = { type: "object", additionalProperties: false, properties: { label: { enum: ["attested", "inferred", "invented"] }, sources: { type: "array", items: { $ref: "#/$defs/id" }, minItems: 0, maxItems: 12, uniqueItems: true }, from: { $ref: "#/$defs/lender" }, attests: { type: "string", minLength: 1, maxLength: 200, description: "What the sources do say, where the rest of the entry is worked out or made up. The note then tells how." }, note: { type: "string", minLength: 1, maxLength: 400 }, disputed: { type: "boolean" } }, required: ["label"], allOf: [{ if: { properties: { label: { const: "attested" } } }, then: { required: ["sources"], properties: { sources: { minItems: 1 } }, not: { required: ["from"] } } }, { if: { properties: { label: { const: "inferred" } } }, then: { required: ["from"] } }, { if: { properties: { label: { const: "invented" } } }, then: { required: ["note"], not: { required: ["from"] } } }, { if: { required: ["disputed"], properties: { disputed: { const: true } } }, then: { required: ["note"] } }] };
-var he = { type: "object", additionalProperties: false, properties: { basis: { enum: ["same-town", "sister", "general"] }, town: { type: "string", minLength: 1, maxLength: 80 }, status: { enum: ["latin-colony", "roman-colony", "municipium", "allied-town", "command-post", "provincial-city", "rome", "founding", "citizen-association"] }, yearBCE: { type: "integer", minimum: 1, maximum: 509 }, why: { type: "string", minLength: 1, maxLength: 400 } }, required: ["basis", "town", "status", "yearBCE"], if: { properties: { basis: { const: "general" } } }, then: { required: ["why"] } };
+var he = { type: "object", additionalProperties: false, properties: { basis: { enum: ["same-town", "sister", "general"] }, town: { type: "string", minLength: 1, maxLength: 80 }, status: { enum: ["latin-colony", "roman-colony", "municipium", "allied-town", "command-post", "provincial-city", "rome", "founding", "citizen-association", "road-village"] }, yearBCE: { type: "integer", minimum: 1, maximum: 509 }, why: { type: "string", minLength: 1, maxLength: 400 } }, required: ["basis", "town", "status", "yearBCE"], if: { properties: { basis: { const: "general" } } }, then: { required: ["why"] } };
 function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
   let r = null, e2 = 0, z = w.evaluated;
   z.dynamicProps && (z.props = void 0), z.dynamicItems && (z.items = void 0);
@@ -759,7 +759,7 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                       if (P2) {
                         if (n2.status !== void 0) {
                           let l = n2.status, g = e2;
-                          if (!(l === "latin-colony" || l === "roman-colony" || l === "municipium" || l === "allied-town" || l === "command-post" || l === "provincial-city" || l === "rome" || l === "founding" || l === "citizen-association")) return w.errors = [{ instancePath: s + "/from/status", schemaPath: "#/$defs/lender/properties/status/enum", keyword: "enum", params: { allowedValues: he.properties.status.enum }, message: "must be equal to one of the allowed values" }], false;
+                          if (!(l === "latin-colony" || l === "roman-colony" || l === "municipium" || l === "allied-town" || l === "command-post" || l === "provincial-city" || l === "rome" || l === "founding" || l === "citizen-association" || l === "road-village")) return w.errors = [{ instancePath: s + "/from/status", schemaPath: "#/$defs/lender/properties/status/enum", keyword: "enum", params: { allowedValues: he.properties.status.enum }, message: "must be equal to one of the allowed values" }], false;
                           var P2 = g === e2;
                         } else var P2 = true;
                         if (P2) {
@@ -2090,7 +2090,7 @@ function E(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
             if (i) {
               if (t.status !== void 0) {
                 let m = t.status, a = e2;
-                if (!(m === "latin-colony" || m === "roman-colony" || m === "municipium" || m === "allied-town" || m === "command-post" || m === "provincial-city" || m === "rome" || m === "founding" || m === "citizen-association")) return E.errors = [{ instancePath: s + "/status", schemaPath: "#/properties/status/enum", keyword: "enum", params: { allowedValues: oe.properties.status.enum }, message: "must be equal to one of the allowed values" }], false;
+                if (!(m === "latin-colony" || m === "roman-colony" || m === "municipium" || m === "allied-town" || m === "command-post" || m === "provincial-city" || m === "rome" || m === "founding" || m === "citizen-association" || m === "road-village")) return E.errors = [{ instancePath: s + "/status", schemaPath: "#/properties/status/enum", keyword: "enum", params: { allowedValues: oe.properties.status.enum }, message: "must be equal to one of the allowed values" }], false;
                 var i = a === e2;
               } else var i = true;
               if (i) {
@@ -2453,7 +2453,9 @@ var tally = (value, plural2) => `${value} ${String(value) === "1" ? singular(plu
 var NOUNS = "coins|days|years|months|weeks|hours|tenants|families|houses|homes|households|people|residents|men|women|children|parcels|plots|votes|friends|estates|farms|loads|measures|settlers|jars|carts|works|matters|letters|parts|raids|ships|mules|citizens|soldiers|colonists|captives|offices|iugera|miles|towns|villages|wells|cisterns|reports|orders|gifts|debts|slaves|workers|hands|boats|barrels|sacks|temples|towers|gates|fires|herds|animals|horses|fields|holdings|crews|posts|contracts|bids|neighbours|warships|merchantmen|colonies|enemies|officers|clients|members|sons|daughters|steps|points|units|batches|goods|cohorts|bands|legions|councillors|prisoners|bodies|storeys|proposals|decrees|promises|entries|sources";
 var WRONG = new RegExp(`(?<![\\d.,\u2013:/%-]|\\w)1((?:[ \\u00a0]|</?\\w[^>]*>)+)((?:(?:more|new|public|private|free|working|other|armed|leading|Roman|poor|good|fit|young|old) )?)(${NOUNS})\\b( (?:are|have|were|live|eat|stand|lie|wait|go|come))?`, "g");
 var VERB = { are: "is", have: "has", were: "was", go: "goes" };
-var agree = (text6) => text6.includes("1") ? text6.replace(WRONG, (_, gap, adjective, noun, verb = "") => `1${gap}${adjective}${singular(noun)}${verb && ` ${VERB[verb.slice(1)] ?? `${verb.slice(1)}s`}`}`) : text6;
+var LONE = new RegExp(`(?<![\\d.,\u2013:/%-]|\\w)(1 (?:${NOUNS.split("|").map(singular).join("|")})(?: of(?: [a-z]+){1,2})?) (are|have|were|go)\\b`, "g");
+var THERE = new RegExp("\\b([Tt]here) (are|were) (?=1 \\p{Ll})", "gu");
+var agree = (text6) => text6.includes("1") ? text6.replace(WRONG, (_, gap, adjective, noun, verb = "") => `1${gap}${adjective}${singular(noun)}${verb && ` ${VERB[verb.slice(1)] ?? `${verb.slice(1)}s`}`}`).replace(LONE, (_, one2, verb) => `${one2} ${VERB[verb]}`).replace(THERE, (_, there, verb) => `${there} ${VERB[verb]} `) : text6;
 
 // src/polity/check.js
 var AFFAIRS = Object.freeze(["spend", "works", "lease", "market", "tax", "coin", "levy", "alarm", "foreign", "justice", "capital", "elections", "census", "admission", "rites"]);
@@ -2972,6 +2974,78 @@ var constitutions_default = {
       cite: "Roman Provincial Coinage I, Buthrotum",
       url: "https://rpc.ashmus.ox.ac.uk/",
       read: "extract"
+    },
+    "pliny-equestris": {
+      cite: "Pliny, Natural History 4.106",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+4.106",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "caesar-helvetii": {
+      cite: "Caesar, Gallic War 1.5\u20138, 1.28\u201329",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Caes.+Gal.+1.28",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "suetonius-nero": {
+      cite: "Suetonius, Tiberius 4.1",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Suet.+Tib.+4",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "cicero-gaul": {
+      cite: "Cicero, Letters to Atticus 14.9.3; Letters to Friends 10.9, 10.11",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Att.+14.9",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "hls-nyon": {
+      cite: "Historical Dictionary of Switzerland, \u201CNyon (commune)\u201D and \u201CColonia Iulia Equestris\u201D",
+      url: "https://hls-dhs-dss.ch/",
+      read: "extract"
+    },
+    polla: {
+      cite: "The stone of Polla (CIL I\xB2 638 = CIL X 6950 = ILLRP 454)",
+      url: "https://it.wikipedia.org/wiki/Muranum",
+      read: "extract"
+    },
+    "appian-land": {
+      cite: "Appian, Civil Wars 1.7\u201311, 1.18\u201319",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=App.+BC+1.3.18",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "festus-vici": {
+      cite: "Festus, On the Meaning of Words, under \u201Cvici\u201D (pp. 502 and 508 Lindsay)",
+      url: "https://latin.packhum.org/",
+      read: "extract"
+    },
+    "pagus-herculaneus": {
+      cite: "Decree of a country district near Capua, 94 BCE (CIL X 3772 = ILLRP 719)",
+      url: "http://www.edr-edr.it/",
+      read: "extract"
+    },
+    furfo: {
+      cite: "Rules of the temple at the village of Furfo, 58 BCE (CIL I\xB2 756 = CIL IX 3513)",
+      url: "http://www.edr-edr.it/",
+      read: "extract"
+    },
+    "agrarian-law-111": {
+      cite: "The agrarian law of 111 BCE (CIL I\xB2 585), lines 11\u201313",
+      url: "https://droitromain.univ-grenoble-alpes.fr/",
+      read: "extract"
+    },
+    "dionysius-districts": {
+      cite: "Dionysius of Halicarnassus, Roman Antiquities 4.14\u201315",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Dion.+Hal.+Ant.+Rom.+4.15",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
+    },
+    "cicero-tullius": {
+      cite: "Cicero, For Tullius 7\u201322",
+      url: "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Tul.",
+      read: "opened",
+      edition: "Perseus Digital Library, English translation and text"
     }
   },
   constitutions: [
@@ -18313,7 +18387,7 @@ var constitutions_default = {
       scenario: "paestum-273",
       startBCE: 216,
       status: "latin-colony",
-      summary: "After Cannae the town offers Rome its golden bowls.",
+      summary: "In the year of Cannae the town offers Rome its golden bowls.",
       offices: {
         "chief-magistrate": {
           title: {
@@ -43461,7 +43535,7 @@ var constitutions_default = {
       scenario: "copia-193",
       startBCE: 72,
       status: "municipium",
-      summary: "The army of the enslaved is coming south, and the town must decide what it will do before it arrives.",
+      summary: "The army of the enslaved has wintered in your country. It is marching north now, and will be back.",
       offices: {
         "board-of-four": {
           title: {
@@ -47105,6 +47179,1852 @@ var constitutions_default = {
             ],
             attests: "More than thirty thousand people lived on the whole island.",
             note: "How many of them lived near Aleria is a guess."
+          }
+        }
+      ]
+    },
+    {
+      id: "equestris-45",
+      scenario: "equestris-45",
+      startBCE: 45,
+      status: "roman-colony",
+      summary: "Caesar\u2019s old horsemen, on land that the Helvetii burnt and were made to build again.",
+      offices: {
+        duovir: {
+          title: {
+            text: "Duovir",
+            generic: "Duovir",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [
+            "aedile"
+          ],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        aedile: {
+          title: {
+            text: "Aedile",
+            generic: "Aedile",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        prefect: {
+          title: {
+            text: "Prefect",
+            generic: "Prefect",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "duovir"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "A duovir who leaves town names a prefect to judge in his place."
+          }
+        },
+        priest: {
+          title: {
+            text: null,
+            generic: "Public priest",
+            candidates: [
+              "pontifex",
+              "augur"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "life"
+          },
+          filledBy: "co-option",
+          chosenBy: [
+            "decurions"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        clerk: {
+          title: {
+            text: "Clerk",
+            generic: "Clerk",
+            candidates: []
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "hire",
+          chosenBy: [
+            "duovir",
+            "aedile"
+          ],
+          requires: [],
+          playable: false,
+          decides: false,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "Urso gives a duovir eleven attendants and an aedile eight."
+          }
+        },
+        founders: {
+          title: {
+            text: "Founder for the dictator",
+            generic: "Founder of the colony",
+            candidates: []
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 2
+          },
+          filledBy: "founder",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "pliny-equestris",
+              "suetonius-nero",
+              "hls-nyon"
+            ],
+            from: {
+              basis: "general",
+              town: "Narbo",
+              status: "roman-colony",
+              yearBCE: 45,
+              why: "Tiberius Claudius Nero was leading colonies into Gaul for Caesar. Suetonius names Narbo and Arelate among them."
+            },
+            note: "Nobody says who led this one. The name Iulia points to Caesar; other views put the founding in 50 or as late as 44.",
+            disputed: true
+          }
+        }
+      },
+      bodies: {
+        decurions: {
+          name: "The decurions",
+          kind: "council",
+          size: 40,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "The number is invented."
+          }
+        },
+        assembly: {
+          name: "The assembly of colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        governor: {
+          name: "The governor of Gaul",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "cicero-gaul"
+            ],
+            attests: "Aurelius commanded here for Hirtius in the spring of 44, and Plancus after him.",
+            note: "Who governed in 45 is not certain."
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "suetonius-nero"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 45,
+              why: "The senate still sits, but Caesar decides who gets land."
+            }
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        works: {
+          propose: [
+            "duovir",
+            "aedile"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          limit: "Five days\u2019 labour a year from each man and three from each yoke.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        lease: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Leases run five years at most. Public land is not sold.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        market: {
+          propose: [
+            "aedile"
+          ],
+          decide: [
+            "aedile"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        tax: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions",
+            "assembly"
+          ],
+          carryOut: [
+            "aedile"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        coin: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        levy: {
+          propose: [
+            "governor"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "By decree of the decurions, for the defence of the colony\u2019s land.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "decurions"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          limit: "Envoys and patrons need a decree.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [
+            "duovir"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        capital: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "governor"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          limit: "Whoever feasts voters pays five thousand sesterces.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        census: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "duovir"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "duovir"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "duovir"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        },
+        rites: {
+          propose: [
+            "duovir",
+            "priest"
+          ],
+          decide: [
+            "decurions"
+          ],
+          carryOut: [
+            "priest",
+            "aedile"
+          ],
+          block: [],
+          limit: "The magistrates lay the year\u2019s feasts before the decurions within ten days.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The founding",
+          offices: [
+            "founders"
+          ],
+          bodies: [
+            "decurions",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            works: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Ditch, stakes and streets first.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            lease: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Plots are drawn by lot.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            market: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers without a harvest are not taxed."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Nobody strikes coin in a colony being founded."
+              }
+            },
+            levy: {
+              propose: [
+                "roman-senate"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "Boundary quarrels above all.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            capital: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            elections: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The founders name the first magistrates.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            census: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "They draw up the first roll and the first council.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            admission: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            },
+            rites: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              limit: "The furrow, the auspices and the first sacrifices.",
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "urso"
+                ],
+                from: {
+                  basis: "sister",
+                  town: "Urso",
+                  status: "roman-colony",
+                  yearBCE: 44
+                }
+              }
+            }
+          },
+          evidence: {
+            label: "inferred",
+            sources: [
+              "pliny-equestris",
+              "suetonius-nero",
+              "hls-nyon"
+            ],
+            from: {
+              basis: "general",
+              town: "Narbo",
+              status: "roman-colony",
+              yearBCE: 45,
+              why: "Tiberius Claudius Nero was leading colonies into Gaul for Caesar. Suetonius names Narbo and Arelate among them."
+            },
+            note: "Nobody says who led this one. The name Iulia points to Caesar; other views put the founding in 50 or as late as 44.",
+            disputed: true
+          }
+        },
+        settled: {
+          name: "The colony",
+          offices: [
+            "duovir",
+            "aedile",
+            "prefect",
+            "priest",
+            "clerk"
+          ],
+          bodies: [
+            "decurions",
+            "assembly",
+            "governor",
+            "roman-senate"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 1
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "When the first duoviri took office is not recorded."
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "What the governor asks",
+          owedTo: "governor",
+          terms: "Lodging, carts and men when he passes with an army.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "urso"
+            ],
+            from: {
+              basis: "sister",
+              town: "Urso",
+              status: "roman-colony",
+              yearBCE: 44
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A horseman\u2019s son among the settlers",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented, and so is its place among the settlers."
+        }
+      },
+      people: [
+        {
+          name: "Settlers in town",
+          count: 300,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Boatmen and traders in town",
+          count: 110,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Settlers on the land",
+          count: 1e3,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Helvetian farms",
+          count: 1600,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "attested",
+            sources: [
+              "caesar-helvetii"
+            ],
+            attests: "A hundred and ten thousand people went home in 58 and were told to build their villages again.",
+            note: "How many of them lived near the colony is a guess."
+          }
+        }
+      ]
+    },
+    {
+      id: "muranum-132",
+      scenario: "muranum-132",
+      startBCE: 132,
+      status: "road-village",
+      summary: "A village on a consul\u2019s new road, with two masters for the year and no charter.",
+      offices: {
+        "village-master": {
+          title: {
+            text: null,
+            generic: "Master of the village",
+            candidates: [
+              "magister vici",
+              "magister pagi"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "meeting",
+          chosenBy: [
+            "village-meeting"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus-vici",
+              "pagus-herculaneus"
+            ],
+            from: {
+              basis: "general",
+              town: "the villages of Italy",
+              status: "road-village",
+              yearBCE: 94,
+              why: "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+            },
+            note: "That Muranum had them is a guess, and so is the number."
+          }
+        }
+      },
+      bodies: {
+        "village-meeting": {
+          name: "The meeting of the village",
+          kind: "meeting",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "furfo",
+              "pagus-herculaneus"
+            ],
+            from: {
+              basis: "general",
+              town: "Furfo",
+              status: "road-village",
+              yearBCE: 58,
+              why: "At Furfo the greater part of the village may acquit or condemn a man whom its aedile has fined."
+            }
+          }
+        },
+        "land-board": {
+          name: "The board of three for the land",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "appian-land"
+            ]
+          }
+        },
+        consul: {
+          name: "A Roman consul",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "polla",
+              "appian-land"
+            ],
+            attests: "A consul built the road, and in 129 a consul was given the judging of public land."
+          }
+        },
+        praetor: {
+          name: "The praetor at Rome",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "cicero-tullius"
+            ],
+            from: {
+              basis: "general",
+              town: "the country of Thurii",
+              status: "municipium",
+              yearBCE: 71,
+              why: "A quarrel between two landowners of the country below is judged at Rome, under a praetor\u2019s edict."
+            }
+          }
+        },
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-27"
+            ]
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "village-meeting"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus-vici",
+              "pagus-herculaneus"
+            ],
+            from: {
+              basis: "general",
+              town: "the villages of Italy",
+              status: "road-village",
+              yearBCE: 94,
+              why: "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+            },
+            note: "Nothing is known of how Muranum itself was governed."
+          }
+        },
+        works: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "village-meeting"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus-vici",
+              "pagus-herculaneus"
+            ],
+            from: {
+              basis: "general",
+              town: "the villages of Italy",
+              status: "road-village",
+              yearBCE: 94,
+              why: "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+            },
+            note: "Nothing is known of how Muranum itself was governed."
+          }
+        },
+        lease: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "land-board"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "attested",
+            sources: [
+              "appian-land"
+            ],
+            attests: "The board of three had the giving and the judging of public land.",
+            note: "That the village had public land to let is a guess."
+          }
+        },
+        market: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "village-master"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus-vici",
+              "pagus-herculaneus"
+            ],
+            from: {
+              basis: "general",
+              town: "the villages of Italy",
+              status: "road-village",
+              yearBCE: 94,
+              why: "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+            },
+            note: "Festus speaks of markets held in villages that have nothing else."
+          }
+        },
+        tax: {
+          propose: [],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus-vici",
+              "pagus-herculaneus"
+            ],
+            from: {
+              basis: "general",
+              town: "the villages of Italy",
+              status: "road-village",
+              yearBCE: 94,
+              why: "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+            },
+            note: "A village without a chest of its own cannot tax."
+          }
+        },
+        coin: {
+          propose: [],
+          decide: [],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No village is known to have struck coin."
+          }
+        },
+        levy: {
+          propose: [
+            "consul"
+          ],
+          decide: [
+            "consul"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "dionysius-districts",
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the country districts of Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "The officers of each district knew every farmer by name, and brought the men together when there was a call to arms."
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "village-master"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "dionysius-districts"
+            ],
+            from: {
+              basis: "general",
+              town: "the country districts of Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "People from the fields fled to a strong place in the hills when an enemy came. The place had officers of its own."
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-29",
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "the Italian allies",
+              status: "allied-town",
+              yearBCE: 200,
+              why: "The senate settles the disputes and duties of the allies."
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "village-meeting"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [
+            "praetor"
+          ],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus-vici",
+              "pagus-herculaneus"
+            ],
+            from: {
+              basis: "general",
+              town: "the villages of Italy",
+              status: "road-village",
+              yearBCE: 94,
+              why: "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+            },
+            note: "The masters settle small quarrels, if both sides will have it. Whatever needs a judge goes to Rome."
+          }
+        },
+        capital: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Italy",
+              status: "rome",
+              yearBCE: 160,
+              why: "Murder, poisoning, plots and treason anywhere in Italy are the senate\u2019s to look into."
+            }
+          }
+        },
+        elections: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "village-meeting"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus-vici",
+              "pagus-herculaneus"
+            ],
+            from: {
+              basis: "general",
+              town: "the villages of Italy",
+              status: "road-village",
+              yearBCE: 94,
+              why: "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+            },
+            note: "Nothing is known of how Muranum itself was governed."
+          }
+        },
+        census: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "village-master"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "dionysius-districts"
+            ],
+            from: {
+              basis: "general",
+              town: "the country districts of Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "The officers of each district knew every farmer by name, and what he owned."
+            }
+          }
+        },
+        admission: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "village-meeting"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "festus-vici",
+              "pagus-herculaneus"
+            ],
+            from: {
+              basis: "general",
+              town: "the villages of Italy",
+              status: "road-village",
+              yearBCE: 94,
+              why: "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+            },
+            note: "Nothing is known of how Muranum itself was governed."
+          }
+        },
+        rites: {
+          propose: [
+            "village-master"
+          ],
+          decide: [
+            "village-meeting"
+          ],
+          carryOut: [
+            "village-master"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "pagus-herculaneus",
+              "dionysius-districts"
+            ],
+            from: {
+              basis: "general",
+              town: "the pagus Herculaneus",
+              status: "road-village",
+              yearBCE: 94,
+              why: "The masters of a country district keep its cult and give its games. The crossroads feast fell a few days after the Saturnalia."
+            }
+          }
+        }
+      },
+      phases: {
+        board: {
+          name: "The years of the land board",
+          offices: [
+            "village-master"
+          ],
+          bodies: [
+            "roman-senate",
+            "consul",
+            "praetor",
+            "land-board",
+            "village-meeting"
+          ],
+          affairs: {},
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polla",
+              "appian-land"
+            ],
+            from: {
+              basis: "general",
+              town: "the public land of Italy",
+              status: "rome",
+              yearBCE: 131,
+              why: "The board gave out public land all over Italy. The stone of Polla puts ploughmen in the place of shepherds on this road."
+            },
+            note: "That the board came as far as Muranum is a modern view, which rests on traces of survey lines nearby.",
+            disputed: true
+          }
+        },
+        village: {
+          name: "The village",
+          offices: [
+            "village-master"
+          ],
+          bodies: [
+            "roman-senate",
+            "consul",
+            "praetor",
+            "village-meeting"
+          ],
+          affairs: {
+            lease: {
+              propose: [
+                "village-master"
+              ],
+              decide: [
+                "consul"
+              ],
+              carryOut: [
+                "village-master"
+              ],
+              block: [],
+              evidence: {
+                label: "attested",
+                sources: [
+                  "appian-land"
+                ],
+                attests: "In 129 the judging of public land passed from the board of three to a consul, who left for a war.",
+                note: "That the village had public land to let is a guess."
+              }
+            }
+          },
+          evidence: {
+            label: "attested",
+            sources: [
+              "appian-land"
+            ],
+            attests: "The consul Tuditanus was given the judging and left for Illyria, and nobody brought cases to the board any more."
+          }
+        }
+      },
+      firstPhase: "board",
+      transitions: [
+        {
+          from: "board",
+          to: "village",
+          when: [
+            {
+              kind: "year",
+              yearBCE: 129
+            }
+          ],
+          keepsHolders: true,
+          recordedAroundBCE: 129,
+          evidence: {
+            label: "attested",
+            sources: [
+              "appian-land"
+            ]
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "The road in repair",
+          owedTo: "roman-senate",
+          terms: "The village clears and mends its stretch of the road, and finds beds and fodder for those who travel on Rome\u2019s business.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "agrarian-law-111"
+            ],
+            from: {
+              basis: "general",
+              town: "the roadside villagers of Italy",
+              status: "road-village",
+              yearBCE: 111,
+              why: "The law protects villagers by the roads whom the board had given public land."
+            },
+            note: "That they looked after the road in return is read from their name.",
+            disputed: true
+          }
+        },
+        {
+          name: "Soldiers for the legions",
+          owedTo: "consul",
+          terms: "Citizens answer the levy at Rome or before the magistrate sent to hold it.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "polybius-6"
+            ],
+            from: {
+              basis: "general",
+              town: "Rome",
+              status: "rome",
+              yearBCE: 160,
+              why: "The common duty of citizens."
+            }
+          }
+        }
+      ],
+      player: {
+        office: "village-master",
+        role: "One of the two masters of the village",
+        evidence: {
+          label: "invented",
+          note: "The house of Aelius is invented. The office is inferred."
+        }
+      },
+      people: [
+        {
+          name: "Villagers",
+          count: 330,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Enslaved people in the village",
+          count: 70,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Settlers on the new lots",
+          count: 420,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "attested",
+            sources: [
+              "polla"
+            ],
+            attests: "Ploughmen have taken the place of shepherds on public land.",
+            note: "That some of them lived here, and how many, is a guess."
+          }
+        },
+        {
+          name: "Lucanian farms",
+          count: 700,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "No figure survives."
+          }
+        },
+        {
+          name: "Enslaved herdsmen",
+          count: 380,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "attested",
+            sources: [
+              "polla"
+            ],
+            attests: "Shepherds have to give way to ploughmen on public land.",
+            note: "How many there were is a guess."
           }
         }
       ]
@@ -53648,7 +55568,7 @@ function canonicalHash(value) {
       n2 = units2.length - room2;
     }
   };
-  const quoted = (text6) => {
+  const quoted2 = (text6) => {
     if (text6.length + 2 > 4096 - n2) return feed(JSON.stringify(text6));
     const start2 = n2;
     block[n2++] = 34;
@@ -53668,7 +55588,7 @@ function canonicalHash(value) {
       case "boolean":
         return feed(v2 ? "true" : "false");
       case "string":
-        return quoted(v2);
+        return quoted2(v2);
       case "number":
         if (!Number.isSafeInteger(v2)) throw new Error("Authority numbers must be safe integers");
         if (v2 >= 0 && v2 < 10) return put5(48 + v2);
@@ -53694,7 +55614,7 @@ function canonicalHash(value) {
         put5(123);
         for (let i = 0; i < keys3.length; i++) {
           if (i) put5(44);
-          quoted(keys3[i]);
+          quoted2(keys3[i]);
           put5(58);
           walk(v2[keys3[i]]);
         }
@@ -53754,6 +55674,8 @@ var upper = (s) => s.replace(/^./, (x) => x.toUpperCase());
 var lower = (s) => s.replace(/^./, (x) => x.toLowerCase());
 var listed = (xs, or = "and") => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${or} ${xs.at(-1)}`;
 var counted = (q, one2, many2) => `${q.toLocaleString("en-GB")} ${q === 1 ? one2 : many2}`;
+var quoted = (text6) => /[“”]/.test(text6) ? text6 : `\u201C${text6}\u201D`;
+var settledAs = (title2, choice5) => `${title2}${/[?!]$/.test(title2) ? "" : ":"} ${choice5}`;
 
 // src/survey.js
 var landscapes = Object.freeze({ ridge: "Ridge \xB7 quarry and mine", vale: "River bend \xB7 landing and pasture", headland: "Headland \xB7 quay and woodland", plain: "Open plain \xB7 smithy and pasture" });
@@ -54015,12 +55937,16 @@ var deepFreeze = (v2) => {
   return v2;
 };
 var latin = "Latin colonial magistracy";
+var GONE = ["friendly", 0];
 var TOWNS = deepFreeze({
   "cosa-218": {
     hazards: ["tempest"],
-    eras: [{ start: 197, name: "The colony reinforced", blurb: "The war with Hannibal is won and Cosa is short of men. The senate has granted a thousand new colonists.", peoples: [["hostile", 25], ["tributary", 15]] }],
+    eras: [{ start: 197, name: "The colony reinforced", blurb: "The war with Hannibal is won, and Cosa is short of men. Two years ago the senate would not hear of new colonists. This year it will send a thousand.", peoples: [{ name: "slaves of the great estates", from: 1, where: "on the estates towards Vulci", strength: 25, stance: "truce", party: true, look: "rustic", turns: [{ on: "etruria-slaves", to: GONE }], note: "The war has filled the farms with prisoners. In 198 slaves plotted to seize Setia and Praeneste (Livy 32.26), and in 196 they rise in Etruria (33.36)." }, ["tributary", 15]] }],
     harbour: { at: [11.29, 42.41], via: ["corsica", "tyrrhenian"] },
-    peoples: [{ name: "Ligurians", from: "sea", strength: 30, stance: "hostile" }, { name: "Etruscans of the Albegna", from: 0, strength: 15, stance: "tributary", subject: true }],
+    peoples: [
+      { name: "Carthaginians", from: "sea", strength: 0, stance: "friendly", look: "libyan", turns: [{ on: "punic-war", to: ["hostile", 30] }, { on: "peace-201", to: GONE }], note: "In the first summer of the war their ships plundered the coast about Vibo, and in 217 they took a convoy off Cosa\u2019s own harbour (Livy 21.51, 22.11)." },
+      { name: "Etruscans of the Albegna", from: 0, strength: 15, stance: "tributary", subject: true }
+    ],
     town: "Cosa",
     place: "cosa",
     atlas: "cosa-arx",
@@ -54041,7 +55967,7 @@ var TOWNS = deepFreeze({
     romeDays: 5,
     fever: 1,
     herds: [60, 20, 180],
-    neighbors: ["Rusellae", "Vulci", "Graviscae", "Portus Cosanus"],
+    neighbors: ["Rusellae", "Vulci", "Tarquinii", "Portus Cosanus"],
     climate: "dry",
     initial: { treasury: 3800, grain: 3500 },
     routes: [["road", 620, 6], ["road", 680, 8], ["road", 740, 10], ["sea", 1250, 7]],
@@ -54052,7 +55978,11 @@ var TOWNS = deepFreeze({
   "fregellae-209": {
     hazards: ["quake", "flood"],
     eras: [{ start: 177, name: "Four thousand families", blurb: "Samnites and Paelignians have moved to Fregellae in their thousands, and their own towns complain at Rome that they cannot fill their levies.", peoples: [["friendly", 30], ["ally", 15], ["friendly", 20]] }],
-    peoples: [{ name: "Samnites", from: 0, strength: 40, stance: "truce" }, { name: "Volsci", from: 1, strength: 15, stance: "ally", subject: true }, { name: "Hernici", from: 2, strength: 20, stance: "friendly" }],
+    peoples: [
+      { name: "Samnites", from: 0, strength: 40, stance: "friendly", note: "The nearest of them are the Pentri, the only Samnites who stayed with Rome after Cannae (Livy 22.61)." },
+      { name: "Volsci", from: 1, strength: 15, stance: "ally", subject: true },
+      { name: "Hernici", from: 2, strength: 20, stance: "friendly" }
+    ],
     town: "Fregellae",
     place: "fregellae",
     atlas: "fregellae-plateau",
@@ -54072,7 +56002,7 @@ var TOWNS = deepFreeze({
     romeDays: 4,
     fever: 0,
     herds: [40, 30, 160],
-    neighbors: ["Aquinum", "Fabrateria Vetus", "Frusino", "Sora"],
+    neighbors: ["Aquinum", "Fabrateria", "Frusino", "Sora"],
     climate: "normal",
     initial: { treasury: 2850, grain: 4200 },
     routes: [["road", 620, 6], ["road", 680, 8], ["road", 740, 10], ["road", 800, 12]],
@@ -54082,7 +56012,7 @@ var TOWNS = deepFreeze({
   },
   "alba-fucens-303": {
     hazards: ["quake"],
-    eras: [{ start: 209, name: "The twelve colonies", blurb: "Ten years into the war with Hannibal, Alba is one of twelve Latin colonies that tell the consuls they have no more men or money to give.", peoples: [["friendly", 20], ["ally", 30], ["friendly", 25]] }, { start: 167, name: "A king in custody", blurb: "Macedon has fallen at Pydna. The senate sends King Perseus and his son to be held at Alba.", peoples: [["friendly", 15], ["ally", 30], ["ally", 25]] }, { start: 91, name: "The Italian war", blurb: "The allies have risen for the citizenship Rome refused them. The Marsi are in arms all round the lake, and Alba, a Latin colony in their midst, is about to be besieged (Livy, Periochae 72).", peoples: [["friendly", 15], ["hostile", 70], ["hostile", 40]] }],
+    eras: [{ start: 209, name: "The twelve colonies", blurb: "Ten years into the war with Hannibal, Alba is one of twelve Latin colonies that tell the consuls they have no more men or money to give.", peoples: [["friendly", 20], ["ally", 30], ["friendly", 25]] }, { start: 167, name: "A king in custody", blurb: "Macedon has fallen at Pydna. The senate sends King Perseus and his son to be held at Alba.", peoples: [["friendly", 15], ["ally", 30], ["ally", 25]] }, { start: 91, name: "The Italian war", blurb: "The allies of Rome want its citizenship, and the tribune Drusus has promised it to them. His friends among the Marsi live all round the lake. If he fails, Alba is a Latin colony in the middle of their country (Livy, Periochae 71\u201372).", peoples: [["friendly", 15], ["friendly", 70], ["friendly", 40], { name: "Paeligni", from: 1, where: "beyond the mountains to the east", at: [13.84, 42.11], strength: 50, stance: "friendly", turns: [{ on: "social-war", to: ["hostile", 50] }, { year: 88, at: 30, to: ["friendly", 40] }], note: "Corfinium is their chief town. The allies make it their capital, and call it Italica (Strabo 5.4.2)." }] }],
     town: "Alba Fucens",
     place: "alba-fucens",
     atlas: "alba-heights",
@@ -54157,11 +56087,15 @@ var TOWNS = deepFreeze({
     patron: "Gaius Junius",
     icon: "mountain",
     folk: "Aequi",
-    peoples: [{ name: "Aequi", from: 0, strength: 45, stance: "hostile" }, { name: "Marsi", from: 1, strength: 35, stance: "friendly" }, { name: "Vestini", from: 2, strength: 25, stance: "friendly" }]
+    peoples: [
+      { name: "Aequi", from: 0, strength: 45, stance: "hostile", turns: [{ on: "carsioli", to: ["friendly", 20] }], note: "The colony stands on their land. In 304 the consuls took thirty-one of their towns within fifty days (Livy 9.45)." },
+      { name: "Marsi", from: 1, where: "round the lake, about Marruvium", strength: 35, stance: "truce", turns: [{ year: 301, at: 120, to: ["friendly", 30], title: "The Marsi have their treaty again", text: "The Marsi have fought for land that was given to settlers. The dictator Marcus Valerius Maximus beat them in one battle and took Milionia, Plestina and Fresilia. Now they have their treaty again, and less land (Livy 10.3)." }, { on: "social-war", to: ["hostile", 70] }, { year: 88, at: 30, to: ["friendly", 45], title: "Quiet round the lake", text: "Gnaeus Pompeius has brought the Marsi, the Marrucini and the Vestini back under Rome (Appian, Civil Wars 1.52)." }], note: "They asked Rome for a treaty in 304, when they had seen what became of the Aequi (Livy 9.45)." },
+      { name: "Vestini", from: 1, where: "beyond the mountains to the north-east", at: [13.6, 42.3], strength: 25, stance: "friendly", turns: [{ on: "social-war", to: ["hostile", 40] }, { year: 88, at: 30, to: ["friendly", 30] }], note: "In 302 they ask Rome for its friendship and are given a treaty (Livy 10.3)." }
+    ]
   },
   "paestum-273": {
     hazards: ["quake", "flood", "locusts"],
-    eras: [{ start: 216, name: "After Cannae", blurb: "Hannibal has destroyed the army at Cannae and half the south has gone over to him. Paestum holds; before the battle it had sent the senate its golden bowls.", peoples: [["hostile", 45], ["tributary", 15]] }],
+    eras: [{ start: 216, name: "The year of Cannae", blurb: "Hannibal has wintered in Apulia, and Rome is raising the largest army it has ever had. Paestum has golden bowls in its temple and thinks of offering them to the senate. By autumn half the south will have gone over to Hannibal (Livy 22.36, 22.61).", peoples: [["friendly", 45], ["tributary", 15], ["friendly", 20]] }],
     harbour: { at: [15.005, 40.421], via: ["campania"] },
     town: "Paestum",
     place: "paestum",
@@ -54222,21 +56156,28 @@ var TOWNS = deepFreeze({
     },
     briefing: [["temple", "Inherit a Greek city", "Poseidonia\u2019s great Doric temples still stand. Latin colonists now share the town with its Greek and Lucanian families."], ["landing", "Trade by sea", "The gulf links Paestum to Velia and Neapolis. Ships carry grain, oil and wine along the coast."], ["grain", "Drain and farm the plain", "The Silarus plain is fertile, but standing water near the shore breeds fever."]],
     landscape: { scenery: ["temples"], name: "Paestum \xB7 Silarus plain", landform: "Coastal plain \xB7 travertine shelf", waterLabel: "Gulf of Poseidonia", sanctuary: "Temple of Hera", clusters: ["Plain farms", "Shore pastures", "Terrace farms", "River farmsteads"], palette: { land: "#a9a575", roof: "#b06a4c", water: "#5e95a1" }, caption: "Paestum on its plain by the sea: the old Greek temples, a new Latin forum and farms to the hills." },
-    region: { bounds: [14.45, 40.05, 15.75, 40.95], rivers: [[[15.32, 40.68], [15.18, 40.6], [15.06, 40.51], [14.98, 40.47]], [[15.25, 40.45], [15.12, 40.43], [15, 40.42]]], riverNames: [["Silarus", 15.14, 40.57], ["Capodifiume", 15.12, 40.42]], seas: [["Sinus Paestanus", 14.75, 40.4]], peaks: [["Mons Alburnus", 15.3, 40.52, 2], ["Mons Calpazio", 15.1, 40.37, 1]] },
+    region: { bounds: [14.45, 40.05, 15.75, 40.95], rivers: [[[15.32, 40.68], [15.18, 40.6], [15.06, 40.51], [14.98, 40.47]], [[15.055, 40.435], [15.03, 40.425], [15, 40.413], [14.985, 40.408]]], riverNames: [["Silarus", 15.14, 40.57], ["Capodifiume", 15.085, 40.403]], seas: [["Sinus Paestanus", 14.75, 40.4]], peaks: [["Mons Alburnus", 15.3, 40.52, 2], ["Mons Calpazio", 15.075, 40.44, 1]] },
     lessons: { years: 4, goals: [["residents", 650], ["fed", 85], ["works", ["harbor", "clinic"]], ["reserve", 3e3]] },
     patron: "Gnaeus Fulvius",
     icon: "temple",
     folk: "Greeks and Lucanians",
-    peoples: [{ name: "Lucanians", from: 1, strength: 40, stance: "truce" }, { name: "Picentini", from: 2, strength: 15, stance: "tributary", subject: true }]
+    peoples: [
+      { name: "Lucanians", from: 1, strength: 40, stance: "hostile", turns: [{ on: "tarentum-falls", to: ["friendly", 30] }, { on: "cannae", to: ["hostile", 45] }, { year: 209, at: 150, to: ["friendly", 25], title: "The Lucanians come back", text: "The Hirpini and the Lucanians have handed Hannibal\u2019s garrisons over to the consul Quintus Fulvius. He has let them off with some hard words (Livy 27.15)." }], note: "The city was theirs for more than a hundred years before the colony came. In 273 and 272 Roman generals triumph over them (the triumphal lists)." },
+      { name: "Greeks of Poseidonia", from: 0, strength: 15, stance: "tributary", subject: true, note: "Once a year they come together, call one another by the old names, and weep (Aristoxenus, in Athenaeus 14.632)." },
+      { name: "Picentini", from: 2, where: "across the Silarus", strength: 0, stance: "friendly", turns: [{ year: 268, at: 200, to: ["friendly", 15], title: "New neighbours across the Silarus", text: "Rome has beaten the Picentes on the other sea and moved many of them here, to the coast between the Silarus and Surrentum (Strabo 5.4.13)." }, { on: "cannae", to: ["hostile", 20] }, { on: "peace-201", to: ["friendly", 10] }], note: "Picentes from the Adriatic, whom Rome settled on this gulf in 268. They took Hannibal\u2019s side (Strabo 5.4.13)." }
+    ]
   },
   "placentia-218": {
     hazards: ["flood"],
-    eras: [{ start: 190, name: "Six thousand families", blurb: "War and plague have emptied Placentia and Cremona. The senate enrols six thousand families to refill them, a year after the Boii surrendered.", peoples: [["truce", 25], ["truce", 35], ["friendly", 15], ["ally", 40]] }],
+    eras: [{ start: 190, name: "Six thousand families", blurb: "War and plague have emptied Placentia and Cremona. The senate enrols six thousand families to refill them, a year after the Boii surrendered.", peoples: [["friendly", 25], ["friendly", 35], ["friendly", 15], ["ally", 40], { name: "Ligurians", from: 1, strength: 40, stance: "hostile", look: "gaul", note: "In 193 fifteen thousand of them came as far as the walls of Placentia, killing and burning (Livy 34.56)." }] }],
+    // The annalists whom Asconius had read gave the day (on Cicero, Against Piso, p. 3 Clark). The manuscripts have the last of December;
+    // Madvig’s “prid. Kal. Iun.”, the last of May, is what the events of the year require.
     town: "Placentia",
     place: "placentia",
     atlas: "placentia-padus",
     founded: 218,
     start: 218,
+    opens: 90,
     // The broad water is the Po (Padus), on whose bank the colony stood (Polybius 3.40).
     openWater: "The Padus",
     // The rival houses: invented.
@@ -54288,20 +56229,25 @@ var TOWNS = deepFreeze({
       icon: "military",
       label: "right",
       tags: [["military", "Frontier at war"], ["landing", "River port"], ["grain", "Po plain"]],
-      blurb: "Six thousand colonists on the Po, months before Hannibal comes over the Alps. The Boii are already in arms."
+      blurb: "Six thousand colonists on the Po, months before Hannibal comes over the Alps. The Boii are waiting for their chance."
     },
-    briefing: [["military", "Survive the first year", "The Boii have attacked the land commissioners. Hannibal is crossing the Alps, and the consul\u2019s army will fight beside the town."], ["landing", "Hold the river", "The Padus brings grain upstream when the roads are closed. Keep the landing working."], ["grain", "Clear the plain", "The plain is rich but wet and wooded. Every field cleared feeds the garrison."]],
+    briefing: [["military", "Survive the first year", "The Boii mean to rise as soon as Hannibal is on his way. Before the winter is over the consuls\u2019 armies will have fought beside the town."], ["landing", "Hold the river", "The Padus brings grain upstream when the roads are closed. Keep the landing working."], ["grain", "Clear the plain", "The plain is rich but wet and wooded. Every field cleared feeds the garrison."]],
     landscape: { scenery: ["camp"], name: "Placentia \xB7 Po plain", landform: "River plain \xB7 Trebia confluence", waterLabel: "Padus and Trebia", sanctuary: "Riverside shrine", clusters: ["Riverside farms", "Plain grainlands", "Woodland clearings", "Trebia meadows"], palette: { land: "#93a274", roof: "#a6644a", water: "#6d9aa6" }, caption: "Placentia on the Po plain where the Trebia comes in: a new grid of streets in cleared woodland." },
-    region: { bounds: [9, 44.6, 10.5, 45.45], rivers: [[[9, 45.13], [9.4, 45.12], [9.7, 45.07], [10, 45.11], [10.5, 45]], [[9.45, 44.75], [9.55, 44.9], [9.63, 45.05]]], riverNames: [["Padus", 10.1, 45.1], ["Trebia", 9.52, 44.84]], seas: [], peaks: [["Appenninus", 9.55, 44.68, 2]] },
+    region: { bounds: [9, 44.6, 10.5, 45.45], rivers: [[[9, 45.13], [9.4, 45.12], [9.7, 45.07], [10, 45.11], [10.5, 45], [10.9, 45.05], [11.13, 45.06], [11.43, 44.94], [11.62, 44.83], [12.1, 44.72], [12.28, 44.68]], [[9.45, 44.75], [9.55, 44.9], [9.6, 45.03], [9.62, 45.083]]], riverNames: [["Padus", 10.1, 45.1], ["Trebia", 9.52, 44.84]], seas: [], peaks: [["Appenninus", 9.55, 44.68, 2]] },
     lessons: { years: 3, goals: [["residents", 600], ["fed", 80], ["works", ["barracks", "clinic"]], ["reserve", 2e3]] },
     patron: "Gaius Lutatius",
     icon: "military",
     folk: "Boii and Insubres",
-    peoples: [{ name: "Boii", from: 2, strength: 60, stance: "hostile" }, { name: "Insubres", from: 1, strength: 55, stance: "hostile" }, { name: "Anares", from: 1, strength: 15, stance: "friendly", subject: true }, { name: "Cenomani", from: 0, strength: 40, stance: "ally" }]
+    peoples: [
+      { name: "Boii", from: 2, where: "on the plain towards Mutina", strength: 60, stance: "truce", look: "gaul", turns: [{ on: "boii-rise", to: ["hostile", 60] }, { year: 191, at: 200, to: ["friendly", 25], title: "The Boii give themselves up", text: "Publius Scipio Nasica has beaten the Boii, and the whole people has surrendered. He has taken hostages and nearly half of their land (Livy 36.38\u201339)." }], note: "Rome has hostages of theirs. They have long been waiting for a chance to throw it off, and rise as soon as the colony is there (Polybius 3.40)." },
+      { name: "Insubres", from: 1, where: "across the Padus, about Mediolanum", strength: 55, stance: "truce", look: "gaul", turns: [{ on: "boii-rise", to: ["hostile", 55] }, { year: 194, at: 120, to: ["friendly", 35], title: "The Insubres beaten again", text: "Lucius Valerius Flaccus has beaten the Insubres, and the Boii who had come to rouse them, in a hard battle near Mediolanum (Livy 34.46)." }] },
+      { name: "Anares", from: 1, strength: 15, stance: "friendly", subject: true, look: "gaul" },
+      { name: "Cenomani", from: 0, strength: 40, stance: "ally", look: "gaul", turns: [{ on: "placentia-sacked", to: ["hostile", 40] }, { year: 197, at: 130, to: ["ally", 40], title: "The Cenomani stand aside", text: "Gaius Cornelius has beaten the Insubres on the Mincius. The elders of the Cenomani had promised him that their young men would not fight (Livy 32.30)." }] }
+    ]
   },
   "brundisium-244": {
     hazards: ["tempest", "locusts"],
-    eras: [{ start: 200, name: "The gate to the East", blurb: "Rome declares war on Philip of Macedon. The consul\u2019s army and fleet cross from Brundisium.", peoples: [["friendly", 20], ["truce", 25], ["tributary", 15]] }],
+    eras: [{ start: 200, name: "The gate to the East", blurb: "Rome declares war on Philip of Macedon. The consul\u2019s army and fleet cross from Brundisium.", peoples: [["friendly", 20], { name: "Illyrians", from: "sea", strength: 25, stance: "friendly", note: "Their king Pleuratus comes to the consul\u2019s camp this winter and offers his help against Philip (Livy 31.28)." }, ["tributary", 15]] }],
     harbour: { at: [17.943, 40.639], via: ["otranto"] },
     town: "Brundisium",
     place: "brundisium",
@@ -54367,11 +56313,15 @@ var TOWNS = deepFreeze({
     patron: "Aulus Atilius",
     icon: "harbor",
     folk: "Messapians",
-    peoples: [{ name: "Messapians", from: 1, strength: 25, stance: "friendly" }, { name: "Illyrians", from: "sea", strength: 35, stance: "hostile" }, { name: "Sallentini", from: 2, strength: 15, stance: "tributary", subject: true }]
+    peoples: [
+      { name: "Messapians", from: 1, strength: 25, stance: "friendly" },
+      { name: "Illyrians", from: "sea", strength: 35, stance: "friendly", turns: [{ on: "illyria", to: ["hostile", 45] }, { on: "illyria-peace", to: ["friendly", 20] }], note: "The kingdom across the strait is not at war with Rome. Its people have long robbed ships from Italy, and its rulers say that they cannot forbid a private man to do so (Polybius 2.8)." },
+      { name: "Sallentini", from: 2, strength: 15, stance: "tributary", subject: true }
+    ]
   },
   "aquileia-181": {
     hazards: ["quake", "flood"],
-    eras: [{ start: 169, name: "Fifteen hundred families", blurb: "The colony\u2019s envoys have told the senate that it is weak and unwalled among Istrians and Illyrians. Fifteen hundred families are enrolled to strengthen it.", peoples: [["tributary", 25], ["friendly", 30], ["friendly", 20], ["hostile", 40]] }],
+    eras: [{ start: 169, name: "Fifteen hundred families", blurb: "The colony\u2019s envoys have told the senate that it is weak and unwalled among Istrians and Illyrians. Fifteen hundred families are enrolled to strengthen it.", peoples: [["tributary", 25], ["friendly", 30], ["friendly", 20], ["truce", 40]] }],
     harbour: { at: [13.371, 45.77], via: ["histria"] },
     town: "Aquileia",
     place: "aquileia",
@@ -54394,7 +56344,7 @@ var TOWNS = deepFreeze({
     romeDays: 22,
     fever: 2,
     herds: [60, 25, 170],
-    neighbors: ["Patavium", "Ateste", "Tergeste", "Altinum"],
+    neighbors: ["Patavium", "Opitergium", "Tergeste", "Altinum"],
     climate: "wet",
     initial: { treasury: 2200, grain: 3200, timber: 600 },
     routes: [["road", 520, 9], ["road", 480, 11], ["road", 420, 4], ["river", 1200, 6]],
@@ -54442,17 +56392,24 @@ var TOWNS = deepFreeze({
     patron: "Lucius Manlius",
     icon: "tower",
     folk: "Istrians and Carni",
-    peoples: [{ name: "Istri", from: 2, strength: 45, stance: "hostile" }, { name: "Carni", from: 0, strength: 30, stance: "friendly" }, { name: "Veneti of the lagoons", from: 1, strength: 20, stance: "friendly", subject: true, note: "The Veneti as a people are old allies of Rome. These are their fishing and salt villages inside the colony\u2019s bounds." }, { name: "Iapydes", from: 2, strength: 40, stance: "hostile" }]
+    peoples: [
+      { name: "Istri", from: 2, strength: 45, stance: "hostile", turns: [{ on: "istria-subdued", to: ["tributary", 25] }], note: "They tried to stop the colony from being founded, and a Roman army was sent against them (Livy 40.26)." },
+      { name: "Carni", from: 1, where: "in the mountains to the north", at: [13, 46.45], strength: 30, stance: "friendly", look: "gaul" },
+      { name: "Veneti of the lagoons", from: 3, strength: 20, stance: "friendly", subject: true, note: "The Veneti as a people are old allies of Rome. These are their fishing and salt villages inside the colony\u2019s bounds." },
+      { name: "Iapydes", from: 2, strength: 40, stance: "friendly", turns: [{ year: 171, at: 150, to: ["truce", 40], title: "The consul came by", text: "Gaius Cassius set out for Macedonia by land without asking the senate, and has been called back. On his way he burnt and plundered among the Carni, the Istrians and the Iapydes, who thought that he was a friend (Livy 43.1, 43.5)." }], note: "In 170 their envoys complain at Rome that a consul plundered them in time of peace (Livy 43.5)." }
+    ]
   },
   "tarraco-218": {
     hazards: ["tempest"],
-    eras: [{ start: 197, name: "Hither Spain", blurb: "Rome makes two provinces of Spain and sends a praetor to each. The tribes rise almost at once.", peoples: [["friendly", 30], ["hostile", 45], ["hostile", 35], ["ally", 20]] }],
+    eras: [{ start: 197, name: "Hither Spain", blurb: "Rome makes two provinces of Spain and sends a praetor to each. The tribes rise almost at once.", peoples: [["friendly", 30], ["friendly", 35], ["hostile", 35], ["ally", 20], { name: "Bergistani", from: 1, where: "in the mountains to the north", at: [1.85, 42.1], strength: 30, stance: "hostile", look: "iberian", turns: [{ year: 195, at: 230, to: GONE, title: "The Bergistani are sold", text: "The Bergistani have risen twice in one year. Cato has taken their seven forts a second time and sold them all as slaves (Livy 34.16)." }], note: "Seven small forts in the hills, and a name for robbery (Livy 34.16, 34.21)." }] }],
     harbour: { at: [1.258, 41.117], via: ["iberus"] },
+    // Gnaeus Scipio left the Rhône in September at the earliest (Polybius 3.49, 3.76), and wintered here. The month is inferred.
     town: "Tarraco",
     place: "tarraco",
     atlas: "tarraco-base",
     founded: 218,
     start: 218,
+    opens: 210,
     // The rival houses: invented.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [["Lucius Cornelius", "wine", "colonist"], ["Gnaeus Fulvius", "oil", "colonist"], ["Marcus Porcius", "cloth", "colonist"], ["Quintus Fabius", "wine", "colonist"], ["Gaius Valerius", "grain", "colonist"], ["Publius Licinius", "iron", "colonist"]],
@@ -54515,11 +56472,23 @@ var TOWNS = deepFreeze({
     icon: "military",
     folk: "Cessetani",
     treaty: true,
-    peoples: [{ name: "Cessetani", from: 2, strength: 30, stance: "friendly", subject: true, note: "The people of Kese, the Iberian town beside which the Scipios made their base." }, { name: "Ilergetes", from: 1, strength: 50, stance: "hostile" }, { name: "Lacetani", from: 1, strength: 35, stance: "hostile" }, { name: "Greeks of Emporion", from: 0, strength: 20, stance: "ally" }]
+    peoples: [
+      { name: "Cessetani", from: 2, strength: 30, stance: "friendly", subject: true, look: "iberian", note: "The people of Kese, the Iberian town beside which the Scipios made their base." },
+      { name: "Ilergetes", from: 1, where: "about Ilerda", strength: 50, stance: "hostile", look: "iberian", turns: [{ year: 208, at: 90, to: ["friendly", 50], title: "Indibilis changes sides", text: "Indibilis and Mandonius have left Hasdrubal with all their people and come over to Scipio (Livy 27.17)." }, { year: 206, at: 210, to: ["hostile", 45], title: "They say that Scipio is dead", text: "Scipio has been ill, and Spain has heard that he is dead. Mandonius and Indibilis have called out their people and are plundering Rome\u2019s allies (Livy 28.24)." }, { year: 205, at: 120, to: ["friendly", 30], title: "Indibilis is dead", text: "The Ilergetes rose again as soon as Scipio had gone. Indibilis has fallen, and his people have to give up Mandonius and their arms (Livy 29.1\u20133)." }] },
+      { name: "Lacetani", from: 1, where: "in the wooded hills inland", strength: 35, stance: "hostile", look: "iberian" },
+      { name: "Greeks of Emporion", from: 0, where: "at Emporiae", strength: 20, stance: "ally" },
+      { name: "Carthaginians", from: 2, where: "beyond the Ebro", strength: 60, stance: "hostile", look: "libyan", turns: [{ year: 206, at: 180, to: GONE, title: "The Carthaginians leave Spain", text: "Scipio has beaten their last great army. Mago has sailed away, and Gades has opened its gates to Rome (Livy 28.12\u201316, 28.36\u201337)." }], note: "In the autumn of 218 Hasdrubal crosses the river and kills the men of the fleet who are scattered in the fields near Tarraco (Livy 21.61)." }
+    ]
   },
   "puteoli-194": {
     hazards: ["quake", "tempest", "locusts"],
-    eras: [{ start: 105, name: "Little Delos", blurb: "Puteoli has become the great harbour of Italy. The duumvirs let a contract for a wall before the temple of Serapis; the Cimbri are loose in Gaul." }],
+    eras: [{ start: 105, name: "Little Delos", blurb: "Puteoli has become the great harbour of Italy. The duumvirs let a contract for a wall before the temple of Serapis; the Cimbri are loose in Gaul.", peoples: [
+      ["ally", 30],
+      ["friendly", 25],
+      { name: "slaves of Titus Vettius", from: 2, where: "on the estates about Capua", strength: 0, stance: "friendly", party: true, look: "rustic", turns: [{ year: 104, at: 70, to: ["hostile", 40], title: "A debtor arms his slaves", text: "Titus Vettius, a young knight, has bought a girl for more than he can ever pay. He has put weapons into the hands of his slaves, killed the men who came for the money, and calls himself a king (Diodorus 36.2)." }, { year: 104, at: 160, to: GONE, title: "Vettius is betrayed", text: "The praetor Lucius Lucullus has won over Apollonius, who commanded for Vettius. Vettius has killed himself, and his people have died with him (Diodorus 36.2)." }], note: "The praetor who is sent against them has to raise four thousand men (Diodorus 36.2)." },
+      { name: "Samnites of Gaius Papius", from: 2, where: "about Nola and Nuceria", strength: 0, stance: "friendly", party: true, turns: [{ year: 90, at: 90, to: ["hostile", 60], title: "Samnites on the plain", text: "Gaius Papius has Nola, Stabiae and Salernum, has stripped the country about Nuceria, and lies before Acerrae (Appian, Civil Wars 1.42)." }, { year: 89, at: 110, to: GONE, title: "Beaten under the walls of Nola", text: "Lucius Sulla has beaten Lucius Cluentius near Pompeii and chased him to Nola, where only one gate was opened (Appian, Civil Wars 1.50)." }], note: "The Italian allies, who have risen for the citizenship." },
+      { name: "men of Gaius Norbanus", from: 2, where: "at Capua", strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ year: 83, at: 90, to: ["hostile", 45], title: "Two Roman armies in Campania", text: "Sulla is back from Asia, and the consul Gaius Norbanus holds Capua against him. Each lays waste whatever is not on his side (Appian, Civil Wars 1.84, 1.86)." }, { on: "colline-gate", to: GONE }], note: "The party of Marius and Cinna. Which side Puteoli took is not recorded." }
+    ] }],
     harbour: { at: [14.122, 40.826], via: ["campania"] },
     town: "Puteoli",
     place: "puteoli",
@@ -54585,7 +56554,10 @@ var TOWNS = deepFreeze({
     patron: "Quintus Minucius Thermus",
     icon: "amphora",
     folk: "Campanians and Greeks",
-    peoples: [{ name: "Greeks of Neapolis", from: 1, strength: 30, stance: "ally" }]
+    peoples: [
+      { name: "Greeks of Neapolis", from: 1, where: "at Neapolis", strength: 30, stance: "ally" },
+      { name: "Campanians", from: 2, where: "about Capua", strength: 25, stance: "friendly", note: "In 211 Rome took their land, their council and their magistrates for having gone over to Hannibal (Livy 26.16). The colony\u2019s fields were theirs (34.45)." }
+    ]
   },
   "carteia-171": {
     hazards: ["tempest", "locusts"],
@@ -54647,11 +56619,16 @@ var TOWNS = deepFreeze({
     patron: "Lucius Canuleius",
     icon: "fishery",
     folk: "Turdetani and Punic townsfolk",
-    peoples: [{ name: "Turdetani", from: 2, strength: 25, stance: "friendly" }, { name: "Lusitani", from: 1, strength: 50, stance: "hostile" }, { name: "Bastuli", from: 1, strength: 20, stance: "tributary", subject: true, note: "The coast about Calpe belongs to the Bastetani, whom some call Bastuli (Strabo 3.1.7)." }, { name: "Mauri", from: "sea", strength: 35, stance: "truce" }]
+    peoples: [
+      { name: "Turdetani", from: 2, where: "in the valley of the Baetis", strength: 25, stance: "friendly", look: "iberian" },
+      { name: "Lusitani", from: 0, where: "in the hills to the north-west", at: [-7.6, 38.4], strength: 35, stance: "hostile", look: "iberian", note: "No war with them is recorded this year. The poorest of their young men gather in the hills and live by plunder, and no general has ever put a stop to it (Diodorus 5.34)." },
+      { name: "Bastuli", from: 1, strength: 20, stance: "tributary", subject: true, look: "iberian", note: "The coast about Calpe belongs to the Bastetani, whom some call Bastuli (Strabo 3.1.7)." },
+      { name: "Mauri", from: "sea", strength: 35, stance: "friendly", look: "libyan", note: "The Moors across the strait have kings of their own, and no quarrel with Rome is recorded at this time." }
+    ]
   },
   "narbo-118": {
     hazards: ["flood", "tempest"],
-    eras: [{ start: 45, name: "Veterans of the Tenth", blurb: "Caesar refounds the colony with the veterans of his Tenth legion. It is the chief town of Roman Gaul.", peoples: [["ally", 30], ["ally", 40], ["ally", 20], ["truce", 30]] }],
+    eras: [{ start: 45, name: "Veterans of the Tenth", blurb: "Caesar refounds the colony with the veterans of his Tenth legion. It is the chief town of Roman Gaul.", peoples: [["ally", 30], ["ally", 40], ["ally", 20], ["friendly", 30], { name: "men of Sextus Pompeius", from: 3, where: "in the Pyrenees", at: [1.6, 42.3], strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ on: "munda-peace", to: ["hostile", 30], title: "Pompey\u2019s other son", text: "Sextus Pompeius got away from Corduba and is hiding among the Lacetani, in the Pyrenees. His father\u2019s old soldiers are finding their way to him (Cassius Dio 45.10; Appian, Civil Wars 4.83)." }, { year: 44, at: 210, to: GONE, title: "Sextus Pompeius comes to terms", text: "Sextus Pompeius may come home. Antony has proposed it, and he is to have money for his father\u2019s house and lands (Appian, Civil Wars 3.4)." }], note: "From here Pompey\u2019s younger son fought Caesar\u2019s generals (Strabo 3.4.10)." }] }],
     harbour: { at: [3, 43.18], via: ["lion"] },
     town: "Narbo Martius",
     place: "narbo",
@@ -54713,7 +56690,13 @@ var TOWNS = deepFreeze({
     patron: "Lucius Licinius Crassus",
     icon: "amphora",
     folk: "Volcae and Italian traders",
-    peoples: [{ name: "Volcae Arecomici", from: 2, strength: 35, stance: "truce" }, { name: "Volcae Tectosages", from: 1, strength: 55, stance: "friendly" }, { name: "Atacini", from: 3, strength: 20, stance: "friendly", subject: true, note: "The people of the Atax, in whose country the colony stands (Pomponius Mela 2.75)." }, { name: "Ruteni", from: 1, strength: 40, stance: "hostile" }]
+    peoples: [
+      { name: "Volcae Arecomici", from: 2, strength: 35, stance: "friendly", look: "gaul" },
+      { name: "Volcae Tectosages", from: 1, where: "about Tolosa", strength: 55, stance: "friendly", look: "gaul", turns: [{ year: 107, at: 200, to: ["hostile", 55], title: "Tolosa changes sides", text: "Tolosa had a treaty with Rome. Now it hopes for the Cimbri, and has put the Roman garrison in chains (Cassius Dio 27, fr. 90)." }, { on: "tolosa-gold", to: ["friendly", 35] }] },
+      { name: "Atacini", from: 1, strength: 20, stance: "friendly", subject: true, look: "gaul", note: "The people of the Atax, in whose country the colony stands (Pomponius Mela 2.75)." },
+      { name: "Ruteni", from: 1, where: "in the hills to the north", at: [2.57, 44.35], strength: 40, stance: "friendly", look: "gaul", note: "Rome beat them in 121 together with the Arverni, and left them their land and their laws (Caesar, Gallic War 1.45)." },
+      { name: "Cimbri", from: 2, where: "this side of the Rhodanus", strength: 0, stance: "friendly", party: true, look: "gaul", turns: [{ on: "arausio", to: ["hostile", 90] }, { year: 104, at: 90, to: GONE, title: "The Cimbri go over the mountains", text: "The Cimbri have laid waste everything between the Rhodanus and the Pyrenees, and have gone over a pass into Spain (Livy, Periochae 67)." }], note: "A whole people on the march, with its wagons and children. Nobody knows where it means to stop." }
+    ]
   },
   "corinth-44": {
     hazards: ["quake", "tempest"],
@@ -54779,11 +56762,16 @@ var TOWNS = deepFreeze({
     folk: "Freedmen, veterans and Greeks",
     // Sicyon had held most of the Corinthian land and the Isthmian games since 146 (Strabo 8.6.23; Pausanias 2.2.2) and
     // loses both to the colony; Greeks who stayed on in the ruined territory farm it in hamlets (Cicero, Tusc. 3.53).
-    peoples: [{ name: "Sicyonians", from: 0, strength: 20, stance: "friendly" }, { name: "Greeks of the Corinthia", from: 1, strength: 10, stance: "tributary", subject: true }]
+    peoples: [
+      { name: "Sicyonians", from: 0, where: "at Sicyon", strength: 20, stance: "friendly" },
+      { name: "Greeks of the Corinthia", from: 1, strength: 10, stance: "tributary", subject: true },
+      { name: "men of Marcus Brutus", from: 2, where: "at Athens", strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ year: 44, at: 215, to: ["truce", 35], title: "Brutus is at Athens", text: "Marcus Brutus has come to Athens and goes to hear the philosophers. He is also writing to the commanders in Macedonia, and collecting the young Romans who study there (Plutarch, Brutus 24)." }, { on: "philippi", to: GONE }], note: "He killed Caesar, and this is Caesar\u2019s colony." },
+      { name: "men of the young Caesar", from: 3, where: "in the gulf", strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ year: 31, at: 130, to: ["hostile", 50], title: "Agrippa in the gulf", text: "Marcus Agrippa has surprised Leucas and taken Patrae from Antony\u2019s admiral. You are on Antony\u2019s side of the world, and next up the gulf (Cassius Dio 50.13)." }, { on: "actium", to: GONE }], note: "Before the battle of Actium Agrippa takes Corinth as well (Cassius Dio 50.13)." }
+    ]
   },
   "carthage-122": {
     hazards: ["locusts", "tempest"],
-    eras: [{ start: 44, name: "Caesar\u2019s Carthage", blurb: "A century after the destruction and eighty years after Gracchus\u2019 colony was disowned, Caesar orders Carthage founded again. The settlers of the Rubrian law have farmed here all the while.", peoples: [["ally", 35], ["tributary", 20], ["truce", 30]] }],
+    eras: [{ start: 44, name: "Caesar\u2019s Carthage", blurb: "A century after the destruction and eighty years after Gracchus\u2019 colony was disowned, Caesar orders Carthage founded again. The settlers of the Rubrian law have farmed here all the while.", peoples: [{ name: "Numidians", from: 1, where: "in the west, about Cirta", at: [6.61, 36.36], strength: 35, stance: "friendly", look: "libyan", turns: [{ year: 43, at: 290, to: ["hostile", 35] }, { year: 42, at: 150, to: ["friendly", 35] }], note: "Caesar gave the west of their kingdom to Publius Sittius and to Bocchus. After his death the prince Arabio comes home from Spain, kills Sittius and drives Bocchus out (Appian, Civil Wars 4.54)." }, ["tributary", 20], ["friendly", 30], { name: "men of Titus Sextius", from: 1, where: "in the new province, beyond Tunes", strength: 45, stance: "friendly", party: true, look: "roman", turns: [{ year: 43, at: 290, to: ["hostile", 45], title: "Two governors, one Africa", text: "The three men at Rome have given all Africa to the young Caesar, and Titus Sextius, who governs the new province, wants the old one for him. Quintus Cornificius says that he has it from the senate. You live in it (Appian, Civil Wars 4.53)." }, { year: 42, at: 150, to: GONE, title: "One governor for Africa", text: "Cornificius has been killed outside Utica by Arabio\u2019s horsemen. Sextius has both provinces, and has pardoned everybody (Appian, Civil Wars 4.55\u201356)." }], note: "The governor of Africa Nova, which was Numidia until 46." }] }],
     harbour: { at: [10.33, 36.85], via: ["africa"] },
     town: "Carthage",
     place: "carthage",
@@ -54846,16 +56834,22 @@ var TOWNS = deepFreeze({
     patron: "Gaius Rubrius",
     icon: "grain",
     folk: "Italian settlers and Punic farmers",
-    peoples: [{ name: "Numidae", from: 1, strength: 55, stance: "ally" }, { name: "Libyphoenices", from: 2, strength: 20, stance: "tributary", subject: true, note: "The Punic-speaking farmers of the old territory, left on their land as payers of tribute when Carthage fell (Appian, Punica 135)." }, { name: "Gaetuli", from: 1, strength: 35, stance: "hostile" }]
+    peoples: [
+      { name: "Numidae", from: 1, where: "in their kingdom to the west", strength: 55, stance: "ally", look: "libyan", turns: [{ on: "cirta", to: ["hostile", 55] }, { on: "jugurtha-taken", to: ["ally", 40] }] },
+      { name: "Libyphoenices", from: 2, strength: 20, stance: "tributary", subject: true, look: "libyan", note: "The Punic-speaking farmers of the old territory, left on their land as payers of tribute when Carthage fell (Appian, Punica 135)." },
+      { name: "Gaetuli", from: 1, where: "in the steppe to the south", at: [8.6, 34.6], strength: 35, stance: "friendly", look: "libyan", note: "Herdsmen beyond Numidia. In Jugurtha\u2019s day most of them had not yet heard the name of Rome (Sallust, Jugurtha 80)." }
+    ]
   },
   "palma-123": {
     hazards: ["tempest"],
     harbour: { at: [2.65, 39.55], via: ["iberus", "palos", "sardinia"] },
+    // The towns were founded when the islands had been taken, and a consul of 123 campaigned in the summer. The month is inferred.
     town: "Palma",
     place: "palma",
     atlas: "palma-bay",
     founded: 123,
     start: 123,
+    opens: 210,
     // The rival houses: invented. Caecilii are common on the island's later stones, after the founder.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [["Quintus Caecilius", "wine", "colonist"], ["Lucius Manlius", "oil", "colonist"], ["Gaius Octavius", "fish", "colonist"], ["Marcus Aemilius", "wool", "colonist"], ["Publius Cornelius", "salt", "colonist"], ["Gnaeus Pompeius", "grain", "colonist"]],
@@ -54904,14 +56898,18 @@ var TOWNS = deepFreeze({
       ["estates", 0, 10, 62, 40]
     ] },
     title: { region: "Insulae Baliares \xB7 bay of Palma", at: [2.65, 39.57], icon: "landing", label: "right", tags: [["military", "Slingers"], ["landing", "An island harbour"], ["people", "Romans from Iberia"]], blurb: "Metellus has cleared the pirates\u2019 islands and left three thousand settlers from Spain on the great bay. The islanders\u2019 sling-stones break shields and helmets (Diodorus 5.18)." },
-    briefing: [["landing", "Make the bay a port", "Everything the town needs and everything it sells crosses the sea. A harbour first; ships to Tarraco and to Italy after."], ["military", "Win the slingers", "The islanders fought Metellus from rafts with three slings apiece. Rome will pay well for such men, if they will serve."], ["people", "Plant an Iberian Rome", "Your settlers were born in Spain to Roman fathers. The island has wine to plant, salt to rake and no town but yours and Pollentia."]],
+    briefing: [["landing", "Make the bay a port", "Everything the town needs and everything it sells crosses the sea. A harbour first; ships to Tarraco and to Italy after."], ["military", "Win the slingers", "The islanders fought Metellus from rafts with three slings apiece. Rome will pay well for such men, if they will serve."], ["people", "Plant an Iberian Rome", "Your settlers were born in Spain to Roman fathers. The island has wine to plant, salt to rake and no Roman town but yours and Pollentia."]],
     landscape: { scenery: ["harbour"], name: "Palma \xB7 the great bay", landform: "Bay shore \xB7 plain under a mountain wall", waterLabel: "Mare Balearicum", sanctuary: "Shrine on the shore", clusters: ["Farms of the plain", "Bayside farms", "Foothill farms", "Mountain pastures"], palette: { land: "#b8a870", roof: "#b46e48", water: "#3f93a6" }, caption: "Palma on its low rise above the bay, pine hills behind and the plain running east." },
     region: { bounds: [1.9, 39.1, 3.6, 40.1], rivers: [], riverNames: [], seas: [["Mare Balearicum", 2.45, 39.28]], peaks: [] },
     lessons: { years: 4, goals: [["residents", 560], ["fed", 85], ["works", ["harbor", "winepress"]], ["reserve", 3e3]] },
     patron: "Quintus Caecilius Metellus",
     icon: "landing",
     folk: "Baliares and Romans from Iberia",
-    peoples: [{ name: "Baliares", from: 1, strength: 30, stance: "tributary", subject: true, note: "The islanders, the best slingers known, who went all but naked and were called Gymnesians for it (Strabo 3.5.1; Diodorus 5.17\u201318)." }, { name: "Ebusitani", from: 2, strength: 15, stance: "friendly" }, { name: "Sardi", from: "sea", strength: 30, stance: "hostile", note: "Sardinian raiders: the island was at war with Rome again in 126\u2013122 BCE, when Lucius Aurelius Orestes triumphed over it." }]
+    peoples: [
+      { name: "Baliares", from: 3, strength: 30, stance: "tributary", subject: true, look: "iberian", note: "The islanders, the best slingers known, who went all but naked and were called Gymnesians for it (Strabo 3.5.1; Diodorus 5.17\u201318)." },
+      { name: "Ebusitani", from: 1, where: "at Ebusus", strength: 15, stance: "friendly", look: "libyan" },
+      { name: "Baliares of the hills", from: 0, where: "in the mountains along the north coast", at: [2.78, 39.8], strength: 25, stance: "hostile", look: "iberian", turns: [{ on: "balearic-triumph", to: GONE }], note: "When Metellus had landed the islanders ran for the nearest hills, and had to be hunted there before they were beaten (Florus 1.43)." }
+    ]
   },
   "sinope-45": {
     hazards: ["tempest", "quake"],
@@ -54980,15 +56978,22 @@ var TOWNS = deepFreeze({
     patron: "Gnaeus Domitius Calvinus",
     icon: "fishery",
     folk: "Greeks of Sinope and Roman colonists",
-    peoples: [{ name: "Sinopeis", from: 2, strength: 20, stance: "tributary", subject: true, note: "The Greek citizens, colonists of Miletus long ago, who keep part of the city and its territory beside the Romans (Strabo 12.3.11)." }, { name: "Paphlagones", from: 3, strength: 35, stance: "friendly" }, { name: "Galatae", from: 2, strength: 45, stance: "ally" }, { name: "Heniochi", from: "sea", strength: 30, stance: "hostile" }]
+    peoples: [
+      { name: "Sinopeis", from: 2, strength: 20, stance: "tributary", subject: true, note: "The Greek citizens, colonists of Miletus long ago, who keep part of the city and its territory beside the Romans (Strabo 12.3.11)." },
+      { name: "Paphlagones", from: 1, where: "in the mountains inland", strength: 35, stance: "friendly" },
+      { name: "Galatae", from: 3, where: "beyond the Halys, about Ancyra", at: [32.86, 39.94], strength: 45, stance: "ally", look: "gaul" },
+      { name: "Bosporans", from: "sea", strength: 30, stance: "truce", note: "Caesar told Mithridates of Pergamon to take their kingdom from Asander. Asander has killed him, and nobody has called him to account (Strabo 13.4.3; Cassius Dio 42.48)." }
+    ]
   },
   "lugdunum-43": {
     hazards: ["flood"],
+    // The senate gave its order after the news from Mutina, and before it knew that Lepidus had joined Antony (Cassius Dio 46.50): in May.
     town: "Lugdunum",
     place: "lugdunum",
     atlas: "lugdunum-confluence",
     founded: 43,
     start: 43,
+    opens: 90,
     // The rival houses: invented. The first settlers were Romans driven out of Vienna and Plancus' veterans.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [["Gaius Munatius", "wine", "freedman"], ["Lucius Valerius", "grain", "colonist"], ["Marcus Licinius", "cloth", "colonist"], ["Quintus Sollius", "amphorae", "colonist"], ["Titus Cassius", "wool", "colonist"], ["Sextus Attius", "iron", "colonist"]],
@@ -55040,12 +57045,18 @@ var TOWNS = deepFreeze({
     title: { region: "Gallia Comata \xB7 Arar and Rhodanus", at: [4.82, 45.76], icon: "route", label: "right", tags: [["people", "Exiles from Vienna"], ["route", "Where the rivers meet"], ["military", "Armies in the balance"]], blurb: "Romans driven out of Vienna by the Allobroges, given a hill above two rivers by a senate that wants its generals kept busy. All Gaul\u2019s traffic passes below." },
     briefing: [["people", "House the exiles", "Your first citizens lost their homes at Vienna and camped at the confluence. Plancus\u2019 veterans join them on the hill."], ["route", "Take the rivers\u2019 trade", "The Arar comes down from the north and the Rhodanus from the lake; below you they run to the sea. Wine goes up, tin, hides and corn come down."], ["military", "Outlast the generals", "Plancus, Lepidus and Antony command the armies of the West, and the senate commands none of them. Whoever wins will want the colony\u2019s loyalty proved."]],
     landscape: { scenery: [], name: "Lugdunum \xB7 the confluence", landform: "Hill above two rivers \xB7 green plateau", waterLabel: "Arar", sanctuary: "Sanctuary on the hill", clusters: ["Plateau farms", "Arar-side farms", "Farms between the rivers", "Hill pastures"], palette: { land: "#8fa666", roof: "#a86a4c", water: "#5c8f9e" }, caption: "The colony on its hill above the Arar, the Rhodanus coming in from the east and the two rivers running south together." },
-    region: { bounds: [4, 45.2, 5.7, 46.3], rivers: [[[4.86, 46.3], [4.83, 46.05], [4.8, 45.85], [4.83, 45.73]], [[5.7, 45.82], [5.3, 45.84], [4.95, 45.79], [4.83, 45.73], [4.78, 45.5], [4.8, 45.2]]], riverNames: [["Arar", 4.72, 46.1], ["Rhodanus", 5.3, 45.9]], seas: [], peaks: [["Iura", 5.6, 46.2, 2]] },
+    region: { bounds: [4, 45.2, 5.7, 46.3], rivers: [[[4.86, 46.3], [4.83, 46.05], [4.8, 45.85], [4.83, 45.73]], [[5.7, 45.82], [5.3, 45.84], [4.95, 45.79], [4.83, 45.73], [4.8, 45.64], [4.775, 45.585], [4.82, 45.555], [4.866, 45.525], [4.85, 45.49], [4.77, 45.46], [4.75, 45.35], [4.8, 45.2]]], riverNames: [["Arar", 4.72, 46.1], ["Rhodanus", 5.3, 45.9]], seas: [], peaks: [["Iura", 5.6, 46.2, 2]] },
     lessons: { years: 4, goals: [["residents", 620], ["fed", 85], ["works", ["warehouse", "emporium"]], ["reserve", 3500]] },
     patron: "Lucius Munatius Plancus",
     icon: "route",
     folk: "Segusiavi and Romans from Vienna",
-    peoples: [{ name: "Allobroges", from: 1, strength: 45, stance: "truce" }, { name: "Segusiavi", from: 3, strength: 20, stance: "tributary", subject: true, note: "The people in whose country the colony stands (Strabo 4.3.2)." }, { name: "Aedui", from: 0, strength: 50, stance: "ally" }, { name: "Helvetii", from: 2, strength: 30, stance: "friendly" }]
+    peoples: [
+      { name: "Allobroges", from: 0, where: "about Vienna", strength: 45, stance: "friendly", look: "gaul", note: "Vienna is their city, and they drove the Romans out of it (Cassius Dio 46.50). In June 43 their horsemen hold the crossings of the Isara for Plancus (Cicero, Letters to Friends 11.13a)." },
+      { name: "Segusiavi", from: 3, strength: 20, stance: "tributary", subject: true, look: "gaul", note: "The people in whose country the colony stands (Strabo 4.3.2)." },
+      { name: "Aedui", from: 3, where: "about Bibracte", strength: 50, stance: "ally", look: "gaul" },
+      { name: "Helvetii", from: 2, strength: 30, stance: "friendly", look: "gaul" },
+      { name: "men of Lepidus and Antony", from: 0, where: "beyond Vienna, south of the Isara", strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ year: 43, at: 97, to: ["hostile", 60], title: "Lepidus has joined Antony", text: "Marcus Lepidus and Antony have made one army of their two. Plancus has come back over the Isara and broken the bridge behind him (Cicero, Letters to Friends 10.23)." }, { year: 43, at: 205, to: GONE, title: "Plancus makes his choice", text: "Asinius Pollio has reconciled Plancus with Antony, and Plancus has gone over to him with three legions (Appian, Civil Wars 3.97)." }], note: "Plancus holds Gaul for the senate until the autumn of 43. These two do not." }
+    ]
   },
   "luna-177": {
     hazards: ["flood", "tempest"],
@@ -55119,11 +57130,15 @@ var TOWNS = deepFreeze({
     patron: "Marcus Aemilius Lepidus",
     icon: "mountain",
     folk: "Ligurians and Etruscans",
-    peoples: [{ name: "Apuan Ligurians", from: 2, strength: 45, stance: "hostile", note: "Those who were left. Two Roman armies moved some forty-seven thousand of their people to Samnium in 180 (Livy 40.38, 40.41)." }, { name: "Friniate Ligurians", from: 2, strength: 35, stance: "hostile", note: "Ligurians took the citizen colony of Mutina in the year Luna was founded; Livy does not say which (41.14)." }, { name: "Pisans", from: 0, strength: 25, stance: "friendly", note: "Allies of Rome, and claimants to part of the colony\u2019s land (Livy 45.13)." }]
+    peoples: [
+      { name: "Apuan Ligurians", from: 2, where: "in the mountains behind the town", strength: 45, stance: "hostile", look: "gaul", turns: [{ on: "luna-ravaged", to: ["friendly", 25] }], note: "Those who were left. Two Roman armies moved some forty-seven thousand of their people to Samnium in 180 (Livy 40.38, 40.41)." },
+      { name: "Friniate Ligurians", from: 2, where: "in the Apennine, this side of Mutina", strength: 35, stance: "hostile", look: "gaul", turns: [{ on: "luna-ravaged", to: ["friendly", 25] }], note: "Ligurians took the citizen colony of Mutina in the year Luna was founded; Livy does not say which (41.14)." },
+      { name: "Pisans", from: 0, where: "at Pisae", strength: 25, stance: "friendly", note: "Allies of Rome, and claimants to part of the colony\u2019s land (Livy 45.13)." }
+    ]
   },
   "copia-193": {
     hazards: ["flood", "quake"],
-    eras: [{ start: 72, name: "The gladiator\u2019s winter", blurb: "Spartacus has beaten both consuls and turned back from the road to Rome. He is coming south, no city has joined him, and Thurii lies on his way (Appian, Civil Wars 1.117).", peoples: [["friendly", 20], ["friendly", 20], ["ally", 10]] }],
+    eras: [{ start: 72, name: "The gladiator\u2019s winter", blurb: "Spartacus has wintered in this country with an army of the enslaved, and is setting out for the north with two consuls after him. No city has joined him. In autumn he will be back, and Thurii lies on his way (Florus 2.8; Appian, Civil Wars 1.117).", peoples: [["friendly", 20], ["friendly", 20], ["ally", 10], { name: "men of Spartacus", from: 0, strength: 80, stance: "hostile", party: true, look: "rustic", turns: [{ on: "spartacus-crushed", to: GONE }], note: "Gladiators, herdsmen and field hands. They have plundered Thurii and Metapontum once already (Florus 2.8)." }, { name: "men of Sextus Pompeius", from: 0, where: "before your walls", strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ on: "sextus-thurii", to: ["hostile", 40] }, { on: "brundisium-pact", to: GONE }], note: "He besieges Thurii and Consentia in 40 (Appian, Civil Wars 5.56, 5.58)." }] }],
     harbour: { at: [16.52, 39.71], via: ["tarentine"] },
     town: "Copia",
     place: "copia",
@@ -55189,7 +57204,11 @@ var TOWNS = deepFreeze({
     patron: "Lucius Apustius Fullo",
     icon: "grain",
     folk: "Greeks of Thurii, Bruttians and Lucanians",
-    peoples: [{ name: "Lucanians", from: 0, strength: 30, stance: "truce", note: "They held Thurii before the war, and went over to Hannibal with it." }, { name: "Bruttians", from: 1, strength: 35, stance: "truce", note: "Hannibal\u2019s last allies in Italy. Rome disarmed them and used them as couriers and attendants (Gellius 10.3.19)." }, { name: "Greeks of Thurii", from: 2, strength: 15, stance: "tributary", subject: true, note: "The old citizens who stayed; Strabo says the colonists were sent to make up their numbers (6.1.13)." }]
+    peoples: [
+      { name: "Lucanians", from: 0, where: "in the mountains to the north-west", strength: 30, stance: "friendly", note: "They held Thurii before the war, and went over to Hannibal with it." },
+      { name: "Bruttians", from: 1, where: "about Consentia", strength: 35, stance: "friendly", note: "Hannibal\u2019s last allies in Italy. Rome disarmed them and used them as couriers and attendants (Gellius 10.3.19)." },
+      { name: "Greeks of Thurii", from: 2, strength: 15, stance: "tributary", subject: true, note: "The old citizens who stayed; Strabo says the colonists were sent to make up their numbers (6.1.13)." }
+    ]
   },
   "turris-41": {
     hazards: ["tempest", "locusts"],
@@ -55262,7 +57281,11 @@ var TOWNS = deepFreeze({
     patron: "Gaius Julius Caesar Octavianus",
     icon: "tower",
     folk: "Sardinians and Corsi",
-    peoples: [{ name: "Balari", from: 1, strength: 30, stance: "hostile", note: "Hill people who live by plunder and dress in hides (Strabo 5.2.7); with the Ilienses and Corsi the best known in the island (Pliny 3.85)." }, { name: "Corsi", from: 3, strength: 20, stance: "truce" }, { name: "Captains of Sextus Pompeius", from: "sea", strength: 40, stance: "hostile", note: "His freedman Menodorus took the island in 40 and gave it up in 38 (Appian, Civil Wars 5.56, 66, 78\u201380)." }]
+    peoples: [
+      { name: "Balari", from: 1, where: "in the hills towards Olbia", strength: 30, stance: "hostile", look: "rustic", note: "Hill people who live by plunder and dress in hides (Strabo 5.2.7); with the Ilienses and Corsi the best known in the island (Pliny 3.85)." },
+      { name: "Corsi", from: 3, strength: 20, stance: "truce", look: "rustic" },
+      { name: "men of Sextus Pompeius", from: "sea", strength: 40, stance: "hostile", party: true, look: "roman", turns: [{ on: "menodorus-lands", to: ["friendly", 40] }, { on: "menodorus-turns", to: ["hostile", 40] }, { on: "sextus-defeated", to: GONE }], note: "His freedman Menodorus took the island in 40 and gave it up in 38 (Appian, Civil Wars 5.56, 66, 78\u201380)." }
+    ]
   },
   "buthrotum-43": {
     hazards: ["quake", "flood"],
@@ -55336,7 +57359,14 @@ var TOWNS = deepFreeze({
     patron: "Lucius Plotius Plancus",
     icon: "fish",
     folk: "Greeks of Buthrotum and Chaonians",
-    peoples: [{ name: "Greeks of Buthrotum", from: 0, strength: 25, stance: "truce", subject: true, note: "The citizens whose land was forfeit. In July 44 it was rumoured at Rome that they had driven Plancus and the settlers out (Cicero, Att. 15.29, 16.1, 16.4)." }, { name: "Chaonians", from: 0, strength: 25, stance: "friendly" }, { name: "Thesprotians", from: 2, strength: 20, stance: "friendly" }, { name: "Corcyraeans", from: 1, strength: 25, stance: "friendly" }]
+    peoples: [
+      { name: "Greeks of Buthrotum", from: 0, strength: 25, stance: "truce", subject: true, note: "The citizens whose land was forfeit. In July 44 it was rumoured at Rome that they had driven Plancus and the settlers out (Cicero, Att. 15.29, 16.1, 16.4)." },
+      { name: "Chaonians", from: 0, where: "about Phoenice", strength: 25, stance: "friendly" },
+      { name: "Thesprotians", from: 2, where: "beyond the Thyamis, to the south", strength: 20, stance: "friendly" },
+      { name: "Corcyraeans", from: 1, where: "on Corcyra, across the channel", strength: 25, stance: "friendly" },
+      { name: "men of Marcus Brutus", from: 3, where: "about Apollonia", strength: 55, stance: "truce", party: true, look: "roman", turns: [{ on: "philippi", to: GONE }], note: "Apollonia is on his side. Gaius Antonius, who marched from there for Buthrotum, lost three cohorts and then the rest of his army (Plutarch, Brutus 26)." },
+      { name: "men of the young Caesar", from: 1, where: "on Corcyra and under the mountains to the north", strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ year: 31, at: 40, to: ["truce", 60], title: "An army goes by", text: "The young Caesar has put his infantry ashore under the Ceraunian mountains and taken Corcyra, which Antony\u2019s garrison had left. Both are marching or sailing past you to Actium (Cassius Dio 50.12)." }, { on: "actium", to: GONE }], note: "Your land is on Antony\u2019s side of the line drawn at Scodra." }
+    ]
   },
   "aleria-81": {
     hazards: ["flood", "tempest"],
@@ -55411,11 +57441,196 @@ var TOWNS = deepFreeze({
     patron: "Lucius Cornelius Sulla",
     icon: "shield",
     folk: "Corsi and old Alerians",
-    peoples: [{ name: "Old Alerians", from: 1, strength: 15, stance: "tributary", subject: true, note: "The townspeople whom the settlers found here. No ancient text mentions them; the digs show that the town was lived in without a break." }, { name: "Syrbi", from: 1, strength: 35, stance: "hostile", note: "One of the peoples whom Ptolemy later lists in the interior (3.2). Strabo says that the mountain people lived by plunder (5.2.7)." }, { name: "Macrini", from: 0, strength: 20, stance: "truce", note: "A people between Aleria and Mariana in Ptolemy\u2019s list (3.2)." }, { name: "Pirates", from: "sea", strength: 35, stance: "hostile", note: "In 67 Pompey gave these waters to Publius Atilius and Lentulus Marcellinus to clear (Appian, Mithridatic Wars 95)." }]
+    peoples: [
+      { name: "Old Alerians", from: 1, strength: 15, stance: "tributary", subject: true, note: "The townspeople whom the settlers found here. No ancient text mentions them; the digs show that the town was lived in without a break." },
+      { name: "Syrbi", from: 1, strength: 35, stance: "hostile", look: "rustic", note: "One of the peoples whom Ptolemy later lists in the interior (3.2). Strabo says that the mountain people lived by plunder (5.2.7)." },
+      { name: "Macrini", from: 0, where: "on the road to Mariana", strength: 20, stance: "truce", look: "rustic", note: "A people between Aleria and Mariana in Ptolemy\u2019s list (3.2)." },
+      { name: "settlers of Mariana", from: 0, where: "at Mariana", strength: 25, stance: "truce", party: true, look: "roman", turns: [{ on: "sulla-lays-down", to: ["friendly", 25], title: "The road to Mariana", text: "Sulla is a private man again, and nobody at either end of the road wants to fight his war a second time." }, { on: "lepidus-sardinia", to: ["hostile", 25], title: "They are asking whose land it was", text: "Lepidus promised that Sulla\u2019s settlers should give their land back, and his army is across the strait. At Mariana they talk of nothing else." }, { year: 76, at: 90, to: ["friendly", 25] }], note: "Gaius Marius gave his old soldiers land there, and now Sulla has given his own men land here (Pliny 3.80). How the two colonies got on is not recorded." },
+      { name: "men of Marcus Lepidus", from: 3, where: "in Sardinia", strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ on: "lepidus-sardinia", to: ["truce", 40] }, { year: 76, at: 60, to: GONE, title: "They sail for Spain", text: "Marcus Perperna has taken most of Lepidus\u2019 men to Sertorius in Spain, and the rest have run off one by one (Appian, Civil Wars 1.107)." }], note: "He promised to give back the land that Sulla had taken, and yours is such land. Nothing says that any of them crossed the strait." }
+    ]
+  },
+  "equestris-45": {
+    hazards: ["flood", "tempest"],
+    town: "Equestris",
+    place: "equestris",
+    atlas: "equestris-terrace",
+    founded: 45,
+    start: 45,
+    // The broad water is Lake Geneva. Caesar calls it Lacus Lemannus and knows that the Rhône runs through it (Gallic War 1.8, 3.1).
+    openWater: "Lacus Lemannus",
+    // The rival houses: Lucconii, Severii and Cusseii are names on the town’s later stones and bronzes. Gaius Julius is one of the Gallic
+    // horsemen who had the citizenship from Caesar, and took his name with it. Attius and Vibius are invented.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [["Gaius Lucconius", "grain", "colonist"], ["Quintus Severius", "wine", "colonist"], ["Publius Attius", "fish", "colonist"], ["Lucius Cusseius", "iron", "colonist"], ["Titus Vibius", "cloth", "colonist"], ["Gaius Julius", "wool", "native"]],
+    name: "Equestris \xB7 Caesar\u2019s horsemen on Lake Lemannus",
+    geography: "Colonia Iulia Equestris \xB7 between the Jura and Lake Lemannus",
+    office: "duumvir",
+    officeName: null,
+    profile: "citizen-colony",
+    italy: false,
+    coastal: false,
+    navigation: "fluvial",
+    romeDays: 21,
+    fever: 0,
+    herds: [90, 30, 140],
+    neighbors: ["Genava", "Eburodunum", "Vesontio", "Octodurus"],
+    climate: "wet",
+    initial: { treasury: 3300, grain: 2800, timber: 580, stone: 240 },
+    routes: [["river", 850, 2], ["road", 420, 3], ["road", 360, 5], ["road", 300, 5]],
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+4.106",
+    authority: "Pliny, Natural History 4.106",
+    interpretation: "Pliny lists two Roman colonies in this part of Gaul, Equestris and Raurica, and gives no dates. The full name, Colonia Iulia Equestris, points to Caesar, and the land between the Jura and the lake had been taken from the Helvetii. Modern accounts put the founding between 50 and 44 BCE, most of them at 46 to 44. The game takes 45. Equestris means \u201Cof the horsemen\u201D, so the first settlers are thought to have been cavalry veterans; where they came from and how many there were is nowhere recorded. The town is Nyon in Switzerland. Its Celtic name, Noviodunum, is first written down about 400 CE.",
+    map: { town: [29, 30], ops: [
+      ["sea", "s", 39, 1.2, 9, -1.1],
+      ["blob", "hill", 3, 2, 15, 10, 1],
+      ["blob", "hill", 1, 16, 5, 8, 1],
+      ["blob", "forest", 13, 9, 12, 5, 1],
+      ["blob", "forest", 5, 24, 5, 6, 1],
+      ["blob", "forest", 38, 5, 6, 3, 1],
+      ["river", "x", 14, 0.3, 1, 9, 2, 0, 46],
+      ["river", "x", 31, 0.72, 0.8, 9, 2, 0, 24],
+      ["rect", "field", 20, 10, 34, 17, 0.9],
+      ["rect", "field", 38, 9, 50, 15, 0.8],
+      ["rect", "field", 3, 48, 11, 56, 0.8],
+      ["rect", "field", 12, 27, 18, 34, 0.8],
+      ["rect", "field", 18, 43, 24, 47, 0.7],
+      ["hilltown", 7, 3, [[18, 31], [29, 19], [27, 41], [39, 27]], [3, 2, 3, 3], 1.2],
+      ["core", [1, 0], [-1, -4], [-1, 0], [1, 4], [3, -1]],
+      ["lane", 18, 31, 0, 19],
+      ["lane", 29, 19, 24, 0],
+      ["lane", 27, 41, 8, 60],
+      ["lane", 39, 27, 61, 2],
+      ["lane", 35, 31, 36, 32],
+      ["put", 36, 33, "landing"],
+      ["farms", 21, 11, 5, 6],
+      ["estates", 2, 9, 52, 57]
+    ] },
+    title: {
+      region: "Lake Lemannus \xB7 below the Jura",
+      at: [6.239, 46.382],
+      icon: "shield",
+      label: "right",
+      tags: [["military", "Caesar\u2019s old horsemen"], ["water", "A lake like a sea"], ["mountain", "Between the Jura and the Alps"]],
+      blurb: "Caesar has given his horsemen land that the Helvetii burnt, rebuilt at his order, and have now lost. The lake is at the door, and there is snow on both sides of it."
+    },
+    briefing: [["military", "Make farmers of horsemen", "Each man has a lot, a deed and a horse that has never pulled a plough. Somebody has to show both of them how it is done."], ["people", "Live on Helvetian land", "The people who farmed here burnt their villages in 58 and were sent home by Caesar to build them again. They are your neighbours now, and your ploughmen."], ["road", "Hold the door to Gaul", "One road runs between the mountain and the lake. Whoever goes from the Province to the Rhine passes under your wall, or would if you had one."]],
+    landscape: { scenery: ["lake", "snow"], name: "Equestris \xB7 terrace, lake and mountain", landform: "Terrace above a lake \xB7 foot of the Jura", waterLabel: "Lacus Lemannus", sanctuary: "Temple on the terrace", clusters: ["Lakeside meadows", "Farms on the road to Genava", "Farms under the mountain", "Forest pastures"], palette: { land: "#8fa76a", roof: "#a5694a", water: "#5a8fa6" }, caption: "Equestris on its terrace above Lake Lemannus, the long wall of the Jura behind it and the Alps across the water." },
+    region: { bounds: [5.3, 45.8, 7.5, 47.35], rivers: [[[7.5, 46.285], [7.36, 46.23], [7.2, 46.17], [7.07, 46.11], [7, 46.21], [6.95, 46.28], [6.88, 46.39]], [[6.15, 46.205], [6.05, 46.17], [5.9, 46.11], [5.82, 46.06], [5.8, 45.95], [5.78, 45.87], [5.62, 45.8]], [[6.2, 46.71], [6.34, 46.9], [6.6, 47.05], [6.84, 47.15], [6.97, 47.3], [6.85, 47.35]], [[6.5, 47.35], [6.3, 47.32], [6.02, 47.24], [5.6, 47.1], [5.33, 46.96]]], riverNames: [["Rhodanus", 7.2, 46.25], ["Dubis", 6.5, 47.08]], seas: [["Lacus Lemannus", 6.5, 46.44]], peaks: [["Iura", 6.05, 46.43, 2], ["Alpes Poeninae", 7.17, 45.87, 3]] },
+    lessons: { years: 4, goals: [["residents", 620], ["fed", 85], ["works", ["warehouse", "fishery"]], ["reserve", 2800]] },
+    patron: "Gaius Julius Caesar",
+    icon: "shield",
+    folk: "Helvetii",
+    peoples: [
+      { name: "Helvetii", from: 1, where: "from Eburodunum to the Rhenus", strength: 40, stance: "friendly", look: "gaul", note: "In 58 BCE they burnt their towns and villages and set out for the ocean. Caesar beat them and sent home the third that was left, to build again (Caesar, Gallic War 1.5, 1.28\u201329). They have a treaty with Rome (Cicero, For Balbus 32)." },
+      { name: "Allobroges", from: 0, strength: 45, stance: "friendly", look: "gaul", note: "Genava at the end of the lake is their last town (Caesar, Gallic War 1.6)." },
+      { name: "Sequani", from: 2, where: "beyond the Jura, about Vesontio", strength: 40, stance: "friendly", look: "gaul", note: "The people beyond the Jura. The best salt pork in Rome comes from them (Strabo 4.3.2)." },
+      { name: "Veragri", from: 3, where: "about Octodurus, under the pass", strength: 30, stance: "hostile", look: "gaul", note: "They hold the road over the Poenine Alps, and merchants pay heavily to use it. In 57 they attacked one of Caesar\u2019s legions in its winter quarters at Octodurus. It beat them off, and left the next day (Caesar, Gallic War 3.1\u20136)." },
+      { name: "Raeti", from: 1, where: "in the mountains beyond the Helvetii", at: [9, 46.9], strength: 30, stance: "hostile", look: "gaul", turns: [{ on: "raurica-founded", to: ["friendly", 20] }], note: "They raid the Helvetii and the Sequani (Strabo 4.6.8). Plancus, who governs Gaul from 44, triumphs over them (CIL X 6087)." }
+    ]
+  },
+  "muranum-132": {
+    hazards: ["quake"],
+    town: "Muranum",
+    place: "muranum",
+    atlas: "muranum-pass",
+    start: 132,
+    // Nobody founded it. The village is first named on the stone of Polla, and nobody knows how old it was then.
+    named: 132,
+    // The rival houses: Gnaeus Acerronius owned land in the country of Thurii two generations later (Cicero, For Tullius 16), and Lamponius
+    // is the name of the Lucanian commander of 90 (Appian, Civil Wars 1.41). Gaius Octavius is the freedman and rope-maker of the country of
+    // Thurii whom Antony made out to be the great-grandfather of Augustus (Suetonius, Augustus 2). The others are invented.
+    // The six leading houses: the first three stand for office, the rest wait their turn.
+    houses: [["Gnaeus Acerronius", "grain", "colonist"], ["Lucius Atinius", "iron", "colonist"], ["Marcus Lamponius", "wool", "native"], ["Gaius Octavius", "cloth", "freedman"], ["Quintus Fuficius", "wine", "colonist"], ["Vibius Stennius", "wool", "native"]],
+    name: "Muranum \xB7 a village on the new road",
+    geography: "Muranum above the springs of the Sybaris \xB7 the inland road through Lucania",
+    office: "muranum-masters",
+    officeName: "Masters of the village",
+    profile: "citizen-colony",
+    italy: true,
+    coastal: false,
+    navigation: "inland",
+    romeDays: 15,
+    fever: 0,
+    herds: [110, 90, 110],
+    neighbors: ["Nerulum", "Copia", "Consentia", "Grumentum"],
+    climate: "normal",
+    initial: { treasury: 1900, grain: 2600, timber: 620, stone: 340 },
+    routes: [["road", 420, 3], ["road", 480, 4], ["road", 460, 6], ["road", 320, 6]],
+    source: "https://it.wikipedia.org/wiki/Muranum",
+    authority: "The stone of Polla (CIL I\xB2 638)",
+    interpretation: "Muranum was no colony, and who founded it is not recorded. Attested: a stone at Polla gives the miles on the road from Capua to Rhegium, 74 to Muranum and 49 more to Consentia. Its author, most likely Publius Popillius, consul in 132 BCE, says that he built all the bridges, and that he was the first to make shepherds give way to ploughmen on the public land. Inferred: the village stood on the cone of rock, since a later road book calls the stop Summuranum, \u201Cbelow Muranum\u201D. People had farmed by the stream long before, for graves with pottery in them and coins of Thurii have been found there. Plausible: the name comes from the estate of a man called Murrus, and the land commission of the Gracchi settled people below the rock, where traces of old survey lines have been read. How it was governed is not known: the game gives it the two yearly masters that villages in Roman Italy had. Today it is Morano Calabro.",
+    map: { town: [28, 30], ops: [
+      ["rect", "hill", 0, 14, 9, 63, 1],
+      ["blob", "hill", 11, 20, 6, 9, 1],
+      ["blob", "hill", 14, 54, 13, 12, 1],
+      ["blob", "hill", 24, 60, 9, 8, 1],
+      ["rect", "hill", 0, 0, 14, 3, 1],
+      ["blob", "hill", 52, 4, 13, 7, 1],
+      ["blob", "hill", 54, 25, 6, 5, 1],
+      ["blob", "forest", 5, 26, 5, 10, 1],
+      ["blob", "forest", 9, 47, 6, 8, 1],
+      ["blob", "forest", 44, 3, 6, 3, 1],
+      ["blob", "forest", 58, 9, 5, 4, 1],
+      ["blob", "forest", 20, 58, 5, 4, 1],
+      ["river", "y", 33, 0.32, 1.4, 9, 2, 7, 63],
+      ["rect", "field", 21, 7, 32, 16, 0.8],
+      ["rect", "field", 38, 9, 47, 15, 0.8],
+      ["rect", "field", 46, 31, 57, 43, 0.8],
+      ["rect", "field", 32, 43, 44, 55, 0.8],
+      ["rect", "field", 54, 48, 62, 58, 0.7],
+      ["hilltown", 6, 3, [[18, 30], [28, 20], [29, 40], [38, 29]], [3, 3, 3, 3], 1.1],
+      ["core", [1, 0], [-1, -3], [-1, 1], [2, 3], [2, -1]],
+      ["lane", 20, 0, 22, 9],
+      ["lane", 22, 9, 28, 18],
+      ["lane", 28, 20, 28, 18],
+      ["lane", 28, 18, 50, 19],
+      ["lane", 50, 19, 48, 32],
+      ["lane", 48, 32, 63, 45],
+      ["lane", 38, 29, 47, 30],
+      ["lane", 18, 30, 12, 34],
+      ["lane", 29, 40, 38, 63],
+      ["farms", 23, 9, 5, 5],
+      ["estates", 20, 6, 60, 58]
+    ] },
+    title: {
+      region: "Lucania \xB7 the road to Rhegium",
+      at: [16.137, 39.843],
+      icon: "road",
+      label: "left",
+      tags: [["road", "On the new road"], ["sheep", "Summer pastures"], ["people", "No town, and no colony"]],
+      blurb: "A consul has built a road over the mountains to Rhegium, and your village lies on it. He says on a stone that he made the shepherds give way to the ploughmen. Nobody has told the shepherds."
+    },
+    briefing: [["road", "Live off the road", "Carts, letters and officials come over the pass. They want hay, a smith and a bed, and most of them say that Rome is paying."], ["sheep", "Plough where the flocks walk", "The commissioners have given out public land below the village. The flocks have crossed it every spring and autumn for longer than anybody can say."], ["council", "Govern without a charter", "There is no council house and no court. Two masters are chosen every year. Whatever needs a judge goes to Rome, or to whoever is passing."]],
+    landscape: { scenery: ["snow"], name: "Muranum \xB7 the rock below the pass", landform: "Cone of rock in a mountain basin \xB7 foot of a pass", waterLabel: "Sybaris", sanctuary: "Shrine at the crossroads", clusters: ["Farms by the springs", "Farms on the road", "New lots", "Mountain pastures"], palette: { land: "#9aa46e", roof: "#a4674a", water: "#5f97a6" }, caption: "Muranum on its rock above the springs of the Sybaris, with the new road coming down from the pass and snow on the mountains behind." },
+    region: { bounds: [15.35, 39.2, 16.95, 40.45], rivers: [[[16.1, 39.86], [16.15, 39.84], [16.2, 39.79], [16.33, 39.73], [16.45, 39.735], [16.53, 39.735]], [[16.28, 39.2], [16.25, 39.4], [16.27, 39.58], [16.4, 39.69], [16.5, 39.708], [16.54, 39.712]], [[16.12, 39.99], [16, 39.95], [15.92, 39.93], [15.84, 39.84], [15.79, 39.77]], [[15.95, 40.02], [16.2, 40.1], [16.45, 40.14], [16.69, 40.15]], [[15.83, 40.2], [16.1, 40.33], [16.45, 40.24], [16.73, 40.22]]], riverNames: [["Sybaris", 16.33, 39.77], ["Crathis", 16.18, 39.45], ["Laus", 15.88, 39.88], ["Siris", 16.42, 40.1], ["Aciris", 16.4, 40.29]], seas: [["Mare Tyrrhenum", 15.55, 39.6], ["Sinus Tarentinus", 16.82, 39.85]], peaks: [["Apenninus", 16.19, 39.91, 3]] },
+    lessons: { years: 4, goals: [["residents", 560], ["fed", 85], ["works", ["stabulum", "pasture"]], ["reserve", 2400]] },
+    patron: "Publius Popillius Laenas",
+    icon: "road",
+    folk: "Lucanians and herdsmen",
+    peoples: [
+      { name: "herdsmen of the pass", from: 0, where: "on the pass towards Nerulum", strength: 30, stance: "truce", party: true, look: "rustic", note: "Most of them are enslaved, most carry arms, and their owners seldom see them. In 185 a praetor condemned seven thousand herdsmen in Apulia for robbery on the roads (Livy 39.29)." },
+      { name: "Lucanians", from: 3, where: "in the hills about Grumentum", strength: 25, stance: "friendly", turns: [{ on: "lamponius-grumentum", to: ["hostile", 45] }, { on: "colline-gate", to: ["friendly", 20] }], note: "The old people of these hills, allies of Rome who lost much of their land after they had gone over to Hannibal." },
+      { name: "Bruttians", from: 2, where: "about Consentia", strength: 20, stance: "friendly", note: "Lucanians say that the name means runaways, and that these people once kept sheep for them (Strabo 6.1.4)." },
+      { name: "men of Spartacus", from: 1, where: "in the hills of Thurii", strength: 0, stance: "friendly", party: true, look: "rustic", turns: [{ on: "spartacus-below", to: ["hostile", 80] }, { on: "spartacus-crushed", to: GONE }], note: "Herdsmen from every hill between here and Vesuvius are with him." },
+      { name: "men of Sextus Pompeius", from: 1, where: "before Thurii and Consentia", strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ on: "sextus-road", to: ["hostile", 40] }, { on: "brundisium-pact", to: GONE }], note: "He besieges both towns in 40 (Appian, Civil Wars 5.56, 5.58)." }
+    ]
   }
 });
 var eraOf = (options2) => options2.era && townOf(options2.scenario)?.eras?.[options2.era - 1] || null;
 var townOf = (id2) => Object.hasOwn(TOWNS, id2) ? TOWNS[id2] : null;
+var openingDay = (w2) => w2.options.opens ?? 0;
+var daysPlayed = (w2) => w2.day - openingDay(w2);
+var peopleLists = /* @__PURE__ */ new Map();
+function peoplesOf(options2) {
+  const key2 = `${options2.scenario}/${options2.era ?? 0}`;
+  let list4 = peopleLists.get(key2);
+  if (!list4) {
+    const first = townOf(options2.scenario)?.peoples ?? [], later = eraOf(options2)?.peoples ?? [];
+    list4 = Object.freeze(Array.from({ length: Math.max(first.length, later.length) }, (_, i) => Array.isArray(later[i]) ? Object.freeze({ ...first[i], stance: later[i][0], strength: later[i][1] }) : later[i] ?? first[i]));
+    peopleLists.set(key2, list4);
+  }
+  return list4;
+}
 var OSTIA_HOUSES = Object.freeze([["Publius Lucilius", "grain", "colonist"], ["Gaius Cartilius", "salt", "colonist"], ["Lucius Naevius", "fish", "colonist"], ["Aulus Caninius", "amphorae", "colonist"], ["Titus Maecius", "wine", "colonist"], ["Quintus Voconius", "grain", "colonist"]]);
 var SCENARIO_HOUSES = Object.freeze({
   colony: OSTIA_HOUSES,
@@ -56501,12 +58716,12 @@ var PLACE_COORDINATES = Object.freeze({
   Cosa: [11.285, 42.411],
   Rusellae: [11.165, 42.828],
   Vulci: [11.63, 42.419],
-  Graviscae: [11.703, 42.212],
+  Tarquinii: [11.791, 42.257],
   "Portus Cosanus": [11.29, 42.405],
   Telamon: [11.155, 42.555],
   Fregellae: [13.517, 41.553],
   Aquinum: [13.716, 41.523],
-  "Fabrateria Vetus": [13.333, 41.567],
+  Fabrateria: [13.333, 41.567],
   Frusino: [13.35, 41.64],
   Sora: [13.613, 41.718],
   Agyrium: [14.522, 37.656],
@@ -56535,7 +58750,7 @@ var PLACE_COORDINATES = Object.freeze({
   Apollonia: [19.43, 40.72],
   Aquileia: [13.371, 45.77],
   Patavium: [11.876, 45.408],
-  Ateste: [11.66, 45.227],
+  Opitergium: [12.494, 45.781],
   Tergeste: [13.77, 45.65],
   Altinum: [12.4, 45.55],
   Carteia: [-5.41, 36.18],
@@ -56596,11 +58811,22 @@ var PLACE_COORDINATES = Object.freeze({
   Mariana: [9.496, 42.539],
   Venicium: [9.175, 42.237],
   Populonium: [10.49, 42.99],
+  Equestris: [6.24, 46.382],
+  Eburodunum: [6.64, 46.783],
+  Vesontio: [6.028, 47.237],
+  Octodurus: [7.074, 46.101],
+  Muranum: [16.137, 39.843],
+  Nerulum: [16.04, 39.95],
+  Grumentum: [15.91, 40.285],
   Sinope: [35.15, 42.03],
   Amisus: [36.33, 41.29],
   Amastris: [32.38, 41.75],
   "Heraclea Pontica": [31.42, 41.28],
-  Amaseia: [35.83, 40.65]
+  Amaseia: [35.83, 40.65],
+  // Neighbours that a town had in older campaigns: Graviscae was only founded in 181, Fabrateria was called Vetus after 124, and Ateste lies beyond Patavium.
+  Graviscae: [11.703, 42.212],
+  "Fabrateria Vetus": [13.333, 41.567],
+  Ateste: [11.66, 45.227]
 });
 var HOUSE_LEVELS = Object.freeze([
   null,
@@ -58024,7 +60250,9 @@ var climates = {
   copia: place("Plain of the Crathis", [15, 4, 22, 28], 3, 3, "The mountains to the west take most of the rain. Summers are long and dry, and the rivers bring down in winter what the plain missed."),
   turris: place("Gulf of north-west Sardinia", [15, 2, 22, 26], 3, 7, "The north-west wind blows here in every season. Rain comes from autumn to spring, and the summer is nearly dry."),
   buthrotum: place("Coast of Chaonia", [22, 5, 34, 42], 2, 5, "The mountains behind the coast wring heavy rain from the south-west wind in winter. From June to August there is hardly any."),
-  aleria: place("Plain of Aleria", [18, 5, 28, 23], 2, 3, "Autumn storms come in from the south-east and break on the mountains behind, and both rivers rise in a night. From June to September the plain is hot and still.")
+  aleria: place("Plain of Aleria", [18, 5, 28, 23], 2, 3, "Autumn storms come in from the south-east and break on the mountains behind, and both rivers rise in a night. From June to September the plain is hot and still."),
+  equestris: place("Lake Lemannus", [30, 26, 30, 28], 1, 1, "In winter a dry wind out of the north-east can blow down the whole length of the lake for days. In summer storms come over the mountain in the afternoon with little warning."),
+  muranum: place("Basin of the upper Sybaris", [26, 9, 29, 36], 1, 1, "The rain comes off the Tyrrhenian Sea and falls on the mountains behind the village, most of it between October and March. In winter the pass can close with snow while it rains on the rock.")
 };
 var fallback = place("Local countryside", [22, 10, 25, 28], 2, 6, "Low ground retains rain longer than exposed ridges.");
 var profile = (w2) => climates[w2?.geography?.placeId] ?? localSurvey(w2)?.climate ?? fallback;
@@ -58131,7 +60359,7 @@ function personOf(w2, id2) {
   }
   return null;
 }
-var nameOf = (w2, id2) => personOf(w2, id2)?.name ?? (/^[a-z]\d+$/.test(id2 ?? "") ? "a man who is dead" : id2 ? titleOf(w2, id2) : "");
+var nameOf = (w2, id2) => personOf(w2, id2)?.name ?? w2.constitution.gone[id2] ?? (/^[a-z]\d+$/.test(id2 ?? "") ? "somebody who is no longer here" : id2 ? titleOf(w2, id2) : "");
 var you = (w2) => `h${w2.settlement.realm.house.head}`;
 var player = (w2) => w2.society.actors.find((a) => a.id === w2.society.player);
 function purse(w2) {
@@ -58145,6 +60373,9 @@ var officesOf = (w2, person2) => Object.keys(w2.constitution.offices).filter((o2
 var yourOffices = (w2) => officesOf(w2, you(w2));
 var inTown = (w2, id2) => id2 === you(w2) ? !w2.peers?.visit : personOf(w2, id2)?.where === "town";
 var councillors = (w2) => w2.people.filter((p2) => p2.roles.includes("council"));
+var councilId = (w2) => phaseOf(w2).bodies.find((b) => bodyDef(w2, b).kind === "council" && bodyDef(w2, b).filledBy !== "own-custom") ?? null;
+var voters = (w2) => phaseOf(w2).bodies.find((b) => ["assembly", "meeting"].includes(bodyDef(w2, b).kind)) ?? null;
+var inCouncil = (w2) => !w2.constitution || !!councilId(w2) || !voters(w2);
 function rights(w2, person2, affair) {
   const a = affairs(w2)[affair], held = officesOf(w2, person2), has2 = (list4) => list4.some((x) => held.includes(x));
   const sits = (x) => bodyDef(w2, x)?.kind === "council" && bodyDef(w2, x).filledBy !== "own-custom" ? !!personOf(w2, person2)?.roles.includes("council") : ["assembly", "meeting"].includes(bodyDef(w2, x)?.kind) && personOf(w2, person2)?.citizenship !== "none";
@@ -58263,7 +60494,10 @@ var FAMILIES = Object.freeze({
   copia: [words2("Statilius Stallius Octavius Vibius"), CAMPANIAN],
   turris: [words2("Iulius Cornelius Domitius Antonius"), CAMPANIAN],
   sinope: [words2("Iulius Licinius Claudius Rutilius"), CAMPANIAN],
-  aleria: [words2("Cornelius Iulius Marius"), CAMPANIAN]
+  aleria: [words2("Cornelius Iulius Marius"), CAMPANIAN],
+  // Magistrates of the colony on its stones, among them the prefect against brigands C. Lucconius Tetricus (CIL XIII 5010). Of Muranum no family is known.
+  equestris: [words2("Iulius Lucconius Plinius Severius"), CAMPANIAN],
+  muranum: [[], CAMPANIAN]
 });
 var COGNOMINA = words2("Rufus Niger Flaccus Bassus Varus Paetus Balbus Strabo Naso Capito Silo Macer Longus Crispus Celer Gallus Sura Pansa Barba Blaesus Bucco Calvus Dento Fronto Florus Tappo Scaeva Labeo Scapula Pilus Rebilus Cerco");
 var HERS = weighted("Secunda*2 Tertia*3 Quarta Quinta Maior*2 Minor*2 Polla*2 Paulla Rufa Posilla Maxima");
@@ -58280,7 +60514,9 @@ var TONGUES = Object.freeze({
   gallic: [words2("Togirix Litugenos Segomaros Bituitos Andecamulos Cingetorix Dannotalos Lugurix Matugenos Vindillos Ducarios Dorulatus Boiorix Corolamus Magalus Koisis Akisios Tanotalos"), words2("Litugena Banona Vlatucia Adiega Divogena Suadugena Camma Chiomara")],
   punic: [words2("Hanno Bodmelqart Himilco Abdeshmun Gisco Mago Bomilcar Azrubaal Abdmelqart Bostar Adherbal Carthalo Maharbal Muttines Baalshillek Baalyaton Yatonbaal Bodashtart Gersakkun Arish"), words2("Arishat Batbaal Shafat Muttunbaal Saphanbaal Elishat Arishatbaal Hannat")],
   venetic: [words2("Voltiomnos Kants Enno Lessa Vants Moldo Fougon Ostios Voltigenes Lemetor Egestos Fremaistos Katus Akutos Iants Hostihavos"), words2("Frema Fougonta Nerka Fremaistna Vhugia Ebfa Hostiala")],
-  messapic: [words2("Dazos Dazimas Blatthos Plator Artas Morkos Taotor Theotor"), words2("Etthis Theotorida Damatria")]
+  messapic: [words2("Dazos Dazimas Blatthos Plator Artas Morkos Taotor Theotor"), words2("Etthis Theotorida Damatria")],
+  // The two envoys of Genua in the boundary dispute of 117 (CIL V 7749): no other Ligurians are known by both their names.
+  ligurian: [[words2("Moco Plaucus"), words2("Meticanio Pelianio")], []]
 });
 var city = (men3, women) => [[men3, men3, TONGUES.greek[0]], [women, women, TONGUES.greek[1]]].map((lists) => Object.freeze(lists.flat()));
 var LOCAL = Object.freeze({
@@ -58303,10 +60539,11 @@ var PORTS = Object.freeze({
   Ephesus: words2("Artemidoros Menodoros Apollodoros Metrodoros Pythion Artemon Hermias Dionysios"),
   Massalia: words2("Pytheas Euthymenes Zenothemis Hegestratos Protis Charmolaos Apollonides Pythokritos")
 });
-var NATIVE = Object.freeze({ cosa: "etruscan", ostia: "oscan", fregellae: "oscan", "alba-fucens": "oscan", paestum: "greek", brundisium: "messapic", placentia: "gallic", aquileia: "venetic", tarraco: "iberian", carteia: "punic", puteoli: "oscan", narbo: "gallic", carthage: "punic", corinth: "greek", sinope: "greek", lugdunum: "gallic", palma: "iberian", agyrium: "greek", luna: "etruscan", copia: "greek", turris: "punic", buthrotum: "greek", aleria: "etruscan" });
-var SPOKEN = Object.freeze({ greek: ["Massalia", "Emporiae", "Velia", "Neapolis", "Cumae", "Tarentum", "Apollonia", "Sicyon", "Argos", "Athens", "Patrae", "Amisus", "Amastris", "Heraclea Pontica", "Amaseia", "Herbita", "Henna", "Catina", "Syracuse"], etruscan: ["Rusellae", "Vulci", "Graviscae", "Telamon"], oscan: ["Aquinum", "Fabrateria Vetus", "Frusino", "Marruvium", "Amiternum", "Volcei", "Nuceria", "Capua"], messapic: ["Uria", "Lupiae"], gallic: ["Clastidium", "Mutina", "Tolosa", "Baeterrae", "Ruscino", "Vienna", "Matisco", "Genava", "Bibracte"], venetic: ["Patavium", "Ateste", "Tergeste", "Altinum"], iberian: ["Ilerda", "Hibera", "Pollentia", "Bocchoris", "Corduba", "Tarraco"], punic: ["Gades", "Malaca", "Tingis", "Ebusus", "Utica", "Tunes", "Hippo Diarrhytus", "Clupea"] });
+var NATIVE = Object.freeze({ cosa: "etruscan", ostia: "oscan", fregellae: "oscan", "alba-fucens": "oscan", paestum: "greek", brundisium: "messapic", placentia: "gallic", aquileia: "venetic", tarraco: "iberian", carteia: "punic", puteoli: "oscan", narbo: "gallic", carthage: "punic", corinth: "greek", sinope: "greek", lugdunum: "gallic", palma: "iberian", agyrium: "greek", luna: "etruscan", copia: "greek", turris: "punic", buthrotum: "greek", aleria: "etruscan", equestris: "gallic", muranum: "oscan" });
+var SPOKEN = Object.freeze({ greek: ["Massalia", "Emporiae", "Velia", "Neapolis", "Tarentum", "Apollonia", "Sicyon", "Argos", "Athens", "Patrae", "Amisus", "Amastris", "Heraclea Pontica", "Amaseia", "Herbita", "Henna", "Catina", "Syracuse", "Heraclea", "Phoenice", "Corcyra", "Ambracia"], etruscan: ["Rusellae", "Vulci", "Graviscae", "Tarquinii", "Telamon", "Populonium", "Pisae"], oscan: ["Carsioli", "Cumae", "Aquinum", "Fabrateria", "Fabrateria Vetus", "Frusino", "Marruvium", "Amiternum", "Volcei", "Nuceria", "Capua", "Consentia", "Petelia", "Nerulum", "Grumentum"], messapic: ["Uria", "Lupiae"], ligurian: ["Genua"], gallic: ["Clastidium", "Mutina", "Tolosa", "Baeterrae", "Ruscino", "Vienna", "Matisco", "Genava", "Bibracte", "Eburodunum", "Vesontio", "Octodurus"], venetic: ["Patavium", "Opitergium", "Ateste", "Tergeste", "Altinum"], iberian: ["Ilerda", "Hibera", "Bocchoris", "Corduba", "Tarraco"], punic: ["Gades", "Malaca", "Tingis", "Ebusus", "Utica", "Tunes", "Hippo Diarrhytus", "Clupea", "Carales", "Olbia", "Bosa"] });
 var TONGUE = new Map(Object.entries(SPOKEN).flatMap(([tongue, towns2]) => towns2.map((town2) => [town2, tongue])));
-var tongueOf = (town2) => TONGUE.get(town2) ?? null;
+var LATIN_SINCE = Object.freeze({ Carsioli: 298, Mutina: 183, Cumae: 180 });
+var tongueOf = (town2, year3) => year3 <= LATIN_SINCE[town2] ? null : TONGUE.get(town2) ?? null;
 var pools = /* @__PURE__ */ new Map();
 function families(place5) {
   if (!pools.has(place5)) {
@@ -58506,7 +60743,7 @@ var NEAR = 140;
 var within = (list4, year3) => list4?.find(([a, b]) => year3 <= a && year3 >= b) ?? null;
 var monthOf = (day) => Math.floor(day % 360 / 30);
 var harbourOf = (w2) => TOWNS[w2.options.scenario]?.harbour ?? (w2.geography?.placeId === "ostia" || w2.routes.some((r) => r.type === "sea") ? OSTIA : null);
-var near = (w2) => w2.settlement?.world?.threats.some((t) => t.kind === "pirates") ?? false;
+var near = (w2) => w2.settlement?.world?.threats.some((t) => t.from === "sea") ?? false;
 function legs(w2, port, day = w2.day) {
   const home3 = harbourOf(w2);
   if (!home3) return null;
@@ -58580,7 +60817,7 @@ var INSTEAD = Object.freeze({
 });
 var OVERSEA = Object.freeze({ buthrotum: ["Corcyra"], aleria: ["Populonium", "Olbia"], palma: ["Ebusus", "Tarraco"], carteia: ["Tingis"], brundisium: ["Apollonia"] });
 var SIZE2 = Object.freeze({ city: 3600, town: 1600, small: 700, village: 180 });
-var RANK = Object.freeze({ Tarentum: "city", Capua: "city", Neapolis: "city", Massalia: "city", Gades: "city", Athens: "city", Syracuse: "city", Utica: "city", Patavium: "city", Tarraco: "town", Argos: "town", Patrae: "town", Malaca: "town", Corduba: "town", Tingis: "town", Apollonia: "town", Ariminum: "town", Cremona: "town", Nuceria: "town", Cumae: "town", Catina: "town", Henna: "town", Tolosa: "town", Vienna: "town", Bibracte: "town", Amisus: "town", "Heraclea Pontica": "town", Amaseia: "town", Emporiae: "town", Pisae: "town", Mutina: "town", Heraclea: "town", Consentia: "town", Carales: "town", Olbia: "town", Mariana: "town", Venicium: "village", Corcyra: "city", Ambracia: "town", Vulci: "town", "Hippo Diarrhytus": "town", Rusellae: "small", Clastidium: "village", Ficana: "village", Telamon: "village", Laurentum: "village", Fregenae: "small", Lavinium: "small", Bocchoris: "small", "Vicus Superior": "village", "Pagus Silvanus": "village" });
+var RANK = Object.freeze({ Tarentum: "city", Capua: "city", Neapolis: "city", Massalia: "city", Gades: "city", Athens: "city", Syracuse: "city", Utica: "city", Patavium: "city", Tarraco: "town", Argos: "town", Patrae: "town", Malaca: "town", Corduba: "town", Tingis: "town", Apollonia: "town", Ariminum: "town", Cremona: "town", Nuceria: "town", Cumae: "town", Catina: "town", Henna: "town", Tolosa: "town", Vienna: "town", Bibracte: "town", Vesontio: "town", Octodurus: "village", Nerulum: "village", Copia: "town", Amisus: "town", "Heraclea Pontica": "town", Amaseia: "town", Emporiae: "town", Pisae: "town", Mutina: "town", Heraclea: "town", Consentia: "town", Carales: "town", Olbia: "town", Mariana: "town", Venicium: "village", Corcyra: "city", Ambracia: "town", Vulci: "town", Tarquinii: "town", Opitergium: "town", "Hippo Diarrhytus": "town", Rusellae: "small", Clastidium: "village", Ficana: "village", Telamon: "village", Laurentum: "village", Fregenae: "small", Lavinium: "small", Bocchoris: "small", "Vicus Superior": "village", "Pagus Silvanus": "village" });
 function renameNeighbours(w2) {
   const swap = INSTEAD[w2.geography?.placeId];
   if (swap) {
@@ -58620,7 +60857,7 @@ var WAY = Object.freeze({
   tarraco: { sea: TOWNS["tarraco-218"].harbour, after: 1, overland: TOWNS["tarraco-218"].romeDays },
   carteia: { sea: TOWNS["carteia-171"].harbour, after: 1, overland: TOWNS["carteia-171"].romeDays },
   narbo: { sea: TOWNS["narbo-118"].harbour, after: 1, overland: TOWNS["narbo-118"].romeDays },
-  ...Object.fromEntries(Object.values(TOWNS).filter((t) => t.italy || t.place === "lugdunum").map((t) => [t.place, { land: t.romeDays }]))
+  ...Object.fromEntries(Object.values(TOWNS).filter((t) => t.italy || ["lugdunum", "equestris"].includes(t.place)).map((t) => [t.place, { land: t.romeDays }]))
 });
 var ELSEWHERE = Object.freeze({ land: 3 });
 var placeKey = (w2) => w2.geography?.placeId ?? (w2.options.scenario === "generated-colony" ? abroad(w2) ? `generated-${charterOf(w2.options).land}` : "generated" : null);
@@ -58649,7 +60886,7 @@ function leanSeason(w2) {
 }
 
 // src/polity/register.js
-var ENSLAVED = Object.freeze({ "latin-colony": 6, "roman-colony": 8, "command-post": 6, "provincial-city": 18, "cosa-197": 5, "cosa-218": 6, "alba-303": 2, "placentia-218": 2, "placentia-190": 4, "aquileia-181": 3, "narbo-118": 5, "palma-123": 4, "carthage-122": 3, "puteoli-194": 5, "puteoli-105": 21, "corinth-44": 13, "sinope-45": 15, "narbo-45": 16, "carthage-44": 12, "lugdunum-43": 8, "luna-177": 5, "copia-193": 5, "copia-72": 22, "turris-41": 8, "buthrotum-43": 10, "aleria-81": 9, "alba-91": 14, "fregellae-177": 11, "ostia-240": 6, "ostia-218": 9 });
+var ENSLAVED = Object.freeze({ "latin-colony": 6, "roman-colony": 8, "command-post": 6, "provincial-city": 18, "cosa-197": 5, "cosa-218": 6, "alba-303": 2, "placentia-218": 2, "placentia-190": 4, "aquileia-181": 3, "narbo-118": 5, "palma-123": 4, "carthage-122": 3, "puteoli-194": 5, "puteoli-105": 21, "corinth-44": 13, "sinope-45": 15, "narbo-45": 16, "carthage-44": 12, "lugdunum-43": 8, "luna-177": 5, "copia-193": 5, "copia-72": 22, "turris-41": 8, "buthrotum-43": 10, "aleria-81": 9, "equestris-45": 7, "muranum-132": 14, "alba-91": 14, "fregellae-177": 11, "ostia-240": 6, "ostia-218": 9 });
 var FREED = Object.freeze({ "corinth-44": 30, "turris-41": 26, "puteoli-105": 12, "narbo-45": 8, "carthage-44": 8, "latin-colony": 3, default: 4 });
 function registerOf(w2) {
   const rec2 = w2.options.constitutionRevision && recordFor(w2.options, w2.startYearBCE), [a, , c3, d] = w2.cohorts.map((x) => x.count), all2 = w2.population;
@@ -58800,6 +61037,7 @@ var CHRONICLE_SOURCES = freeze2({
   sallust: { title: "Sallust, The War with Jugurtha", date: "c. 41\u201340 BCE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Sallust/home.html", limitations: "A monograph with a moral and political argument, written seventy years after the war; chronology is loose." },
   velleius: { title: "Velleius Paterculus, Roman History", date: "30 CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Velleius_Paterculus/home.html", limitations: "A brief history by an officer of Tiberius; valuable for its list of colonies, partisan on the civil wars." },
   suetonius: { title: "Suetonius, Lives of the Caesars", date: "Early second century CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/home.html", limitations: "A biographer with access to letters and archives, and a taste for gossip; he reports slanders as slanders." },
+  inscriptions: { title: "Latin inscriptions (Corpus Inscriptionum Latinarum)", date: "As dated in each entry", url: "http://www.edr-edr.it/", limitations: "Cut for whoever paid for them, and mostly broken. They say what somebody wished to be known, and nothing about what others thought of it." },
   nepos: { title: "Cornelius Nepos, Atticus", date: "c. 35\u201330 BCE", url: "https://www.perseus.tufts.edu/hopper/text?doc=Nep.+Att.+1", limitations: "A friend\u2019s portrait, written partly in the man\u2019s lifetime; it says nothing against him." },
   rrc: { title: "M. H. Crawford, Roman Republican Coinage (1974), chronology of the denarius", date: "Modern numismatic reconstruction", url: "https://numismatics.org/crro/", limitations: "The conventional c. 211 BCE introduction relies on archaeological and numismatic interpretation, including Morgantina; exact chronology remains scholarly reconstruction. CRRO is a type catalogue; the excavation report is the primary record." }
 });
@@ -58997,6 +61235,29 @@ var anchors = {
   "atilius-squadron": ["plutarch", "Pompey 26", "Western Mediterranean", "Plutarch gives the thirteen commands; the names are in Appian\u2019s Mithridatic Wars (95). Florus (1.41) puts Atilius in the gulf of Liguria."],
   "cotta-expelled": ["caesar", "Civil War 1.30", "Carales, Sardinia", "Caesar does not mention Corsica, which went with Sardinia as one province."],
   "corsica-held": ["appian", "Civil Wars 5.67", "Sardinia and Corsica", "Appian names Corsica once, in passing. The month is inferred and the local effect invented."],
+  "equestris-founded": ["pliny", "4.106", "Nyon, Gallia Comata", "Pliny gives the name Equestris and no date. Modern views put the founding between 50 and 44 BCE; 45 is this game\u2019s choice, and that the settlers were cavalry is read from the name."],
+  "gaul-stays-quiet": ["cicero", "Letters to Atticus 14.1, 14.9", "The Rhine and Rome", "Cicero has it from Balbus, whose letter took three weeks. The day is reckoned back from that; the local effect is invented."],
+  "raurica-founded": ["pliny", "4.106", "Raurica, on the Upper Rhine", "Pliny names the colony, and the epitaph of Plancus at Caieta (CIL X 6087) its founder. Neither gives a year; 44 BCE is the usual date. No trace of the first settlement has been found."],
+  "plancus-marches": ["cicero", "Letters to Friends 10.9, 10.11", "The lower and middle Rh\xF4ne", "Plancus dates the crossing himself, to 26 April. That it closed roads near the lake is invented."],
+  "brutus-drachma": ["strabo", "4.6.7", "The country of the Salassi", "Strabo gives the price and no month; the march is put after the battles of April. The effect on trade is invented."],
+  "lugdunum-below": ["dio", "46.50", "Lugdunum, Gaul", "Dio makes the foundation a device to keep Lepidus and Plancus from joining Antony."],
+  "brutus-killed": ["appian", "Civil Wars 3.97\u201398", "The country of the Sequani", "Appian has him turn towards Aquileia. The summary of Livy (Periochae 120) has him killed by one of the Sequani, and the game follows it for the place. That men of the colony had ridden under him is inferred."],
+  "messalla-firewood": ["strabo", "4.6.7", "The country of the Salassi", "Strabo gives no year; Dio puts Messalla\u2019s command in 34 BCE. The closing of the pass is inferred."],
+  "popilian-road": ["inscriptions", "CIL I\xB2 638, at Polla", "The road from Capua to Rhegium", "The name of the author is lost. Popillius, consul in 132, is the usual answer. A milestone near Vibo names Titus Annius, praetor, and some give the whole road to him. When it reached Muranum is not recorded."],
+  "eunus-taken": ["diodorus", "34/35.2.20\u201323", "Sicily", "Diodorus gives no month. What it meant to people on this road is invented."],
+  "land-board-stones": ["inscriptions", "ILLRP 467 ff.", "The upper valley of the Tanager, Lucania", "The stones were found two or three days north of Muranum. That the board also gave out land here is a modern view, which rests on traces of survey lines."],
+  "judge-gone": ["appian", "Civil Wars 1.19", "Italy", "Appian tells it of the whole public land of Italy; the effect here is inferred."],
+  "mounting-stones": ["plutarch", "Gaius Gracchus 7", "The roads of Italy", "Plutarch names no road, and what the children did is invented."],
+  "popillius-flees": ["plutarch", "Gaius Gracchus 4", "Rome", "Cicero, On his House 82, says that he was banished by a law. That he built this road is likely and not certain."],
+  "popillius-returns": ["cicero", "Brutus 128", "Rome", "Cicero names the tribune and gives no date; Bestia held the office in 121 or 120."],
+  "roadside-villagers": ["inscriptions", "CIL I\xB2 585, lines 11\u201313", "Italy", "The bronze is broken, and it names no village. That these people looked after the road in return for the land is read from their name."],
+  "lamponius-grumentum": ["appian", "Civil Wars 1.41", "Lucania", "Appian gives no month. That fighting closed this road is inferred."],
+  "forum-annii": ["sallust", "Histories 3.98", "Lucania", "A torn page of a lost book. Forum Annii is usually put in the valley of the Tanager, two or three days north of Muranum."],
+  "spartacus-below": ["appian", "Civil Wars 1.117", "The country of Thurii", "Appian does not speak of the upper valley. The herdsmen who leave are inferred; Plutarch says that many joined him (Crassus 9)."],
+  "tullius-farm": ["cicero", "For Tullius 14\u201322", "The country of Thurii", "Cicero speaks for one side, and the end of the case is lost. The speech is usually put in 71 BCE."],
+  "cicero-passes": ["cicero", "Letters to Atticus 3.2\u20133.5", "The road from Capua to Vibo", "He went down this road to Vibo. The manuscripts date the letter 8 April and the next from Thurii 10 April, which cannot both be right. That he passed Muranum follows from the road; no letter names it."],
+  "milo-herdsmen": ["caesar", "Civil War 3.21\u201322", "The country of Thurii", "Caesar tells it of two enemies. What the upper valley saw of it is inferred."],
+  "sextus-road": ["appian", "Civil Wars 5.56, 5.58", "Thurii and Consentia", "Appian names the two towns; the road between them runs below Muranum."],
   "no-tributum": ["plutarch", "Aemilius 38; compare Pliny NH 33.56", "Roman citizen tributum", "The citizen tributum was suspended; provincial taxes went on."]
 };
 freeze2(anchors);
@@ -59335,7 +61596,9 @@ var cases = Object.freeze({
   "copia-193": ["The land held back", "Pay for a survey of the reserve", "Feed the herdsmen who use it", "The surveyors find an older boundary", "The herdsmen claim a custom", -160],
   "turris-41": ["A corn ship with two masters", "Load the ship at the town\u2019s cost", "Feed the dock hands", "The skipper brings a second letter", "The dock hands ask who pays in spring", 240],
   "buthrotum-43": ["The weirs in the channel", "Pay the old holders for the season", "Feed the weir crews", "The old holders ask for it in writing", "The crews ask for a share of the catch", -170],
-  "aleria-81": ["Two colonies, one road", "Send a gang to the Mariana road", "Feed the men of Mariana who mend it", "The gang finds that the other side stopped halfway", "The men of Mariana ask for a day\u2019s pay as well", -170]
+  "aleria-81": ["Two colonies, one road", "Send a gang to the Mariana road", "Feed the men of Mariana who mend it", "The gang finds that the other side stopped halfway", "The men of Mariana ask for a day\u2019s pay as well", -170],
+  "equestris-45": ["Forty horses, one meadow", "Hire herdsmen for the common meadow", "Give the riders hay from the stores", "The herdsmen want to be paid in foals", "The farmers beside the meadow are counting their sheaves", -170],
+  "muranum-132": ["Nine hundred sheep at a new ditch", "Pay for a drove road round the fields", "Feed the herdsmen until the way is settled", "The drove road runs through somebody\u2019s beans", "The herdsmen have told the next flock where the bread is", -150]
 });
 
 // src/aims.js
@@ -59379,6 +61642,8 @@ var AIMS = Object.freeze({
   "turris-41": ["A port between three masters", aim("Corn for whoever comes", "received", 1200, "grain", 4e3), aim("A town of its own", "homes", 4, "works", 12)],
   "buthrotum-43": ["A colony nobody wanted", aim("Live with the townspeople", "people", 65, "council", 65), aim("Fish, cattle and the crossing", "sold", 300, "coins", 4500)],
   "aleria-81": ["Old soldiers, new farms", aim("Make farmers of them", "homes", 4, "grain", 4500), aim("A river port that pays", "sold", 300, "works", 12)],
+  "equestris-45": ["A horse before every plough", aim("Settle the riders", "homes", 4, "grain", 4500), aim("Carry for both ends of the lake", "sold", 300, "works", 12)],
+  "muranum-132": ["A village on a great road", aim("Settle the ploughmen", "homes", 4, "grain", 4200), aim("Live off the road", "sold", 260, "works", 10)],
   "agyrium-73": ["After the tithe collectors", aim("Keep something back", "grain", 4500, "coins", 5e3), aim("Let nobody leave his farm", "distributed", 1e3, "people", 65)]
 });
 var ANY_TOWN = Object.freeze(["A town that is still being drawn", aim("Bring in families", "homes", 4, "fed", 93), aim("Build what will last", "works", 10, "grain", 3e3)]);
@@ -59907,9 +62172,10 @@ function write(w2, moved, why2) {
   }).reverse();
 }
 var reasonsFor = (w2, of, since = 0) => w2.constitution.reasons.filter((r) => r.of === of && r.day >= since).reverse();
+var clause = (why2) => /^“/.test(why2) ? `people spoke of ${why2}` : why2;
 var headline = (w2, mark2) => {
   const e2 = w2.events[0];
-  return e2 && e2.id >= mark2 ? `\u201C${e2.title}\u201D` : null;
+  return e2 && e2.id >= mark2 ? quoted(e2.title) : null;
 };
 var RIGHT = ["propose", "carry", "decides", "votes", "block"];
 var powers = (w2) => Object.fromEntries(AFFAIRS.map((a) => {
@@ -60019,8 +62285,8 @@ function interestOf(w2, i, n2) {
 }
 function syncHouse(w2) {
   const house2 = w2.settlement.realm.house, ids2 = new Set(house2.members.map((m) => `h${m.id}`)), old = w2.people.find((p2) => p2.roles.includes("head"));
-  const gone = w2.people.filter((p2) => p2.id.startsWith("h") && !ids2.has(p2.id));
-  if (gone.length) w2.people = w2.people.filter((p2) => !gone.includes(p2));
+  const gone2 = w2.people.filter((p2) => p2.id.startsWith("h") && !ids2.has(p2.id));
+  if (gone2.length) w2.people = w2.people.filter((p2) => !gone2.includes(p2));
   for (const m of house2.members) {
     let p2 = personOf(w2, `h${m.id}`);
     if (!p2) {
@@ -60035,11 +62301,13 @@ function syncHouse(w2) {
     p2.roles = [...m.id === house2.head ? ["head"] : [], "kin", ...m.id === house2.head && p2.sex === "m" || p2.past.length ? ["council"] : []];
     if (m.id === house2.head && old && old.id !== p2.id) p2.standing = fit((old.standing + p2.standing * 2) / 3, 0, 100);
   }
-  return gone;
+  for (const p2 of gone2) depart(w2, p2, p2 === old ? personOf(w2, you(w2)) : null);
+  return gone2;
 }
 function marryOut(w2, m, house2) {
   const p2 = personOf(w2, `h${m.id}`);
   if (!p2) return;
+  w2.constitution.gone[p2.id] = p2.name;
   Object.assign(p2, { id: `p${w2.constitution.nextPerson++}`, household: `house:r${house2.id}`, roles: ["broker", "married"], interest: "women", ties: { [HOUSE]: 70 }, where: "town" });
 }
 var marriedInto = (w2, house2) => w2.people.find((p2) => p2.roles.includes("married") && p2.household === `house:r${house2.id}`) ?? null;
@@ -60059,7 +62327,7 @@ function syncRivals(w2) {
     p2.condition = h.origin === "freedman" ? "freed" : "freeborn";
   }
   const live2 = new Set(housesOf(w2).map((h) => `r${h.id}`));
-  w2.people = w2.people.filter((p2) => !p2.id.startsWith("r") || live2.has(p2.id));
+  for (const p2 of w2.people.filter((p3) => p3.id.startsWith("r") && !live2.has(p3.id))) depart(w2, p2);
 }
 function joined(w2) {
   const mine = houseOfActor(w2, w2.society.player), wed = new Set(w2.settlement.realm.house.alliances.filter((x) => x.until > w2.day).map((x) => x.actor)), kin = /* @__PURE__ */ new Set(), bound2 = /* @__PURE__ */ new Set();
@@ -60093,6 +62361,21 @@ function seedPeople(w2) {
   for (let i = 0; i < seats; i++) makePerson(w2, { roles: ["council"], interest: interestOf(w2, i, i), where: i % 4 === 3 ? "country" : "town" });
   BROKERS.forEach(([interest, { title: _title, ...p2 }], i) => makePerson(w2, { interest: divided(w2) && i < 2 ? "old" : divided(w2) && i < 4 ? "new" : interest, unit: i % 10, ...p2 }));
 }
+var INHERITED = Object.freeze(["seed", "loan", "rescue"]);
+function depart(w2, gone2, heir = null) {
+  const g = w2.constitution, whole2 = !!heir && gone2.household === HOUSE;
+  g.gone[gone2.id] = gone2.name;
+  w2.people = w2.people.filter((p2) => p2 !== gone2);
+  for (const o2 of w2.obligations) if (o2.settled === null) {
+    for (const side2 of ["debtor", "creditor"]) if (o2[side2] === gone2.id) {
+      if (heir && (whole2 || INHERITED.includes(o2.kind))) o2[side2] = heir.id;
+      else o2.settled = w2.day;
+    }
+  }
+  if (heir) {
+    for (const x of [...g.estate.loans, ...g.estate.shops]) if (x.person === gone2.id) x.person = heir.id;
+  }
+}
 function peopleYear(w2, ctx) {
   for (const p2 of [...w2.people]) {
     if (/^[hr]/.test(p2.id) || p2.roles.includes("roman")) continue;
@@ -60101,10 +62384,12 @@ function peopleYear(w2, ctx) {
     w2.people = w2.people.filter((x) => x !== p2);
     const heir = p2.condition === "enslaved" || p2.roles.includes("household") || p2.roles.includes("married") ? null : makePerson(w2, { roles: p2.roles, interest: p2.interest, household: p2.household, unit: p2.unit, sex: p2.sex, native: p2.citizenship === "local", ties: Object.fromEntries(Object.entries(p2.ties).map(([k, v2]) => [k, Math.trunc(v2 / 2)])) });
     if (heir) heir.born = w2.day - (22 + roll(w2, "heir-age", w2.day + Number(heir.id.slice(1)), 14)) * YEAR;
+    depart(w2, p2, heir);
     if (heir && tie(p2, HOUSE) >= 35 && p2.standing >= 40 && roll(w2, "legacy-left", w2.day + Number(p2.id.slice(1)), 2)) ctx.open("legacy", { dead: p2.name, heir: heir.id, sum: 60 + roll(w2, "legacy-sum", w2.day, 90), forged: roll(w2, "legacy-forged", w2.day, 3) === 0 });
     if (p2.roles.includes("council") || Math.abs(tie(p2, HOUSE)) >= 30) ctx.report("politics", `${p2.name} has died`, heir ? `${heir.name} takes over his friends and his quarrels.`.replace("his friends and his", p2.sex === "f" ? "her friends and her" : "his friends and his") : "The household buries one of its own.");
   }
 }
+var PARTS2 = Object.freeze({ roman: "sent from Rome", struck: "no longer in the council", association: "speaks for an association" });
 var feeling = (v2) => v2 >= 45 ? "a friend" : v2 >= 15 ? "well disposed" : v2 > -15 ? "neutral" : v2 > -45 ? "cool" : "an enemy";
 function owe(w2, debtor, creditor, kind3, { caseId = null, open: open9 = false, due = null } = {}) {
   const o2 = { id: w2.constitution.nextDebt++, debtor, creditor, kind: kind3, caseId, public: open9, due, settled: null };
@@ -60418,13 +62703,13 @@ function consularYearOn(w2, day) {
 function consularYearAt(w2, day) {
   let y = w2.startYearBCE + 1;
   while (consularEntry(w2, y - 1) <= day) y--;
-  return consularEntry(w2, y) <= day && consularEntry(w2, y) > 0 ? y : null;
+  return consularEntry(w2, y) <= day && consularEntry(w2, y) > openingDay(w2) ? y : null;
 }
 function consularNews(w2, day) {
   const now = consularYearAt(w2, day);
   if (now === null) return 0;
   let first = w2.startYearBCE + 1;
-  while (consularEntry(w2, first) < 1) first--;
+  while (consularEntry(w2, first) <= openingDay(w2)) first--;
   return Math.min(40, first - now + 1);
 }
 function comitiaCalendar(w2, day) {
@@ -60519,11 +62804,11 @@ function governanceLevyIssue(w2, accept) {
   if (accept && !plannedDilectus(w2)) return { ok: false, code: "ELIGIBILITY", message: "The service register has no eligible freeborn contingent available." };
   return null;
 }
-function appendCohort(w2, count5, provisions, depart2, returns) {
+function appendCohort(w2, count5, provisions, depart3, returns) {
   const { members, left: left3 } = membersFor(w2, count5);
   if (left3) throw new Error("Service contingent exceeds eligible household register");
   const g = w2.governance;
-  g.cohorts.push({ id: "service-" + g.nextCohort++, status: "away", depart: depart2, returns, returned: null, count: count5, members, provisions, remaining: provisions });
+  g.cohorts.push({ id: "service-" + g.nextCohort++, status: "away", depart: depart3, returns, returned: null, count: count5, members, provisions, remaining: provisions });
   if (g.cohorts.length > 40) g.cohorts.shift();
 }
 function initializeGovernance(w2) {
@@ -61482,7 +63767,7 @@ var mandateHolder = (w2, affair) => {
 
 // src/polity/fields.js
 var PLANTED = Object.freeze({ vines: 3, olives: 7 });
-var HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, sinope: 130, lugdunum: 134, "alba-fucens": 142 });
+var HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, muranum: 128, sinope: 130, lugdunum: 134, equestris: 138, "alba-fucens": 142 });
 var harvestDay = (w2) => HARVEST[w2.geography?.placeId] ?? 115;
 var PLANS = Object.freeze({
   careful: { name: "Sow two parts, rest the third", text: "What a careful steward does by himself.", now: 0, soil: 0, drain: 0, coins: 0 },
@@ -61539,7 +63824,7 @@ function sowing(w2, ctx) {
       else if (f.planted === null) f.planted = w2.day;
     }
   }
-  if (slack.length) ctx.report("agriculture", "Instructions not followed", `${steward ? steward.name : "The hands"} did otherwise with ${slack.join(" and ")}: the oxen were lame, or the letter came late.`);
+  if (slack.length) ctx.report("agriculture", "Instructions not followed", `${steward ? steward.name : "The hands"} did otherwise with ${listed(slack)}: the oxen were lame, or the letter came late.`);
 }
 var FIELD_ORDER = {
   syntax: (c3, keys3, int10) => keys3(c3, 4) && int10(c3.district, 0, 15) && int10(c3.field, 0, 3) && Object.hasOwn(PLANS, c3.plan),
@@ -61701,7 +63986,16 @@ function createStapleWork(w2, a, after2 = w2.day) {
   return season(after2, h, cropCalendarOf(w2, a.crop)?.sowing[0][1] ?? -1);
 }
 function initializeStapleWork(w2, crops) {
-  if (newContracts(w2)) for (const a of crops) a.work = a.crop === "grain" ? createStapleWork(w2, a) : null;
+  if (!newContracts(w2)) return;
+  for (const a of crops) {
+    const r = a.work = a.crop === "grain" ? createStapleWork(w2, a) : null;
+    if (!r || w2.day < r.sowStart) continue;
+    const { labor, seed } = w2.estates[a.estate], done = (from2, to) => Math.max(0, Math.min(w2.day, to) - from2 + 1) * labor * 100;
+    r.sow = done(r.sowStart, r.sowEnd);
+    r.tend = done(r.sowEnd + 1, r.harvestDay - 15);
+    r.harvest = done(r.harvestDay - 14, r.harvestDay);
+    r.seedSpent = Math.ceil(seed * (Math.min(w2.day, r.sowEnd) - r.sowStart + 1) / (r.sowEnd - r.sowStart + 1));
+  }
 }
 function advanceAgriculturalWork(w2, remaining) {
   if (!newContracts(w2)) return;
@@ -61800,6 +64094,8 @@ var LOCAL_ART = deepFreeze3({
   turris: { villageCulture: "iberian", trees: { palm: 0.1 } },
   buthrotum: { culture: "hellenic", ground: "anatolia", trees: { beech: 0.06 } },
   aleria: { villageCulture: "iberian", trees: { fir: 0.05 } },
+  equestris: { culture: "gallic", ground: "alpine", trees: { fir: 0.4, beech: 0.4 } },
+  muranum: { ground: "alpine", trees: { fir: 0.14, beech: 0.34 } },
   placentia: { villageCulture: "gallic" }
 });
 var LANDS = deepFreeze3({
@@ -62087,6 +64383,35 @@ var LANDS = deepFreeze3({
     leaf: [0.93, 1.01, 0.87],
     trees: { pine: 0.25, cypress: 0, oak: 0.65, olive: 0.1 },
     ranges: [{ side: "w", from: 0, to: 1, height: 15, dist: 18, kind: "range", tone: [0.55, 0.55, 0.55], snow: 10.8, peaks: 7 }, { side: "n", from: 0, to: 0.5, height: 7, dist: 26, kind: "range", tone: WOODED, peaks: 4 }, { side: "e", from: 0.16, to: 0.24, height: 3.4, dist: 62, kind: "cone", tone: BLUE }]
+  }),
+  // The north shore of Lemannus: a green shelf with walnut and oak, the long dark wall of the Jura along the whole north-west, and the Alps of the Allobroges across the water with the white dome behind them to the south.
+  equestris: look({
+    relief: { lift: 1.5, wood: 1.2, roll: 0.2, ramps: [["w", 3, 0.24], ["n", 2, 0.16]] },
+    land: [0.84, 1.06, 0.86],
+    earth: [0.54, 0.47, 0.37],
+    rock: [0.74, 0.73, 0.7],
+    altRock: [2.6, 3.8],
+    fresh: [0.78, 1.02, 1.2],
+    silt: [0.055, 0.115, 0.125, 0.3],
+    leaf: [0.88, 1.03, 0.9],
+    trees: { pine: 0.06, cypress: 0, oak: 0.94, olive: 0 },
+    scrubOlive: false,
+    tints: { plaster: [0.95, 0.94, 0.92], roof: [0.93, 0.9, 0.87] },
+    ranges: [{ side: "w", from: 0, to: 1, height: 10.5, dist: 17, kind: "range", tone: WOODED, snow: 9.6, peaks: 6 }, { side: "n", from: 0, to: 0.6, height: 8.5, dist: 26, kind: "range", tone: WOODED, peaks: 4 }, { side: "e", from: 0, to: 1, height: 11, dist: 40, kind: "range", tone: BLUE, snow: 7, peaks: 7 }, { side: "s", from: 0.35, to: 0.8, height: 15, dist: 58, kind: "range", tone: BLUE, snow: 4.5, peaks: 3 }]
+  }),
+  // A basin at the head of the Sybaris: oak and beech on pale limestone, the Pollino with its snow over the north, wooded mountains close behind to the west, and the plain of Thurii far down in the south-east.
+  muranum: look({
+    relief: { lift: 1.9, wood: 1.3, roll: 0.3, ramps: [["w", 3.4, 0.24], ["n", 2.2, 0.12]] },
+    land: [0.93, 1.02, 0.84],
+    earth: [0.6, 0.48, 0.35],
+    rock: [0.78, 0.76, 0.7],
+    altRock: [2.6, 3.9],
+    fresh: [0.82, 1.04, 1.1],
+    leaf: [0.93, 1, 0.88],
+    trees: { pine: 0.16, cypress: 0, oak: 0.84, olive: 0 },
+    scrubOlive: false,
+    tints: { plaster: [0.97, 0.95, 0.9], stone: [0.97, 0.96, 0.93] },
+    ranges: [{ side: "n", from: 0, to: 1, height: 15.5, dist: 13, kind: "range", tone: GREY, snow: 11.4, peaks: 5 }, { side: "w", from: 0, to: 1, height: 11, dist: 11, kind: "range", tone: WOODED, snow: 10.2, peaks: 5 }, { side: "s", from: 0, to: 0.65, height: 9.5, dist: 14, kind: "range", tone: WOODED, peaks: 4 }, { side: "e", from: 0.55, to: 1, height: 6, dist: 60, kind: "range", tone: BLUE, peaks: 4 }]
   })
 });
 var QUARRIES = {
@@ -62109,7 +64434,9 @@ var QUARRIES = {
   copia: [[1.02, 0.96, 0.82], [1.1, 1, 0.84]],
   turris: [[1.08, 1, 0.82], [1.05, 0.95, 0.82]],
   buthrotum: [[0.94, 0.94, 0.9], [1.09, 1.01, 0.87]],
-  aleria: [[0.95, 0.89, 0.8], [1.04, 0.92, 0.83]]
+  aleria: [[0.95, 0.89, 0.8], [1.04, 0.92, 0.83]],
+  equestris: [[1, 0.98, 0.92], [0.94, 0.93, 0.88]],
+  muranum: [[1, 0.97, 0.89], [1.05, 0.95, 0.84]]
 };
 var PLACE_LOOK = Object.freeze(Object.fromEntries(Object.entries(LANDS).map(([id2, l]) => [id2, QUARRIES[id2] ? deepFreeze3({ ...l, tints: { ...l.tints, stone: QUARRIES[id2][0], roof: QUARRIES[id2][1] } }) : l])));
 
@@ -62631,7 +64958,7 @@ function meet(p2, q, shared3) {
 }
 function tidy(points2, closed) {
   let out = points2.slice();
-  for (let pass2 = 0; pass2 < 6; pass2++) {
+  for (let pass3 = 0; pass3 < 6; pass3++) {
     const n2 = out.length, keep2 = [];
     for (let i = 0; i < n2; i++) {
       const p2 = out[i], a = out[(i + n2 - 1) % n2], b = out[(i + 1) % n2], ends = !closed && (i === 0 || i === n2 - 1);
@@ -62708,7 +65035,7 @@ function hillCircuit(map, place5, points2) {
   };
   return [...arc(rim), ...arc(rim.reverse())];
 }
-var UNWALLED = /* @__PURE__ */ new Set(["carthage", "turris"]);
+var UNWALLED = /* @__PURE__ */ new Set(["carthage", "turris", "equestris", "muranum"]);
 var townWalls = (map, place5) => UNWALLED.has(place5) ? [] : once(map, `walls ${place5}`, () => traced(map, place5));
 function traced(map, place5) {
   const { width: W2, height: H, tiles: tiles2 } = map, mask = enceinte(map), out = /* @__PURE__ */ new Map(), into = /* @__PURE__ */ new Map(), key2 = (x, y) => y * (W2 + 1) + x;
@@ -62891,6 +65218,8 @@ var FEVER_COUNTRY = Object.freeze({ ostia: 2, ...Object.fromEntries(Object.value
 function floodSite(map, t) {
   return !!t.building && t.building.type !== "annex" && t.elevation <= 1 && near4(map, t).some((n2) => n2.terrain === "water");
 }
+var FEVERS = Object.freeze({ from: 121, worst: [180, 210], to: 240 });
+var feverish = (doy2) => doy2 >= FEVERS.from && doy2 <= FEVERS.to;
 var floodChance = (weather2, guarded) => weather2 === "storm" ? guarded ? 10 : 40 : weather2 === "rain" ? guarded ? 4 : 15 : 0;
 function feverReview(w2, homes2, day, care = protectedSites(w2, "fever")) {
   const marsh = w2.map.tiles.filter((t) => t.ground === "marsh"), country2 = FEVER_COUNTRY[w2.geography?.placeId] ?? 0;
@@ -62898,20 +65227,20 @@ function feverReview(w2, homes2, day, care = protectedSites(w2, "fever")) {
   const near7 = low.filter((h) => marsh.some((m) => Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) <= 3));
   const exposed = country2 ? low : near7, sick = near7.length;
   const doy2 = (day - 1 + 360) % 360 + 1;
-  const peak = doy2 >= 240 && doy2 <= 270 ? 2 : 1;
+  const peak = doy2 >= FEVERS.worst[0] && doy2 <= FEVERS.worst[1] ? 2 : 1;
   const base2 = (Math.ceil(3 * sick / (homes2.length || 1)) + Math.ceil(country2 * low.length / (homes2.length || 1))) * peak;
   const served = exposed.filter((h) => care.has(h.id)).length;
   const relief = Math.round(base2 * 0.6 * served / (exposed.length || 1));
-  return { exposed, served, sick, country: country2, low, relief: doy2 >= 181 && doy2 <= 300 ? relief : 0, loss: doy2 >= 181 && doy2 <= 300 ? base2 - relief : 0 };
+  return { exposed, served, sick, country: country2, low, relief: feverish(doy2) ? relief : 0, loss: feverish(doy2) ? base2 - relief : 0 };
 }
 function groundMonth(w2, ctx, publishHealth2, homes2, damage) {
   const map = w2.map, doy2 = (w2.day - 1 + 360) % 360 + 1;
-  if (doy2 >= 181 && doy2 <= 300 && homes2.length) {
+  if (feverish(doy2) && homes2.length) {
     const { sick, country: country2, low, loss, served, relief } = feverReview(w2, homes2, w2.day);
     if (relief) ctx.report?.("population", "Care reaches the low quarters", `Crews visited ${served} exposed homes. The town lost ${relief} fewer health points to seasonal fever.`);
     if (loss) {
       publishHealth2(-loss);
-      if (doy2 === 240) ctx.report?.("population", "Late-summer fever", `${sick ? `${sick} household${sick > 1 ? "s" : ""} near the marsh fall ill` : "The fever comes in from the marshes around the town"}${country2 && low.length ? `, and the low-lying quarters suffer as every year here` : ""}. Drain the marsh and build on higher ground.`, w2.day < 360 || sick > 2 ? "significant" : "info");
+      if (doy2 === FEVERS.worst[0]) ctx.report?.("population", "Late-summer fever", `${sick ? `${sick} household${sick > 1 ? "s" : ""} near the marsh fall ill` : "The fever comes in from the marshes around the town"}${country2 && low.length ? `, and the low-lying quarters suffer as every year here` : ""}. Drain the marsh and build on higher ground.`, w2.day < 360 || sick > 2 ? "significant" : "info");
     }
   }
   if (w2.weather === "storm" || w2.weather === "rain") {
@@ -63002,38 +65331,81 @@ function signalIssue(w2, t, net = network2(w2)) {
 }
 
 // src/wars.js
-var at2 = (label, kind3, places) => Object.freeze({ label, kind: kind3, track: Object.freeze(places.flatMap(([from2, to, lon, lat]) => Array.from({ length: from2 - to + 1 }, (_, i) => Object.freeze([from2 - i, lon, lat])))) });
+var at2 = (label, kind3, places) => Object.freeze({ label, kind: kind3, track: Object.freeze(places.flatMap(([from2, to, lon, lat, day = 0]) => Array.from({ length: from2 - to + 1 }, (_, i) => Object.freeze([from2 - i, i ? 0 : day, lon, lat])))) });
+var gone = (year3, day) => [year3, year3, null, null, day];
 var ARMIES = Object.freeze([
-  at2("Samnite army", "army", [[298, 297, 14.5, 41.6], [296, 296, 11.9, 42.9], [295, 295, 12.9, 43.4], [294, 294, 15.33, 41.5], [293, 293, 14.3, 41.75], [292, 290, 14.5, 41.6]]),
+  at2("Samnite army", "army", [[298, 297, 14.5, 41.6, 60], [296, 296, 11.9, 42.9], [295, 295, 12.9, 43.4], [294, 294, 15.33, 41.5], [293, 293, 14.3, 41.75], [292, 290, 14.5, 41.6]]),
   at2("Senones and Boii", "army", [[284, 284, 11.88, 43.46], [283, 283, 12.3, 42.5]]),
-  at2("King Pyrrhus", "army", [[280, 280, 16.7, 40.2], [279, 279, 15.55, 41.2], [278, 278, 15.28, 37.08], [277, 277, 12.45, 37.8], [276, 276, 15.65, 38.1], [275, 275, 14.78, 41.13]]),
-  at2("Carthaginian army", "army", [[264, 264, 15.55, 38.19], [263, 261, 13.58, 37.3], [260, 256, 13.6, 37.9], [255, 255, 10.17, 36.8], [254, 251, 13.36, 38.1], [250, 248, 12.45, 37.8], [247, 245, 13.3, 38.17], [244, 241, 12.59, 38.03]]),
-  at2("Carthaginian fleet", "fleet", [[260, 258, 15.24, 38.22], [257, 257, 15.04, 38.15], [256, 256, 13.95, 37.1], [250, 249, 12.5, 38.02], [247, 244, 12.4, 37.8], [241, 241, 12.2, 38], [217, 217, 11.1, 42.3]]),
+  at2("King Pyrrhus", "army", [[280, 280, 16.7, 40.2, 90], [279, 279, 15.55, 41.2], [278, 278, 15.28, 37.08], [277, 277, 12.45, 37.8], [276, 276, 15.65, 38.1], [275, 275, 14.78, 41.13], gone(275, 180)]),
+  at2("Carthaginian army", "army", [[264, 264, 15.55, 38.19], [263, 261, 13.58, 37.3], [260, 256, 13.6, 37.9], [255, 255, 10.17, 36.8], [254, 251, 13.36, 38.1], [250, 248, 12.45, 37.8], [247, 245, 13.3, 38.17], [244, 241, 12.59, 38.03], gone(241, 60)]),
+  // Seventy ships lay off Pisae and Cosa in the summer of 217 (Polybius 3.96; Livy 22.11).
+  at2("Carthaginian fleet", "fleet", [[260, 258, 15.24, 38.22], [257, 257, 15.04, 38.15], [256, 256, 13.95, 37.1], [250, 249, 12.5, 38.02], [247, 244, 12.4, 37.8], [241, 241, 12.2, 38], gone(241, 12), [217, 217, 11.1, 42.3, 85], gone(217, 135)]),
   at2("Illyrian raiders", "fleet", [[230, 229, 19.9, 39.6], [219, 219, 16.6, 43.2]]),
-  at2("Gallic army", "army", [[225, 225, 11.2, 42.55], [200, 199, 10.02, 45.13], [194, 194, 9.7, 45.05], [193, 193, 10.93, 44.65]]),
-  at2("Hannibal\u2019s army", "army", [[218, 218, 9.6, 45], [217, 217, 12.1, 43.2], [216, 216, 16.13, 41.3], [215, 214, 14.25, 41.08], [213, 212, 17.24, 40.47], [211, 211, 12.55, 41.9], [210, 208, 15.8, 40.6], [207, 203, 17.12, 39.08], [202, 202, 9, 35.9]]),
-  at2("Hasdrubal\u2019s army", "army", [[207, 207, 12.95, 43.73]]),
-  at2("Carthaginians in Spain", "army", [[218, 218, 1.1, 41.2], [217, 216, 0.9, 40.7], [215, 213, 0.52, 40.81], [212, 209, -3.3, 38], [208, 207, -3.6, 38], [206, 206, -5.98, 37.52]]),
-  at2("King Philip", "army", [[214, 205, 19.45, 40.7], [200, 199, 20.9, 40.9], [198, 198, 20, 40.3], [197, 197, 22.4, 39.4]]),
-  at2("King Antiochus", "army", [[191, 191, 22.54, 38.8], [190, 190, 27.45, 38.6]]),
-  at2("Ligurian war bands", "army", [[187, 180, 9.7, 44.25]]),
-  at2("Histrian war bands", "army", [[178, 177, 13.75, 45.6]]),
-  at2("King Perseus", "army", [[171, 169, 22.4, 39.8], [168, 168, 22.6, 40.37]]),
-  at2("Army of Carthage", "army", [[149, 146, 10.32, 36.8]]),
+  at2("Gallic army", "army", [[225, 225, 11.2, 42.55], [200, 199, 10.02, 45.13, 90], [194, 194, 9.7, 45.05], [193, 193, 10.93, 44.65]]),
+  // Saguntum and New Carthage; over the Ebro in June 218, the Rhône in late summer, the Alps by November, the Trebia in December (Polybius 3.35–74).
+  // In 217 Trasimene, the Adriatic, the Falernian fields and Gerunium (3.77–102); in 216 Cannae and then Capua (3.107; Livy 23.2–10).
+  at2("Hannibal\u2019s army", "army", [
+    [219, 219, -0.28, 39.68, 60],
+    [218, 218, -0.98, 37.6],
+    [218, 218, 1, 41.7, 100],
+    [218, 218, 4.7, 44, 165],
+    [218, 218, 7.68, 45.07, 245],
+    [218, 218, 9.6, 45, 262],
+    [217, 217, 9.6, 45],
+    [217, 217, 12.1, 43.2, 100],
+    [217, 217, 14, 42.7, 125],
+    [217, 217, 14.2, 41.2, 165],
+    [217, 217, 14.95, 41.7, 215],
+    [216, 216, 14.95, 41.7],
+    [216, 216, 16.13, 41.3, 95],
+    [216, 215, 14.25, 41.08, 200],
+    [214, 214, 14.25, 41.08],
+    [213, 212, 17.24, 40.47],
+    // From Tarentum to Capua, to the gates of Rome, and down to Rhegium (Livy 26.5–12).
+    [211, 211, 17.24, 40.47],
+    [211, 211, 14.25, 41.08, 95],
+    [211, 211, 12.55, 41.9, 115],
+    [211, 211, 15.65, 38.11, 135],
+    [210, 208, 15.8, 40.6],
+    [207, 203, 17.12, 39.08],
+    [203, 203, 10.6, 35.8, 220],
+    [202, 202, 10.6, 35.8],
+    [202, 202, 9, 35.9, 195]
+  ]),
+  // Before Placentia in the spring, and dead on the Metaurus on 22 June (Livy 27.39, 27.46–49; Ovid, Fasti 6.770).
+  at2("Hasdrubal\u2019s army", "army", [[207, 207, 9.7, 45.05, 45], [207, 207, 12.95, 43.73, 95], gone(207, 112)]),
+  // Hannibal left Hasdrubal the command in Spain when he marched. Hanno stayed north of the Ebro and was beaten at Cissa in the autumn; Hasdrubal
+  // went back behind the river (Polybius 3.33–35, 3.76).
+  at2("Carthaginians in Spain", "army", [[218, 218, -0.98, 37.6, 100], [218, 218, 1.1, 41.35, 150], [218, 218, 0.7, 40.75, 250], [217, 216, 0.9, 40.7], [215, 213, 0.52, 40.81], [212, 209, -3.3, 38], [208, 207, -3.6, 38], [206, 206, -5.98, 37.52], gone(206, 180)]),
+  at2("King Philip", "army", [[214, 205, 19.45, 40.7], [200, 199, 20.9, 40.9, 60], [198, 198, 20, 40.3], [197, 197, 22.4, 39.4], gone(197, 120)]),
+  at2("King Antiochus", "army", [[192, 192, 22.95, 39.36, 230], [191, 191, 22.54, 38.8], [191, 191, 27.34, 37.94, 60], [190, 190, 27.45, 38.6]]),
+  // Mutina taken in the winter of 177, the mountains Ballista and Letum, and the fields of Luna (Livy 41.14–19).
+  at2("Ligurian war bands", "army", [[187, 180, 9.7, 44.25], [177, 176, 10.93, 44.65, 270], [176, 176, 10.55, 44.42, 100], [175, 175, 10.05, 44.15, 50], gone(175, 130)]),
+  at2("Histrian war bands", "army", [[178, 177, 13.75, 45.6, 60], gone(177, 150)]),
+  at2("King Perseus", "army", [[171, 169, 22.4, 39.8, 60], [168, 168, 22.6, 40.37], gone(168, 112)]),
+  at2("Army of Carthage", "army", [[149, 146, 10.32, 36.8, 90], gone(146, 150)]),
   at2("Viriathus", "army", [[147, 139, -5.5, 37.9]]),
-  at2("Numantines", "army", [[143, 133, -2.44, 41.81]]),
-  at2("Rebel slaves of Sicily", "army", [[135, 132, 14.28, 37.57], [104, 101, 13.9, 37.6]]),
-  at2("King Jugurtha", "army", [[111, 106, 6.6, 36.4]]),
-  at2("Cimbri and Teutones", "army", [[109, 107, 4.8, 45], [105, 105, 4.8, 44.14], [102, 102, 5.45, 43.53], [101, 101, 8.42, 45.32]]),
-  at2("The Italian allies", "army", [[91, 91, 13.58, 42.85], [90, 90, 13.84, 42.12], [89, 89, 13.58, 42.85], [88, 88, 14.7, 41.5]]),
-  at2("King Mithridates", "army", [[88, 88, 29, 40], [87, 86, 23.72, 37.98], [74, 73, 27.9, 40.4], [72, 71, 35.4, 41.2]]),
-  at2("Army of Sulla", "army", [[83, 83, 14.25, 41.1], [82, 82, 12.89, 41.84]]),
-  at2("Spartacus", "army", [[73, 73, 14.43, 40.82], [72, 72, 10.92, 44.65], [71, 71, 15.65, 38.11]]),
+  at2("Numantines", "army", [[143, 133, -2.44, 41.81], gone(133, 200)]),
+  at2("Rebel slaves of Sicily", "army", [[135, 132, 14.28, 37.57], gone(132, 200), [104, 101, 13.9, 37.6]]),
+  at2("King Jugurtha", "army", [[111, 105, 6.6, 36.4, 90], gone(105, 60)]),
+  // After Arausio they laid waste the land between the Rhône and the Pyrenees, and went over into Spain and back (Livy, Periochae 67).
+  at2("Cimbri and Teutones", "army", [[109, 107, 4.8, 45], [105, 105, 4.8, 45], [105, 105, 4.8, 44.14, 205], [105, 104, 2.75, 43.3, 235], [104, 104, -1.6, 41.7, 90], [103, 103, 1.1, 49.2], [102, 102, 4.7, 44.2], [102, 102, 5.45, 43.53, 190], [101, 101, 8.42, 45.32], gone(101, 150)]),
+  at2("The Italian allies", "army", [[91, 91, 13.58, 42.85, 240], [90, 90, 13.84, 42.12], [89, 89, 13.58, 42.85], [88, 88, 14.7, 41.5]]),
+  at2("King Mithridates", "army", [[88, 88, 29, 40], [87, 87, 23.72, 37.98], [86, 86, 22.85, 38.5], [74, 73, 27.9, 40.4], [72, 71, 35.4, 41.2]]),
+  at2("Army of Sulla", "army", [[83, 83, 17.94, 40.64, 30], [83, 82, 14.25, 41.1, 85], [82, 82, 12.89, 41.84, 50], gone(82, 241)]),
+  // Beaten before Rome, he crossed to Sardinia and died there; Perperna took his men to Spain (Appian, Civil Wars 1.107).
+  at2("Army of Lepidus", "army", [[77, 77, 12.3, 42.05], [77, 76, 8.5, 39.9, 150], gone(76, 60)]),
+  // Vesuvius, Forum Annii, the winter about Thurii; north as far as Mutina and back to Thurii; the strait, and the end at the springs of the Silarus
+  // (Florus 2.8; Sallust, Histories 3; Plutarch, Crassus 9–11; Appian, Civil Wars 1.116–120).
+  at2("Spartacus", "army", [[73, 73, 14.43, 40.82, 120], [73, 73, 15.5, 40.45, 210], [73, 72, 16.5, 39.92, 290], [72, 72, 13.3, 42.8, 70], [72, 72, 10.92, 44.65, 110], [72, 72, 13.4, 42.9, 165], [72, 72, 16.35, 39.8, 205], [72, 72, 15.8, 38.3, 290], [71, 71, 15.4, 40.6], gone(71, 40)]),
   at2("Pirate squadrons", "fleet", [[100, 100, 13.5, 38.6], [80, 80, 13.5, 38.6], [75, 68, 13.5, 38.6]]),
-  at2("Caesar\u2019s army", "army", [[49, 49, 17.94, 40.64], [48, 48, 22.4, 39.3]]),
-  at2("Army of the Pompeians", "army", [[49, 49, 0.62, 41.6], [46, 46, 11.05, 35.6], [45, 45, -4.9, 37.3]]),
-  at2("Army of Antony", "army", [[43, 43, 10.93, 44.65], [41, 41, 12.39, 43.11]]),
-  at2("Fleet of Sextus Pompeius", "fleet", [[42, 36, 15.4, 38.3]])
+  at2("Caesar\u2019s army", "army", [[50, 50, 12.57, 44.06, 265], [49, 49, 17.94, 40.64], [48, 48, 22.4, 39.3], gone(48, 98)]),
+  at2("Army of the Pompeians", "army", [[49, 49, 0.62, 41.6], gone(49, 205), [46, 46, 11.05, 35.6], [45, 45, -4.9, 37.3], gone(45, 60)]),
+  // Mutina, the Ligurian coast, Forum Iulii, Lepidus’ camp behind the Isara, and Bononia (Cicero, Letters to Friends 10; Appian, Civil Wars 3.49–97). Perusia is his brother’s.
+  at2("Army of Antony", "army", [[44, 43, 10.93, 44.65, 285], [43, 43, 8.45, 44.27, 55], [43, 43, 6.7, 43.45, 75], [43, 43, 5.5, 44.9, 97], [43, 43, 11.34, 44.5, 215], gone(43, 268), [41, 41, 12.39, 43.11, 200], gone(41, 350), [31, 31, 20.72, 38.93, 30], gone(31, 182)]),
+  // Athens, Apollonia, Macedonia, Sardis and Philippi (Plutarch, Brutus 24–53).
+  at2("Army of Brutus", "army", [[44, 44, 23.72, 37.98, 215], [44, 44, 22.95, 40.64, 300], [43, 43, 19.47, 40.72], [43, 43, 23.9, 40.95, 60], [42, 42, 28.04, 38.49], [42, 42, 24.28, 41.01, 195], gone(42, 234)]),
+  at2("Fleet of Sextus Pompeius", "fleet", [[42, 36, 15.4, 38.3], gone(36, 183)])
 ]);
 
 // src/settlement-world.js
@@ -63060,20 +65432,32 @@ function validateWorldOptions(o2, level) {
 }
 var c = (id2, label, description, o2 = {}) => ({ id: id2, label, description, ...o2 });
 var THREAT_NAMES = { brigands: "Brigands in the hills", pirates: "Pirate ships off the coast", foragers: "Enemy foragers on the roads", raiders: "War bands on the border" };
+var threatName = (t) => t.kind === "raiders" && t.from === "sea" ? "Enemy ships off the coast" : THREAT_NAMES[t.kind];
+function raidersIn(w2, t) {
+  const from2 = t.kind === "raiders" ? (w2.settlement.realm?.peoples ?? []).filter((p2) => peopleDef(w2, p2.id).from === t.from) : [];
+  return from2.length ? from2.reduce((a, b) => b.raided > a.raided || b.raided === a.raided && b.stance === "hostile" && a.stance !== "hostile" ? b : a) : null;
+}
+var raiderOf = (w2, t) => {
+  const p2 = raidersIn(w2, t);
+  return p2 && peopleDef(w2, p2.id);
+};
+var FOES = Object.freeze({ pirates: "pirates", brigands: "brigands", foragers: "enemy foragers", raiders: "hill men" });
+var foeOf = (w2, t) => raiderOf(w2, t)?.name ?? FOES[t.kind];
+var mannerOf = (w2, t) => t.from === "sea" ? "pirates" : raiderOf(w2, t)?.party ? "soldiers" : t.kind;
+var sightingOf = (w2, t) => t.kind === "raiders" ? `${{ pirates: "ships", soldiers: "a company", raiders: "a war band" }[mannerOf(w2, t)]} of the ${foeOf(w2, t)}` : { pirates: "pirate ships", brigands: "an armed band", foragers: "enemy foragers" }[t.kind];
 var tributeOf = (t) => 100 + t.strength * 3;
-var raidersOf = (w2, t) => peopleDef(w2, w2.settlement.realm?.peoples.find((p2) => peopleDef(w2, p2.id).from === t.from)?.id ?? 0)?.name ?? "hill peoples";
 var threat = (w2) => w2.settlement.world.threats[0];
 var WORLD_PETITIONS = Object.freeze({
-  threat: { title: (w2) => THREAT_NAMES[threat(w2).kind], text: (w2) => {
+  threat: { title: (w2) => threatName(threat(w2)), text: (w2) => {
     const t = threat(w2);
-    return `Scouts report ${t.kind === "pirates" ? "pirate ships" : t.kind === "brigands" ? "an armed band" : t.kind === "raiders" ? `a war band of the ${raidersOf(w2, t)}` : "enemy foragers"} ${t.from === "sea" ? "at sea" : `near ${w2.neighbors[t.from].name}`}, perhaps ${t.strength} strong, making for ${targetOf(w2, t)}. They may strike within ${t.arrives - w2.day} days.`;
+    return `Scouts report ${sightingOf(w2, t)} ${t.from === "sea" ? "at sea" : `near ${w2.neighbors[t.from].name}`}, perhaps ${t.strength} strong, making for ${targetOf(w2, t)}. They may strike within ${t.arrives - w2.day} days.`;
   }, choices: [
     c("muster", "Muster the militia \xB7 60 grain", "Citizens stand guard where the band strikes; at the town towers and barracks stand with them.", { cost: { grain: 60, ledger: "rations" }, effect: (w2) => {
       threat(w2).prepared = "muster";
     } }),
     c("shelter", "Bring the country inside", "Families, herds and seed corn crowd into the town until the danger passes. If the enemy comes, a quarter as much is lost. The owners resent the idle fields.", {
       support: [0, -3, 0],
-      issue: (w2) => threat(w2).from === "sea" ? { ok: false, code: "SEA", message: "Pirates come for ships and captives. Muster or pay." } : null,
+      issue: (w2) => threat(w2).from === "sea" ? { ok: false, code: "SEA", message: threat(w2).kind === "pirates" ? "Pirates come for ships and captives. Muster or pay." : "They come for ships and captives. Muster or pay." } : null,
       effect: (w2) => {
         threat(w2).prepared = "shelter";
       }
@@ -63213,11 +65597,12 @@ function initializeWorld(w2) {
     war: w2.living.war
   };
 }
+var SUMMER_PASTURE = Object.freeze({ from: 90, to: 210 });
 var MAX_THREAT = 80;
 var REPUTE_START = 30;
 var MAX_SALLY = 200;
-function aim2(w2, kind3) {
-  if (kind3 === "pirates") return { target: "coast", site: 0 };
+function aim2(w2, from2) {
+  if (from2 === "sea") return { target: "coast", site: 0 };
   const r = roll(w2, "world-threat-aim", w2.day, 10), realm2 = w2.settlement.realm;
   const villages = (realm2?.peoples ?? []).filter((p2) => peopleDef(w2, p2.id).subject && p2.stance !== "hostile").map((p2) => p2.id);
   if (!w2.peers && r < 2 && villages.length) return { target: "village", site: villages[roll(w2, "world-threat-village", w2.day, villages.length)] };
@@ -63226,7 +65611,7 @@ function aim2(w2, kind3) {
 }
 var newThreat = (w2, kind3, from2, strength2, arrives) => {
   const s = w2.settlement.world;
-  s.threats.push({ id: s.nextThreat++, kind: kind3, from: from2, strength: strength2, arrives, prepared: "none", ...aim2(w2, kind3), sally: 0 });
+  s.threats.push({ id: s.nextThreat++, kind: kind3, from: from2, strength: strength2, arrives, prepared: "none", ...aim2(w2, from2), sally: 0 });
 };
 var visibleDefence = (w2) => clamp(10 + working(w2, ["tower"]) * 8 + working(w2, ["barracks"]) * 6 + working(w2, ["wall"]) * 6 + Math.floor((w2.settlement.realm?.garrison ?? 0) / 5), 0, 90);
 var sallyCap = (w2) => Math.min(MAX_SALLY, (w2.settlement.realm?.garrison ?? 0) + Math.floor(w2.baseLabor / 4));
@@ -63259,7 +65644,7 @@ var friend = (w2) => w2.settlement.world.relations.reduce((best2, r) => r.trust 
 function raiseRaid(w2, kind3, from2, strength2, ctx) {
   if (watched(w2, AT_WAR)) return;
   newThreat(w2, kind3, from2, strength2, w2.day + 30);
-  if (!addPetition(w2, "threat", ctx)) ctx.report?.("region", THREAT_NAMES[kind3], "Scouts report raiders, but the council is too busy to answer.", "significant");
+  if (!addPetition(w2, "threat", ctx)) ctx.report?.("region", threatName({ kind: kind3, from: from2 }), "Scouts report raiders, but the council is too busy to answer.", "significant");
 }
 var shift = (s, n2) => {
   s.repute = clamp(s.repute + n2, 0, 100);
@@ -63278,7 +65663,8 @@ function strike(w2, t, ctx) {
     s.repelled++;
     shift(s, field3 ? 10 : 8);
     if (w2.settlement.story) w2.settlement.story.career.points++;
-    for (const p2 of w2.settlement.realm?.peoples ?? []) if (p2.stance === "hostile" && t.kind === "raiders" && peopleDef(w2, p2.id).from === t.from) p2.strength = Math.max(5, p2.strength - 10);
+    const p2 = raidersIn(w2, t);
+    if (p2?.stance === "hostile") p2.strength = Math.max(5, p2.strength - 10);
     for (const r of s.relations) r.fear = clamp(r.fear + 5, 0, 100);
     if (field3) ctx.report?.("region", "The band is caught in the fields", `The town\u2019s men meet the ${t.kind} at ${targetOf(w2, t)} and drive them off.${lost} Neighbours take note.`, "significant");
     else ctx.report?.("region", "Raiders driven off", `The ${t.kind} find the town ready and turn away.${lost} Neighbours take note.`, "significant");
@@ -63301,17 +65687,17 @@ function strike(w2, t, ctx) {
   } else {
     shift(s, -8);
     const spared = t.prepared === "shelter", k = spared ? 4 : 1;
-    if (t.kind === "brigands" || t.kind === "raiders") {
+    if (t.from !== "sea" && t.kind !== "foragers") {
       w2.cohorts[1].wealth -= Math.floor(w2.cohorts[1].wealth * d / (400 * k));
       for (const h of w2.herds) h.count -= Math.floor(h.count * d / (400 * k));
       w2.routes[t.from].closedUntil = Math.max(w2.routes[t.from].closedUntil, w2.day + 20 + Math.floor(d / 2));
       bump(w2, [0, -Math.ceil(d / 10), 0]);
       ctx.report?.("region", t.kind === "raiders" ? "War bands burn the farms" : "Brigands raid the farms", (spared ? `Empty farmsteads near ${where} are burned. Families and herds were inside the walls and little is taken. The road is unsafe for a while.` : `Farmsteads near ${where} are plundered and animals driven off. The road is unsafe for a while.`) + lost, "urgent");
-    } else if (t.kind === "pirates") {
+    } else if (t.from === "sea") {
       for (const r of w2.routes) if (r.type === "sea" || r.type === "river") r.closedUntil = Math.max(r.closedUntil, w2.day + 30 + d);
       w2.treasury -= Math.min(w2.treasury, d * 5);
       bump(w2, [-Math.ceil(d / 10), 0, 0]);
-      ctx.report?.("region", "Pirates strike", `Ships are taken and citizens seized for ransom: ${d * 5} coins. No ship sails for ${30 + d} days.${lost}`, "urgent");
+      ctx.report?.("region", t.kind === "pirates" ? "Pirates strike" : "Enemy ships strike the coast", `Ships are taken and citizens seized for ransom: ${d * 5} coins. No ship sails for ${30 + d} days.${lost}`, "urgent");
     } else {
       const taken4 = Math.min(w2.grain, Math.floor(w2.grain * d / (300 * k)));
       w2.grain -= taken4;
@@ -63371,8 +65757,8 @@ function livestock(w2, ctx) {
     ctx.report?.("agriculture", "The murrain spreads", "Another tenth of the cattle and sheep die.", "significant");
   }
   if (s.transhumance && w2.logistics.grazing[1]) {
-    const away6 = doy2 >= 150 && doy2 < 270, g = w2.logistics.grazing[1], sheep = w2.herds[1];
-    if (doy2 === 150) ctx.report?.("agriculture", "The flocks go up to the mountains", "Shepherds drive the sheep along the drove roads to summer pastures. The home pasture rests.", "info");
+    const away6 = doy2 >= SUMMER_PASTURE.from && doy2 < SUMMER_PASTURE.to, g = w2.logistics.grazing[1], sheep = w2.herds[1];
+    if (doy2 === SUMMER_PASTURE.from) ctx.report?.("agriculture", "The flocks go up to the mountains", "Shepherds drive the sheep along the drove roads to summer pastures. The home pasture rests.", "info");
     if (away6) {
       g.grass = sheep.pasture = Math.min(100, g.grass + 5);
       if (roll(w2, "world-drove", w2.day, 12) === 0) {
@@ -63381,7 +65767,7 @@ function livestock(w2, ctx) {
         ctx.report?.("agriculture", "Rustlers on the drove road", `${lost} sheep are lost on the way to the summer pastures.`, "info");
       }
     }
-    if (doy2 === 270) {
+    if (doy2 === SUMMER_PASTURE.to) {
       sheep.count += Math.floor(sheep.count * 8 / 100);
       ctx.report?.("agriculture", "The flocks come home", "Fattened on mountain grass, the sheep return with lambs.", "info");
     }
@@ -63443,7 +65829,7 @@ function dailyWorld(w2, ctx) {
 function monthlyWorld(w2, ctx) {
   const s = w2.settlement.world, odds = difficultyOf(w2), year3 = yearOf2(w2), doy2 = w2.day % YEAR3, italy = ITALY.includes(w2.options.scenario) && !abroad(w2);
   shift(s, Math.sign(visibleDefence(w2) - s.repute));
-  if (!s.threats.length && w2.day >= 60 && roll(w2, "world-threat", w2.day, odds.threats) === 0) raiseThreat(w2, ctx);
+  if (!s.threats.length && daysPlayed(w2) >= 60 && roll(w2, "world-threat", w2.day, odds.threats) === 0) raiseThreat(w2, ctx);
   relations(w2, ctx);
   const dated = italy && doy2 === 120 ? PESTILENCES.find((p2) => p2.yearBCE === year3) : null;
   if (!s.epidemic && (dated || (w2.health < 60 || w2.population > w2.housing) && roll(w2, "world-epidemic", w2.day, odds.epidemic) === 0)) {
@@ -63521,7 +65907,7 @@ function validateWorldState(w2, requireState4, int10) {
   const s = w2.settlement.world, keys3 = (o2) => Object.keys(o2 ?? {}).sort().join();
   requireState4(keys3(s) === "arrears,enslaved,epidemic,livestock,mules,murrain,nextThreat,owed,relations,repelled,repute,threats,transhumance,war" && int10(s.repute, 0, 100), "world record");
   requireState4(keys3(s.owed) === "captives,contingent,veterans" && int10(s.owed.captives + 1, 0, w2.day / YEAR3 + 1) && int10(s.owed.contingent + 1, 0, w2.day / YEAR3 + 1) && typeof s.owed.veterans === "boolean", "world obligations");
-  requireState4(Array.isArray(s.threats) && s.threats.length <= 1 && int10(s.nextThreat) && int10(s.repelled) && s.threats.every((t) => keys3(t) === "arrives,from,id,kind,prepared,sally,site,strength,target" && Object.hasOwn(THREAT_NAMES, t.kind) && int10(t.sally, 0, MAX_SALLY) && (t.target === "estate" ? int10(t.site, 0, w2.estates.length - 1) : t.target === "village" ? int10(t.site, 0, (w2.settlement.realm?.peoples.length ?? 0) - 1) : ["town", "coast"].includes(t.target) && t.site === 0) && t.target === "coast" === (t.kind === "pirates") && int10(t.id, 0, s.nextThreat - 1) && (t.from === "sea" ? t.kind === "pirates" : int10(t.from, 0, w2.neighbors.length - 1)) && int10(t.strength, 1, MAX_THREAT) && int10(t.arrives, 0, w2.day + 60) && ["none", "muster", "tribute", "shelter", "allies"].includes(t.prepared)), "world threats");
+  requireState4(Array.isArray(s.threats) && s.threats.length <= 1 && int10(s.nextThreat) && int10(s.repelled) && s.threats.every((t) => keys3(t) === "arrives,from,id,kind,prepared,sally,site,strength,target" && Object.hasOwn(THREAT_NAMES, t.kind) && int10(t.sally, 0, MAX_SALLY) && (t.target === "estate" ? int10(t.site, 0, w2.estates.length - 1) : t.target === "village" ? int10(t.site, 0, (w2.settlement.realm?.peoples.length ?? 0) - 1) : ["town", "coast"].includes(t.target) && t.site === 0) && t.target === "coast" === (t.from === "sea") && int10(t.id, 0, s.nextThreat - 1) && (t.from === "sea" ? ["pirates", "raiders"].includes(t.kind) : t.kind !== "pirates" && int10(t.from, 0, w2.neighbors.length - 1)) && int10(t.strength, 1, MAX_THREAT) && int10(t.arrives, 0, w2.day + 60) && ["none", "muster", "tribute", "shelter", "allies"].includes(t.prepared)), "world threats");
   requireState4(Array.isArray(s.relations) && s.relations.length === w2.neighbors.length && s.relations.every((r, i) => keys3(r) === "dependence,fear,neighbor,resentment,seen,trust" && r.neighbor === i && ["fear", "dependence", "resentment"].every((k) => int10(r[k], 0, 100)) && int10(r.seen, 0, w2.day + 1) && int10(r.trust, 0, 100)), "world relations");
   requireState4(s.epidemic === null || keys3(s.epidemic) === "severity,source,until" && int10(s.epidemic.severity, 1, 9) && int10(s.epidemic.until, 0, w2.day + 90) && (s.epidemic.source === null || PESTILENCES.some((p2) => p2.source === s.epidemic.source)), "world epidemic");
   requireState4(keys3(s.livestock) === "goats,pigs,poultry" && Object.entries(s.livestock).every(([k, v2]) => int10(v2, 0, LIVESTOCK_CAPS[k])) && int10(s.mules, 0, MAX_MULES) && typeof s.transhumance === "boolean" && typeof s.murrain === "boolean", "world livestock");
@@ -63599,7 +65985,7 @@ function placeAnnexes(w2, d, t) {
 }
 function initializeSettlement(w2) {
   if (!settlementLevel(w2)) return;
-  if (w2.day !== 0) throw new Error("Towns & trades starts with a new campaign");
+  if (w2.day !== openingDay(w2)) throw new Error("Towns & trades starts with a new campaign");
   for (const id2 of Object.keys(worksAt(settlementLevel(w2)))) if (!Object.hasOwn(w2.content.buildings, id2)) throw new Error("Towns & trades needs its catalogue");
   if (settlementLevel(w2) >= 2) {
     for (const t of w2.map.tiles) {
@@ -63881,7 +66267,7 @@ var HEAVY = /* @__PURE__ */ new Set(["clay"]);
 var NORTH = 44.3;
 var grows = (w2, crop3) => {
   const place5 = PLACE_COORDINATES[TOWNS2[w2.options.scenario]];
-  return !place5 || (crop3 === "olives" || crop3 === "oil" ? place5[1] < NORTH : crop3 !== "grapes" && crop3 !== "wine" || w2.options.scenario !== "lugdunum-43");
+  return !place5 || (crop3 === "olives" || crop3 === "oil" ? place5[1] < NORTH : crop3 !== "grapes" && crop3 !== "wine" || !["lugdunum-43", "equestris-45"].includes(w2.options.scenario));
 };
 var pressedOnFarms = (w2, k) => ["wine", "oil"].includes(k) && grows(w2, k) ? w2.country.reduce((n2, d) => n2 + d.households.estates * 2 + Math.floor(d.households.neighbours / 6), 0) : 0;
 function fromFarms(w2, k, need) {
@@ -64111,7 +66497,7 @@ function monthlySettlement(w2, ctx = {}) {
     const priests = w2.factions[2];
     if (s.necropolis.length) {
       if (priests.support < 70) priests.support++;
-    } else if (w2.day >= 360 && priests.support > 40) {
+    } else if (daysPlayed(w2) >= 360 && priests.support > 40) {
       priests.support--;
       if (w2.day % 360 === 0) ctx.report?.("religion", "No burial ground", "Families must carry their dead far along the roads. The priesthood asks for a burial ground outside the walls.", "significant");
     }
@@ -64222,7 +66608,7 @@ var year = (w2) => Math.floor(w2.day / YEAR);
 var doy = (w2) => w2.day % YEAR;
 var on = (ids2, day) => (w2) => ids2.includes(town(w2)) && w2.day === day;
 var inYear = (ids2, bce, day) => (w2) => ids2.includes(town(w2)) && yearNow(w2) === bce && doy(w2) === day;
-var often = (key2, odds, test = any) => (w2) => w2.day > 60 && w2.day % 30 === 15 && test(w2) && roll(w2, `matter-${key2}`, w2.day, odds) === 0;
+var often = (key2, odds, test = any) => (w2) => daysPlayed(w2) > 60 && w2.day % 30 === 15 && test(w2) && roll(w2, `matter-${key2}`, w2.day, odds) === 0;
 var recent = (w2, kind3, days2) => w2.desk.cases.some((c3) => c3.kind === kind3 && w2.day - c3.opened < days2);
 var seldom = (kind3, odds, gap, test = any) => (w2) => often(kind3, odds, test)(w2) && !recent(w2, kind3, gap);
 var give = (w2, n2) => {
@@ -65060,7 +67446,7 @@ function shopsMonth(w2, ctx) {
     g.shops = g.shops.filter((x2) => x2 !== s);
     g.tried[`shop-${s.type}`] = w2.day;
   }
-  if (w2.day < (g.tried.shop ?? 0) + pause(w2)) return;
+  if (w2.day < (g.tried.shop ?? openingDay(w2)) + pause(w2)) return;
   const ready = openings(w2).filter((x2) => x2.state === "ready" && w2.day >= (g.tried[`shop-${x2.type}`] ?? -YEAR) + YEAR), x = ready[0];
   if (!x) return;
   const { stands: stands2 } = backer(w2, x.coins, x.tile), wish2 = { type: x.type, stands: stands2, ...keeperFor(w2, stands2, x.tile) };
@@ -65126,10 +67512,10 @@ var book = (w2, text6, coins) => {
 };
 var own2 = (w2, tree) => w2.country.flatMap((d) => d.fields).filter((f) => f.tenure === "yours" && (tree ? f.planted !== null && f.plan === tree && w2.day - f.planted >= BEARS[tree] * YEAR : f.planted === null));
 var crop2 = (list4, at4) => list4.reduce((n2, f) => n2 + Math.floor((f.last?.yield ?? Math.min(100, f.soil)) * at4 / 100), 0);
-var receive = (w2, ctx, coins, title2, text6) => {
+var receive = (w2, ctx, coins, title2, text6, kind3 = "agriculture") => {
   if (coins) ctx.pay(w2, -coins);
   book(w2, title2, coins);
-  ctx.report("agriculture", title2, text6);
+  ctx.report(kind3, title2, text6);
 };
 var dependants = (w2, n2) => {
   for (const p2 of w2.people) if (p2.household !== HOUSE && ["tenants", "labourers", "smallholders"].includes(p2.interest)) changeTie(p2, HOUSE, n2);
@@ -65200,26 +67586,30 @@ function estateDay(w2, ctx) {
     receive(w2, ctx, coins, "Your barn is opened", `${q} measures sold for ${tally(coins, "coins")}.${hungry ? " People have watched that door all winter, and the price is what it is." : ""}`);
   }
   for (const l of [...e2.loans]) if (w2.day >= l.due) callIn(w2, l, ctx);
-  if (w2.day % 30 === 0) shopsMonth2(w2);
+  if (w2.day % 30 === 0) shopsMonth2(w2, ctx);
 }
-function shopsMonth2(w2) {
+function shopsMonth2(w2, ctx) {
   const e2 = w2.constitution.estate;
+  for (const s of e2.shops.filter((s2) => !personOf(w2, s2.person))) {
+    const coins = s.due + Math.floor(s.worth / 2);
+    receive(w2, ctx, coins, "A shop of yours is given up", `${nameOf(w2, s.person)} is gone, and nobody carries it on. The stock is sold, and ${tally(coins, "coins")} come back to you.`, "economy");
+  }
   e2.shops = e2.shops.filter((s) => personOf(w2, s.person) && (s.tile === null || shopAt(w2, s.tile)));
   for (const s of e2.shops) {
     const p2 = personOf(w2, s.person), ability = Math.floor((p2.skills.trade + tie(p2, HOUSE) / 2) / 12), shop = s.tile === null ? null : shopAt(w2, s.tile);
-    const made = !shop ? 6 + ability : shop.net > 0 && w2.map.tiles[s.tile].building.progress === 100 ? shop.net + Math.floor(ability / 2) : 0;
+    const made = !shop ? 6 + ability : shop.net > 0 && w2.map.tiles[s.tile].building?.progress === 100 ? shop.net + Math.floor(ability / 2) : 0;
     if (!made) continue;
     s.worth = Math.min(5e3, s.worth + made);
     s.due += Math.floor(made / 3) + 1;
   }
 }
 function callIn(w2, l, ctx) {
-  const e2 = w2.constitution.estate, sum3 = l.coins + Math.ceil(l.coins * INTEREST * Math.max(1, Math.floor((l.due - l.from) / YEAR)) / 100), who2 = personOf(w2, l.person)?.name ?? "the lender\u2019s heirs";
+  const e2 = w2.constitution.estate, sum3 = l.coins + Math.ceil(l.coins * INTEREST * Math.max(1, Math.floor((l.due - l.from) / YEAR)) / 100), who2 = personOf(w2, l.person)?.name;
   e2.loans = e2.loans.filter((x) => x !== l);
   if (ctx.purse(w2).wealth >= sum3) {
     ctx.pay(w2, sum3);
     book(w2, "A loan repaid", -sum3);
-    ctx.report("economy", "The loan is repaid", `${tally(sum3, "coins")} to ${who2}, counted before witnesses. The stones come off your boundary.`);
+    ctx.report("economy", "The loan is repaid", `${tally(sum3, "coins")} to ${who2 ?? "the lender\u2019s heirs"}, counted before witnesses. The stones come off your boundary.`);
     return;
   }
   const f = w2.country[l.district]?.fields[l.field];
@@ -65231,7 +67621,7 @@ function callIn(w2, l, ctx) {
   }
   book(w2, "A pledged field lost", 0);
   personOf(w2, you(w2)).standing = fit(personOf(w2, you(w2)).standing - 6, 0, 100);
-  ctx.report("economy", "The pledged field is taken", `The day has come and the purse has not ${tally(sum3, "coins")}. ${who2} walks the boundary with two witnesses. People talk about it.`, "urgent");
+  ctx.report("economy", "The pledged field is taken", `The day has come and the purse has not ${tally(sum3, "coins")}. ${who2 ? `${who2} walks` : "The lender\u2019s heirs walk"} the boundary with two witnesses. People talk about it.`, "urgent");
 }
 var lenders = (w2) => w2.people.filter((p2) => p2.household !== HOUSE && !p2.roles.includes("roman") && ["landed", "traders", "old", "freed"].includes(p2.interest) && p2.standing >= 35 && tie(p2, HOUSE) > -30).sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id)).slice(0, 6);
 var pledged = (w2, d, i) => w2.constitution.estate.loans.some((l) => l.district === d && l.field === i);
@@ -65260,7 +67650,7 @@ var ESTATE_ORDER = {
       case "shop":
         return !keepers(w2).some((p2) => p2.id === c3.person) ? no2("NOT_ASKED", "That person cannot take a shop for you.") : c3.what.startsWith(PLOT) && !plot2 ? no2("BLOCKED", "There is no plot for it, or nobody goes without it.") : !plot2 && !Object.hasOwn(TRADES2, c3.what) ? no2("MALFORMED", "There is no such trade.") : e2.shops.length > 3 ? no2("BLOCKED", "Four shops are as many as you can watch.") : purse5.wealth < (plot2?.coins ?? SHOP) ? no2("OVER_BUDGET", plot2 ? `The building and the stock cost ${tally(plot2.coins, "coins")}.` : `The stock costs ${tally(SHOP, "coins")}.`) : null;
       default:
-        return e2.shops.some((s) => s.person === c3.person && s.due > 0) ? null : no2("BLOCKED", "Nothing is due.");
+        return personOf(w2, c3.person) && e2.shops.some((s) => s.person === c3.person && s.due > 0) ? null : no2("BLOCKED", "Nothing is due.");
     }
   },
   run(w2, c3, ctx) {
@@ -65339,6 +67729,8 @@ function validateEstate(w2, must, record7, int10) {
 
 // src/polity/country.js
 var PER_HOUSEHOLD = 4;
+var SPRING_STORE = 20;
+var AUTUMN_STORE = 40;
 var KINDS3 = Object.freeze({ voters: ["citizen farm", "citizen farms"], settlers: ["new farm", "new farms"], neighbours: ["older inhabitant", "older inhabitants"], tenants: ["tenant", "tenants"], estates: ["estate farm", "estate farms"], waiting: ["family without a plot", "families without a plot"] });
 var NAMES2 = Object.freeze({
   cosa: [["The hill slopes", 0], ["The lagoon shore", 1], ["The near valley", 1], ["Val d\u2019Oro", 1], ["The lower Albegna", 1], ["The road to Vulci", 2], ["The upper Albegna", 2], ["The far allotments", 2]],
@@ -65361,12 +67753,13 @@ function seedCountry(w2) {
     });
   }
   for (const g of rec2.people) if (g.lives === "town" && arriving(g)) w2.constitution.arrivals.town += families2(g);
+  const store = openingDay(w2) > harvestDay(w2) ? AUTUMN_STORE : SPRING_STORE;
   for (const d of w2.country) {
     const v2 = d.households.voters;
     d.households.tenants = Math.floor(v2 / 8);
     d.households.estates = Math.floor(v2 / 12);
     d.households.voters = v2 - d.households.tenants - d.households.estates;
-    d.grain = sumHouseholds(d) * 20;
+    d.grain = sumHouseholds(d) * store;
     count(d);
   }
   seedFields(w2);
@@ -65400,7 +67793,7 @@ function countryHarvest(w2, ctx) {
       d.mood = fit(d.mood + 5, 0, 100);
       ctx.report("agriculture", `The floor is swept at ${placeIn(d.name)}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${tally(breadMonths(d), "months")}, and you have seen it with your own eyes.`, "significant");
     }
-    if (w2.day > 2 * YEAR && h.settlers) {
+    if (daysPlayed(w2) > 2 * YEAR && h.settlers) {
       const n2 = Math.ceil(h.settlers / 5);
       h.settlers -= n2;
       h.voters += n2;
@@ -65545,7 +67938,7 @@ function countryRaid(w2, strength2, ctx) {
     d.households[kind3] -= q;
     d.households.waiting += q;
   }
-  ctx.report("region", `${placeIs(d.name)} raided`, `${taken4} grain and the beasts are gone.${fled ? ` ${tally(fled, "families")} have come in with what they could carry.` : ""}`, "significant");
+  ctx.report("region", `${placeIs(d.name)} raided`, `${taken4} grain and the beasts are gone.${fled ? ` ${counted(fled, "family has", "families have")} come in with what they could carry.` : ""}`, "significant");
 }
 
 // src/fire.js
@@ -66182,7 +68575,6 @@ var FED = 3;
 var OWN = 8;
 var CLERKS = 6;
 var NAMED = 6;
-var FOE = Object.freeze({ pirates: "pirates", brigands: "brigands", foragers: "enemy foragers", raiders: "hill men" });
 var carriers = (w2) => affairs(w2).alarm.carryOut.filter((id2) => isOffice(w2, id2));
 function partOf(w2) {
   const mine = yourOffices(w2);
@@ -66346,6 +68738,7 @@ var SEEN = Object.freeze({
   pirates: [["Sails behind the headland", "A fisherman has left his nets out there."], ["A boat that shows no light", "The watch on the hill counted oars, and then counted again."], ["Nobody sells fish today", "All the boats came home before noon."]],
   brigands: [["Fires in the hills", "A shepherd saw them, and did not wait to be seen."], ["The road is empty", "A carter is two days late, and his mule has come without him."], ["Dogs, and then no dogs", "It began at the farthest farm."]],
   foragers: [["Horsemen on the road", "They asked a boy where the barns are. He pointed the wrong way."], ["Wagons without a load", "They are empty, and they are coming here."], ["Dust beyond the fields", "Those who were out there have come in with the tools in their hands."]],
+  soldiers: [["Tents beyond the river", "There is a ditch round them, dug very straight."], ["A letter from their officer", "It is polite, and it knows how many barns we have."], ["Men who march in step", "A carter noticed that first, and then the swords."]],
   raiders: [["A spear in the boundary stone", "Nobody has pulled it out."], ["Smoke on the far side", "Their women and cattle have been sent up the valley."], ["The market people have not come", "They know something, and nobody told us."]]
 });
 var ARRIVED = Object.freeze([["They are here", ""], ["Before the walls", "One can hear them."], ["Tomorrow", "Few will sleep."]]);
@@ -66360,14 +68753,14 @@ var RAID_MATTERS = {
     title: (w2, c3) => turn(w2, "raid", SEEN[c3.data.foe])[0],
     text: (w2, c3) => {
       const r = gov(w2).raid;
-      return r ? `${turn(w2, "raid", SEEN[c3.data.foe])[1]} About ${r.strength} ${FOE[r.kind]}, making for ${whither(w2, r)}, and here ${days(w2, r.arrives)}. ${ordered(w2)} ${PART[c3.data.role].does}` : "It is over.";
+      return r ? `${turn(w2, "raid", SEEN[c3.data.foe])[1]} About ${r.strength} ${foeOf(w2, r)}, making for ${whither(w2, r)}, and here ${days(w2, r.arrives)}. ${ordered(w2)} ${PART[c3.data.role].does}` : "It is over.";
     },
     fallback: "You were asked, and had no answer.",
     options: optionsFor
   },
   "raid-gate": { affair: "house", opens: () => false, days: 1, grave: true, place: "The gate", source: PART.quaestor.source, title: (w2) => turn(w2, "raid-gate", ARRIVED)[0], text: (w2, c3) => {
     const r = gov(w2).raid, [, how] = turn(w2, "raid-gate", ARRIVED);
-    return r ? `${how && `${how} `}${r.strength} ${FOE[r.kind]}, by tomorrow morning. ${ordered(w2)} ${c3.data.pay ? "The bag is on your table." : PART[c3.data.role].does}` : "It is over.";
+    return r ? `${how && `${how} `}${r.strength} ${foeOf(w2, r)}, by tomorrow morning. ${ordered(w2)} ${c3.data.pay ? "The bag is on your table." : PART[c3.data.role].does}` : "It is over.";
   }, fallback: "You are seen where you always are at this hour.", options: optionsFor }
 };
 var partSource = (c3) => ["raid", "raid-gate"].includes(c3.kind) ? PART[c3.data.role].source : null;
@@ -66394,7 +68787,7 @@ function raidsDay(w2, ctx) {
 function put2(w2, kind3, due, ctx) {
   const r = gov(w2).raid, role4 = r.role, pay5 = kind3 === "raid-gate" && bought(w2);
   if (pay5 && role4 !== "quaestor" || !listFor(role4, kind3 === "raid" ? 0 : 1).length) return;
-  const c3 = ctx.open(kind3, { role: role4, foe: r.kind, man: leaderMan(w2), pay: pay5 });
+  const c3 = ctx.open(kind3, { role: role4, foe: mannerOf(w2, r), man: leaderMan(w2), pay: pay5 });
   if (c3) c3.due = due;
 }
 var leaderMan = (w2) => {
@@ -66429,11 +68822,12 @@ var chestLoss = (w2, t, r, field3) => {
 };
 var PAID = "paid";
 var FOUGHT = "fought";
+var toYou = (why2) => `You ${why2.replace(/^was |(?<=, and )was /g, "were ").replace(", and has ", ", and have ").replace(/^answers /, "answer ").replace(" of his own ", " of your own ")}`;
 function raidOver(w2, t, { r = null, lost, how = FOUGHT }) {
   const x = gov(w2)?.raid;
   if (!x || x.id !== t.id || x.over) return;
   const me3 = you(w2), lead = leaderOf(w2), mine = lead === me3, won = how === PAID ? true : r.won, dead = r?.dead ?? 0;
-  const farm2 = how === FOUGHT && !won && x.kind !== "pirates" && !x.home ? 20 + roll(w2, "raid-farm", x.id, 25) : 0;
+  const farm2 = how === FOUGHT && !won && x.from !== "sea" && !x.home ? 20 + roll(w2, "raid-farm", x.id, 25) : 0;
   x.owed = farm2;
   const said = [], say2 = (who2, good, why2, n2) => {
     said.push({ who: who2, good, why: why2 });
@@ -66459,7 +68853,7 @@ function raidOver(w2, t, { r = null, lost, how = FOUGHT }) {
       else if (!x.did.length && x.role !== "chief" && inTown(w2, me3)) say2(me3, false, "was asked twice what was to be done, and had no answer.", -3);
     }
   });
-  for (const s of said) if (s.who === me3) deed(w2, `The raid of the ${FOE[x.kind]}: you ${s.why.replace(/^was /, "were ")}`, s.good, 8);
+  for (const s of said) if (s.who === me3) deed(w2, `The raid of the ${foeOf(w2, x)}. ${toYou(s.why)}`, s.good, 8);
   if (x.line) {
     for (const p2 of w2.people) if (["veterans", "soldiers"].includes(p2.interest)) changeTie(p2, HOUSE, 4);
   }
@@ -66472,7 +68866,7 @@ function validateRaid(w2, must, record7, int10) {
   if (r === null) return;
   const flag = (v2) => typeof v2 === "boolean";
   record7(r, "id kind from strength target site sighted arrives role fed men hidden water stores stalls gate line home away shelter told did owed over");
-  must(int10(r.id, 0, 1e9) && Object.hasOwn(FOE, r.kind) && int10(r.strength, 0, 500) && int10(r.sighted, 0, w2.day) && int10(r.arrives, 0, 1e9) && Object.hasOwn(PART, r.role) && int10(r.fed, -1, 2) && int10(r.men, -60, 120) && [r.hidden, r.water, r.stores, r.stalls, r.line, r.home, r.away, r.shelter].every(flag) && [null, "shut", "late"].includes(r.gate) && (r.told === null || typeof r.told === "string") && Array.isArray(r.did) && r.did.length <= 8 && int10(r.owed, 0, 1e3), "raid");
+  must(int10(r.id, 0, 1e9) && Object.hasOwn(THREAT_NAMES, r.kind) && int10(r.strength, 0, 500) && int10(r.sighted, 0, w2.day) && int10(r.arrives, 0, 1e9) && Object.hasOwn(PART, r.role) && int10(r.fed, -1, 2) && int10(r.men, -60, 120) && [r.hidden, r.water, r.stores, r.stalls, r.line, r.home, r.away, r.shelter].every(flag) && [null, "shut", "late"].includes(r.gate) && (r.told === null || typeof r.told === "string") && Array.isArray(r.did) && r.did.length <= 8 && int10(r.owed, 0, 1e3), "raid");
   if (r.over) {
     const v2 = r.over;
     record7(v2, "day how won foe town fallen lost said");
@@ -66556,11 +68950,11 @@ function sitesOf2(w2, t, role4, from2, ground2) {
     return { x, y, tile: p2.id, kind: kind3, worth: sheltered && kind3 === "cattle" ? 1 : worth3, d: Math.abs(x - from2[0]) + Math.abs(y - from2[1]) };
   }).sort((a, b) => a.d - b.d || a.tile - b.tile);
   const most2 = list4.map(({ d, ...p2 }) => p2);
-  if (w2.constitution && t.kind === "pirates") {
+  if (w2.constitution && t.from === "sea") {
     const shore = ashore(w2, most2, ground2);
     if (shore.length) return shore;
   }
-  return most2.slice(0, t.kind === "pirates" ? 10 : 24);
+  return most2.slice(0, t.from === "sea" ? 10 : 24);
 }
 function comingFrom(w2, t, ground2, aim4) {
   const { W: W2, H, kind: kind3, inside } = ground2, map = w2.map, target = near6(ground2, ...aim4), dist = field2({ ground: ground2 }, "town", [Math.floor(target[1] / CELL) * W2 + Math.floor(target[0] / CELL)]), good = (c3) => dist[c3] < 1e9 && kind3[c3] === 0, built2 = [];
@@ -66623,11 +69017,11 @@ var forumOf = (w2, role4) => {
 };
 function planOf(w2, t) {
   const role4 = roles(w2), ground2 = groundFor(w2), forum = forumOf(w2, role4), field3 = t.target === "estate", farm2 = field3 ? w2.map.tiles.filter((p2) => p2.estateId === t.site) : [], quay = t.target === "coast" && w2.map.tiles.find((p2) => ["harbor", "landing", "emporium", "fishery"].includes(role4(p2)));
-  const beach = w2.constitution && t.kind === "pirates" && !quay ? sitesOf2(w2, t, role4, forum, ground2)[0] : null, aim4 = farm2.length ? centre(farm2[farm2.length >> 1]) : quay ? centre(quay) : beach ? [beach.x, beach.y] : forum, from2 = comingFrom(w2, t, ground2, aim4), town2 = defenders(w2, t), far = (p2) => {
+  const beach = w2.constitution && t.from === "sea" && !quay ? sitesOf2(w2, t, role4, forum, ground2)[0] : null, aim4 = farm2.length ? centre(farm2[farm2.length >> 1]) : quay ? centre(quay) : beach ? [beach.x, beach.y] : forum, from2 = comingFrom(w2, t, ground2, aim4), town2 = defenders(w2, t), far = (p2) => {
     const [x, y] = centre(p2);
     return (x - from2[0]) ** 2 + (y - from2[1]) ** 2;
   };
-  return { ground: ground2, foe: { kind: t.kind, count: t.strength, from: from2, field: field3, ladders: !w2.constitution, ...w2.constitution && t.kind === "pirates" ? { shy: SHY } : {} }, town: town2, sites: sitesOf2(w2, t, role4, from2, ground2), forum, muster: farm2.length ? centre(farm2.reduce((a, b) => far(b) < far(a) ? b : a)) : forum, seed: dice(w2, "battle", t.id * 64 + w2.day % 64, 2147483647) };
+  return { ground: ground2, foe: { kind: t.kind, count: t.strength, from: from2, field: field3, ladders: !w2.constitution, ...w2.constitution && t.from === "sea" ? { shy: SHY } : {} }, town: town2, sites: sitesOf2(w2, t, role4, from2, ground2), forum, muster: farm2.length ? centre(farm2.reduce((a, b) => far(b) < far(a) ? b : a)) : forum, seed: dice(w2, "battle", t.id * 64 + w2.day % 64, 2147483647) };
 }
 function pursuitOf(w2, men3) {
   const c3 = w2.battles.camp, ground2 = groundFor(w2), role4 = roles(w2), soldiers = Math.min(men3, w2.settlement.realm.garrison), from2 = near6(ground2, c3.x, c3.y), [fx, fy] = forumOf(w2, role4), dx = fx - from2[0], dy = fy - from2[1], len = Math.max(1, Math.floor(Math.sqrt(dx * dx + dy * dy)));
@@ -66724,7 +69118,7 @@ function settle(w2, t, ctx, orders5 = []) {
     if (w2.constitution) raidOver(w2, t, { how: "paid", lost: { coins: 0, chest: 0, grain: 0, cattle: 0, captives: 0, burnt: 0, gates: 0, farm: 0 } });
     return;
   }
-  if (w2.constitution && t.kind !== "pirates") countryRaid(w2, t.strength, ctx);
+  if (w2.constitution && t.from !== "sea") countryRaid(w2, t.strength, ctx);
   const s = fought(planOf(w2, t), w2.civic?.watch.formation === "withdraw" && !orders5.length ? [[0, "garrison", "forum"], [0, "militia", "forum"]] : orders5), r = raidSpares(w2, t, s.outcome, t.target === "estate"), q = r.taken, where = t.target === "estate" ? targetOf(w2, t) : t.target === "coast" ? "the harbour" : "the town", field3 = t.target === "estate";
   w2.battles.last = record3(w2, s, r, t.target, t.kind);
   bury(w2, r, ctx);
@@ -66751,7 +69145,7 @@ function settle(w2, t, ctx, orders5 = []) {
     if (!field3) ignite(w2, id2);
   }
   for (const gate2 of r.gates) if (!w2.battles.gates.some((g) => g.gate === gate2)) w2.battles.gates.push({ gate: gate2, day: w2.day });
-  if (r.foeLeft >= 5 && (heads || coins + grain3 + cattle > 0) && t.kind !== "pirates") {
+  if (r.foeLeft >= 5 && (heads || coins + grain3 + cattle > 0) && t.from !== "sea") {
     const [x, y] = s.foe.from;
     w2.battles.camp = { kind: t.kind, from: t.from, men: r.foeLeft, coins, grain: grain3, cattle, captives: heads, day: w2.day, until: w2.day + CAMP_DAYS, x, y };
   }
@@ -66761,15 +69155,16 @@ function settle(w2, t, ctx, orders5 = []) {
     world.repelled++;
     world.repute = Math.min(100, world.repute + 10);
     if (w2.settlement.story) w2.settlement.story.career.points++;
-    for (const p2 of w2.settlement.realm.peoples) if (p2.stance === "hostile" && t.kind === "raiders" && peopleDef(w2, p2.id).from === t.from) p2.strength = Math.max(5, p2.strength - 5 - r.foeDead);
+    const p2 = raidersIn(w2, t);
+    if (p2?.stance === "hostile") p2.strength = Math.max(5, p2.strength - 5 - r.foeDead);
     for (const x of world.relations) x.fear = Math.min(100, x.fear + 5);
     bump(w2, [2, 2, 1]);
     ctx.report("region", field3 ? "The band is caught in the fields" : "Raiders driven off", `${dead}${gates}${fires}`, "significant");
   } else {
     world.repute = Math.max(0, world.repute - 8);
-    shut2(t.from, t.kind === "pirates" ? 45 : 25);
+    shut2(t.from, t.from === "sea" ? 45 : 25);
     bump(w2, [heads ? -5 : -3, -3, 0]);
-    ctx.report("region", field3 ? "An estate is plundered" : t.kind === "pirates" ? "Pirates strike" : t.kind === "foragers" ? "Foragers strip the countryside" : "Raiders are in the streets", `The ${t.kind} fell on ${where}${byNight(w2, t) ? " before first light" : ""} and carried off ${lost.join(", ") || "little"}. ${dead}${gates}${fires}${w2.battles.camp?.day === w2.day ? ` They are camped within sight, and will be gone in ${CAMP_DAYS} days.` : ""}`, "urgent");
+    ctx.report("region", field3 ? "An estate is plundered" : t.kind === "pirates" ? "Pirates strike" : t.from === "sea" ? "Enemy ships strike the coast" : t.kind === "foragers" ? "Foragers strip the countryside" : "Raiders are in the streets", `The ${t.kind} fell on ${where}${byNight(w2, t) ? " before first light" : ""} and carried off ${lost.join(", ") || "little"}. ${dead}${gates}${fires}${w2.battles.camp?.day === w2.day ? ` They are camped within sight, and will be gone in ${CAMP_DAYS} days.` : ""}`, "urgent");
   }
   if (w2.constitution) raidOver(w2, t, { r, lost: { coins, chest: chest2, grain: grain3, cattle, captives: heads, burnt: r.burnt.length, gates: r.gates.length, farm: 0 } });
   ctx.refresh();
@@ -67370,7 +69765,7 @@ var SAID = Object.freeze({
   "petition/open-paestum/latin": "The old citizens stand at the back, in their good clothes, and do not sing.",
   "petition/open-cosa/watch": "Thirty men look north all night. It is the first time that anybody has looked north from here.",
   "petition/open-cosa/vow": "{name} asks you to repeat it, so that the god hears the same thing twice.",
-  "petition/open-cosa/work": "They reap with one eye on the road.",
+  "petition/open-cosa/work": "They sow with one eye on the road.",
   "petition/open-fregellae/pledge": "The consul has the name of the town read out. Your envoy says that he had to sit down.",
   "petition/open-fregellae/quota": "\u201CWhat we promised,\u201D says your envoy, \u201Cand on the day.\u201D Nobody at Rome had expected so few words.",
   "petition/open-fregellae/silent": "He says nothing, and hears eighteen other towns say something.",
@@ -67472,6 +69867,12 @@ var SAID = Object.freeze({
   "petition/open-aleria/graze": "The horn goes, one long and two short. Four hundred heads come up. Not one of yours does.",
   "petition/open-aleria/wax": "It smells of box, and the honey left in it is bitter. The clerk has tried some.",
   "petition/open-aleria/drive": "Your men have found a horn as well. The sheep look up, think about it, and go on eating.",
+  "petition/open-equestris/share": "By summer the two of them are quarrelling about manure. The old man takes it for a good sign.",
+  "petition/open-equestris/pay": "The door hangs in another house now, an hour up the road. People say that it suits it.",
+  "petition/open-equestris/out": "The veteran moves in. In the first heavy rain he finds out why the bed stood where it did.",
+  "petition/open-muranum/drove": "In the evening the track is one flock wide. In the morning it is a flock and a half.",
+  "petition/open-muranum/through": "It takes from dawn until noon. The farmer counts the beans and the herdsman counts the sheep, and both are short.",
+  "petition/open-muranum/back": "They go round by the mountain. In the night you hear the bells above you, and then on the other side.",
   "petition/open-lugdunum/accept": "A man of Vienna sells you back your own cooking pot. You both pretend not to know it.",
   "petition/open-lugdunum/compensation": "The cattle come across the bridge, each with a number on its flank.",
   "petition/open-lugdunum/plancus": "They bow lower when they hear the name. One of them asks where he is just now.",
@@ -67758,7 +70159,8 @@ function remembers(w2, id2) {
   const r = reasonsFor(w2, id2, w2.day - 2 * YEAR).find((r2) => Math.abs(r2.n) >= 8 && r2.day < w2.day && !/^“?(The month|A month)/.test(r2.why));
   if (!r) return "";
   const by = words3(w2, id2);
-  return ` ${r.n > 0 ? `${by.He} has not forgotten that ${r.why}.` : `${by.He} is still sore that ${r.why}.`}`;
+  const bare2 = /^“/.test(r.why);
+  return ` ${by.He} ${r.n > 0 ? "has not forgotten" : "is still sore"}${bare2 ? r.n > 0 ? "" : " about" : " that"} ${r.why}.`;
 }
 function hearing(w2, c3, { title: title2, option: option3, by, delegated: delegated2, hand = null, support: support2 }) {
   const mine = by === you(w2), petition2 = c3.kind === "petition" ? c3.data.kind : null, street2 = c3.kind === "street", { who: who2, teller } = speaker(w2, c3, option3.leans), p2 = words3(w2, who2);
@@ -67769,8 +70171,8 @@ function hearing(w2, c3, { title: title2, option: option3, by, delegated: delega
   }
   const step3 = c3.data.stage ?? c3.step ?? 0, text6 = wordsFor(c3.kind, step3, option3.id, { petition: petition2, site: street2 ? c3.data.site : null, side: street2 ? option3.id === "first" ? "people" : "council" : null, text: option3.after ?? "" }), did = option3.label.split(" \xB7 ")[0];
   const told3 = option3.narrated && option3.after && text6 !== option3.after ? `${option3.after} ` : "", said = told3 + (text6 ?? PLAIN[roll(w2, "plain-answer", c3.opened + step3, PLAIN.length)]), judge2 = ownerName(w2, by), crowd4 = taken(option3.leans, support2), own4 = mine && !delegated2;
-  const past = own4 && who2 && !teller ? remembers(w2, who2) : "";
-  return (moved) => record4(w2, own4 ? { title: title2, did, who: who2, teller, said: fill(said, { ...p2, answer: lower(did).replace(/^./, (x) => upper(x)) }) + past, heard: heard(w2, moved, who2) } : { title: title2, did, by, mine: false, who: hand ?? (mine ? who2 : personOf(w2, by)?.id ?? who2), said: `${mine ? "It was settled for you" : `${upper(judge2)} ${many(judge2) ? "have" : "has"} settled it`}: \u201C${did}\u201D.${text6 && !/\byou(r|rs|rself)?\b/i.test(text6) ? ` ${fill(text6, p2)}` : ""}`, heard: crowd4 });
+  const past2 = own4 && who2 && !teller ? remembers(w2, who2) : "";
+  return (moved) => record4(w2, own4 ? { title: title2, did, who: who2, teller, said: fill(said, { ...p2, answer: lower(did).replace(/^./, (x) => upper(x)) }) + past2, heard: heard(w2, moved, who2) } : { title: title2, did, by, mine: false, who: hand ?? (mine ? who2 : personOf(w2, by)?.id ?? who2), said: `${mine ? "It was settled for you" : `${upper(judge2)} ${many(judge2) ? "have" : "has"} settled it`}: ${quoted(did)}.${text6 && !/\byou(r|rs|rself)?\b/i.test(text6) ? ` ${fill(text6, p2)}` : ""}`, heard: crowd4 });
 }
 var temper = (p2) => p2.traits[0] in WON ? p2.traits[0] : "careful";
 var TEMPERS = Object.keys(WON);
@@ -67794,8 +70196,8 @@ function ground(w2, p2, m, against2) {
 function persuaded(w2, p2, m, { how, against: against2, before: before2, after: after2, returned }) {
   const by = words3(w2, p2.id), g = { ...by, chest: String(w2.treasury), sum: String(m.budget), proposer: m.proposer === you(w2) ? "you" : nameOf(w2, m.proposer), kind: INTERESTS[p2.interest] }, with_ = after2 > 0;
   const said = returned ? fresh(w2, p2, GIFT, 2, g) : how === "gift" ? fresh(w2, p2, GIFT, with_ ? 0 : 1, g) : how === "promise" ? fresh(w2, p2, PROMISE, with_ ? 0 : 1, g) : how === "favour" ? fill(FAVOUR[with_ ? 0 : 1], g) : with_ ? fresh(w2, p2, WON, before2 > 0 ? 1 : 0, g) : fill(REFUSED_WORD[ground(w2, p2, m, against2)], g);
-  const verdict2 = with_ ? before2 > 0 ? how === "reason" && !against2 ? ` ${by.He} wants ${VIEWS[m.terms.purpose][2]} as much as you do.` : "" : ` ${by.He} is with you now.` : after2 === before2 ? "" : ` ${by.He} is not with you.`, past = with_ ? "" : instead2(w2, p2, m.terms.purpose);
-  return { said: `${said}${verdict2}${past}` };
+  const verdict2 = with_ ? before2 > 0 ? how === "reason" && !against2 ? ` ${by.He} wants ${VIEWS[m.terms.purpose][2]} as much as you do.` : "" : ` ${by.He} is with you now.` : after2 === before2 ? "" : ` ${by.He} is not with you.`, past2 = with_ ? "" : instead2(w2, p2, m.terms.purpose);
+  return { said: `${said}${verdict2}${past2}` };
 }
 function canvassed(w2, p2, { how, won, returned, office, man: man3 }) {
   const by = { ...words3(w2, p2.id), office: titleIn(w2, office), man: man3 === you(w2) ? "you" : nameOf(w2, man3) }, t = tie(p2, HOUSE), said = how === "greet" ? fresh(w2, p2, GREET, t < -14 ? 0 : t < 25 ? 1 : 2, by) : how === "gift" ? fresh(w2, p2, GIFT, returned ? 2 : 0, by) : how === "promise" ? fresh(w2, p2, PROMISE, won ? 0 : 1, by) : fill(FAVOUR[0], by);
@@ -68298,10 +70700,10 @@ function gate(w2, person2, c3, core5, ctx) {
   return issue2;
 }
 var AWAY = /* @__PURE__ */ new Set(["visit.go", "visit.act", "visit.home", "board.open", "board.close", "promise", "realm.house", "decide"]);
-function carry(w2, person2, c3, pass2, apply3, ctx) {
-  const before2 = w2.treasury, store = w2.grain, d = pass2.decree;
-  const r = empowered(w2, () => pass2.family ? byFamily(w2, ctx, apply3) : apply3());
-  if (r.ok && d && !pass2.family) {
+function carry(w2, person2, c3, pass3, apply3, ctx) {
+  const before2 = w2.treasury, store = w2.grain, d = pass3.decree;
+  const r = empowered(w2, () => pass3.family ? byFamily(w2, ctx, apply3) : apply3());
+  if (r.ok && d && !pass3.family) {
     let coins = Math.max(0, before2 - w2.treasury);
     if (d.affair === "works" && c3.type === "build") {
       const saved = economy.decree_credit(before2, w2.treasury, gov3(w2).labourDays);
@@ -69159,7 +71561,7 @@ function divorce(w2, actor2, ctx) {
   if (!rival) return;
   const back = marriedInto(w2, rival), son = h.members.find((m) => m.wed === actor2);
   if (back) {
-    w2.people = w2.people.filter((p2) => p2 !== back);
+    depart(w2, back);
     const m = join(w2, h, "daughter", "f", 0, false, back.name);
     m.born = back.born;
     pay2(w2, -DOWRY);
@@ -69494,7 +71896,7 @@ var personHeir = (w2) => {
   return h ? personOf(w2, `h${h.id}`) : null;
 };
 var greek = (w2) => recordOf(w2).status === "provincial-city";
-var ITALY2 = (w2) => !abroad(w2) && !greek(w2) && !["tarraco", "palma", "carteia", "carthage", "corinth", "sinope", "narbo", "lugdunum", "turris", "buthrotum", "aleria"].includes(w2.geography?.placeId);
+var ITALY2 = (w2) => !abroad(w2) && !greek(w2) && !["tarraco", "palma", "carteia", "carthage", "corinth", "sinope", "narbo", "lugdunum", "turris", "buthrotum", "aleria", "equestris"].includes(w2.geography?.placeId);
 var RISINGS = Object.freeze([
   { bce: 214, day: 120, title: "Caps of white wool", text: "At Beneventum an army of slaves, bought by the state after Cannae, has beaten Hanno. Their general has freed them all on the field, and they ate their dinner in the street with their heads covered in white.", source: "Livy 24.14\u201316." },
   { bce: 198, day: 95, title: "Chains of ten pounds", text: "At Setia the captives from Africa meant to rise during the games. Now Praeneste too. The praetor has written to all the Latin towns: hostages are to be kept indoors, captives held in the public prison, in irons of ten pounds at least.", source: "Livy 32.26." },
@@ -69865,7 +72267,7 @@ function sidesDay(w2, ctx) {
   const s = w2.constitution.sided;
   if (!s || w2.day < s.day) return;
   w2.constitution.sided = null;
-  const f = w2.settlement.realm.rome.friends[s.lost], gone = f.name, used = new Set(w2.settlement.realm.rome.friends.map((x) => x.name)), next = ["Lucius Furius", "Gaius Licinius", "Marcus Aemilius", "Quintus Marcius", "Publius Sulpicius"].find((n2) => !used.has(n2));
+  const f = w2.settlement.realm.rome.friends[s.lost], gone2 = f.name, used = new Set(w2.settlement.realm.rome.friends.map((x) => x.name)), next = ["Lucius Furius", "Gaius Licinius", "Marcus Aemilius", "Quintus Marcius", "Publius Sulpicius"].find((n2) => !used.has(n2));
   f.name = next;
   f.favour = 10;
   if (s.with === s.lost) {
@@ -69873,14 +72275,14 @@ function sidesDay(w2, ctx) {
     ctx.pay(w2, cost5);
     rome(w2, -15);
     name(w2, -6);
-    ctx.report("politics", `${gone} has fallen`, `Your letters were in his desk. The winners\u2019 friends have called on you, very politely, and gone away with ${tally(cost5, "coins")}. ${next} now answers for the town at Rome, and hardly knows its name.`, "urgent");
+    ctx.report("politics", `${gone2} has fallen`, `Your letters were in his desk. The winners\u2019 friends have called on you, very politely, and gone away with ${tally(cost5, "coins")}. ${next} now answers for the town at Rome, and hardly knows its name.`, "urgent");
     return;
   }
   if (s.with >= 0) {
     rome(w2, 10);
     friend2(w2, s.with, 15);
   } else rome(w2, -5);
-  ctx.report("politics", `${gone} has fallen`, `${s.with >= 0 ? `${friendName(w2, s.with)} does not forget who wrote to him in time.` : "Nobody can say that you were against anybody. Nobody can say that you were for him either."} ${next} takes the dead man\u2019s place in your letters.`, "urgent");
+  ctx.report("politics", `${gone2} has fallen`, `${s.with >= 0 ? `${friendName(w2, s.with)} does not forget who wrote to him in time.` : "Nobody can say that you were against anybody. Nobody can say that you were for him either."} ${next} takes the dead man\u2019s place in your letters.`, "urgent");
 }
 function countRead(w2, censor, ctx) {
   const g = w2.constitution;
@@ -70320,7 +72722,7 @@ var FREED2 = Object.freeze({ "corinth-44": () => true, "turris-41": () => true, 
 function eligible(w2, p2, office) {
   const def2 = officeDef(w2, office), done = (r) => p2.past.includes(r) || holds(w2, p2.id, r);
   if (p2.sex !== "m" || p2.condition === "enslaved" || p2.roles.includes("roman") || ageOf2(w2, p2) < 25 || holdersOf(w2, office).some((h) => h.holder === p2.id && h.until === null)) return false;
-  if (yearly2(w2, office) && officesOf(w2, p2.id).some((o2) => o2 !== office && yearly2(w2, o2) && holdersOf(w2, o2).some((h) => h.holder === p2.id && w2.day - h.from < 60 && w2.day > 60))) return false;
+  if (yearly2(w2, office) && officesOf(w2, p2.id).some((o2) => o2 !== office && yearly2(w2, o2) && holdersOf(w2, o2).some((h) => h.holder === p2.id && w2.day - h.from < 60 && daysPlayed(w2) > 60))) return false;
   if (officesOf(w2, p2.id).some((o2) => o2 !== office && (afield(w2, office) ? o2 !== "priest" : yearly2(w2, office) && afield(w2, o2)))) return false;
   if (p2.condition === "freed" && !FREED2[recordOf(w2).id]?.(office)) return false;
   if (p2.citizenship === "local" && recordOf(w2).status !== "provincial-city") return false;
@@ -70474,7 +72876,7 @@ function seedOffices(w2) {
   if (rec2.player.office) {
     const p2 = personOf(w2, you(w2));
     p2.past.push(...rec2.offices[rec2.player.office].requires.filter((r) => !p2.past.includes(r)));
-    install(w2, rec2.player.office, p2.id, 0);
+    install(w2, rec2.player.office, p2.id);
   }
   for (const id2 of order) {
     const def2 = rec2.offices[id2];
@@ -70483,7 +72885,7 @@ function seedOffices(w2) {
       if (def2.playable) {
         const p2 = w2.people.find((x) => x.name === name6) ?? makePerson(w2, { name: name6, roles: ["council"], interest: "landed", standing: 58 });
         p2.past.push(...def2.requires);
-        install(w2, id2, p2.id, 0);
+        install(w2, id2, p2.id);
       }
     });
     for (const p2 of w2.people) if (def2.requires.length && p2.roles.includes("council") && p2.id !== you(w2) && !p2.id.startsWith("h") && roll(w2, `past-${id2}`, p2.id, 3) === 0) p2.past.push(...def2.requires.filter((r) => !p2.past.includes(r)));
@@ -70595,7 +72997,7 @@ function change(w2, t, ctx) {
   }
   g.motions = g.motions.filter((m) => affairs(w2)[m.affair].decide.length);
   for (const d of g.decrees) if (!affairs(w2)[d.affair].carryOut.length) d.closed = true;
-  w2.people = w2.people.filter((p2) => !p2.roles.includes("roman") || Object.values(g.offices).some((list4) => list4.some((h) => h.holder === p2.id)));
+  for (const p2 of w2.people.filter((p3) => p3.roles.includes("roman") && !Object.values(g.offices).some((list4) => list4.some((h) => h.holder === p3.id)))) depart(w2, p2);
   const first = phaseOf(w2).offices.filter((id2) => !g.offices[id2].length && officeDef(w2, id2).playable && officeDef(w2, id2).filledBy === "election" && officeDef(w2, id2).term.kind !== "every").sort((a, b) => officeDef(w2, a).requires.length - officeDef(w2, b).requires.length)[0];
   if (first && rec2.player.office === null && personOf(w2, you(w2))?.standing >= 45 && eligible(w2, personOf(w2, you(w2)), first)) install(w2, first, you(w2), w2.day, ctx);
   for (const id2 of phaseOf(w2).offices) if (officeDef(w2, id2).term.kind !== "every" && officeDef(w2, id2).filledBy !== "meeting") {
@@ -70874,7 +73276,7 @@ function enrol(w2, person2, ctx) {
   const out = councillors(w2).filter((p2) => !/^[hr]/.test(p2.id) && !officesOf(w2, p2.id).length).sort((a, b) => tie(a, c3.household) + a.standing - tie(b, c3.household) - b.standing || a.id.localeCompare(b.id)).slice(0, 3);
   for (const p2 of out) p2.roles = p2.roles.filter((r) => r !== "council").concat("struck");
   for (let i = 0; i < out.length; i++) makePerson(w2, { roles: ["council"], interest: divided(w2) ? ["old", "landed"].includes(c3.interest) && i !== 1 ? "old" : "new" : c3.interest, ties: { [c3.household]: 25, [HOUSE]: c3.household === HOUSE ? 40 : Math.trunc(tie(c3, HOUSE) / 3) } });
-  w2.people = w2.people.filter((p2) => !p2.roles.includes("struck") || w2.obligations.some((o2) => o2.settled === null && (o2.debtor === p2.id || o2.creditor === p2.id)));
+  for (const p2 of w2.people.filter((p3) => p3.roles.includes("struck") && !w2.obligations.some((o2) => o2.settled === null && (o2.debtor === p3.id || o2.creditor === p3.id)))) depart(w2, p2);
   countRead(w2, person2, ctx);
   gov4(w2).counted = w2.day;
   ctx.report("politics", "The council is enrolled", `${c3.name} reads out the list. ${out.length} names are missing, and ${out.length} are new.`, "significant");
@@ -70997,7 +73399,7 @@ var BREAD_MATTERS = Object.freeze({
     once: true,
     opens: (w2) => {
       const g = w2.constitution.gap;
-      return !!g && recordOf(w2).status !== "command-post" && w2.day % 30 === 2 && w2.day > 60 && g.day - w2.day <= WARN * 2 && !recent(w2, "bread-ahead", WARN - 10);
+      return !!g && recordOf(w2).status !== "command-post" && w2.day % 30 === 2 && daysPlayed(w2) > 60 && g.day - w2.day <= WARN * 2 && !recent(w2, "bread-ahead", WARN - 10);
     },
     title: (w2) => `Your steward has been counting${recent(w2, "bread-ahead", 540) && w2.desk.cases.filter((c3) => c3.kind === "bread-ahead").length > 1 ? " again" : ""}`,
     text: (w2) => `${reckoning(w2) ?? "It comes out better than he feared."} He has put a mark beside each thing that could still be proposed.`,
@@ -71023,8 +73425,8 @@ function warn(w2, kind3, title2, text6, ctx, person2 = null) {
 }
 function fall(w2, what, kind3, text6, ctx) {
   if (w2.fate[what]) return;
-  const past = w2.fate.warnings.filter((x) => x.kind === kind3);
-  w2.fate[what] = { kind: kind3, day: w2.day, text: text6, causes: past.map((x) => x.text).slice(-4), people: [...new Set(past.map((x) => x.person).filter(Boolean).map((id2) => nameOf(w2, id2)))].slice(0, 4) };
+  const past2 = w2.fate.warnings.filter((x) => x.kind === kind3);
+  w2.fate[what] = { kind: kind3, day: w2.day, text: text6, causes: past2.map((x) => x.text).slice(-4), people: [...new Set(past2.map((x) => x.person).filter(Boolean).map((id2) => nameOf(w2, id2)))].slice(0, 4) };
   ctx.report("politics", what === "town" ? "The town is lost" : "The house is ruined", text6, "urgent");
 }
 var FATES = Object.freeze({ sacked: "The town was sacked", emptied: "The town emptied", dissolved: "Rome ended its self-rule", bankrupt: "The house is bankrupt", condemned: "You were condemned", exile: "You went into exile", rising: "The town rose and was broken", extinct: "The line has ended" });
@@ -71067,7 +73469,7 @@ function goOn(w2, ctx) {
 function seize(w2) {
   for (const d of w2.country) for (const f of d.fields) if (f.tenure === "yours") Object.assign(f, { tenure: "estate", planted: null, plan: "careful", kept: true });
   const held = new Set(w2.familia.members.map((m) => m.person));
-  w2.people = w2.people.filter((p2) => !held.has(p2.id));
+  for (const p2 of w2.people.filter((p3) => held.has(p3.id))) depart(w2, p2);
   w2.familia.members = [];
   w2.familia.deputy = null;
   w2.constitution.estate = newEstate();
@@ -71112,8 +73514,7 @@ function sack(w2, ctx, standing3) {
   w2.stats.losses += w2.grain - Math.floor(w2.grain / 5);
   w2.grain = Math.floor(w2.grain / 5);
   w2.treasury = Math.floor(w2.treasury / 5);
-  const dead = w2.people.filter((p2) => !/^[hr]/.test(p2.id) && !p2.roles.includes("roman") && roll(w2, "sack-person", p2.id, 3 * lost) === 0);
-  w2.people = w2.people.filter((p2) => !dead.includes(p2));
+  for (const p2 of w2.people.filter((p3) => !/^[hr]/.test(p3.id) && !p3.roles.includes("roman") && roll(w2, "sack-person", p3.id, 3 * lost) === 0)) depart(w2, p2);
   w2.constitution.arrivals.town += Math.floor(before2 / 24);
   w2.constitution.arrivals.country += Math.floor(before2 / 12);
   ctx.refresh();
@@ -71199,7 +73600,7 @@ function famineMonth(w2, ctx) {
 
 // src/polity/aims.js
 var aim3 = (id2, text6, today, goal, from2 = 0) => {
-  const now = (w2) => w2.day >= from2 ? today(w2) : null;
+  const now = (w2) => daysPlayed(w2) >= from2 ? today(w2) : null;
   return { id: id2, text: text6, today, now, done: (w2) => (now(w2) ?? 0) >= goal, goal, from: from2 };
 };
 var homes = (w2) => FACTS["settler-households"](w2);
@@ -71420,10 +73821,10 @@ var LESSONS = deepFreeze2([
 ]);
 var BY_SEED = new Map(LESSONS.map((l) => [l.seed, l]));
 var residents = (n2) => ({ id: "residents", text: `Grow to ${n2.toLocaleString("en")} residents`, now: (w2) => w2.population, done: (w2) => w2.population >= n2 });
-var fed2 = (p2) => ({ id: "fed", text: `Feed ${p2}% of households after the first year`, done: (w2) => w2.day >= 360 && foodSummary(w2) >= p2 });
+var fed2 = (p2) => ({ id: "fed", text: `Feed ${p2}% of households after the first year`, done: (w2) => daysPlayed(w2) >= 360 && foodSummary(w2) >= p2 });
 var works2 = (roles2) => ({ id: "works", text: `Run ${roles2.map((r) => `a ${ROLE_NAMES[r] ?? r}`).join(" and ")}`, done: (w2) => roles2.every((r) => working2(w2, r) >= 1) });
 var coin = (n2) => ({ id: "coin", text: `Hold ${n2.toLocaleString("en")} coins in the treasury`, now: (w2) => w2.treasury, done: (w2) => w2.treasury >= n2 });
-var reserve = (n2) => ({ id: "reserve", text: `Hold ${n2.toLocaleString("en")} grain in reserve after two years`, done: (w2) => w2.day >= 720 && w2.grain >= n2 });
+var reserve = (n2) => ({ id: "reserve", text: `Hold ${n2.toLocaleString("en")} grain in reserve after two years`, done: (w2) => daysPlayed(w2) >= 720 && w2.grain >= n2 });
 var ROLE_NAMES = { clinic: "care house", market: "market", firewatch: "watch house", landing: "landing", granary: "granary", temple: "temple", well: "well", tower: "watchtower", pasture: "managed pasture", harbor: "stone quay", barracks: "drill ground", warehouse: "warehouse", shipyard: "shipyard" };
 var GOAL_KINDS = { residents, fed: fed2, works: works2, reserve, coin };
 var CAMPAIGN_GOALS = deepFreeze2({
@@ -71436,9 +73837,13 @@ var CAMPAIGN_GOALS = deepFreeze2({
   ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.lessons).map(([id2, t]) => [id2, { years: t.lessons.years, goals: t.lessons.goals.map(([kind3, n2]) => GOAL_KINDS[kind3](n2)) }]))
 });
 var campaignGoals = (w2) => w2?.constitution ? aimsFor(w2) : CAMPAIGN_GOALS[w2?.options?.scenario] ?? null;
+var closingDay = (w2) => {
+  const plan = campaignGoals(w2);
+  return plan ? openingDay(w2) + plan.years * 360 : NaN;
+};
 
 // src/public-promise.js
-var promiseDeadline = (w2) => (campaignGoals(w2)?.years ?? 0) * 360;
+var promiseDeadline = (w2) => closingDay(w2) || 0;
 var promiseReward = 6;
 var promisePenalty = 9;
 var metrics = {
@@ -71481,7 +73886,9 @@ var mandates = {
   "copia-193": ["A third of the land lies empty", ["Bring people in", "population", 640, "fed", 93], ["Bring it under the plough", "grain", 5e3, "sold", 300]],
   "turris-41": ["Whose corn is it?", ["Fill the barns", "grain", 4500, "fed", 92], ["Load the ships", "sold", 300, "received", 1200]],
   "buthrotum-43": ["Two peoples, one channel", ["Share the town", "people", 65, "council", 60], ["Work the water", "sold", 300, "works", 14]],
-  "aleria-81": ["Soldiers with ploughs", ["Settle the lots", "homes", 4, "grain", 4500], ["Open the river port", "sold", 300, "works", 14]]
+  "aleria-81": ["Soldiers with ploughs", ["Settle the lots", "homes", 4, "grain", 4500], ["Open the river port", "sold", 300, "works", 14]],
+  "equestris-45": ["A lot for every rider", ["Settle the lots", "homes", 4, "grain", 4500], ["Trade across the lake", "sold", 300, "works", 14]],
+  "muranum-132": ["A bed, a mule and a loaf", ["Settle the lots", "homes", 4, "grain", 4200], ["Serve the road", "sold", 260, "works", 12]]
 };
 var mandateOf = (w2) => w2.constitution && !w2.promise?.pledge ? aimsOf(recordOf(w2).id) : mandates[w2.options.scenario];
 function pledgeStatus(w2, choice5) {
@@ -71833,7 +74240,7 @@ function fineGames(w2, ctx, fine, people3, council, gods) {
 var SPEECH_ORDER = "civic.speech";
 var SPEECH_EVERY = 120;
 var PLEDGE_DAYS = 180;
-var PARTS2 = Object.freeze([
+var PARTS3 = Object.freeze([
   { id: "exordium", name: "Exordium", gloss: "Win their ears", rule: "Begin calmly. A shout at the start tires the voice and the listener." },
   { id: "narratio", name: "Narratio", gloss: "Tell what was done", rule: "Tell it as you would to a neighbour. Tallies can be checked." },
   { id: "confirmatio", name: "Confirmatio", gloss: "Bind yourself", rule: "Press the point. What you promise here will be remembered." },
@@ -72449,7 +74856,7 @@ function validateRoll(w2, check5, int10, record7) {
 }
 
 // src/polity/regard.js
-var GONE = Object.freeze([", to Rome or to their kin.", ". They sold the bed first, and the hens last.", ". The doors are tied shut with string, as if they meant to come back."]);
+var GONE2 = Object.freeze([", to Rome or to their kin.", ". They sold the bed first, and the hens last.", ". The doors are tied shut with string, as if they meant to come back."]);
 var YEAR5 = 360;
 var share2 = (part2, whole2) => whole2 > 0 ? Math.min(100, Math.floor(part2 * 100 / whole2)) : 100;
 var watered = (w2) => waterOf(w2).share;
@@ -72523,12 +74930,12 @@ function regardMonth(w2, ctx) {
   const g = w2.constitution, r = g.regard;
   r.now = regardOf(w2);
   g.justice += Math.sign(50 - g.justice);
-  const gone = Math.floor(w2.population * Math.max(0, 60 - r.now) / 1600);
-  if (!gone) return;
+  const gone2 = Math.floor(w2.population * Math.max(0, 60 - r.now) / 1600);
+  if (!gone2) return;
   let left3 = 0;
   reconcileSociety(w2);
   for (const c3 of w2.cohorts.slice(0, 3)) {
-    const g2 = w2.society.groups.filter((x) => x.cohort === c3.id && x.legalCondition !== "enslaved").sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))[0], n2 = g2 ? Math.min(Math.floor(gone * c3.count / Math.max(1, w2.population)) + (c3.id ? 0 : 1), Math.max(0, g2.count - 5)) : 0;
+    const g2 = w2.society.groups.filter((x) => x.cohort === c3.id && x.legalCondition !== "enslaved").sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))[0], n2 = g2 ? Math.min(Math.floor(gone2 * c3.count / Math.max(1, w2.population)) + (c3.id ? 0 : 1), Math.max(0, g2.count - 5)) : 0;
     if (n2 < 1) continue;
     const purse5 = Math.floor(g2.wealth * n2 / g2.count);
     for (const x of [g2, c3, w2.society.aggregate.find((a) => a.id === c3.id)]) {
@@ -72543,12 +74950,12 @@ function regardMonth(w2, ctx) {
   ctx.refresh();
   if (w2.day % 90 === 0) {
     const worst = talk(w2)[0];
-    ctx.report("population", "Families leave the town", `${counted(r.went, "person has", "people have")} gone since the new year${GONE[w2.day / 90 % GONE.length]} ${worst.name}: ${worst.text}`, "significant");
+    ctx.report("population", "Families leave the town", `${counted(r.went, "person has", "people have")} gone since the new year${GONE2[w2.day / 90 % GONE2.length]} ${worst.name}: ${worst.text}`, "significant");
   }
 }
 function regardYear(w2, ctx) {
   const r = w2.constitution.regard, list4 = talk(w2), best2 = list4.at(-1), worst = list4[0], more = w2.population - r.people, trend = r.now - r.was;
-  if (w2.day) ctx.report("population", `The year: ${regardWord(r.now).replace(/^./, (x) => x.toLowerCase())}`, `${tally(w2.population, "people")} live in the town, ${more ? `${Math.abs(more)} ${more > 0 ? "more" : "fewer"} than a year ago` : "as many as a year ago"}. ${r.went ? `${r.went} went away for good. ` : ""}${Math.abs(trend) < 3 ? "Little has changed in what is said of it." : trend > 0 ? "More good is said of it than last year." : "Less good is said of it than last year."} Best: ${best2.name.toLowerCase()}. Worst: ${worst.name.toLowerCase()}. ${worst.text}`, "significant");
+  if (w2.day) ctx.report("population", `The year: ${lower(regardWord(r.now))}`, `${tally(w2.population, "people")} live in the town, ${more ? `${Math.abs(more)} ${more > 0 ? "more" : "fewer"} than a year ago` : "as many as a year ago"}. ${r.went ? `${r.went} went away for good. ` : ""}${Math.abs(trend) < 3 ? "Little has changed in what is said of it." : trend > 0 ? "More good is said of it than last year." : "Less good is said of it than last year."} Best: ${best2.name.toLowerCase()}. Worst: ${worst.name.toLowerCase()}. ${worst.text}`, "significant");
   w2.constitution.regard = { now: r.now, was: r.now, went: 0, people: w2.population };
 }
 function seedRegard(w2) {
@@ -72616,7 +75023,7 @@ var CHRONICLE = Object.freeze([
 var CHRONICLE_REVISION = "local-v1";
 var OSTIA2 = ["colony", "harbor", "wartime-218"];
 var LOYAL_EIGHTEEN = ["cosa-218", "fregellae-209", "paestum-273", "brundisium-244", "placentia-218"];
-var TOWNS3 = ["cosa-218", "fregellae-209", "alba-fucens-303", "paestum-273", "placentia-218", "brundisium-244", "aquileia-181", "tarraco-218", "puteoli-194", "carteia-171", "narbo-118", "corinth-44", "carthage-122", "palma-123", "sinope-45", "lugdunum-43", "luna-177", "copia-193", "turris-41", "buthrotum-43", "aleria-81"];
+var TOWNS3 = ["cosa-218", "fregellae-209", "alba-fucens-303", "paestum-273", "placentia-218", "brundisium-244", "aquileia-181", "tarraco-218", "puteoli-194", "carteia-171", "narbo-118", "corinth-44", "carthage-122", "palma-123", "sinope-45", "lugdunum-43", "luna-177", "copia-193", "turris-41", "buthrotum-43", "aleria-81", "equestris-45", "muranum-132"];
 var era = (id2, yearBCE2, at4, kind3, title2, text6, extra = {}) => ({ id: id2, places: TOWNS3, yearBCE: yearBCE2, at: at4, kind: kind3, title: title2, text: text6, ...extra });
 var ERA = [
   era("lex-ogulnia", 300, 90, "politics", "Plebeians enter the priesthoods", "The Ogulnian law adds plebeian seats to the colleges of pontifices and augurs (Livy 10.6\u20139)."),
@@ -72680,8 +75087,8 @@ var ERA = [
   { id: "darius-pontus", places: ["sinope-45"], yearBCE: 39, at: 150, kind: "politics", title: "A king for Pontus", text: "Antony, setting up kings in the East, gives Pontus to Darius, son of Pharnaces and grandson of Mithridates (Appian, Civil Wars 5.75).", effects: { support: [0, -1, 1] } },
   { id: "lugdunum-founded", places: ["lugdunum-43"], yearBCE: 43, at: 30, kind: "politics", title: "A town for the exiles", text: "The senate bids Lepidus and Plancus found a town for the Romans whom the Allobroges drove out of Vienna, and who have camped where the Arar meets the Rhodanus (Cassius Dio 46.50). Plancus leads the colony out.", effects: { support: [2, 2, 1] } },
   { id: "plancus-triumph", places: ["lugdunum-43"], yearBCE: 43, at: 300, kind: "peace", title: "Plancus triumphs from Gaul", text: "Lucius Plancus, consul designate, triumphs from Gaul on 29 December (the triumphal lists). His own brother is on the lists of the proscribed, and the soldiers sing that the consuls triumph over Germans, not Gauls (Velleius 2.67).", effects: { support: [1, -1, 0] } },
-  { id: "calenus-dies", places: ["lugdunum-43"], yearBCE: 40, at: 150, kind: "politics", title: "Gaul changes hands", text: "Fufius Calenus, who held Gaul for Antony with eleven legions, dies. The young Caesar takes over the army and the province (Cassius Dio 48.20; Appian, Civil Wars 5.51).", effects: { support: [-1, 1, 0] } },
-  { id: "agrippa-rhine", places: ["lugdunum-43"], yearBCE: 38, at: 120, kind: "war", title: "Agrippa crosses the Rhine", text: "Marcus Agrippa, governing Gaul, puts down a rising in Aquitania and crosses the Rhine, the second Roman commander to do so (Cassius Dio 48.49).", effects: { support: [1, 1, 0] } },
+  { id: "calenus-dies", places: ["lugdunum-43", "equestris-45"], yearBCE: 40, at: 150, kind: "politics", title: "Gaul changes hands", text: "Fufius Calenus, who held Gaul for Antony with eleven legions, dies. The young Caesar takes over the army and the province (Cassius Dio 48.20; Appian, Civil Wars 5.51).", effects: { support: [-1, 1, 0] } },
+  { id: "agrippa-rhine", places: ["lugdunum-43", "equestris-45"], yearBCE: 38, at: 120, kind: "war", title: "Agrippa crosses the Rhine", text: "Marcus Agrippa, governing Gaul, puts down a rising in Aquitania and crosses the Rhine, the second Roman commander to do so (Cassius Dio 48.49).", effects: { support: [1, 1, 0] } },
   { id: "corinth-refounded", places: ["corinth-44"], yearBCE: 44, at: 30, kind: "politics", title: "A colony on the ruins", text: "Caesar refounds Corinth, a century after Mummius destroyed it, and settles freedmen from Rome on the site (Strabo 8.6.23; Plutarch, Caesar 57).", effects: { support: [2, 2, 1] } },
   { id: "corinth-graves", places: ["corinth-44"], yearBCE: 44, at: 200, kind: "politics", title: "Bronzes from the graves", text: "Clearing the ruins, the colonists open the old graves and find bronzes and painted pots, which fetch high prices at Rome as \u201CNecrocorinthia\u201D (Strabo 8.6.23).", effects: { support: [1, 2, -2] } }
 ];
@@ -72753,9 +75160,9 @@ var LOCAL_CHRONICLE = Object.freeze([
   { id: "copia-herdsmen", places: ["copia-193"], yearBCE: 185, at: 120, kind: "war", title: "Herdsmen on the roads", text: "Enslaved herdsmen make the roads and public pastures unsafe all through the country behind Tarentum. The praetor Lucius Postumius condemns some seven thousand of them (Livy 39.29).", effects: { closeRoutes: 30, support: [-2, -1, 0] } },
   { id: "copia-bacchus", places: ["copia-193"], yearBCE: 184, at: 90, kind: "religion", title: "The hunt comes south", text: "Lucius Postumius looks into what is left of the affair of the Bacchanalia, and seizes people hiding in this part of Italy (Livy 39.41). The one bronze copy of the senate\u2019s decree that survives was found at Tiriolo, a few days\u2019 walk from here (CIL I\xB2 581).", effects: { support: [-2, 1, -2] } },
   { id: "spartacus-thurii", places: ["copia-193"], yearBCE: 72, at: 210, kind: "war", title: "Spartacus takes the town", text: "He has beaten both consuls and turned back from the road to Rome. His people hold the hills round Thurii, and then the town itself (Appian, Civil Wars 1.117).", effects: { closeRoutes: 60, support: [-4, -6, -2] } },
-  { id: "spartacus-iron", places: ["copia-193"], yearBCE: 72, at: 240, kind: "politics", title: "No gold and no silver", text: "Spartacus forbids merchants to bring in gold or silver, and his own people to own any. For iron and bronze he pays well, and lets the dealers come and go (Appian, Civil Wars 1.117).", effects: { support: [1, -2, 0] } },
-  { id: "crassus-ditch", places: ["copia-193"], yearBCE: 72, at: 300, kind: "war", title: "A ditch from sea to sea", text: "Crassus shuts the army of the enslaved in the toe of Italy behind a ditch and a wall three hundred stades long. On a night of snow a third of them get across (Plutarch, Crassus 10).", effects: { closeRoutes: 40, support: [-1, 1, 0] } },
-  { id: "thurinus", places: ["copia-193"], yearBCE: 60, at: 60, kind: "politics", title: "The last men of Spartacus", text: "On his way to govern Macedonia Gaius Octavius destroys a band in the hills of Thurii, the last of those who followed Spartacus and Catiline. His small son is called Thurinus for it (Suetonius, Augustus 3, 7).", effects: { support: [1, 2, 0] } },
+  { id: "spartacus-iron", places: ["copia-193", "muranum-132"], yearBCE: 72, at: 240, kind: "politics", title: "No gold and no silver", text: "Spartacus forbids merchants to bring in gold or silver, and his own people to own any. For iron and bronze he pays well, and lets the dealers come and go (Appian, Civil Wars 1.117).", effects: { support: [1, -2, 0] } },
+  { id: "crassus-ditch", places: ["copia-193", "muranum-132"], yearBCE: 72, at: 300, kind: "war", title: "A ditch from sea to sea", text: "Crassus shuts the army of the enslaved in the toe of Italy behind a ditch and a wall three hundred stades long. On a night of snow a third of them get across (Plutarch, Crassus 10).", effects: { closeRoutes: 40, support: [-1, 1, 0] } },
+  { id: "thurinus", places: ["copia-193", "muranum-132"], yearBCE: 60, at: 60, kind: "politics", title: "The last men of Spartacus", text: "On his way to govern Macedonia Gaius Octavius destroys a band in the hills of Thurii, the last of those who followed Spartacus and Catiline. His small son is called Thurinus for it (Suetonius, Augustus 3, 7).", effects: { support: [1, 2, 0] } },
   { id: "caelius-killed", places: ["copia-193"], yearBCE: 48, at: 10, kind: "politics", title: "Marcus Caelius is killed here", text: "Marcus Caelius, who tried to raise the debtors of Italy, comes to Thurii and offers money to Caesar\u2019s Gallic and Spanish horsemen in the garrison. They kill him (Caesar, Civil War 3.21\u201322).", effects: { support: [-1, 1, 0] } },
   { id: "sextus-thurii", places: ["copia-193"], yearBCE: 40, at: 150, kind: "war", title: "Sextus Pompeius before the walls", text: "Sextus Pompeius, called in by Antony, besieges Thurii and Consentia. He is beaten off from Thurii (Appian, Civil Wars 5.56, 5.58).", effects: { closeRoutes: 40, support: [-2, -2, -1] } },
   { id: "turris-founded", places: ["turris-41"], yearBCE: 41, at: 30, kind: "politics", title: "Settlers under the old towers", text: "Settlers land at the river\u2019s mouth, among towers that were old before Rome was. Who sent them, and in which year, no ancient writer says; the colony\u2019s name is Iulia (Pliny, Natural History 3.85).", effects: { support: [2, 1, 1] } },
@@ -72777,12 +75184,39 @@ var LOCAL_CHRONICLE = Object.freeze([
   { id: "atilius-squadron", places: ["aleria-81"], yearBCE: 67, at: 100, kind: "politics", title: "The sea is shared out", text: "Pompey cuts the sea into thirteen parts and gives each its ships and its commander. Publius Atilius and Lentulus Marcellinus have Sardinia, Corsica and the African shore (Plutarch, Pompey 26; Appian, Mithridatic Wars 95).", effects: { support: [1, 1, 0] } },
   { id: "cotta-expelled", places: ["aleria-81"], yearBCE: 49, at: 70, kind: "politics", title: "The governor is thrown out", text: "Caesar sends his legate Valerius to Sardinia with one legion. The people of Carales hear of it and throw the senate\u2019s governor, Marcus Cotta, out of the town before Valerius has left Italy (Caesar, Civil War 1.30).", effects: { support: [1, -1, 0] } },
   { id: "corsica-held", places: ["aleria-81"], yearBCE: 40, at: 260, kind: "war", war: "War with Sextus Pompeius", title: "His captains hold the island", text: "Sextus Pompeius\u2019 captains hold Corsica as well as Sardinia, and merchants from the west no longer dare to sail past. At Rome there is hardly any bread (Appian, Civil Wars 5.67).", effects: { closeRoutes: 60, support: [-3, -2, -1] } },
+  { id: "equestris-founded", places: ["equestris-45"], yearBCE: 45, at: 30, kind: "politics", title: "Land for Caesar\u2019s horsemen", text: "Old horsemen of Caesar\u2019s are given lots between the Jura and Lake Lemannus, on ground that was the Helvetii\u2019s. The colony has his name and theirs: Colonia Iulia Equestris (Pliny, Natural History 4.106, and the town\u2019s inscriptions).", effects: { support: [2, 2, 1] } },
+  { id: "gaul-stays-quiet", places: ["equestris-45"], yearBCE: 44, at: 26, kind: "politics", title: "Quiet on the Rhine", text: "Caesar\u2019s death is known on the Rhine. The Germans and their neighbours have sent to Aurelius, who commands there for Hirtius, to say that they will do as they are told. A friend of Caesar\u2019s at Rome had given it twenty days before all Gaul rose (Cicero, Letters to Atticus 14.1, 14.9).", effects: { support: [1, 1, 0] } },
+  { id: "raurica-founded", places: ["equestris-45"], yearBCE: 44, at: 170, kind: "politics", title: "A colony on the Rhine", text: "Lucius Munatius Plancus, who governs Gaul, founds a colony among the Raurici, where the Rhine turns north. That makes two in this country, with the Helvetii in between (CIL X 6087; Pliny, Natural History 4.106).", effects: { support: [1, 1, 0] } },
+  { id: "plancus-marches", places: ["equestris-45"], yearBCE: 43, at: 56, kind: "war", title: "Plancus crosses the Rhodanus", text: "Plancus has taken his army over the Rhodanus and sent a thousand horse ahead from Vienna by the shorter road. He writes to Cicero that he marches for the senate, against Antony (Cicero, Letters to Friends 10.9).", effects: { closeRoutes: 30, support: [-1, -1, 0] } },
+  { id: "brutus-drachma", places: ["equestris-45"], yearBCE: 43, at: 95, kind: "war", title: "A drachma a man", text: "Decimus Brutus has brought his army over the Alps from Mutina. The Salassi let him pass at a drachma a man. The road that comes down to your lake begins in the same valley (Strabo 4.6.7).", effects: { closeRoutes: 20, support: [-1, 0, 0] } },
+  { id: "lugdunum-below", places: ["equestris-45"], yearBCE: 43, at: 130, kind: "politics", title: "Another colony down the river", text: "On the senate\u2019s order Lepidus and Plancus found a town for the Romans whom the Allobroges drove out of Vienna. It stands where the Arar runs into the Rhodanus, four or five days below the lake (Cassius Dio 46.50).", effects: { support: [0, 1, 0] } },
+  { id: "brutus-killed", places: ["equestris-45"], yearBCE: 43, at: 195, kind: "politics", title: "The commander of the horse", text: "Decimus Brutus has been killed beyond the Jura. He once commanded Caesar\u2019s cavalry, and then helped to kill him. He was making for the Rhine in Gallic clothes when he was taken to a chief who owed him many kindnesses. The chief received him warmly, and wrote to Antony to ask what he should do (Appian, Civil Wars 3.97\u201398).", effects: { support: [1, 0, -1] } },
+  { id: "messalla-firewood", places: ["equestris-45"], yearBCE: 34, at: 290, kind: "war", title: "Firewood for Messalla", text: "Valerius Messalla has been sent to put down the Salassi and is wintering beside them. They sell him his firewood (Strabo 4.6.7; Cassius Dio 49.38).", effects: { closeRoutes: 30 } },
+  { id: "popilian-road", places: ["muranum-132"], yearBCE: 132, at: 20, kind: "politics", title: "Seventy-four miles", text: "The consul\u2019s road has come over the pass. Seventy-four miles back he has put up a stone that counts the way from there: to Muranum, and on to Consentia, Vibo, the strait and Rhegium. It says that he made all the bridges, and that he was the first to make shepherds give way to ploughmen (CIL I\xB2 638).", effects: { roads: true, support: [3, -2, 0] } },
+  { id: "eunus-taken", places: ["muranum-132"], yearBCE: 132, at: 170, kind: "peace", title: "The king and his cook", text: "The war in Sicily is over. The other consul, Publius Rupilius, has taken Tauromenium and Henna, which the enslaved had held for years. Their king Eunus was found in a cave with four men: his cook, his baker, the man who rubbed him down in the bath, and the one who made him laugh at dinner (Diodorus 34/35.2.20\u201323).", effects: { support: [1, 2, 0] } },
+  { id: "land-board-stones", places: ["muranum-132"], yearBCE: 131, at: 120, kind: "politics", title: "Three names on a stone", text: "The board of three is giving out public land in Lucania. Its boundary stones stand along the upper road, with the names of Gaius Gracchus, Appius Claudius and Publius Licinius on them. The surveyors who set them are two days away, or three (ILLRP 467 ff.; Plutarch, Tiberius Gracchus 21).", effects: { support: [3, -3, 0] } },
+  { id: "judge-gone", places: ["muranum-132"], yearBCE: 129, at: 90, kind: "politics", title: "The judge has gone to war", text: "The allies have complained, and the quarrels over public land have been taken from the board of three and given to the consul Tuditanus. He has looked at them, and has marched against the Illyrians. Nobody brings the board a case any more, and it sits idle (Appian, Civil Wars 1.19).", effects: { support: [-3, 3, 0] } },
+  { id: "mounting-stones", places: ["muranum-132"], yearBCE: 123, at: 150, kind: "politics", title: "A step for riders", text: "Gaius Gracchus is mending the roads. There is to be a pillar at every mile with the number on it, and at shorter distances a stone on either side, so that a rider can mount without anybody\u2019s help. The children have found out what else they are good for (Plutarch, Gaius Gracchus 7).", effects: { roads: true, support: [2, 0, 0] } },
+  { id: "popillius-flees", places: ["muranum-132"], yearBCE: 123, at: 230, kind: "politics", title: "The builder of the road is gone", text: "Publius Popillius has left Italy without waiting for his trial. As consul he had judged the friends of Tiberius Gracchus, and Gaius Gracchus has carried a law against anybody who banished citizens unheard (Plutarch, Gaius Gracchus 4; Cicero, On his House 82).", effects: { support: [2, -2, 0] } },
+  { id: "popillius-returns", places: ["muranum-132"], yearBCE: 120, at: 20, kind: "politics", title: "Popillius comes home", text: "Gaius Gracchus is dead. The tribune Bestia has carried a law to bring Publius Popillius back from exile. His sons, who are hardly grown, had gone round Rome begging for it (Cicero, Brutus 128; To the Senate on his Return 37).", effects: { support: [-1, 2, 0] } },
+  { id: "roadside-villagers", places: ["muranum-132"], yearBCE: 111, at: 160, kind: "politics", title: "The villagers by the road", text: "A law at Rome settles what is left of the public land, and most of it becomes the property of whoever has it. One clause is about villagers beside the roads of Italy to whom the board of three gave land. Nobody is to keep them from having the use of it (CIL I\xB2 585, lines 11\u201313).", effects: { support: [3, 1, 0] } },
+  { id: "lamponius-grumentum", places: ["muranum-132"], yearBCE: 90, at: 110, kind: "war", title: "A Roman army shut up in Grumentum", text: "Lucania is in arms with the other allies. Marcus Lamponius has killed eight hundred men of Licinius Crassus and driven the rest into Grumentum, three days from here (Appian, Civil Wars 1.41).", effects: { closeRoutes: 60, support: [-3, -2, 0] } },
+  { id: "forum-annii", places: ["muranum-132"], yearBCE: 73, at: 215, kind: "war", title: "At first light", text: "The gladiators found a guide who knew the hills, and came by the Nares Lucanae to Forum Annii at first light, before the farmers had heard of them. It lies up this road, in the valley where the consul\u2019s stone stands. Spartacus could not hold his people back that day or the night after it (Sallust, Histories 3.98).", effects: { closeRoutes: 40, support: [-4, -3, -1] } },
+  { id: "spartacus-below", places: ["muranum-132"], yearBCE: 72, at: 210, kind: "war", title: "Fires in the hills of Thurii", text: "He has beaten both consuls and come south again. His people hold the hills round Thurii, a day\u2019s walk below you, and then the town itself (Appian, Civil Wars 1.117). Herdsmen leave at night. Some of them take the sheep.", effects: { closeRoutes: 60, support: [-3, -5, -2] } },
+  { id: "tullius-farm", places: ["muranum-132"], yearBCE: 71, at: 60, kind: "politics", title: "Two neighbours in the plain", text: "Marcus Tullius and Publius Fabius have been quarrelling over a square of land near Thurii. Towards dawn Fabius\u2019 slaves came with arms, killed the people who were in the house on it, and pulled down the roof. Tullius has gone to law, and Marcus Cicero speaks for him (Cicero, For Tullius 14\u201322).", effects: { support: [-1, -2, 0] } },
+  { id: "cicero-passes", places: ["muranum-132"], yearBCE: 58, at: 30, kind: "politics", title: "A consular on the road", text: "Marcus Cicero has gone by on his way south. A law has been carried against him, and nobody for hundreds of miles round Rome may take him in. He has written to a friend from the Nares Lucanae, a few days up the road, that he is too beaten down to write more (Cicero, Letters to Atticus 3.2, 3.4).", effects: { support: [0, -1, 0] } },
+  { id: "milo-herdsmen", places: ["muranum-132"], yearBCE: 48, at: 5, kind: "war", title: "Somebody is asking for herdsmen", text: "Milo has come back from exile with what is left of his gladiators, and means to raise the herdsmen in the country of Thurii. He has opened the slave barracks on the farms. He is killed under a wall by a stone. His friend Caelius gets as far as Thurii, and is killed there (Caesar, Civil War 3.21\u201322).", effects: { closeRoutes: 20, support: [-1, -2, 0] } },
+  { id: "sextus-road", places: ["muranum-132"], yearBCE: 40, at: 150, kind: "war", title: "Shut at both ends", text: "Sextus Pompeius has landed and lies before Thurii and Consentia, and his horsemen strip the country round them. The road is closed below you and ahead of you (Appian, Civil Wars 5.56, 5.58).", effects: { closeRoutes: 40, support: [-2, -2, -1] } },
   ...ERA
   // Each town reads its entries in order of date; a later entry must not stand in front of an earlier one.
 ].sort((a, b) => b.yearBCE - a.yearBCE || a.at - b.at));
+var ENTRIES = new Map([...CHRONICLE, ...LOCAL_CHRONICLE].map((e2) => [e2.id, e2]));
+var chronicleEntry = (id2) => ENTRIES.get(id2);
 var SUN = Object.freeze({
   trebia: { at: 292 },
   fabius: { at: 124 },
+  "hasdrubal-siege": { at: 50 },
+  metaurus: { at: 112 },
   pydna: { at: 112 },
   aegates: { at: 12 },
   arausio: { at: 216 },
@@ -72796,11 +75230,17 @@ var SUN = Object.freeze({
   "junonia-omens": { at: 104 },
   "rubria-repealed": { at: 136 },
   philippi: { at: 234 },
+  // Crassus took half a year over it, from the autumn of 72 (Appian, Civil Wars 1.121).
+  "spartacus-crushed": { at: 40 },
+  crassus: { at: 40 },
   // The colony was still Caesar’s own work: the news of it comes before that of his death, a fortnight into the campaign.
-  "corinth-refounded": { at: 1 }
+  "corinth-refounded": { at: 1 },
+  // These two open on the day of their founding (`opens` in towns.js), and the news of it comes in the first week.
+  "lugdunum-founded": { at: 90 },
+  "palma-founded": { at: 210 }
 });
 var OWN_STORY = Object.freeze({ "placentia-218": ["placentia-sacked"], "fregellae-209": ["fregellae-razed"], "paestum-273": ["paestum-paterae", "paestum-ships"], "alba-fucens-303": ["alba-refuses", "alba-punished"], "sicily-agyrium": ["verres-trial"] });
-var FORMER_DATES = Object.freeze({ "corinth-refounded": { yearBCE: 44, at: 30 } });
+var FORMERLY = /* @__PURE__ */ new Set(["corinth-refounded", "hasdrubal-siege", "metaurus", "spartacus-crushed", "crassus", "lugdunum-founded", "palma-founded"]);
 var byDate = (a, b) => when(b).yearBCE - when(a).yearBCE || when(a).at - when(b).at;
 var when = (e2) => ({ yearBCE: e2.yearBCE, at: e2.at, ...SUN[e2.id] });
 var localLists = /* @__PURE__ */ new Map();
@@ -72815,7 +75255,7 @@ function localChronicle(w2) {
   return list4;
 }
 function chronicleTiming(w2, e2, former = false) {
-  const { yearBCE: yearBCE2, at: at4 } = former && FORMER_DATES[e2.id] || (w2.options.constitutionRevision ? when(e2) : e2), scheduledDay = (w2.startYearBCE - yearBCE2) * YEAR6 + at4;
+  const { yearBCE: yearBCE2, at: at4 } = w2.options.constitutionRevision && !(former && FORMERLY.has(e2.id)) ? when(e2) : e2, scheduledDay = (w2.startYearBCE - yearBCE2) * YEAR6 + at4;
   if (w2.options.constitutionRevision) return { scheduledDay, jitter: 2 + roll(w2, "news-travels", yearBCE2 * YEAR6 + at4, 7) };
   return { scheduledDay, jitter: w2.historyMode !== "grounded" ? 0 : e2.places ? roll(w2, "living-local-news", localChronicle(w2).indexOf(e2), 41) - 20 : roll(w2, "living-news", CHRONICLE.indexOf(e2), 41) - 20 };
 }
@@ -72876,7 +75316,7 @@ function deedMeasures(w2, test) {
   const out = [];
   for (const [k, v2] of Object.entries(test)) {
     if (Array.isArray(v2)) out.push(typeof v2[0] === "string" ? [workingCount(w2, v2[0]), v2[1]] : [w2.factions[v2[0]].support, v2[1]]);
-    else out.push([k === "served" ? w2.living?.served ?? 0 : k === "imported" ? w2.stats.imported : k === "population" ? w2.population : k === "grain" ? w2.grain : k === "treasury" ? w2.treasury : w2.day, v2]);
+    else out.push([k === "served" ? w2.living?.served ?? 0 : k === "imported" ? w2.stats.imported : k === "population" ? w2.population : k === "grain" ? w2.grain : k === "treasury" ? w2.treasury : daysPlayed(w2), v2]);
   }
   return out;
 }
@@ -72888,28 +75328,31 @@ function createLiving(w2) {
   evidenceProfileOf(w2);
   const p2 = w2.population;
   const children = Math.floor(p2 * 35 / 100), elders = Math.floor(p2 * 7 / 100);
-  let news2 = 0;
-  while (news2 < CHRONICLE.length && dayOf(w2, CHRONICLE[news2]) < 0) news2++;
   return {
     ages: [children, p2 - children - elders, elders],
     acc: { birth: [0, 0, 0, 0], death: [0, 0, 0, 0], age: [0, 0] },
     tally: { births: 0, deaths: 0, arrivals: 0, departures: 0, minFood: 100, startPopulation: p2, startTreasury: w2.treasury },
     years: [],
-    war: null,
-    warStart: 0,
+    war: warAt(w2),
+    warStart: w2.day,
     wars: 0,
     served: 0,
     tributum: true,
-    news: news2,
+    news: past(w2, CHRONICLE),
     honours: [],
-    ...hasLocal(w2) ? { local: localStart(w2) } : {}
+    ...hasLocal(w2) ? { local: past(w2, localChronicle(w2)) } : {}
   };
 }
-function localStart(w2) {
-  const list4 = localChronicle(w2);
-  let i = 0;
-  while (i < list4.length && dayOf(w2, list4[i]) < 0) i++;
-  return i;
+function past(w2, list4) {
+  const i = list4.findIndex((e2) => dayOf(w2, e2) >= w2.day);
+  return i < 0 ? list4.length : i;
+}
+var BEGUN_BEFORE = Object.freeze({ "brundisium-244": "First Punic War" });
+function warAt(w2) {
+  if (w2.historyMode === "counterfactual") return null;
+  if (!w2.options.era && Object.hasOwn(BEGUN_BEFORE, w2.options.scenario)) return BEGUN_BEFORE[w2.options.scenario];
+  const told3 = [CHRONICLE, ...hasLocal(w2) ? [localChronicle(w2)] : []].flatMap((list4) => list4.slice(0, past(w2, list4))).filter((e2) => e2.war !== void 0);
+  return told3.reduce((last7, e2) => last7 && dayOf(w2, e2) < dayOf(w2, last7) ? last7 : e2, null)?.war ?? null;
 }
 function livingLabor(w2) {
   const [children, adults] = w2.living.ages;
@@ -73141,7 +75584,7 @@ function earned(w2, id2) {
     case "harvest":
       return w2.stats.harvestHistory.length > 0;
     case "year":
-      return w2.day >= YEAR6 && termsHeld(w2) >= 1;
+      return daysPlayed(w2) >= YEAR6 && termsHeld(w2) >= 1;
     case "water":
       return w2.map.tiles.filter((t) => t.building?.type === "well" && t.building.progress === 100 && (t.building.condition ?? 100) >= 25).length >= 2;
     case "trade":
@@ -73165,9 +75608,9 @@ function earned(w2, id2) {
     case "thriving":
       return w2.population >= 1e3;
     case "decade":
-      return w2.day >= YEAR6 * 10 && termsHeld(w2) >= 5;
+      return daysPlayed(w2) >= YEAR6 * 10 && termsHeld(w2) >= 5;
     case "agy-ploughmen":
-      return w2.day >= YEAR6 * 3 && w2.cohorts[1].count >= 150;
+      return daysPlayed(w2) >= YEAR6 * 3 && w2.cohorts[1].count >= 150;
     case "agy-heracles":
       return w2.factions[2].support >= 75 && w2.map.tiles.some((t) => t.building?.type === "temple" && t.building.progress === 100 && (t.building.condition ?? 100) >= 25);
     case "agy-frumentum": {
@@ -73294,6 +75737,7 @@ var HEIRS = {
   // Sulla died in 78 (Appian, Civil Wars 1.105; Plutarch, Sulla 37). Faustus, still a child then, was killed after Thapsus in 46 (Suetonius, Caesar 75).
   // New settlers came under Caesar, as the colony’s later title Iulia shows; that he took over its patronage is inferred.
   "aleria-81": [[78, "Faustus Cornelius Sulla", "Lucius Cornelius Sulla has died at his house by Cumae. His colonies pass to his son Faustus, who is still a boy."], [46, "Gaius Julius Caesar", "Faustus Sulla fought on the losing side in Africa and has been killed. The colony looks to Caesar now, like everybody else."], [44, "Gaius Julius Caesar Octavianus", MURDER, IDES], AUGUSTUS],
+  "equestris-45": [[44, "Gaius Julius Caesar Octavianus", MURDER, IDES], AUGUSTUS],
   "carthage-122": [[44, "Gaius Julius Caesar", "Caesar has ordered Carthage founded again. The colony is his."], [44, "Gaius Julius Caesar Octavianus", MURDER, IDES], AUGUSTUS]
 };
 var PRAENOMINA5 = ["Gaius", "Lucius", "Marcus", "Publius", "Quintus", "Gnaeus", "Titus", "Aulus"];
@@ -73409,6 +75853,18 @@ var lirisRoute = (w2) => {
   const i = w2.neighbors.findIndex((n2) => n2.name === LIRIS);
   return w2.routes[i < 0 ? 0 : i];
 };
+function brokenSpan({ tiles: tiles2, width }) {
+  for (const t of tiles2) if (t.road && t.terrain !== "water") for (const step3 of [1, width]) {
+    const span = [];
+    let o2 = tiles2[t.id + step3];
+    while (o2?.terrain === "water" && !o2.road && !o2.building && span.length < 3) {
+      span.push(o2);
+      o2 = tiles2[o2.id + step3];
+    }
+    if (span.length && o2?.road && o2.terrain !== "water" && (step3 > 1 || o2.y === t.y)) return span;
+  }
+  return [];
+}
 var PETITIONS = Object.freeze({
   // Fregellae
   "liris-bridge": { title: () => "The Liris bridge lies broken", text: () => "In 211 BCE the Fregellans cut their bridge to delay Hannibal\u2019s march on Rome (Livy 26.9). Carts still cross by ferry; the road to Frusino is slow and carries half its load.", choices: [
@@ -73416,6 +75872,8 @@ var PETITIONS = Object.freeze({
       const r = lirisRoute(w2);
       r.capacity = r.capacity * 2 + 100;
       r.travelDays = Math.max(2, r.travelDays - 2);
+      for (const t of brokenSpan(w2.map)) t.road = true;
+      touchBuilt(w2);
     } }),
     c2("ferry", "Keep the ferry", "No cost. The merchants grumble.", { favour: { trader: -5 } })
   ] },
@@ -73603,16 +76061,16 @@ var EVENTS = Object.freeze([
   ["labour-unrest", (w2) => w2.cohorts[0].food < 75 || w2.taxRate >= 8],
   ["credit-squeeze", (w2) => w2.cohorts[0].debt > 60],
   ["ritual-dispute", (w2) => working(w2, ["temple"]) > 0],
-  ["sanctuary", (w2) => w2.day >= 180],
+  ["sanctuary", (w2) => daysPlayed(w2) >= 180],
   ["store-damage", (w2) => w2.grain > 500 && working(w2, ["granary", "warehouse"]) > 0],
   ["merchant-offer", (w2) => person(w2, "trader").favour > 25, (w2) => {
     const good = OFFER_GOODS[roll(w2, "story-offer", w2.day, OFFER_GOODS.length)], unit = w2.logistics.market.prices[good];
     w2.settlement.story.offer = { good, quantity: 60, price: Math.max(1, Math.floor(60 * unit * (person(w2, "trader").favour >= 60 ? 75 : 90) / 100)) };
   }],
   ["quaestor", (w2) => OSTIA3.includes(w2.options.scenario) && w2.day % YEAR7 >= 150 && w2.day % YEAR7 <= 210],
-  ["rival-bid", (w2) => w2.day >= YEAR7 && person(w2, "rival").favour <= 30],
-  ["benefaction", (w2) => w2.day >= YEAR7 && w2.factions[1].support >= 55],
-  ["patron-favour", (w2) => w2.day >= YEAR7 && w2.day % YEAR7 >= 60 && w2.day % YEAR7 <= 150]
+  ["rival-bid", (w2) => daysPlayed(w2) >= YEAR7 && person(w2, "rival").favour <= 30],
+  ["benefaction", (w2) => daysPlayed(w2) >= YEAR7 && w2.factions[1].support >= 55],
+  ["patron-favour", (w2) => daysPlayed(w2) >= YEAR7 && w2.day % YEAR7 >= 60 && w2.day % YEAR7 <= 150]
 ]);
 var GOALS = Object.freeze({
   grow: { text: (t) => `Reach ${t.toLocaleString("en-US")} residents`, value: (w2) => w2.population, target: (w2) => w2.population + Math.max(20, Math.floor(w2.population / 20)) },
@@ -73638,13 +76096,13 @@ function newGoals(w2) {
 function initializeStory(w2) {
   const arcs = [];
   for (const a of arcsFor(w2)) {
-    const stage = a.stages.findIndex((s) => dueDay(w2, s) >= 0);
+    const stage = a.stages.findIndex((s) => dueDay(w2, s) >= w2.day);
     if (stage >= 0) arcs.push({ id: a.id, stage, pending: false, picks: [] });
   }
   w2.settlement.story = {
     people: ROLE_IDS.map((role4, i) => {
       const pool = ROLES2[role4].agendas, agenda = pool[roll(w2, "story-agenda", i, pool.length)];
-      return { role: role4, favour: ROLES2[role4].start, agenda, since: 0, mark: markOf(w2, agenda) };
+      return { role: role4, favour: ROLES2[role4].start, agenda, since: w2.day, mark: markOf(w2, agenda) };
     }),
     arcs,
     goals: [],
@@ -73825,12 +76283,12 @@ var FEELS = Object.freeze({
 var KIN = Object.freeze({ "common households": "commons", "landed council": "landed", "their strength": "strength", "your house\u2019s standing": "standing", "house\u2019s standing": "standing" });
 var MARK = "(?:their strength|(?:your )?house\u2019s standing|common households|landed council|trust|influence|priests|commons|defence|resentment) [+\u2212]\\d+";
 var RUN = new RegExp(`(?:${MARK})(?:, (?:and )?${MARK})*`, "gi");
-var clause = (m) => {
+var clause2 = (m) => {
   const [, what, sign] = m.match(/^(.*) ([+−])\d+$/), key2 = what.toLowerCase();
   return FEELS[KIN[key2] ?? key2][sign === "+" ? 0 : 1];
 };
 var plain = (text6) => /[+−]\d/.test(text6) || / influence$/.test(text6) ? text6.replace(/ · \d+ influence$/, " \xB7 a favour used up at Rome").replace(/The other: −\d+/g, "The other will not forget it").replace(RUN, (run, at4) => {
-  const said = run.split(/, (?:and )?/).map(clause).join(", and ");
+  const said = run.split(/, (?:and )?/).map(clause2).join(", and ");
   return at4 === 0 || /[.:] $/.test(text6.slice(Math.max(0, at4 - 2), at4)) && text6[at4 - 2] === "." ? upper(said) : said;
 }) : text6;
 var n = (text6, i = 0) => (text6.match(/\d[\d,]*/g) ?? [])[i] ?? "";
@@ -73987,7 +76445,7 @@ var PETITIONS2 = Object.freeze({
   portent: (w2) => ["A prodigy", `Lightning has struck the temple, and a lamb has been born with two heads. The priests ask whether it should be reported. ${w2.geography?.placeId === "agyrium" ? "There is an altar of Zeus for such things." : "At Rome the senate decides which signs concern the state."}`, { report: ["Report it to the senate", "It is taken seriously, and the pontifices say what has to be done."], expiate: ["See to it here \xB7 40 coins", "The town\u2019s own priests know a rite for it."], ignore: ["Let it pass", "The priests say to one another that the gods have been slighted."] }],
   "boundary-stones": () => ["Boundary stones moved", null, { arbitrate: [null, "Men come from Rome, walk the line and set it down in writing. Neither side can complain afterwards."], concede: ["Let them have the strip", "They will think well of you. The owners on this side will not."], insist: ["Put the stones back", "By daylight, and with witnesses."] }],
   "people-envoys": (w2, d) => [d.title, null, { pay: ["Pay them for a year\u2019s peace", "The stronger they are, the more it costs."], refuse: ["Send them home", "They will be back, and not to talk."] }],
-  players: (w2) => ["Players at the gate", `A troupe of ${["cosa", "fregellae", "alba", "paestum", "puteoli", "ostia", "brundisium"].includes(w2.geography?.placeId) ? "Oscan players offers farces" : "travelling players offers farces"} for the next market day: masks, a glutton, a hunchback and an old fool.`, {}],
+  players: (w2) => ["Players at the gate", `A troupe of ${["cosa", "fregellae", "alba", "paestum", "puteoli", "ostia", "brundisium", "muranum"].includes(w2.geography?.placeId) ? "Oscan players offers farces" : "travelling players offers farces"} for the next market day: masks, a glutton, a hunchback and an old fool.`, {}],
   collegium: (w2) => ["The fullers want a club", "The fullers and dyers ask leave for an association with a common chest, a feast day and money for burials.", { patron: [null, "Your name goes up on their board, and you eat with them once a year."], allow: [null, "The trades are pleased. In the council somebody says that this is how it begins."], forbid: [null, "The council approves, and the trades do not."] }],
   schoolmaster: (w2) => sicilian(w2) ? ["A teacher without a school", "A teacher from Catina offers to take the boys for letters and geometry in the gymnasium, if the city finds him a room.", { hire: [null, "Every citizen\u2019s son may come."], allow: ["Let him ask for fees", null], away: ["The city has a teacher", "It has. He is eighty."] }] : ["A Greek schoolmaster", "A freedman from Tarentum offers to teach letters and reckoning in the portico, for a fee.", {}],
   marriage: (w2, d) => [d.title, d.text.replace("one of the colony\u2019s houses", "one of your houses"), { gift: [null, "They will not forget it, and the great houses here are flattered."], bless: [null, "It costs nothing, and is worth a little more than that."], decline: [null, "They are offended, and so is the girl."] }],
@@ -74015,6 +76473,7 @@ var AGAIN = Object.freeze({
   brigands: [(w2) => `A muleteer has come in on foot, in his shirt. He counted fifteen fires. They are behind ${band2(w2).near}, and they will be here in about ${tally(band2(w2).days, "days")}.`, (w2) => `Two farms on the far side have been emptied, and nobody was hurt, because nobody was at home. The shepherds say that it is men who used to be shepherds. About ${tally(band2(w2).days, "days")}, if they come on.`, (w2) => `Somebody is buying a great deal of bread in the villages towards ${band2(w2).near}, and pays with other people\u2019s rings. It will be ${tally(band2(w2).days, "days")} before he needs more.`],
   pirates: [(w2) => `A fisherman has seen three long ships lying in behind the headland with their masts down. Merchants do not take their masts down. He gives it ${tally(band2(w2).days, "days")}.`, (w2) => `A coaster has come in with half her oars gone. They took her cargo, and four boys. They asked about us, her master says, and he told them that we had walls. About ${tally(band2(w2).days, "days")}.`, (w2) => `There was smoke on the islands last night, and the night before. They burn what they cannot carry. The wind is for them: ${tally(band2(w2).days, "days")}, perhaps.`],
   foragers: [(w2) => `They are after grain, not after people. That is what the first farm thought as well. The horsemen are at ${band2(w2).near}, and will have eaten it in about ${tally(band2(w2).days, "days")}.`, (w2) => `A boy has come in who lay in a ditch while they rode past, and he has counted horses\u2019 legs. Divided by four it is still a great many. ${tally(band2(w2).days, "days")}.`, (w2) => `They have carts with them this time, empty ones. ${tally(band2(w2).days, "days")}, at the pace of a cart.`],
+  soldiers: [(w2) => `An innkeeper has sent word: thirty beds, paid for in advance, and swords under the cloaks. They are at ${band2(w2).near}. He gives it ${tally(band2(w2).days, "days")}.`, (w2) => `They asked at a farm whose side we are on. The farmer told them that he only keeps bees. ${tally(band2(w2).days, "days")}, he thinks, if they do not stop for the honey.`, (w2) => `They dig a ditch every evening and fill it in every morning. That is how one knows that they are soldiers, and it is also why it will be ${tally(band2(w2).days, "days")}.`],
   raiders: [(w2) => `The young men of the hills have had a poor winter, and their chief a poor name. Both can be mended down here. They will come by ${band2(w2).near}, in about ${tally(band2(w2).days, "days")}.`, (w2) => `Somebody has given back a cow that he had bought cheaply. He says that it is better not to have it in the house when they come for it. ${tally(band2(w2).days, "days")}.`, (w2) => `There is a spear stuck in the boundary, with a strip of red cloth. The old men know what it means, and that one has ${tally(band2(w2).days, "days")}.`],
   "peer-hunger": [(w2, d) => `It is ${place2(d)} once more, and they have no more silver. They have brought a letter in which we thank them for something that their grandfathers did.`, (w2, d) => `One man has come from ${place2(d)}, because there was a mule for one. He says that they have eaten the seed corn. He says it quite calmly, and asks whether he might sit down.`, (w2, d) => `From ${place2(d)} they have sent their priestess. She is given a chair. She says that she has not come to weep, and names a number of measures.`],
   "peer-refugees": [(w2) => `There are ${w2.peers?.refugees?.heads ?? 60} of them, and they sit down before the gate in the order in which they lived in their street. The baker still has his shovel.`, (w2) => `They came in the night, ${tally(w2.peers?.refugees?.heads ?? 60, "people")}, and have lit no fires, so as not to frighten anybody. In the morning the guard found them sitting there.`, (w2) => `Somebody has told them that you once took people in. ${w2.peers?.refugees?.heads ?? 60} of them have walked for four days on the strength of that.`],
@@ -74073,7 +76532,7 @@ function sources3(text6) {
 }
 function asked2(w2, kind3, title2, text6, choices) {
   const p2 = PETITIONS2[kind3]?.(w2, { title: title2, text: text6 }), table2 = kind3 === "threat" ? THREAT : p2?.[2] ?? {};
-  const key2 = kind3 === "threat" ? w2.settlement.world.threats[0].kind : kind3, openings3 = [p2?.[1] ?? plain(text6), ...OTHERWISE[key2] ?? []], k = roll(w2, "first-words-" + key2, 0, openings3.length);
+  const key2 = kind3 === "threat" ? mannerOf(w2, w2.settlement.world.threats[0]) : kind3, openings3 = [p2?.[1] ?? plain(text6), ...OTHERWISE[key2] ?? []], k = roll(w2, "first-words-" + key2, 0, openings3.length);
   note(w2, `asked-${key2}`);
   const said = turn(w2, `asked-${key2}`, [openings3[k], ...AGAIN[key2] ?? [], ...openings3.toSpliced(k, 1)]);
   return [p2?.[0] ?? title2, typeof said === "function" ? said(w2, { title: title2, text: text6 }) : said, choices.map((c3) => {
@@ -74160,6 +76619,8 @@ var TENANT_FAMILIES = Object.freeze({
   turris: ["The family of Torbenius", "The household of Epaphra", "Secunda\u2019s family"],
   buthrotum: ["The household of Boiskos", "Phila\u2019s family", "The family of Lucius"],
   aleria: ["The family of Arnth", "The household of Philo", "Tertulla\u2019s family"],
+  equestris: ["The family of Nammeius", "The household of Sextus", "Banna\u2019s family"],
+  muranum: ["The family of Statis", "Ovia\u2019s family", "The household of Gaius"],
   placentia: ["The family of Banna", "The household of Gaius", "Secunda\u2019s family"]
 });
 var GOD_IDS = Object.freeze(Object.keys(GODS));
@@ -74179,6 +76640,7 @@ var REQUESTS = Object.freeze({
 });
 var PEOPLE_ACTS = Object.freeze(["gifts", "parley", "raid", "demand", "trade", "enlist", "alliance", "war", "peace", "dues-light", "dues-custom", "dues-heavy", "hear", "works", "settle", "hospitium"]);
 var HAMLET_ACTS = Object.freeze(PEOPLE_ACTS.slice(9));
+var PARTY_ACTS = Object.freeze(["gifts", "parley", "raid", "war", "peace"]);
 var DUES = Object.freeze([{ grain: 5, temper: 2 }, { grain: 10, temper: 0 }, { grain: 20, temper: -3 }]);
 var HOSPITIUM = 150;
 var SETTLERS = 10;
@@ -74191,7 +76653,7 @@ var SCRIPTED_WINDOW = 120;
 var IN_SEASON = Object.freeze({ "open-cosa": 247, "open-placentia": 100, "open-tarraco": null, "open-fregellae": null, "open-aquileia": null, "open-paestum": null, "open-brundisium": null, "quakes-217": 124, "placentia-218": 296 });
 var DAMAGE = 40;
 function initializeRealm(w2) {
-  const town2 = townOf(w2.options.scenario), patron2 = nameOf2(w2, "patron"), year3 = w2.startYearBCE, governed2 = Object.hasOwn(w2.options, "constitutionRevision");
+  const patron2 = nameOf2(w2, "patron"), year3 = w2.startYearBCE, governed2 = Object.hasOwn(w2.options, "constitutionRevision");
   const friends = [{ name: governed2 && AFIELD[w2.options.scenario]?.(year3) ? strangers(w2, year3)[2] : patron2, favour: 40 }], pool = governed2 ? strangers(w2, year3) : ROMANS;
   for (let i = 0, k = governed2 ? 0 : roll(w2, "realm-friend", 0, pool.length); friends.length < 3; i++) {
     const name6 = pool[(k + i * (governed2 ? 1 : 3)) % pool.length];
@@ -74216,10 +76678,7 @@ function initializeRealm(w2) {
     enrolled: 0,
     municipium: false,
     sacra: "customary",
-    peoples: (town2?.peoples ?? []).map((p2, i) => {
-      const [stance, strength2] = eraOf(w2.options)?.peoples?.[i] ?? [p2.stance, p2.strength];
-      return { id: i, stance, strength: strength2, truceUntil: stance === "truce" ? YEAR8 : 0, raided: -YEAR8, trade: false, dues: 1, temper: 50, heard: -YEAR8, worked: -YEAR8, client: false };
-    }),
+    peoples: peoplesOf(w2.options).map(({ stance, strength: strength2 }, i) => ({ id: i, stance, strength: strength2, truceUntil: stance === "truce" ? w2.day + YEAR8 : 0, raided: -YEAR8, trade: false, dues: 1, temper: 50, heard: -YEAR8, worked: -YEAR8, client: false })),
     rome: { influence: 20, friends, envoy: -YEAR8 },
     houses: createTownHouses(w2),
     inscriptions: [],
@@ -74233,7 +76692,8 @@ function initializeRealm(w2) {
   w2.settlement.realm.house = createHouse(w2);
   for (const o2 of w2.society.offices) o2.nextElection = o2.termStart + termOf(w2, o2, o2.termStart);
 }
-var peopleDef = (w2, i) => townOf(w2.options.scenario)?.peoples?.[i] ?? null;
+var peopleDef = (w2, i) => peoplesOf(w2.options)[i] ?? null;
+var peoplesHere = (w2) => w2.settlement.realm.peoples.filter((p2) => p2.strength > 0);
 var ridingDays = (w2, neighbor) => Math.ceil(w2.neighbors[neighbor].distance / 15) + 1;
 function errandDays(w2, c3) {
   switch (c3.type) {
@@ -74399,7 +76859,7 @@ function realmIssue(w2, c3) {
       if (c3.act === "envoy") return w2.day < r.rome.envoy + 180 ? fail6("RECENT", "An embassy went within the half-year.") : w2.treasury < 60 ? fail6("FUNDS", "An embassy costs 60 coins.") : null;
       if (r.rome.friends[c3.friend].favour < 30) return fail6("FAVOUR", `${r.rome.friends[c3.friend].name} will not speak for you (favour 30 needed).`);
       if (c3.act === "sanction" && townOf(w2.options.scenario)?.treaty) return fail6("AUTHORITY", "Your commission already empowers you to treat.");
-      if (c3.act === "sanction" && !r.peoples.length) return fail6("PEOPLES", "No independent peoples border this town.");
+      if (c3.act === "sanction" && !peoplesHere(w2).length) return fail6("PEOPLES", "No independent peoples border this town.");
       return r.rome.influence < q.cost ? fail6("INFLUENCE", `This needs ${q.cost} influence (you have ${r.rome.influence}).`) : null;
     }
     case "realm.house":
@@ -74418,6 +76878,8 @@ function peopleIssue(w2, c3) {
     if (!d.subject) return fail6("SUBJECT", `The ${d.name} are a people of their own, outside your territory.`);
     if (p2.stance === "hostile") return fail6("STANCE", `The ${d.name} have taken to the hills against you.`);
   }
+  if (!p2.strength) return fail6("GONE", `There are no ${d.name} here now.`);
+  if (d.party && !PARTY_ACTS.includes(c3.act)) return fail6("PARTY", `The ${d.name} are a band under arms. They have nothing to sell, and pay tribute to nobody.`);
   switch (c3.act) {
     case "dues-light":
     case "dues-custom":
@@ -74567,14 +77029,14 @@ function executePeople(w2, c3, ctx) {
       w2.treasury -= 100 + p2.strength * 3;
       p2.stance = "truce";
       p2.truceUntil = w2.day + 2 * YEAR8;
-      report3("region", `Truce with the ${d.name}`, "Gifts and hostages buy two years of peace.", "significant");
+      report3("region", `Truce with the ${d.name}`, d.party ? "They take the money, and promise to leave the town alone for two years." : "Gifts and hostages buy two years of peace.", "significant");
       break;
     case "parley": {
       const defence = 10 + realmDefence(w2);
       if (defence >= p2.strength) {
         p2.stance = "truce";
         p2.truceUntil = w2.day + YEAR8;
-        report3("region", `The ${d.name} agree a truce`, "Seeing the town armed, their elders accept a year\u2019s truce.", "significant");
+        report3("region", `The ${d.name} agree a truce`, `Seeing the town armed, their ${d.party ? "officers" : "elders"} accept a year\u2019s truce.`, "significant");
       } else {
         p2.strength = Math.min(90, p2.strength + 5);
         report3("region", `The ${d.name} send the envoys back`, `They judge the town weak (defence ${defence} against their ${p2.strength}).`, "significant");
@@ -74589,13 +77051,13 @@ function executePeople(w2, c3, ctx) {
         w2.treasury += plunder;
         p2.strength = Math.max(5, p2.strength - 15);
         bump(w2, [3, 2, 0]);
-        report3("region", `Raid on the ${d.name}`, `The column burns their villages and drives off cattle: ${plunder} coins of plunder. Their strength falls to ${p2.strength}.`, "significant");
+        report3("region", `Raid on the ${d.name}`, d.party ? `The column surprises one of their camps and brings back arms and mules: ${plunder} coins of plunder. Their strength falls to ${p2.strength}.` : `The column burns their villages and drives off cattle: ${plunder} coins of plunder. Their strength falls to ${p2.strength}.`, "significant");
       } else {
         r.garrison -= Math.floor(r.garrison / 4);
         p2.strength = Math.min(90, p2.strength + 5);
         bump(w2, [-3, -1, 0]);
         ctx.refresh?.();
-        report3("region", `The raid on the ${d.name} fails`, "Ambushed in the hills, the column comes home with dead and wounded.", "urgent");
+        report3("region", `The raid on the ${d.name} fails`, d.party ? "They have been expecting it. The column comes home with dead and wounded." : "Ambushed in the hills, the column comes home with dead and wounded.", "urgent");
       }
       break;
     }
@@ -74930,7 +77392,7 @@ var REALM_PETITIONS = Object.freeze({
   "open-cosa": { town: "cosa-218", day: 30, title: "Hannibal is over the Alps", text: "News comes up the coast road that Hannibal has crossed into Italy. The colony stands on its rock above the lagoon with half a harvest in store.", choices: [
     ch("watch", "Post 30 men on the walls for a month", "The town sleeps better.", { men: 30, support: [1, 2, 1] }),
     ch("vow", "Vow a sacrifice for Rome\u2019s safety \xB7 50 coins", "The priests are satisfied.", { coins: 50, support: [0, 0, 4] }),
-    ch("work", "Bring the harvest in first", "Practical; the fearful are not calmed.", { support: [1, 0, -2] })
+    ch("work", "Finish the sowing first", "Practical; the fearful are not calmed.", { support: [1, 0, -2] })
   ] },
   "open-fregellae": { town: "fregellae-209", day: 30, title: "Twelve colonies refuse", text: "Twelve Latin colonies have told the consuls they have no more men or money to give. The other eighteen look to Fregellae, and to M. Sextilius, to answer for them (Livy 27.9\u201310).", choices: [
     ch("pledge", "Promise men beyond the quota \xB7 40 men for a month", "The senate thanks the colony by name: influence +8.", { men: 40, influence: 8, support: [-2, 1, 1] }),
@@ -75016,6 +77478,16 @@ var REALM_PETITIONS = Object.freeze({
     ch("graze", "Let them stay until the grass is done", "In May they are gone, and the ground is dunged.", { strength: -6, support: [0, -1, 1] }),
     ch("wax", "Let them stay, and ask for wax \xB7 +60 coins", "He sends down eleven cakes. He seems to have expected to.", { coins: -60, strength: -1, support: [0, 1, -1] }),
     ch("drive", "Have your men drive them off", "It takes two days, and the sheep know the way back.", { strength: 6, support: [2, 0, -1] })
+  ] },
+  "open-equestris": { town: "equestris-45", day: 30, people: 0, title: "Built twice", text: "An old man\u2019s farm stands in the middle of a veteran\u2019s lot. He says that he burnt it down himself thirteen years ago, when all the Helvetii burnt theirs, and that Caesar sent him home to build it again. He has done as he was told both times, and asks what it is to be now.", choices: [
+    ch("share", "Let him stay for a share of the harvest", "The veteran has a tenant who knows where the water stands in spring.", { strength: -6, support: [0, -1, 1] }),
+    ch("pay", "Pay him for the house \xB7 60 coins", "He counts the money on the doorstep, and then takes the door.", { coins: 60, strength: -1, support: [1, 0, 0] }),
+    ch("out", "Have him put out", "He has taken down his roof beams before, and is quick about it.", { strength: 6, support: [2, 1, -2] })
+  ] },
+  "open-muranum": { town: "muranum-132", day: 30, people: 0, title: "The stone and the sheep", text: "Nine hundred sheep have come up from the plain of Thurii, as they do every spring. The way to the summer grass runs through what has been a bean field since the autumn. The consul\u2019s stone says that shepherds give way to ploughmen. The herdsman has had it read to him. He says that the sheep will gladly give way, if somebody will show them where.", choices: [
+    ch("drove", "Mark a way round the fields \xB7 60 coins", "The surveyor\u2019s boy walks in front with a pole, and the flock walks behind him as if it had never done anything else.", { coins: 60, strength: -5, support: [1, 1, 0] }),
+    ch("through", "Let them through, once", "The beans stand up again after a week. The farmer does not forget it so soon.", { strength: -2, support: [-2, 2, 0] }),
+    ch("back", "Hold them to the stone", "The herdsman looks at the mountain, and then at the lambs.", { strength: 6, support: [2, -2, 0] })
   ] },
   "open-corinth": { town: "corinth-44", day: 30, title: "The founder is dead", text: "Caesar planned the colony and was killed before its walls were up. The settlers, freedmen for the most part, ask who at Rome will answer for them now.", choices: [
     ch("antony", "Send envoys to Antony \xB7 80 coins", "He confirms Caesar\u2019s acts: influence +6.", { coins: 80, influence: 6 }),
@@ -75137,7 +77609,7 @@ function dailyRealm(w2, ctx) {
     r.yard = r.yard.filter((y) => y.ready > w2.day);
   }
   if (!r.voyages.some((v2) => w2.day >= v2.returns)) return;
-  const pirates = w2.settlement.world?.threats.some((t) => t.kind === "pirates");
+  const afloat = w2.settlement.world?.threats.find((t) => t.from === "sea");
   for (const v2 of r.voyages.filter((v3) => w2.day >= v3.returns)) {
     const name6 = marketOf(w2, v2.market).name, own4 = v2.carrier === "merchant";
     if (w2.constitution && v2.mode === "sea" && v2.market >= w2.neighbors.length && !w2.constitution.hulls.includes(v2.id)) {
@@ -75162,9 +77634,9 @@ function dailyRealm(w2, ctx) {
         continue;
       }
     }
-    if (!w2.constitution && v2.mode === "sea" && pirates && !r.fleet.warship && roll(w2, "realm-voyage-loss", v2.id, 3) === 0) {
+    if (!w2.constitution && v2.mode === "sea" && afloat && !r.fleet.warship && roll(w2, "realm-voyage-loss", v2.id, 3) === 0) {
       if (own4 && r.fleet.merchant) r.fleet.merchant--;
-      report3("economy", "A ship lost to pirates", `The venture to ${name6} never comes home${own4 ? ", and the town\u2019s ship with it" : ""}.`, "urgent");
+      report3("economy", afloat.kind === "pirates" ? "A ship lost to pirates" : `A ship lost to the ${foeOf(w2, afloat)}`, `The venture to ${name6} never comes home${own4 ? ", and the town\u2019s ship with it" : ""}.`, "urgent");
       continue;
     }
     w2.treasury += v2.value;
@@ -75179,8 +77651,17 @@ function dailyRealm(w2, ctx) {
   }
   r.voyages = r.voyages.filter((v2) => w2.day < v2.returns);
 }
+var turnDay = (w2, t) => {
+  if (!t.on) return (w2.startYearBCE - t.year) * YEAR8 + t.at;
+  const { scheduledDay, jitter } = chronicleTiming(w2, chronicleEntry(t.on));
+  return scheduledDay + jitter;
+};
+var lastTurn = (w2, d) => w2.historyMode === "counterfactual" ? void 0 : d.turns?.findLast((t) => {
+  const day = turnDay(w2, t);
+  return day >= openingDay(w2) && day <= w2.day;
+});
 function monthlyRealm(w2, ctx) {
-  const r = w2.settlement.realm, doy2 = w2.day % YEAR8, month3 = Math.floor(doy2 / 30), report3 = (...a) => ctx.report?.(...a), pirates = w2.settlement.world?.threats.some((t) => t.kind === "pirates");
+  const r = w2.settlement.realm, doy2 = w2.day % YEAR8, month3 = Math.floor(doy2 / 30), report3 = (...a) => ctx.report?.(...a);
   if (r.event && !w2.decisions.some((d) => d.kind === r.event.kind)) {
     const lapsed = REALM_PETITIONS[r.event.kind].unanswered;
     if (lapsed) resolveRealmDecision(w2, r.event, lapsed, ctx);
@@ -75189,7 +77670,7 @@ function monthlyRealm(w2, ctx) {
   r.glut = r.glut.map((g) => Math.max(0, g - 4));
   if (r.fleet.fishing && landing(w2)) {
     let fish = r.fleet.fishing * ((month3 >= 9 ? 6 : 14) + (favoured(w2, "neptune") ? 4 : 0));
-    if (pirates) fish = Math.floor(fish / 2);
+    if (w2.settlement.world?.threats.some((t) => t.from === "sea")) fish = Math.floor(fish / 2);
     changePublic(w2, "fish", fish);
     produceCommodity(w2, "fish", fish);
     r.tally.catch += fish;
@@ -75254,7 +77735,14 @@ function monthlyRealm(w2, ctx) {
   }
   r.rome.influence = Math.min(100, r.rome.influence + (r.rome.friends.some((f) => f.favour >= 50) ? 1 : 0) + working(w2, ["curia"]));
   for (const p2 of r.peoples) {
-    const d = peopleDef(w2, p2.id);
+    const d = peopleDef(w2, p2.id), t = lastTurn(w2, d);
+    if (t && turnDay(w2, t) > w2.day - 30) {
+      [p2.stance, p2.strength] = t.to;
+      p2.truceUntil = p2.stance === "truce" ? w2.day + YEAR8 : 0;
+      if (p2.stance === "hostile" || !p2.strength) p2.trade = false;
+      if (t.title) report3("region", t.title, t.text, "significant");
+    }
+    if (!p2.strength) continue;
     if (p2.stance === "truce" && w2.day >= p2.truceUntil) {
       if (d.subject) {
         p2.stance = "tributary";
@@ -75263,11 +77751,11 @@ function monthlyRealm(w2, ctx) {
         report3("region", `The ${d.name} come down from the hills`, "The truce has held. They take up their land again and its dues, and watch how the town uses them.", "significant");
       } else {
         p2.stance = "hostile";
-        report3("region", `The truce with the ${d.name} ends`, "Their young men may raid again.", "significant");
+        report3("region", `The truce with the ${d.name} ends`, d.party ? "Nobody can say any more what they will do." : "Their young men may raid again.", "significant");
       }
     }
     if (p2.stance === "tributary" && !d.subject && doy2 === 0 && w2.day) w2.treasury += 60 + p2.strength * 3;
-    if (p2.strength < d.strength) p2.strength++;
+    if (p2.strength < (t ? t.to[1] : d.strength)) p2.strength++;
     if (!d.subject || p2.stance === "hostile") continue;
     const due = Math.floor(p2.strength * DUES[p2.dues].grain / 10);
     w2.grain += due;
@@ -75282,27 +77770,27 @@ function monthlyRealm(w2, ctx) {
     }
   }
   if (doy2 === 0 && w2.day) houseYear(w2, ctx);
-  const s = w2.settlement.world, hostile = r.peoples.filter((p2) => p2.stance === "hostile");
-  if (s && !s.threats.length && hostile.length && w2.day >= 60 && roll(w2, "realm-people-raid", w2.day, 8) === 0) {
-    const p2 = hostile[roll(w2, "realm-raider", w2.day, hostile.length)], d = peopleDef(w2, p2.id), sea = d.from === "sea";
+  const s = w2.settlement.world, hostile = r.peoples.filter((p2) => p2.stance === "hostile"), envoys = hostile.find((p2) => !peopleDef(w2, p2.id).party);
+  if (s && !s.threats.length && hostile.length && daysPlayed(w2) >= 60 && roll(w2, "realm-people-raid", w2.day, 8) === 0) {
+    const p2 = hostile[roll(w2, "realm-raider", w2.day, hostile.length)], d = peopleDef(w2, p2.id);
     p2.raided = w2.day;
-    ctx.raid?.(sea ? "pirates" : "raiders", sea ? "sea" : d.from, Math.min(80, p2.strength + roll(w2, "realm-raid-strength", w2.day, 16)));
+    ctx.raid?.("raiders", d.from, Math.min(80, p2.strength + roll(w2, "realm-raid-strength", w2.day, 16)));
   }
   if (!r.event) {
     const due = Object.keys(REALM_PETITIONS).find((k) => {
-      const p2 = REALM_PETITIONS[k], day = w2.constitution && Object.hasOwn(IN_SEASON, k) ? IN_SEASON[k] === null ? Infinity : (p2.town ? 0 : (w2.startYearBCE - p2.yearBCE) * YEAR8) + IN_SEASON[k] : p2.town ? p2.day : (w2.startYearBCE - p2.yearBCE) * YEAR8 + p2.at;
+      const p2 = REALM_PETITIONS[k], day = w2.constitution && Object.hasOwn(IN_SEASON, k) ? IN_SEASON[k] === null ? Infinity : (p2.town ? 0 : (w2.startYearBCE - p2.yearBCE) * YEAR8) + IN_SEASON[k] : p2.town ? openingDay(w2) + p2.day : (w2.startYearBCE - p2.yearBCE) * YEAR8 + p2.at;
       return (p2.town ? p2.town === w2.options.scenario && !w2.options.era : !!p2.yearBCE && (!p2.places || p2.places.includes(w2.options.scenario))) && w2.day >= day && w2.day < day + SCRIPTED_WINDOW && !Object.hasOwn(w2.petitionHistory, k);
     });
     if (due) offer2(w2, due, { people: REALM_PETITIONS[due].people ?? null }, ctx);
   }
-  if (!r.event && w2.day >= 90 && w2.decisions.length < 3 && roll(w2, "realm-event", w2.day, 4) === 0) {
+  if (!r.event && daysPlayed(w2) >= 90 && w2.decisions.length < 3 && roll(w2, "realm-event", w2.day, 4) === 0) {
     const hazards = townOf(w2.options.scenario)?.hazards ?? [];
-    const open9 = (p3) => !p3.town && !p3.yearBCE && !(w2.constitution && (p3 === REALM_PETITIONS["neighbour-famine"] || p3 === REALM_PETITIONS.censors && !["latin-colony", "roman-colony", "municipium"].includes(recordOf(w2).status))) && (!p3.hazard || hazards.includes(p3.hazard)) && (!p3.needs || (p3.needs === "road" ? markets(w2) && w2.routes.some((x) => x.type === "road") : p3.needs === "landing" ? landing(w2) && w2.routes.some((x) => x.type === "sea" || x.type === "river") : p3.needs === "war" ? !!w2.living?.war && !r.quartered : hostile.length > 0));
+    const open9 = (p3) => !p3.town && !p3.yearBCE && !(w2.constitution && (p3 === REALM_PETITIONS["neighbour-famine"] || p3 === REALM_PETITIONS.censors && !["latin-colony", "roman-colony", "municipium"].includes(recordOf(w2).status))) && (!p3.hazard || hazards.includes(p3.hazard)) && (!p3.needs || (p3.needs === "road" ? markets(w2) && w2.routes.some((x) => x.type === "road") : p3.needs === "landing" ? landing(w2) && w2.routes.some((x) => x.type === "sea" || x.type === "river") : p3.needs === "war" ? !!w2.living?.war && !r.quartered : !!envoys));
     const kinds2 = Object.keys(REALM_PETITIONS).filter((k) => open9(REALM_PETITIONS[k]) && (!w2.constitution || rested(w2, k)));
     if (!kinds2.length) return;
     const kind3 = kinds2[roll(w2, "realm-event-kind", w2.day, kinds2.length)], p2 = REALM_PETITIONS[kind3], neighbor = roll(w2, "realm-event-neighbor", w2.day, w2.neighbors.length);
     const good = ["wine", "oil", "salt", "cloth", "garum", "leather"][roll(w2, "realm-event-good", w2.day, 6)];
-    if (kind3 !== "neighbour-famine" || w2.neighbors[neighbor].grain < w2.neighbors[neighbor].population * 2) offer2(w2, kind3, { neighbor: p2.neighbour ? neighbor : null, people: p2.needs === "hostile" ? hostile[0].id : null, good: p2.good ? good : null }, ctx);
+    if (kind3 !== "neighbour-famine" || w2.neighbors[neighbor].grain < w2.neighbors[neighbor].population * 2) offer2(w2, kind3, { neighbor: p2.neighbour ? neighbor : null, people: p2.needs === "hostile" ? envoys.id : null, good: p2.good ? good : null }, ctx);
   }
 }
 function leaseholders(w2) {
@@ -75347,7 +77835,7 @@ function validateRealm(w2, requireState4, int10) {
   requireState4(Array.isArray(r.routes) && r.routes.every((n2, i) => int10(n2, 0, w2.neighbors.length - 1) && (!i || n2 > r.routes[i - 1])), "realm routes");
   requireState4(int10(r.garrison, 0, MAX_GARRISON) && int10(r.auxilia, 0, 30) && ["auxiliaUntil", "tumultusUntil", "reliefUntil", "sanctionUntil"].every((k) => int10(r[k])) && Number.isSafeInteger(r.tumultusLast), "realm forces");
   requireState4(keys3(r.lent) === "men,until" && int10(r.lent.men, 0, 100) && int10(r.lent.until), "realm loan");
-  requireState4(r.peoples.length === (townOf(w2.options.scenario)?.peoples?.length ?? 0) && r.peoples.every((p2, i) => keys3(p2) === "client,dues,heard,id,raided,stance,strength,temper,trade,truceUntil,worked" && p2.id === i && STANCES.includes(p2.stance) && int10(p2.strength, 0, 90) && int10(p2.truceUntil) && Number.isSafeInteger(p2.raided) && typeof p2.trade === "boolean" && int10(p2.dues, 0, 2) && int10(p2.temper, 0, 100) && Number.isSafeInteger(p2.heard) && Number.isSafeInteger(p2.worked) && typeof p2.client === "boolean"), "realm peoples");
+  requireState4(r.peoples.length <= peoplesOf(w2.options).length && r.peoples.every((p2, i) => keys3(p2) === "client,dues,heard,id,raided,stance,strength,temper,trade,truceUntil,worked" && p2.id === i && STANCES.includes(p2.stance) && int10(p2.strength, 0, 90) && int10(p2.truceUntil) && Number.isSafeInteger(p2.raided) && typeof p2.trade === "boolean" && int10(p2.dues, 0, 2) && int10(p2.temper, 0, 100) && Number.isSafeInteger(p2.heard) && Number.isSafeInteger(p2.worked) && typeof p2.client === "boolean"), "realm peoples");
   requireState4(keys3(r.rome) === "envoy,friends,influence" && int10(r.rome.influence, 0, 100) && Number.isSafeInteger(r.rome.envoy) && r.rome.friends.length === 3 && r.rome.friends.every((f) => keys3(f) === "favour,name" && typeof f.name === "string" && int10(f.favour, 0, 100)), "realm Rome");
   requireState4(r.dedications.every((d, i) => keys3(d) === "god,tile" && GOD_IDS.includes(d.god) && int10(d.tile, 0, w2.map.tiles.length - 1) && (!i || d.tile > r.dedications[i - 1].tile)) && new Set(r.dedications.map((d) => d.god)).size === r.dedications.length, "realm dedications");
   requireState4(r.vow === null || keys3(r.vow) === "due" && int10(r.vow.due), "realm vow");
@@ -75987,7 +78475,7 @@ function animals(w2) {
     const h = w2.herds[g.herd];
     let nearby = 0;
     for (const n2 of adj(w2, w2.map.tiles[g.tile])) if (n2.terrain === "grass" || n2.terrain === "field") nearby++;
-    const draw3 = w2.day > 360 ? keyedRandom(w2.seed, "herd-disease", w2.day, h.id) % 100 : 100;
+    const draw3 = daysPlayed(w2) > 360 ? keyedRandom(w2.seed, "herd-disease", w2.day, h.id) % 100 : 100;
     const result = economy.graze(
       w2.day,
       h.count,
@@ -76349,7 +78837,7 @@ var starts = (prefix) => (w2) => town(w2).startsWith(prefix);
 var before = (test, year3) => (w2) => test(w2) && yearNow(w2) > year3;
 var after = (test, year3) => (w2) => test(w2) && yearNow(w2) <= year3;
 var during = (test, bce, from2, to) => (w2) => test(w2) && yearNow(w2) === bce && doy(w2) >= from2 && doy(w2) <= to;
-var season2 = (test, from2, to) => (w2) => test(w2) && w2.day > 20 && doy(w2) >= from2 && doy(w2) <= to;
+var season2 = (test, from2, to) => (w2) => test(w2) && daysPlayed(w2) > 20 && doy(w2) >= from2 && doy(w2) <= to;
 var known = (w2, n2) => {
   const p2 = personOf(w2, you(w2));
   p2.standing = fit(p2.standing + n2, 0, 100);
@@ -76397,7 +78885,7 @@ var anger = (w2) => {
   const list4 = Object.entries(grievances(w2)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), mood2 = Math.floor(w2.country.reduce((n2, d) => n2 + d.mood * sumHouseholds(d), 0) / (homesOf(w2) || 1));
   return { cause: list4[0][0], force: list4[0][1] + Math.floor(list4[1][1] / 2) + Math.max(0, 50 - w2.factions[0].support) / 2 + Math.max(0, 45 - mood2) / 2 | 0 };
 };
-var seedUnrest = () => ({ stage: 0, since: 0, cause: "bread", spokesman: null, promised: null, risings: 0 });
+var seedUnrest = (w2) => ({ stage: 0, since: w2.day, cause: "bread", spokesman: null, promised: null, risings: 0 });
 function spokesman2(w2, u) {
   const known3 = personOf(w2, u.spokesman);
   if (known3) return known3;
@@ -76623,7 +79111,7 @@ var SUPPLY_MATTERS = {
   supply: {
     affair: "house",
     afterwards: true,
-    opens: (w2) => supplier(w2) && !open4(w2) && (w2.day === 4 || seldom("supply", 2, 170, (v2) => !!v2.living.war && !winter(v2))(w2)),
+    opens: (w2) => supplier(w2) && !open4(w2) && (daysPlayed(w2) === 4 || seldom("supply", 2, 170, (v2) => !!v2.living.war && !winter(v2))(w2)),
     yearly: true,
     days: 9,
     place: "The quay",
@@ -76825,7 +79313,7 @@ var NEEDS = Object.freeze({
   pasture: { name: "your hill pasture in August", text: "Their springs dry up before yours.", grain: 0, coins: 25 }
 });
 function name3(w2, i, salt, not = []) {
-  const town2 = w2.neighbors[i].name, tongue = tongueOf(town2) ?? charterOf(w2.options)?.tongue, year3 = w2.startYearBCE - Math.floor(w2.day / YEAR);
+  const town2 = w2.neighbors[i].name, year3 = yearNow(w2), tongue = tongueOf(town2, year3) ?? charterOf(w2.options)?.tongue;
   for (let t = 0; ; t++) {
     const draw3 = (k, n2) => roll(w2, `leader-${town2}-${k}-${salt}-${t}`, i, n2), called = tongue ? tongueName(tongue, "", draw3) : latinName("", year3, draw3);
     if (!not.includes(called) || t > 40) return called;
@@ -76836,7 +79324,7 @@ function seedNeighbours(w2) {
     taken4.push(name3(w2, i, salt, taken4));
     return taken4.at(-1);
   };
-  return w2.neighbors.map((n2, i) => ({ leader: fresh3(i, 0), rival: fresh3(i, "b0"), nature: TRAITS[roll(w2, "leader-nature", i, TRAITS.length)], hold: 45 + roll(w2, "leader-hold", i, 40), friend: roll(w2, "leader-friend", i, 2) === 0, need: Object.keys(NEEDS)[roll(w2, "leader-need", i, 5)], since: 0, known: -YEAR, owed: null, kept: 0, broken: 0 }));
+  return w2.neighbors.map((n2, i) => ({ leader: fresh3(i, 0), rival: fresh3(i, "b0"), nature: TRAITS[roll(w2, "leader-nature", i, TRAITS.length)], hold: 45 + roll(w2, "leader-hold", i, 40), friend: roll(w2, "leader-friend", i, 2) === 0, need: Object.keys(NEEDS)[roll(w2, "leader-need", i, 5)], since: w2.day, known: -YEAR, owed: null, kept: 0, broken: 0 }));
 }
 var trustOf = (w2, i) => w2.neighbors[i].trust;
 function warmTo(w2, i, n2) {
@@ -77070,7 +79558,7 @@ var WORLD_MATTERS = Object.freeze({
   taken: {
     affair: "house",
     grave: true,
-    opens: seldom("taken", 11, 700, (w2) => w2.day > 60 && !!pick(w2, "taken", travels)),
+    opens: seldom("taken", 11, 700, (w2) => daysPlayed(w2) > 60 && !!pick(w2, "taken", travels)),
     days: 9,
     place: "Your door",
     data: (w2) => ({ man: pick(w2, "taken", travels), road: roll(w2, "taken-road", w2.day, w2.neighbors.length), price: 80 }),
@@ -77250,8 +79738,8 @@ var WORLD_MATTERS = Object.freeze({
     o("blame", "Hand over the three who spoke loudest against the levy", "It is quick.", { fair: -1, leans: { smallholders: -18, tenants: -12, veterans: -4 }, effect: (w2) => {
       w2.settlement.world.arrears = Math.max(0, w2.settlement.world.arrears - 2);
       rome(w2, 8);
-      const gone = w2.people.filter((p2) => p2.roles.includes("broker") && ["smallholders", "tenants", "labourers"].includes(p2.interest)).slice(0, 1);
-      for (const p2 of gone) p2.where = "province";
+      const gone2 = w2.people.filter((p2) => p2.roles.includes("broker") && ["smallholders", "tenants", "labourers"].includes(p2.interest)).slice(0, 1);
+      for (const p2 of gone2) p2.where = "province";
     } })
   ] },
   "empty-town": { affair: "admission", opens: () => false, grave: true, days: 30, place: "The council", title: () => "Who is to live here?", source: "Cosa asked the senate for more settlers in 199 and again in 197, when a thousand were granted (Livy 32.2, 33.24). Placentia and Cremona complained of the same in 190 (37.46).", text: (w2) => `Of ${tally(w2.constitution.peak, "people")} ${w2.population} are left. Rome has given settlers to colonies that asked, and has refused some who asked badly. It has never sent any that nobody asked for.`, fallback: "Nobody asks.", options: [
@@ -77367,7 +79855,7 @@ var WORLD_MATTERS = Object.freeze({
     } }),
     o("haul", "Haul the ship itself, and make a festival of it", "", { present: true, coins: 20, leans: { labourers: 14, freed: 10, traders: 6 }, effect: (w2) => name4(w2, 5) })
   ] },
-  "lower-town": { affair: "foreign", opens: (w2) => begins("tarraco")(w2) && (w2.day === 40 || doy(w2) === 40 && year(w2) % 2 === 0), days: 10, place: "The landing below Kese", data: (w2) => ({ elder: pick(w2, "elder", (p2) => p2.interest === "earlier") }), title: () => "The landing belongs to Kese", source: "The Roman camp stood on the hill; the Iberian town with its harbour lay below (excavation). The terms are invented.", text: (w2, c3) => `${who(w2, c3, "elder")} has come up the hill without weapons. Your sailors have dried their sails on the graves, and the well at the landing has been drunk dry. They ask by what agreement you use it.`, fallback: "The well is found to be full of stones.", options: [
+  "lower-town": { affair: "foreign", opens: (w2) => begins("tarraco")(w2) && (daysPlayed(w2) === 40 || doy(w2) === 40 && year(w2) % 2 === 0), days: 10, place: "The landing below Kese", data: (w2) => ({ elder: pick(w2, "elder", (p2) => p2.interest === "earlier") }), title: () => "The landing belongs to Kese", source: "The Roman camp stood on the hill; the Iberian town with its harbour lay below (excavation). The terms are invented.", text: (w2, c3) => `${who(w2, c3, "elder")} has come up the hill without weapons. Your sailors have dried their sails on the graves, and the well at the landing has been drunk dry. They ask by what agreement you use it.`, fallback: "The well is found to be full of stones.", options: [
     o("terms", "So many days, so many jars, and a fee \xB7 30 coins", "It is written on a sheet of lead, in two scripts.", { coins: 30, fair: 1, leans: { earlier: 16, soldiers: -2 }, effect: (w2) => service2(w2, 1) }),
     o("rome", "By agreement with Gnaeus Scipio\u2019s legions", "", { leans: { earlier: -18, soldiers: 6 }, effect: (w2) => {
       for (const p2 of w2.settlement.realm.peoples) p2.temper = fit(p2.temper - 6, 0, 100);
@@ -78067,13 +80555,13 @@ var ELSEWHERE2 = Object.freeze({
     { title: () => "The man with the basket", text: (w2, c3, p2) => `He comes from the lake, from the next people. There is something in his basket that he sings to. He heals bites, he says, and before he had come nobody had been bitten for years. Now it is two in a week. ${p2.name} would like you to look into the basket.`, facts: seen2("There are four of them. They have no teeth left."), fallback: "He stays until the feast, and goes when the money does.", options: [
       o("song", "Let him sing, and pay him", "The second one who was bitten gets better. The first had been better already.", { family: 5, effect: (w2) => {
         crowd2(w2, "women", 3);
-        people(w2, 0, 4);
+        people(w2, 1, 4);
       } }),
-      o("gate", "Take him to the gate, with his basket", "He goes without a word, and does not close the lid.", { leans: { smallholders: 4 }, effect: (w2) => people(w2, 0, -4) }),
+      o("gate", "Take him to the gate, with his basket", "He goes without a word, and does not close the lid.", { leans: { smallholders: 4 }, effect: (w2) => people(w2, 1, -4) }),
       o("teeth", "Show the crowd what is in it", "For a moment nobody says anything. Then everybody has always known it.", { present: true, fair: 1, effect: (w2, c3) => {
         warm2(w2, c3, 6);
         known(w2, 2);
-        people(w2, 0, -2);
+        people(w2, 1, -2);
       } })
     ] }
   ] }),
@@ -78221,7 +80709,7 @@ var ELSEWHERE2 = Object.freeze({
       o("all", "The sea belongs to everybody", "Everybody takes them. By the winter there are ropes, and posts, and nothing on them.", { leans: { labourers: 6, traders: -8 } })
     ] }
   ] }),
-  "brun-bones": tale({ affair: "rites", place: "The beach outside", when: season2(BRUN, 250, 340), who: plain2, source: "Bodies washed ashore, and what one owes them, are a common theme (Horace, Odes 1.28, for this very coast). The man is invented.", scenes: [
+  "brun-bones": tale({ affair: "rites", place: "The beach outside", when: season2(BRUN, 250, 340), who: plain2, source: "Bodies washed ashore, and what one owes them, are a common theme (Horace, Odes 1.28, on a man drowned in the Illyrian sea). The man is invented.", scenes: [
     { title: () => "Seven, after the storm", text: (w2, c3, p2) => `They came from the other side; one can see it by the shoes. ${p2.name} has pulled them up above the line of the weed. One has a bag round his neck with nineteen silver coins in it, foreign ones. It is enough for seven graves, or for a cow.`, fallback: "He buries them by himself. Nobody asks about the bag.", options: [
       o("graves", "Seven graves, out of the bag", "There is one coin left over. He puts it on the sand, and the sea takes it.", { fair: 1, effect: (w2, c3) => {
         warm2(w2, c3, 6);
@@ -78350,13 +80838,13 @@ var PROVINCES = Object.freeze({
       o("buy", "Buy the bean from him \xB7 30", "You keep it in a box. In two months it is worth twenty.", { family: 30, effect: (w2, c3) => warm2(w2, c3, 6) })
     ] },
     { after: () => true, wait: 90, title: () => "They have been sent home", text: () => "All of them are back on one day, without their pans. The Taurisci have noticed what gold is worth when everybody has some, and have closed the hill. They want to sell it themselves from now on. Two of our people have stayed up there, under a tree.", options: [
-      o("war", "Write to Rome that Romans have been killed", "Rome writes back that they were not Romans.", { leans: { veterans: 6 }, effect: (w2) => people(w2, 0, -12) }),
+      o("war", "Write to Rome that Romans have been killed", "Rome writes back that they were not Romans.", { leans: { veterans: 6 }, effect: (w2) => people(w2, 1, -12) }),
       o("trade", "Send somebody with wine, and buy", "It costs more than when one dug it. But one comes home.", { leans: { traders: 10 }, effect: (w2) => {
-        people(w2, 0, 10);
+        people(w2, 1, 10);
         chest(w2, 30);
       } }),
       o("tree", "Ask for the two under the tree", "They bring them down themselves, on a sledge, with green branches.", { fair: 1, effect: (w2) => {
-        people(w2, 0, 6);
+        people(w2, 1, 6);
         known(w2, 2);
       } })
     ] }
@@ -78377,7 +80865,7 @@ var PROVINCES = Object.freeze({
   "aqui-amber": tale({ affair: "market", place: "The river quay", when: season2(AQUI, 40, 280), who: trader, source: "Amber came down to the head of the Adriatic from the Baltic; the great workshops of Aquileia are later (Pliny 37.43\u201345). The fly is invented.", scenes: [
     { title: () => "There is a fly in it", text: (w2, c3, p2) => `The man has walked for seventy days. He has a sack of it, brown and dirty, like something that one sweeps up. ${p2.name} has rubbed one piece on a sleeve and held it to the light. A fly sits in it, with all its legs. The man had meant to throw that one away.`, facts: seen2("He has sewn six more into his belt, all with something in them."), fallback: "They come to terms without you, by nodding.", options: [
       o("tell", "Tell the man what it is worth", "He looks at the fly, and at you, and sits down. Next year four of them come.", { fair: 1, leans: { traders: -4 }, effect: (w2) => {
-        people(w2, 0, 12);
+        people(w2, 1, 12);
         known(w2, 2);
       } }),
       o("buy", "Buy the whole sack from him, at his price", "He is content. It takes three evenings to look through it.", { leans: { traders: 6 }, effect: (w2, c3) => {
@@ -78385,7 +80873,7 @@ var PROVINCES = Object.freeze({
         chest(w2, 25);
       } }),
       o("belt", "Ask what he has in his belt", "He laughs, and shows you. He had only wanted to see who would ask.", { present: true, effect: (w2) => {
-        people(w2, 0, 8);
+        people(w2, 1, 8);
         known(w2, 1);
       } })
     ] }
@@ -78393,7 +80881,7 @@ var PROVINCES = Object.freeze({
   "aqui-gauls": tale({ affair: "lease", place: "Empty farms by the woods", when: season2(AQUI, 30, 300), who: (p2) => ["old", "landed", "veterans", "smallholders"].includes(p2.interest) && p2.condition !== "enslaved" && p2.sex === "m", source: "Livy 39.22 and 39.54\u201355: in 186 twelve thousand Gauls crossed the Alps in peace and began to build a town near the later Aquileia. In 183 they were disarmed and sent home. That a hearth of theirs was found again is invented.", scenes: [
     { title: () => "Somebody has lived here before", text: (w2, c3, p2) => `${p2.name} was digging for a fence. There is a floor, burnt hard, and a ring of stones, and a child\u2019s spoon. They were here for three years. They had only wanted a place that was empty, and had not harmed anybody. Then somebody came and explained to them that it was not empty.`, facts: seen2("Beside the hearth somebody has planted apple trees, in a row. They bear."), fallback: "He puts the fence through the middle.", options: [
       o("trees", "Leave the trees to whoever passes", "In the autumn there are baskets under them. Nobody says whose.", { effect: (w2) => {
-        people(w2, 0, 8);
+        people(w2, 1, 8);
         known(w2, 1);
       } }),
       o("fence", "Say that a floor is a good thing to build on", "He has the driest barn for miles.", { effect: (w2, c3) => warm2(w2, c3, 8) }),
@@ -78560,7 +81048,7 @@ var PROVINCES = Object.freeze({
   "narb-wine": tale({ affair: "market", place: "The river quay", when: season2(NARB, 200, 330), who: trader, source: "Diodorus 5.26: Italian merchants brought wine up the rivers of Gaul, and for one jar they were given a slave. The boy is invented.", scenes: [
     { title: () => "A boy for a jar", text: (w2, c3, p2) => `${p2.name} is back from the interior with an empty boat and a boy of nine. They drink it there without water, he says, and fall asleep, or fight. For the last jar somebody gave him this one. It was a middling jar. He does not know what to do with him; he had only been polite.`, facts: seen2("The boy is looking at the jars on the quay. He is counting them."), fallback: "He sells him down the coast.", options: [
       o("home", "Send him back with the next boat", "His uncle is not pleased. He had finished the jar long ago.", { fair: 1, effect: (w2) => {
-        people(w2, 0, 10);
+        people(w2, 1, 10);
         known(w2, 2);
       } }),
       o("take", "Take him into your house", "He eats, and does not say anything. In the spring he says a whole sentence, in Latin, to the dog.", { family: 12, effect: (w2, c3) => {
@@ -78644,7 +81132,7 @@ var PROVINCES = Object.freeze({
       o("use", "Tell him to use it", "It is the best cellar on the hill. He does not send the children down.", { effect: (w2, c3) => warm2(w2, c3, 6) }),
       o("bury", "Have what is in it collected and buried", "It fills seventeen baskets from one house. An old Libyan has been standing at the fence all the time.", { fair: 1, effect: (w2) => {
         crowd2(w2, "earlier", 12);
-        people(w2, 0, 6);
+        people(w2, 1, 6);
         known(w2, 2);
       } }),
       o("elsewhere", "Give him another plot, further down", "He goes. Whoever digs there finds the same, a little deeper.", { effect: (w2, c3) => {
@@ -78836,7 +81324,7 @@ var PROVINCES = Object.freeze({
         warm2(w2, c3, 5);
         known(w2, -1);
       } }),
-      o("gaul", "Ask the Gaul again", "He says a word, and points at the birds, and at the sky. It is also the name of the hill.", { fair: 1, leans: { earlier: 12 }, effect: (w2) => people(w2, 0, 10) })
+      o("gaul", "Ask the Gaul again", "He says a word, and points at the birds, and at the sky. It is also the name of the hill.", { fair: 1, leans: { earlier: 12 }, effect: (w2) => people(w2, 1, 10) })
     ] }
   ] }),
   "lugd-plancus": tale({ affair: "foreign", place: "The tent", when: during(LUGD, 43, 100, 330), once: true, dated: true, source: "Lucius Munatius Plancus, who founded the colony, wrote loyal letters to Cicero all through the spring and summer of 43 (Cicero, Letters to Friends 10) and went over to Antony by the autumn. The scribe is invented.", scenes: [
@@ -78906,7 +81394,7 @@ var PROVINCES = Object.freeze({
     { title: () => "Four hundred ox hides", text: () => "They kept the stones off, and now they lie on the beach and stink. The fleet has sailed without them. One could make shoes of them for the whole post. The people from the hills come down in the evenings and look at the dents. Each knows which ones are his.", facts: seen2("There are more dents than one would have thought possible."), fallback: "The dogs have them by the winter.", options: [
       o("shoes", "Have shoes made", "The whole garrison walks on dented soles. It is said to be good for the feet.", { leans: { soldiers: 10 }, effect: (w2) => service2(w2, 3) }),
       o("give", "Let each of them have the one he has hit", "They are very exact about it. There are two quarrels and a wedding.", { effect: (w2) => {
-        people(w2, 0, 18);
+        people(w2, 2, 18);
         known(w2, 2);
       } }),
       o("sell", "Sell them to a tanner from the mainland", "He counts the holes, and pays accordingly.", { effect: (w2) => chest(w2, 45) })
@@ -78931,7 +81419,7 @@ var PROVINCES = Object.freeze({
   "palm-caves": tale({ affair: "justice", place: "The cliff", when: season2(PALM2, 30, 330), who: free, source: "Strabo 3.5.1: a few evildoers had made common cause with the pirates, and all had been blamed for it; many lived in caves and hollows under the cliffs (Diodorus 5.17). The prisoner is invented.", scenes: [
     { title: () => "Nine rings, and he does not know whose", text: (w2, c3, p2) => `The patrol has found a cave with a bed in it, a stove, and a jar with nine rings, all different sizes. An old man lives there. He used to row for the others, he says. He had been hungry. ${p2.name} has recognised one of the rings. It was his brother\u2019s.`, facts: seen2("He has scratched a ship into the rock for each one. Some of them have a cross."), fallback: "The patrol settles it on the way back.", options: [
       o("hill", "Hand him over to the hill people", "They sit round him for a night. In the morning he is carrying water for the widows, and will do it until he dies.", { effect: (w2) => {
-        people(w2, 0, 14);
+        people(w2, 2, 14);
         known(w2, 1);
       } }),
       o("crosses", "Have him say where the others lie", "He goes along the coast with you for three days, and points. He has forgotten none.", { fair: 1, effect: (w2, c3) => {
@@ -78939,7 +81427,7 @@ var PROVINCES = Object.freeze({
         known(w2, 3);
       } }),
       o("law", "Do what one does with pirates", "It is done before noon. The brother has not asked for the ring.", { leans: { soldiers: 6, veterans: 4 }, effect: (w2) => {
-        people(w2, 0, -8);
+        people(w2, 2, -8);
         service2(w2, 3);
       } })
     ] }
@@ -79263,6 +81751,8 @@ var war = at3("copia-72");
 var gulf = at3("turris-41");
 var ford = at3("aleria-81");
 var lake = at3("buthrotum-43");
+var riders = at3("equestris-45");
+var pass2 = at3("muranum-132");
 var bridged = (w2) => w2.map.tiles.some((t) => t.road && t.terrain === "water");
 var choice = (id2, label, result, support2, oppose) => o(id2, label, result, { leans: { [support2]: 8, [oppose]: -5 } });
 function scene(when2, place5, source2, title2, text6, options2, dated = false) {
@@ -79623,6 +82113,116 @@ var COLONIES = Object.freeze({
       choice("stone", "Find room beside the others", "She traces each Greek letter with a finger.", "freed", "landed"),
       choice("roll", "Enter her name in the new register", "She asks the clerk to read the name back to her.", "new", "old")
     ]
+  ),
+  "equi-meadow": scene(
+    season2(riders, 21, 200),
+    "The common meadow",
+    "Pliny 4.106. That the first settlers were horsemen is read from the name.",
+    "What the horse was given",
+    "A rider has sold his lot and kept his horse. He says that Caesar gave the land to the two of them, and that the horse never agreed to the sale. It is in the common meadow, eating its half.",
+    [
+      choice("graze", "Let the horse graze", "By evening it has brought two friends.", "veterans", "smallholders"),
+      choice("hay", "Have him buy his hay", "He pays, and wants it written down as the horse\u2019s money.", "smallholders", "veterans")
+    ]
+  ),
+  "equi-stakes": scene(
+    season2(riders, 40, 230),
+    "The landing",
+    "Caesar, Gallic War 1.8, on the wall from the lake to the Jura.",
+    "Old stakes",
+    "Two boats have come from Genava with oak stakes, cheap. A centurion knows them. He drove them in himself, when Caesar shut the Helvetii out with nineteen miles of wall. The buyer is one of the Helvetii, and needs a fence.",
+    [
+      choice("sell", "Let him have them", "He sets them with the points up. The centurion comes to correct the spacing.", "old", "veterans"),
+      choice("keep", "Buy them for the common meadow", "The horses look over the top.", "veterans", "old")
+    ]
+  ),
+  "equi-hams": scene(
+    season2(riders, 100, 300),
+    "The road over the Jura",
+    "Strabo 4.3.2, on the salt pork of the Sequani.",
+    "Hams for Rome",
+    "Eleven mules have come down from the pass with hams for Rome. One load smells. The Sequanian says that it smelt when he left home, and that this is what the Romans pay for.",
+    [
+      choice("pass", "Send it on as it is", "A month later a merchant writes for more of the same.", "traders", "new"),
+      choice("salt", "Have it salted again", "It tastes of nothing now, and is praised for keeping so well.", "new", "traders")
+    ]
+  ),
+  "equi-tolls": scene(
+    season2(riders, 120, 260),
+    "The inn by the landing",
+    "Caesar, Gallic War 3.1, and Strabo 4.6.7, on the tolls of the passes.",
+    "What the pass costs",
+    "A merchant has come over the Alps from Italy. He paid the Salassi, then the Veragri, and then a man who said that he was neither. He would like the last payment back, and has come to the first Roman town he saw.",
+    [
+      choice("letter", "Write to the governor for him", "The answer asks for a description of the man.", "traders", "old"),
+      choice("board", "Put the prices up on the landing", "The next one pays the same, and is less surprised.", "old", "traders")
+    ]
+  ),
+  "equi-figs": scene(
+    season2(riders, 60, 280),
+    "The market",
+    "Pliny 12.5, on Helico the smith.",
+    "Helico\u2019s figs",
+    "A smith has come home from Rome with dried figs, oil and wine. The old men call him Helico, after one who did the same long ago, and who is said to have set all Gaul marching on Italy. He asks for a stall.",
+    [
+      choice("stall", "Give him one", "He has sold out by noon. Nobody marches.", "traders", "landed"),
+      choice("buy", "Buy the figs for the riders", "One of them bites into his and says the name of his village.", "veterans", "traders")
+    ]
+  ),
+  "mura-miles": scene(
+    season2(pass2, 21, 240),
+    "The inn on the road",
+    "The stone of Polla (CIL I\xB2 638), which gives 74 miles to Muranum and 123 to Consentia.",
+    "Forty-nine miles",
+    "A carter was hired by the mile to Consentia and has come back with a bill for fifty-three. The consul\u2019s stone makes it forty-nine. The carter says that the consul did not have this mule.",
+    [
+      choice("stone", "Pay by the stone", "He takes the money, and next time asks to be paid by the day.", "landed", "traders"),
+      choice("mule", "Pay by the mule", "By summer it is fifty-five miles to Consentia.", "traders", "landed")
+    ]
+  ),
+  "mura-letters": scene(
+    season2(pass2, 60, 330),
+    "The inn on the road",
+    "The stone of Polla (CIL I\xB2 638), whose author posted letter-carriers along the road.",
+    "On public business",
+    "Another letter-carrier has slept here, eaten here and changed his mule here. He leaves a receipt with a seal on it. The innkeeper has a box of them. He asks who changes them into money.",
+    [
+      choice("village", "Pay him from the village chest", "He gives you the box. It is heavier than it looks, and worth nothing.", "traders", "smallholders"),
+      choice("rome", "Send the box to Rome with the next carrier", "The carrier signs for it.", "smallholders", "traders")
+    ]
+  ),
+  "mura-dolls": scene(
+    season2(pass2, 296, 312),
+    "The shrine at the crossroads",
+    "Festus, On the Meaning of Words, under \u201Cpilae\u201D, on the feast of the crossroads; Dionysius of Halicarnassus 4.14.",
+    "One doll too many",
+    "On the night before the feast a doll of wool is hung up at the crossroads for every free person, and a ball for every slave. This year there is one doll more than there are free people. An old herdsman is standing beside it, looking at something else.",
+    [
+      choice("leave", "You have counted wrong", "You count again, aloud, and get it wrong again.", "labourers", "landed"),
+      choice("ball", "Have it changed for a ball", "It is done in a moment. He asks whether he may keep the doll.", "landed", "labourers")
+    ]
+  ),
+  "mura-snow": scene(
+    season2(pass2, 270, 345),
+    "The road to the pass",
+    "Siculus Flaccus, On the Conditions of Land, on the masters of country districts, who call out the landholders to mend the side roads.",
+    "Eleven baskets of fish",
+    "A praetor\u2019s cook is stuck in the snow below the pass, with eleven baskets of fish for his master\u2019s table at Rhegium. The road is the village\u2019s to clear. The village points out that Rhegium is by the sea.",
+    [
+      choice("dig", "Call everybody out to dig", "They bring him down by dark. The fish has kept very well.", "old", "smallholders"),
+      choice("wait", "Take him up some hay and a blanket", "It thaws on the third day. For a week the whole road smells of the praetor\u2019s dinner.", "smallholders", "old")
+    ]
+  ),
+  "mura-sausage": scene(
+    season2(pass2, 100, 300),
+    "The market",
+    "Varro, On the Latin Language 5.111, and Cicero, Letters to Friends 9.16, on the sausage called lucanica.",
+    "Lucanian sausage",
+    "The soldiers call this sausage a Lucanian, because they learnt it here. Two women sell it on the road. Each says that it was her grandmother who taught the legions. A third has set up opposite, and says that hers taught the grandmothers.",
+    [
+      choice("board", "Let one of them put up a board", "The other two put up boards as well. Theirs are larger.", "old", "new"),
+      choice("taste", "Taste all three, and give no opinion", "You are asked to come back tomorrow, in case you were hungry.", "new", "old")
+    ]
   )
 });
 
@@ -79769,23 +82369,23 @@ var TOWN_MATTERS = Object.freeze({
   "cosa-spring": tale({ affair: "spend", place: "The boundary with Vulci", when: season2(COSA, 110, 190), source: "Invented. Cosa took its land from Vulci in 273; Rome judged boundaries between towns (compare the judgment of the Minucii at Genua, 117).", scenes: [
     { title: () => "The spring by the white stone", text: () => "Herdsmen of Vulci water their cattle there, and so do yours. This year it runs as thin as a finger. Yesterday somebody from here put a stone trough under it, with a lid. In the night the lid was broken.", fallback: "In August somebody is found in the trough.", options: [
       o("days", "Even days and odd days", "A boy with a tally sits beside it.", { fair: 1, leans: { smallholders: -2 }, effect: (w2) => {
-        people(w2, 0, 6);
+        people(w2, 1, 6);
       } }),
       o("ours", "It is on our side of the stone", "It is. The stone was moved in your grandfather\u2019s time.", { leans: { smallholders: 8, old: 6 }, effect: (w2) => {
-        people(w2, 0, -10);
+        people(w2, 1, -10);
       } }),
       o("meet", "Ride out, and drink there with the man from Vulci", "He has heard of your grandfather. He is quite polite about it.", { present: true, effect: (w2) => {
-        people(w2, 0, 12);
+        people(w2, 1, 12);
         known(w2, 1);
       } })
     ] },
     { after: () => true, wait: 330, title: () => "The spring again", text: { days: "It has worked for a year. Now Vulci says that February had twenty-eight days, and that they are owed one.", ours: "Vulci has sent an old man with an older tablet. There is a drawing on it. The spring is on the other side of the line.", meet: "Your friend from Vulci has died. His son has been to Rome, and says that these things ought to be done properly, by a judge." }, options: [
       o("judge", "Let Rome send a judge", "It will take three years, and the spring will not wait for it.", { fair: 1, effect: (w2) => {
         rome(w2, 3);
-        people(w2, 0, 2);
+        people(w2, 1, 2);
       } }),
       o("feast", "Hold a feast there, both towns \xB7 30 coins", "It is the only time in the year that they see one another without cattle.", { coins: 30, leans: { women: 6, smallholders: 4 }, effect: (w2) => {
-        people(w2, 0, 14);
+        people(w2, 1, 14);
         repute2(w2, 2);
       } }),
       o("dig", "Dig for another on our own land \xB7 50 coins", "At thirty feet there is water. It tastes of iron.", { coins: 50, leans: { smallholders: 10 }, effect: (w2) => {
@@ -80840,7 +83440,7 @@ var MATTERS = Object.freeze({
       if (m && roll(w2, "knife", w2.day, 2)) {
         ctx.pay(w2, 60);
         w2.familia.members = w2.familia.members.filter((x) => x !== m);
-        w2.people = w2.people.filter((p2) => p2.id !== m.person);
+        for (const p2 of w2.people.filter((p3) => p3.id === m.person)) depart(w2, p2);
         w2.familia.fled++;
         ctx.report("population", "Fire in your storeroom", "By morning one of the household is over the hills, and so is the strong-box.", "urgent");
       }
@@ -81080,7 +83680,7 @@ var MATTERS = Object.freeze({
   "two-councils": { affair: "works", opens: often("sinope", 5, (w2) => town(w2) === "sinope-45"), place: "The wall", title: () => "One wall, two councils", source: "Strabo 12.3.11: part of the city and its land is Roman. That both had to agree is assumed.", text: () => "The tower that needs mending stands in the Greek half and looks down on the Roman landing. Each council has voted that the other should pay.", fallback: "It leans another year.", options: [o("half", "Half each \xB7 60 coins", "", { coins: 60, fair: 1, leans: { earlier: 8, landed: 4 } }), o("ours", "Mend it, and put your name on it \xB7 110 coins", "", { coins: 110, leans: { earlier: -10, veterans: 8 } }), o("speak", "Go into their council and ask in Greek", "", { present: true, coins: 40, leans: { earlier: 16 } })] },
   tenth: { affair: "lease", opens: inYear(["narbo-45"], 45, 60), place: "The old allotments", title: () => "Men of the Tenth", source: "Veterans of the Tenth were settled at Narbo in 45. The scene is invented.", text: () => "They are polite, they are armed, and they have a letter from Caesar. Your cousin\u2019s orchard is in the letter.", fallback: "They camp in the orchard.", options: [o("give", "Give them the orchard, and your cousin another", "", { coins: 60, leans: { new: 12, old: -4 }, effect: (w2) => divide(w2, "new", 20, 2) }), o("old", "Show them the grant of 118", "", { fair: 1, leans: { old: 14, new: -10 } }), o("wine", "Drink with the centurion", "He would rather have the vineyard by the road.", { present: true, family: 20, leans: { new: 10, old: 8 }, effect: (w2) => divide(w2, "new", 10, 4) })] },
   "far-castella": { affair: "tax", opens: often("phileros", 8, (w2) => town(w2) === "carthage-44"), place: "The hill settlements", title: () => "Eighty-three settlements", source: "Marcus Caelius Phileros judged and let the taxes for Carthage in 83 hill settlements; his date is disputed.", text: () => "A man must go round them, hear their quarrels and let the tax. It takes two months, and nobody ever came back poorer.", fallback: "The tax is let by the tablet, unseen.", options: [o("honest", "Send a man who will be missed at home", "", { fair: 1, coins: -60, leans: { earlier: 8 } }), o("farm", "Let it to the highest bidder \xB7 +140 coins", "", { coins: -140, fair: -1, leans: { earlier: -14, traders: 8 } })] },
-  "vienna-suit": { affair: "justice", opens: (w2) => town(w2) === "lugdunum-43" && (w2.day === 60 || doy(w2) === 240 && year(w2) < 4), place: "The rampart", title: () => "What Vienna took", source: "Cassius Dio 46.50: the first settlers had been driven out of Vienna by the Allobroges. The suit is invented.", text: () => "Every man here has a list of what he left behind. The people of Vienna have a list too.", fallback: "Somebody burns a barn.", options: [o("sue", "Send the lists to the governor", "", { fair: 1, leans: { new: 6, smallholders: 8 }, effect: (w2) => {
+  "vienna-suit": { affair: "justice", opens: (w2) => town(w2) === "lugdunum-43" && (daysPlayed(w2) === 60 || doy(w2) === 240 && year(w2) < 4), place: "The rampart", title: () => "What Vienna took", source: "Cassius Dio 46.50: the first settlers had been driven out of Vienna by the Allobroges. The suit is invented.", text: () => "Every man here has a list of what he left behind. The people of Vienna have a list too.", fallback: "Somebody burns a barn.", options: [o("sue", "Send the lists to the governor", "", { fair: 1, leans: { new: 6, smallholders: 8 }, effect: (w2) => {
     w2.settlement.world.relations[0].resentment = fit(w2.settlement.world.relations[0].resentment + 8, 0, 100);
   } }), o("drop", "Say that what is gone is gone", "", { leans: { smallholders: -8, traders: 8 }, effect: (w2) => {
     w2.neighbors[0].trust = fit(w2.neighbors[0].trust + 8, 0, 100);
@@ -81308,7 +83908,7 @@ function familiaYear(w2, ctx) {
       f.fled++;
       f.last = { name: p2.name, how: "fled", day: w2.day };
       if (f.deputy === p2.id) f.deputy = null;
-      w2.people = w2.people.filter((x) => x !== p2);
+      depart(w2, p2);
       all(w2, 2);
       ctx.report("population", `${p2.name} is gone`, "The bed is cold and the back door was on the latch. Somebody has seen a figure on the road towards the hills.", "significant");
     }
@@ -81377,6 +83977,7 @@ var WORKS2 = [
   "Vitruvius",
   "Valerius Maximus",
   "Festus",
+  "Florus",
   "Columella",
   "Digest",
   "Macrobius",
@@ -81723,6 +84324,8 @@ var openings2 = {
   "turris-41": ["surety", "Freed people are prominent in the inscriptions of Turris. A freedman\u2019s word is good, and better with his old master\u2019s beside it.", "The inscriptions are later than the founding. Pliny, Natural History 3.85, on the colony."],
   "buthrotum-43": ["boundary", "The land of Buthrotum was measured for settlers, and then its people were promised that no settlers would come. The lines and the promise are both still there.", "Cicero, Letters to Atticus 16.16A."],
   "aleria-81": ["boundary", "Among the Corsi a honeycomb in a tree belongs to whoever found it first, and nobody disputes it. The surveyors have drawn a line past the tree.", "Diodorus 5.14 on the customs of the island."],
+  "equestris-45": ["boundary", "The people here burnt their villages in 58, and Caesar sent them home to build them again. They built on the same spots. A path across a new lot may be older than the fire.", "Caesar, Gallic War 1.5 and 1.28, on the burning and the order to rebuild."],
+  "muranum-132": ["boundary", "The builder of the road says on his stone that he was the first to make shepherds give way to ploughmen on the public land. He does not say which way they are to go instead.", "The stone of Polla, CIL I\xB2 638."],
   "palma-123": ["measure", "Strabo tells of settlers brought across from Iberia. A familiar grain measure on one shore need not be familiar on the other.", "Strabo 3.5.1. The early settlement chronology remains uncertain."],
   "tarraco-218": ["cart", "Gnaeus Scipio landed at Emporion and wintered at Tarraco. After the army comes ashore the supplies still have to move inland.", "Livy 21.60\u201361 on the opening campaign and winter quarters."],
   "tarraco-197": ["measure", "Rome divided the Spanish commands between two praetors. At a supply base, small shortages can grow with every handover.", "Livy 32.28 on the commands in Spain."],
@@ -81797,6 +84400,8 @@ var second = {
   "turris-41": "cargo",
   "buthrotum-43": "water",
   "aleria-81": "flock",
+  "equestris-45": "flock",
+  "muranum-132": "flock",
   "tarraco-218": "cloaks",
   "tarraco-197": "cargo",
   "palma-123": "cargo",
@@ -82667,6 +85272,8 @@ var OPENINGS2 = {
   "turris-41": ["grain", "The river mouth", "Three buyers", "\u201COne Caesar, one Pompeius, one Antony, and every one of them eats bread. Buy now, and sell to whoever lands.\u201D"],
   "buthrotum-43": ["fish", "The channel", "When the water turns", "\u201CIt runs in and then it thinks better of it. That\u2019s when you want to be standing there with a net. I know the man who is.\u201D"],
   "aleria-81": ["timber", "The river mouth", "Masts", "\u201CRome sent twenty-five ships here once to found a city. They broke their masts on the trees and went home. That\u2019s in a book. So let\u2019s sell them the trees.\u201D"],
+  "equestris-45": ["oil", "The landing on the lake", "Figs, grapes, oil", "\u201CA smith of the Helvetii went to work at Rome once, and came home with dried figs, oil and wine. They say that half of Gaul set out for Italy when it had tasted them. I would rather bring them the oil.\u201D"],
+  "muranum-132": ["wool", "The inn on the road", "Nobody\u2019s fleeces", "\u201CThe flock belongs to a senator who has never seen it. The shepherd has never seen the senator. One of them has sold me the wool, and I\u2019d rather not say which.\u201D"],
   "agyrium-73": ["grain", "The Sicilian uplands", "After the tenth", "\u201CThe collectors have had their tenth and more. Come to the agora. There\u2019s barley enough left for the hill farms.\u201D"],
   "generated-citizen-194": ["timber", "The new allotments", "The first door", "\u201CMy daughter wants to sleep behind a door again. Every other family here will want one too. Let us buy boards.\u201D"],
   "generated-citizen-184": ["tiles", "At the kiln", "A roof before the rain", "\u201CMy cousin has put his name down for Pisaurum. He can have my tent as soon as I have a roof. Will you go halves on these tiles?\u201D"],
@@ -83127,7 +85734,7 @@ function privateDay(w2, busy, open9) {
   if (busy > 1 || w2.day - w2.constitution.lastCall < 2 || older.has(w2) || isLesson(w2) || w2.fate.over || w2.fate.town || w2.fate.house || !inTown(w2, you(w2))) return;
   if (w2.desk.cases.some((c4) => c4.state !== "settled" && PRIVATE_MATTERS[c4.kind])) return;
   const told3 = KINDS6.map((kind4) => ({ kind: kind4, day: toldOf(w2, kind4)?.day ?? -1, n: toldOf(w2, kind4)?.n ?? 0 })), last7 = told3.reduce((a, b) => b.day > a.day ? b : a), n2 = told3.reduce((sum3, t) => sum3 + t.n, 0);
-  const [least, more] = WAITS[Math.min(n2, WAITS.length - 1)], from2 = Math.max(0, last7.day);
+  const [least, more] = WAITS[Math.min(n2, WAITS.length - 1)], from2 = Math.max(openingDay(w2), last7.day);
   if (w2.day - from2 < least + roll(w2, "private-quiet", from2, more) + (n2 >= WAITS.length && WINTER(w2) ? IN_WINTER : 0)) return;
   const ready = told3.flatMap(({ kind: kind4, day }) => {
     const found = day >= 0 && w2.day - day < APART[kind4] ? null : FIND[kind4](w2);
@@ -83142,9 +85749,10 @@ function privateDay(w2, busy, open9) {
 }
 
 // src/polity/desk.js
+var hall = (w2) => inCouncil(w2) ? "The council house" : "The forum";
 var gov5 = (w2) => w2.constitution;
-var PARTS3 = Object.freeze(["Dawn", "Morning", "Afternoon", "Evening"]);
-var DAY = PARTS3.length;
+var PARTS4 = Object.freeze(["Dawn", "Morning", "Afternoon", "Evening"]);
+var DAY = PARTS4.length;
 function occupied(w2, person2, day) {
   let mask = 0;
   for (const a of w2.agenda) if (a.person === person2 && a.day === day) mask |= (1 << a.parts) - 1 << a.part;
@@ -83203,7 +85811,7 @@ function view(w2, c3) {
   if (c3.kind === "petition") {
     const d = petitionOf(w2, c3);
     const [said, source2] = d ? sources3(d.text) : [];
-    return d && { title: d.title, text: said, place: "The council house", source: source2 || null, sure: firmness(d.kind, source2), fallback: "It is settled without you.", options: d.choices.map((x) => ({ id: x.id, label: x.label, text: x.description })) };
+    return d && { title: d.title, text: said, place: hall(w2), source: source2 || null, sure: firmness(d.kind, source2), fallback: "It is settled without you.", options: d.choices.map((x) => ({ id: x.id, label: x.label, text: x.description })) };
   }
   const m = matter(c3), s = stepOf(c3);
   return { title: s.title(w2, c3), text: opening(w2, c3, s.text), place: placeName(w2, c3), where: m.where?.(w2, c3), source: partSource(c3) ?? (typeof m.source === "function" ? m.source(w2, c3) : m.source), fallback: ending2(w2, c3, s), grave: !!m.grave, options: optionsOf(w2, c3, s).map((x) => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN3.has(`${c3.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
@@ -83271,7 +85879,7 @@ var trim = (w2) => {
   }
 };
 function openPetition(w2, d, ctx) {
-  const affair = affairOfPetition(w2, d.kind), c3 = { id: `case-${gov5(w2).nextCase++}`, kind: "petition", affair, cause: `${d.kind}:${w2.day}`, petitioner: null, owner: ownerOf(w2, affair), place: "The council house", opened: w2.day, due: Math.min(d.expires - 2, d.kind === "threat" ? Math.max(w2.day + 1, w2.settlement.world.threats[0].arrives - 3) : Infinity, w2.day + (affair === "house" ? 20 : 10 + roll(w2, "petition-due", w2.day, 8))), fallback: "It is settled without you.", households: [], witnesses: [], facts: [], state: "open", outcome: null, step: 0, seen: false, word: null, data: { decision: d.id, kind: d.kind, title: d.title } };
+  const affair = affairOfPetition(w2, d.kind), c3 = { id: `case-${gov5(w2).nextCase++}`, kind: "petition", affair, cause: `${d.kind}:${w2.day}`, petitioner: null, owner: ownerOf(w2, affair), place: hall(w2), opened: w2.day, due: Math.min(d.expires - 2, d.kind === "threat" ? Math.max(w2.day + 1, w2.settlement.world.threats[0].arrives - 3) : Infinity, w2.day + (affair === "house" ? 20 : 10 + roll(w2, "petition-due", w2.day, 8))), fallback: "It is settled without you.", households: [], witnesses: [], facts: [], state: "open", outcome: null, step: 0, seen: false, word: null, data: { decision: d.id, kind: d.kind, title: d.title } };
   trim(w2);
   w2.desk.cases.push(c3);
   return c3;
@@ -83368,7 +85976,7 @@ function settled3(w2, c3, id2, by, ctx) {
     if (d) {
       c3.data.answer = o2.label;
       ctx.resolvePetition(w2, d, id2);
-      if (!ctx.delegated && (mine || !c3.word)) ctx.report("politics", mine ? "You have answered" : `${upper(ownerName(w2, by))} ${many(ownerName(w2, by)) ? "have" : "has"} decided`, `${d.title}: ${o2.label}.${lack ? ` ${lack}.` : ""}`);
+      if (!ctx.delegated && (mine || !c3.word)) ctx.report("politics", mine ? "You have answered" : `${upper(ownerName(w2, by))} ${many(ownerName(w2, by)) ? "have" : "has"} decided`, `${settledAs(d.title, o2.label)}.${lack ? ` ${lack}.` : ""}`);
     }
     const gain = w2.factions.reduce((n2, f, i) => n2 + f.support - before2[i], 0), p2 = personOf(w2, by);
     if (p2) p2.standing = fit(p2.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100);
@@ -83537,8 +86145,8 @@ function lapse(w2, c3, affair, ctx) {
   if (c3.petitioner) changeTie(personOf(w2, c3.petitioner), HOUSE, -4);
 }
 function told2(w2, c3, by, id2, ctx) {
-  const o2 = view(w2, c3)?.options.find((x) => x.id === id2);
-  if (o2) ctx.report("politics", `${isPerson(by) ? nameOf(w2, by) : titleOf(w2, by)} has decided`, `${o2.label}.${c3.word ? c3.word.option === id2 ? " It is what you asked for." : " It is not what you asked for." : ""}`);
+  const v2 = view(w2, c3), o2 = v2?.options.find((x) => x.id === id2);
+  if (o2) ctx.report("politics", `${isPerson(by) ? nameOf(w2, by) : titleOf(w2, by)} has decided`, `${settledAs(v2.title, o2.label)}.${c3.word ? c3.word.option === id2 ? " It is what you asked for." : " It is not what you asked for." : ""}`);
 }
 function sales(w2, ctx) {
   if (w2.day % 8) return;
@@ -84019,7 +86627,7 @@ function speakAgainst(w2, c3, ahead, office, ctx) {
       me3.standing = Math.max(0, me3.standing - 1);
     }
   });
-  if (mine) ctx.report("politics", `${c3.name} speaks against you`, `${why2 ? `He says that ${why2}. He says it at the baths, and leaves out nothing.` : `He has found nothing to say about you, and says that nobody knows you. ${p2.name} was listening.`} He wants to be ${titleIn(w2, office)} himself.`);
+  if (mine) ctx.report("politics", `${c3.name} speaks against you`, `${why2 ? `He says that ${clause(why2)}. He says it at the baths, and leaves out nothing.` : `He has found nothing to say about you, and says that nobody knows you. ${p2.name} was listening.`} He wants to be ${titleIn(w2, office)} himself.`);
 }
 
 // src/polity/alone.js
@@ -84139,7 +86747,7 @@ var ALONE_ORDER = Object.freeze({
     if (!a.when(w2)) return no2("NO_OFFICE", "This is not yours to settle in your place.");
     if (!inTown(w2, you(w2))) return no2("NOT_PRESENT", "You are away from the town.");
     const day = last4(w2, c3.act);
-    if (day !== null && w2.day - day < a.rest) return no2("RECENT", `It was settled not long ago. Ask again in ${a.rest - w2.day + day} days.`);
+    if (day !== null && w2.day - day < a.rest) return no2("RECENT", `It was settled not long ago. Ask again in ${tally(a.rest - w2.day + day, "days")}.`);
     if ((a.coins ?? 0) > purse5.wealth) return no2("OVER_BUDGET", `The family has not the ${a.coins} coins.`);
     return a.who(w2).some((x) => (x === null ? "" : typeof x === "string" ? x : x.id) === c3.which) ? null : no2("NOT_ASKED", "He has not asked you.");
   },
@@ -84257,8 +86865,8 @@ var clean = (w2) => !w2.constitution.fraud && w2.constitution.gifts < 3 && !w2.c
 var accuserOf = (w2, c3) => personOf(w2, c3.data.accuser) ?? null;
 function panel(w2, c3) {
   const foe = accuserOf(w2, c3), drawn2 = ((list4) => list4.length >= SEATS + STRIKES + 1 ? list4 : [...list4, ...w2.people.filter((p2) => p2.roles.includes("broker") && !p2.roles.includes("council") && p2.household !== HOUSE && inTown(w2, p2.id) && p2.id !== foe?.id)])(councillors(w2).filter((p2) => p2.id !== you(w2) && p2.household !== HOUSE && p2.id !== foe?.id && (inTown(w2, p2.id) || p2.where === "country"))).map((p2) => [roll(w2, `jury-${c3.id}`, p2.id, 1e3), p2]).sort((a, b) => a[0] - b[0] || a[1].id.localeCompare(b[1].id)).slice(0, SEATS + STRIKES * 2).map(([, p2]) => p2);
-  const spare2 = Math.max(0, Math.min(STRIKES, drawn2.length - SEATS)), gone = new Set([...drawn2].sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id)).slice(0, spare2));
-  return drawn2.filter((p2) => !gone.has(p2)).map((p2) => ({ id: p2.id, name: p2.name, trait: p2.traits[0] ?? "careful", at: opening3(w2, c3, p2) }));
+  const spare2 = Math.max(0, Math.min(STRIKES, drawn2.length - SEATS)), gone2 = new Set([...drawn2].sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id)).slice(0, spare2));
+  return drawn2.filter((p2) => !gone2.has(p2)).map((p2) => ({ id: p2.id, name: p2.name, trait: p2.traits[0] ?? "careful", at: opening3(w2, c3, p2) }));
 }
 function opening3(w2, c3, p2) {
   const foe = accuserOf(w2, c3), me3 = personOf(w2, you(w2));
@@ -84357,8 +86965,8 @@ var context2 = (w2, base2) => {
     may: (x, person2, c3, proxy) => gate(x, person2, c3, () => core4.validate(x, c3), { ...ctx, proxy }),
     // Whatever the gate allows only as a contract is let as one, unless it has been awarded already.
     act: (x, person2, c3, proxy, awarded = false) => {
-      const pass2 = gate(x, person2, c3, () => core4.validate(x, c3), { ...ctx, proxy });
-      return !pass2.ok ? pass2 : !awarded && contractable(x, c3, pass2.decree) ? tender(x, person2, c3, pass2.decree, ctx) : carry(x, person2, c3, pass2, () => core4.apply(x, c3), ctx);
+      const pass3 = gate(x, person2, c3, () => core4.validate(x, c3), { ...ctx, proxy });
+      return !pass3.ok ? pass3 : !awarded && contractable(x, c3, pass3.decree) ? tender(x, person2, c3, pass3.decree, ctx) : carry(x, person2, c3, pass3, () => core4.apply(x, c3), ctx);
     },
     // Private politics is paid for privately (a rival’s dinner, a suit against your steward).
     petition: (x, d, id2) => privately(x, d, { ...ctx, pay: () => {
@@ -84392,7 +87000,7 @@ function whole(w2, run) {
 function completePolity(w2) {
   const g = w2.constitution;
   if (!g) return;
-  for (const [k, v2] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w2.people ? newPlace(w2) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, shops: () => adoptShops(w2), leaders: () => w2.neighbors && w2.peers ? seedNeighbours(w2) : [] })) g[k] ??= v2();
+  for (const [k, v2] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, gone: () => ({}), afar: () => [], told: () => ({}), lastCall: () => openingDay(w2), reasons: () => [], place: () => w2.people ? newPlace(w2) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, shops: () => adoptShops(w2), leaders: () => w2.neighbors && w2.peers ? seedNeighbours(w2) : [] })) g[k] ??= v2();
   for (const s of g.stakes) s.share ??= false;
   for (const s of g.estate.shops) s.tile ??= null;
   for (const x of g.contracts) {
@@ -84407,6 +87015,7 @@ function completePolity(w2) {
     w2.familia.deputy ??= null;
     for (const m of w2.familia.members) m.willed ??= false;
   }
+  for (const o2 of w2.obligations ?? []) if (o2.settled === null && [o2.debtor, o2.creditor].some((id2) => /^[phr]\d+$/.test(id2) && !personOf(w2, id2))) o2.settled = w2.day;
 }
 function beginPolity(w2, options2, base2) {
   if (!Object.hasOwn(options2, "constitutionRevision")) return;
@@ -84419,7 +87028,7 @@ function beginPolity(w2, options2, base2) {
     version: 2,
     id: rec2.id,
     phase: rec2.firstPhase,
-    since: 0,
+    since: w2.day,
     offices: {},
     opened: {},
     decrees: [],
@@ -84438,7 +87047,7 @@ function beginPolity(w2, options2, base2) {
     diverged: [],
     hulls: [],
     wrecked: 0,
-    dealt: { day: 0, country: 0, dealers: 0, short: 0 },
+    dealt: { day: w2.day, country: 0, dealers: 0, short: 0 },
     rationed: 0,
     nextPerson: 0,
     nextDebt: 0,
@@ -84474,7 +87083,7 @@ function beginPolity(w2, options2, base2) {
     peak: w2.population,
     contracts: [],
     nextContract: 0,
-    unrest: seedUnrest(),
+    unrest: seedUnrest(w2),
     billet: null,
     receipts: [],
     audience: null,
@@ -84526,7 +87135,7 @@ function openingDecrees(w2) {
   for (const id2 of ["running", "rents", "measures"]) {
     const p2 = PURPOSES[id2], a = affairs(w2)[p2.affair];
     if (!a.decide.length || !a.carryOut.length) continue;
-    w2.constitution.decrees.push({ id: w2.constitution.nextDecree++, caseId: null, affair: p2.affair, proposer: lastYear(w2, a), decidedBy: [...a.decide], terms: { purpose: id2, place: null, limit: 0, used: 0 }, budget: Math.floor(p2.budget / 2), spent: 0, until: 120 + 30 * w2.constitution.nextDecree, closed: false, fund: "public", rebate: 0 });
+    w2.constitution.decrees.push({ id: w2.constitution.nextDecree++, caseId: null, affair: p2.affair, proposer: lastYear(w2, a), decidedBy: [...a.decide], terms: { purpose: id2, place: null, limit: 0, used: 0 }, budget: Math.floor(p2.budget / 2), spent: 0, until: w2.day + 120 + 30 * w2.constitution.nextDecree, closed: false, fund: "public", rebate: 0 });
   }
 }
 function lastYear(w2, { propose: propose2, decide, carryOut }) {
@@ -84659,8 +87268,8 @@ function dayOf2(w2, base2) {
   if (t) change(w2, t, ctx);
   publish3(w2);
 }
-function mourn(w2, gone, ctx) {
-  const dead = gone.find((p2) => p2.roles.includes("head")) ?? gone[0];
+function mourn(w2, gone2, ctx) {
+  const dead = gone2.find((p2) => p2.roles.includes("head")) ?? gone2[0];
   if (!dead) return;
   const heir = personOf(w2, you(w2));
   ctx.open("funeral", { name: dead.name, high: dead.past.length > 0 || dead.roles.includes("head") });
@@ -84922,8 +87531,8 @@ function check4(w2, c3, run, base2) {
     return ctx.petition(w2, d, c3.choice) ?? time(w2, c3);
   }
   if (c3.type === "civic.speech" && !yourOffices(w2).length && !personOf(w2, me3)?.roles.includes("council")) return no("NO_OFFICE", "Somebody with the right must call the people together.");
-  const pass2 = gate(w2, me3, c3, run, ctx);
-  return pass2.ok ? time(w2, c3) : pass2;
+  const pass3 = gate(w2, me3, c3, run, ctx);
+  return pass3.ok ? time(w2, c3) : pass3;
 }
 function time(w2, c3) {
   const n2 = hoursOf(w2, c3);
@@ -84960,8 +87569,8 @@ function performed(w2, c3, apply3, run, base2) {
       r = { ok: true };
     } else r = privately(w2, w2.decisions.find((d) => d.id === c3.id), ctx, apply3);
   } else {
-    const pass2 = gate(w2, me3, c3, run, ctx);
-    r = !pass2.ok ? pass2 : contractable(w2, c3, pass2.decree) ? tender(w2, me3, c3, pass2.decree, ctx) : carry(w2, me3, c3, pass2, apply3, ctx);
+    const pass3 = gate(w2, me3, c3, run, ctx);
+    r = !pass3.ok ? pass3 : contractable(w2, c3, pass3.decree) ? tender(w2, me3, c3, pass3.decree, ctx) : carry(w2, me3, c3, pass3, apply3, ctx);
   }
   if (r.ok) {
     const affair = affairOf(w2, c3);
@@ -84986,6 +87595,7 @@ function validatePolity(w2, must, record7) {
     record7(p2, "id household name sex born condition citizenship roles skills traits where since interest standing ties unit past");
     must(typeof p2.name === "string" && p2.name.length <= 60 && ["m", "f"].includes(p2.sex) && int6(p2.standing, 0, 100) && ["freeborn", "freed", "enslaved"].includes(p2.condition) && Object.values(p2.ties).every((v2) => int6(v2, -100, 100)) && Object.values(p2.skills).every((v2) => int6(v2, 0, 100)), "person");
   }
+  must(Object.entries(g.gone).every(([id2, name6]) => /^[phr]\d+$/.test(id2) && typeof name6 === "string" && name6.length <= 60), "those who are gone");
   must(Object.keys(g.offices).every((id2) => rec2.phases[g.phase].offices.includes(id2)) && Object.keys(g.offices).length <= 32, "an office that does not exist here");
   for (const [id2, list4] of Object.entries(g.offices)) {
     must(list4.length <= Math.min(12, rec2.offices[id2].seats), "seats");
@@ -85036,6 +87646,8 @@ var ABSENT = Object.freeze({
   "carthage-122": [...CAMP, "tower"],
   "puteoli-194": ["emporium", "shipyard", "pottery", "compitum"],
   "lugdunum-43": CAMP.filter((x) => x !== "smithy"),
+  "equestris-45": CAMP.filter((x) => x !== "smithy"),
+  "muranum-132": CAMP.filter((x) => !["smithy", "compitum", "weaver"].includes(x)),
   "luna-177": CAMP,
   "copia-193": ["emporium", "shipyard", "dyeworks", "compitum"],
   "turris-41": CAMP,
@@ -85071,6 +87683,7 @@ var STATES = Object.freeze({
   "copia-72": { built: ["comitium", "curia", "wall", "temple", "warehouse"] },
   "buthrotum-43": { built: ["wall"] },
   "aleria-81": { built: ["wall"] },
+  "muranum-132": { built: ["compitum"] },
   "sinope-45": { built: ["harbor", "shipyard", "wall", "curia"] },
   "agyrium-73": { built: ["theatre", "curia", "temple"] },
   "carteia-171": { built: ["wall"] }
@@ -85078,15 +87691,15 @@ var STATES = Object.freeze({
 function prepareGround2(w2, options2) {
   const rec2 = recordFor(options2, w2.startYearBCE);
   if (!rec2) return;
-  const defs = getBuildings(w2), absent = new Set(ABSENT[rec2.id] ?? []), forum = w2.map.tiles.find((t) => t.building?.type === "forum") ?? w2.map.tiles[Math.floor(w2.map.tiles.length / 2)], gone = /* @__PURE__ */ new Set();
+  const defs = getBuildings(w2), absent = new Set(ABSENT[rec2.id] ?? []), forum = w2.map.tiles.find((t) => t.building?.type === "forum") ?? w2.map.tiles[Math.floor(w2.map.tiles.length / 2)], gone2 = /* @__PURE__ */ new Set();
   const clear = (t) => {
-    gone.add(t.id);
+    gone2.add(t.id);
     t.building = null;
   };
   for (const t of w2.map.tiles) if (t.building && absent.has(t.building.type)) clear(t);
   const homes2 = w2.map.tiles.filter((t) => defs[t.building?.type]?.role === "housing").sort((a, b) => Math.hypot(a.x - forum.x, a.y - forum.y) - Math.hypot(b.x - forum.x, b.y - forum.y) || a.id - b.id), size = w2.content.scenarios[w2.options.scenario].initial.districtHouse ?? 28, people3 = w2.cohorts.reduce((n2, c3) => n2 + c3.count, 0);
   for (const t of homes2.slice(Math.max(4, Math.ceil(people3 * 118 / 100 / size)))) clear(t);
-  for (const t of w2.map.tiles) if (t.building?.type === "annex" && gone.has(t.building.of)) t.building = null;
+  for (const t of w2.map.tiles) if (t.building?.type === "annex" && gone2.has(t.building.of)) t.building = null;
   const state = STATES[rec2.id];
   if (!state || w2.content.scenarios[w2.options.scenario].initial.settling === void 0) return;
   const { width, tiles: tiles2 } = w2.map, at4 = (x, y) => x >= 0 && y >= 0 && x < width && y < w2.map.height ? tiles2[y * width + x] : null, away6 = (t) => Math.hypot(t.x - forum.x, t.y - forum.y), open9 = (t) => !!t && t.terrain === "grass" && !t.building && !t.road && t.estateId === void 0 && t.owner !== "sacred";
@@ -85129,6 +87742,8 @@ var SIEGES = Object.freeze([
   e("Emporiae", 195, 130, 60, "siege", "held", 0, "the Spaniards in arms", "The tribes round Emporiae are in arms. The consul Cato has landed and camps beside the town.", "Livy 34.8\u201316"),
   e("Mutina", 177, 280, 10, "siege", "taken", 210, "the Ligurians", "The Ligurians have come down on Mutina by surprise.", "Livy 41.14, 16"),
   e("Tolosa", 106, 200, 15, "siege", "taken", 60, "the consul Caepio", "Tolosa had gone over to the Cimbri. The consul Quintus Caepio has been let in by night, and the gold of the temples is being carted out.", "Strabo 4.1.13; Dio fr. 90"),
+  e("Grumentum", 90, 110, 40, "siege", "taken", 240, "Marcus Lamponius", "What is left of Licinius Crassus\u2019 men has fled into Grumentum, and Marcus Lamponius has shut them in.", "Appian, Civil Wars 1.41; Florus 2.6"),
+  e("Carsioli", 90, 140, 10, "siege", "taken", 240, "the allies in arms", "The allies are before Carsioli with ladders and fire. It has stood by Rome, like you.", "Florus 2.6"),
   e("Neapolis", 82, 220, 5, "siege", "taken", 60, "Sulla\u2019s soldiers", "Sulla\u2019s men have been let into Neapolis by night through treachery and are killing whom they find.", "Appian, Civil Wars 1.89"),
   e("Ebusus", 81, 200, 20, "siege", "taken", 40, "Sertorius and the pirates", "Sertorius has landed on the island with Cilician pirates and overpowered the garrison.", "Plutarch, Sertorius 7"),
   e("Tingis", 81, 260, 40, "siege", "taken", 60, "Sertorius", "Sertorius is besieging Ascalis in Tingis.", "Plutarch, Sertorius 9"),
@@ -85138,6 +87753,9 @@ var SIEGES = Object.freeze([
   e("Ilerda", 49, 160, 45, "siege", "held", 0, "Caesar\u2019s army", "Caesar is camped before Ilerda, where Afranius and Petreius hold the bridge.", "Caesar, Civil War 1.38\u201387"),
   e("Utica", 49, 220, 12, "siege", "held", 0, "Curio", "Curio has landed for Caesar and drawn his lines round Utica.", "Caesar, Civil War 2.36\u201337"),
   e("Corduba", 45, 70, 10, "siege", "taken", 60, "Caesar\u2019s army", "Caesar has come from Munda to Corduba, and those inside have set it alight.", "Spanish War 33\u201334"),
+  e("Apollonia", 43, 14, 16, "siege", "taken", 40, "Marcus Brutus", "Gaius Antonius has thrown himself into Apollonia. Brutus has walled him in, and the soldiers on both sides are talking to one another.", "Dio 47.21; Plutarch, Brutus 26"),
+  e("Carales", 40, 140, 25, "siege", "taken", 60, "Menodorus", "Those who got away from the battle have shut themselves up in Carales, and Menodorus is before the walls.", "Dio 48.30"),
+  e("Consentia", 40, 150, 50, "siege", "held", 0, "Sextus Pompeius", "Sextus Pompeius lies before Consentia, and his horsemen strip the country round it.", "Appian, Civil Wars 5.56, 5.58"),
   e("Heraclea Pontica", 31, 100, 4, "raid", "held", 0, "Adiatorix the Galatian", "Adiatorix has attacked the Roman settlers of Heraclea by night and killed them. He says that Antony allowed it.", "Strabo 12.3.6"),
   e("Patrae", 31, 200, 5, "siege", "taken", 60, "Agrippa", "Agrippa has beaten Antony\u2019s ships off Patrae and taken the town.", "Dio 50.13; Velleius 2.84")
 ]);
@@ -85338,7 +87956,7 @@ var MOODS = Object.freeze({ well: "at peace", siege: "besieged", taken: "in enem
 var CAUSES2 = Object.freeze(["a spring that both have always used", "the boundary stones along the ridge", "summer pasture in the hills", "the toll at the bridge"]);
 function beginPeers(w2) {
   w2.battles = beginBattles();
-  w2.peers = { towns: w2.neighbors.map((n2) => ({ base: n2.population, men: Math.floor(n2.population / 12), hunger: 0, mood: "well", until: 0, foe: null, pact: 0, grown: 0 })), quarrel: null, nextQuarrel: 90 + dice(w2, "peer-quarrel", 0, 180), refugees: null, visit: null, matter: null };
+  w2.peers = { towns: w2.neighbors.map((n2) => ({ base: n2.population, men: Math.floor(n2.population / 12), hunger: 0, mood: "well", until: 0, foe: null, pact: 0, grown: 0 })), quarrel: null, nextQuarrel: w2.day + 90 + dice(w2, "peer-quarrel", 0, 180), refugees: null, visit: null, matter: null };
 }
 function warm4(w2, i, n2) {
   const a = w2.neighbors[i], b = w2.settlement.world.relations[i];
@@ -85631,11 +88249,11 @@ var NAMES3 = { italic: ["Vibius", "Trebius", "Novius", "Statius", "Salvius", "Ov
 function calledBy(w2, t, k, home3, speech) {
   if (!w2.constitution) return NAMES3[speech][(dice(w2, "caller-name", t, 8) + k * 3) % 8];
   const draw3 = (key2, n2) => dice(w2, `caller-${key2}`, t * 8 + k, n2);
-  const tongue = tongueOf(home3) ?? (speech === "italic" ? null : speech);
-  return tongue ? strangerFrom(home3, tongue, draw3) : latinName("", w2.startYearBCE - Math.floor(w2.day / 360), draw3);
+  const tongue = tongueOf(home3, yearNow(w2)) ?? (speech === "italic" ? null : speech);
+  return tongue ? strangerFrom(home3, tongue, draw3) : latinName("", yearNow(w2), draw3);
 }
 var manner = (w2, town2) => {
-  const tongue = w2.constitution && tongueOf(town2);
+  const tongue = w2.constitution && tongueOf(town2, yearNow(w2));
   return Object.hasOwn(NAMES3, tongue ?? "") ? tongue : "italic";
 };
 var TEMPERS2 = ["patient", "quick", "merry", "close-fisted"];
@@ -86105,12 +88723,12 @@ function storyPage(w2) {
     // The first release had a baker here, too early for most of these towns (Pliny, Natural History 18.107).
     seller: reformed(w2) ? "dealer" : "baker"
   };
-  const past = orders5.map(({ day }, i) => {
+  const past2 = orders5.map(({ day }, i) => {
     const act3 = story.acts[i](choices.slice(0, i), conditions);
     const { name: name6, result } = act3.options[choices[i] - 1];
     return { day, name: name6, result, title: act3.title, art: act3.art };
   });
-  const page = { ...clock, past };
+  const page = { ...clock, past: past2 };
   if (done && story === levy) {
     const agrees = choices[3] === 3 === conditions.alba;
     page.comparison = (agrees ? "Your district followed the colony. " : "Your district broke with the colony. ") + (conditions.alba ? "Livy puts Alba among the twelve that refused. Five years later the Senate demanded extra infantry, cavalry and money." : "Livy names Marcus Sextilius of Fregellae as spokesman for the eighteen colonies that pledged their support.");
@@ -86237,7 +88855,9 @@ var districts = {
   copia: ["fish", "Gulf of Tarentum", "Pliny names Thurii among the places known for their fish brine. Boats land on an open beach, and salting begins the same day."],
   turris: ["cloth", "North-west Sardinia", "Wool and skins come down from the tableland. Romans joked about the sheepskin coat of the Sardinians, the mastruca, and bought it."],
   buthrotum: ["fish", "Lake and channel", "Fish run between the lake and the sea with the tide. Weirs across the channel take them on the way out."],
-  aleria: ["tools", "Foot of the hill", "Furnaces stood below this hill before any Roman came. Iron still crosses from Ilva, and the woods behind have charcoal to spare."]
+  aleria: ["tools", "Foot of the hill", "Furnaces stood below this hill before any Roman came. Iron still crosses from Ilva, and the woods behind have charcoal to spare."],
+  equestris: ["cloth", "Road to Genava", "The Sequani bring salt pork and heavy woollen cloaks over the mountain, and Rome buys both. Here the loads change from mule to boat."],
+  muranum: ["oil", "The road from the plain", "Oil comes up from the plain of Thurii and cheese goes down. Both carters say that theirs is the uphill half."]
 };
 var district = (w2) => districts[w2.geography?.placeId] ?? localSurvey(w2)?.district ?? ["tiles", "Local exchange", "Bulky roofing tiles are costly to haul. Look for a short road between kiln and market."];
 var lots2 = {
@@ -86563,7 +89183,7 @@ function validateEconomyOptions(o2) {
 function initializeEconomy(w2) {
   validateEconomyOptions(w2.options);
   if (!w2.options.economyRevision) return;
-  if (w2.economy || w2.day !== 0 || w2.treasury < ECONOMY_FUND) throw new Error("Economy requires a funded new campaign");
+  if (w2.economy || w2.day !== openingDay(w2) || w2.treasury < ECONOMY_FUND) throw new Error("Economy requires a funded new campaign");
   w2.treasury -= ECONOMY_FUND;
   const home3 = { ...zeros2(), emmer: 12, barley: 24, beans: 12, hay: 80, salt: 12, manure: 8 };
   const river2 = { ...zeros2(), barley: 80, beans: 40, hay: 100, salt: 8 }, coast = { ...zeros2(), salt: 100, oil: 30, wine: 30 };
@@ -86612,6 +89232,7 @@ var put4 = (e2, goods5) => {
     e2.produced[k] += q;
   }
 };
+var SHEARING = Object.freeze({ from: 30, to: 120 });
 var year2 = (w2) => Math.floor(w2.day / 360);
 var season3 = (w2) => w2.day % 360;
 function navigableEconomyLeg(w2, mode) {
@@ -86645,7 +89266,7 @@ function validateEconomyCommand(w2, c3) {
   }
   if (action === "process" && (!has(RECIPES, c3.recipe) || !integer5(c3.batches, 1, 20) || e2.jobs.length >= 32 || !sufficient(h, RECIPES[c3.recipe]?.input ?? {}, c3.batches))) return fail8("Processing requires finite inputs and an available work slot.");
   if (action === "husbandry" && (e2.husbandryDue || e2.jobs.length >= 32 || !sufficient(h, { hay: Math.ceil((e2.animals.sheep + e2.animals.goats + e2.animals.cattle) / 2), barley: e2.animals.pigs }) || !Object.values(e2.animals).some((n2) => n2))) return fail8("Feed the surviving herd with hay and barley; wait for the current cycle.");
-  if (action === "shear" && (e2.lastShear === year2(w2) || !e2.animals.sheep || season3(w2) < 120 || season3(w2) > 210)) return fail8("Shear surviving sheep once a year in late spring/summer (days 120\u2013210).");
+  if (action === "shear" && (e2.lastShear === year2(w2) || !e2.animals.sheep || season3(w2) < SHEARING.from || season3(w2) > SHEARING.to)) return fail8("Shear surviving sheep once a year, between April and the end of June.");
   if (action === "slaughter" && (e2.husbandryDue || !has(e2.animals, c3.species) || !integer5(c3.quantity, 1, 10) || c3.quantity > e2.animals[c3.species])) return fail8("Choose animals from the surviving herd.");
   if (action === "fish" || action === "sail") {
     const boat = e2.boats.find((b) => b.id === c3.boat);
@@ -86974,9 +89595,15 @@ var likeness = (w2) => {
   return like ? { like } : {};
 };
 var startYear = (options2, definition) => eraOf(options2)?.start ?? foundingYear(options2) ?? definition.startYearBCE;
+var opensRightly = (o2) => !Object.hasOwn(o2, "opens") || Object.hasOwn(o2, "constitutionRevision") && int9(o2.opens, 1, 359) && o2.opens % 30 === 0;
+var SPRING_BARN = 700;
+var FULL_BARN = 1e3;
+var REAPED = 120;
+var NEIGHBOURS_GRAIN = 44e3;
+var recurring = (w2) => ({ weather: Math.floor((w2.day - 1) / 360) * 360 + 361, harvest: w2.options.rules === LIVING_RULES ? Math.floor((w2.day + 240) / 360) * 360 + 120 : Math.floor((w2.day + 120) / 360) * 360 + 240, month: Math.floor(w2.day / 30) * 30 + 30, hazard: Math.floor(w2.day / 90) * 90 + 90 });
 function createWorld(seed = 240, options2 = {}) {
   if (!int9(seed, 0, 4294967295) || !options2 || typeof options2 !== "object" || Array.isArray(options2)) throw new Error("Invalid scenario seed/options");
-  if (Object.keys(options2).some((k) => !["historyMode", "climate", "scenario", "content", "rules", "evidenceProfile", "contractRevision", "populationRevision", "governanceRevision", "economyRevision", "chronicleRevision", "hazardRevision", "settlementRevision", "difficulty", "information", "founding", "era", "civicRevision", "fiscalRevision", "constitutionRevision"].includes(k))) throw new Error("Unknown scenario option");
+  if (Object.keys(options2).some((k) => !["historyMode", "climate", "scenario", "content", "rules", "evidenceProfile", "contractRevision", "populationRevision", "governanceRevision", "economyRevision", "chronicleRevision", "hazardRevision", "settlementRevision", "difficulty", "information", "founding", "era", "opens", "civicRevision", "fiscalRevision", "constitutionRevision"].includes(k))) throw new Error("Unknown scenario option");
   validateFiscalOptions(options2);
   validateContractRevision(options2);
   validateSettlementOptions(options2);
@@ -86990,6 +89617,8 @@ function createWorld(seed = 240, options2 = {}) {
   if (!definition) throw new Error("Unknown scenario");
   const historyMode = options2.historyMode ?? "grounded", climate = options2.climate ?? definition.climate;
   if (Object.hasOwn(options2, "era") && !(int9(options2.era, 1) && eraOf(options2))) throw new Error("Unknown era");
+  if (!opensRightly(options2)) throw new Error("Unknown opening day");
+  const opens = options2.opens ?? 0, barns = opens > REAPED ? FULL_BARN : SPRING_BARN;
   if (!["grounded", "chronology", "counterfactual"].includes(historyMode) || !["normal", "dry", "wet"].includes(climate)) throw new Error("Unknown scenario mode");
   if (options2.rules !== void 0 && options2.rules !== LIVING_RULES) throw new Error("Unknown rules profile");
   const w2 = {
@@ -86999,8 +89628,8 @@ function createWorld(seed = 240, options2 = {}) {
     inventory: Object.fromEntries(Object.entries(content.commodities).filter(([k]) => !ROOT_COMMODITIES.includes(k)).map(([k, d]) => [k, d.initial])),
     seed,
     startYearBCE: startYear(options2, definition),
-    options: { historyMode, climate, scenario, ...options2.era ? { era: options2.era } : {} },
-    day: 0,
+    options: { historyMode, climate, scenario, ...options2.era ? { era: options2.era } : {}, ...opens ? { opens } : {} },
+    day: opens,
     treasury: 3200,
     grain: 4800,
     timber: 240,
@@ -87053,7 +89682,7 @@ function createWorld(seed = 240, options2 = {}) {
     nextDecision: 0,
     stats: { harvest: 0, lastHarvest: 0, consumed: 0, produced: 0, imported: 0, losses: 0, regionalProduced: 0, regionalConsumed: 0, grainExported: 0, initialGrain: 62800, privateBuildings: 0, publicBuildings: 0, levied: 0, constructionLabor: 0, grainLedger: { initial: 4800, harvest: 0, imports: 0, releases: 0, rations: 0, festivals: 0, aid: 0, losses: 0 }, resourceProduced: { stone: 0, timber: 0, iron: 0, tools: 0 }, harvestHistory: [], priceHistory: [], populationHistory: [], taxCollected: 0, tradePaid: 0, householdImports: 0, maintenancePaid: 0, privateMaterialSales: 0, hazards: 0, wool: 0, meat: 0 }
   };
-  for (let i = 0; i < 20; i++) w2.estates.push({ id: i, name: "Fundus " + ESTATE_NAMES[i], area: 8 + i % 5, labor: 8 + i % 3, grain: 700, owner: i % 4, soil: 80 + roll(w2, "estate", i, 21), seed: 20 });
+  for (let i = 0; i < 20; i++) w2.estates.push({ id: i, name: "Fundus " + ESTATE_NAMES[i], area: 8 + i % 5, labor: 8 + i % 3, grain: barns, owner: i % 4, soil: 80 + roll(w2, "estate", i, 21), seed: 20 });
   ["Ficulea", "Nomentum", "Tibur", "Ostia"].forEach((name6, i) => {
     w2.neighbors.push({ id: i, name: name6, population: 800 + i * 230, grain: 8e3 + i * 2e3, trust: 55, price: 95 + i * 9, distance: 12 + i * 9, wealth: 5e3, memories: [] });
     w2.routes.push({ id: i, from: i, to: "city", type: "road", open: true, travelDays: 6 + i * 3, capacity: 500 + i * 100, condition: 100, closedUntil: 0 });
@@ -87072,7 +89701,7 @@ function createWorld(seed = 240, options2 = {}) {
     applyFounding(w2, options2.founding);
   }
   w2.stats.grainLedger.initial = w2.grain;
-  w2.stats.initialGrain = 58e3 + w2.grain;
+  w2.stats.initialGrain = NEIGHBOURS_GRAIN + 20 * barns + w2.grain;
   w2.stats.commodityProduced = {};
   w2.authority = Object.fromEntries(Object.keys(w2.authority).map((k) => [k, content.offices[definition.office].capabilities.includes(k)]));
   if (atlasId === "ostia-castrum") {
@@ -87132,11 +89761,13 @@ function createWorld(seed = 240, options2 = {}) {
   }
   createFires(w2);
   refresh(w2);
-  schedule(w2, 1, 1, "weather");
-  schedule(w2, 30, 4, "month");
-  schedule(w2, w2.options.rules === LIVING_RULES ? 120 : 240, 2, "harvest");
-  schedule(w2, firstGovernanceDemandDay(w2), 0, "boundary");
-  schedule(w2, 90, 5, "hazard");
+  const coming = recurring(w2);
+  if (opens) weather(w2);
+  else schedule(w2, coming.weather, 1, "weather");
+  schedule(w2, coming.month, 4, "month");
+  schedule(w2, coming.harvest, 2, "harvest");
+  schedule(w2, opens + firstGovernanceDemandDay(w2), 0, "boundary");
+  schedule(w2, coming.hazard, 5, "hazard");
   if (scenario === SICILY_ID) report2(w2, "administration", "Agyrium\u2019s grain delegation", "Preserve private holdings, fund civic obligations and carry grain to the Syracuse depot.");
   else report2(w2, "administration", "A colony in your care", "Build on public land, watch the harvest, and keep grain within reach of every household.");
   if (options2.populationRevision) report2(w2, "population", "Legal population register opened", "Free foreigners, enslaved people and freed men and women now appear in Households & food access. Status, citizenship and wealth are tracked separately; status limits contracts and office.");
@@ -87613,7 +90244,7 @@ function apply2(w2, c3) {
       break;
     case "civic.contract": {
       const q = contractQuote(w2, c3.neighbor, c3.quantity, c3.terms);
-      depart(w2, c3.neighbor, c3.quantity, "city", null, null, 0, q.now);
+      depart2(w2, c3.neighbor, c3.quantity, "city", null, null, 0, q.now);
       if (q.balance) {
         w2.civic.roll.notes.push({ neighbor: c3.neighbor, due: w2.day + 60, amount: q.balance, balance: q.balance });
         report2(w2, "economy", "Credit at the scales", q.balance + " coins due on " + onDay(w2, w2.day + 60) + ", even if the shipment is lost.", "significant");
@@ -87622,7 +90253,7 @@ function apply2(w2, c3) {
     }
     case "civic.bid": {
       const n2 = w2.neighbors[c3.neighbor];
-      if (n2.trust >= c3.discount * 4 + 20) depart(w2, c3.neighbor, 200, "city", null, null, c3.discount);
+      if (n2.trust >= c3.discount * 4 + 20) depart2(w2, c3.neighbor, 200, "city", null, null, c3.discount);
       else report2(w2, "economy", "The broker declines", "The offer was too low. No money changed hands.");
       break;
     }
@@ -87741,10 +90372,10 @@ function apply2(w2, c3) {
       festival(w2);
       break;
     case "convoy":
-      for (const load2 of convoyLoads(w2, c3)) depart(w2, load2.from, load2.quantity, "city", null, load2);
+      for (const load2 of convoyLoads(w2, c3)) depart2(w2, load2.from, load2.quantity, "city", null, load2);
       break;
     case "import":
-      depart(w2, c3.neighbor, c3.quantity, "city");
+      depart2(w2, c3.neighbor, c3.quantity, "city");
       break;
     case "diplomacy":
       diplomacy(w2, c3.neighbor, c3.action);
@@ -87842,7 +90473,7 @@ function visitorTrade(w2, neighbor, q, buyer) {
   if (!estate || !r) return null;
   const cost5 = tradeCost(w2.neighbors[neighbor], r, q);
   if (buyer.wealth < cost5) return null;
-  depart(w2, neighbor, q, "market", estate);
+  depart2(w2, neighbor, q, "market", estate);
   return { quantity: q, cost: cost5 };
 }
 function convoyLoads(w2, c3) {
@@ -87851,7 +90482,7 @@ function convoyLoads(w2, c3) {
     return { ...r, quantity, plan, travelDays: plan?.days, freight: plan?.cost };
   }));
 }
-function depart(w2, neighbor, q, to, recipientEstate = null, carrier2 = null, discount = 0, agreed = null) {
+function depart2(w2, neighbor, q, to, recipientEstate = null, carrier2 = null, discount = 0, agreed = null) {
   const n2 = w2.neighbors[neighbor], r = carrier2 ?? chooseRoute(w2, neighbor, q), cost5 = agreed ?? Math.ceil(tradeCost(n2, r, q) * (100 - discount) / 100);
   const estate = to === "market" ? recipientEstate ?? w2.estates.find((e2) => e2.owner === 3 && w2.society.groups.find((g) => g.id === w2.society.tenures.find((t) => t.estate === e2.id).owner).wealth > cost5 + 1e3) : null;
   if (to === "market" && !estate) return false;
@@ -88107,7 +90738,8 @@ function petitions(w2) {
     choice4("relief", "Fund debt relief \xB7 180 coins", "Pay creditors, reduce poor households\u2019 debt by up to 180 and restore common support; landed patrons resent intervention."),
     choice4("defer", "Leave contracts untouched", "No public cost; common households lose support and debts continue.")
   ]);
-  if ((!district2 || !w2.ration) && (settlementLevel(w2) >= 6 ? w2.weather === "dry" : w2.harvestForecast < 85)) addDecision(w2, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", [
+  const dry = settlementLevel(w2) >= 6 ? w2.weather === "dry" : w2.harvestForecast < 85, spring2 = w2.day % 360 >= 30 && w2.day % 360 < 120;
+  if ((!district2 || !w2.ration) && dry && (spring2 || !w2.constitution)) addDecision(w2, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", [
     choice4("ration", "Open the civic ration", "Monthly grain distributions use the actual public reserve."),
     choice4("watch", "Watch the stores", "Keep the reserve intact; households must continue to purchase their own grain.")
   ]);
@@ -88326,7 +90958,7 @@ function month2(w2, regionalEconomy = true) {
   if (privateStock(w2) < w2.population * 12) for (const n2 of w2.neighbors) {
     const q = Math.min(350, n2.grain), r = chooseRoute(w2, n2.id, q);
     if (q > 0 && r && w2.cohorts[3].wealth > tradeCost(n2, r, q) + 1e3) {
-      depart(w2, n2.id, q, "market");
+      depart2(w2, n2.id, q, "market");
       break;
     }
   }
@@ -88591,7 +91223,7 @@ function validateSchema(w2) {
     requireState2(w2.settlement && w2.options.information !== "strict" && promiseDeadline(w2) > 0 && int9(pledge, 1, 2), "public promise");
     requireState2(w2.day < promiseDeadline(w2) ? values === null : Array.isArray(values) && values.length === 2 && values.every((v2) => Number.isSafeInteger(v2)), "promise readings");
   }
-  record6(w2.options, "historyMode climate scenario", "rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision constitutionRevision");
+  record6(w2.options, "historyMode climate scenario", "rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era opens civicRevision fiscalRevision constitutionRevision");
   validateFounding(w2.options);
   validateFiscalOptions(w2.options);
   validateContractRevision(w2.options);
@@ -88726,8 +91358,7 @@ function validateSchema(w2) {
   requireState2(contracts.length <= 3 && new Set(contracts.map((j) => j.data.estate)).size === contracts.length, "duplicate or excess field work");
   for (const j of contracts) requireState2(newContracts(w2) && int9(j.data.estate, 0, 19) && ["hands", "manure"].includes(j.data.task) && j.day <= w2.day + (j.data.task === "hands" ? 15 : 25), "field contract");
   for (const entry2 of w2.journal) record6(entry2, "day command");
-  const next = { weather: Math.floor((w2.day - 1) / 360) * 360 + 361, harvest: w2.options.rules === LIVING_RULES ? Math.floor((w2.day + 240) / 360) * 360 + 120 : Math.floor((w2.day + 120) / 360) * 360 + 240, month: Math.floor(w2.day / 30) * 30 + 30, hazard: Math.floor(w2.day / 90) * 90 + 90 };
-  for (const [type2, day] of Object.entries(next)) requireState2(w2.queue.filter((e2) => e2.type === type2 && e2.day === day).length === 1, "next " + type2 + " event");
+  for (const [type2, day] of Object.entries(recurring(w2))) requireState2(w2.queue.filter((e2) => e2.type === type2 && e2.day === day).length === 1, "next " + type2 + " event");
   requireState2(w2.queue.filter((e2) => e2.type === "boundary" && e2.day <= w2.day + 780).length === 1, "next boundary event");
   requireState2(w2.activeLevy <= w2.baseLabor && w2.queue.every((e2) => e2.type !== "returnLevy" || e2.day <= w2.day + 180), "levy bounds");
   requireState2(w2.queue.filter((e2) => e2.type === "festivalEnd").length === (w2.festivalUntil > w2.day ? 1 : 0) && w2.queue.every((e2) => e2.type !== "festivalEnd" || e2.day === w2.festivalUntil), "festival end");
@@ -88753,7 +91384,7 @@ function validateSnapshot(w2, baseline) {
   requireState2(w2.version === VERSION && w2.contentHash === w2.content.hash, "unsupported simulation/content version");
   record6(w2.inventory, Object.keys(w2.content.commodities).filter((k) => !ROOT_COMMODITIES.includes(k)).join(" "));
   for (const q of Object.values(w2.inventory)) requireState2(int9(q), "commodity inventory");
-  requireState2(Object.hasOwn(w2.content.scenarios, w2.options.scenario) && (!Object.hasOwn(w2.options, "era") || int9(w2.options.era, 1) && !!eraOf(w2.options)) && w2.startYearBCE === startYear(w2.options, w2.content.scenarios[w2.options.scenario]), "scenario reference/date");
+  requireState2(Object.hasOwn(w2.content.scenarios, w2.options.scenario) && (!Object.hasOwn(w2.options, "era") || int9(w2.options.era, 1) && !!eraOf(w2.options)) && opensRightly(w2.options) && daysPlayed(w2) >= 0 && w2.startYearBCE === startYear(w2.options, w2.content.scenarios[w2.options.scenario]), "scenario reference/date");
   requireState2(w2.stats.commodityProduced && typeof w2.stats.commodityProduced === "object" && !Array.isArray(w2.stats.commodityProduced), "commodity production ledger record");
   for (const [key2, q] of Object.entries(w2.stats.commodityProduced)) requireState2(Object.hasOwn(w2.content.commodities, key2) && int9(q, 0, Number.MAX_SAFE_INTEGER), "commodity production ledger");
   requireState2(int9(w2.seed, 0, 4294967295) && int9(w2.day, 0, 1e9), "invalid seed/day");
@@ -89064,7 +91695,7 @@ var CampaignServer = class _CampaignServer {
     const routes2 = [];
     for (let a = 0; a < slots; a++) for (let b = a + 1; b < slots; b++) routes2.push({ id: routes2.length, owner: "region", endpoints: [a, b], capacity: 1e3, travelDays: 6, type: "road", closedUntil: 0, seasonStart: 0, seasonEnd: 359 });
     const city2 = administrations[0].city;
-    this.#state = { ...NETWORK_COMPATIBILITY, contentHash: getContent(city2).hash, format: "ager-romanus-region", regionVersion: 2, day: 0, paused: true, speed: 1, host: 0, administrations, routes: routes2, contracts: [], nextContract: 0, sharedNeighbors, initialSharedGrain: sharedNeighbors.reduce((n2, x) => n2 + x.grain, 0), freightSpent: 0, conditions: conditionsFor(city2), origin: { seed, slots, options: copy(city2.options), content: getContent(city2) }, journal: [], checkpoints: [] };
+    this.#state = { ...NETWORK_COMPATIBILITY, contentHash: getContent(city2).hash, format: "ager-romanus-region", regionVersion: 2, day: city2.day, paused: true, speed: 1, host: 0, administrations, routes: routes2, contracts: [], nextContract: 0, sharedNeighbors, initialSharedGrain: sharedNeighbors.reduce((n2, x) => n2 + x.grain, 0), freightSpent: 0, conditions: conditionsFor(city2), origin: { seed, slots, options: copy(city2.options), content: getContent(city2) }, journal: [], checkpoints: [] };
     const encoded = { ...this.#state, administrations: administrations.map((a) => ({ ...a, city: { ...a.city, content: void 0 } })) };
     if (Buffer.byteLength(JSON.stringify(encoded)) > 8e6) throw new Error("Initial region exceeds the 8 MB content/state budget; use fewer slots or a smaller local profile");
   }
