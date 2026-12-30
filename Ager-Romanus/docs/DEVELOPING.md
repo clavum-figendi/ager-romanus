@@ -80,11 +80,11 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 What is left, the most worth doing first:
 
-1. **The new sounds want a listener.** The calls and the sounds of work (`src/street-calls.js`) and the music of the plays (`tools/render-stage-music.py`) were measured, and the checks start them, but nobody has listened yet: are they too loud, too frequent, or wrong for the place?
+1. **The new sounds want a listener.** The calls and the sounds of work (`src/street-calls.js`) and the music of the plays (`tools/render-stage-music.py`) were measured, and the checks start them, but nobody has listened yet: are they too loud, too frequent, or wrong for the place? The same goes for the recordings of 6.3.0 (`assets/city/audio/foley-*.ogg`): a vote, a market and a courtyard are now 5 to 8 dB louder than the one crowd that stood for all three.
 2. **The five newest colonies speak English.** Most of what is told in Luna, Copia, Turris Libisonis, Aleria and Buthrotum has no translation; [the guide to the translations](TRANSLATIONS.md) says what else is missing and which drafts read stiffly.
 3. **The stories of a single town.** There are 148 of them. Unlike the callers at your door and the common matters, they still begin with the same scene when they come back after two years. `src/polity/openings.js` takes a second beginning for each.
 4. **Voices.** What people say in the street is written, and only their calls are heard. A few dozen lines spoken in Latin, Greek and Punic by people who can would do more than another recording of a crowd.
-5. **Faces.** Everybody in the streets has one of 14 heads, and there are 22 painted portraits: six for the houses, seven for the kin, five for envoys, four for the rest.
+5. **Faces.** Everybody in the streets has one of 14 heads, and there are 26 painted portraits: six for the houses, seven for the kin, nine for envoys, four for the rest.
 6. **Behind the counters** of the shop-houses there are only five trades: potter, smith, cobbler, carpenter, fuller.
 7. **The ground.** The same five colonies have no measured relief, so their hills are guessed and one test in `tests/relief-contracts.test.js` fails. `python3 tools/colony-relief.py` fetches it; it needs the network.
 8. **Scenes outside the walls** can still stand among hayricks and other wayside things, and the lots of the forum keep their benches when an altar is put up there.

@@ -28,7 +28,7 @@ export async function sitDown({ lore, rivals, faces = 0, w = null, settings = {}
   try {
     ui.innerHTML = `<p class="stage-wait">${e(lore.name)}<small>${e(wait)}</small></p>`; await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30))); scene = await build(canvas, stageQuality(settings), reduced);
   } catch (err) { console.warn(cannotStage, err); layer.close(); return null; }
-  const noise = new StageSound(sound, 'tavern'); noise.open(); scene.onStrike = (what, strength) => strike(noise, what, strength);
+  const noise = new StageSound(sound, 'tavern'); noise.open(['counter']); scene.onStrike = (what, strength) => strike(noise, what, strength);
   ui.innerHTML = `<div class="seats">${rivals.map((r, i) => `<div class="board-side rival" data-seat="${i + 1}">${faceHTML(r.id, r.name)}<div><b>${e(r.name)}</b><small data-count="${i + 1}"></small></div><p class="board-talk" role="status"></p></div>`).join('')}</div>
    <div class="race-tools">${tools}${sceneTool('rules', 'howto', 'Rules')}${sceneTool('view', 'eye', 'Look up', 'aria-pressed="false"')}${sceneTool('pause', 'walk', 'Get up')}</div>
    <div class="board-foot"><div class="board-dice" aria-live="polite"></div><div class="board-line"><p class="board-ask" role="status" aria-live="polite"></p><small class="board-hint"></small></div><div class="board-do"></div><div class="board-side mine"><b>You</b><small data-count="0"></small></div></div>

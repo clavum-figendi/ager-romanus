@@ -156,6 +156,12 @@ export function treeFor(look, draw, extra) {
   for (const [kind,weight] of weights) { left -= weight; if (left < 0) return kind; }
   return 'oak';
 }
-/** The culture of a people on the border, by its name; null for the peoples of Italy, who have the common plate. */
-const CULTURES = [['hellenic', /Greek|Sicyon|Sinopeis|Paphlagon|Heniochi|Corcyraean|Chaonian|Thesprotian/], ['gallic', /Ligurian|Boii|Insubres|Cenomani|Anares|Carni|Volcae|Atacini|Ruteni|Allobroges|Segusiavi|Aedui|Helvetii|Galatae/], ['iberian', /Cessetani|Ilergetes|Lacetani|Turdetani|Lusitani|Bastuli|Baliares/], ['punic', /Numidae|Libyphoenices|Gaetuli|Mauri|Ebusitani/]];
-export const cultureOf = people => CULTURES.find(([, names]) => names.test(people))?.[0] ?? null;
+/**
+ * The culture of a people on the border, by its name and not by the town it lives beside: whose face its envoys have. The Carni were Gauls to the Romans
+ * (“de Galleis Karneis”, the triumph of 115), and Ebusus was a Punic city. Empty for whoever has no face of his own and is shown as the stranger with a letter.
+ */
+const CULTURES = [
+  ['ligurian', /Ligurian/], ['sardinian', /^(?:Balari|Sardi)$/], ['corsican', /^(?:Corsi|Old Alerians|Syrbi|Macrini)$/], ['', /Illyrians|Istri|Iapydes|Pirates|Sextus Pompeius/],
+  ['hellenic', /Greek|Sicyon|Sinopeis|Paphlagon|Heniochi|Corcyraean|Chaonian|Thesprotian/], ['gallic', /Boii|Insubres|Cenomani|Anares|Carni|Volcae|Atacini|Ruteni|Allobroges|Segusiavi|Aedui|Helvetii|Galatae/],
+  ['iberian', /Cessetani|Ilergetes|Lacetani|Turdetani|Lusitani|Bastuli|Baliares/], ['punic', /Numidae|Libyphoenices|Gaetuli|Mauri|Ebusitani/]];
+export const cultureOf = people => CULTURES.find(([, names]) => names.test(people))?.[0] ?? 'italic';

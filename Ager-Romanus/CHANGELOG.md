@@ -1,6 +1,6 @@
 # Ager Romanus · Changelog
 
-## 6.3.0 · One name, one sign
+## 6.4.0 · One name, one sign
 
 Every page, card, plan and scene was opened in nine towns, on a desk, a tablet and a phone, by day and at night, and set beside the others. This release puts right what did not agree. Everything that could be done before can still be done.
 
@@ -105,6 +105,14 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * One card said that men carry the grain of a farm without a road, another that mules do. Mules do.
 * Multiplayer said that a campaign cannot be shared, and now also says what to do instead.
 * The last page of a lesson did not come if another page was open at that moment.
+
+## 6.3.0 · A picture for every beginning
+
+* **Every opening has a painting of its own.** Eighteen of them began under a small plate or under the picture of another opening: Alba Fucens in 303, Cosa in 218, Carthage in 44. Now they show their first days, with stakes, palisades, tents and ruins. So does each of the seven kinds of imagined towns: four had shared one picture, and the others borrowed a drill ground, a theatre and a market.
+* **The embassies are illustrated chapter by chapter:** the quarrel at the bar of the Tiber, three belts on the steps at Alba, the queue before dawn.
+* **Everyday scenes fit the Republic.** Levy, armoury, market day, forum, baths, emporium, amphitheatre, orchard, rent roll, the survey of new land and the canvass had pictures of a later age, so that others were shown in their place. They are painted anew, and the works among them show their picture in the list of buildings and when they are finished.
+* **Envoys have more faces:** Ligurians, Sardinians, Corsicans and the peoples of Italy each have one of their own, wherever you meet them. Pirates and other strangers keep the man with the letter.
+* **Recorded sounds instead of shaped noise:** hooves, wheels and wrecks at the races, shields in the arena, stones on the board, spectators who murmur and cheer. A vote, a market and a courtyard each have a sound of their own and no longer the same crowd.
 
 ## 6.2.1 · The settings keep still
 

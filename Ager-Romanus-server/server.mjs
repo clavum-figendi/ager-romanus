@@ -53846,6 +53846,7 @@ var FOUNDING_SCENARIO = "generated-colony";
 var CHARTERS = Object.freeze({
   citizen: Object.freeze({
     name: "Roman citizen colony",
+    picture: "charter-citizen",
     founds: true,
     land: "italy",
     profile: "citizen-colony",
@@ -53859,6 +53860,7 @@ var CHARTERS = Object.freeze({
   }),
   latin: Object.freeze({
     name: "Latin colony",
+    picture: "charter-latin",
     founds: true,
     land: "italy",
     profile: "latin-colony",
@@ -53872,6 +53874,7 @@ var CHARTERS = Object.freeze({
   }),
   guard: Object.freeze({
     name: "coast guard colony",
+    picture: "charter-guard",
     founds: true,
     land: "italy",
     profile: "citizen-colony",
@@ -53885,7 +53888,7 @@ var CHARTERS = Object.freeze({
   }),
   mature: Object.freeze({
     name: "old citizen colony",
-    picture: "forum",
+    picture: "charter-mature",
     founds: false,
     land: "italy",
     profile: "citizen-colony",
@@ -53899,7 +53902,7 @@ var CHARTERS = Object.freeze({
   }),
   caesarian: Object.freeze({
     name: "colony of veterans",
-    picture: "market-day",
+    picture: "charter-caesarian",
     founds: false,
     land: "italy",
     profile: "citizen-colony",
@@ -53913,8 +53916,8 @@ var CHARTERS = Object.freeze({
   }),
   post: Object.freeze({
     name: "command post in Spain",
+    picture: "charter-post",
     noun: "post",
-    picture: "barracks",
     founds: false,
     land: "spain",
     like: "tarraco",
@@ -53931,8 +53934,8 @@ var CHARTERS = Object.freeze({
   }),
   greek: Object.freeze({
     name: "Greek city of Sicily",
+    picture: "charter-greek",
     noun: "city",
-    picture: "theatre",
     founds: false,
     land: "sicily",
     like: "agyrium",
@@ -71349,7 +71352,7 @@ var LESSONS = deepFreeze2([
     id: "lesson-6",
     seed: 1970197006,
     year: 197,
-    art: "comitium",
+    art: "lesson-6",
     title: "Asking for votes",
     teaches: "Candidates, a canvass, a running mate and the count",
     briefing: [
@@ -85892,7 +85895,7 @@ var river = {
   evidence: "Writing centuries after the 240 BCE opening, Strabo describes silt at the Tiber mouth and small craft unloading ships offshore. We borrow that problem for an earlier settlement. The barges, prices and cargo are invented. No imperial harbour or state grain fleet is assumed.",
   acts: [
     () => scene3(
-      "aquileia-169",
+      "embassy-bar",
       "A sail beyond the shallows",
       "The master sounds the river mouth twice. His hull draws too much water. He will sell us part of his wheat if we get the rest across the bar. On the bank, two boatmen are already fighting over the hire.",
       [
@@ -85902,7 +85905,7 @@ var river = {
       ]
     ),
     ([crew2], { wet }) => scene3(
-      "warehouse",
+      "embassy-sacks",
       "A place to dry the sacks",
       (crew2 === 2 ? "The merchant\u2019s men have put their seals on the first consignment. " : "The first boat noses in. ") + (wet ? "Rain drums on the sacks. A roof will cost extra today." : "The lower seams are dark with bilge water. A porter splits a sack to show you the damp."),
       [
@@ -85912,7 +85915,7 @@ var river = {
       ]
     ),
     ([crew2, store], { supply: supply2 }) => scene3(
-      "market",
+      "embassy-quay",
       "The measure on the quay",
       (store === 3 ? "The master points to green shoots in the open sacks. " : "The master rubs a dry kernel between his teeth. ") + "His measure is a thumb narrower than ours. The crowd wants the two set side by side.",
       [
@@ -85925,7 +85928,7 @@ var river = {
       const load2 = (store === 3 ? 300 : 600) + (measure2 === 1 ? 120 : 0);
       const fee = (crew2 === 2 ? 270 : crew2 === 1 ? 155 : 100) + (measure2 === 3 ? 70 : 0);
       return scene3(
-        "ostia-wartime-218",
+        "embassy-crossing",
         "The last crossing",
         "The master holds out a wax tablet. His wheat is still offshore. " + (storm ? "A squall has stopped the boats. Wait for calmer water or let the ship go." : crew2 === 2 ? "Your creditor has added his fee to the price." : "The last boats are ready. Who takes the cargo?"),
         [
@@ -85956,7 +85959,7 @@ var levy = {
   evidence: "In 209 BCE twelve Latin colonies, including Alba Fucens, pleaded exhaustion. Marcus Sextilius of Fregellae spoke for the eighteen that promised help. In 204 Rome imposed heavier demands on the twelve. You control one imagined district. Its response can diverge from the colony\u2019s recorded position. The numbers, timetable and six-month absence use game rules.",
   acts: [
     (_, { alba }) => scene3(
-      alba ? "alba-fucens-209" : "fregellae-177",
+      alba ? "embassy-belts" : "embassy-ford",
       "The consuls ask again",
       "Another demand for men and money. " + (alba ? "At Alba a father lays three belts on the steps. He has no sons left at home to wear them." : "At the Liris crossing an ox cart waits. The driver has been called up twice. This time his daughter holds the reins."),
       [
@@ -85966,7 +85969,7 @@ var levy = {
       ]
     ),
     ([roll2]) => scene3(
-      "tenant-harvest",
+      "embassy-reap",
       "Whose hands will reap?",
       (roll2 === 2 ? "A large estate claims all its sons are indispensable. " : "The clerk reads out the claims. ") + "A woman steps forward with a sickle. \u201CMy brothers can go. Who will bind the sheaves?\u201D",
       [
@@ -85976,7 +85979,7 @@ var levy = {
       ]
     ),
     ([roll2, fields2], { supply: supply2 }) => scene3(
-      "road",
+      "embassy-baggage",
       "The baggage train",
       (fields2 === 1 ? "The hired hands have freed two carts. " : "A carter says his team is needed in the fields. ") + "The drivers want sound axles and a promise that they will be paid on return.",
       [
@@ -85986,7 +85989,7 @@ var levy = {
       ]
     ),
     ([roll2, fields2, carts], { alba }) => scene3(
-      "levy",
+      "embassy-envoys",
       "What shall the envoys say?",
       (alba ? "Alba\u2019s envoys plead exhaustion." : "Sextilius will speak for those who pledge help.") + " The district clerk leaves a space for your seal. The men standing outside can hear every word.",
       [
@@ -86010,7 +86013,7 @@ var market = {
   evidence: "Cato describes checking an estate\u2019s stores, accounts and labour. Varro discusses keeping grain dry and safe from pests. Both write from the owners\u2019 side. These sources inspire an imagined dispute, not a documented municipal ration system. Practices varied across the Mediterranean.",
   acts: [
     () => scene3(
-      "narbo-45",
+      "embassy-tally",
       "A debt in grain",
       "A tenant brings a split tally stick. The other half is with his landlord, who says the rent was never paid. Grain meant for the stalls is under lock and key.",
       [
@@ -86030,7 +86033,7 @@ var market = {
       ]
     ),
     ([claim, store], { supply: supply2, seller }) => scene3(
-      "housing",
+      "embassy-queue",
       "A queue before dawn",
       (store === 3 ? "Word of spoilage has spread. " : "Flour dust hangs in the doorway. ") + "The dealer demands cash. \u201CIf they take meal on credit, what do I pay the carter?\u201D",
       [
@@ -86040,7 +86043,7 @@ var market = {
       ]
     ),
     ([claim, store, dealer], { supply: supply2 }) => scene3(
-      "market",
+      "embassy-ration",
       "The first measure",
       (dealer === 3 ? "The patron sends his steward to collect the debts. " : "The first buyers arrive before the carts. ") + "The disputed sacks are at the gate. Who will set the terms of sale?",
       [

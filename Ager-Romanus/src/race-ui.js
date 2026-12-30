@@ -84,7 +84,7 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
     }
   }
   if (ride) say('Rein in before the posts. Whip on the straight.', 3);
-  noise.open(); const music = sound?.enterScene?.('race');
+  noise.open(['wheels', 'hoof', 'wreck']); const music = sound?.enterScene?.('race');
   const placed = await new Promise(done => {
     finish = done;
     window.__AGER_RACE__ = { race, scene, held, finish };

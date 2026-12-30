@@ -42,7 +42,7 @@ export function runBattle(w, kind, { renderer, issue, settings, sound, walking, 
     renderer.battlefield?.setWorld(w); look(...fight.foe.from, 13); root.querySelector('button').focus({ preventScroll: true });
   }
   function lead() {
-    fight = make(); speed = 1; session.fight = fight; renderer.battlefield.play(session); noise.open(); sound.cue('alarm'); music = sound.enterScene?.('raid');
+    fight = make(); speed = 1; session.fight = fight; renderer.battlefield.play(session); noise.open(['wreck']); sound.cue('alarm'); music = sound.enterScene?.('raid');
     root.innerHTML = `<header><span class="foe"><b></b> ${KINDS[fight.foe.kind]}</span><i><b></b></i><span class="own"><b></b> of ours</span></header><p class="battle-shout" role="status"></p>
      ${kind === 'stand' ? `<div class="battle-panel"><p class="battle-line">You stand in the line. The orders are not yours.</p>${TOOLS}</div>` : `<div class="battle-panel"><div class="battle-groups" role="group" aria-label="Whom to command"></div><div class="battle-orders">${Object.entries(ORDERS).filter(([id]) => !camp || id !== 'wall').map(([id, name]) => `<button data-order="${id}">${ico(SIGNS[id], 20)}${id === 'forum' && camp ? 'Fall back' : name}</button>`).join('')}</div>
      ${TOOLS}</div>`}`;
