@@ -20,15 +20,17 @@ try {
   // The vote on what you brought stops the days first, with somebody who says how it went.
   const passing = async () => { await open('day'); await click('[data-action="quiet-days"]'); await page.waitForFunction(() => !document.querySelector('#modal-backdrop').hidden || document.querySelector('#answer-card'), null, { timeout: 120000 }); return page.locator('#answer-card').count(); };
   let said = ''; for (let i = 0; i < 6 && !/for, \d+ against/.test(said); i++) { assert.ok(await passing()); said = await page.locator('#answer-card').textContent(); await click('[data-action="answer-close"]'); } assert.match(said, /for, \d+ against/); for (let i = 0; i < 8 && await passing(); i++) await click('[data-action="answer-close"]');
-  assert.match(await title(), /desk|decides|changes|ending/i);
+  assert.match(await title(), /Today|Matters|decides|changes|ending/);
   // Every page of a register keeps the register's tabs: the night watch, the garrison and the timeline stand beside their neighbours.
-  for (const [first, ...rest] of [['posts', 'realm:arms', 'quarter', 'signals'], ['feasts', 'realm:gods'], ['annals', 'chronicle', 'timeline'], ['tenants', 'land']]) {
+  for (const [first, ...rest] of [['realm:arms', 'quarter', 'signals'], ['familia', 'realm:house'], ['estate', 'country', 'almanac', 'tenants', 'land'], ['annals', 'chronicle', 'timeline']]) {
     await open(first); for (const key of [...rest, first]) { await click(`#farm-switch [data-panel="${key}"]`); await page.waitForTimeout(200); assert.equal(await page.locator('#farm-switch [aria-pressed=true]').getAttribute('data-panel'), key); assert.equal(await page.locator('#hub-tabs [aria-selected=true]').count(), 1); }
   }
+  // A page that was joined to another opens the one that took it in.
+  for (const [was, is] of [['posts', 'Garrison & walls'], ['feasts', 'Feasts & vows'], ['economy', 'Accounts & stores'], ['provisions', 'Your estate']]) { await open(was); assert.equal(await title(), is); }
   // The registers: the dilectus, the vote at Rome and the other ledgers, each a tap away, and a link that opens the right one.
   await open('society'); assert.match(await title(), /Civic registers/); assert.match(await body(), /Dilectus/); assert.equal(await page.locator('.ledger-nav button').count(), 5);
   for (const id of ['households', 'land', 'rites', 'letters', 'service']) { await click(`.ledger-nav [data-ledger="${id}"]`); assert.equal(await page.locator('details.governance-section[open]:visible').first().isVisible(), true); }
-  await open('region'); await click('[data-goto-ledger="letters"]'); await page.waitForTimeout(300); assert.match(await page.locator('#modal-body details.governance-section[open] > summary').first().textContent(), /Correspondence/);
+  await open('region'); await click('[data-goto-ledger="letters"]'); await page.waitForTimeout(300); assert.match(await page.locator('#modal-body details.governance-section[open] > summary').first().textContent(), /Letters/);
   await page.setViewportSize({ width: 320, height: 640 });
   for (const key of ['day', 'desk', 'society', 'government', 'faces', 'familia', 'books', 'country', 'journeys']) { await open(key); const [inner, outer] = await page.evaluate(() => { const m = document.querySelector('#modal-body'); return [m.scrollWidth, m.clientWidth]; }); assert.ok(inner <= outer, `${key} fits 320 pixels`); }
   assert.deepEqual(faults, []); console.log('Governed town UI PASS');

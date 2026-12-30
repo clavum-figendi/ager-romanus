@@ -34,6 +34,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 * The title page draws a new seed for each campaign. A browser that is driven by a check (`navigator.webdriver`) keeps the 240 of `index.html`, so that the browser tests see the same world.
 * Same seed, same orders, same history. No clocks, no `Math.random`, no page (`tests/core-purity.test.js`). A draw is named by what it is for, so looking at something never changes what follows.
 * One record for each fact. Pages, map, people and reports read it; none keeps its own.
+* An order is charged to a decree: the one voted for it, then another of its affair, then the running costs (`payers` in `polity/decrees.js`). Only what the player orders on the spot looks further than the first, so that older games replay as they were played.
 * A new order needs an entry in `src/polity/entries.js`, which is what every “?” and “Why?” opens. `npm run validate` asks for it.
 * Nothing here may read `landform.js` or anything that draws.
 * The gladiators’ fight (`pastimes/duel.js`) is a model in steps of a sixtieth: the same seed and the same hands give the same fight. After a change to its numbers run `tests/pastimes.test.js`, which holds the balance.
@@ -41,19 +42,27 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 **The pages**
 
 * A button that cannot be pressed says why and whom to ask: `order` in `polity-ui-kit.js`, or `${shut(w, command)}` from `ask-instead.js`. Never a bare `disabled`.
+* A page asks the rules what somebody may do (`refusal`, `othersToGive`), never the six powers in `w.authority`: in a governed town they say something else. Several ways to do one job are drawn by `ways` in `ask-instead.js`, which says once what shuts them all, who pays and whom to ask.
 * A page speaks in sentences. Under an answer stands only what it asks (`termsOf`): money, goods, the day, a debt, who is against it. How it works, with figures, odds, faces and groups, stands on the card that opens when one points at the answer (`outcomeCard`). `order` does both by itself: a new figure needs a line in `figures` (`outcome.js`) and a sign in `signs.js`, and is then told everywhere. Signs belong on cards, on the map and at the head of a page, not in rows between the words.
 * Whatever can be asked about carries `data-about="kind:id"`, and `about.js` answers. A card may open further cards. In running text names, groups and words of the time are linked by themselves (`about-words.js`). A card that is opened in a dialog lies inside that dialog: what the dialog says of all its buttons, headings or small print must stop short of it, by a child selector or `:where(:not(.about-card *))`.
 * A step of the first days, and a hint, points at something real (`target`) and is done when the town shows it (`done`), never by a press alone. A target in a folded part is unfolded for it.
 * **A beginning is quiet.** Nobody has business with the player in the first days of a campaign, and nothing is offered to be learnt there; what comes first is drawn (`private-matters.js`). `tests/first-days.test.js` holds this for every town.
-* A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`).
+* A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`). `petitionWay` in `petition-ui.js` gives a button the way to a petition, whether it is yours to answer or only to speak to.
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
 * What can be opened can be closed with Escape, and with the Back button of a phone (`back-button.js`). Both ask `stepBack` in `main.js`; a scene that fills the window answers through its key `escape` (`stage/layer.js`), a `<dialog>` is closed by the browser, and what may lie above one, like the cards that explain a word (`about-ui.js`), asks for itself with `onBack`.
 * Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`). An office, a group or a list of names is found in either case and with its holder’s name behind it, so that “the quaestor” needs one message.
+* A page has one name and one sign, whoever opens it: `TOWN_HUBS`, `CIVIC_HUBS` and `LOOSE_PAGES` in `pages.js` are read by the tabs, the title and the finder. A thing on the map has one name and one sign too: `parcel-name.js`, `workIcon`.
+* A link to a page is a button with `data-panel` and the name that `pageTitle` gives it. The style sheet adds the arrow; none is written.
+* A card beside the map has the same parts at every scale: `.portrait`, `.ins-head`, `.facts`, `.ins-actions`, and `.more` for what is folded (`updateInspector` and `showAtlasPlace` in `main.js`, `hinterland-ui.js`).
+* Every heading of a page carries a sign, given by its words in `heading-signs.js` after the page is drawn. A new heading gets a line there.
+* What looks alike does alike, in the town, in the street and in a scene. The colours and shapes are named at the head of `styles.css`: `--do` is an order (`.cta`, `.primary`), `--chosen` whatever has been picked, `--plate-bg` with `--plate-edge` whatever floats over a picture, `--frame` and `--head` a page laid over the game, `--r` the corner of whatever is pressed. `planHead` in `stage-plan.js` makes the head of a plan for a scene. `sceneTool` makes a tool at the edge of one, and the way out of it says “Back to the town”, with the sign `city`.
+* A reason that holds for a whole group is given once, over the group, not under each button.
 * Nothing disappears without a word. What somebody may not do stays in its place, shut, with the reason; a slider or a list goes together with its button. `tests/nothing-vanishes.test.js` compares the pages with `tests/fixtures/controls.json`: write that list anew when something is added or taken away on purpose, and read the diff.
 
 **The picture**
 
 * `renderer.dirty` only when the town itself has changed; `renderer.touch()` for everything else. The other rules are in [RENDERING.md](RENDERING.md).
+* Clothes, tools and vessels belong to the Republic: plain wool with a narrow stripe at most (`stage/sculpt.js`), clay jars rather than casks, hearths rather than chimneys. A painting that shows a later age is set aside in `SCENE_INSTEAD` (`city-sprites.js`) or painted over.
 
 **Texts**
 

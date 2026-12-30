@@ -17,15 +17,17 @@ import { COVERED, streetShape } from './stage/street-shapes.js';
 import { bodyRig, CLIPS } from './stage/creatures.js';
 import { mannersOf, dressFor, headFor } from './local-life.js';
 
-// Wool as it came: greys and browns for those who work; the rest is dressed from the palette of the place.
-const WORK = ['#6e5a44', '#5b5347', '#75644e', '#4f4a40'], ROOM = 24, SEAT = CLIPS.sit(0);
+// Wool as it came off brown and off-white sheep for those who work; the rest is dressed from the palette of the place.
+const WORK = ['#9c7f5c', '#b7a585', '#86694b', '#c6b896'], ROOM = 24, SEAT = CLIPS.sit(0);
 const MEN = { punic: 'punicus', gallic: 'bracatus', iberian: 'sagatus' };
+/** Until this age a man has no beard and the face of a boy. */
+const YOUTH = 20;
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 /** Keep a named person's face, clothes and stature when they leave their house. */
 export function figureStyle(seed, manner, p) {
   const h = hash(`${p.seed ?? seed}/${p.id}`), woman = p.role === 'woman' || p.dress === 'palla' || p.dress === 'workwoman', young = p.role === 'child';
   const kind = young ? 'tunica' : woman ? p.act === 'pray' || p.dress === 'palla' && h % 3 ? 'palla' : 'chiton' : p.dress === 'toga' ? manner.culture === 'hellenic' && h % 2 ? 'himation' : 'toga' : MEN[manner.culture] ?? 'tunica';
-  const head = young ? p.girl ? 'girl' : 'boy' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, p.grey ?? (h >>> 13) % 5 === 0);
+  const head = young ? p.girl ? 'girl' : 'boy' : !woman && p.age < YOUTH ? 'youth' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, p.grey ?? (h >>> 13) % 5 === 0);
   const wear = dressFor(manner, kind, h % 8192);
   if (p.dress === 'work' || p.dress === 'workwoman') wear[0] = WORK[(h >>> 5) % 4];
   wear[2] = PAINTED_HAIR[HEADS[head].look];

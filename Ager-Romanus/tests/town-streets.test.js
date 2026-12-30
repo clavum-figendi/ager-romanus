@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {streetPlan,frontage,STREET_TOLERANCE} from '../src/town-streets.js';
-import {stances,townWalls,wallPieces,townMask,enceinte} from '../src/town-circuit.js';
+import {stances,townWalls,wallPieces,townMask,enceinte,withinWalls} from '../src/town-circuit.js';
 import {roadSegments} from '../src/scene-model.js';
 import {hourly} from '../src/audio.js';
 import {dedication} from '../src/town-fates.js';
@@ -95,7 +95,12 @@ test('every campaign town: streets stay on their parcels, walls run in long stra
       const held = enceinte(map);
       const closed = runs.filter(r => r.closed);
       const inside = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
-      if (closed.length === 1 && runs.length === 1) for (const t of map.tiles) if (held[t.id]) assert.ok(inside(t.x + .5, t.y + .5, closed[0].points), `${scenario}: parcel ${t.x},${t.y} is within the walls`);
+      if (closed.length === 1 && runs.length === 1) {
+        for (const t of map.tiles) if (held[t.id]) assert.ok(inside(t.x + .5, t.y + .5, closed[0].points), `${scenario}: parcel ${t.x},${t.y} is within the walls`);
+        // And what must stand outside, graves above all, stands outside the line of the walls themselves.
+        const within = withinWalls(map), at = (p, d) => within[Math.floor(p.y - Math.sin(p.turn) * d) * map.width + Math.floor(p.x + Math.cos(p.turn) * d)];
+        for (const g of pieces.filter(p => p.kind === 'gate')) assert.deepEqual([at(g, 1), at(g, -1)], [0, 1], `${scenario}: the gate at ${g.x.toFixed(1)},${g.y.toFixed(1)}`);
+      }
     }
     assert.equal(stateHash(w), hash, `${scenario}: drawing reads the map and changes nothing`);
   }

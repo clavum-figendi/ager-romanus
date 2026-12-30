@@ -8,10 +8,11 @@ import { workShape, spar } from './works.js';
 import { waysideDraw } from './wayside.js';
 import { altar, awning, benches, booth, counter, front, meta, platform } from './stage/furnishings.js';
 import { life } from './building-ways.js';
-import { audience, bench, bowl, heap, queue, ring, sack, table } from './scene-kit.js';
+import { audience, bench, bowl, heap, queue, ring, table } from './scene-kit.js';
 import { FEAST_SCENES, FEAST_THINGS } from './scene-feasts.js';
 
 const lie = { grain: 1 }, P = (x, y, z) => new THREE.Vector3(x, y, z);
+const SACKING = ['cream', 'pale', 'mud'];
 const board = (b, x, y, z, w, d, turn, lift = 0) => b.within(x, y, z, turn, v => v.quad([-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, lift, -d / 2], [-w / 2, lift, -d / 2], 'wood', 'oak', lie));
 
 /** Things put up for a day or a season. */
@@ -19,8 +20,8 @@ const THINGS = {
   ...FEAST_THINGS,
   altar, meta, counter, awning(b, s) { const { w = 5, d = 3.4 } = s; awning(w, d, 2.7, s.hues, .3)(b); for (const x of [-1, 1]) for (const z of [-1, 1]) b.post(x * w / 2, 0, z * d / 2, .055, 2.75); }, stage: (b, s) => { platform(1.1, false)(b); front(1.1, s.hues)(b); }, booth: (b, s) => booth(s.hues, Math.floor(s.r(1) * 3))(b),
   stand: (b, s) => benches(10, 5, s.hues)(b),
-  sacks(b, s) { for (let i = 0; i < 14; i++) { const low = i < 9; sack(b, -1.4 + (low ? i % 5 : i - 9) * .66 + s.r(i) * .1 + (low ? 0 : .3), low ? 0 : .5, low ? Math.floor(i / 5) * .62 : .3, i); } },
-  measure(b) { table(b, 0, 0, 1.7); b.turned(-.45, .78, 0, [[.17, 0], [.19, .02], [.19, .27], [.16, .27], [.15, .05]], 'wood', 'pale', 12); b.post(.45, .78, 0, .03, .75, 'marble', 'bronze'); spar(b, [.05, 1.5, 0], [.85, 1.5, 0], .018, 'bronze'); for (const x of [.08, .82]) { spar(b, [x, 1.5, 0], [x, 1.18, 0], .008, 'bronze'); bowl(b, x, 1.1, 0, 'bronze', .13); } sack(b, -1.25, 0, .3); sack(b, -1.3, 0, -.35, 1); heap(b, 1.35, .1, .4, .36, 'gravel', 'straw'); },
+  sacks(b, s) { for (let i = 0; i < 14; i++) { const low = i < 10; b.sack(-1.2 + (low ? i % 5 : i - 9.5) * .58 + s.r(i) * .06, low ? 0 : .42, low ? Math.floor(i / 5) * .56 : .28, SACKING[i % 3]); } },
+  measure(b) { table(b, 0, 0, 1.7); b.turned(-.45, .78, 0, [[.17, 0], [.19, .02], [.19, .27], [.16, .27], [.15, .05]], 'wood', 'pale', 12); b.post(.45, .78, 0, .03, .75, 'marble', 'bronze'); spar(b, [.05, 1.5, 0], [.85, 1.5, 0], .018, 'bronze'); for (const x of [.08, .82]) { spar(b, [x, 1.5, 0], [x, 1.18, 0], .008, 'bronze'); bowl(b, x, 1.1, 0, 'bronze', .13); } b.sack(-1.25, 0, .3); b.sack(-1.3, 0, -.35, 'pale'); heap(b, 1.35, .1, .4, .36, 'gravel', 'straw'); },
   // The census and the tax were taken at a table, by a scribe with tablets, and the coin dropped in a chest.
   table(b, s) { table(b, 0, 0, 2.6, .85, s.cloth ?? 'red'); for (let i = 0; i < 5; i++) b.within(-1 + i * .42, .78, (s.r(i) - .5) * .3, s.r(i + 9), w => w.box(0, 0, 0, .28, .035, .2, 'wood', i % 2 ? 'deep' : 'oak')); for (let i = 0; i < 3; i++) b.turned(.95, .78 + i * .025, -.1 + i * .13, [[.05, 0], [.05, .02 + i * .02], [0, .03 + i * .02]], 'marble', 'bronze', 8); b.box(1.9, 0, -.3, .8, .5, .5, 'wood', 'oak', lie); for (const x of [-.3, 0, .3]) b.box(1.9 + x, 0, -.04, .06, .52, .03, 'marble', 'bronze'); bench(b, -.2, -.85, 1.6); },
   seats(b) { for (let j = 0; j < 3; j++) bench(b, 0, j * 1.1, 3); },
@@ -42,7 +43,7 @@ const THINGS = {
       spar(w, [-.6, .3, .3], [3.4, .5, 5.6], .11, 'pale'); w.within(2.2, .1, 3.2, .4, v => v.quad([-1.6, 0, .8], [1.6, 0, .9], [1.4, .25, -.9], [-1.5, .12, -.8], 'linen', 'cream')); });
     for (let i = 0; i < 9; i++) board(b, (s.r(i + 20) - .5) * 9.5, .05, 2.4 + s.r(i + 30) * 2.4, .28, 1.3 + s.r(i + 40), s.r(i + 50) * 3, .06);
   },
-  jetsam(b, s) { for (let i = 0; i < 11; i++) b.within((s.r(i) - .5) * 4.4, .16, (s.r(i + 20) - .5) * 2.6, s.r(i + 40) * 6, w => { if (i % 3) w.turned(0, 0, 0, [[.05, 0], [.17, .04], [.19, .2], [.13, .3], [0, .32]].map(([r, h]) => [r, h - .14]), 'clay', 'clay', 9); else sack(w, 0, -.12, 0, i); }); for (let i = 0; i < 4; i++) b.jar(-2 + i * .42, 0, 1.7, 1); },
+  jetsam(b, s) { for (let i = 0; i < 11; i++) b.within((s.r(i) - .5) * 4.4, .16, (s.r(i + 20) - .5) * 2.6, s.r(i + 40) * 6, w => { if (i % 3) w.turned(0, 0, 0, [[.05, 0], [.17, .04], [.19, .2], [.13, .3], [0, .32]].map(([r, h]) => [r, h - .14]), 'clay', 'clay', 9); else w.sack(0, -.12, 0, SACKING[i % 9 / 3]); }); for (let i = 0; i < 4; i++) b.jar(-2 + i * .42, 0, 1.7, 1); },
   // The players' trestles, before their cart: Horace remembers Thespis hauling his on waggons (Ars Poetica 275).
   trestle(b, s) { for (let i = 0; i < 9; i++) b.box(-1.9 + i * .475, .95, 0, .46, .06, 2.6, 'wood', i % 2 ? 'pale' : 'oak'); for (const x of [-1.8, 0, 1.8]) for (const z of [-1.1, 1.1]) { spar(b, [x - .25, 0, z], [x + .1, .95, z], .045); spar(b, [x + .25, 0, z], [x - .1, .95, z], .045); } for (const x of [-2, 2]) b.post(x, 0, -1.25, .06, 3.4); b.box(0, 3.3, -1.25, 4.2, .08, .08, 'wood', 'oak', lie); const n = 8; for (let i = 0; i < n; i++) b.quad([-2 + i * .5, 1, -1.2 + (i % 2) * .08], [-1.5 + i * .5, 1, -1.2 + ((i + 1) % 2) * .08], [-1.5 + i * .5, 3.3, -1.22], [-2 + i * .5, 3.3, -1.22], 'linen', s.hues[i % s.hues.length]); for (let i = 0; i < 4; i++) b.box(2.5, i * .24, .5, .5, .24, .35, 'wood', 'oak'); },
   rubble(b, s) { for (let i = 0; i < 26; i++) { const a = s.r(i) * 6.3, r = 2.6 * Math.sqrt(s.r(i + 30)); b.within(Math.sin(a) * r, Math.max(0, .5 - r * .2) * s.r(i + 60), Math.cos(a) * r, s.r(i + 90) * 6, w => w.box(0, 0, 0, .3 + s.r(i + 120) * .55, .16 + s.r(i + 150) * .3, .25 + s.r(i + 180) * .35, i % 4 ? 'rubble' : 'plaster', i % 4 ? 'tufa' : 'white')); } heap(b, 0, 0, 1.9, .7, 'gravel', 'tufa'); for (let i = 0; i < 5; i++) spar(b, [(s.r(i + 200) - .5) * 4, .1, (s.r(i + 210) - .5) * 3], [(s.r(i + 220) - .5) * 4, .5 + s.r(i + 230) * 1.1, (s.r(i + 240) - .5) * 3], .08, 'oak'); for (let i = 0; i < 9; i++) board(b, (s.r(i + 250) - .5) * 5, .06, (s.r(i + 260) - .5) * 4, .35, .5, s.r(i + 270) * 4, .14); },
@@ -203,7 +204,7 @@ export function stageHappening(h, town) {
     r, day: town.day, most: n => Math.max(6, Math.round(n * share)),
     put(name, x, z, turn = 0, style = {}, seed = 0) { const [u, v] = at(x, z), t = tile(u, v); if (t) town.put(name, { hues, ...style }, 1 + (h.seed + seed) % 3, u, ground(u, v) + deck(u, v) * M, v, turn0 + turn, life(h.seed + folk++, 2, 100, .5)); },
     man(x, z, turn, how = {}) { const p = stood(x, z); return p && stand('bystander', p[0], p[1], { face: turn0 + turn, clip: how.clip ?? 'stand', ...how, lift: (how.lift ?? 0) + deck(...p) }); },
-    walk(x, z, u, v, how = {}) { const a = stood(x, z), b = stood(u, v); return a && b && stand('porter', a[0], a[1], { ax: b[0], az: b[1], lift: Math.min(deck(...a), deck(...b)), ...how }); },
+    walk(x, z, u, v, how = {}) { const a = stood(x, z), b = stood(u, v); return a && b && stand('porter', a[0], a[1], { ax: b[0], az: b[1], lift: Math.min(deck(...a), deck(...b)), ...how, leaps: how.leaps?.map(over => (over - x) / (u - x)) }); },
     beast(kind, x, z, turn, pack = false) { const p = stood(x, z); if (!p) return; const a = actor('bystander', p[0], p[1], { ...about, face: turn0 + turn, moving: false, scale: town.figure }); beast(a, kind); if (typeof pack === 'string') { a.decked = pack; part(a, 'foliage', 'leaf', 0, .24, .1, .075, .05, .075).body = true; } else if (pack) for (const s of [-1, 1]) part(a, 'box', 'linen', s * .09, .27, 0, .05, .07, .18); },
     flock(kind, n, x, z, spread) { for (let i = 0; i < Math.ceil(n * share); i++) { const p = stood(x + (r(i + 400) - .5) * 2 * spread, z + (r(i + 420) - .5) * 2 * spread); if (p) beast(actor(kind, p[0], p[1], about), kind); } },
     smoke(x, z, y, puffs = 4) { const [u, v] = at(x, z), a = actor('smoke', u, v, { base: y * M }); for (let i = 0; i < puffs; i++) part(a, 'sphere', 'smoke', 0, i * .13, 0, .05, .045, .05); },

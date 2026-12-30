@@ -37,6 +37,7 @@ try {
   const card = page.locator('#inspector');
   await card.locator('h3', { hasText: 'Moored boat' }).waitFor();
   assert.match(await card.textContent(), /Tied up at\s*River landing/);
+  await page.keyboard.press('Escape'); await card.waitFor({ state: 'hidden' }); await page.mouse.click(u.x, u.y); await card.locator('h3', { hasText: 'Moored boat' }).waitFor(); // Escape closes the card of whoever moves, too
   await card.locator('[data-action="unit-place"]').click();
   await card.locator('h3', { hasText: 'River landing' }).waitFor();
   assert.match(await card.locator('.facts .lead').textContent(), /Boats load and unload/);

@@ -10,14 +10,14 @@ export function validateInformation(w,c){
  const n=w.neighbors.find(n=>n.id===c.neighbor);
  if(!Number.isSafeInteger(c.neighbor)||!n)return fail('NEIGHBOR','Choose an existing neighboring community.');
  if(c.type==='society.negotiate'){
-  if(!w.authority.trade||!w.authority.spend)return fail('AUTHORITY','An official agreement needs trade and spending powers.');
-  if(!['commerce','sanctuary','boundary'].includes(c.policy)||!Number.isSafeInteger(c.amount)||c.amount<20||c.amount>10000)return fail('POLICY','Choose a policy and a whole budget between 20 and 10000.');
-  return w.treasury<c.amount?fail('FUNDS','The agreement exceeds the public budget.'):{ok:true};
+  if(!w.authority.trade||!w.authority.spend)return fail('AUTHORITY','Only an office that may trade and spend for the town can offer this.');
+  if(!['commerce','sanctuary','boundary'].includes(c.policy)||!Number.isSafeInteger(c.amount)||c.amount<20||c.amount>10000)return fail('POLICY','Offer between 20 and 10,000 coins.');
+  return w.treasury<c.amount?fail('FUNDS','The treasury does not hold so much.'):{ok:true};
  }
  if(!['merchant','scout'].includes(c.source)||!['grain','price','population'].includes(c.subject))return fail('INFORMATION','Choose a merchant or scout and a recognized subject.');
- if(w.society.enquiries.length>=32||w.society.enquiries.some(e=>e.neighbor===c.neighbor&&e.subject===c.subject))return fail('PENDING','An enquiry is already pending or the network is at capacity.');
+ if(w.society.enquiries.length>=32||w.society.enquiries.some(e=>e.neighbor===c.neighbor&&e.subject===c.subject))return fail('PENDING','Somebody is already on the way with that question.');
  const payer=w.society.groups.find(g=>g.id===w.society.actors.find(a=>a.id===w.society.player).group),fee=c.source==='merchant'?12:25;
- return payer.wealth<fee?fail('FUNDS','Your family cannot pay the information service.'):{ok:true};
+ return payer.wealth<fee?fail('FUNDS','Your family cannot pay him.'):{ok:true};
 }
 export function executeInformation(w,c,ctx,remember){
  const n=w.neighbors.find(n=>n.id===c.neighbor),s=w.society,r=s.relations.find(r=>r.neighbor===c.neighbor);

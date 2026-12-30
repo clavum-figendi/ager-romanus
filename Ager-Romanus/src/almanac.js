@@ -4,7 +4,7 @@
 // The farmer's year is the engine's: twelve even months by the sun, from the spring. Dates are the civil calendar's
 // (civil-calendar.js), which may run well ahead of it. Quinctilis and Sextilis are the months later named July and August.
 
-import { EVIDENCE_PROFILE, evidenceProfileOf, cropCalendarOf, MEDITERRANEAN_CALENDAR, inCalendarWindow, CALENDAR_SOURCES } from './crop-calendars.js';
+import { EVIDENCE_PROFILE, evidenceProfileOf, cropCalendarOf, cropName, MEDITERRANEAN_CALENDAR, inCalendarWindow, CALENDAR_SOURCES } from './crop-calendars.js';
 import { harvestDayOf } from './living.js';
 import { cityYear, civil, gregorianDate, romanDay, LATIN_MONTHS } from './civil-calendar.js';
 
@@ -35,7 +35,7 @@ export function calendarForWorld(w) {
   const crops = Object.entries(w.content?.crops ?? {}).map(([id, definition]) => {
     const evidence = cropCalendarOf(w, id);
     return {
-      id, label: definition.name, harvestDay: harvestDayOf(w, definition, id),
+      id, label: cropName(definition), harvestDay: harvestDayOf(w, definition, id),
       sowing: evidence ? structuredClone(evidence.sowing) : [],
       harvestWindow: evidence ? [...evidence.harvest] : null,
       sowingNow: Boolean(evidence?.sowing.some(window => inCalendarWindow(day, window))),

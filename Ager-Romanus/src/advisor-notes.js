@@ -22,7 +22,7 @@ function townNotes(w) {
   const add = (tone, icon, title, text, action) => notes.push({ tone, icon, title, text, action });
   if (food.short) add('bad', 'bread', 'Some go hungry', food.text, { panel: 'books', label: 'Accounts & stores' });
   if (chest.low < 0) add('bad', 'coin', 'The chest will not last', `More goes out each month than comes in. At this rate it is empty on ${dayLabel(w, chest.day)}.`, { panel: 'books', label: 'Accounts & stores' });
-  for (const t of talk(w).filter(t => t.value < 60).slice(0, 4)) add(t.value < 35 ? 'bad' : 'warn', 'council', t.name, t.text, { panel: 'government', label: t.purpose ? PURPOSES[t.purpose].name : 'Who decides' });
+  for (const t of talk(w).filter(t => t.value < t.plain).slice(0, 4)) add(t.value < 35 ? 'bad' : 'warn', 'council', t.name, t.text, { panel: 'government', label: t.purpose ? PURPOSES[t.purpose].name : 'Who decides' });
   return ranked(notes);
 }
 /** Notes ranked by urgency (bad, warn, then good), each with an icon, a reading and an action. */

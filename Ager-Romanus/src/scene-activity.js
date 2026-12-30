@@ -55,12 +55,12 @@ function unitInfo(a,world,definitions,picture){
   const rival=canvasser(world);
   return rival?{kind:a.kind,icon:'council',title:rival.name,text:'Asking for votes in the forum.',rows:[['Poll in',(world.society.offices[0].nextElection-world.day)+' days','clepsydra']],audience:'society'}:null;
  }
- if(a.kind==='patrol')return {kind:a.kind,icon:'shield',title:'Fire patrol',rows:[],text:`Watching the houses from the street ${whereabouts(world.map,world.map.tiles[j.path[0]])} to the one ${whereabouts(world.map,world.map.tiles[j.path.at(-1)])}.`};
+ if(a.kind==='patrol')return {kind:a.kind,icon:'firewatch',title:'Fire patrol',rows:[],text:`Watching the houses from the street ${whereabouts(world.map,world.map.tiles[j.path[0]])} to the one ${whereabouts(world.map,world.map.tiles[j.path.at(-1)])}.`};
  if(a.kind==='cart'){
   if(!j.grain)return {kind:'cart',icon:'route',title:'Mule cart',text:work(j.origin)+' to '+work(j.destination)+' · local traffic',rows:[]};
   const step=a.journeyState==='weighing'?'Weighing grain at the granary':a.journeyState==='return'?'Returning empty':a.journeyState==='working'?'Unloading at the oven':a.progress*(j.path.length-1)<j.via?'Taking grain to storage':'Taking grain for milling and baking';
   const place=id=>whereabouts(world.map,world.map.tiles[id]);
-  return {kind:'cart',grain:true,icon:'grain',title:step,progress:a.progress,text:'Illustrated route · the ledger changes only on an actual delivery.',
+  return {kind:'cart',grain:true,icon:'grain',title:step,progress:a.progress,text:'The stores change when the load is delivered.',
    rows:[['1',j.source+(j.origin===undefined?' · town approach':' · '+place(j.origin)),'farm'],['2','Granary · '+place(j.store),'grain'],['3',j.oven+' · '+place(j.destination),'housing']]};
  }
  const roll=world.civic?.roll;
@@ -85,9 +85,9 @@ function unitInfo(a,world,definitions,picture){
   const errand=j?'Walking to '+toward(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'Working on a building site':'Buying provisions';
   const concern=g?.food<98?'There is too little to eat.':g?.debt?'We owe money.':g?.health<80?'Illness is keeping us from work.':world.decisions?.[0]?.title??'No pressing complaint.';
   return {kind:a.kind,icon:'people',title:names[a.seed%names.length],text:errand+'. '+concern,...speech(a,world,a.seed),
-    rows:[['Household',g?.name??'Town residents','housing'],['Portrait','Illustrative, based on group conditions','people']]};
+    rows:[['Household',g?.name??'Town residents','housing']]};
  }
- if(a.kind==='distribution'&&a.order)return {kind:'cart',icon:'grain',title:'Public distribution',tile:a.order.source,rows:[],text:a.order.text+' The cart illustrates the distribution. Households have received their shares.'};
+ if(a.kind==='distribution'&&a.order)return {kind:'cart',icon:'grain',title:'Public distribution',tile:a.order.source,rows:[],text:a.order.text+' The households have their shares.'};
  if(a.kind==='builder'){
   const site=world.map.tiles[a.to.id],b=site?.building;
   if(!b||b.progress===100)return null;
@@ -103,17 +103,17 @@ function unitInfo(a,world,definitions,picture){
  if(a.kind==='sheep'||a.kind==='cattle'){const h=(world.herds||[]).find(h=>h.species===a.kind),g=world.logistics?.grazing?.find(g=>world.herds?.[g.herd]?.species===a.kind);
   return {kind:'herd',icon:'pasture',title:a.kind==='sheep'?'Flock of sheep':'Herd of cattle',rows:[['Animals in the herd',h?String(h.count):'—','pasture'],['Pasture grass',g?`${g.grass}%`:'—','farm'],['Disease',g?.disease?'Present':'None','health']],text:a.kind==='sheep'?'Privately owned sheep give wool and meat to their owners’ estates.':'Plough oxen and cattle. Twenty or more healthy beasts make ploughing faster at harvest.'};}
  if(a.kind==='yard'||a.kind==='hen')return {kind:'herd',icon:'pasture',...YARD_FOLK[a.keeps??'hen']};
- if(a.trav){const t=a.trav,place=placeName(world,t.to);return {kind:'traveller',icon:t.kind==='envoy'?'route':t.kind==='soldiers'?'tower':'cattle',title:t.label,
+ if(a.trav){const t=a.trav,place=placeName(world,t.to);return {kind:'traveller',icon:t.kind==='envoy'?'letter':t.kind==='soldiers'?'military':'caravan',title:t.label,
   rows:[[t.out?'Bound for':'Coming home from',place,'route'],[t.out?'Back in':'Home in',`${Math.max(0,t.left)} day${t.left===1?'':'s'}`,'clepsydra'],...(t.good?[['Carrying',`${t.quantity} ${commodity(t.good)}`,'coin']]:[])],
   text:t.kind==='voters'?'Citizens travel to Rome to vote in the assembly.':t.kind==='funeral'?'The house carries its dead out to the tombs along the road beyond the walls, the masks of the ancestors worn by men walking before the bier.':t.kind==='wedding'?'Torches, flute players and the bride’s friends lead her through the streets to her new house.':t.kind==='envoy'?'The town’s messengers ride with letters and gifts. What they bring back is read out in the council.':t.kind==='soldiers'?'Men of the town called to serve with Rome’s legions. Their fields wait for them and their families do the work.':'Pack mules with the town’s goods. The price is settled at the market and the return cargo comes back with them.'};}
  const m=a.military?picture:null,days=n=>n?`${n} day${n>1?'s':''}`:'today';
- if(m&&a.kind==='guard')return {kind:'soldier',icon:'tower',title:'Sentry',tile:a.tile,rows:[['Garrison',`${m.garrison} men`,'people'],['Rations',`${Math.ceil(m.garrison/2)} grain a month`,'grain']],text:m.garrison?'A man of the garrison on watch. Soldiers under arms do no farm work and eat from the public granary.':'A watchman of the town militia, who stands his turn and goes home to his field.'};
- if(m&&a.kind==='drill')return {kind:'soldier',icon:'tower',title:'The dilectus at drill',rows:[['Called out','Half the working men','people'],['Adds to defence','60','tower']],text:'A tumultus: every man who can carry a spear drills in the forum until the danger passes. The fields wait.'};
- if(m&&a.kind==='column')return {kind:'soldier',icon:'tower',title:'The column on the road',rows:[['Men under arms',String(m.garrison),'people']],text:'The town’s own raid: men of the garrison on the road to or from the hills.'};
- if(m?.band&&(a.kind==='band'||a.kind==='raidship'||a.kind==='fighter')){const b=m.band;return {kind:'enemy',icon:'tower',title:a.kind==='fighter'?'Skirmish outside the town':b.name,progress:b.progress,
+ if(m&&a.kind==='guard')return {kind:'soldier',icon:'military',title:'Sentry',tile:a.tile,rows:[['Garrison',`${m.garrison} men`,'people'],['Rations',`${Math.ceil(m.garrison/2)} grain a month`,'grain']],text:m.garrison?'A man of the garrison on watch. Soldiers under arms do no farm work and eat from the public granary.':'A watchman of the town militia, who stands his turn and goes home to his field.'};
+ if(m&&a.kind==='drill')return {kind:'soldier',icon:'tumultus',title:'The dilectus at drill',rows:[['Called out','Half the working men','people'],['Adds to defence','60','tower']],text:'A tumultus: every man who can carry a spear drills in the forum until the danger passes. The fields wait.'};
+ if(m&&a.kind==='column')return {kind:'soldier',icon:'military',title:'The column on the road',rows:[['Men under arms',String(m.garrison),'people']],text:'The town’s own raid: men of the garrison on the road to or from the hills.'};
+ if(m?.band&&(a.kind==='band'||a.kind==='raidship'||a.kind==='fighter')){const b=m.band;return {kind:'enemy',icon:'arms',title:a.kind==='fighter'?'Skirmish outside the town':b.name,progress:b.progress,
   rows:[['Their strength',String(b.strength),'people'],['The town’s defence',String(b.defence),'tower'],[b.phase==='fight'?'Decided in':'Reach the town in',days(b.days),'clepsydra']],
   text:b.phase==='camp'?'Scouts report them camped at the edge of the territory. There is still time to muster, pay them off or call for help.':b.phase==='march'?'They are on the move towards the farms. What stands ready when they arrive decides the day.':b.phase==='parley'?'Paid their price, they wait for it to be counted out.':b.defenders?'Each figure stands for a share of the line. Spent groups withdraw; only the final report counts lives lost.':b.prepared==='shelter'?'The gates are shut. Families and herds are inside; the empty farms are theirs to burn.':'Nobody stands in their way.'};}
- if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'tower',title:f.title,rows:[['Seen for',days(f.days),'clepsydra']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
+ if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'arms',title:f.title,rows:[['Seen for',days(f.days),'clepsydra']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
  return null;
 }
 /** What is said of the animals about the yards. */
@@ -599,8 +599,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    }
    else if(a.kind==='shopper'){x+=Math.sin(time*.3+a.seed)*.06;z+=Math.cos(time*.27+a.seed)*.06;heading=a.heading+Math.sin(time*.5+a.seed)*.5;y=ground(x,z);}
    else if(a.kind==='guard'||a.kind==='porter'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z)+(a.lift??0)*.1;
-    // Over three fires or hides, the middle one half-way along (scene-feasts.js).
-    if(a.leaps&&Math.abs(k-.49)<.3)y+=Math.max(0,Math.cos((k-.49)/.225*2*Math.PI))*.05;}
+    // Over a fire or a greased hide with a leap: `leaps` says at which parts of the way.
+    for(const at of a.leaps??[])y+=Math.max(0,1-((k-at)/.06)**2)*.05;}
    else if(a.kind==='bystander'){heading=a.face+Math.sin(time*.35+a.seed)*.1;y=ground(x,z)+(a.lift??0)*.1;}
    else if(a.kind==='racer'){const t=time*a.pace+a.start;[x,z]=a.lane(t);heading=a.bend(t);a.moving=true;y=ground(x,z)+.01;}
    else if(a.kind==='drill'){const k=Math.sin(time*.5);x+=k*.3;heading=Math.cos(time*.5)>0?Math.PI/2:-Math.PI/2;a.moving=true;bob=Math.abs(Math.sin(time*7))*.006;y=ground(x,z);}

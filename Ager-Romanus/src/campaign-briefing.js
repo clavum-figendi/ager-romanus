@@ -41,12 +41,12 @@ export function campaignBriefing(w){
 /** The page before the first day. */
 export function showCampaignBriefing(w,{stakes=[],onEnter,story,onStory,onTour,paint}={}){
  installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing arrival';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
- const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title.replace(/,? *\d+ BCE$/, '');
+ const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title.replace(/(,| ·)? *\d+ BCE$/, '');
  // SVG comes only from project-authored geometry, never content-pack HTML.
  const figure=document.createElement('div');figure.className='briefing-art'+(!brief.plate&&w.geography?.placeId==='ostia'?' harbour':'');if(brief.plate){const img=document.createElement('img');img.src=brief.plate;img.alt='';figure.append(img);}else figure.innerHTML=brief.illustration;
  const office=document.createElement('p');office.className='briefing-office';office.textContent=w.constitution?roleOf(w):brief.office;
  const cards=document.createElement('div');cards.className='briefing-cards';for(const g of brief.goals){const card=document.createElement('div');card.className='briefing-goal';const icon=document.createElement('span');icon.innerHTML=ico(g.icon,30);const t=document.createElement('strong');t.textContent=g.title;const p=document.createElement('p');p.textContent=g.text;if(g.points){const b=document.createElement('b');b.className='briefing-points';b.textContent='●'.repeat(g.points)+' dignitas';card.append(icon,t,p,b);}else card.append(icon,t,p);cards.append(card);}
- const button=document.createElement('button');button.innerHTML=ico('laurel',24);button.append(`Enter ${brief.town}`);button.className='cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.
+ const button=document.createElement('button');button.innerHTML=ico('door',24);button.append(`Enter ${brief.town}`);button.className='cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.
  const leave=()=>{if(dialog.open)dialog.close();if(dialog.isConnected){dialog.remove();document.querySelector('#world')?.focus({preventScroll:true});}};
  button.addEventListener('click',()=>{leave();onEnter?.();});
  const risk=document.createElement('div');risk.className='briefing-stakes';const [first,...rest]=[...stakes,w.constitution?'':districtNote(w)].filter(Boolean),told=(line,to)=>{const p=document.createElement('p');p.textContent=line;to.append(p);};if(first)told(first,risk);
@@ -92,7 +92,7 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,story,onStory,onTour,p
  if(rests)year.insertAdjacentHTML('beforeend',disc(imagined(w.options)?'invented':'partly',rests));
  const tale=story&&onStory&&document.createElement('button');
  if(tale){
-  tale.className='cta tale';
+  tale.className='cta-quiet tale';
   tale.innerHTML=ico('petition',24);
   tale.append('Play story · '+story);
   tale.onclick=()=>{leave();onStory();};

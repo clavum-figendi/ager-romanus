@@ -22,6 +22,7 @@ import { aimsFor } from './polity/aims.js';
 import { traceOf } from './traces.js';
 import { SURE, basis, disc, dot } from './surety.js';
 import { personMark } from './recorded.js';
+import { titleOf } from './pages.js';
 
 // ── The pieces of a card ──
 /** A thing that can be opened: its sign and its short name. */
@@ -34,7 +35,7 @@ const lines = list => { const kept = list.filter(Boolean); return kept.length ? 
 const tags = list => list.length ? `<div class="tags">${list.join('')}</div>` : '';
 /** From enemy to friend, with where somebody stands on it. */
 const scale = (value, low, high, label) => `<div class="about-scale" role="img" aria-label="${e(label)}"><i style="--at:${Math.round((value - low) * 100 / (high - low))}%" class="${value * 3 > high ? 'good' : value * 3 < low ? 'bad' : ''}"></i></div>`;
-const go = (panel, label) => panel ? `<button type="button" class="about-go" data-panel="${e(panel)}">${e(label)}${ico('forward', 16)}</button>` : '';
+const go = panel => panel ? `<button type="button" class="about-go" data-panel="${e(panel)}">${e(titleOf(panel, true))}${ico('forward', 16)}</button>` : '';
 const head = (picture, title, kicker, right = '', plain = false) => `<header>${picture}<div><strong${plain ? ' translate="no"' : ''}>${e(title)}</strong>${kicker ? `<small>${kicker}</small>` : ''}</div>${right}</header>`;
 
 // ── People ──
@@ -59,7 +60,7 @@ function person(w, id) {
       p.condition !== 'freeborn' && line('pileus', `<span>${upper(p.condition)}</span>`),
       !own && line('ring', `<span>${upper(standingWord(p.standing))}</span>`),
       p.where !== 'town' && line('walk', `<span>${p.where === 'country' ? 'Lives in the country' : p.where === 'army' ? 'Is with the army' : 'Is away'}</span>`),
-    ])}<footer>${go('faces', 'Faces').replace('data-panel', `data-face-page="${e(id)}" data-panel`)}</footer>`;
+    ])}<footer>${go('faces').replace('data-panel', `data-face-page="${e(id)}" data-panel`)}</footer>`;
 }
 
 // ── Groups ──
@@ -74,36 +75,38 @@ export function groupsOf(w) {
     return { id, known: all.length, council: all.filter(p => p.roles.includes('council')).length, brokers: all.filter(p => p.roles.includes('broker')).length, feeling: Math.round(all.reduce((n, p) => n + tie(p, HOUSE), 0) / all.length), speak, near: others.filter(o => o.n >= 25).slice(0, 2).map(o => o.id), far: others.filter(o => o.n <= -25).reverse().slice(0, 2).map(o => o.id) };
   }).sort((a, b) => b.council * 2 + b.brokers * 3 - a.council * 2 - a.brokers * 3 || a.id.localeCompare(b.id));
 }
+/** What a group weighs where things are decided. */
+export const weighs = (w, x) => [x.council ? tally(x.council, notables(w)[1]) : inCouncil(w) && 'No seat in the council', x.brokers && `${tally(x.brokers, 'people')} who bring others to the vote`].filter(Boolean).join(' · ');
 /** What a group would like to see decreed, and what it would not. */
 export const wishes = (id, side, k = 4) => Object.entries(PURPOSES).filter(([, p]) => (p.wanted[id] ?? 0) * side >= LIKED).sort((a, b) => ((b[1].wanted[id] ?? 0) - (a[1].wanted[id] ?? 0)) * side || a[0].localeCompare(b[0])).slice(0, k).map(([p]) => p);
 function group(w, id) {
   const g = GROUPS[id], x = groupsOf(w).find(x => x.id === id); if (!g) return ''; if (!x) return `${head(ico(g.icon, 44), g.short, '')}<p>Nobody here speaks for them.</p>`;
-  return `${head(ico(g.icon, 44), g.short, `${tally(x.council, notables(w)[1])} · ${tally(x.brokers, 'people')} who bring others to the vote`)}
+  return `${head(ico(g.icon, 44), g.short, weighs(w, x))}
     <div class="about-tie">${scale(x.feeling, -60, 60, feeling(x.feeling))}<p><b>Towards your house: ${feeling(x.feeling)}</b></p></div>
     ${lines([line('people', `<span>They listen to</span> ${tags(x.speak.slice(0, 3).map(p => personTag(w, p.id)))}`), line('uti', `<span>They would like</span> ${tags(wishes(id, 1).map(p => purposeTag(p, 'up')))}`), line('antiquo', `<span>They are against</span> ${tags(wishes(id, -1).map(p => purposeTag(p, 'down'))) || '<small>nothing in particular</small>'}`),
-      x.near.length && line('clasp', `<span>Often of one mind with</span> ${tags(x.near.map(k => groupTag(k)))}`), x.far.length && line('council', `<span>Often against</span> ${tags(x.far.map(k => groupTag(k)))}`)])}<footer>${go('groups', 'All the groups')}</footer>`;
+      x.near.length && line('clasp', `<span>Often of one mind with</span> ${tags(x.near.map(k => groupTag(k)))}`), x.far.length && line('council', `<span>Often against</span> ${tags(x.far.map(k => groupTag(k)))}`)])}<footer>${go('groups')}</footer>`;
 }
 
 // ── Stores and money ──
 const signed = q => `${q < 0 ? '−' : '+'}${n(Math.abs(q))}`;
 const RES = Object.freeze({
-  chest: w => { const list = income(w), up = monthlyUpkeep(w), sum = list.reduce((t, x) => t + x.coins, 0) - up; return { value: w.treasury, unit: 'coins', what: 'The town’s money. It is paid out only under a decree.', rows: [...list.map(x => [x.name, x.coins]), ['Repairs and wages', -up]], sum: ['In a month', sum], more: ['rents', 'measures', 'levy'], panel: ['books', 'The books'] }; },
-  store: w => { const g = w.stats.grainLedger ?? {}; return { value: w.grain, unit: 'measures', what: 'The town’s own grain, under seal. Households buy their bread at the market; the store is opened by a decree.', rows: [g.imports && ['Bought and landed', g.imports], g.aid && ['Handed out', -g.aid]].filter(Boolean), more: ['stock', 'purchase', 'dealers'], also: 'unit:measure', panel: ['books', 'The books'] }; },
-  purse: w => { const p = familyOf(w); return { value: p.wealth, unit: 'coins', what: 'The money of your own house. It pays for gifts, journeys, your fields, and whatever the town will not pay for.', rows: [p.debt && ['Owed', -p.debt]].filter(Boolean), how: 'Your crops, rents, shops and voyages fill it.', panel: ['estate', 'Your estate'] }; },
-  timber: w => ({ value: w.timber, unit: 'loads', what: 'Timber in the public yard, for works and for householders who build.', rows: [], more: ['yards'], panel: ['resources', 'Works & trades'] }), stone: w => ({ value: w.stone, unit: 'loads', what: 'Stone in the public yard, for works and for householders who build.', rows: [], more: ['yards'], panel: ['resources', 'Works & trades'] }),
-  people: w => ({ value: w.population, unit: 'people', what: 'Those who live inside the walls.', rows: [], more: ['plots', 'settlers', 'water'], panel: ['people', 'Households'] }), labour: w => ({ value: w.constitution.labourDays, unit: 'days', what: 'Days of work that citizens owe the town. They stand in for hired hands on public works.', rows: [], panel: ['government', 'Who decides'] }),
+  chest: w => { const list = income(w), up = monthlyUpkeep(w), sum = list.reduce((t, x) => t + x.coins, 0) - up; return { value: w.treasury, unit: 'coins', what: 'The town’s money. It is paid out only under a decree.', rows: [...list.map(x => [x.name, x.coins]), ['Repairs and wages', -up]], sum: ['In a month', sum], more: ['rents', 'measures', 'levy'], panel: 'books' }; },
+  store: w => { const g = w.stats.grainLedger ?? {}; return { value: w.grain, unit: 'measures', what: 'The town’s own grain, under seal. Households buy their bread at the market; the store is opened by a decree.', rows: [g.imports && ['Bought and landed', g.imports], g.aid && ['Handed out', -g.aid]].filter(Boolean), more: ['stock', 'purchase', 'dealers'], also: 'unit:measure', panel: 'books' }; },
+  purse: w => { const p = familyOf(w); return { value: p.wealth, unit: 'coins', what: 'The money of your own house. It pays for gifts, journeys, your fields, and whatever the town will not pay for.', rows: [p.debt && ['Owed', -p.debt]].filter(Boolean), how: 'Your crops, rents, shops and voyages fill it.', panel: 'estate' }; },
+  timber: w => ({ value: w.timber, unit: 'loads', what: 'Timber in the public yard, for works and for householders who build.', rows: [], more: ['yards'], panel: 'resources' }), stone: w => ({ value: w.stone, unit: 'loads', what: 'Stone in the public yard, for works and for householders who build.', rows: [], more: ['yards'], panel: 'resources' }),
+  people: w => ({ value: w.population, unit: 'people', what: 'Those who live inside the walls.', rows: [], more: ['plots', 'settlers', 'water'], panel: 'people' }), labour: w => ({ value: w.constitution.labourDays, unit: 'days', what: 'Days of work that citizens owe the town. They stand in for hired hands on public works.', rows: [], panel: 'government' }),
 });
 function res(w, id) {
   const r = RES[id]?.(w); if (!r) return ''; const s = SIGNS[id];
   return `${head(ico(s.icon, 44), s.name, '', `<b class="about-value">${n(r.value)}</b>`)}<p>${r.what}</p>${r.rows.length ? `<table class="about-table"><tbody>${r.rows.map(([k, v]) => `<tr><td>${e(k)}</td><td class="${v < 0 ? 'down' : 'up'}">${signed(v)}</td></tr>`).join('')}${r.sum ? `<tr class="sum"><th>${r.sum[0]}</th><td class="${r.sum[1] < 0 ? 'down' : 'up'}">${signed(r.sum[1])}</td></tr>` : ''}</tbody></table>` : ''}
-    ${lines([r.how && line('plus', `<span>${r.how}</span>`), r.more && line('plus', `<span>What brings more</span> ${tags(r.more.map(p => purposeTag(p)))}`), r.also && line('modius', link(r.also, '<span>How much is a measure?</span>'))])}<footer>${go(...r.panel)}</footer>`;
+    ${lines([r.how && line('plus', `<span>${r.how}</span>`), r.more && line('plus', `<span>What brings more</span> ${tags(r.more.map(p => purposeTag(p)))}`), r.also && line('modius', link(r.also, '<span>How much is a measure?</span>'))])}<footer>${go(r.panel)}</footer>`;
 }
 
 // ── Good turns ──
 function turn(w, side) {
   const me = you(w), list = debtsOf(w, me).filter(o => side === 'owe' ? o.debtor === me : o.creditor === me);
   return `${head(ico('clasp', 44), 'A good turn', side === 'owe' ? 'owed by you' : 'owed to you')}<p>${side === 'owe' ? `Somebody has done something for you. When he brings something of his own before ${e(assembled(w))}, you speak for it. Then you are quits.` : `Somebody is in your debt. You can call it in once: for his voice in ${e(assembled(w))}, or for the men he brings to a vote.`}</p>
-    ${lines([side === 'owe' ? line('uti', '<span>Speak for him: you are quits, and your name gains</span>') : line('uti', '<span>His voice, once, when you ask for it</span>'), side === 'owe' ? line('antiquo', '<span>Say nothing, or speak against him: he remembers it, and tells others</span>') : line('clepsydra', '<span>It does not run out by itself</span>'), list.length ? line('people', tags(list.slice(0, 8).map(o => personTag(w, side === 'owe' ? o.creditor : o.debtor)))) : line('people', `<small>${side === 'owe' ? 'You owe nobody anything.' : 'Nobody owes you anything.'}</small>`)])}<footer>${go('faces', 'Faces')}</footer>`;
+    ${lines([side === 'owe' ? line('uti', '<span>Speak for him: you are quits, and your name gains</span>') : line('uti', '<span>His voice, once, when you ask for it</span>'), side === 'owe' ? line('antiquo', '<span>Say nothing, or speak against him: he remembers it, and tells others</span>') : line('clepsydra', '<span>It does not run out by itself</span>'), list.length ? line('people', tags(list.slice(0, 8).map(o => personTag(w, side === 'owe' ? o.creditor : o.debtor)))) : line('people', `<small>${side === 'owe' ? 'You owe nobody anything.' : 'Nobody owes you anything.'}</small>`)])}<footer>${go('faces')}</footer>`;
 }
 
 // ── Measures ──
@@ -118,11 +121,11 @@ const unit = (w, id) => { const u = UNIT[id]; if (!u) return ''; const [icon, na
 function time(w) {
   const mine = w.agenda.filter(a => a.person === you(w) && a.day === w.day);
   return `${head(ico('clepsydra', 44), 'The parts of the day', 'today')}<ol class="about-parts">${PARTS.map((name, i) => { const a = mine.some(x => x.part <= i && i < x.part + x.parts); return `<li class="${a ? 'taken' : 'free'}"><i></i><span>${name}</span></li>`; }).join('')}</ol>
-    ${lines([line('petition', '<span>One: a word, a proposal, an answer</span>'), line('eye', '<span>Two: to go and see</span>'), line('walk', '<span>Three or four: a ride to the far farms</span>'), line('dawn', '<span>When the day is full, it is done on the next that has room</span>')])}<footer>${go('day', 'The day')}</footer>`;
+    ${lines([line('petition', '<span>One: a word, a proposal, an answer</span>'), line('eye', '<span>Two: to go and see</span>'), line('walk', '<span>Three or four: a ride to the far farms</span>'), line('dawn', '<span>When the day is full, it is done on the next that has room</span>')])}<footer>${go('day')}</footer>`;
 }
 
 // ── How firmly something is known ──
-const sure = id => { const s = SURE[id]; return s ? `${head(dot(id, 'big'), s[0], '')}<p>${s[1]}</p><ul class="sure-key">${Object.entries(SURE).map(([k, [name]]) => `<li class="${k === id ? 'now' : ''}">${dot(k)} ${name}</li>`).join('')}</ul><footer>${go('history', 'The Compendium')}</footer>` : ''; };
+const sure = id => { const s = SURE[id]; return s ? `${head(dot(id, 'big'), s[0], '')}<p>${s[1]}</p><ul class="sure-key">${Object.entries(SURE).map(([k, [name]]) => `<li class="${k === id ? 'now' : ''}">${dot(k)} ${name}</li>`).join('')}</ul><footer>${go('history')}</footer>` : ''; };
 
 // ── Everything else has an entry ──
 /** The sign at the head of a card that is told by an entry. */
@@ -138,7 +141,7 @@ function measured(w, key) {
 function told(w, ref) {
   const x = entry(w, ref); if (!x) return ''; const [kind, key] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)], holders = kind === 'office' ? holdersOf(w, key) : [], a = kind === 'affair' ? affairs(w)[key] : null, step = (icon, label, ids) => ids.length ? line(icon, `<span>${label}</span> ${tags(ids.map(id => link(`${isOffice(w, id) ? 'office' : 'body'}:${id}`, `<span>${e(titleIn(w, id))}</span>`)))}`) : '';
   return `${head(ico(ENTRY_SIGN[kind]?.(key) ?? 'info', 44), x.title, '', x.evidence ? mark(x.evidence, w) : basis(x.source))}${kind === 'bar' ? measured(w, key) : ''}<p>${e(x.what)}</p>${kind === 'decree' ? sides(w, key) : a?.decide.length ? lines([step('petition', 'Brings it', a.propose), step('uti', 'Must agree', a.decide), step('tools', 'Carries it out', a.carryOut), step('antiquo', 'May forbid it', a.block)]) : x.why ? `<p><b>For you.</b> ${e(x.why)}</p>` : ''}
-    ${holders.length ? tags(holders.map(h => personTag(w, h.holder))) : ''}${x.moves && !a ? `<p><b>What moves it.</b> ${e(x.moves)}</p>` : ''}${x.evidence && x.source ? `<p class="fine-print">${e(x.source)}</p>` : ''}${x.go ? `<footer>${go(x.go, x.label)}</footer>` : ''}`;
+    ${holders.length ? tags(holders.map(h => personTag(w, h.holder))) : ''}${x.moves && !a ? `<p><b>What moves it.</b> ${e(x.moves)}</p>` : ''}${x.evidence && x.source ? `<p class="fine-print">${e(x.source)}</p>` : ''}${x.go ? `<footer>${go(x.go)}</footer>` : ''}`;
 }
 
 /** What a scene of its own rests on, how firmly and on which sources, and by what rule it is played. */
@@ -154,7 +157,7 @@ export function helpTag(w, ref, bare = false) {
 }
 /** How far one has come with an aim: a bar with the figure and the goal. */
 export function aimBar(w, g) { const now = g.today(w), all = g.goal, early = w.day < g.from; return `<span class="aim-bar${early ? ' later' : now >= all ? ' full' : ''}"><i style="width:${Math.min(100, Math.round(now * 100 / all))}%"></i><b>${n(now)} / ${n(all)}</b></span>${early ? `<small class="aim-when">counts from ${date(w, g.from)}</small>` : ''}`; }
-function aim(w, id) { const g = aimsFor(w).goals.find(g => g.id === id), x = AIMS[id]; return g ? `${head(ico(x.icon, 44), x.title, 'one of your aims')}<p>${e(g.text)}.</p>${aimBar(w, g)}${lines([line('milestone', `<span>What brings you nearer</span> ${tags(x.helps.map(r => helpTag(w, r)))}`)])}<footer>${go('goals', 'All your aims')}</footer>` : ''; }
+function aim(w, id) { const g = aimsFor(w).goals.find(g => g.id === id), x = AIMS[id]; return g ? `${head(ico(x.icon, 44), x.title, 'one of your aims')}<p>${e(g.text)}.</p>${aimBar(w, g)}${lines([line('milestone', `<span>What brings you nearer</span> ${tags(x.helps.map(r => helpTag(w, r)))}`)])}<footer>${go('goals')}</footer>` : ''; }
 /** The sign of whatever a reference names. */
 export const signOfRef = ref => { const i = ref.indexOf(':'); return ENTRY_SIGN[ref.slice(0, i)]?.(ref.slice(i + 1)); };
 /** The sign of something that you did (traces.js). */
@@ -162,7 +165,7 @@ export const traceIcon = t => t.kind === 'work' ? 'tools' : t.kind === 'decree' 
 /** What you did somewhere, and who has not forgotten it. */
 function trace(w, id) {
   const t = traceOf(w, id); if (!t) return ''; const c = t.at.case && w.desk.cases.find(c => c.id === t.at.case);
-  return `${head(ico(traceIcon(t), 44), t.title, `${date(w, t.day)}`)}<p><b>${e(t.text)}.</b></p>${lines([...t.people.map(id => { const r = reasonsFor(w, id, t.day)[0], p = personOf(w, id); return line('people', `${personTag(w, id)} <small>${feeling(tie(p, HOUSE))}</small>${r ? ` <small class="${r.n > 0 ? 'up' : 'down'}">${e(upper(r.why))}</small>` : ''}`); }), c && w.constitution.answers.filter(a => a.mine && a.title === t.title).slice(-1).map(a => a.heard ? line('ring', `<span>${e(a.heard)}</span>`) : '').join('')].filter(Boolean))}<footer>${t.at.neighbor === undefined ? `<button type="button" class="about-go" data-trace="${e(t.id)}">Show it on the map${ico('target', 16)}</button>` : ''}</footer>`;
+  return `${head(ico(traceIcon(t), 44), t.title, `${date(w, t.day)}`)}<p><b>${e(t.text)}.</b></p>${lines([...t.people.map(id => { const r = reasonsFor(w, id, t.day)[0], p = personOf(w, id); return line('people', `${personTag(w, id)} <small>${feeling(tie(p, HOUSE))}</small>${r ? ` <small class="${r.n > 0 ? 'up' : 'down'}">${e(upper(r.why))}</small>` : ''}`); }), c && w.constitution.answers.filter(a => a.mine && a.title === t.title).slice(-1).map(a => a.heard ? line('ring', `<span>${e(a.heard)}</span>`) : '').join('')].filter(Boolean))}<footer>${t.at.neighbor === undefined ? `<button type="button" class="about-go" data-trace="${e(t.id)}">Show on the map${ico('region', 16)}</button>` : ''}</footer>`;
 }
 const MADE = { aim, trace, case: rests, person, group, res, turn, unit, time, sure: (w, id) => sure(id), trait: (w, id) => TRAIT[id] ? `${head(ico(TRAIT_SIGN[id], 44), upper(id), 'a character')}<p>${TRAIT[id]}</p>` : '' };
 /** The card behind a reference as HTML, or an empty string where there is nothing to say. */

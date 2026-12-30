@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { languages, languageOptions } from '../src/languages.js';
 import { CHAPTERS } from '../src/hints.js';
 import { STATIONS, tapsOf } from '../src/first-days.js';
@@ -140,9 +141,9 @@ test('a Roman date stays as it was written wherever it stands, and all that is s
 test('what stands before a slot joins with what fills it, and a figure keeps the thing it counts', async () => {
   const said = { fr: {
     'In the street, by a public granary': 'Dans la rue, près d’un grenier public', 'Give 4 iron': 'Donner 4 unités de fer', 'Street 2 lots north of the forum': 'Rue, à 2 parcelles au nord du forum',
-    'the traders · leans for': 'les marchands · penche pour', 'Before the vote for chief magistrate, in 30 days': 'Avant l’élection (premier magistrat), dans 30 jours'
+    'the traders · leans for': 'les commerçants · penche pour', 'Before the vote for chief magistrate, in 30 days': 'Avant l’élection (premier magistrat), dans 30 jours'
   }, it: {
-    'It is settled by the censor.': 'Decide il censore.', 'Go into the granary': 'Entra nel granaio', 'Haul 13 timber': 'Trasporto 13 unità di legname'
+    'It is settled by the censor.': 'Decide il censore.', 'Go into the granary': 'Entra nel granaio', 'Haul 13 timber': 'Trasporta 13 unità di legname'
   }, de: {
     'In the street, by a public granary': 'Auf der Straße, bei einem öffentlichen Kornspeicher', 'Give 4 timber': '4 Bauholz geben', 'You played not long ago. Go again in 30 days.': 'Du hast erst vor Kurzem gespielt. Geh in 30 Tagen wieder hin.',
     'Rules after the citizen colonies of 194, with Puteoli and Urso': 'Regeln nach den Bürgerkolonien von 194, mit Puteoli und Urso', 'Post 12 lots south-east of the forum': 'Posten, 12 Grundstücke südöstlich des Forums'
@@ -322,6 +323,10 @@ test('campaign panels translate assembled dates, directions, moods and estate re
     const water = t('The worst off fetch their water from 13 parcels’ walk, north-east of the forum.');
     assert.ok(water.includes('13') && water.includes(messages['north-east of the forum']), water);
     assert.equal(t('1 of 5 still missing'), messages['1 of 5 still missing']);
+    // Whoever opens an English sentence may stand inside the other one, with his article and without its capital.
+    const agree = t('This needs a decree. The chief magistrate Publius Sestius must agree to it first.'), council = t('Public money needs a decree. The council must agree to it first.');
+    assert.doesNotMatch(agree + council, /\b(?:The|must|needs) /, code); assert.match(agree, /Publius Sestius/);
+    if (code === 'fr') { assert.match(agree, /l’accord du premier magistrat Publius Sestius\.$/); assert.match(council, /l’accord du conseil\.$/); } if (code === 'de') assert.match(council, /muss der Rat zustimmen\.$/);
     const decree = t('The decree has 30 coins left. Ask the chief magistrate Publius Sestius for more.');
     assert.ok(decree.includes('Publius Sestius'), decree);
     if (code === 'fr') assert.match(decree, /au premier magistrat/);
@@ -341,10 +346,10 @@ test('composed reports preserve names, numbers and references while translating 
     const results = t('Undecided: By the gate (they listen to Gaius Allius), The upper streets (they listen to Gaius Carvilius) and The lower streets (they listen to Gaius Orbius).');
     for (const name of ['Gaius Allius', 'Gaius Carvilius', 'Gaius Orbius']) assert.ok(results.includes(name), results);
     assert.doesNotMatch(results, /listen to|streets|By the gate|Undecided/);
-    const decree = t('This is for the chief magistrate; the chief magistrate Publius Sestius and the council decide. Ask Publius Sestius to bring it.');
+    const decree = t('This is for the chief magistrate; Publius Sestius and the council decide. Ask Publius Sestius to bring it.');
     assert.ok(decree.includes('Publius Sestius'), decree);
     assert.doesNotMatch(decree, /the chief|the council|to bring it/);
-    const note = t('Worked out from other towns or later sources. From Venusia, 200 BCE A consul named three men for Narnia in 199. Livy names none for Cosa. The three-year command is recorded for the colonies of 194.');
+    const note = t('Worked out from other towns or later sources. From Venusia, 200 BCE. A consul named three men for Narnia in 199. Livy names none for Cosa. The three-year command is recorded for the colonies of 194.');
     assert.doesNotMatch(note, /three men|From Venusia|BCE|three-year/);
     for (const year of ['200', '199', '194']) assert.ok(note.includes(year), note);
     assert.equal(t('Livy, History of Rome 21.17, 21.63; 22.35; 27.7'), `${catalog.Livy}, ${catalog['History of Rome 21.17, 21.63; 22.35; 27.7']}`);
@@ -417,4 +422,65 @@ test('every stretch of country has its name in every language, with and without 
   const { startCampaign, scenarios } = await import('../tools/start-campaign.mjs'), { placeIn } = await import('../src/polity/state.js'), places = new Set(scenarios.flatMap(id => (startCampaign(id, { seed: 1 }).country ?? []).flatMap(d => [d.name, placeIn(d.name)])));
   assert.ok(places.size > 200, String(places.size));
   for (const [code, [, load]] of Object.entries(languages)) if (code !== 'en') { const t = translator(code, (await load()).default); for (const place of places) if (place !== 'Val d’Oro') assert.doesNotMatch(t(place), /\b(?:the|far|farms?|farmsteads|fields|meadows|pastures|road|terraces|gardens|under)\b/i, `${code}: ${place}`); }
+});
+
+test('what is put together from known phrases is translated part by part', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: messages } = await load();
+    const t = translator(code, messages), upper = s => s[0].toLocaleUpperCase(code) + s.slice(1);
+    // A label and its figure, with or without a sign.
+    assert.equal(t('Woollen cloth −16'), messages['Woollen cloth'] + ' −16');
+    assert.equal(t('Roof tiles × 16'), messages['Roof tiles'] + ' × 16');
+    assert.equal(t('◆ Tavern'), '◆ ' + messages.Tavern);
+    // A phrase that opens a sentence, and one that stands inside it.
+    assert.equal(t('The smallholders'), upper(messages['the smallholders']));
+    assert.equal(t('clay pit').toLowerCase(), messages['Clay pit'].toLowerCase());
+    assert.equal(t('the new settlers and the traders'), [messages['the new settlers'], messages.and, messages['the traders']].join(' '));
+    // An office before the name of its holder; a district far from any town in the fixtures.
+    assert.equal(t('the quaestor Lucius Titius'), messages['the quaestor'] + ' Lucius Titius');
+    for (const place of ['The far hill farms', 'the river farms', 'The far Macra farms']) assert.notEqual(t(place), place, code);
+    const report = t('It is done by the quaestor, with the yes of the commissioner from Rome.');
+    assert.doesNotMatch(report, /quaestor, with|commissioner|\bthe\b/);
+    assert.equal(report[0], report[0].toLocaleUpperCase(code), report);
+    if (code === 'el') assert.doesNotMatch(t('The praetor can recall you on any day.'), /Ο ο /i);
+    const range = t('25 September – 29 June');
+    assert.ok(range.includes(' – ') && !/June|25 September/.test(range), range);
+  }
+});
+
+test('an article that comes inside a sentence is small and runs together with the word before it', async () => {
+  const said = Object.fromEntries(await Promise.all(['fr', 'es', 'it', 'de'].map(async code => [code, translator(code, (await languages[code][1]()).default)])));
+  const fallen = 'It is in the hands of Hannibal’s army (Livy 23.15).', far = 'The far terrace farms (they listen to Menon)';
+  assert.match(said.fr(fallen), /aux mains de l’armée d’Hannibal/); assert.match(said.de('Undecided: The upper streets, The lagoon shore.'), /sind die oberen Straßen, das Lagunenufer/);
+  assert.match(said.fr('It is in the hands of Sulla’s soldiers (Appian, Civil Wars 1.89).'), /mains des soldats de Sylla/);
+  assert.equal(said.it('Elected by the assembly of colonists for one year.'), 'Eletto per un anno dall’assemblea dei coloni.');
+  assert.match(said.it('They cannot agree about the toll at the bridge.'), /accordo sul pedaggio/);
+  // A group keeps its own name before whoever speaks for it.
+  assert.match(said.it(far), /^I lontani poderi terrazzati \(/); assert.match(said.fr(far), /^Les lointaines cultures en terrasses \(/);
+});
+
+test('what an answer does to people is said whole in every language, with a man and with a woman', async () => {
+  const { plain } = await import('../src/polity/voice.js'), source = readFileSync(new URL('../src/polity/said.js', import.meta.url), 'utf8');
+  const he = { name: 'Lucius Titius', He: 'He', he: 'he', his: 'his', him: 'him' }, she = { name: 'Papiria', He: 'She', he: 'she', his: 'her', him: 'her' }, texts = ['They pay with the temple silver: trust −4.', 'Trust +15, influence +3; the men leave the fields.', 'An honest name travels: influence +2, priests +1.'].map(plain);
+  for (const [, text] of source.matchAll(/'((?:[^'\\\n]|\\.)*\{name\}(?:[^'\\\n]|\\.)*)'/g)) for (const who of [he, she]) texts.push(text.replace(/\\'/g, '’').replace(/\{answer\}/g, 'Send the men').replace(/\{(\w+)\}/g, (all, k) => who[k] ?? all));
+  assert.ok(texts.length > 50);
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue; const t = translator(code, (await load()).default);
+    for (const text of texts) for (const sentence of text.match(/[^.!?]+[.!?”]*/g)) if (/[a-z]+ [a-z]+ [a-z]+/.test(sentence)) assert.ok(!t(text).includes(sentence.trim()), `${code}: ${sentence}`);
+  }
+});
+
+test('a Roman date is one piece of its sentence, with or without the years, and the stop stands last', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: messages } = await load(), t = translator(code, messages), fill = (message, dates, say = x => x) => dates.reduce((s, d, i) => s.replace(`{${i}}`, say(d)), message);
+    for (const years of [false, true]) {
+      const dates = [28, 48, 53].map(day => dateText(day, 240, years)); assert.match(dates[0], /^a\.d\.\s/); for (const d of dates) assert.notEqual(t(d), d, `${code}: ${d}`);
+      for (const message of ['The next comitia is called on {0}; voters leave on {1} and are home {2}, {3} on the road each way.', 'Comitia called. Voters leave on {0}.', 'Voters leave on {0}']) {
+        const with3 = messages[message]; if (!with3) continue; const stop = message.endsWith('.') ? '' : '.', road = '1 day';
+        assert.equal(t(fill(message, [...dates, road].slice(0, message.match(/\{\d\}/g).length)) + stop), fill(with3, [...dates, road], t) + stop, code);
+      }
+    }
+  }
 });

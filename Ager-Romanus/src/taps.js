@@ -32,7 +32,7 @@ export const building = (key, press, why, there) => [
 ];
 /** A voice is won: with him, or whoever else could still be moved. `why` is told of the bar, `him` of the man. */
 export const persuading = (why, him) => [
-  tap(on('government', '.motion details[open] li[data-leans="against"] .pl-do:has([data-order*=\'"how":"reason"\'])'), 'Reason with him. It takes a part of your day.', him, { clear: [on('government', '.motion .road')] }),
+  tap(on('government', '.motion details[open] li:has([data-leans="against"]) .pl-do:has([data-order*=\'"how":"reason"\'])'), 'Reason with him. It takes a part of your day.', him, { clear: [on('government', '.motion .road')] }),
   tap(on('government', '.motion details[open] li .pl-do:has([data-order*=\'"how":"reason"\'])'), 'Reason with him. It takes a part of your day.', him, { clear: [on('government', '.motion .road')] }),
   tap(on('government', '.motion details:not([open]):has(.pl-people) > summary'), 'See who could still be moved.', why, { clear: [on('government', '.motion .road')] })
 ];

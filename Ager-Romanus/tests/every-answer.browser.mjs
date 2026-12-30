@@ -15,16 +15,16 @@ try {
     // An order that moves no figure and brings no report.
     await open('resources'); await press(page.locator('#modal-body [data-action="trade-exports"]')); await wait(/surplus/);
     // Saving and downloading.
-    await open('menu'); await press(page.locator('#modal-body [data-action="save"]')); await wait(/Saved/);
-    await open('menu'); const got = page.waitForEvent('download'); await press(page.locator('#modal-body [data-action="download-save"]')); await got; await wait(/Downloaded: .+\.rsave/);
+    await open('settings'); await press(page.locator('#modal-body [data-action="save"]')); await wait(/Saved/);
+    await open('settings'); const got = page.waitForEvent('download'); await press(page.locator('#modal-body [data-action="download-save"]')); await got; await wait(/Downloaded: .+\.rsave/);
     // A shut button: pressed where it stands, it gives its reason.
     for (const [panel, button, why] of [['realm:house', 'button:disabled[title*="grown men"]', /grown men/], ['editor', '[data-editor-action="undo"]', /Nothing has been painted/], ['settings', '[data-listen="effects"]', /Turn on sound/]]) {
       await open(panel); const b = page.locator(`#modal-body ${button}`).first(); if (!await b.count()) continue; await b.scrollIntoViewIfNeeded(); const box = await b.boundingBox(); if (phone) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await wait(why);
     }
-    // No button is shut without a word, on any page of the town.
+    // No button is shut without a word, on any page of the town. What is chosen already is marked as chosen.
     const pages = await page.evaluate(() => { const s = new Set(); document.querySelectorAll('[data-hub]').forEach(b => { b.click(); document.querySelectorAll('#hub-tabs [data-panel], #hub-pick option').forEach(t => s.add(t.dataset.panel ?? t.value)); }); return [...s]; }); assert.ok(pages.length > 30);
     for (const name of pages) {
-      await open(name); const mute = await page.evaluate(() => { document.querySelectorAll('#modal-body details').forEach(d => { d.open = true; }); return [...document.querySelectorAll('#modal-body button:disabled, #modal-body button[aria-disabled="true"]')].filter(b => b.getClientRects().length && !(b.title || b.dataset.tip || b.dataset.refused || b.hasAttribute('aria-describedby') || b.querySelector('small,em') || b.nextElementSibling?.matches('small,.pl-why,.refused'))).map(b => b.innerText); });
+      await open(name); const mute = await page.evaluate(() => { document.querySelectorAll('#modal-body details').forEach(d => { d.open = true; }); return [...document.querySelectorAll('#modal-body button:is(:disabled, [aria-disabled="true"]):not([aria-pressed="true"])')].filter(b => b.getClientRects().length && !(b.title || b.dataset.tip || b.dataset.refused || b.hasAttribute('aria-describedby') || b.querySelector('small,em') || b.nextElementSibling?.matches('small,.pl-why,.refused'))).map(b => b.innerText); });
       assert.deepEqual(mute, [], `${name}: shut without a reason`);
       const wide = await page.evaluate(() => { const b = document.querySelector('#modal-body'); return b.scrollWidth - b.clientWidth; }); assert.ok(wide <= 1, `${name} runs ${wide} px over the side`);
     }

@@ -9,7 +9,8 @@ import { change } from '../src/polity/government.js';
 import { placesToGo } from '../src/visit.js';
 import { goalsPanel } from '../src/lessons-ui.js';
 import { chargeCard } from '../src/charges-ui.js';
-import { agents, sentence } from '../src/polity/desk.js';
+import { agents, openCases, sentence } from '../src/polity/desk.js';
+import { partsOf } from '../src/about-words.js';
 
 const TOWNS = [['cosa-218', 1], ['tarraco-218', 0], ['colony', 0], ['sicily-agyrium', 0], ['palma-123', 0], ['wartime-218', 0]];
 const decode = s => s.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
@@ -34,4 +35,14 @@ test('a charge that is held says on what terms and what was settled lately, and 
   while (!w.desk.mandates[0].log.length && w.day < 720) advance(w, 5); const [old] = w.desk.mandates; assert.ok(old.log.length, 'something was settled'); const html = decode(chargeCard(w, 'house'));
   assert.ok(html.includes(sentence(w, old))); assert.match(html, /<summary>Lately<\/summary><ul class="pl-list"><li>/); assert.match(html, new RegExp(`name="to" value="${who}" checked`)); assert.match(html, /name="ceiling"[^>]*value="300"/); assert.match(html, /value="after" selected/);
   assert.ok(command(w, order({ ceiling: 50, report: 'ask' })).ok); const [now] = w.desk.mandates; assert.equal(w.desk.mandates.length, 1); assert.deepEqual([now.ceiling, now.report, now.review, now.log], [50, 'ask', old.review, old.log], 'he goes on');
+});
+test('whoever has left the town is never shown by his number', () => {
+  const w = startCampaign('cosa-218', { era: 1, seed: 5 }); while (!openCases(w).some(c => c.owner.startsWith('p')) && w.day < 720) advance(w, 5);
+  const c = openCases(w).find(c => c.owner.startsWith('p')); assert.ok(c, 'somebody else has a matter to decide'); w.people = w.people.filter(p => p.id !== c.owner);
+  for (const k of POLITY_PANELS) assert.doesNotMatch(polityPanel(w, k, {}).replace(/<[^>]*>/g, ' '), /\bp\d+\b/, k); assert.match(polityPanel(w, 'desk', {}), /Whoever was to decide it has gone/);
+});
+test('a name in a text opens the card of whoever bears it, and of nobody where two may be meant', () => {
+  const w = startCampaign('cosa-218', { era: 1 }), linked = text => partsOf(w, text).filter(Array.isArray).map(([name]) => name), [mine] = w.people.filter(p => p.id.startsWith('h') && p.sex === 'f');
+  assert.deepEqual(linked(`${mine.name} is at home.`), [mine.name]); w.society.groups.push({ ...w.society.groups.at(-1), id: 'told', name: `${mine.name}’s family` }); w.people = [...w.people];
+  assert.deepEqual(linked(`${mine.name} is at home.`), []);
 });

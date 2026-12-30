@@ -27,7 +27,7 @@ const choice = (w, was, x, i) => {
 /** A story as a chain of scenes. `places`: where each of its acts is played. */
 function chain(story, { places, ...how }) {
   const act = (w, c) => story.acts[c.data.stage](path(c.data.was), around(w));
-  return tale({ affair: 'spend', ...how, since: 6.5, once: true, chain: true, days: 12, source: story.evidence, place: (w, c) => places[c.data.stage],
+  return tale({ affair: 'spend', ...how, since: 6.6, once: true, chain: true, days: 12, source: story.evidence, place: (w, c) => places[c.data.stage],
     scenes: places.map(() => ({ wait: PAUSE, title: (w, c) => act(w, c).title, text: (w, c) => act(w, c).text, options: (w, c) => act(w, c).options.map((x, i) => choice(w, c.data.was ?? '', x, i)) })) });
 }
 const settled = w => daysPlayed(w) > 40;

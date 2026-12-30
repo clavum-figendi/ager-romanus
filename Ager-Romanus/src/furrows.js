@@ -35,8 +35,8 @@ export function estimate(w,id,task,delay=0){
  }
  const fee=12+farm.area*2,benefit=Math.min(100-farm.soil,Math.floor(data.score/3));
  const jobs=tendJobs(w);
- const issue=!w.authority.spend?'Public spending requires office.':jobs.some(e=>e.data.estate===id)?'Crew already assigned.':
-  jobs.length>=2?'Both crews are in the fields.':w.treasury<fee?'Insufficient public coin.':farm.soil>=100?'Soil already at full strength.':'';
+ const issue=!w.authority.spend?'Only the sitting magistrate can fund this.':jobs.some(e=>e.data.estate===id)?'Men are already at work here.':
+  jobs.length>=2?'Both crews are in the fields.':w.treasury<fee?'There are not enough coins for it.':farm.soil>=100?'This soil is as good as it can be.':'';
  return {id,task,water,days,band,tile,fee,benefit,issue};
 }
 export function workTick(w,data,schedule,report){

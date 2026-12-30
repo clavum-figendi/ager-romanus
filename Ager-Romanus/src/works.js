@@ -102,7 +102,7 @@ function galley(b) {
 /** A two-wheeled wagon with its load, its pole reaching to where the oxen stand. */
 function wagon(b) {
   b.box(0, .85, 0, 1.5, .1, 2.9, 'wood', 'oak'); for (const s of [-1, 1]) { b.box(s * .76, .95, 0, .07, .55, 2.9, 'wood', 'oak', { grain: 1 }); b.within(s * .98, .72, 0, Math.PI / 2, w => { const n = b.fine ? 18 : 8; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = (i + 1) / n * Math.PI * 2; for (const [r0, r1] of [[.58, .72]]) for (const f of [-1, 1]) { const pts = [[r0, a], [r1, a], [r1, c], [r0, c]].map(([r, t]) => new THREE.Vector3(Math.cos(t) * r, Math.sin(t) * r, f * .07)); w.face(f > 0 ? pts : pts.reverse(), 'wood', 'deep'); } } for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI; spar(w, [Math.cos(a) * .6, Math.sin(a) * .6, 0], [-Math.cos(a) * .6, -Math.sin(a) * .6, 0], .04); } w.turned(0, -.13, 0, [[.0, 0], [.13, 0], [.13, .26], [0, .26]], 'wood', 'deep', 8); }); }
-  spar(b, [0, .8, 1.4], [0, 1.15, 4.6], .06); spar(b, [-.95, 1.35, 4.4], [.95, 1.35, 4.4], .06); for (let i = 0; i < 7; i++) b.turned(-.42 + (i % 2) * .84 + (i > 5 ? -.4 : 0), .95 + (i > 5 ? .45 : 0), -1 + Math.floor(i / 2) * .72, [[.24, 0], [.36, .2], [.34, .45], [.12, .62], [.12, .7]], 'linen', i % 3 ? 'cream' : 'straw', b.fine ? 10 : 5);
+  spar(b, [0, .8, 1.4], [0, 1.15, 4.6], .06); spar(b, [-.95, 1.35, 4.4], [.95, 1.35, 4.4], .06); for (let i = 0; i < 7; i++) { const low = i < 6; b.sack(low ? (i % 2 - .5) * .72 : 0, low ? .95 : 1.35, low ? (Math.floor(i / 2) - 1) * .66 : 0, i % 3 ? 'cream' : 'straw'); }
 }
 /** The coaster that did most of the carrying: ten metres, one mast, a deckhouse aft, whatever would fit in the waist. */
 function coaster(b, { furled = false, sheet = 'cream', stripe = null, band = 'red', prow = 'plain', load = 'jars' } = {}) {
@@ -132,7 +132,7 @@ function cargo(b, load, x, y, z, w, d) {
   else if (load === 'stone') for (let i = 0; i < 4; i++) b.box(x - w * .22 + (i % 2) * w * .46, y, z - d * .22 + Math.floor(i / 2) * d * .45, w * .4, .5, d * .36, 'hewn', 'white');
   else if (load === 'hay') { b.turned(x, y, z, [[w * .5, 0], [w * .62, .5], [w * .5, 1.1], [0, 1.5]], 'thatch', 'straw', b.fine ? 14 : 7); }
   else if (load === 'hides') for (let i = 0; i < 6; i++) b.box(x + (i % 2 ? .06 : -.05), y + i * .1, z, w * .85, .1, d * .8, 'linen', ['oak', 'deep', '#9a7a5a'][i % 3]);
-  else for (let i = 0, n = Math.round(w * d * 1.6 * many); i < n; i++) b.turned(x - w / 2 + .3 + (i % 3) * (w - .6) / 2, y + (i > n * .7 ? .4 : 0), z - d / 2 + .35 + Math.floor(i / 3) * .62 % Math.max(.7, d - .4), [[.24, 0], [.36, .2], [.34, .45], [.12, .62], [.12, .7]], 'linen', i % 3 ? 'cream' : 'straw', b.fine ? 9 : 5);
+  else for (let i = 0, across = Math.floor(w / .6), along = Math.floor(d / .6), n = across * along; i < n; i += 1 / many) b.sack(x + (i % across - (across - 1) / 2) * .6, y, z + (Math.floor(i / across) - (along - 1) / 2) * .6, i % 3 ? 'cream' : 'straw');
 }
 function wheel(b, x, y, z, r, solid) {
   b.within(x, y, z, Math.PI / 2, w => { const n = b.fine ? 20 : 8, ring = (r0, r1, t, stuff, paint) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = (i + 1) / n * Math.PI * 2, q = (k, u, f) => new THREE.Vector3(Math.cos(u) * k, Math.sin(u) * k, f); for (const f of [-1, 1]) { const pts = [q(r0, a, f * t), q(r1, a, f * t), q(r1, c, f * t), q(r0, c, f * t)]; w.face(f > 0 ? pts : pts.reverse(), stuff, paint); } w.face([q(r1, a, t), q(r1, a, -t), q(r1, c, -t), q(r1, c, t)], stuff, paint); } };

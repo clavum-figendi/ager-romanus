@@ -26,6 +26,8 @@ function calledBy(w, t, k, home, speech) {
 const manner = (w, town) => { const tongue = w.constitution && tongueOf(town, yearNow(w)); return Object.hasOwn(NAMES, tongue ?? '') ? tongue : 'italic'; };
 const TEMPERS = ['patient', 'quick', 'merry', 'close-fisted'];
 let last = null;
+/** Where a dealer is at home, inside a sentence: all are towns but one, “the head of the Adriatic”. */
+export const whence = ({ home }) => home.replace(/^Head /, 'the head ');
 /**
  * The dealers in town today: `{k, place: 'market'|'quay'|'gate', from, name, home, speech, temper, sells, good, quantity, ask, tries, done}`.
  * `ask` is what he names first, in coins for the whole; a man who `sells: false` offers that sum for the town's grain instead.

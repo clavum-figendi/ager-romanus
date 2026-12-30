@@ -8,6 +8,7 @@ import {expiryTerms,targetedRelief} from './civic-costs.js';
 import {command,validateCommand} from './sim.js';
 import {trialWorld} from './trial-world.js';
 import {escapeHTML as e} from './view.js';
+import {SIGNS} from './signs.js';
 
 const signed = n => n > 0 ? '+' + n : '−' + Math.abs(n);
 export function answerEffects(w,cmd) {
@@ -18,7 +19,7 @@ export function answerEffects(w,cmd) {
     if (Number.isFinite(a) && Number.isFinite(b) && a !== b) changes.push(name+' '+signed(b-a));
   };
   for (const [field,label] of Object.entries({
-    treasury:'Treasury',grain:'Grain',timber:'Timber',stone:'Stone',population:'Residents',
+    treasury:SIGNS.chest.name,grain:SIGNS.store.name,timber:SIGNS.timber.name,stone:SIGNS.stone.name,population:SIGNS.people.name,
     activeLevy:'On levy',labor:'Free workers',housing:'Housing'
   })) show(label,w[field],after[field]);
   for (const [i,f] of w.factions.entries()) show(f.name,f.support,after.factions[i].support);
@@ -51,6 +52,16 @@ export function answerEffects(w,cmd) {
 export function petitionOrder(w, id, choice) {
   const c = w.constitution && caseOfDecision(w, id);
   return c ? {type:'polity.case', case:c.id, way:'decide', option:choice, person:''} : {type:'decide', id, choice};
+}
+
+/** Where a petition is answered, as the data of a button: at its card on the desk, whoever decides it, or on the council's page in a town without desks. */
+export function petitionData(w, id) {
+  const c = w.constitution && caseOfDecision(w, id);
+  return c ? {panel:'desk', openCase:c.id} : {panel:'council'};
+}
+export function petitionWay(w, id) {
+  const {panel, openCase} = petitionData(w, id);
+  return `data-panel="${panel}"${openCase ? ` data-open-case="${e(openCase)}"` : ''}`;
 }
 
 export function petitionChoices(w,d) {

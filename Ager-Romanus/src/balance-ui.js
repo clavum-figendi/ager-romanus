@@ -69,7 +69,7 @@ export function weigh(dialog, { scale, id, name }, { certify, back, sound }) {
     <button data-side="R" data-weight="${i}" aria-label="Right pan, weight ${v}">→</button>
   </div>`).join('');
   dialog.innerHTML = `<section class="weighing">
-    <div class="seal-tools"><span>Under your seal · ${e(name)}</span><button aria-label="Back to bargain" data-return>${ico('close',24)}</button></div>
+    <div class="seal-tools"><span>Under your seal · ${e(name)}</span><button aria-label="Back to the bargain" data-return>${ico('close',24)}</button></div>
     <div class="scale-work"><div class="scales-art">
       <h2 tabindex="-1" id="seal-title">At the balance</h2>
       ${beam}

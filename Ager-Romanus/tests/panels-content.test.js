@@ -31,7 +31,7 @@ test('content selection uses the immutable immersive catalogue without changing 
  assert.deepEqual(ui.content.scenarios['my-world'],custom);
  ui.syncScenarios();const select=dom.nodes.get('#scenario');
  assert.equal(select.children.find(o=>o.value==='colony').textContent,'Ostia · 240 BCE');
- assert.match(ui.description.textContent,/Ostia, Tiber delta/);
+ assert.equal(ui.description.textContent,'');select.value='sicily-agyrium';ui.syncDescription();assert.match(ui.description.textContent,/partisan evidence/);
  select.value='my-world';ui.syncScenarios();assert.equal(select.value,'my-world');
  const html=ui.html(createWorld());assert.ok(html.includes('next campaign '+ui.content.hash));assert.match(html,/&lt;b&gt;My world&lt;\/b&gt;/);assert.doesNotMatch(html,/<b>My world<\/b>/);
  assert.equal(JSON.stringify(raw),rawText);assert.equal(JSON.stringify(ui.manager.state),stateText);assert.equal(raw.scenarios.colony.initial.mapSize,undefined);

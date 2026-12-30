@@ -55,6 +55,9 @@ export const MEDITERRANEAN_CALENDAR = freeze({
   },
 });
 
+/** The plant alone. A name may add in brackets the store that it goes into, which is of no interest in a field. */
+export const cropName = definition => definition.name.replace(/ \([^)]*\)$/, '');
+
 /** Explicit crop IDs only: names and commodity labels are not botanical IDs. */
 export function cropCalendarOf(w, cropId) {
   if (evidenceProfileOf(w) !== EVIDENCE_PROFILE) return null;

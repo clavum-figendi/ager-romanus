@@ -49,7 +49,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <div id="hover-card" class="hover-card" hidden aria-hidden="true"></div>
 
  <header class="hud" data-ui>
-  <button class="crest" data-action="game-menu" aria-label="Game menu" data-tip="Menu"><span class="crest-mark">AR</span><i id="dignitas" class="dignitas" hidden data-tip="Dignitas"></i><span class="crest-name"><b>Ager Romanus</b><small id="scenario-name">Ostia</small></span></button>
+  <button class="crest" data-action="game-menu" aria-label="Save, load and settings" data-tip="Save, load and settings"><span class="crest-mark">AR</span><i id="dignitas" class="dignitas" hidden data-tip="Dignitas"></i><b id="scenario-name" class="crest-name">Ostia</b></button>
   <div class="ledger" aria-label="Accounts">
    <button data-label="Town chest" class="stat" data-flow="treasury" data-open="economy" aria-haspopup="dialog" data-tip="The town’s chest. Public money, spent for the purposes that were voted and for nothing else."><i data-ico="coin"></i><strong id="treasury">—</strong><em id="treasury-trend" class="trend"></em></button>
    <button data-label="Town store" class="stat" data-flow="grain" data-open="economy" aria-haspopup="dialog" data-tip="The public store. Households buy their own bread; this grain is opened when the town decides so."><i data-ico="grain"></i><strong id="grain">—</strong><em id="grain-trend" class="trend"></em></button>
@@ -68,7 +68,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
   <button id="errand-chip" class="fire-alert office-alert errand-alert" data-panel="region" hidden><i data-ico="route"></i><span></span></button>
   <button id="deed-chip" class="deed-chip" data-panel="honours" hidden><i></i><span><strong></strong><small></small></span><b></b></button>
   <button id="hud-fold" class="hud-fold" data-action="hud-fold" aria-expanded="true" aria-label="Fold or unfold the accounts" data-ico-btn="chevron"></button>
-  <button id="date" class="almanac" data-panel="economy" data-tip="Date, season and weather"><span id="season-ico" class="almanac-ico"></span><span class="almanac-text"><strong id="date-label">1 March</strong><small id="civil-drift" hidden></small><small id="year-label">240 BCE</small></span><span id="weather-ico" class="almanac-weather"></span></button>
+  <button id="date" class="almanac" data-panel="economy" data-tip="Date, season and weather"><span id="season-ico" class="almanac-ico"></span><span class="almanac-text"><strong id="date-label">1 March</strong><small id="year-label">240 BCE</small></span><span id="weather-ico" class="almanac-weather"></span></button>
  </header>
 
  <nav class="rail" aria-label="Administration" data-ui>
@@ -120,8 +120,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <div id="rural-key" class="overlay-legend rural-key" hidden data-ui><span><i style="background:#5b9a5a"></i>A farm track joins it to the town</span><span><i style="background:#c0503a"></i>No track: mules carry its harvest</span></div>
 
  <button id="knock" class="knock" data-ui data-action="coram" hidden></button>
- <button id="dispatch" data-ui data-panel="dispatch" hidden></button>
- <section id="feed" class="feed" aria-label="Recent events" data-ui></section>
+ <button id="dispatch" data-ui data-panel="chronicle" hidden></button>
 
  <label class="finder rural-finder" hidden data-ui><span data-ico-inline="hinterland"></span><select id="rural-location" aria-label="Estate or hamlet"><option value="">Choose estate or hamlet</option></select><button type="button" data-action="survey-fields" data-tip="Survey the fields and hire hands">Survey</button><button type="button" data-action="farm-plan" data-tip="The same farms on a surveyor’s plan">Plan</button><button type="button" data-action="country-relief" aria-pressed="false" data-tip="The same country in relief">3D relief</button></label>
  <aside id="rural-inspector" class="inspector rural-dock" aria-label="Rural inspector" hidden data-ui></aside>
@@ -148,15 +147,14 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <footer class="works" data-ui>
   <nav id="construction-categories" class="work-tabs" aria-label="Construction categories"></nav>
   <section id="build-flyout" class="work-tray" hidden aria-label="Public works catalogue"><header class="tray-head"><strong id="category-title">Public works</strong><button data-action="close-catalogue" aria-label="Close catalogue" data-ico-btn="close" data-size="32"></button></header><div id="build-tray" class="build-tray"></div></section>
-  <button id="works-toggle" hidden data-action="works">Works</button>
  </footer>
 
  <div class="clock" aria-label="Simulation speed" data-ui>
   <button id="road-undo" class="undo-chip" data-action="undo-road" hidden data-tip="Undo · Ctrl+Z" data-ico-btn="undo" data-size="32"></button>
   <span id="hora" class="hora" hidden data-tip="The Roman hour"><b></b><i></i></span>
   <button id="pause" class="sundial" data-action="pause" aria-label="Resume"></button>
-  <div class="speeds"><button data-speed="1" class="active" aria-label="Slow calendar" data-tip="Slow calendar · Adjustable in Settings" data-shortcut="speed-1"><i></i></button><button data-speed="2" aria-label="Four days per second" data-tip="4 days/s" data-shortcut="speed-2"><i></i><i></i></button><button data-speed="5" aria-label="Ten days per second" data-tip="10 days/s" data-shortcut="speed-3"><i></i><i></i><i></i></button><button data-speed="20" aria-label="Forty days per second" data-tip="40 days/s" data-shortcut="speed-4"><i></i><i></i><i></i><i></i></button><button data-speed="80" aria-label="Maximum speed" data-tip="Maximum" data-shortcut="speed-5"><i></i><i></i><i></i><i></i><i></i></button></div>
-  <small id="time-status" class="sr-only">Paused</small>
+  <div class="pace"><div class="speeds"><button data-speed="1" class="active" aria-label="Slow calendar" data-tip="Slow calendar · Adjustable in Settings" data-shortcut="speed-1"><i></i></button><button data-speed="2" aria-label="Four days per second" data-tip="4 days/s" data-shortcut="speed-2"><i></i><i></i></button><button data-speed="5" aria-label="Ten days per second" data-tip="10 days/s" data-shortcut="speed-3"><i></i><i></i><i></i></button><button data-speed="20" aria-label="Forty days per second" data-tip="40 days/s" data-shortcut="speed-4"><i></i><i></i><i></i><i></i></button><button data-speed="80" aria-label="Maximum speed" data-tip="Maximum" data-shortcut="speed-5"><i></i><i></i><i></i><i></i><i></i></button></div>
+  <small id="time-status">Paused</small></div>
  </div>
 
  <aside id="walk-house" class="walk-house" hidden aria-label="The house you are in"></aside>
@@ -165,17 +163,17 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
   <div id="walk-stick" aria-hidden="true"><i></i></div>
   <div class="walk-over"><div id="street-business" hidden></div><p id="walk-seen" class="walk-seen" hidden></p><figure id="walk-stone" class="walk-stone" hidden></figure><button id="walk-door" class="walk-door" data-action="walk-enter" hidden></button><button id="walk-call" class="walk-door walk-call" data-action="audience" hidden></button></div>
   <div class="walk-where"><b id="walk-place" aria-live="polite"></b><span id="walk-sky"></span></div>
-  <p id="walk-keys" class="walk-keys" aria-hidden="true"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk</span><span>Hold right or left mouse: look</span><span>Click: go there, or go with a cart</span><span>Wheel: climb</span><span><kbd>Shift</kbd> run</span></p>
+  <details id="walk-keys" class="walk-keys"><summary>Controls</summary><p></p></details>
   <div class="walk-buttons"><button id="walk-time" data-action="pause" aria-label="Pause or resume the calendar"></button><button class="walk-leave" data-action="walk">Back to the map<kbd>Esc</kbd></button></div>
  </section>
 
  <section id="town-tour" aria-label="Town tour" hidden></section>
  <div class="picture-tools">
-  <button id="photo-save" class="photo-back" data-action="photo-save"><span data-ico-inline="camera"></span>Save PNG</button>
-  <button id="photo-back" class="photo-back" data-action="photo-back">Back to map<kbd>Esc</kbd></button>
+  <button id="photo-save" class="photo-back" data-action="photo-save"><span data-ico-inline="camera"></span>Save the picture</button>
+  <button id="photo-back" class="photo-back" data-action="photo-back">Leave picture mode<kbd>Esc</kbd></button>
   <output id="photo-status" role="status"></output>
  </div>
- <label id="photo-hour" class="photo-hour" hidden><span>Hora</span><input type="range" min="0" max="1000" value="160" aria-label="Hour of the day for the picture"><output></output></label>
+ <label id="photo-hour" class="photo-hour" hidden><span data-ico-inline="clepsydra"></span><input type="range" min="0" max="1000" value="160" aria-label="Hour of the day for the picture"><output></output></label>
 
  <section id="welcome" class="welcome" aria-label="Welcome to Ager Romanus">
   <div class="welcome-inner">
@@ -206,7 +204,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
     <div id="place-card" class="place-card" aria-live="polite"></div>
     <div id="scenario-cards" hidden></div>
     <div class="welcome-actions">
-     <button class="cta" data-action="new"><span data-ico-inline="laurel"></span>Begin</button>
+     <button class="cta" data-action="new"><span data-ico-inline="play"></span>Begin</button>
      <button id="continue" class="cta-quiet" data-action="continue" hidden><span data-ico-inline="play"></span>Continue</button>
     <details class="welcome-options"><summary data-tip="Difficulty, rules, town plan, seed"><span data-ico-inline="key"></span>Campaign setup</summary>
      <div class="start-options">
@@ -215,6 +213,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
        <label>Difficulty <select id="difficulty"><option value="easy">Gentle: fewer troubles, more coin</option><option value="normal" selected>Standard</option><option value="hard">Harsh: frequent raids and plagues, less coin</option></select></label>
        <label>Knowledge <select id="information"><option value="full" selected>Everything: exact figures</option><option value="strict">What a magistrate knew: estimates, late news</option></select></label>
        <label>History <select id="history-mode"><option value="grounded">Grounded: real events, told when the news arrives</option><option value="chronology">Chronology: documented dates</option><option value="counterfactual">Counterfactual: your own history</option></select></label>
+       <p id="challenge-note" class="fine-print" hidden>Difficulty and knowledge need “Towns &amp; trades”, living rules and new contracts.</p>
       </fieldset>
       <fieldset class="opt-group"><legend>The town</legend>
        <label class="check"><input type="checkbox" id="towns-trades" checked><span><b>Towns &amp; trades</b><small>Trade, housing and public upkeep. Unanswered petitions can cost coin and support.</small></span></label>
@@ -225,20 +224,20 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
        <label class="check"><input type="checkbox" id="civic-year" checked><span><b>The civic year</b><small>Named households, grain forecasts, trade credit, hearings and the watch.</small></span></label>
        <label class="check"><input type="checkbox" id="latin-names"><span><b>Latin names</b><small>Works, goods, crops and Roman dates. Also in Settings.</small></span></label>
       </fieldset>
-      <details class="compat"><summary>Seed and earlier rules</summary>
+      <details class="compat"><summary>Seed and earlier rules</summary><div class="compat-fields">
        <label>World seed <span class="seed-row"><input id="seed" type="number" min="0" max="2147483647" value="240" aria-label="World seed"><button type="button" data-action="random-seed" aria-label="Random seed" data-ico-btn="dice" data-size="32"></button></span></label>
        <p class="fine-print">Every new campaign draws a number of its own, and with it its people, its weather and its disputes. Type one to have the same world again.</p>
        <label>Rules <select id="rules-mode"><option value="living">Living (recommended)</option><option value="classic">Classic: no births, deaths or honours</option></select></label>
-       <label>Contracts <select id="contract-revision" aria-describedby="contracts-choice-note"><option value="contracts-v1">Contracts v1 (recommended)</option><option value="legacy">Released contracts (1.6, multiplayer)</option></select></label>
-       <label>Crop calendar <select id="evidence-profile" aria-describedby="evidence-choice-note"><option value="mediterranean-v1">Mediterranean v1 (recommended)</option><option value="legacy-v1">Released calendar (1.6, multiplayer)</option></select></label>
+       <label>Contracts <select id="contract-revision" aria-describedby="contracts-choice-note"><option value="contracts-v1">New contracts (recommended)</option><option value="legacy">Released contracts (1.6, for playing together)</option></select></label>
+       <label>Crop calendar <select id="evidence-profile" aria-describedby="evidence-choice-note"><option value="mediterranean-v1">A season for each crop (recommended)</option><option value="legacy-v1">Released calendar (1.6, for playing together)</option></select></label>
        <label class="check"><input type="checkbox" id="surveyed-plans" checked><span><b>Surveyed plan</b><small>The town on its real ground. Off: the older square plan.</small></span></label>
        <label class="check"><input type="checkbox" id="approach-streets" checked><span><b>Approach roads</b><small>On the older plan, outskirts grow along the roads into town.</small></span></label>
-       <p id="contracts-choice-note" class="fine-print">Contracts v1 adds lawful pressure and routed aid and is single-player only.</p>
-       <p id="evidence-choice-note" class="fine-print">Mediterranean v1 gives each crop its own season. Multiplayer needs both released options. Saves keep the settings they were made with.</p>
-      </details>
+       <p id="contracts-choice-note" class="fine-print">The new contracts bind both sides by law, and help is sent by road. They are for one player.</p>
+       <p id="evidence-choice-note" class="fine-print">To play together on a network, choose both released options. A saved game keeps what it was begun with.</p>
+      </div></details>
      </div>
     </details>
-     <button id="pastimes" class="cta-quiet" data-action="pastimes" aria-haspopup="dialog" data-tip="A chariot race and three board games, without a campaign"><span data-ico-inline="tabula"></span>Games &amp; pastimes</button>
+     <button id="pastimes" class="cta-quiet" data-action="pastimes" aria-haspopup="dialog" data-tip="Races, gladiators and games at a table, without a campaign"><span data-ico-inline="tabula"></span>Games &amp; pastimes</button>
     </div>
    </main>
    <section class="town-gallery" aria-label="Campaigns">
@@ -253,12 +252,12 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
     <footer class="welcome-minor">
     <button data-panel="howto" data-label="How to play" data-tip="How to play" data-ico-btn="howto" data-size="32"></button>
     <button data-panel="credits" data-label="Credits" data-tip="Credits &amp; licences" data-ico-btn="laurel" data-size="32"></button>
-    <button id="install-app" data-action="install-app" data-label="Install" data-tip="Put the game among the apps of this device" data-ico-btn="forum" data-size="32" hidden></button>
+    <button id="install-app" data-action="install-app" data-label="Install" data-tip="Put the game among the apps of this device" data-ico-btn="install" data-size="32" hidden></button>
      <small id="welcome-version"></small>
     </footer>
    </section>
    <dialog id="town-atlas" aria-label="Choose a town">
-    <form method="dialog"><h2>Choose a town</h2><button aria-label="Close map" data-ico-btn="close"></button></form>
+    <form method="dialog"><span class="emblem" data-ico-inline="world" data-size="34"></span><h2>Choose a town</h2><button aria-label="Close map" data-ico-btn="close"></button></form>
     <div id="title-map" class="title-map-wrap"></div>
     <div id="other-towns"></div>
    </dialog>
@@ -267,7 +266,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
 
  <div id="modal-backdrop" class="modal-backdrop" hidden><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><header class="modal-header"><span id="panel-emblem" aria-hidden="true"></span><div><div id="modal-kicker" class="kicker"></div><h2 id="modal-title"></h2></div><div id="modal-stock" class="stocks" role="group" aria-label="What you have" hidden></div><button class="modal-close" data-action="close" aria-label="Close panel" data-ico-btn="close" data-size="32"></button></header><div id="hub-pick" class="hub-pick" hidden></div><nav id="hub-tabs" class="hub-tabs" role="tablist" aria-label="Office sections" hidden></nav><div id="farm-switch" role="group" aria-label="Farming" hidden></div><div id="office-note" class="office-note" role="status" hidden></div><div id="modal-body" class="modal-body"></div><div id="modal-clock" data-business-clock hidden></div></section></div>
  <div id="keys" class="keys" hidden></div>
- <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" type="search" placeholder="Find a register, a view or a work…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
+ <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" type="search" placeholder="Find a page, a person or a building…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
  <input id="import-file" type="file" accept=".rsave,.rreplay,.rworld,.robject,.json" hidden>
 </div>
 <script type="module" src="src/main.js"></script>

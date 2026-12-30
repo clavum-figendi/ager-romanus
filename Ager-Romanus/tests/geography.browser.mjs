@@ -38,7 +38,7 @@ try {
   const mm = await page.locator('#city-minimap').boundingBox();
   await page.mouse.click(mm.x + mm.width * (marsh.x + .5) / w.map.width, mm.y + mm.height * (marsh.y + .5) / w.map.height);
   await page.waitForFunction(id => document.querySelector('#inspector h3')?.textContent === 'Marsh', marsh.id);
-  assert.match(await page.locator('#inspector .ground-notes').textContent(), /Summer fever/);
+  assert.match(await page.locator('#inspector .facts').textContent(), /Summer fever/);
   await page.locator('#inspector [data-action="drain-marsh"]').click();
   await page.waitForFunction(id => !Object.hasOwn(__AGER__.snapshot().map.tiles[id], 'ground'), marsh.id);
   w = await page.evaluate(() => __AGER__.snapshot());

@@ -1,4 +1,4 @@
-import {retained,retainerTerms,retainerIssue,term} from './retainer.js';
+import {retained,retainerTerms,term} from './retainer.js';
 import {newContracts} from './contracts.js';
 import {placeForWorld} from './atlas-data.js';
 import {PLACE_COORDINATES} from './settlement-catalog.js';
@@ -9,7 +9,8 @@ import {carrierList,charterPlan,grainJourney,graphPass,regionalPlan} from './log
 import {readSociety} from './society.js';
 import {escapeHTML as e,number as n,dayLabel,reportLine} from './view.js';
 import {ico} from './icons.js';
-import { notYours } from './polity/state.js';
+import {validateCommand} from './sim.js';
+import {askInstead,beside,othersToGive,refusal} from './ask-instead.js';
 import { disc } from './surety.js';
 
 const quarters=['north','north-east','east','south-east','south','south-west','west','north-west'];
@@ -112,10 +113,12 @@ function offer(w,local){
   const r=w.routes[hired.data.route];
   return `<div class="it-pact"><b>${e(w.neighbors[r.from].name)} · ${wayName(w,r)}</b><br>Retained until ${e(dayLabel(w,hired.day))} · rates applied</div>`;
  }
+ const retain=r=>({type:'retainer',route:r.id});
+ if(!local.length||othersToGive(w,retain(local[0])))return '';
  return `<details class="it-pact"><summary>Retain a carrier · ${term} days</summary>
  <small>Choose one for the town. New inbound first legs only. Closures still apply. Sign before filling the manifest.</small>
  ${local.map(r=>{
-  const {advance,rebate,saved}=retainerTerms(w.routes[r.id]),reason=retainerIssue(w,r.id)||r.reason;
+  const {advance,rebate,saved}=retainerTerms(w.routes[r.id]),reason=refusal(w,retain(r))||r.reason;
   return `<button class="secondary" data-retain="${r.id}" ${reason?`disabled title="${e(reason)}"`:''}>Reserve ${wayName(w,r)} · ${advance} coins</button>
   <small>${e(reason||`Save ${rebate} per 100 grain${saved?' and one day':''}.`)}</small>`;
  }).join('')}</details>`;
@@ -127,6 +130,9 @@ export function mountDispatch(root,w,issue,initial=0){
  const home=placeForWorld(w),canLook=home&&w.options.scenario!=='generated-colony'&&w.neighbors.every(n=>Object.hasOwn(PLACE_COORDINATES,n.name));
  let view=false;
  let active=initial, loads=empty(w),target=200,limit='';
+ const order=(load=loads)=>({type:'convoy',limit:Number(limit),...load});
+ // One measure by the first open way tells whether you may hire anybody at all.
+ const way=rows.find(r=>r.capacity),probe=way&&order({...loads,[key(way)]:1}),gate=probe&&validateCommand(w,probe),barred=gate&&(gate.code==='AUTHORITY'||othersToGive(w,probe))?gate.message:'',ask=barred&&askInstead(w,probe);
  const observed=(id,subject)=>reports.findLast(o=>o.neighbor===id&&o.subject===subject);
  const find=selector=>root.querySelector(selector);
  function refresh(){
@@ -157,10 +163,10 @@ export function mountDispatch(root,w,issue,initial=0){
      (unknown?' + unquoted grain':' · ≈ '+n(grain+freight)+' coins total');
    for(const btn of root.querySelectorAll('[data-retain]')){
     const r=rows[+btn.dataset.retain];
-    const shut=retainerIssue(w,r.id)||(!r.capacity?r.reason||'No room left.':qty>0||invalid?'Clear the manifest first: a carrier is retained before anything is loaded.':'');
+    const shut=refusal(w,{type:'retainer',route:r.id})||(!r.capacity?r.reason||'No room left.':qty>0||invalid?'Clear the manifest first: a carrier is retained before anything is loaded.':'');
     btn.disabled=!!shut;btn.title=shut;
    }
-   const hire=find('[data-hire]'),shut=invalid||!qty?find('output').textContent:!w.authority.spend||!w.authority.trade?'Your office may not spend public money on grain.':'';
+   const hire=find('[data-hire]'),shut=invalid||!qty?find('output').textContent:refusal(w,order());
    hire.disabled=!!shut;hire.title=shut;
   });
  }
@@ -169,7 +175,7 @@ export function mountDispatch(root,w,issue,initial=0){
   const price=observed(active,'price'),stock=observed(active,'grain');
   const sight=canLook&&sightline(home,PLACE_COORDINATES[w.neighbors[active].name]);
   const facing=canLook?`Toward ${e(w.neighbors[active].name)} · ${quarters[Math.round(sight.bearing/45)%8]} · ${Math.round(sight.km/1.48)} Roman miles in a straight line`:'';
-  root.innerHTML=`<div class="it-title"><b>Grain convoys</b><span>${e(dayLabel(w,w.day))} · ${e(w.weather)} · ${rows.filter(r=>r.capacity).length} ways open</span></div>
+  root.innerHTML=`<div class="it-title"><b>${ico('caravan',22)} Grain convoys</b><span>${e(dayLabel(w,w.day))} · ${e(w.weather)} · ${rows.filter(r=>r.capacity).length} ways open</span></div>
   <div class="it-desk"><div class="it-side">
    ${canLook?`<div class="it-switch"><button class="secondary" data-look aria-pressed="${view}">${view?'Show the roads':'View from the town'}</button><span>${facing}</span></div>`:''}
    ${view?`<div class="it-horizon"><canvas width="1000" height="500" aria-label="${facing}"></canvas>
@@ -191,9 +197,10 @@ export function mountDispatch(root,w,issue,initial=0){
   <label>Coin limit <input type="number" placeholder="None" min="1" max="1000000000" value="${limit}" data-limit></label>
   <button class="secondary" data-clear>Clear</button></div>
   <div class="it-order"><output aria-live="polite"></output><button class="primary" data-hire>Hire carriers</button></div>
-  <small>${!w.authority.spend||!w.authority.trade?(notYours(w,'market')??'You lack authority to contract for the town.')+' ':''}Suggestions replace the manifest and fill up to the available space. Estimates use letters. The limit covers today’s purchase and freight. Later diversions may cost extra. The order succeeds or fails as a whole.</small>
+  ${barred?`<p class="pl-why">${e(beside(ask,barred))}</p>${ask}`:''}
   ${receipts(w,cargo)}
-  ${disc('partly', `<p>Heavy loads often went by water when a navigable river or harbour was close. Unloading, finding carts and changing carriers could erase the saving. Cato, <i>On Agriculture</i> 1.3, values access to a good road, navigable river or sea. In 135 he includes cartage in buying an olive mill. The painted towns, freight rates and transit times are invented.</p>`)}`;
+  <details><summary>How the carriers travel ${disc('partly', `<p>Heavy loads often went by water when a navigable river or harbour was close. Unloading, finding carts and changing carriers could erase the saving. Cato, <i>On Agriculture</i> 1.3, values access to a good road, navigable river or sea. In 135 he includes cartage in buying an olive mill. The painted towns, freight rates and transit times are invented.</p>`)}</summary><p>Suggestions replace the manifest and fill up to the available space. Estimates use letters. The limit covers today’s purchase and freight. Later diversions may cost extra. The order succeeds or fails as a whole.</p></details>
+  `;
   if(view)panorama(find('canvas'),w,active);
   refresh();
  }
@@ -212,7 +219,7 @@ export function mountDispatch(root,w,issue,initial=0){
   if(b.hasAttribute('data-retain'))return issue({type:'retainer',route:+b.dataset.retain},active);
   if(b.hasAttribute('data-look'))view=!view;
   if(b.hasAttribute('data-face'))active=+b.dataset.face;
-  if(b.hasAttribute('data-hire')){if(find('[data-limit]').reportValidity())issue({type:'convoy',limit:Number(limit),...loads},active);return;}
+  if(b.hasAttribute('data-hire')){if(find('[data-limit]').reportValidity())issue(order(),active);return;}
   if(b.hasAttribute('data-stop'))active=Number(b.dataset.stop);
   if(b.hasAttribute('data-clear')){loads=empty(w);limit='';}
   if(b.dataset.fill){

@@ -75,7 +75,10 @@ export function raiseCounter(batches, site, y, economy) {
       const stripe = economy ? (i + slot) % 2 ? 'linen' : slot === 2 ? 'sage' : dye : 'linen';
       add('awning', stripe, (i - 3.5) * .092, .307, 0, .093, .39, .393, economy ? null : cloth[i % cloth.length]);
     }
-    for (const u of [-.365, .365]) add('pot', 'pot', u, .005, .092, .53, .53, .53);
+    for (const u of [-.365, .365]) {
+      add('amphora', 'pot', u, .005, .092, 1.15, 1.15, 1.15);
+      for (const side of [0, Math.PI]) batches.add('handle', 'pot', x + u, y + .005, z + .092, 1.15, 1.15, 1.15, 0, side);
+    }
     add('box', 'wood', .23, .052, -.095, .125, .1, .116);
   });
 }
@@ -94,7 +97,7 @@ export function stockExchange(sites, world, actor, person, part) {
     for (let i = 0; i < 5; i++) {
       const u = (i - 2) * .095, tilt = i % 2 ? .14 : -.19;
       put('tiles', 'box', 'pot', u, .006 + i * .003, .064, .095, .012, .135, tilt);
-      put('wine oil amphorae', 'pot', 'pot', u, 0, .066, .46, .52, .46);
+      put('wine oil amphorae', 'amphora', 'pot', u, 0, .066, 1.05, 1.05, 1.05);
       put('salt', 'sphere', 'wool', u, .017, .054, .05, .032, .063);
       put('fish', 'sphere', 'iron', u, .01, .063, .023, .013, .066, tilt);
       put('cloth', 'box', ['red', 'sage', 'linen', 'tunicBlue', 'wool'][i], u, .012, .062, .08, .023, .113);

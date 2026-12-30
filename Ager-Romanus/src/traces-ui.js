@@ -19,7 +19,7 @@ export function traceSpot(w, definitions, t) {
 /** The list on a page: what, when, and the way there. */
 export function tracesHTML(w, most = LISTED) {
   const list = traces(w).slice(0, most); if (!list.length) return '<p class="pl-none">Nothing yet. What you decide will be found here, and on the map.</p>';
-  return `<ol class="traces">${list.map(t => `<li><button type="button" class="trace-row" data-about="trace:${e(t.id)}">${ico(traceIcon(t), 30)}<span><b>${e(t.title)}</b><small>${e(t.text)} · ${date(w, t.day)}</small></span></button>${t.at.neighbor === undefined ? `<button type="button" class="trace-go" data-trace="${e(t.id)}" aria-label="Show it on the map">${ico('target', 22)}</button>` : ''}</li>`).join('')}</ol>`;
+  return `<ol class="traces">${list.map(t => `<li><button type="button" class="trace-row" data-about="trace:${e(t.id)}">${ico(traceIcon(t), 30)}<span><b>${e(t.title)}</b><small>${e(t.text)} · ${date(w, t.day)}</small></span></button>${t.at.neighbor === undefined ? `<button type="button" class="trace-go" data-trace="${e(t.id)}" data-tip="Show on the map" aria-label="Show on the map">${ico('region', 22)}</button>` : ''}</li>`).join('')}</ol>`;
 }
 /** The signs over the town. */
 export class TraceMarks {

@@ -34,11 +34,8 @@ fn welcome(f: &mut Fields) -> String {
     let saved = f.flag();
     let unsupported = matches!(mode, "contract" | "evidence");
     let instructions = match mode {
-        "contract" => format!(
-            r#"<p class="danger">Network contract revisions are unsupported. This campaign uses {revision} and remains available offline. For multiplayer, return to the title, choose Released contracts and Released calendar, and start a new campaign. This does not convert your current campaign; keep its save to continue offline.</p>"#
-        ),
-        "evidence" => format!(
-            r#"<p class="danger">Network evidence profiles are unsupported. This campaign uses {revision} and remains available offline. For multiplayer, return to the title, choose Released calendar and start a new campaign. This does not convert your current campaign; keep its save to continue offline.</p>"#
+        "contract" | "evidence" => format!(
+            r#"<p class="danger">This campaign cannot be shared: it follows newer rules ({revision}) that the server does not know. To play together, go back to the title page and open Campaign setup. Under “Seed and earlier rules”, choose Released contracts and Released calendar, and begin a new campaign. This campaign stays as it is, and you can go on with it alone.</p>"#
         ),
         "builtin" => format!(
             r#"<p>Start the server from the operator archive and open its browser client over HTTP. Ordinary offline play needs none of this.</p><p class="fine-print">Server command: <code>{command}</code> (from a source checkout: <code>node src/server.js</code> with the same options)</p>"#

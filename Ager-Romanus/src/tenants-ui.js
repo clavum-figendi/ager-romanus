@@ -1,4 +1,4 @@
-// Land & tenants: every holding as one row of a ledger — who owns it, who works it, what the soil and the
+// Holdings & leases: every holding as one row of a ledger — who owns it, who works it, what the soil and the
 // granary hold, and how the rent stands. Pure markup from the world; leases and disputes are acted on in
 // the countryside view and the civic registers, which this tab links to.
 import { tally } from './number-words.js';
@@ -33,7 +33,7 @@ export function tenantsPanel(w) {
   }).join('');
   return `<section class="realm tenants">
     <div class="rl-strip three"><div class="rl-medal">${ico('estate', 30)}<b>${s.tenures.length}</b><small>holdings</small></div><div class="rl-medal">${ico('people', 30)}<b>${let_.length}</b><small>let to tenants</small></div><div class="rl-medal">${ico('coin', 30)}<b>${arrears}</b><small>coins of rent owed</small></div></div>
-    <p class="rl-note">${ico('info', 16)}Leases are made on an estate in the countryside view; ${w.constitution ? 'a claim for rent comes to the desk of whoever judges in the town' : 'rent claims come to you under Civic registers'}. Three rents unpaid bring the owner to your court.</p>
+    <p class="rl-note">${ico('info', 16)}Leases are made on an estate in the countryside view. After three unpaid rents the owner goes to ${w.constitution ? 'whoever judges in the town' : 'you, under Civic registers'}.</p>
     ${families ? `<h3>${ico('people', 22)}Three households to follow</h3>
      <p class="rl-note">${ico('info', 16)}Three of the town’s ${tally(tenantCount, 'tenants')}, followed by name, so you can see what rents, courts and bad seasons do to one household. The rest live by the same rules.</p>
      <div class="rl-cards">${families}</div><h3>${ico('estate', 22)}All holdings</h3>` : ''}

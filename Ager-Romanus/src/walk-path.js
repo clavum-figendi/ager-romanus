@@ -6,7 +6,7 @@
 // only by a street or a bridge. Open works (the forum, a market, pasture, groves, a threshing floor, the
 // tombs along the road) can be walked across.
 import { streetPlan } from './town-streets.js';
-import { insideCircuit, stances, wallPieces } from './town-circuit.js';
+import { stances, townWalls, wallPieces, withinWalls } from './town-circuit.js';
 
 /** A walker's half-width in parcels: about a quarter of a pace either side. */
 export const BODY = .06;
@@ -168,14 +168,14 @@ const article = name => /^[aeiou]/i.test(name) ? 'an' : 'a';
 export function standingAt(world, definitions, x, z) {
   const map = world?.map; if (!map) return '';
   const tile = x >= 0 && z >= 0 && x < map.width && z < map.height ? map.tiles[Math.floor(z) * map.width + Math.floor(x)] : null; if (!tile) return '';
-  const nameOf = t => definitions?.[t.building.type]?.name ?? t.building.type, inside = insideCircuit(map, tile);
+  const nameOf = t => definitions?.[t.building.type]?.name ?? t.building.type, within = withinWalls(map, world.geography?.placeId), inside = within[tile.y * map.width + tile.x];
   let best = null;
   for (let dz = -2; dz <= 2; dz++)for (let dx = -2; dx <= 2; dx++) {
-    const t = map.tiles[(tile.y + dz) * map.width + tile.x + dx]; if (!t || t.x !== tile.x + dx || !t.building || t.building.type === 'road' || (t.building.progress ?? 100) < 100) continue;
+    const t = map.tiles[(tile.y + dz) * map.width + tile.x + dx]; if (!t || t.x !== tile.x + dx || within[t.y * map.width + t.x] !== inside || !t.building || t.building.type === 'road' || (t.building.progress ?? 100) < 100) continue; // what lies beyond the wall is out of sight
     const visual = visualOf(t.building.type, definitions), d = Math.hypot(t.x + .5 - x, t.y + .5 - z) - (visual === 'housing' ? -.6 : visual === 'farm' ? -.2 : 0);
     if (d < 2.2 && (!best || d < best.d)) best = { d, t, visual };
   }
-  const on = street(tile) ? (tile.terrain === 'water' ? 'On the bridge' : inside ? 'In the street' : 'On the road') : tile.terrain === 'field' ? 'In the fields' : tile.terrain === 'forest' ? 'In the wood' : tile.terrain === 'hill' ? 'On the hillside' : inside ? 'On open ground within the walls' : 'On open ground';
+  const on = street(tile) ? (tile.terrain === 'water' ? 'On the bridge' : inside ? 'In the street' : 'On the road') : tile.terrain === 'field' ? 'In the fields' : tile.terrain === 'forest' ? 'In the wood' : tile.terrain === 'hill' ? 'On the hillside' : inside ? townWalls(map, world.geography?.placeId).length ? 'On open ground within the walls' : 'On open ground in the town' : 'On open ground';
   if (!best) return inside ? on : `${on}, outside the town`;
   const name = String(nameOf(best.t)).toLowerCase(), near = best.visual === 'forum' && best.d < .8 ? 'In the forum' : best.visual === 'housing' ? `${on}, among the houses` : `${on}, by ${best.visual === 'forum' ? 'the forum' : `${article(name)} ${name}`}`;
   return near;

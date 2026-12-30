@@ -110,7 +110,7 @@ const shipsOf = kind => kind === 'pirates' ? 'Pirates offshore' : 'Enemy ships o
  */
 export function alarmText(world, field) {
   const threat = world.settlement?.world?.threats[0], band = field?.band, left = threat ? Math.max(0, threat.arrives - world.day) : 0;
-  if (threat && !cityEncounter(threat, world.day)) return `Country · ${threat.kind} · ${left} d ↗`;
+  if (threat && !cityEncounter(threat, world.day)) return `Country · ${threat.kind} · ${left} d`;
   if (band) {
     if (band.phase === 'fight') return band.defenders ? `Fighting at ${band.place}` : band.prepared === 'shelter' ? 'The enemy is at the empty farms' : `The enemy is at ${band.place}`;
     return band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? shipsOf(band.kind) : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`;

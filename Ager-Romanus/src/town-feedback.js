@@ -56,11 +56,11 @@ export const daysToSettlers = w => 90 - w.day % 90;
 export function settlerConditions(w) {
   const room = w.housing - w.population, stored = w.estates.reduce((n, e) => n + e.grain, w.grain), last = w.stats.lastHarvest ?? 0, food = Math.min(...w.cohorts.map(c => c.food)), n = v => v.toLocaleString('en');
   return [
-    { id: 'room', icon: 'housing', title: 'Room in the houses', met: room > 4, now: room > 0 ? `${tally(n(room), 'places')} free` : 'full', label: 'Need homes', reason: 'Fewer than five places free', get help() { return roomAdvice(w); } },
-    { id: 'food', icon: 'bread', title: 'Every group eats', met: food >= 80, now: `worst fed: ${food}%, needs 80%`, label: 'Need food', reason: 'At least one group has food access below 80%', help: w.constitution ? 'The books say whether money or supply is missing. A decree can open the public store or send for grain.' : 'Distribute public grain or keep the standing ration open.' },
-    { id: 'health', icon: 'health', title: 'A healthy town', met: w.health >= 60, now: `${w.health}, needs 60`, label: 'Poor health', reason: 'Health below 60', help: 'Clean water, enough to eat and dry ground raise it.' },
-    { id: 'stores', icon: 'granary', title: 'Half a year’s grain', met: stored >= w.population * 18, now: `${n(stored)} in town and on the farms, needs ${n(w.population * 18)}`, label: 'Need stores', reason: 'Town and farms hold less than half a year of grain', help: w.constitution ? 'Propose to buy grain abroad before the lean months, or let a good price bring the dealers.' : 'Buy grain from a neighbour before the lean months.' },
-    { id: 'harvest', icon: 'grain', title: 'A good last harvest', met: last >= harvestNeeded(w, stored), now: last ? `${n(last)}, needs ${n(harvestNeeded(w, stored))}` : 'no harvest yet in your term', label: 'Settlers wait', reason: last ? 'Last harvest below the amount needed' : 'Awaiting the first harvest', help: w.constitution ? 'Men called up or put to work on roads in the reaping weeks are missing from it.' : 'Leave hands free at harvest time.' },
+    { id: 'room', icon: 'housing', title: 'Room in the houses', met: room > 4, now: room > 0 ? `${tally(n(room), 'places')} free` : 'full', reason: 'Fewer than five places free', get help() { return roomAdvice(w); } },
+    { id: 'food', icon: 'bread', title: 'Every group eats', met: food >= 80, now: `worst fed: ${food}%, needs 80%`, reason: 'At least one group has food access below 80%', help: w.constitution ? 'The books say whether money or supply is missing. A decree can open the public store or send for grain.' : 'Distribute public grain or keep the standing ration open.' },
+    { id: 'health', icon: 'health', title: 'A healthy town', met: w.health >= 60, now: `${w.health}, needs 60`, reason: 'Health below 60', help: 'Clean water, enough to eat and dry ground raise it.' },
+    { id: 'stores', icon: 'granary', title: 'Half a year’s grain', met: stored >= w.population * 18, now: `${n(stored)} in town and on the farms, needs ${n(w.population * 18)}`, reason: 'Town and farms hold less than half a year of grain', help: w.constitution ? 'Propose to buy grain abroad before the lean months, or let a good price bring the dealers.' : 'Buy grain from a neighbour before the lean months.' },
+    { id: 'harvest', icon: 'grain', title: 'A good last harvest', met: last >= harvestNeeded(w, stored), now: last ? `${n(last)}, needs ${n(harvestNeeded(w, stored))}` : 'no harvest yet in your term', reason: last ? 'Last harvest below the amount needed' : 'Awaiting the first harvest', help: w.constitution ? 'Men called up or put to work on roads in the reaping weeks are missing from it.' : 'Leave hands free at harvest time.' },
   ];
 }
 /** Vacant private ground on which an owner could still build: grass, off the road, with nothing on it. */
@@ -74,14 +74,13 @@ export function seasonalOutlook(w) {
   if (w.options.information === 'strict') return {};
   const next = w.queue.find(item => item.type === 'harvest');
   const outlook = {};
-  if (next) outlook.grain = `Harvest ${next.day - w.day}d`;
+  if (next) outlook.grain = `Next harvest in ${tally(next.day - w.day, 'days')}`;
   // Mirror living.migration before the random party size. These are conditions now,
   // not a forecast of population change or a promise that the gates stay open.
   if (w.living) {
-    const days = daysToSettlers(w), missing = settlerConditions(w).find(c => !c.met);
-    const [label, reason] = missing ? [missing.label, missing.reason] : [`Settlers in ${days}d`, 'Conditions favour new settlers at the next quarter day'];
-    outlook.population = label;
-    outlook.migration = `Migration in ${tally(days, 'days')} if conditions allow · ${reason}`;
+    const when = tally(daysToSettlers(w), 'days'), lacking = settlerConditions(w).find(c => !c.met)?.reason;
+    outlook.population = `Migration in ${when} if conditions allow · ${lacking ?? 'Conditions favour new settlers at the next quarter day'}`;
+    outlook.settlers = lacking ? 'No settlers expected' : `Settlers in ${when}`;
   }
   return outlook;
 }

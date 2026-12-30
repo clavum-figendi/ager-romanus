@@ -11,9 +11,9 @@ export const town = w => recordOf(w).id, any = () => true, year = w => Math.floo
 export const on = (ids, day) => w => ids.includes(town(w)) && w.day === day;
 export const inYear = (ids, bce, day) => w => ids.includes(town(w)) && yearNow(w) === bce && doy(w) === day;
 const MONTH = 30, MIDDLE = 15;
-/** Comes up in one of so many months, each kind on a day of its own, by lot: before 6.5 it was always the middle of the month. */
+/** Comes up in one of so many months, each kind on a day of its own, by lot: before 6.6 it was always the middle of the month. */
 export const often = (key, odds, test = any) => w => {
-  const middle = w.day - w.day % MONTH + MIDDLE, day = knows(w, 6.5) ? middle - MIDDLE + roll(w, `day-${key}`, middle, MONTH) : middle;
+  const middle = w.day - w.day % MONTH + MIDDLE, day = knows(w, 6.6) ? middle - MIDDLE + roll(w, `day-${key}`, middle, MONTH) : middle;
   return w.day === day && daysPlayed(w) > 60 && roll(w, `matter-${key}`, middle, odds) === 0 && test(w);
 };
 /** Whether a matter of this kind came up within so many days. */

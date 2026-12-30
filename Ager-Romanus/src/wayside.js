@@ -110,5 +110,7 @@ export function strew(map, placeId, free, put) {
     taken.push({ x: t.x, y: t.y, name }); put(name, 1 + Math.floor(noise(t.id, 885) * 3), t.x + .5, t.y + .5, Math.floor(noise(t.id, 886) * 4) * Math.PI / 2 + (noise(t.id, 887) - .5) * .5, t.id);
   }
 }
+/** How a town buries along its roads: slabs where the Greeks outnumber the others, elsewhere altars, stones and steps. */
+export const gravesOf = placeId => { const { stelai = 0, tombs = 0 } = LOCAL[placeId]?.grass ?? {}; return stelai > tombs ? 'stelai' : 'tombs'; };
 export const waysideDraw = name => DRAW[name];
 export const WAYSIDE = Object.freeze(Object.keys(DRAW));

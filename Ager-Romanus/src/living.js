@@ -21,7 +21,7 @@ import {districtSize, harvestNeeded} from './district.js';
 // 35–45 per thousand) and the late-summer mortality peak seen in epitaphs. They are
 // engineering assumptions, not measurements.
 import { roll, clamp } from './kernel.js';
-import { daysPlayed, openingDay } from './towns.js';
+import { daysPlayed } from './towns.js';
 import { legalPopulations } from './legal-population.js';
 import { getBuildings } from './content.js';
 import { worksCount, closureDays } from './maritime.js';
