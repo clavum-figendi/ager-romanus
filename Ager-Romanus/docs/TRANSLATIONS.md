@@ -14,14 +14,8 @@ So a new message needs whole sentences with slots for names and figures. Do not 
 
 ## Where it stands
 
-| Language | State |
-| --- | --- |
-| French, German | Every message. The texts below are written anew. |
-| Spanish | Every message. Written anew as far as `polity/local-testimony.js`; from `polity/seal-lots.js` on they are raw machine drafts. |
-| Italian | Every message, but all the texts below are raw machine drafts. |
-| Latin, Greek | 1,171 messages are missing, nearly all of them from the texts below. They show in English. |
-| All six | The texts of Luna, Copia, Aleria, Turris Libisonis and Buthrotum, about 500 sentences, and those of Equestris and Muranum, about 520, show in English. |
+All six languages have every message, written as sentences of their own; `npm test` fails if one is missing, has other slots than the English, or has quotation marks of another language. A new English message therefore comes with its six translations.
 
-The texts in question, by source: `balance-ui.js`, `board-games.js`, `board-ui.js`, `boards/lore.js`, `hearing-ui.js`, `inquest.js`, `iudicium-ui.js`, `main.js`, `pastimes-ui.js`, `polity-ui.js`, `polity/{boldness,entries,hearing-stories,hearing-trades,hearing,inquest,iudicium,local-testimony,seal-lots,seal,walkabout}.js`, `rounds-ui.js`, `scene-exchange.js`, `seal-ui.js`, `street-rounds.js`, `survey-economy.js`, `walkabout-ui.js`.
+These stay as they are in every language: titles of modern books and articles, a reference that stands alone (“Livy, History of Rome 27.9–10”), and the Latin names of offices, laws and days.
 
 Tone: French says “vous”, German, Spanish, Italian and Greek say “du”, “tú”, “tu” and “εσύ”. Quotation marks are « » in French, with a no-break space inside, « » without it in Spanish, Italian, Latin and Greek, and „ “ in German.

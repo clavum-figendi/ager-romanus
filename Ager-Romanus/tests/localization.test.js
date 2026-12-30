@@ -122,16 +122,16 @@ test('all twelve hours and four night watches use their own ordinal forms', asyn
   }
 });
 
-test('the catalogs support the same source messages; Greek and Latin may still leave long prose in English', async () => {
-  const { default: reference } = await languages.fr[1]();
-  const sources = Object.keys(reference).sort();
+test('every catalog has every message, with the same slots and its own quotation marks', async () => {
+  const sources = Object.keys((await languages.fr[1]()).default), slots = text => (text.match(/\{\w+\}/g) ?? []).sort().join();
+  // A quotation inside a quotation has the marks “ ” outside German, too.
+  const foreign = { de: /[«»”]/, other: /[„“”]/ }, own = text => text.replace(/«[^»]*»/g, said => said.replace(/“[^“”]*”/g, ''));
   for (const [code, [, load]] of Object.entries(languages)) {
     if (code === 'en') continue;
     const { default: catalog } = await load();
-    const missing = sources.filter(key => !Object.hasOwn(catalog, key));
-    assert.deepEqual(Object.keys(catalog).filter(key => !Object.hasOwn(reference, key)), [], code);
-    if (code === 'el' || code === 'la') assert.ok(missing.length < sources.length / 20, `${code} lacks ${missing.length}`);
-    else assert.deepEqual(missing, [], code);
+    assert.deepEqual(Object.keys(catalog), sources, code);
+    assert.deepEqual(sources.filter(key => slots(catalog[key]) !== slots(key)), [], code);
+    assert.deepEqual(sources.filter(key => (foreign[code] ?? foreign.other).test(own(catalog[key])) || /'(?!$)/.test(catalog[key])), [], code);
   }
 });
 
@@ -139,7 +139,7 @@ const PROSE = /\b(?:the|and|of|is|was|are|were|has|his|her|you|they|with)\b/;
 /** The sentences of these texts that a language leaves as they are. */
 const leftInEnglish = (texts, say) => [...new Set([...texts].flatMap(text => { const told = say(text); return text.split(/(?<=[.!?][”’)]?) (?=[A-Z“])/).filter(s => s.length > 15 && PROSE.test(s) && told.includes(s)); }))];
 
-test('what eleven towns report and ask in a season has words in every living language', async () => {
+test('what eleven towns report and ask in a season has words in every language', async () => {
   const texts = new Set();
   for (const town of ['wartime-218', 'sicily-agyrium', 'corinth-44', 'narbo-118', 'luna-177', 'copia-193', 'turris-41', 'buthrotum-43', 'aleria-81', 'equestris-45', 'muranum-132']) {
     const w = startCampaign(town, { seed: 7 }); let last = 0;
@@ -151,7 +151,7 @@ test('what eleven towns report and ask in a season has words in every living lan
     }
   }
   assert.ok(texts.size > 700, `${texts.size}`);
-  for (const code of ['fr', 'es', 'it', 'de']) assert.deepEqual(leftInEnglish(texts, translator(code, (await languages[code][1]()).default)), [], code);
+  for (const [code, [, load]] of Object.entries(languages)) if (code !== 'en') assert.deepEqual(leftInEnglish(texts, translator(code, (await load()).default)), [], code);
 });
 
 test('what people answer has words in every language, whether a man says it or a woman', async () => {
