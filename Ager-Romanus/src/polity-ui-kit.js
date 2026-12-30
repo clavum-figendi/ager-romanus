@@ -4,7 +4,7 @@ import { dayText } from './civil-calendar.js';
 import { tally } from './number-words.js';
 import { escapeHTML as e, number as n, dayLabel } from './view.js';
 import { validateCommand } from './sim.js';
-import { personOf, sourceOf, theTitle, titleOf } from './polity/state.js';
+import { nameIn, nameOf, personOf, sourceOf } from './polity/state.js';
 import { disc } from './surety.js';
 
 /** The mark of how firmly something is known, with its source behind it. */
@@ -30,8 +30,8 @@ export function order(w, command, label, { kind = 'secondary', hint = '', seen =
   const r = validateCommand(w, command), priced = !BARE.has(command.type) && (r.ok || seen);
   return `<span class="pl-do${priced ? ' opt' : ''}${r.ok ? '' : ' shut'}"><button type="button" class="${kind}" data-order="${e(JSON.stringify(command))}" ${r.ok ? '' : `aria-disabled="true" data-refused="${e(r.message ?? r.code)}"`}>${label}</button>${!r.ok ? `<small class="pl-why">${line(`refusal:${r.code}`, e(r.message ?? r.code))}</small>` : hint ? `<small>${hint}</small>` : ''}${priced ? '<small class="pl-terms"></small>' : ''}</span>`;
 }
-export const person = (w, id) => { const p = personOf(w, id); return p ? `<button type="button" class="pl-name" data-face="${e(id)}">${e(p.name)}</button>` : e(titleOf(w, id)); };
-export const owner = (w, id) => personOf(w, id) ? person(w, id) : e(theTitle(w, id));
+export const person = (w, id) => { const p = personOf(w, id); return p ? `<button type="button" class="pl-name" data-face="${e(id)}">${e(p.name)}</button>` : e(nameOf(w, id)); };
+export const owner = (w, id) => personOf(w, id) ? person(w, id) : e(nameIn(w, id));
 export const section = (title, body, note = '') => `<section class="pl-block"><h3>${title}</h3>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</section>`;
 /** A heading under which the rest of a page is folded away until it is wanted. `brief`: what one knows without unfolding it. */
 export const fold = (title, body, note = '', open = false, brief = '') => `<details class="pl-block pl-fold"${open ? ' open' : ''}><summary><h3>${title}</h3>${brief ? `<small>${brief}</small>` : ''}</summary>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</details>`;

@@ -21,6 +21,7 @@ import {districtSize, harvestNeeded} from './district.js';
 // 35–45 per thousand) and the late-summer mortality peak seen in epitaphs. They are
 // engineering assumptions, not measurements.
 import { roll, clamp } from './kernel.js';
+import { daysPlayed, openingDay } from './towns.js';
 import { legalPopulations } from './legal-population.js';
 import { getBuildings } from './content.js';
 import { worksCount, closureDays } from './maritime.js';
@@ -98,7 +99,7 @@ const OSTIA = ['colony', 'harbor', 'wartime-218'];
 const LOYAL_EIGHTEEN = ['cosa-218', 'fregellae-209', 'paestum-273', 'brundisium-244', 'placentia-218'];
 // The general chronicle above runs 238–167 BCE. Rome's wider story before and after it is told to every town through
 // the local list, so that a campaign opening in 303 or 44 BCE has a world around it.
-const TOWNS = ['cosa-218', 'fregellae-209', 'alba-fucens-303', 'paestum-273', 'placentia-218', 'brundisium-244', 'aquileia-181', 'tarraco-218', 'puteoli-194', 'carteia-171', 'narbo-118', 'corinth-44', 'carthage-122', 'palma-123', 'sinope-45', 'lugdunum-43', 'luna-177', 'copia-193', 'turris-41', 'buthrotum-43', 'aleria-81'];
+const TOWNS = ['cosa-218', 'fregellae-209', 'alba-fucens-303', 'paestum-273', 'placentia-218', 'brundisium-244', 'aquileia-181', 'tarraco-218', 'puteoli-194', 'carteia-171', 'narbo-118', 'corinth-44', 'carthage-122', 'palma-123', 'sinope-45', 'lugdunum-43', 'luna-177', 'copia-193', 'turris-41', 'buthrotum-43', 'aleria-81', 'equestris-45', 'muranum-132'];
 const era = (id, yearBCE, at, kind, title, text, extra = {}) => ({ id, places: TOWNS, yearBCE, at, kind, title, text, ...extra });
 const ERA = [
   era('lex-ogulnia', 300, 90, 'politics', 'Plebeians enter the priesthoods', 'The Ogulnian law adds plebeian seats to the colleges of pontifices and augurs (Livy 10.6–9).'),
@@ -162,8 +163,8 @@ const ERA = [
   { id: 'darius-pontus', places: ['sinope-45'], yearBCE: 39, at: 150, kind: 'politics', title: 'A king for Pontus', text: 'Antony, setting up kings in the East, gives Pontus to Darius, son of Pharnaces and grandson of Mithridates (Appian, Civil Wars 5.75).', effects: { support: [0, -1, 1] } },
   { id: 'lugdunum-founded', places: ['lugdunum-43'], yearBCE: 43, at: 30, kind: 'politics', title: 'A town for the exiles', text: 'The senate bids Lepidus and Plancus found a town for the Romans whom the Allobroges drove out of Vienna, and who have camped where the Arar meets the Rhodanus (Cassius Dio 46.50). Plancus leads the colony out.', effects: { support: [2, 2, 1] } },
   { id: 'plancus-triumph', places: ['lugdunum-43'], yearBCE: 43, at: 300, kind: 'peace', title: 'Plancus triumphs from Gaul', text: 'Lucius Plancus, consul designate, triumphs from Gaul on 29 December (the triumphal lists). His own brother is on the lists of the proscribed, and the soldiers sing that the consuls triumph over Germans, not Gauls (Velleius 2.67).', effects: { support: [1, -1, 0] } },
-  { id: 'calenus-dies', places: ['lugdunum-43'], yearBCE: 40, at: 150, kind: 'politics', title: 'Gaul changes hands', text: 'Fufius Calenus, who held Gaul for Antony with eleven legions, dies. The young Caesar takes over the army and the province (Cassius Dio 48.20; Appian, Civil Wars 5.51).', effects: { support: [-1, 1, 0] } },
-  { id: 'agrippa-rhine', places: ['lugdunum-43'], yearBCE: 38, at: 120, kind: 'war', title: 'Agrippa crosses the Rhine', text: 'Marcus Agrippa, governing Gaul, puts down a rising in Aquitania and crosses the Rhine, the second Roman commander to do so (Cassius Dio 48.49).', effects: { support: [1, 1, 0] } },
+  { id: 'calenus-dies', places: ['lugdunum-43', 'equestris-45'], yearBCE: 40, at: 150, kind: 'politics', title: 'Gaul changes hands', text: 'Fufius Calenus, who held Gaul for Antony with eleven legions, dies. The young Caesar takes over the army and the province (Cassius Dio 48.20; Appian, Civil Wars 5.51).', effects: { support: [-1, 1, 0] } },
+  { id: 'agrippa-rhine', places: ['lugdunum-43', 'equestris-45'], yearBCE: 38, at: 120, kind: 'war', title: 'Agrippa crosses the Rhine', text: 'Marcus Agrippa, governing Gaul, puts down a rising in Aquitania and crosses the Rhine, the second Roman commander to do so (Cassius Dio 48.49).', effects: { support: [1, 1, 0] } },
   { id: 'corinth-refounded', places: ['corinth-44'], yearBCE: 44, at: 30, kind: 'politics', title: 'A colony on the ruins', text: 'Caesar refounds Corinth, a century after Mummius destroyed it, and settles freedmen from Rome on the site (Strabo 8.6.23; Plutarch, Caesar 57).', effects: { support: [2, 2, 1] } },
   { id: 'corinth-graves', places: ['corinth-44'], yearBCE: 44, at: 200, kind: 'politics', title: 'Bronzes from the graves', text: 'Clearing the ruins, the colonists open the old graves and find bronzes and painted pots, which fetch high prices at Rome as “Necrocorinthia” (Strabo 8.6.23).', effects: { support: [1, 2, -2] } },
 ];
@@ -235,9 +236,9 @@ export const LOCAL_CHRONICLE = Object.freeze([
   { id: 'copia-herdsmen', places: ['copia-193'], yearBCE: 185, at: 120, kind: 'war', title: 'Herdsmen on the roads', text: 'Enslaved herdsmen make the roads and public pastures unsafe all through the country behind Tarentum. The praetor Lucius Postumius condemns some seven thousand of them (Livy 39.29).', effects: { closeRoutes: 30, support: [-2, -1, 0] } },
   { id: 'copia-bacchus', places: ['copia-193'], yearBCE: 184, at: 90, kind: 'religion', title: 'The hunt comes south', text: 'Lucius Postumius looks into what is left of the affair of the Bacchanalia, and seizes people hiding in this part of Italy (Livy 39.41). The one bronze copy of the senate’s decree that survives was found at Tiriolo, a few days’ walk from here (CIL I² 581).', effects: { support: [-2, 1, -2] } },
   { id: 'spartacus-thurii', places: ['copia-193'], yearBCE: 72, at: 210, kind: 'war', title: 'Spartacus takes the town', text: 'He has beaten both consuls and turned back from the road to Rome. His people hold the hills round Thurii, and then the town itself (Appian, Civil Wars 1.117).', effects: { closeRoutes: 60, support: [-4, -6, -2] } },
-  { id: 'spartacus-iron', places: ['copia-193'], yearBCE: 72, at: 240, kind: 'politics', title: 'No gold and no silver', text: 'Spartacus forbids merchants to bring in gold or silver, and his own people to own any. For iron and bronze he pays well, and lets the dealers come and go (Appian, Civil Wars 1.117).', effects: { support: [1, -2, 0] } },
-  { id: 'crassus-ditch', places: ['copia-193'], yearBCE: 72, at: 300, kind: 'war', title: 'A ditch from sea to sea', text: 'Crassus shuts the army of the enslaved in the toe of Italy behind a ditch and a wall three hundred stades long. On a night of snow a third of them get across (Plutarch, Crassus 10).', effects: { closeRoutes: 40, support: [-1, 1, 0] } },
-  { id: 'thurinus', places: ['copia-193'], yearBCE: 60, at: 60, kind: 'politics', title: 'The last men of Spartacus', text: 'On his way to govern Macedonia Gaius Octavius destroys a band in the hills of Thurii, the last of those who followed Spartacus and Catiline. His small son is called Thurinus for it (Suetonius, Augustus 3, 7).', effects: { support: [1, 2, 0] } },
+  { id: 'spartacus-iron', places: ['copia-193', 'muranum-132'], yearBCE: 72, at: 240, kind: 'politics', title: 'No gold and no silver', text: 'Spartacus forbids merchants to bring in gold or silver, and his own people to own any. For iron and bronze he pays well, and lets the dealers come and go (Appian, Civil Wars 1.117).', effects: { support: [1, -2, 0] } },
+  { id: 'crassus-ditch', places: ['copia-193', 'muranum-132'], yearBCE: 72, at: 300, kind: 'war', title: 'A ditch from sea to sea', text: 'Crassus shuts the army of the enslaved in the toe of Italy behind a ditch and a wall three hundred stades long. On a night of snow a third of them get across (Plutarch, Crassus 10).', effects: { closeRoutes: 40, support: [-1, 1, 0] } },
+  { id: 'thurinus', places: ['copia-193', 'muranum-132'], yearBCE: 60, at: 60, kind: 'politics', title: 'The last men of Spartacus', text: 'On his way to govern Macedonia Gaius Octavius destroys a band in the hills of Thurii, the last of those who followed Spartacus and Catiline. His small son is called Thurinus for it (Suetonius, Augustus 3, 7).', effects: { support: [1, 2, 0] } },
   { id: 'caelius-killed', places: ['copia-193'], yearBCE: 48, at: 10, kind: 'politics', title: 'Marcus Caelius is killed here', text: 'Marcus Caelius, who tried to raise the debtors of Italy, comes to Thurii and offers money to Caesar’s Gallic and Spanish horsemen in the garrison. They kill him (Caesar, Civil War 3.21–22).', effects: { support: [-1, 1, 0] } },
   { id: 'sextus-thurii', places: ['copia-193'], yearBCE: 40, at: 150, kind: 'war', title: 'Sextus Pompeius before the walls', text: 'Sextus Pompeius, called in by Antony, besieges Thurii and Consentia. He is beaten off from Thurii (Appian, Civil Wars 5.56, 5.58).', effects: { closeRoutes: 40, support: [-2, -2, -1] } },
   { id: 'turris-founded', places: ['turris-41'], yearBCE: 41, at: 30, kind: 'politics', title: 'Settlers under the old towers', text: 'Settlers land at the river’s mouth, among towers that were old before Rome was. Who sent them, and in which year, no ancient writer says; the colony’s name is Iulia (Pliny, Natural History 3.85).', effects: { support: [2, 1, 1] } },
@@ -259,24 +260,54 @@ export const LOCAL_CHRONICLE = Object.freeze([
   { id: 'atilius-squadron', places: ['aleria-81'], yearBCE: 67, at: 100, kind: 'politics', title: 'The sea is shared out', text: 'Pompey cuts the sea into thirteen parts and gives each its ships and its commander. Publius Atilius and Lentulus Marcellinus have Sardinia, Corsica and the African shore (Plutarch, Pompey 26; Appian, Mithridatic Wars 95).', effects: { support: [1, 1, 0] } },
   { id: 'cotta-expelled', places: ['aleria-81'], yearBCE: 49, at: 70, kind: 'politics', title: 'The governor is thrown out', text: 'Caesar sends his legate Valerius to Sardinia with one legion. The people of Carales hear of it and throw the senate’s governor, Marcus Cotta, out of the town before Valerius has left Italy (Caesar, Civil War 1.30).', effects: { support: [1, -1, 0] } },
   { id: 'corsica-held', places: ['aleria-81'], yearBCE: 40, at: 260, kind: 'war', war: 'War with Sextus Pompeius', title: 'His captains hold the island', text: 'Sextus Pompeius’ captains hold Corsica as well as Sardinia, and merchants from the west no longer dare to sail past. At Rome there is hardly any bread (Appian, Civil Wars 5.67).', effects: { closeRoutes: 60, support: [-3, -2, -1] } },
+  { id: 'equestris-founded', places: ['equestris-45'], yearBCE: 45, at: 30, kind: 'politics', title: 'Land for Caesar’s horsemen', text: 'Old horsemen of Caesar’s are given lots between the Jura and Lake Lemannus, on ground that was the Helvetii’s. The colony has his name and theirs: Colonia Iulia Equestris (Pliny, Natural History 4.106, and the town’s inscriptions).', effects: { support: [2, 2, 1] } },
+  { id: 'gaul-stays-quiet', places: ['equestris-45'], yearBCE: 44, at: 26, kind: 'politics', title: 'Quiet on the Rhine', text: 'Caesar’s death is known on the Rhine. The Germans and their neighbours have sent to Aurelius, who commands there for Hirtius, to say that they will do as they are told. A friend of Caesar’s at Rome had given it twenty days before all Gaul rose (Cicero, Letters to Atticus 14.1, 14.9).', effects: { support: [1, 1, 0] } },
+  { id: 'raurica-founded', places: ['equestris-45'], yearBCE: 44, at: 170, kind: 'politics', title: 'A colony on the Rhine', text: 'Lucius Munatius Plancus, who governs Gaul, founds a colony among the Raurici, where the Rhine turns north. That makes two in this country, with the Helvetii in between (CIL X 6087; Pliny, Natural History 4.106).', effects: { support: [1, 1, 0] } },
+  { id: 'plancus-marches', places: ['equestris-45'], yearBCE: 43, at: 56, kind: 'war', title: 'Plancus crosses the Rhodanus', text: 'Plancus has taken his army over the Rhodanus and sent a thousand horse ahead from Vienna by the shorter road. He writes to Cicero that he marches for the senate, against Antony (Cicero, Letters to Friends 10.9).', effects: { closeRoutes: 30, support: [-1, -1, 0] } },
+  { id: 'brutus-drachma', places: ['equestris-45'], yearBCE: 43, at: 95, kind: 'war', title: 'A drachma a man', text: 'Decimus Brutus has brought his army over the Alps from Mutina. The Salassi let him pass at a drachma a man. The road that comes down to your lake begins in the same valley (Strabo 4.6.7).', effects: { closeRoutes: 20, support: [-1, 0, 0] } },
+  { id: 'lugdunum-below', places: ['equestris-45'], yearBCE: 43, at: 130, kind: 'politics', title: 'Another colony down the river', text: 'On the senate’s order Lepidus and Plancus found a town for the Romans whom the Allobroges drove out of Vienna. It stands where the Arar runs into the Rhodanus, four or five days below the lake (Cassius Dio 46.50).', effects: { support: [0, 1, 0] } },
+  { id: 'brutus-killed', places: ['equestris-45'], yearBCE: 43, at: 195, kind: 'politics', title: 'The commander of the horse', text: 'Decimus Brutus has been killed beyond the Jura. He once commanded Caesar’s cavalry, and then helped to kill him. He was making for the Rhine in Gallic clothes when he was taken to a chief who owed him many kindnesses. The chief received him warmly, and wrote to Antony to ask what he should do (Appian, Civil Wars 3.97–98).', effects: { support: [1, 0, -1] } },
+  { id: 'messalla-firewood', places: ['equestris-45'], yearBCE: 34, at: 290, kind: 'war', title: 'Firewood for Messalla', text: 'Valerius Messalla has been sent to put down the Salassi and is wintering beside them. They sell him his firewood (Strabo 4.6.7; Cassius Dio 49.38).', effects: { closeRoutes: 30 } },
+  { id: 'popilian-road', places: ['muranum-132'], yearBCE: 132, at: 20, kind: 'politics', title: 'Seventy-four miles', text: 'The consul’s road has come over the pass. Seventy-four miles back he has put up a stone that counts the way from there: to Muranum, and on to Consentia, Vibo, the strait and Rhegium. It says that he made all the bridges, and that he was the first to make shepherds give way to ploughmen (CIL I² 638).', effects: { roads: true, support: [3, -2, 0] } },
+  { id: 'eunus-taken', places: ['muranum-132'], yearBCE: 132, at: 170, kind: 'peace', title: 'The king and his cook', text: 'The war in Sicily is over. The other consul, Publius Rupilius, has taken Tauromenium and Henna, which the enslaved had held for years. Their king Eunus was found in a cave with four men: his cook, his baker, the man who rubbed him down in the bath, and the one who made him laugh at dinner (Diodorus 34/35.2.20–23).', effects: { support: [1, 2, 0] } },
+  { id: 'land-board-stones', places: ['muranum-132'], yearBCE: 131, at: 120, kind: 'politics', title: 'Three names on a stone', text: 'The board of three is giving out public land in Lucania. Its boundary stones stand along the upper road, with the names of Gaius Gracchus, Appius Claudius and Publius Licinius on them. The surveyors who set them are two days away, or three (ILLRP 467 ff.; Plutarch, Tiberius Gracchus 21).', effects: { support: [3, -3, 0] } },
+  { id: 'judge-gone', places: ['muranum-132'], yearBCE: 129, at: 90, kind: 'politics', title: 'The judge has gone to war', text: 'The allies have complained, and the quarrels over public land have been taken from the board of three and given to the consul Tuditanus. He has looked at them, and has marched against the Illyrians. Nobody brings the board a case any more, and it sits idle (Appian, Civil Wars 1.19).', effects: { support: [-3, 3, 0] } },
+  { id: 'mounting-stones', places: ['muranum-132'], yearBCE: 123, at: 150, kind: 'politics', title: 'A step for riders', text: 'Gaius Gracchus is mending the roads. There is to be a pillar at every mile with the number on it, and at shorter distances a stone on either side, so that a rider can mount without anybody’s help. The children have found out what else they are good for (Plutarch, Gaius Gracchus 7).', effects: { roads: true, support: [2, 0, 0] } },
+  { id: 'popillius-flees', places: ['muranum-132'], yearBCE: 123, at: 230, kind: 'politics', title: 'The builder of the road is gone', text: 'Publius Popillius has left Italy without waiting for his trial. As consul he had judged the friends of Tiberius Gracchus, and Gaius Gracchus has carried a law against anybody who banished citizens unheard (Plutarch, Gaius Gracchus 4; Cicero, On his House 82).', effects: { support: [2, -2, 0] } },
+  { id: 'popillius-returns', places: ['muranum-132'], yearBCE: 120, at: 20, kind: 'politics', title: 'Popillius comes home', text: 'Gaius Gracchus is dead. The tribune Bestia has carried a law to bring Publius Popillius back from exile. His sons, who are hardly grown, had gone round Rome begging for it (Cicero, Brutus 128; To the Senate on his Return 37).', effects: { support: [-1, 2, 0] } },
+  { id: 'roadside-villagers', places: ['muranum-132'], yearBCE: 111, at: 160, kind: 'politics', title: 'The villagers by the road', text: 'A law at Rome settles what is left of the public land, and most of it becomes the property of whoever has it. One clause is about villagers beside the roads of Italy to whom the board of three gave land. Nobody is to keep them from having the use of it (CIL I² 585, lines 11–13).', effects: { support: [3, 1, 0] } },
+  { id: 'lamponius-grumentum', places: ['muranum-132'], yearBCE: 90, at: 110, kind: 'war', title: 'A Roman army shut up in Grumentum', text: 'Lucania is in arms with the other allies. Marcus Lamponius has killed eight hundred men of Licinius Crassus and driven the rest into Grumentum, three days from here (Appian, Civil Wars 1.41).', effects: { closeRoutes: 60, support: [-3, -2, 0] } },
+  { id: 'forum-annii', places: ['muranum-132'], yearBCE: 73, at: 215, kind: 'war', title: 'At first light', text: 'The gladiators found a guide who knew the hills, and came by the Nares Lucanae to Forum Annii at first light, before the farmers had heard of them. It lies up this road, in the valley where the consul’s stone stands. Spartacus could not hold his people back that day or the night after it (Sallust, Histories 3.98).', effects: { closeRoutes: 40, support: [-4, -3, -1] } },
+  { id: 'spartacus-below', places: ['muranum-132'], yearBCE: 72, at: 210, kind: 'war', title: 'Fires in the hills of Thurii', text: 'He has beaten both consuls and come south again. His people hold the hills round Thurii, a day’s walk below you, and then the town itself (Appian, Civil Wars 1.117). Herdsmen leave at night. Some of them take the sheep.', effects: { closeRoutes: 60, support: [-3, -5, -2] } },
+  { id: 'tullius-farm', places: ['muranum-132'], yearBCE: 71, at: 60, kind: 'politics', title: 'Two neighbours in the plain', text: 'Marcus Tullius and Publius Fabius have been quarrelling over a square of land near Thurii. Towards dawn Fabius’ slaves came with arms, killed the people who were in the house on it, and pulled down the roof. Tullius has gone to law, and Marcus Cicero speaks for him (Cicero, For Tullius 14–22).', effects: { support: [-1, -2, 0] } },
+  { id: 'cicero-passes', places: ['muranum-132'], yearBCE: 58, at: 30, kind: 'politics', title: 'A consular on the road', text: 'Marcus Cicero has gone by on his way south. A law has been carried against him, and nobody for hundreds of miles round Rome may take him in. He has written to a friend from the Nares Lucanae, a few days up the road, that he is too beaten down to write more (Cicero, Letters to Atticus 3.2, 3.4).', effects: { support: [0, -1, 0] } },
+  { id: 'milo-herdsmen', places: ['muranum-132'], yearBCE: 48, at: 5, kind: 'war', title: 'Somebody is asking for herdsmen', text: 'Milo has come back from exile with what is left of his gladiators, and means to raise the herdsmen in the country of Thurii. He has opened the slave barracks on the farms. He is killed under a wall by a stone. His friend Caelius gets as far as Thurii, and is killed there (Caesar, Civil War 3.21–22).', effects: { closeRoutes: 20, support: [-1, -2, 0] } },
+  { id: 'sextus-road', places: ['muranum-132'], yearBCE: 40, at: 150, kind: 'war', title: 'Shut at both ends', text: 'Sextus Pompeius has landed and lies before Thurii and Consentia, and his horsemen strip the country round them. The road is closed below you and ahead of you (Appian, Civil Wars 5.56, 5.58).', effects: { closeRoutes: 40, support: [-2, -2, -1] } },
   ...ERA,
   // Each town reads its entries in order of date; a later entry must not stand in front of an earlier one.
 ].sort((a, b) => b.yearBCE - a.yearBCE || a.at - b.at));
+const ENTRIES = new Map([...CHRONICLE, ...LOCAL_CHRONICLE].map(e => [e.id, e]));
+/** An entry of either chronicle by its id, or undefined. */
+export const chronicleEntry = id => ENTRIES.get(id);
 /**
  * Where the sources fix the season more closely than the older list does, a governed campaign follows them. Days run from
  * 1 March by the sun, so a battle of the years when the calendar was adrift stands where the sun had it: Pydna by the
  * eclipse of 21 June 168 (Livy 44.37), Pharsalus early in June 48, the Rubicon in the last weeks of 50.
  */
 const SUN = Object.freeze({
-  trebia: { at: 292 }, fabius: { at: 124 }, pydna: { at: 112 }, aegates: { at: 12 }, arausio: { at: 216 }, rubicon: { yearBCE: 50, at: 265 }, pharsalus: { at: 98 }, actium: { at: 182 }, 'sextus-defeated': { at: 183 }, naulochus: { at: 183 },
+  trebia: { at: 292 }, fabius: { at: 124 }, 'hasdrubal-siege': { at: 50 }, metaurus: { at: 112 }, pydna: { at: 112 }, aegates: { at: 12 }, arausio: { at: 216 }, rubicon: { yearBCE: 50, at: 265 }, pharsalus: { at: 98 }, actium: { at: 182 }, 'sextus-defeated': { at: 183 }, naulochus: { at: 183 },
   'colline-gate': { at: 241 }, 'boii-rise': { at: 104 }, 'junonia-omens': { at: 104 }, 'rubria-repealed': { at: 136 }, philippi: { at: 234 },
+  // Crassus took half a year over it, from the autumn of 72 (Appian, Civil Wars 1.121).
+  'spartacus-crushed': { at: 40 }, crassus: { at: 40 },
   // The colony was still Caesar’s own work: the news of it comes before that of his death, a fortnight into the campaign.
   'corinth-refounded': { at: 1 },
+  // These two open on the day of their founding (`opens` in towns.js), and the news of it comes in the first week.
+  'lugdunum-founded': { at: 90 }, 'palma-founded': { at: 210 },
 });
 /** What a town now settles for itself, and may settle otherwise than the record, is not also told as news. */
 const OWN_STORY = Object.freeze({ 'placentia-218': ['placentia-sacked'], 'fregellae-209': ['fregellae-razed'], 'paestum-273': ['paestum-paterae', 'paestum-ships'], 'alba-fucens-303': ['alba-refuses', 'alba-punished'], 'sicily-agyrium': ['verres-trial'] });
-/** Dates that 4.4 gave, and its saves still hold. */
-const FORMER_DATES = Object.freeze({ 'corinth-refounded': { yearBCE: 44, at: 30 } });
+/** Entries that earlier releases told on the day of the entry itself, and that their saves still date so. */
+const FORMERLY = new Set(['corinth-refounded', 'hasdrubal-siege', 'metaurus', 'spartacus-crushed', 'crassus', 'lugdunum-founded', 'palma-founded']);
 const byDate = (a, b) => when(b).yearBCE - when(a).yearBCE || when(a).at - when(b).at, when = e => ({ yearBCE: e.yearBCE, at: e.at, ...SUN[e.id] });
 const localLists = new Map();
 /** The dated entries of a campaign's own town, in the order in which it hears them. */
@@ -287,7 +318,7 @@ export function localChronicle(w) {
 }
 /** When an entry happened, in days of this campaign, and how many days later or earlier the town hears of it. A governed town hears of everything as fast as a letter: from two to eight days. */
 export function chronicleTiming(w, e, former = false) {
-  const { yearBCE, at } = former && FORMER_DATES[e.id] || (w.options.constitutionRevision ? when(e) : e), scheduledDay = (w.startYearBCE - yearBCE) * YEAR + at;
+  const { yearBCE, at } = w.options.constitutionRevision && !(former && FORMERLY.has(e.id)) ? when(e) : e, scheduledDay = (w.startYearBCE - yearBCE) * YEAR + at;
   if (w.options.constitutionRevision) return { scheduledDay, jitter: 2 + roll(w, 'news-travels', yearBCE * YEAR + at, 7) };
   return { scheduledDay, jitter: w.historyMode !== 'grounded' ? 0 : e.places ? roll(w, 'living-local-news', localChronicle(w).indexOf(e), 41) - 20 : roll(w, 'living-news', CHRONICLE.indexOf(e), 41) - 20 };
 }
@@ -353,7 +384,7 @@ function deedMeasures(w, test) {
   const out = [];
   for (const [k, v] of Object.entries(test)) {
     if (Array.isArray(v)) out.push(typeof v[0] === 'string' ? [workingCount(w, v[0]), v[1]] : [w.factions[v[0]].support, v[1]]);
-    else out.push([k === 'served' ? w.living?.served ?? 0 : k === 'imported' ? w.stats.imported : k === 'population' ? w.population : k === 'grain' ? w.grain : k === 'treasury' ? w.treasury : w.day, v]);
+    else out.push([k === 'served' ? w.living?.served ?? 0 : k === 'imported' ? w.stats.imported : k === 'population' ? w.population : k === 'grain' ? w.grain : k === 'treasury' ? w.treasury : daysPlayed(w), v]);
   }
   return out;
 }
@@ -363,7 +394,7 @@ export function deedProgress(w, id) {
   if (L?.honours.some(h => h.id === id)) return 100;
   if (Object.hasOwn(DEED_TESTS, id)) return Math.min(...deedMeasures(w, DEED_TESTS[id]).map(([v, goal]) => pct(v, goal)));
   switch (id) {
-    case 'agy-ploughmen': return w.cohorts[1].count >= 150 ? pct(w.day, YEAR * 3) : 0;
+    case 'agy-ploughmen': return w.cohorts[1].count >= 150 ? pct(daysPlayed(w), YEAR * 3) : 0;
     case 'agy-heracles': return pct(w.factions[2].support, 75);
     case 'agy-frumentum': { const d = provincialDuty(w); return pct(d.delivered, d.required); }
     default: return 0;
@@ -380,25 +411,31 @@ export function createLiving(w) {
   evidenceProfileOf(w);
   const p = w.population;
   const children = Math.floor(p * 35 / 100), elders = Math.floor(p * 7 / 100);
-  // Skip chronicle entries dated before the campaign begins.
-  let news = 0;
-  while (news < CHRONICLE.length && dayOf(w, CHRONICLE[news]) < 0) news++;
   return {
     ages: [children, p - children - elders, elders],
     acc: { birth: [0, 0, 0, 0], death: [0, 0, 0, 0], age: [0, 0] },
     tally: { births: 0, deaths: 0, arrivals: 0, departures: 0, minFood: 100, startPopulation: p, startTreasury: w.treasury },
     years: [],
-    war: null,
-    warStart: 0,
+    war: warAt(w),
+    warStart: w.day,
     wars: 0,
     served: 0,
     tributum: true,
-    news,
+    news: past(w, CHRONICLE),
     honours: [],
-    ...(hasLocal(w) ? { local: localStart(w) } : {}),
+    ...(hasLocal(w) ? { local: past(w, localChronicle(w)) } : {}),
   };
 }
-function localStart(w) { const list = localChronicle(w); let i = 0; while (i < list.length && dayOf(w, list[i]) < 0) i++; return i; }
+/** How many entries of a list are dated before the campaign opens: they are history by then, and no news. */
+function past(w, list) { const i = list.findIndex(e => dayOf(w, e) >= w.day); return i < 0 ? list.length : i; }
+/** Brundisium was founded in the twentieth year of the war for Sicily, and its own annals begin after that. */
+const BEGUN_BEFORE = Object.freeze({ 'brundisium-244': 'First Punic War' });
+/** The war that is on when a campaign opens: the last that history had begun, unless that has ended. */
+function warAt(w) {
+  if (w.historyMode === 'counterfactual') return null; if (!w.options.era && Object.hasOwn(BEGUN_BEFORE, w.options.scenario)) return BEGUN_BEFORE[w.options.scenario];
+  const told = [CHRONICLE, ...(hasLocal(w) ? [localChronicle(w)] : [])].flatMap(list => list.slice(0, past(w, list))).filter(e => e.war !== undefined);
+  return told.reduce((last, e) => last && dayOf(w, e) < dayOf(w, last) ? last : e, null)?.war ?? null;
+}
 
 /** Labour pool from the age structure: adults plus a share of older children. */
 export function livingLabor(w) {
@@ -603,7 +640,7 @@ function earned(w, id) {
   switch (id) {
     case 'benefactor': return w.journal.some(j => j.command?.type === 'build' && w.map.tiles[j.command.tile]?.building?.progress === 100);
     case 'harvest': return w.stats.harvestHistory.length > 0;
-    case 'year': return w.day >= YEAR && termsHeld(w) >= 1;
+    case 'year': return daysPlayed(w) >= YEAR && termsHeld(w) >= 1;
     case 'water': return w.map.tiles.filter(t => t.building?.type === 'well' && t.building.progress === 100 && (t.building.condition ?? 100) >= 25).length >= 2;
     case 'trade': return w.stats.imported > 0;
     case 'plenty': return L.years.some(y => y.minFood >= 85);
@@ -615,8 +652,8 @@ function earned(w, id) {
     case 'treasury': return w.treasury >= 10000;
     case 'survivor': return L.wars > 0;
     case 'thriving': return w.population >= 1000;
-    case 'decade': return w.day >= YEAR * 10 && termsHeld(w) >= 5;
-    case 'agy-ploughmen': return w.day >= YEAR * 3 && w.cohorts[1].count >= 150;
+    case 'decade': return daysPlayed(w) >= YEAR * 10 && termsHeld(w) >= 5;
+    case 'agy-ploughmen': return daysPlayed(w) >= YEAR * 3 && w.cohorts[1].count >= 150;
     case 'agy-heracles': return w.factions[2].support >= 75 && w.map.tiles.some(t => t.building?.type === 'temple' && t.building.progress === 100 && (t.building.condition ?? 100) >= 25);
     case 'agy-frumentum': { const d = provincialDuty(w); return d.delivered >= d.required; }
     default: return false;

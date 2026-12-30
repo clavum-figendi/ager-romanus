@@ -10,19 +10,23 @@ The simulation, saves and replays hold English only. `src/localization.js` says 
 4. Sentence by sentence. Two to six sentences that have one message among them stay together.
 5. Whatever still has an English piece in it stays in English whole. A sentence is said in one language.
 
+A slot that follows a word or a stop without a space, as in `… had of your house.{1}`, may be empty. A Roman date with the Gregorian one in brackets counts as one word, so its stops end no sentence. French, Spanish and Italian prepositions join the article of what follows: write `à {0}`, `de {0}`, `in {0}`.
+
 So a new message needs whole sentences with slots for names and figures. Do not glue words together in the source (`'s'`, `' was '`): write one message for each case.
 
 What fills a slot is said by itself and comes in the nominative, often with its article. The word before the slot joins with it where a language does that: “à” and “le marché” become “au marché”, “di” and “il foro” “del foro”, “bei” and “ein Speicher” “bei einem Speicher”, “in” and “30 Tage” “in 30 Tagen” (`articles` and `dative` in `src/localization.js`). Everything else, gender and number above all, is out of its reach: there use a form that needs neither, such as “Payer : {0}” or “Έργο: {0}”.
 
 ## Where it stands
 
-Every message is there in all six languages, and `tests/localization.test.js` keeps it so: a new message needs its six texts, or the test fails.
+Every message is there in all six languages. `npm test` fails if one is missing, has other slots than the English, or has quotation marks of another language: a new English message comes with its six translations.
 
 | Language | State |
 | --- | --- |
 | French, German | Read over, the long stories written anew. |
-| Spanish, Italian | The hearings, bargains, short sales and board games written anew. The rest began as machine drafts and is still being read over. |
+| Spanish, Italian | The hearings, bargains, rounds and board games written anew. The rest began as machine drafts and is still being read over. |
 | Latin, Greek | Complete. No native reader has gone over the Greek, and the Latin is that of a modern hand. |
+
+These stay as they are in every language: titles of modern books and articles, a reference that stands alone (“Livy, History of Rome 27.9–10”), and the Latin names of offices, laws and days.
 
 A text can have words in the dictionary and still come out half in English, when it is put together from pieces. The checks in the browser are the best way to find those: they show nearly every page, and whatever a page shows can be asked of `translator(code, messages)`.
 

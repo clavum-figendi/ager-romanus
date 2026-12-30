@@ -12,6 +12,7 @@ import { feastNow } from './feasts.js';
 import { votingManner } from './election-day.js';
 import { lastSpeech } from './contio.js';
 import { gateScenes } from './gate-scenes.js';
+import { openingDay } from './towns.js';
 
 const ROLES = { granary: ['granary', 'warehouse', 'forum'], temple: ['temple', 'shrine', 'forum'], market: ['market', 'macellum', 'forum'], forum: ['forum', 'basilica', 'curia'], workshop: ['workshop', 'pottery', 'smithy', 'market', 'forum'], pasture: ['pasture', 'farm'], quay: ['landing', 'harbor', 'shipyard', 'fishery'] };
 /** Scenes that need more than one parcel of open ground: across and deep. */
@@ -41,7 +42,7 @@ const RULES = [
   [/has fallen$|^They are before the walls|^The gate was forced/, 'flight', 'gate', 8, 8],
   [/^Damp and rats|^Grain (?:spoils|rots)|^Flooded stores|^Water in the store/, 'stores', 'granary', 8, 12],
   [/^Dealers hold back|^Grain is becoming dear|^Bread is getting dear|^Grain is dear|^Farmers ask for a reserve|^A dry spring|^Free grain|^Cheap grain/, 'queue', 'granary', 10, 10],
-  [/^Brigands|^War bands on|^Pirate ships off|^The Boii attack|^The Aequi|village burns|burn the farms|estate is plundered|^Pirates strike|taken off Cosa|^Hannibal at the gates|^Enemy foragers/, 'flight', 'gate', 12, 12],
+  [/^Brigands|^War bands on|^(?:Pirate|Enemy) ships (?:off|strike)|^The Boii attack|^The Aequi|village burns|burn the farms|estate is plundered|^Pirates strike|taken off Cosa|^Hannibal at the gates|^Enemy foragers/, 'flight', 'gate', 12, 12],
   [/^A feast|^The last sheaf|^The civic feast|^Three days of holiday|^A rival feasts|grain dole|^Guests at/, 'feast', 'temple', 3, 4],
   [/^A country shrine/, 'shrine', 'country', 4, 40],
   [/^Hail/, 'hail', 'field', 24, 24],
@@ -81,8 +82,8 @@ const MOST = 16;
 /** What a report says was settled, by whom and how: `{title, by, choice}`, or null when it is no answer to a petition. */
 export function answerOf(ev) {
   if (ev.title.startsWith('As before: ')) return { title: ev.title.slice(11), by: 'As before', choice: ev.text };
-  const by = ev.title === 'The council answers' ? 'The council answered' : ev.title === 'You have answered' ? 'You answered' : / (?:has|have) decided$/.test(ev.title) ? ev.title : null, cut = by ? ev.text.indexOf(': ') : -1;
-  return cut > 0 ? { title: ev.text.slice(0, cut), by, choice: ev.text.slice(cut + 2) } : null;
+  const by = ev.title === 'The council answers' ? 'The council answered' : ev.title === 'You have answered' ? 'You answered' : / (?:has|have) decided$/.test(ev.title) ? ev.title : null, cut = by && /: |(?<=[?!]) /.exec(ev.text);
+  return cut?.index ? { title: ev.text.slice(0, cut.index), by, choice: ev.text.slice(cut.index + cut[0].length) } : null;
 }
 /** Those that are looked at first when there are more than can be shown. */
 const WEIGHT = { circus: 5, assembly: 5, poll: 5, play: 4, camp: 4, flood: 4, sick: 4, quake: 4, queue: 3, protest: 3, flight: 3, crier: 0, porters: 0, family: 0, table: 1 };
@@ -109,10 +110,12 @@ function placesOf(w, defs) {
   const forum = by.get('forum')?.[0], traders = exchangePlan(w, forum), gardens = gardensOf(w, defs);
   const square = kind => t => !!forum && t.id % 3 === kind && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) <= 1, counters = square(1), benched = t => square(0)(t) || square(2)(t);
   const open = t => !!t && !t.building && !t.road && t.terrain === 'grass' && t.ground !== 'marsh' && !counters(t) && !traders.has(t.id);
+  // What goes on at a house goes on before its door, so there has to be room there.
+  const door = doorsOf(w, defs), homes = (by.get('housing') ?? []).filter(t => { const { x, z, turn } = door(t), yard = at(Math.floor(x + Math.sin(turn)), Math.floor(z + Math.cos(turn))); return yard && !yard.building && yard.terrain !== 'water'; });
   const fields = tiles.filter(t => t.terrain === 'field' && !t.building && !t.road), gate = nearest(gates) ?? nearest(verge) ?? heart, abroad = list => nearest(list.filter(t => !mask[t.id])) ?? gate, acre = abroad(fields);
   // Where three streets meet and the fourth side is closed: there the Lares of the crossroads have their altar.
   const ways = t => [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([x, y]) => at(t.x + x, t.y + y)?.road), crossing = nearest(tiles.filter(t => t.road && mask[t.id] && ways(t).filter(Boolean).length === 3));
-  return known = { map, sign, mask, at, heart, far, role, homes: by.get('housing') ?? [], open, benched, gardens, door: doorsOf(w, defs), gate, field: nearest(fields), bank: nearest(banks), shore: nearest(sea) ?? nearest(banks), rooms: new Map(),
+  return known = { map, sign, mask, at, heart, far, role, homes, open, benched, gardens, door, gate, field: nearest(fields), bank: nearest(banks), shore: nearest(sea) ?? nearest(banks), rooms: new Map(),
     // What a scene outside the walls stands near, and looks at.
     outside: { gate, country: gate, acre, meadow: role.pasture && !mask[role.pasture.id] ? role.pasture : acre, waterside: abroad(banks) }, crossing: crossing && { tile: crossing, closed: ways(crossing).findIndex(r => !r) } };
 }
@@ -184,7 +187,7 @@ function gather(w) {
     const said = answerOf(ev); if (said) { if (!answered.has(said.title)) answered.set(said.title, { ...said, day: ev.day }); continue; }
     const rule = ruleOf(ev.title), pending = waiting.get(ev.title), answer = pending ? null : answered.get(ev.title);
     // The opening page of a campaign is read once; nobody stands in the forum and says it again.
-    if (!rule) { if (ev.day > 0 && (ev.severity === 'urgent' || ev.severity === 'significant')) add('crier', 'forum', ev.day, ev.day + 3, ev.title, ev.text, { weight: ev.severity === 'urgent' ? 1 : 0, event: ev.id }); continue; }
+    if (!rule) { if (ev.day > openingDay(w) && (ev.severity === 'urgent' || ev.severity === 'significant')) add('crier', 'forum', ev.day, ev.day + 3, ev.title, ev.text, { weight: ev.severity === 'urgent' ? 1 : 0, event: ev.id }); continue; }
     const [, scene, where, days, after, then = scene, there = where] = rule;
     if (answer && answer.day >= ev.day) { if (!REFUSED.test(answer.choice)) add(then, there, answer.day, answer.day + after, ev.title, `${answer.by}: ${answer.choice}`, { event: ev.id }); }
     else add(scene, where, ev.day, pending ? Math.max(pending.expires, w.day + 1) : ev.day + days, ev.title, ev.text, { event: ev.id, petition: pending?.id, weight: (WEIGHT[scene] ?? 2) + (pending ? 1 : 0) });

@@ -3,6 +3,7 @@
 // swaps plots and stands witness. A man without office calls people to his table and writes letters. Each of these pleases
 // somebody and lets somebody else wait, and they remember it. The keeping of money is inferred from quaestors at Firmum and
 // Rome; the forms that it takes here, and all the rest, are invented.
+import { tally } from '../number-words.js';
 import { lower, roll } from '../kernel.js';
 import { HOUSE, affairs, councillors, fit, inTown, nameOf, personOf, phaseOf, recordOf, you, yourOffices } from './state.js';
 import { changeTie, feeling, tie } from './people.js';
@@ -60,7 +61,7 @@ export const ALONE_ORDER = Object.freeze({
   parts: () => 1, syntax: (c, keys) => keys(c, 3) && typeof c.act === 'string' && Object.hasOwn(ACTS, c.act) && typeof c.which === 'string' && c.which.length < 20,
   issue(w, c, no, purse) {
     const a = ACTS[c.act]; if (!a.when(w)) return no('NO_OFFICE', 'This is not yours to settle in your place.'); if (!inTown(w, you(w))) return no('NOT_PRESENT', 'You are away from the town.');
-    const day = last(w, c.act); if (day !== null && w.day - day < a.rest) return no('RECENT', `It was settled not long ago. Ask again in ${a.rest - w.day + day} days.`);
+    const day = last(w, c.act); if (day !== null && w.day - day < a.rest) return no('RECENT', `It was settled not long ago. Ask again in ${tally(a.rest - w.day + day, 'days')}.`);
     if ((a.coins ?? 0) > purse.wealth) return no('OVER_BUDGET', `The family has not the ${a.coins} coins.`);
     return a.who(w).some(x => (x === null ? '' : typeof x === 'string' ? x : x.id) === c.which) ? null : no('NOT_ASKED', 'He has not asked you.');
   },

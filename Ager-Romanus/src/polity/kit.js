@@ -1,5 +1,6 @@
 // The small tools that every matter is written with: an option, a person picked by lot, a day of the year, a purse opened.
 import { roll } from '../kernel.js';
+import { daysPlayed } from '../towns.js';
 import { HOUSE, YEAR, fit, nameOf, recordOf, yearNow } from './state.js';
 import { knows } from './played-as.js';
 
@@ -10,10 +11,10 @@ export const town = w => recordOf(w).id, any = () => true, year = w => Math.floo
 export const on = (ids, day) => w => ids.includes(town(w)) && w.day === day;
 export const inYear = (ids, bce, day) => w => ids.includes(town(w)) && yearNow(w) === bce && doy(w) === day;
 const MONTH = 30, MIDDLE = 15;
-/** Comes up in one of so many months, each kind on a day of its own, by lot: in 6.0 it was always the middle of the month. */
+/** Comes up in one of so many months, each kind on a day of its own, by lot: before 6.5 it was always the middle of the month. */
 export const often = (key, odds, test = any) => w => {
-  const middle = w.day - w.day % MONTH + MIDDLE, day = knows(w, 6.4) ? middle - MIDDLE + roll(w, `day-${key}`, middle, MONTH) : middle;
-  return w.day === day && w.day > 60 && roll(w, `matter-${key}`, middle, odds) === 0 && test(w);
+  const middle = w.day - w.day % MONTH + MIDDLE, day = knows(w, 6.5) ? middle - MIDDLE + roll(w, `day-${key}`, middle, MONTH) : middle;
+  return w.day === day && daysPlayed(w) > 60 && roll(w, `matter-${key}`, middle, odds) === 0 && test(w);
 };
 /** Whether a matter of this kind came up within so many days. */
 export const recent = (w, kind, days) => w.desk.cases.some(c => c.kind === kind && w.day - c.opened < days);

@@ -6,7 +6,7 @@ import { endingHTML } from '../src/hints-ui.js';
 import { firstDaysWorld } from '../src/lesson-worlds.js';
 import { isFirstDays } from '../src/lesson-seeds.js';
 import { campaignNames, startCampaign } from '../src/new-campaign.js';
-import { TOWNS } from '../src/towns.js';
+import { TOWNS, daysPlayed } from '../src/towns.js';
 import { cisternOf, storyOver } from '../src/polity/first-days.js';
 import { forecast, opinion } from '../src/polity/decrees.js';
 import { freeParts, isYours, openCases, view } from '../src/polity/desk.js';
@@ -89,7 +89,7 @@ test('a day that is full does not stop it: what was ordered is done tomorrow', (
 test('no campaign begins with somebody at the door, and no two worlds begin alike', () => {
   const first = new Map();
   for (const id of campaignNames()) for (let era = 0; era <= (TOWNS[id]?.eras?.length ?? 0); era++) for (const seed of [240, 7, 99]) {
-    const w = startCampaign(id, { era, seed }); assert.equal(openCases(w).filter(c => isYours(w, c)).length, 0, `${id}:${era} is quiet on the first morning`); let day = null, kind = ''; while (day === null && w.day < 50) { advance(w, 1); const c = openCases(w).find(c => isYours(w, c)); if (c) { day = w.day; kind = c.kind; } }
+    const w = startCampaign(id, { era, seed }); assert.equal(openCases(w).filter(c => isYours(w, c)).length, 0, `${id}:${era} is quiet on the first morning`); let day = null, kind = ''; while (day === null && daysPlayed(w) < 50) { advance(w, 1); const c = openCases(w).find(c => isYours(w, c)); if (c) { day = daysPlayed(w); kind = c.kind; } }
     assert.ok(day === null || day >= 4, `${id}:${era} seed ${seed}: ${kind} on day ${day}`); assert.ok(day !== null && day <= 42, `${id}:${era} seed ${seed}: nobody comes for ${day} days`); if (!first.has(id + era)) first.set(id + era, new Set()); first.get(id + era).add(`${kind}/${day}`);
   }
   assert.ok([...first.values()].filter(s => s.size > 1).length > first.size * .8, 'another seed is another beginning');

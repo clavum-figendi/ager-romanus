@@ -1,6 +1,6 @@
 # Ager Romanus · Changelog
 
-## 6.4.0 · The first days
+## 6.5.0 · The first days
 
 **A new beginning**
 
@@ -18,23 +18,56 @@
 
 **In seven languages**
 
-* **Everything is translated.** The five colonies of 6.0.0, the private hearings, bargains and board games in Latin and Greek, the notes to the plays, the new texts above, and some 700 smaller messages that had stayed in English in every language: what people say of your answers, names of peoples and gods, consequences, the weather, marks on the map.
-* The hearings and bargains are written anew in Italian, and where they were still raw drafts in Spanish.
-* Dates, sums and lists of conditions inside a sentence are said as the language would have them.
+* **Everything new is told in all of them,** the first days press by press.
+* **Endings agree.** A word that stands before something that changes joins with it as the language wants: *près d’un grenier*, *nel granaio*, *in 30 Tagen*, *bei einem öffentlichen Speicher*. Counts of goods, directions, places and offices no longer come out half declined.
+* In French no line begins with a colon, a question mark or a closing quotation mark.
 
 **Put right**
 
 * Women were spoken of as “he” in the round of the forum, in some reactions and as elders of Kese.
-* A guest who had died since could preside at a public feast.
-* After a raid the page said “You held them, and has slept since then”.
 * The answers in the street were cream on cream and could hardly be read.
 * A vote that fell on a day you let pass from an open page was not told.
 * “What you have left behind” could lose the name of the builder.
 * The tray of buildings was pushed aside while something new glowed.
 * On a phone “How to play” ran over the edge of the screen.
 * A farm let to a tenant showed a number in place of his name, and a kiln made “tiles” where roof tiles were meant.
-* A campaign of 6.0 lost its last days when it was opened in 6.1, because its journal met callers whom it did not know; one of 5.0 had lost them since 5.1. Both are taken up again with every day.
-* Roman dates inside a sentence made the rest of it English in every other language.
+* A campaign of an earlier release lost the days since its last snapshot when it was opened in a later one: those of 6.0 since 6.1, those of 5.0 since 5.1. They are taken up again to the last day.
+* At Tarraco and Palma somebody congratulated you on your election on the second day, before there had been one, and the town’s own bargain never came to a market that opens in summer or autumn.
+
+## 6.4.0 · Nyon, Muranum, and every town checked again
+
+Two places are new. For all the others I went back to the sources: who lived round them, which towns were their neighbours, and how their roads got over the water. What each point rests on, and what is only inferred, stands in [PERIOD-AUDIT.md](PERIOD-AUDIT.md).
+
+**Two places**
+
+* **Equestris** (Nyon on Lake Geneva), 45 BCE: Caesar’s old horsemen between the Jura and the lake, with the Helvetii and Sequani as neighbours, Genava down the shore and Raetian raiders beyond.
+* **Muranum** (Morano Calabro), 132 BCE: no colony but a village on a rock beside a consul’s new road. The stone of Polla gives its name and its distance. That it was the village of two yearly masters is inferred, and the game says so.
+* Both have their own country, bridges, first cases, chronicle, music and picture.
+
+**Every town again**
+
+* **Pirates are no longer a people.** They come to every coast in the years when there were many of them, as before. In their place stand those who were there: Samnites, Lusitani, islanders of the Balearics, and the armies and bands of the civil wars, such as the old soldiers of Marius at Mariana or the men of Sextus Pompeius, each for as long as they were in the country.
+* Twenty-eight peoples stand in their own country and no longer beyond the wrong town. Three neighbours that were not there yet, or not next to the town, have made way for those that were.
+* **Bridges** where one is attested or likely in that year; elsewhere the road stops at a ford or a ferry. Roads on the maps keep out of the sea and the lakes, boats follow their rivers.
+* **Armies stand on the map on their day.** Hannibal is no longer beside Placentia nine months before he came.
+* **Four towns open when they were founded:** Placentia on 31 May 218, Lugdunum on 1 June 43, Tarraco and Palma in October. A town founded in summer finds a crop standing, one founded in autumn has the harvest in the barn.
+* Fevers, shearing and the summer pastures came two months late and now have their season.
+* Luna, Copia, Turris, Buthrotum and Aleria have measured heights and a country out to the horizon.
+
+**Six languages, whole**
+
+* Every message is there in German, French, Spanish, Italian, Latin and Greek. Latin and Greek had lacked some 1,200. The hearings, bargains and rounds are written anew in Spanish and Italian. The five colonies that came with 6.0 speak all six.
+* What is put together from pieces, places above all, now makes sentences in each of them.
+
+**Put right**
+
+* Whoever dies or goes home keeps his name in the annals, in promises and in the books; he used to become “a man who is dead”. Heirs take over loans, shops and debts. A promise of support ends with whoever gave it.
+* A shop on your money could stop the game when it burned down or its keeper had died. Now it is wound up, and you get back what is left.
+* A decision taken by others says what it was about.
+* In the six other languages every sentence with a date in it had stood in English since the Roman dates came.
+* At the Parilia people jump over the fires again, and no longer stand before them.
+* Many small numbers: “1 family has come in”, “There is 1 day left”.
+* Saves of 6.0 and 6.1 open as they were.
 
 ## 6.3.0 · A picture for every beginning
 

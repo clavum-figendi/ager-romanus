@@ -3,8 +3,8 @@
 // under the pointer.
 //
 // Lines come from two places. Those round Rome are the surveys of Itiner-e (content/geography/regional-road-candidates.js), whose
-// records carry the two ends of a stretch and no ancient name; the names are put to them here. The others run straight from one
-// station to the next, at the coordinates Pleiades gives. Surveys follow the later, paved road: an old road may have wandered.
+// records carry the two ends of a stretch and no ancient name; the names are put to them here. The others run from one station
+// to the next, at the coordinates Pleiades gives, and round the sea and the lakes that lie between. Surveys follow the later, paved road: an old road may have wandered.
 // Left out on purpose: whatever is known to be younger than the Republic (the Severiana of 198 CE, the harbour roads of Portus, the
 // Claudia Nova, the Sublacensis), and stretches whose ancient name nobody knows.
 import { REGIONAL_ROAD_CANDIDATES } from '../content/geography/regional-road-candidates.js';
@@ -31,7 +31,7 @@ export const ROADS = Object.freeze({
   aemilia: ['Via Aemilia', 187, 'Made by the consul M. Aemilius Lepidus in 187, from Ariminum to Placentia. Livy 39.2.'],
   postumia: ['Via Postumia', 148, 'Made by the consul Sp. Postumius Albinus in 148, from Genua by Placentia and Cremona to Aquileia. CIL I² 624.'],
   annia: ['Via Annia', 131, 'From Patavium to Aquileia. An Annius made it, as consul in 153 or as praetor about 131. The name is on the stones of a later repair at Aquileia.'],
-  popilia: ['Via Popilia', 132, 'From Capua to Rhegium. The stone at Polla that counts its miles has lost the maker’s name: P. Popillius, consul in 132, or an Annius. CIL I² 638.'],
+  popilia: ['Via Popilia', 132, 'From Capua to Rhegium. The stone at Polla that counts its miles has lost the maker’s name: P. Popillius, consul in 132, or an Annius. CIL I² 638. The same stone gives 74 miles from there to Muranum and 49 more to Consentia.'],
   domitia: ['Via Domitia', 118, 'Made by Cn. Domitius Ahenobarbus about 118, from the Rhône to the Pyrenees, along an older road. Cicero, For Fonteius 18; Polybius 3.39.'],
   heraclea: ['Road of Heracles', OLD, 'A road so called runs from Italy to the Iberians, and the people along it see that no traveller comes to harm. Pseudo-Aristotle, On Marvellous Things Heard 85.'],
   minucia: ['Via Minucia', 221, 'Strabo’s mule road to Beneventum by way of Egnatia is usually taken for it. Men dispute whether it or the Via Appia is the better way. Horace, Letters 1.18; Strabo 6.3.7.'],
@@ -57,26 +57,26 @@ const SURVEYED = new Map(Object.entries({
 
 /** `[road, year BCE, stations]` where no survey is at hand; a second year where a road was carried on later than it was begun. */
 const STATIONS = [
-  ['appia', 312, '13.427 41.359, 13.5 41.31, 13.61 41.26, 13.77 41.24, 13.83 41.13, 14.21 41.11, 14.26 41.085'],
-  ['appia', 244, '14.26 41.085, 14.39 41.03, 14.64 41.06, 14.78 41.13, 15.01 41.05, 15.82 40.96, 16.42 40.82, 17.24 40.47, 17.44 40.5, 17.64 40.5, 17.78 40.54, 17.9429 40.6387'],
-  ['minucia', 221, '17.9429 40.6387, 17.82 40.7, 17.7 40.76, 17.53 40.83, 17.39 40.89, 17.2 40.97, 16.87 41.06'],
+  ['appia', 312, '13.427 41.359, 13.5 41.31, 13.61 41.26, 13.746 41.252, 13.77 41.24, 13.85 41.15, 14.21 41.11, 14.26 41.085'],
+  ['appia', 244, '14.26 41.085, 14.39 41.03, 14.64 41.06, 14.78 41.13, 15.01 41.05, 15.82 40.96, 16.42 40.82, 17.324 40.5, 17.3 40.468, 17.24 40.47, 17.392 40.478, 17.44 40.5, 17.64 40.5, 17.78 40.54, 17.943 40.639'],
+  ['minucia', 221, '17.943 40.639, 17.82 40.7, 17.7 40.76, 17.526 40.814, 17.438 40.838, 17.39 40.89, 17.2 40.97, 16.87 41.06'],
   ['latina', OLD, '13.351 41.646, 13.45 41.59, 13.5389 41.5367, 13.7 41.49, 13.83 41.49, 14.02 41.36, 14.07 41.25, 14.13 41.2, 14.21 41.11'],
-  ['valeria', 307, '13.387 42.082, 13.4112 42.0799, 13.52 42.07, 13.63 42.06, 13.7 42.09, 13.84 42.12'],
+  ['valeria', 307, '13.387 42.082, 13.4112 42.0799, 13.54 42.075, 13.63 42.06, 13.7 42.07, 13.84 42.12'],
   ['cassia', 125, '11.993 42.643, 11.96 42.8, 11.95 43.02'],
-  ['aurelia', 241, '11.14 42.64, 11.05 42.72, 10.87 42.87, 10.6 42.97, 10.5 43.1, 10.45 43.35'],
-  ['aurelia', 144, '10.45 43.35, 10.43 43.5, 10.4 43.72'],
-  ['scauri', 109, '10.4 43.72, 10.25 43.87, 10.14 44.03, 10.0168 44.064, 9.85 44.15, 9.4 44.27, 8.93 44.41, 8.43 44.27'],
+  ['aurelia', 241, '11.14 42.64, 11.05 42.72, 10.87 42.87, 10.646 42.974, 10.6 42.97, 10.536 43.068, 10.568 43.156, 10.488 43.34, 10.458 43.358'],
+  ['aurelia', 144, '10.458 43.358, 10.43 43.5, 10.4 43.72'],
+  ['scauri', 109, '10.4 43.72, 10.25 43.87, 10.14 44.03, 10.017 44.064, 9.85 44.15, 9.4 44.27, 9.304 44.342, 8.93 44.41, 8.73 44.442, 8.434 44.29, 8.43 44.27'],
   ['aemilia', 187, '11.34 44.49, 10.93 44.65, 10.63 44.7, 10.33 44.8, 10.06 44.87, 9.93 44.93, 9.6977 45.0526'],
   ['postumia', 148, '8.93 44.41, 8.87 44.7, 8.87 44.9, 9.01 44.99, 9.13 45.01, 9.6977 45.0526, 10.02 45.135, 10.44 45.13, 11 45.44, 11.55 45.55, 12.49 45.78, 12.7 45.82, 12.98 45.95, 13.2 45.85, 13.3709 45.7696'],
-  ['annia', 131, '11.88 45.41, 12.4 45.55, 12.6 45.65, 12.84 45.755, 13.05 45.76, 13.3709 45.7696'],
-  ['popilia', 132, '14.26 41.085, 14.53 40.93, 14.64 40.74, 14.77 40.68, 15.05 40.62, 15.25 40.58, 15.42 40.56, 15.49 40.51, 15.62 40.38, 15.65 40.32, 15.97 40.1, 16.13 39.84, 16.24 39.7, 16.28 39.62, 16.25 39.3, 16.25 39.1, 16.1 38.67'],
-  ['domitia', 118, '4.63 43.81, 4.36 43.84, 4.15 43.72, 3.91 43.63, 3.7 43.51, 3.42 43.4, 3.21 43.34, 3.0042 43.1836, 2.95 42.95, 2.92 42.71, 2.79 42.5, 2.86 42.46'],
+  ['annia', 131, '11.88 45.41, 12.4 45.55, 12.6 45.65, 12.84 45.755, 13.02 45.8, 13.21 45.83, 13.34 45.8, 13.3709 45.7696'],
+  ['popilia', 132, '14.26 41.085, 14.53 40.93, 14.64 40.74, 14.77 40.68, 15.05 40.62, 15.25 40.58, 15.42 40.56, 15.5 40.51, 15.66 40.34, 15.78 40.2, 15.86 40.08, 16.04 39.95, 16.065 39.875, 16.137 39.843, 16.22 39.76, 16.27 39.62, 16.25 39.29, 16.21 39.18, 16.27 39.05, 16.27 38.84, 16.13 38.67, 16.04 38.47, 15.75 38.24, 15.68 38.11'],
+  ['domitia', 118, '4.63 43.81, 4.36 43.84, 4.15 43.72, 3.91 43.63, 3.7 43.51, 3.42 43.4, 3.21 43.34, 3.0042 43.1836, 2.93 43.04, 2.95 42.9, 2.93 42.7, 2.79 42.5, 2.86 42.46'],
   ['heraclea', OLD, '2.86 42.46, 2.82 41.98, 2.3 41.6, 1.93 41.475, 1.66 41.32, 1.53 41.22, 1.4 41.17, 1.2583 41.1169, 1 41.05, .87 40.98, .68 40.88, .52 40.81'],
   ['puteolana', OLD, '14.26 41.085, 14.18 41, 14.13 40.88, 14.1217 40.8258'],
-  ['siciliana', 210, '15.55 38.19, 15.24 38.19, 15.04 38.14, 14.74 38.13, 14.6 38.06, 14.41 38.03, 14.26 37.998, 14.02 38.035, 13.82 37.97, 13.7 37.985, 13.53 38.08, 13.36 38.115'],
-  ['pompeia', 82, '15.55 38.19, 15.29 37.85, 15.17 37.6, 15.087 37.5, 15.15 37.33, 15.18 37.2, 15.28 37.07'],
+  ['siciliana', 210, '15.55 38.19, 15.24 38.19, 15.096 38.11, 15.04 38.14, 14.74 38.13, 14.6 38.06, 14.424 38.028, 14.41 38.03, 14.26 37.998, 14.028 38.03, 14.02 38.035, 13.82 37.97, 13.708 37.978, 13.7 37.985, 13.548 38.033, 13.53 38.08, 13.37 38.104, 13.36 38.115'],
+  ['pompeia', 82, '15.55 38.19, 15.29 37.85, 15.186 37.73, 15.17 37.6, 15.087 37.5, 15.087 37.324, 15.134 37.314, 15.18 37.2, 15.28 37.07'],
   ['egnatia', 130, '19.47 40.72, 19.65 40.86, 19.75 41.02, 20.08 41.11'],
-  ['sciron', OLD, '22.8786 37.9056, 23 37.92, 23.15 37.93, 23.25 37.97, 23.345 37.995, 23.54 38.04, 23.72 37.98'],
+  ['sciron', OLD, '22.879 37.906, 23 37.92, 23.064 37.944, 23.142 37.934, 23.238 37.982, 23.25 37.974, 23.345 37.995, 23.529 38.043, 23.54 38.04, 23.58 38.048, 23.72 37.98'],
   ['diolkos', OLD, '22.96 37.952, 22.985 37.945, 23.007 37.93'],
   ['agrippa', 39, '4.8195 45.7589, 4.87 45.52, 4.81 45.2, 4.8 44.93'], ['agrippa', 39, '4.8195 45.7589, 4.72 45.94, 4.74 46.15, 4.83 46.31, 4.85 46.78'], ['agrippa', 39, '4.8195 45.7589, 4.23 45.74, 4 45.8, 3.1 45.8']
 ].map(([id, since, line]) => ({ id, since, surveyed: false, line: line.split(', ').map(p => p.split(' ').map(Number)) }));

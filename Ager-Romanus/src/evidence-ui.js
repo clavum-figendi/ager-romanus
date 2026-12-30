@@ -3,7 +3,7 @@
 import { tally } from './number-words.js';
 import { escapeHTML as e } from './view.js';
 import { almanacForWorld } from './almanac.js';
-import { CHRONICLE, LOCAL_CHRONICLE } from './living.js';
+import { chronicleEntry } from './living.js';
 import { chronicleClaim, CHRONICLE_SOURCES } from './chronicle-evidence.js';
 import { disc } from './surety.js';
 
@@ -31,7 +31,7 @@ export function calendarDisclosure(w) {
 const CLAIMS = Object.freeze({ 'attested-event-with-modelled-placement': 'partly', 'scholarly-reconstruction': 'inferred' });
 export function chronicleDisclosure(event) {
   if (!event.provenance) return '';
-  const entry = CHRONICLE.find(c => c.id === event.provenance.eventId) ?? LOCAL_CHRONICLE.find(c => c.id === event.provenance.eventId);
+  const entry = chronicleEntry(event.provenance.eventId);
   if (!entry) return '';
   const claim = chronicleClaim(entry);
   return `<span data-chronicle-claim="${e(claim.id)}">${disc(CLAIMS[claim.classification], `<p>${e(claim.statement)}</p><p>${claim.chronology.yearBCE} BCE · ${e(claim.geography)}</p><p>${e(claim.limitations)}</p>${claim.citations.map(c => { const s = CHRONICLE_SOURCES[c.source]; return `<p>${sourceLink(s)} · ${e(c.passage)} · ${e(s.date)}<br>${e(c.supports)}<br>${e(s.limitations)}</p>`; }).join('')}<p>${e(claim.abstraction.caveat)} ${e(consequences(claim.abstraction))}</p>`)}</span>`;

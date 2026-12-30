@@ -47,6 +47,8 @@ export const FEVER_COUNTRY = Object.freeze({ ostia: 2, ...Object.fromEntries(Obj
 export function floodSite(map,t){
  return !!t.building&&t.building.type!=='annex'&&t.elevation<=1&&near4(map,t).some(n=>n.terrain==='water');
 }
+/** The months of the fevers, in days counted like every day from 1 March: they rise in Quinctilis, are at their worst in Sextilis and September, and end in October (Celsus 3.3–4, Galen). */
+const FEVERS=Object.freeze({from:121,worst:[180,210],to:240}),feverish=doy=>doy>=FEVERS.from&&doy<=FEVERS.to;
 export const floodChance=(weather,guarded)=>weather==='storm'?(guarded?10:40):weather==='rain'?(guarded?4:15):0;
 
 // Calculate the same exposure and the same aggregate loss for the preview
@@ -57,23 +59,22 @@ export function feverReview(w,homes,day,care=protectedSites(w,'fever')){
  const near=low.filter(h=>marsh.some(m=>Math.max(Math.abs(m.x-h.x),Math.abs(m.y-h.y))<=3));
  const exposed=country?low:near,sick=near.length;
  const doy=(day-1+360)%360+1;
- const peak=doy>=240&&doy<=270?2:1;
+ const peak=doy>=FEVERS.worst[0]&&doy<=FEVERS.worst[1]?2:1;
  const base=(Math.ceil(3*sick/(homes.length||1))+Math.ceil(country*low.length/(homes.length||1)))*peak;
  const served=exposed.filter(h=>care.has(h.id)).length;
  const relief=Math.round(base*.6*served/(exposed.length||1));
- return {exposed,served,sick,country,low,relief:doy>=181&&doy<=300?relief:0,loss:doy>=181&&doy<=300?base-relief:0};
+ return {exposed,served,sick,country,low,relief:feverish(doy)?relief:0,loss:feverish(doy)?base-relief:0};
 }
 /** Monthly ground effects: publishes health change (negative = fever). */
 export function groundMonth(w, ctx, publishHealth, homes, damage) {
   const map = w.map, doy = (w.day - 1 + 360) % 360 + 1;
-  // Malaria: the fevers rise in Quinctilis and peak in Sextilis and September (the "autumnal fevers"
-  // of Celsus 3.3–4 and Galen), among low houses near marsh and, in fever country, all low houses.
-  if (doy >= 181 && doy <= 300 && homes.length) {
+  // Malaria takes the low houses near a marsh and, in fever country, all low houses.
+  if (feverish(doy) && homes.length) {
     const {sick,country,low,loss,served,relief}=feverReview(w,homes,w.day);
     if(relief)ctx.report?.('population','Care reaches the low quarters',`Crews visited ${served} exposed homes. The town lost ${relief} fewer health points to seasonal fever.`);
     if (loss) {
       publishHealth(-loss);
-      if (doy === 240) ctx.report?.('population', 'Late-summer fever', `${sick ? `${sick} household${sick > 1 ? 's' : ''} near the marsh fall ill` : 'The fever comes in from the marshes around the town'}${country && low.length ? `, and the low-lying quarters suffer as every year here` : ''}. Drain the marsh and build on higher ground.`, w.day < 360 || sick > 2 ? 'significant' : 'info');
+      if (doy === FEVERS.worst[0]) ctx.report?.('population', 'Late-summer fever', `${sick ? `${sick} household${sick > 1 ? 's' : ''} near the marsh fall ill` : 'The fever comes in from the marshes around the town'}${country && low.length ? `, and the low-lying quarters suffer as every year here` : ''}. Drain the marsh and build on higher ground.`, w.day < 360 || sick > 2 ? 'significant' : 'info');
     }
   }
   // Storm floods: low buildings beside the water lose condition; granaries there lose grain.

@@ -11,6 +11,7 @@ import { advance, getBuildings } from '../src/sim.js';
 import { role } from '../src/polity/asking.js';
 import { purposeOfWork, worksOf } from '../src/polity/purposes.js';
 import { siteSearch } from '../src/works-impact.js';
+import { daysPlayed } from '../src/towns.js';
 
 const LIST = new URL('./fixtures/controls.json', import.meta.url), read = p => readFile(new URL(p, import.meta.url), 'utf8');
 const all = (text, re) => [...text.matchAll(re)].map(m => m.slice(1).find(Boolean));
@@ -22,8 +23,10 @@ function controls(html) {
 }
 const TOWNS = [['cosa-218', 1], ['tarraco-218', 0], ['colony', 0], ['corinth-44', 0]];
 let drawn;
-/** Every page of four towns, on the first morning and half a year later: `[page, html]`. */
-const everyPage = () => drawn ??= TOWNS.flatMap(([id, era]) => { const w = startCampaign(id, { seed: 240, era }), first = [...pages(w)]; while (w.day < 180) advance(w, 10); return [...first, ...pages(w)]; });
+/** The pages on the day on which the first raid is over: what stands on the page of a raid stands there at no other time. */
+function afterRaid(w) { while ((w.constitution.raid?.over?.how ?? 'gone') === 'gone' && w.day < 3600) advance(w, 1); return pages(w); }
+/** Every page of four towns, on the first morning and half a year later, and those of one of them after a raid: `[page, html]`. */
+const everyPage = () => drawn ??= [...TOWNS.flatMap(([id, era]) => { const w = startCampaign(id, { seed: 240, era }), first = [...pages(w)]; while (daysPlayed(w) < 180) advance(w, 10); return [...first, ...pages(w)]; }), ...afterRaid(startCampaign('tarraco-218', { seed: 240 }))];
 
 test('every building can be built or asked for in every opening, and where none can stand the menu says why', () => {
   for (const w of openings()) for (const [key, d] of Object.entries(getBuildings(w))) if (d.placeable) {

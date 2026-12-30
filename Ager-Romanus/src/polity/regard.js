@@ -3,7 +3,7 @@ import { rulesOf } from '../civic-engine.js';
 // fairly, and left one that did not: in 187 the Latin towns complained that 12,000 of their people had moved to Rome
 // (Livy 39.3), in 177 that their towns and fields would soon be empty (41.8); Cosa had to ask for new settlers twice.
 // The eight things looked at come from the campaign as it stands. Their weights are game values.
-import { counted } from '../kernel.js';
+import { counted, lower } from '../kernel.js';
 import { tally } from '../number-words.js';
 import { fit, holdersOf, isOffice, affairs, personOf, you } from './state.js';
 import { mandateHolder } from './mandate-holder.js';
@@ -84,7 +84,7 @@ export function regardMonth(w, ctx) {
 /** The year in a few lines, on the first of March. */
 export function regardYear(w, ctx) {
   const r = w.constitution.regard, list = talk(w), best = list.at(-1), worst = list[0], more = w.population - r.people, trend = r.now - r.was;
-  if (w.day) ctx.report('population', `The year: ${regardWord(r.now).replace(/^./, x => x.toLowerCase())}`, `${tally(w.population, 'people')} live in the town, ${more ? `${Math.abs(more)} ${more > 0 ? 'more' : 'fewer'} than a year ago` : 'as many as a year ago'}. ${r.went ? `${r.went} went away for good. ` : ''}${Math.abs(trend) < 3 ? 'Little has changed in what is said of it.' : trend > 0 ? 'More good is said of it than last year.' : 'Less good is said of it than last year.'} Best: ${best.name.toLowerCase()}. Worst: ${worst.name.toLowerCase()}. ${worst.text}`, 'significant');
+  if (w.day) ctx.report('population', `The year: ${lower(regardWord(r.now))}`, `${tally(w.population, 'people')} live in the town, ${more ? `${Math.abs(more)} ${more > 0 ? 'more' : 'fewer'} than a year ago` : 'as many as a year ago'}. ${r.went ? `${r.went} went away for good. ` : ''}${Math.abs(trend) < 3 ? 'Little has changed in what is said of it.' : trend > 0 ? 'More good is said of it than last year.' : 'Less good is said of it than last year.'} Best: ${best.name.toLowerCase()}. Worst: ${worst.name.toLowerCase()}. ${worst.text}`, 'significant');
   w.constitution.regard = { now: r.now, was: r.now, went: 0, people: w.population };
 }
 /** Every town that was lived in had some water: three people in five are served on the first day, however few wells the map shows. */

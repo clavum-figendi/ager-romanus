@@ -9,9 +9,10 @@ import { tie } from '../src/polity/people.js';
 import { HOUSE, personOf, purse, you } from '../src/polity/state.js';
 import { sealView, sealPhase } from '../src/polity/seal.js';
 import { GOODS, OPENINGS } from '../src/polity/seal-lots.js';
+import { NUNDINAE } from '../src/civil-calendar.js';
 
-/** The market of a campaign whose own bargain is there in the first week, as it was before 6.4. */
-const ownFirst = w => { w.constitution.ownWeek = 0; return w; };
+/** The market of a new campaign whose own bargain is there in the week in which it opens. */
+const ownFirst = w => { w.constitution.ownWeek = Math.floor(w.day / NUNDINAE); return w; };
 const town = seed => ownFirst(startCampaign('cosa-218', { era: 1, seed }));
 const order = (act, id = 0) => ({ type: 'polity.seal', id, act });
 function choose(w, act) {
@@ -53,7 +54,7 @@ test('each opening and every founding year has a local voice, trade and named pa
     }
   }
   assert.deepEqual(seen, new Set(Object.keys(OPENINGS)));
-  assert.equal(seen.size, 59);
+  assert.equal(seen.size, 61);
   assert.equal(stories.size, seen.size);
   assert.equal(titles.size, seen.size);
 });

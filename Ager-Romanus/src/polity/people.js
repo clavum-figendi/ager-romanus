@@ -80,11 +80,12 @@ export function syncHouse(w) {
     // An heir takes over what people thought of the house; his own name is still to make.
     if (m.id === house.head && old && old.id !== p.id) p.standing = fit((old.standing + p.standing * 2) / 3, 0, 100);
   }
+  for (const p of gone) depart(w, p, p === old ? personOf(w, you(w)) : null);
   return gone;
 }
 /** A daughter given in marriage lives in another house, and does not forget yours. */
 export function marryOut(w, m, house) {
-  const p = personOf(w, `h${m.id}`); if (!p) return;
+  const p = personOf(w, `h${m.id}`); if (!p) return; w.constitution.gone[p.id] = p.name;
   Object.assign(p, { id: `p${w.constitution.nextPerson++}`, household: `house:r${house.id}`, roles: ['broker', 'married'], interest: 'women', ties: { [HOUSE]: 70 }, where: 'town' });
 }
 /** Whoever of yours lives in that house by marriage, or null. */
@@ -98,7 +99,7 @@ export function syncRivals(w) {
     p.name = h.name; p.born = h.born; p.roles = p.roles.includes('candidate') ? p.roles : ['council', 'candidate'];
     p.condition = h.origin === 'freedman' ? 'freed' : 'freeborn';
   }
-  const live = new Set(housesOf(w).map(h => `r${h.id}`)); w.people = w.people.filter(p => !p.id.startsWith('r') || live.has(p.id));
+  const live = new Set(housesOf(w).map(h => `r${h.id}`)); for (const p of w.people.filter(p => p.id.startsWith('r') && !live.has(p.id))) depart(w, p);
 }
 /** The heads of houses joined to yours: `kin` by a marriage that still counts, `bound` by a loan not yet run out. */
 export function joined(w) {
@@ -120,6 +121,14 @@ export function seedPeople(w) {
   for (let i = 0; i < seats; i++) makePerson(w, { roles: ['council'], interest: interestOf(w, i, i), where: i % 4 === 3 ? 'country' : 'town' });
   BROKERS.forEach(([interest, { title: _title, ...p }], i) => makePerson(w, { interest: divided(w) && i < 2 ? 'old' : divided(w) && i < 4 ? 'new' : interest, unit: i % 10, ...p }));
 }
+/** What is owed to a man’s heirs, and by them: goods and money. That he would stand by somebody was his word alone. */
+const INHERITED = Object.freeze(['seed', 'loan', 'rescue']);
+/** Somebody dies, goes home or runs away. His name stays with what he did here, and what is open with him passes to his heir or ends. The heir of a house takes over its word as well. */
+export function depart(w, gone, heir = null) {
+  const g = w.constitution, whole = !!heir && gone.household === HOUSE; g.gone[gone.id] = gone.name; w.people = w.people.filter(p => p !== gone);
+  for (const o of w.obligations) if (o.settled === null) for (const side of ['debtor', 'creditor']) if (o[side] === gone.id) { if (heir && (whole || INHERITED.includes(o.kind))) o[side] = heir.id; else o.settled = w.day; }
+  if (heir) for (const x of [...g.estate.loans, ...g.estate.shops]) if (x.person === gone.id) x.person = heir.id;
+}
 /** Yearly: people age and die; their places in the council are filled at the next count. */
 export function peopleYear(w, ctx) {
   for (const p of [...w.people]) {
@@ -129,12 +138,16 @@ export function peopleYear(w, ctx) {
     w.people = w.people.filter(x => x !== p);
     const heir = p.condition === 'enslaved' || p.roles.includes('household') || p.roles.includes('married') ? null : makePerson(w, { roles: p.roles, interest: p.interest, household: p.household, unit: p.unit, sex: p.sex, native: p.citizenship === 'local', ties: Object.fromEntries(Object.entries(p.ties).map(([k, v]) => [k, Math.trunc(v / 2)])) });
     if (heir) heir.born = w.day - (22 + roll(w, 'heir-age', w.day + Number(heir.id.slice(1)), 14)) * YEAR;
+    depart(w, p, heir);
     // Friends remember one another in their wills, and heirs look at the last tablet twice.
     if (heir && tie(p, HOUSE) >= 35 && p.standing >= 40 && roll(w, 'legacy-left', w.day + Number(p.id.slice(1)), 2)) ctx.open('legacy', { dead: p.name, heir: heir.id, sum: 60 + roll(w, 'legacy-sum', w.day, 90), forged: roll(w, 'legacy-forged', w.day, 3) === 0 });
     if (p.roles.includes('council') || Math.abs(tie(p, HOUSE)) >= 30) ctx.report('politics', `${p.name} has died`, heir ? `${heir.name} takes over his friends and his quarrels.`.replace('his friends and his', p.sex === 'f' ? 'her friends and her' : 'his friends and his') : 'The household buries one of its own.');
   }
 }
 
+/** What somebody without an office is here. */
+const PARTS = Object.freeze({ roman: 'sent from Rome', struck: 'no longer in the council', association: 'speaks for an association' });
+export const partOf = p => { const r = p.roles.find(r => !['broker', 'freed'].includes(r)); return PARTS[r] ?? r ?? 'known in the town'; };
 /** What a tie, or a name, amounts to in words. */
 export const feeling = v => v >= 45 ? 'a friend' : v >= 15 ? 'well disposed' : v > -15 ? 'neutral' : v > -45 ? 'cool' : 'an enemy';
 export const standingWord = v => v >= 70 ? 'highly respected' : v >= 55 ? 'respected' : v >= 40 ? 'of ordinary standing' : v >= 25 ? 'of doubtful standing' : 'in bad repute';

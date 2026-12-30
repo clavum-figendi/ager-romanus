@@ -3,6 +3,7 @@
 // choice of the third act, after the first of the first and the third of the second. What they cost comes out of the chest and the
 // store, and what they bring goes into them. The last act of the twelve colonies is the refusal itself (matters.js).
 import { roll } from '../kernel.js';
+import { daysPlayed } from '../towns.js';
 import { localDay } from '../local-weather.js';
 import { levy, market, river } from '../story-acts.js';
 import { doy, o, shipIn, stock, town } from './kit.js';
@@ -26,10 +27,10 @@ const choice = (w, was, x, i) => {
 /** A story as a chain of scenes. `places`: where each of its acts is played. */
 function chain(story, { places, ...how }) {
   const act = (w, c) => story.acts[c.data.stage](path(c.data.was), around(w));
-  return tale({ affair: 'spend', ...how, since: 6.4, once: true, chain: true, days: 12, source: story.evidence, place: (w, c) => places[c.data.stage],
+  return tale({ affair: 'spend', ...how, since: 6.5, once: true, chain: true, days: 12, source: story.evidence, place: (w, c) => places[c.data.stage],
     scenes: places.map(() => ({ wait: PAUSE, title: (w, c) => act(w, c).title, text: (w, c) => act(w, c).text, options: (w, c) => act(w, c).options.map((x, i) => choice(w, c.data.was ?? '', x, i)) })) });
 }
-const settled = w => w.day > 40;
+const settled = w => daysPlayed(w) > 40;
 export const STORY_MATTERS = Object.freeze({
   'across-the-bar': chain(river, { when: w => settled(w) && OSTIA.includes(town(w)) && doy(w) >= 30 && doy(w) <= 220, who: trader, places: ['The landing', 'The river bank', 'The landing', 'The landing'] }),
   'twelve-colonies': chain({ ...levy, acts: levy.acts.slice(0, 3) }, { dated: true, when: w => { const from = roll(w, 'twelve-colonies', 0, 28); return town(w) === 'alba-209' ? w.day >= 10 + from && w.day <= 50 : REFUSED.includes(town(w)) && yearNow(w) === 209 && doy(w) >= 14 + from && doy(w) <= 52; }, who: p => p.sex === 'm' && ['veterans', 'old', 'smallholders'].includes(p.interest), places: ['The forum', 'The forum', 'The gate'] }),

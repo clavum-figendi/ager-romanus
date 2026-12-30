@@ -7,7 +7,7 @@ const FIVE = 5, FAR = 60, ASIDE = 24;
 /** What a name says of its ground, the more telling word first. Whatever says nothing of the kind lies in the open. */
 const GROUND = [[/across|between the rivers|beyond/i, 'over'], [/marsh/i, 'marsh'], [/lagoon|lake|salt/i, 'lake'], [/river|meadow|Crathis|Sybaris|Macra|Natiso|Trebia|Arar/i, 'river'], [/shore|coast|bay|harbour/i, 'sea'], [/hill|slope|terrace|crater|mountain|pass\b|plateau|garrigue|tower/i, 'hill'], [/wood|forest|pine/i, 'wood'], [/inland/i, 'inland']];
 /** The side of the town on which places with a name of their own lie, east and south counted positive. */
-const SIDE = [[/Crathis|Laurentum|Amisus|Inland/, 0, 1], [/Sybaris|near valley|Peninsula/, 0, -1], [/Trebia|Macra|of the isthmus|Iberian/, -1, 0], [/Utica/, -1, -1], [/Natiso|Lakeside meadows/, 1, 0], [/Val d’Oro|Isthmus farms/, 1, -1], [/Lakeside farms/, -1, 1], [/Harbour farms/, -1, -1]];
+const SIDE = [[/Crathis|Laurentum|Amisus|Inland/, 0, 1], [/Sybaris|near valley|Peninsula/, 0, -1], [/Trebia|Macra|of the isthmus|Iberian/, -1, 0], [/Utica/, -1, -1], [/Natiso|Lakeside meadows/, 1, 0], [/Val d’Oro|Isthmus farms/, 1, -1], [/Lakeside farms|Genava/, -1, 1], [/Harbour farms/, -1, -1]];
 const mean = list => list.reduce((n, x) => n + x, 0) / list.length;
 
 /** The estates in groups of five that lie together: cut by their direction from the town, then two are exchanged as long as that draws the groups closer. North comes first. */

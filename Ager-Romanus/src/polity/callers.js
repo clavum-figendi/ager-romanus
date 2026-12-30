@@ -2,11 +2,13 @@
 // who he is and what you did for him the last time. All are invented; what they rest on is named in the source line.
 import { tally } from '../number-words.js';
 import { harbourOf } from '../seaways.js';
+import { openingDay } from '../towns.js';
 import { HOUSE, fit, personOf, recordOf, yearNow, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { doy, o } from './kit.js';
 import { seen } from './renown.js';
 import { tale } from './tales.js';
+import { knows } from './played-as.js';
 
 const GENERAL = 'Invented. Morning visits to a patron are general.';
 const known = (w, n) => { const p = personOf(w, you(w)); p.standing = fit(p.standing + n, 0, 100); };
@@ -107,7 +109,7 @@ export const CALLERS = Object.freeze({
   'caller-only': tale({ who: p => p.standing < 60 && tie(p, HOUSE) >= 0 && man(p), dated: true, when: w => { const b = w.constitution.beaten; return !!b && w.day - b.day >= 2 && w.day - b.day < 12; }, scenes: [
     { title: () => 'The entry is empty', text: (w, c, p) => `Yesterday there were twenty of them on the bench. This morning there is ${p.name}. ${p.He} has not lost anything by the vote, and does not want anything. ${p.He} says that it was cold outside.`, fallback: 'He waits until the sun is on the wall, and goes to work.', options: [
       o('sit', 'Sit down beside him', 'You talk about olives.', { effect: (w, c) => { warm(w, c, 24); } }), o('ask', 'Ask what people say', 'He tells you. It is less bad than the silence.', { effect: (w, c) => { warm(w, c, 14); known(w, 2); } }), o('work', 'Say that you have work to do', 'It is not true, and he knows it.', { effect: (w, c) => warm(w, c, 4) })] }] }),
-  'caller-many': tale({ who: p => p.interest === 'traders' && man(p), dated: true, when: w => Object.values(w.constitution.offices).some(l => l.some(h => h.holder === you(w) && h.from > 0 && w.day - h.from >= 2 && w.day - h.from < 12)), scenes: [
+  'caller-many': tale({ who: p => p.interest === 'traders' && man(p), dated: true, when: w => Object.values(w.constitution.offices).some(l => l.some(h => h.holder === you(w) && h.from > (knows(w, 6.5) ? openingDay(w) : 0) && w.day - h.from >= 2 && w.day - h.from < 12)), scenes: [
     { title: () => 'Twenty friends before breakfast', text: (w, c, p) => `They have always believed in you. ${p.name} lets the others go first. When the bench is empty ${p.he} says only that ${p.he} hopes that the town will buy its rope as sensibly as before.`, fallback: 'He leaves a coil of rope behind, as if he had forgotten it.', options: [
       o('open', 'Say that the rope will be bought in the open', '', { fair: 1, effect: (w, c) => warm(w, c, -4) }), o('coil', 'Keep the coil', 'It is good rope.', { family: -10, fair: -1, effect: (w, c) => { warm(w, c, 12); youOwe(w, c, 'word', 200); } }), o('price', 'Ask what the town pays now', 'He tells you, and regrets it.', { present: true, fair: 1, effect: w => { seen(w, 'merchant', 2); known(w, 1); } })] }] }),
   'caller-baker': tale({ who: p => p.interest === 'traders' && man(p), when: w => w.price >= 150, scenes: [

@@ -1,10 +1,10 @@
-# Ager Romanus · 6.4.0
+# Ager Romanus · 6.5.0
 
 **A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
 
 ![Sinope on its isthmus, between the harbour and the open sea](previews/sinope.jpg)
 
-You are one person in a town, not the town. You are quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia. Public money moves when somebody has voted for it. People want things from you, remember what you said, and die. Twenty-three real towns and seven kinds of imagined ones, between 303 and 41 BCE, each with its own government.
+You are one person in a town, not the town. You are quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia. Public money moves when somebody has voted for it. People want things from you, remember what you said, and die. Twenty-four real towns, a village and seven kinds of imagined ones, between 303 and 41 BCE, each with its own government.
 
 ## What it is after
 

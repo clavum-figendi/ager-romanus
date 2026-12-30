@@ -1,4 +1,4 @@
-# Ager Romanus 6.4.0 · Credits and licences
+# Ager Romanus 6.5.0 · Credits and licences
 
 ## The game
 
@@ -8,6 +8,7 @@
 
 - **Six street portraits, shop emblems and woven borders.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original AI-generated artwork made with OpenAI image generation.
 - **Ostia at dawn, painted towns, field weather, signal fires, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game, then cut, scaled and encoded for it.
+- **Views of Equestris and Muranum.** [Ager Romanus contributors, with buildings and ground by Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Captured from the game’s own 3D view and worked over in code. The adapted art keeps its licence.
 - **The pictures of the feasts and of the news in the streets.** [Ager Romanus contributors, with buildings and ground by Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Photographs of the game’s own towns on those days, worked into brushwork. No image generator had a part in them.
 - **Roman, Greek, Punic, Gallic and Iberian civilian buildings and regional ground textures.** [Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.
 
@@ -33,7 +34,7 @@
 - **“The Open Court”, “Stepping Stones”, “The Speaker’s Step”, “Incense”, “Dice and Must”, “Furrow and Fallow” and “The Coasting Ship”.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original compositions for house, street, forum, temple, tavern, country and sea: lyre, double pipe, frame drum, bronze and horn, synthesised in code.
 - **Paean in Fives, Three Pipes, Two Horns, Mist on the Macra and Pelodes at Dusk.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original instrumental music generated with OpenAI Sound. The Sardinian triple-pipe figure and Polybius 12.4 inspired the instrumentation. All melodies are invented.
 - **“Song of Seikilos”.** The melody cut on the Seikilos stele (Tralles, first or second century CE) · [MIT](https://opensource.org/license/mit). The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.
-- **Twenty-four town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”).** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.
+- **Twenty-six town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”).** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.
 
 ## Field recordings and Foley
 
@@ -50,6 +51,7 @@
 ## Maps and geographic data
 
 - **Relief of the regional maps.** [Mapzen · Copernicus/EU-DEM · USGS · NOAA](https://registry.opendata.aws/terrain-tiles/) · [Open terrain data; provider notices apply](https://land.copernicus.eu/en/data-policy). Produced using Copernicus data and information funded by the European Union — EU-DEM layers. Generated using European Union’s Copernicus Land Monitoring Service information. Nine tiles decoded and resampled into measured relief; artistic hillshade and colors added. USGS SRTM/GMTED2010 and NOAA ETOPO1 credit retained. No institutional endorsement; modern relief does not establish exact ancient coastlines.
+- **Relief of seven regional maps.** [GeoNames](https://www.geonames.org/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Round Luna, Copia, Turris Libisonis, Aleria, Buthrotum, Equestris and Muranum the ground is drawn between the heights that this gazetteer gives for its entries, from the radar survey of the Space Shuttle (SRTM).
 - **Heights of the world map.** [Mapzen terrain tiles, as resampled for pvlib python](https://github.com/pvlib/pvlib-python) · [Open terrain data; provider notices apply](https://registry.opendata.aws/terrain-tiles/). The altitude table of pvlib python 0.16.2 (© pvlib python contributors, BSD 3-clause), cropped to the Mediterranean, smoothed and stored in 256 steps.
 - **Colour of the land on the world map.** [NASA Earth Observatory, Blue Marble Next Generation](https://visibleearth.nasa.gov/collection/1484/blue-marble) · [Public domain](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance). Cropped, halved and carried over the modern shore. Present-day ground, not a picture of the ancient one.
 - **Roman roads.** [Itiner-e · de Soto, Pažout, Brughmans and contributors](https://doi.org/10.5281/zenodo.17122148) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Static 2024 road geometry subset transformed from ellipsoidal Mercator to longitude/latitude. Selected early corridors use later recorded alignments as reconstructions. Unknown dates do not establish Republican use; later Portus and Neronian routes are excluded.

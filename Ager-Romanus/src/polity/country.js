@@ -5,7 +5,7 @@ import { civicEngine } from '../civic-engine.js';
 import { tally } from '../number-words.js';
 import { counted, roll } from '../kernel.js';
 import { cropOutlook } from '../climate.js';
-import { TOWNS } from '../towns.js';
+import { TOWNS, daysPlayed, openingDay } from '../towns.js';
 import { YEAR, affairs, afterWord, fit, placeIn, placeIs, recordOf, yearNow, you } from './state.js';
 import { sumHouseholds } from './purposes.js';
 import { divided } from './people.js';
@@ -14,6 +14,8 @@ import { districtYield, harvestDay, reap, seedFields } from './fields.js';
 import { garner } from './estate.js';
 
 const PER_HOUSEHOLD = 4;
+/** What a household in the country has in store in spring, until the harvest; and in autumn, after one. */
+const SPRING_STORE = 20, AUTUMN_STORE = 40;
 /** What the households of a district are, one and many. */
 export const KINDS = Object.freeze({ voters: ['citizen farm', 'citizen farms'], settlers: ['new farm', 'new farms'], neighbours: ['older inhabitant', 'older inhabitants'], tenants: ['tenant', 'tenants'], estates: ['estate farm', 'estate farms'], waiting: ['family without a plot', 'families without a plot'] });
 const NAMES = Object.freeze({
@@ -34,7 +36,8 @@ export function seedCountry(w) {
   }
   for (const g of rec.people) if (g.lives === 'town' && arriving(g)) w.constitution.arrivals.town += families(g);
   // One farm in six belongs to somebody who lives elsewhere, and one family in eight pays rent. Both shares are invented.
-  for (const d of w.country) { const v = d.households.voters; d.households.tenants = Math.floor(v / 8); d.households.estates = Math.floor(v / 12); d.households.voters = v - d.households.tenants - d.households.estates; d.grain = sumHouseholds(d) * 20; count(d); }
+  const store = openingDay(w) > harvestDay(w) ? AUTUMN_STORE : SPRING_STORE;
+  for (const d of w.country) { const v = d.households.voters; d.households.tenants = Math.floor(v / 8); d.households.estates = Math.floor(v / 12); d.households.voters = v - d.households.tenants - d.households.estates; d.grain = sumHouseholds(d) * store; count(d); }
   seedFields(w);
 }
 const share = (n, weights) => { const all = weights.reduce((a, b) => a + b, 0) || 1, out = weights.map(x => Math.floor(n * x / all)); let rest = n - out.reduce((a, b) => a + b, 0); for (let i = 0; rest > 0; i = (i + 1) % out.length, rest--) out[i]++; return out; };
@@ -58,7 +61,7 @@ export function countryHarvest(w, ctx) {
     own += Math.floor(reap(w, d, hands) * (100 + help.own) / 100);
     if (watched(d)) { d.mood = fit(d.mood + 5, 0, 100); ctx.report('agriculture', `The floor is swept at ${placeIn(d.name)}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${tally(breadMonths(d), 'months')}, and you have seen it with your own eyes.`, 'significant'); }
     // Ground that has been cleared and ploughed for two years bears like any other.
-    if (w.day > 2 * YEAR && h.settlers) { const n = Math.ceil(h.settlers / 5); h.settlers -= n; h.voters += n; }
+    if (daysPlayed(w) > 2 * YEAR && h.settlers) { const n = Math.ceil(h.settlers / 5); h.settlers -= n; h.voters += n; }
     if (d.debt && d.grain > sumHouseholds(d) * 30) { const q = Math.min(d.debt, Math.floor(d.grain / 8)); d.debt -= q; d.grain -= q; owed += q; }
   }
   if (own) garner(w, own, ctx);
@@ -144,6 +147,6 @@ export function countryRaid(w, strength, ctx) {
   const d = w.country[roll(w, 'district-raid', w.day, w.country.length)], taken = Math.floor(d.grain * Math.min(60, strength) / 150), fled = Math.min(d.households.settlers + d.households.voters, Math.floor(strength / 20));
   d.grain -= taken; d.mood = fit(d.mood - 10, 0, 100); d.debt += taken;
   if (fled) { const kind = d.households.settlers >= fled ? 'settlers' : 'voters', q = Math.min(fled, d.households[kind]); d.households[kind] -= q; d.households.waiting += q; }
-  ctx.report('region', `${placeIs(d.name)} raided`, `${taken} grain and the beasts are gone.${fled ? ` ${tally(fled, 'families')} have come in with what they could carry.` : ''}`, 'significant');
+  ctx.report('region', `${placeIs(d.name)} raided`, `${taken} grain and the beasts are gone.${fled ? ` ${counted(fled, 'family has', 'families have')} come in with what they could carry.` : ''}`, 'significant');
 }
 export { YEAR, divided, harvestDay, yearNow, you };

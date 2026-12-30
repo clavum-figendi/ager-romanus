@@ -45,6 +45,8 @@ const LOCAL_ART = deepFreeze({
   turris: {villageCulture:'iberian', trees:{palm:.1}},
   buthrotum: {culture:'hellenic', ground:'anatolia', trees:{beech:.06}},
   aleria: {villageCulture:'iberian', trees:{fir:.05}},
+  equestris: {culture:'gallic', ground:'alpine', trees:{fir:.4,beech:.4}},
+  muranum: {ground:'alpine', trees:{fir:.14,beech:.34}},
   placentia: {villageCulture:'gallic'},
 });
 
@@ -131,13 +133,21 @@ const LANDS = deepFreeze({
   // The eastern plain of Corsica: a low flat-topped hill, holm oak and arbutus scrub, brown pebbly earth, and the whole west shut by granite mountains that keep their snow into May. Oglasa lies like a cone on the sea.
   aleria: look({ relief: { lift: 1.35, wood: .5, roll: .1, ramps: [['w', 2.6, .2]] }, land: [.99, 1.03, .83], earth: [.60, .47, .35], rock: [.74, .69, .65], arid: .16, altRock: [1.9, 3.1], sea: [.74, .97, 1.15], fresh: [.95, 1.14, 1], silt: [.1, .115, .075, .35], leaf: [.93, 1.01, .87], trees: { pine: .25, cypress: 0, oak: .65, olive: .1 },
     ranges: [{ side: 'w', from: 0, to: 1, height: 15, dist: 18, kind: 'range', tone: [.55, .55, .55], snow: 10.8, peaks: 7 }, { side: 'n', from: 0, to: .5, height: 7, dist: 26, kind: 'range', tone: WOODED, peaks: 4 }, { side: 'e', from: .16, to: .24, height: 3.4, dist: 62, kind: 'cone', tone: BLUE }] }),
+  // The north shore of Lemannus: a green shelf with walnut and oak, the long dark wall of the Jura along the whole north-west, and the Alps of the Allobroges across the water with the white dome behind them to the south.
+  equestris: look({ relief: { lift: 1.5, wood: 1.2, roll: .2, ramps: [['w', 3, .24], ['n', 2, .16]] }, land: [.84, 1.06, .86], earth: [.54, .47, .37], rock: [.74, .73, .70], altRock: [2.6, 3.8], fresh: [.78, 1.02, 1.2], silt: [.055, .115, .125, .3], leaf: [.88, 1.03, .9], trees: { pine: .06, cypress: 0, oak: .94, olive: 0 }, scrubOlive: false,
+    tints: { plaster: [.95, .94, .92], roof: [.93, .9, .87] },
+    ranges: [{ side: 'w', from: 0, to: 1, height: 10.5, dist: 17, kind: 'range', tone: WOODED, snow: 9.6, peaks: 6 }, { side: 'n', from: 0, to: .6, height: 8.5, dist: 26, kind: 'range', tone: WOODED, peaks: 4 }, { side: 'e', from: 0, to: 1, height: 11, dist: 40, kind: 'range', tone: BLUE, snow: 7, peaks: 7 }, { side: 's', from: .35, to: .8, height: 15, dist: 58, kind: 'range', tone: BLUE, snow: 4.5, peaks: 3 }] }),
+  // A basin at the head of the Sybaris: oak and beech on pale limestone, the Pollino with its snow over the north, wooded mountains close behind to the west, and the plain of Thurii far down in the south-east.
+  muranum: look({ relief: { lift: 1.9, wood: 1.3, roll: .3, ramps: [['w', 3.4, .24], ['n', 2.2, .12]] }, land: [.93, 1.02, .84], earth: [.60, .48, .35], rock: [.78, .76, .70], altRock: [2.6, 3.9], fresh: [.82, 1.04, 1.1], leaf: [.93, 1, .88], trees: { pine: .16, cypress: 0, oak: .84, olive: 0 }, scrubOlive: false,
+    tints: { plaster: [.97, .95, .9], stone: [.97, .96, .93] },
+    ranges: [{ side: 'n', from: 0, to: 1, height: 15.5, dist: 13, kind: 'range', tone: GREY, snow: 11.4, peaks: 5 }, { side: 'w', from: 0, to: 1, height: 11, dist: 11, kind: 'range', tone: WOODED, snow: 10.2, peaks: 5 }, { side: 's', from: 0, to: .65, height: 9.5, dist: 14, kind: 'range', tone: WOODED, peaks: 4 }, { side: 'e', from: .55, to: 1, height: 6, dist: 60, kind: 'range', tone: BLUE, peaks: 4 }] }),
 });
 
 // The building stone and roof clay of each place, by eye from what its ruins are made of: brown Tiber tuff, pale limestone at Cosa and
 // Alba, honey travertine at Paestum, golden sandstones on the Spanish coast and in Mallorca, grey gneiss at Lugdunum;
-// grey schist and sandstone at Luna before the marble, river cobbles and reused Greek blocks at Copia, cream limestone in Sardinia, hard grey limestone at Buthrotum, a brown pebble rock at Aleria.
+// grey schist and sandstone at Luna before the marble, river cobbles and reused Greek blocks at Copia, cream limestone in Sardinia, hard grey limestone at Buthrotum, a brown pebble rock at Aleria, white Jura limestone at Equestris, pale limestone again at Muranum.
 const QUARRIES = { ostia: [[.95, .86, .72], [1, .96, .92]], cosa: [[1, .99, .94], [1, 1, 1]], fregellae: [[.93, .88, .78], [.98, .94, .9]], agyrium: [[1.05, .96, .78], [1.12, 1.02, .82]], paestum: [[1.05, .96, .76], [1.1, 1, .84]], brundisium: [[1.08, 1, .82], [1.1, 1.04, .86]], placentia: [[.96, .92, .86], [1.02, .92, .84]], aquileia: [[1, .98, .95], [1, .93, .86]], carteia: [[1.05, .94, .74], [1.08, .98, .8]], narbo: [[1, .96, .86], [1.02, .97, .85]], palma: [[1.1, .98, .74], [1.05, .97, .82]], lugdunum: [[.86, .87, .88], [.92, .88, .86]], sinope: [[.80, .80, .80], [1.04, .82, .74]], tarraco: [[1.1, .97, .74], [1.05, .96, .8]], carthage: [[1.08, .97, .78], [1.06, .95, .78]],
-  luna: [[.93, .94, .93], [1.01, .93, .87]], copia: [[1.02, .96, .82], [1.1, 1, .84]], turris: [[1.08, 1, .82], [1.05, .95, .82]], buthrotum: [[.94, .94, .90], [1.09, 1.01, .87]], aleria: [[.95, .89, .80], [1.04, .92, .83]] };
+  luna: [[.93, .94, .93], [1.01, .93, .87]], copia: [[1.02, .96, .82], [1.1, 1, .84]], turris: [[1.08, 1, .82], [1.05, .95, .82]], buthrotum: [[.94, .94, .90], [1.09, 1.01, .87]], aleria: [[.95, .89, .80], [1.04, .92, .83]], equestris: [[1, .98, .92], [.94, .93, .88]], muranum: [[1, .97, .89], [1.05, .95, .84]] };
 
 export const PLACE_LOOK = Object.freeze(Object.fromEntries(Object.entries(LANDS).map(([id, l]) => [id, QUARRIES[id] ? deepFreeze({ ...l, tints: { ...l.tints, stone: QUARRIES[id][0], roof: QUARRIES[id][1] } }) : l])));
 /** The look of a world's place, from its geography record ({ placeId, atlasId }); the defaults when it has none. */

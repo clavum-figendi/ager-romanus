@@ -2,6 +2,7 @@
 // the save, the clock or the public accounts just because a player looked at a lot.
 import { NUNDINAE } from '../civil-calendar.js';
 import { dice } from '../kernel.js';
+import { openingDay } from '../towns.js';
 import { HOUSE, inTown, personOf, purse, you } from './state.js';
 import { changeTie, INTERESTS, owe, tie } from './people.js';
 import { knownFor } from './renown.js';
@@ -59,14 +60,14 @@ function balanced(w, id, pans) {
     weights.reduce((sum, q, i) => sum + (pans[i] === 'R' ? q : pans[i] === 'L' ? -q : 0), 0) === target;
 }
 
-/** The week in which the bargain that belongs to the opening is at the market: one of the first few, by lot, written down when the campaign begins. In one begun before 6.4 it was the first. */
-const WEEKS = 5, ownWeek = w => w.constitution.ownWeek ?? 0;
-export const drawOwnWeek = w => { w.constitution.ownWeek = draw(w, 0, 'own-week', WEEKS); };
+/** The week in which the bargain that belongs to the opening is at the market: one of the first few, by lot, written down when the campaign begins. In one begun before 6.5 it was the first of the calendar. */
+const WEEKS = 5, ownWeek = w => w.constitution.ownWeek ?? 0, firstWeek = w => 'ownWeek' in w.constitution ? cycle(openingDay(w)) : 0;
+export const drawOwnWeek = w => { w.constitution.ownWeek = cycle(openingDay(w)) + draw(w, 0, 'own-week', WEEKS); };
 function kind(w, id) {
   // The opening’s own trade leads the round. In the first round it changes places with the ware of its week.
-  const own = ownWeek(w), local = opening(w)[0], at = (id === own ? 0 : id === 0 ? own : id) % goods.length;
+  const first = firstWeek(w), own = ownWeek(w) - first, week = id - first, local = opening(w)[0], at = (week === own ? 0 : week === 0 ? own : week) % goods.length;
   if (!at) return local;
-  const round = Math.floor(id / goods.length), rest = goods.filter(g => g !== local);
+  const round = Math.floor(week / goods.length), rest = goods.filter(g => g !== local);
   return rest[(draw(w, round, 'first', rest.length) + (at - 1) * (1 + draw(w, round, 'step', rest.length - 1))) % rest.length];
 }
 /** The facts of the lot are fixed before anyone looks. No draw on inspection, signature or settlement. */
@@ -281,7 +282,7 @@ export function sealView(w) {
 }
 
 export function validateSeals(w, must, record, int) {
-  must(int(ownWeek(w), 0, WEEKS - 1), 'week of the opening’s bargain');
+  must(int(ownWeek(w) - firstWeek(w), 0, WEEKS - 1), 'week of the opening’s bargain');
   if (!Object.hasOwn(w.constitution, 'seals')) return;
   const rows = book(w);
   must(Array.isArray(rows) && rows.length <= KEEP, 'market book');

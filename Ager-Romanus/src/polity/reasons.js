@@ -1,6 +1,7 @@
 // Why people think of you as they do. Whatever moves your name, a friendship or your credit at Rome is measured where it
 // happens and written down with its cause, so that a page can say “since you sent the carts to the older colonists”
 // and not only that the figure has changed. The record explains; no rule reads it.
+import { quoted } from '../kernel.js';
 import { HOUSE, holds, officesOf, personOf, recordOf, rights, AFFAIRS, you } from './state.js';
 
 /** How much each figure must move at once to be worth a line, and how many lines are kept for it. */
@@ -47,8 +48,10 @@ function write(w, moved, why) {
 }
 /** The causes noted for one figure, newest first. */
 export const reasonsFor = (w, of, since = 0) => w.constitution.reasons.filter(r => r.of === of && r.day >= since).reverse();
+/** A cause as part of a sentence. A headline by itself is no clause: it is what people spoke of. */
+export const clause = why => /^“/.test(why) ? `people spoke of ${why}` : why;
 /** The headline that was reported while something ran, for whatever gives no better cause of its own. */
-export const headline = (w, mark) => { const e = w.events[0]; return e && e.id >= mark ? `“${e.title}”` : null; };
+export const headline = (w, mark) => { const e = w.events[0]; return e && e.id >= mark ? quoted(e.title) : null; };
 
 // ── What you may do, and when it last changed ──
 const RIGHT = ['propose', 'carry', 'decides', 'votes', 'block'];

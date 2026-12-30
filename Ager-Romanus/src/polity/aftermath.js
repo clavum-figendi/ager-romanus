@@ -3,6 +3,7 @@
 // who bought what you had let go by. Which of them comes depends on what you did, on who was right and on the lot; not everything
 // has an aftermath, nothing has two, and none is told twice within two years. What they think of you then goes with them to the next vote.
 import { roll } from '../kernel.js';
+import { daysPlayed } from '../towns.js';
 import { changeTie, owe, tie } from './people.js';
 import { doy, o } from './kit.js';
 import { free, known, trader } from './tale-kit.js';
@@ -174,7 +175,7 @@ export function aftermaths(w) {
   const sources = [...ruled(w).map(r => ['ruling', r]), ...bargained(w).map(r => ['bargain', r]), ...found(w, LATE).map(r => ['finding', r]), ...debts(w).map(r => ['debt', r])];
   return sources.flatMap(([from, r]) => {
     const since = w.day - (r.day ?? w.day), rare = from === 'debt';
-    if (stale(w, `after/${r.id}`) || roll(w, 'after-any', r.id, 100) >= (rare ? SOME : OFTEN) || !rare && (since < SOON + roll(w, 'after-wait', r.id, SPREAD) || since > LATE) || rare && w.day < 120) return [];
+    if (stale(w, `after/${r.id}`) || roll(w, 'after-any', r.id, 100) >= (rare ? SOME : OFTEN) || !rare && (since < SOON + roll(w, 'after-wait', r.id, SPREAD) || since > LATE) || rare && daysPlayed(w) < 120) return [];
     const ways = FROM[from](w, r).filter(x => x && here(w, x[1]) && (!x[2] || here(w, x[2])) && !stale(w, x[0])); if (!ways.length) return [];
     const [kind, man, other = null] = ways[roll(w, 'after-which', r.id, ways.length)];
     return [{ kind, about: `after/${r.id}`, data: { man, other, about: r.title ?? 'The short measure', turn: from === 'finding' ? r.holds ? Number(r.ruling === 'smash') : r.cause : roll(w, 'after-turn', r.id, 2), coins: Math.max(12, r.cost ?? r.stake ?? r.coins ?? 0), debt: r.debt ?? null } }];

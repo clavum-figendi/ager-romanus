@@ -16,6 +16,8 @@ export const SIEGES = Object.freeze([
   e('Emporiae', 195, 130, 60, 'siege', 'held', 0, 'the Spaniards in arms', 'The tribes round Emporiae are in arms. The consul Cato has landed and camps beside the town.', 'Livy 34.8–16'),
   e('Mutina', 177, 280, 10, 'siege', 'taken', 210, 'the Ligurians', 'The Ligurians have come down on Mutina by surprise.', 'Livy 41.14, 16'),
   e('Tolosa', 106, 200, 15, 'siege', 'taken', 60, 'the consul Caepio', 'Tolosa had gone over to the Cimbri. The consul Quintus Caepio has been let in by night, and the gold of the temples is being carted out.', 'Strabo 4.1.13; Dio fr. 90'),
+  e('Grumentum', 90, 110, 40, 'siege', 'taken', 240, 'Marcus Lamponius', 'What is left of Licinius Crassus’ men has fled into Grumentum, and Marcus Lamponius has shut them in.', 'Appian, Civil Wars 1.41; Florus 2.6'),
+  e('Carsioli', 90, 140, 10, 'siege', 'taken', 240, 'the allies in arms', 'The allies are before Carsioli with ladders and fire. It has stood by Rome, like you.', 'Florus 2.6'),
   e('Neapolis', 82, 220, 5, 'siege', 'taken', 60, 'Sulla’s soldiers', 'Sulla’s men have been let into Neapolis by night through treachery and are killing whom they find.', 'Appian, Civil Wars 1.89'),
   e('Ebusus', 81, 200, 20, 'siege', 'taken', 40, 'Sertorius and the pirates', 'Sertorius has landed on the island with Cilician pirates and overpowered the garrison.', 'Plutarch, Sertorius 7'),
   e('Tingis', 81, 260, 40, 'siege', 'taken', 60, 'Sertorius', 'Sertorius is besieging Ascalis in Tingis.', 'Plutarch, Sertorius 9'),
@@ -25,6 +27,9 @@ export const SIEGES = Object.freeze([
   e('Ilerda', 49, 160, 45, 'siege', 'held', 0, 'Caesar’s army', 'Caesar is camped before Ilerda, where Afranius and Petreius hold the bridge.', 'Caesar, Civil War 1.38–87'),
   e('Utica', 49, 220, 12, 'siege', 'held', 0, 'Curio', 'Curio has landed for Caesar and drawn his lines round Utica.', 'Caesar, Civil War 2.36–37'),
   e('Corduba', 45, 70, 10, 'siege', 'taken', 60, 'Caesar’s army', 'Caesar has come from Munda to Corduba, and those inside have set it alight.', 'Spanish War 33–34'),
+  e('Apollonia', 43, 14, 16, 'siege', 'taken', 40, 'Marcus Brutus', 'Gaius Antonius has thrown himself into Apollonia. Brutus has walled him in, and the soldiers on both sides are talking to one another.', 'Dio 47.21; Plutarch, Brutus 26'),
+  e('Carales', 40, 140, 25, 'siege', 'taken', 60, 'Menodorus', 'Those who got away from the battle have shut themselves up in Carales, and Menodorus is before the walls.', 'Dio 48.30'),
+  e('Consentia', 40, 150, 50, 'siege', 'held', 0, 'Sextus Pompeius', 'Sextus Pompeius lies before Consentia, and his horsemen strip the country round it.', 'Appian, Civil Wars 5.56, 5.58'),
   e('Heraclea Pontica', 31, 100, 4, 'raid', 'held', 0, 'Adiatorix the Galatian', 'Adiatorix has attacked the Roman settlers of Heraclea by night and killed them. He says that Antony allowed it.', 'Strabo 12.3.6'),
   e('Patrae', 31, 200, 5, 'siege', 'taken', 60, 'Agrippa', 'Agrippa has beaten Antony’s ships off Patrae and taken the town.', 'Dio 50.13; Velleius 2.84')
 ]);

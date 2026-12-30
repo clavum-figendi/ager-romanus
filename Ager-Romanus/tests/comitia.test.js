@@ -95,7 +95,7 @@ test('malaria peaks in late summer and haunts the fever country of Ostia', () =>
   const w = town('colony', { settlementRevision: 'settlement-v4' }), fevers = [];
   for (let d = 0; d < 360; d += 30) { sim.advance(w, 30); fevers.push(...w.events.filter(r => r.title === 'Late-summer fever' && r.day > w.day - 30)); }
   assert.equal(fevers.length, 1, 'the fever is reported once, in Sextilis');
-  assert.equal((fevers[0].day - 1) % 360 + 1, 240);
+  assert.equal((fevers[0].day - 1) % 360 + 1, 180, 'the last of August, counted from 1 March');
   assert.match(fevers[0].text, /low-lying quarters/);
   assert.equal(sim.validateWorld(w), true);
 });

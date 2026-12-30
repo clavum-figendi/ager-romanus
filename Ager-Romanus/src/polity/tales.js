@@ -2,6 +2,7 @@
 // more: the town remembers it. It may come back, with the same person and what you did the last time; if it is over,
 // nothing like it is told again for two years. One teller sees to it that no long silence falls while you are in town.
 import { roll } from '../kernel.js';
+import { openingDay } from '../towns.js';
 import { YEAR, inTown, personOf, you } from './state.js';
 import { economy } from '../economy-engine.js';
 import { pick } from './kit.js';
@@ -64,7 +65,7 @@ export function tale({ scenes, who = null, when = () => true, since = 0, affair 
 /** Opens a scene when the town has been quiet long enough: what comes back first, then what belongs to this year, then anything else. */
 export function tell(w, matters, open, busy, datedOnly = matters) {
   if (!inTown(w, you(w))) return;
-  const since=w.constitution.lastCall||(knows(w,6.4)?BEFORE:0);
+  const { lastCall } = w.constitution, first=openingDay(w), since=lastCall>first?lastCall:first+(knows(w,6.5)?BEFORE:0);
   const due=economy.tale_due(w.day,since,roll(w,'quiet',since,SPREAD),busy);
   // Most days have no eligible scene. Allocate a list only when one is ready.
   let dated,back,town,callers;

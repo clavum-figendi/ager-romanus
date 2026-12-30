@@ -3,7 +3,7 @@
 // them, what they want, and what you have promised.
 import { tally } from './number-words.js';
 import { ahead } from './civil-calendar.js';
-import { upper } from './kernel.js';
+import { counted, upper } from './kernel.js';
 import { escapeHTML as e, familyOf, number as n } from './view.js';
 import { ico } from './icons.js';
 import { date, fold, none, order, person, section } from './polity-ui-kit.js';
@@ -47,7 +47,7 @@ function family(w, est, can) {
 export function estatePanel(w) {
   const est = w.constitution.estate, b = balance(w, familyOf(w)), fields = w.country.flatMap(d => d.fields.map((f, i) => ({ d, f, i }))).filter(x => x.f.tenure === 'yours'), can = keepers(w), lend = lenders(w), next = season(w), held = w.desk.mandates.find(m => m.scope.includes('estate'));
   const has = { grain: fields.some(x => x.f.planted === null), vines: fields.some(x => x.f.plan === 'vines' && x.f.planted !== null), olives: fields.some(x => x.f.plan === 'olives' && x.f.planted !== null), flock: true };
-  return `<div class="pl two"><p class="pl-lead">${recordOf(w).status === 'command-post' ? `${b.fields} fields are worked for you while you hold the post, by leave of the people whose country it is.` : `${b.fields} fields of your own.`} ${held ? `${e(nameOf(w, held.to))} runs them on your instructions.` : 'Nobody has your instructions for them, and a farm without a master’s eye loses a little every year.'}</p>${chargeCard(w, 'estate')}
+  return `<div class="pl two"><p class="pl-lead">${recordOf(w).status === 'command-post' ? `${counted(b.fields, 'field is', 'fields are')} worked for you while you hold the post, by leave of the people whose country it is.` : `${tally(b.fields, 'fields')} of your own.`} ${held ? `${e(nameOf(w, held.to))} runs ${b.fields === 1 ? 'it' : 'them'} on your instructions.` : `Nobody has your instructions for ${b.fields === 1 ? 'it' : 'them'}, and a farm without a master’s eye loses a little every year.`}</p>${chargeCard(w, 'estate')}
     ${section('Your fields', fields.length ? `<ul class="pl-list">${fields.map(({ d, f, i }) => fieldLine(w, d, f, i, { place: true })).join('')}</ul>` : none('You have no field left.'), 'Instructions are carried out at the autumn sowing. Walk a field in the countryside to see for yourself.')}
     ${farms(w)}
     ${section('What is done with the crop', Object.entries(USES).filter(([k]) => has[k]).map(([k, u]) => `<div class="pl-use"><strong>${u.name}</strong><div class="pl-choices">${Object.entries(u.list).map(([id, [label, text]]) => act(w, `${k}:${id}`, `${est.uses[k] === id ? '✓ ' : ''}${e(label)}`, { hint: e(text) })).join('')}</div></div>`).join('') + `<div class="pl-row">${est.press ? '' : act(w, 'press', `Buy a press and vats · ${tally(PRESS, 'coins')}`, { name: 'press' })}${est.ewes ? `<p>${est.ewes} ewes.</p>` : act(w, 'ewes', `Buy ${EWES} ewes · ${tally(FLOCK, 'coins')}`, { name: 'ewes' })}</div>`, 'The bargains are those of Cato’s farming manual (144–150).')}

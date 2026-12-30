@@ -32,7 +32,9 @@ export const districts={
  copia:['fish','Gulf of Tarentum','Pliny names Thurii among the places known for their fish brine. Boats land on an open beach, and salting begins the same day.'],
  turris:['cloth','North-west Sardinia','Wool and skins come down from the tableland. Romans joked about the sheepskin coat of the Sardinians, the mastruca, and bought it.'],
  buthrotum:['fish','Lake and channel','Fish run between the lake and the sea with the tide. Weirs across the channel take them on the way out.'],
- aleria:['tools','Foot of the hill','Furnaces stood below this hill before any Roman came. Iron still crosses from Ilva, and the woods behind have charcoal to spare.']
+ aleria:['tools','Foot of the hill','Furnaces stood below this hill before any Roman came. Iron still crosses from Ilva, and the woods behind have charcoal to spare.'],
+ equestris:['cloth','Road to Genava','The Sequani bring salt pork and heavy woollen cloaks over the mountain, and Rome buys both. Here the loads change from mule to boat.'],
+ muranum:['oil','The road from the plain','Oil comes up from the plain of Thurii and cheese goes down. Both carters say that theirs is the uphill half.']
 };
 export const district=w=>districts[w.geography?.placeId]??localSurvey(w)?.district??['tiles','Local exchange','Bulky roofing tiles are costly to haul. Look for a short road between kiln and market.'];
 // good: [workplace, sale lot, optional part payment in kind, quantity, trade]

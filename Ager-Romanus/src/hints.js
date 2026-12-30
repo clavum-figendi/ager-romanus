@@ -5,6 +5,7 @@
 // under “How to play”, where each can be shown at any time, and practised on a prepared morning (lessons.js). Read-only: the
 // simulation knows nothing of it.
 import { waterSite } from './good-ground.js';
+import { daysPlayed } from './towns.js';
 import { harvestDay } from './polity/fields.js';
 import { openDecrees } from './polity/decrees.js';
 import { eligible, nextPoll, runners } from './polity/government.js';
@@ -51,7 +52,7 @@ export const CHAPTERS = Object.freeze([
     lesson: 'You cannot see to everything. Leave a charge to somebody who is good at it. One charge to each: whoever has one has no time for another.',
     more: 'About sixty people in and around the town are known to you by name. What they think of your house, what they want and who owes whom decides votes, bids and testimony. Some of the people under your own roof are held as slaves. You decide how they live and whether they go free, and nothing else about them is a business here.',
     source: 'Cato, On Agriculture 5, on the duties of the steward.',
-    when: w => !w.desk.mandates.length && agents(w).length > 0 && (w.day >= 45 || openCases(w).filter(c => isYours(w, c)).length >= CALLED),
+    when: w => !w.desk.mandates.length && agents(w).length > 0 && (daysPlayed(w) >= 45 || openCases(w).filter(c => isYours(w, c)).length >= CALLED),
     steps: [{ id: 'charge', done: w => w.desk.mandates.length > 0 || orders(w, 'polity.mandate'), taps: (w, now) => [tap(['#charge-estate form', '#charge-estate'], 'Choose whoever does it best, and give him the charge.', 'Who runs your land while you see to the town?'), ...way(now, 'estate', 'Who runs your land while you see to the town?')] }]
   },
   {
@@ -59,7 +60,7 @@ export const CHAPTERS = Object.freeze([
     lesson: 'Nobody decides here alone. Every proposal shows who brings it, who is for it and who against it. Whoever brings yours for you has a good turn to ask.',
     more: 'Public money and grain move only under a decree that says what for, how much and until when. For every affair you can see who begins it, who must agree, who pays, who can stop it and who answers for it. If you may not bring something yourself, ask somebody who may; you will owe him a good turn.',
     source: 'Charter of Urso, chapters 97 to 100 and 129–130, on decrees and quorums; the contract of Puteoli of 105. How Cosa voted is not recorded.',
-    when: w => w.day >= 16 && maySpeakUp(w) && (w.constitution.motions.length > 0 || suggested(w).length > 0),
+    when: w => daysPlayed(w) >= 16 && maySpeakUp(w) && (w.constitution.motions.length > 0 || suggested(w).length > 0),
     steps: [
       page('groups', 'What pleases one part of the town angers another. See who there is.', 'Green lines join those who want the same, red ones those who want the opposite. Point at a group, or press it, to see what it wants and whom it listens to.', '.group-ring'),
       { id: 'propose', skip: w => !maySpeakUp(w) || !suggested(w).length, done: w => !!motionOf(w) || orders(w, 'polity.propose') || orders(w, 'polity.ask'), taps: (w, now) => [tap(on('government', '.pl-choices'), 'Bring something that the town needs.', 'Beneath each stands what it costs, and who would be against it.'), ...way(now, 'government')] },
@@ -105,7 +106,7 @@ export const CHAPTERS = Object.freeze([
     lesson: 'Street, town, country and region are one world. What you decide at the desk can be seen in all of them.',
     more: 'Each neighbour has a man who speaks for it, another who would like to, and something it wants. A promise kept keeps a road open; one broken costs your friend there his place. War and peace belong to Rome. So does judging between two towns, unless both ask you.',
     source: 'Rome settled boundaries between towns: the judgment of the Minucii at Genua, 117 BCE (ILLRP 517).',
-    when: w => w.day >= 30,
+    when: w => daysPlayed(w) >= 30,
     steps: [
       { id: 'walk', skip: (w, now) => !now.walks, done: (w, seen) => seen.has('view:walk'), taps: () => [tap('.scales [data-action="walk"]', 'Go down into the street.', 'Whoever has business with you stands where he lives.')] },
       { id: 'country', done: (w, seen) => seen.has('view:hinterland'), taps: () => [tap('.scales [data-view-level="hinterland"]', 'Now see the country.', 'Your fields, the farms and the roads between them.')] },
@@ -142,7 +143,7 @@ const PRESSING = ['alarm', 'right', 'door', 'works', 'bread', 'year', 'land', 'd
 const QUIET = 5, APART = 7;
 /** What would be worth a word today, or null. `learnt`: the chapters known already; `last`: the day of the last hint in this campaign. */
 export function hintFor(w, learnt, last, seen, now) {
-  const early = w.day < QUIET || w.day - last < APART; return PRESSING.find(c => !(early && c.id !== 'alarm') && !learnt.includes(c.id) && c.when(w) && !through(w, c, seen, now)) ?? null;
+  const early = daysPlayed(w) < QUIET || w.day - last < APART; return PRESSING.find(c => !(early && c.id !== 'alarm') && !learnt.includes(c.id) && c.when(w) && !through(w, c, seen, now)) ?? null;
 }
 /** The step a chapter has reached: { step, at, of }, or null when all of it is shown. */
 export function stepNow(w, chapter, seen, now) {
