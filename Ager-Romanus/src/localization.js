@@ -66,7 +66,7 @@ function indexTemplates(messages) {
 
     if (!index.has(anchor)) index.set(anchor, []);
     // Which texts a figure and its unit can stand for: never “Wood” for “{0}d”.
-    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^[+±−-]?[\d.,]+ /;
+    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|fields|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^[+±−-]?[\d.,]+ /;
     index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length, light: isLight(parts), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
   }
   return index;

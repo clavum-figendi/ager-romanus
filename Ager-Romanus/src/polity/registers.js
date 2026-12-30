@@ -7,7 +7,7 @@ import { gamesDuty, lastGames, SHOWS } from '../games.js';
 import { streetOrder } from '../street-business.js';
 import { crews, duties } from '../quarter.js';
 import { formations } from '../encounter.js';
-import { affairs, isOffice, nameIn, nameOf, holdersOf, phaseOf, recordOf, titleOf } from './state.js';
+import { affairs, isOffice, nameIn, nameOf, holdersOf, personOf, phaseOf, recordOf, titleOf } from './state.js';
 import { thing } from './contracts.js';
 import { PURPOSES } from './purposes.js';
 import { openDecrees } from './decrees.js';
@@ -23,12 +23,14 @@ export function posts(w) {
   ];
   return { threat, wall, night, stand: formations[w.civic.watch.formation], total: wall.reduce((n, p) => n + p.men, 0) };
 }
-const priest = w => { const ids = affairs(w).rites.carryOut, id = ids.find(x => isOffice(w, x) && holdersOf(w, x).length); return id ? { person: holdersOf(w, id)[0].holder, office: titleOf(w, id) } : { person: null, office: ids[0] ? titleOf(w, ids[0]) : 'nobody' }; };
+/** Whoever has died since presides over nothing. */
+const living = (w, id) => personOf(w, id) ? id : null;
+const priest = w => { const ids = affairs(w).rites.carryOut, id = ids.find(x => isOffice(w, x) && holdersOf(w, x).length); return id ? { person: living(w, holdersOf(w, id)[0].holder), office: titleOf(w, id) } : { person: null, office: ids[0] ? titleOf(w, ids[0]) : 'nobody' }; };
 /** The year's feasts in the order they fall: who pays, on what scale, and who presides. */
 export function feasts(w) {
   const who = priest(w), duty = gamesDuty(w), open = openDecrees(w, 'rites'), greek = recordOf(w).status === 'provincial-city';
   const list = greek ? [] : feriaeAhead(w).map(([day, name]) => ({ day, name: name.replace(/^the /, 'The '), payer: feriaOn(w, day) ? 'The sacred budget' : null, scale: feriaOn(w, day) ? 'Kept at public cost' : 'Kept at home', president: feriaOn(w, day) ? who.person : null }));
-  for (const d of open) list.push({ day: d.until, name: PURPOSES[d.terms.purpose].name, payer: d.fund === 'family' ? nameOf(w, d.proposer) : 'The town, by decree', scale: `Up to ${tally(d.budget, 'coins')}`, president: d.proposer });
+  for (const d of open) list.push({ day: d.until, name: PURPOSES[d.terms.purpose].name, payer: d.fund === 'family' ? nameOf(w, d.proposer) : 'The town, by decree', scale: `Up to ${tally(d.budget, 'coins')}`, president: living(w, d.proposer) });
   if (duty) list.push({ day: duty.due ?? w.day, name: 'The games of the year', payer: 'The magistrate and the town together', scale: 'Four days at Urso; here one', president: null });
   const held = lastGames(w); return { ahead: list.sort((a, b) => a.day - b.day || a.name.localeCompare(b.name)), last: held ? { day: held.day, name: SHOWS[held.command.show]?.name ?? 'Games' } : null, office: who };
 }

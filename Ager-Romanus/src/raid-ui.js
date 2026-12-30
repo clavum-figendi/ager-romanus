@@ -6,7 +6,7 @@ import { escapeHTML as e, number as n } from './view.js';
 import { faceHTML } from './face-picture.js';
 import { atTheWall, byNight, fromTheLine, menAgainst } from './battle.js';
 import { FROM } from './polity/registers.js';
-import { PART, leaderOf, ordered } from './polity/raids.js';
+import { PART, leaderOf, ordered, toYou } from './polity/raids.js';
 import { date, inDays, person, section, why } from './polity-ui-kit.js';
 import { nameOf, personOf, you } from './polity/state.js';
 import { foeOf, mannerOf, targetOf } from './settlement-world.js';
@@ -16,7 +16,7 @@ import { basis } from './surety.js';
 const SEEN = Object.freeze({ pirates: 'sails', brigands: 'fires in the hills', foragers: 'horsemen', soldiers: 'armed men', raiders: 'hill men' }), RAID_CASES = ['raid', 'raid-gate'];
 const lost = x => [x.chest && `${tally(n(x.chest), 'coins')} of the town’s own`, x.coins && `${tally(n(x.coins), 'coins')} from the stalls and houses`, x.grain && `${n(x.grain)} measures of grain`, x.cattle && `${n(x.cattle)} cattle`, x.captives && `${x.captives} ${x.captives === 1 ? 'person' : 'people'}, carried off alive`, x.burnt && `${x.burnt} ${x.burnt === 1 ? 'roof' : 'roofs'}, burnt`, x.gates && 'a gate, which lies on its face', x.farm && `${tally(n(x.farm), 'coins')}’ worth out of your own barn`].filter(Boolean);
 /** What people say of somebody, with his face. */
-const word = (w, s) => { const p = personOf(w, s.who), me = s.who === you(w); return `<li class="said ${s.good ? 'pro' : 'con'}">${faceHTML(p?.id ?? null, p?.name ?? 'The council', 'small')}<div><b>${me ? 'You' : p ? person(w, s.who) : e(upper(nameOf(w, s.who)))}</b> <small>${s.good ? 'praised' : 'blamed'}</small><p>${e(upper(me ? s.why.replace(/^was /, 'you were ').replace(/^(had|stood|gave|sent|saw|paid|shut|held|counted|answers) /, (_, v) => `you ${v === 'answers' ? 'answer' : v} `) : s.why))}</p></div></li>`; };
+const word = (w, s) => { const p = personOf(w, s.who), me = s.who === you(w); return `<li class="said ${s.good ? 'pro' : 'con'}">${faceHTML(p?.id ?? null, p?.name ?? 'The council', 'small')}<div><b>${me ? 'You' : p ? person(w, s.who) : e(upper(nameOf(w, s.who)))}</b> <small>${s.good ? 'praised' : 'blamed'}</small><p>${e(me ? toYou(s.why) : upper(s.why))}</p></div></li>`; };
 function afterwards(w, r) {
   const o = r.over, took = lost(o.lost), foe = foeOf(w, r);
   if (o.how === 'gone') return `<div class="pl"><p class="pl-lead"><strong>They have turned aside.</strong> The ${foe} have found somebody else, or something better to do.</p></div>`;

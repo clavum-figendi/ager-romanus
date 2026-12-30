@@ -114,5 +114,6 @@ test('bread is reached by the streets: cut them, and houses that lie near go wit
 test('one roster, one calendar of feasts and one book of annals', () => {
   const w = cosa(); advance(w, 260); const r = posts(w); assert.ok(r.total > 0 && r.night.some(p => p.id === 'gates')); assert.equal(r.total, r.wall.reduce((n, p) => n + p.men, 0));
   const f = feasts(w); assert.ok(f.ahead.length >= 10); assert.deepEqual(f.ahead.map(x => x.day), f.ahead.map(x => x.day).sort((a, b) => a - b)); assert.equal(feasts(startCampaign('sicily-agyrium')).ahead.length, 0, 'a Greek city keeps its own');
+  const { person } = f.office; assert.ok(person); w.people = w.people.filter(p => p.id !== person); assert.equal(feasts(w).office.person, null, 'the dead see to no rites'); assert.ok(feasts(w).ahead.every(x => x.president !== person)); assert.doesNotMatch(polityPanel(w, 'feasts'), /a man who is dead/);
   const a = annals(w); assert.ok(a.length && a.every((x, i) => !i || a[i - 1].day >= x.day)); for (const key of ['posts', 'feasts', 'annals']) assert.ok(polityPanel(w, key).length > 200);
 });

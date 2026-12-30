@@ -8,7 +8,7 @@ import { atTheWall, fightOf, fromTheLine } from '../src/battle.js';
 import { resolve } from '../src/combat.js';
 import { raiseRaid } from '../src/settlement-world.js';
 import * as desk from '../src/polity/desk.js';
-import { mayLead, partOf, raidStage } from '../src/polity/raids.js';
+import { mayLead, partOf, raidStage, toYou } from '../src/polity/raids.js';
 import { raidPanel } from '../src/raid-ui.js';
 import { you } from '../src/polity/state.js';
 
@@ -37,6 +37,9 @@ function played(first, last, { seed = 240 } = {}) {
   }
   const fight = fightOf(w, w.settlement.world.threats[0]); while (!w.constitution.raid.over) advance(w, 1); return { w, options, print: JSON.stringify([start.slice(3), fight.town, w.constitution.raid.over]) };
 }
+test('what is said of somebody after a raid is said to him in the second person', () => {
+  for (const [of, to] of [['was brave, and had them in the wrong place.', 'You were brave, and had them in the wrong place.'], ['held them, and has slept since then for a night and a day.', 'You held them, and have slept since then for a night and a day.'], ['stood in the line like everybody else, and was as frightened.', 'You stood in the line like everybody else, and were as frightened.'], ['answers for the chest, and the chest stood open.', 'You answer for the chest, and the chest stood open.'], ['sent men of his own to the wall.', 'You sent men of your own to the wall.'], ['had been told in time, and called nobody.', 'You had been told in time, and called nobody.']]) assert.equal(toYou(of), to);
+});
 test('a quaestor has two choices or more each time, and each changes the result or the price', () => {
   const base = played(0, 0); assert.equal(base.w.constitution.raid.over.day >= 90, true); assert.ok(base.options.every(l => l.length >= 2), JSON.stringify(base.options));
   const prints = new Set([base.print, played(1, 0).print, played(2, 0).print, played(0, 1).print, played(0, 2).print]); assert.equal(prints.size, 5);

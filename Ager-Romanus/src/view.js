@@ -88,8 +88,8 @@ const mended = text => text
   // A day is a day: the player has no other kind.
   .replace(/\b(\d+) game days\b/g, '$1 days');
 export const shown = value => agree(respell(mended(String(value ?? '').replace(/ \((?:composite|inferred|schematic|gameplay office|fictional[^)]*)\)|; schematic Agyrium district, NOT surveyed ancient parcels/g, ''))));
-/** A report as the rules wrote it, set for reading: a capital to begin with and large figures in thousands. The saved text is left as it is. */
-export const prose = text => shown(text).replace(/^[a-z]/, c => c.toUpperCase()).replace(/(?<![\d.,])\d{4,}(?![\d.]| BCE| CE)/g, d => Number(d).toLocaleString('en'));
+/** A report as the rules wrote it, set for reading: a capital to begin with and large figures in thousands, except years and the numbers of inscriptions (CIL X 6087). The saved text is left as it is. */
+export const prose = text => shown(text).replace(/^[a-z]/, c => c.toUpperCase()).replace(/(?<![\d.,]|[A-Z]²? )\d{4,}(?![\d.)]| BCE| CE)/g, d => Number(d).toLocaleString('en'));
 /** Patrons and commissioners the sources name, by the short form of the name the game uses. */
 const REAL_PEOPLE = new Set(['Gaius Lutatius', 'Lucius Manlius', 'Gnaeus Cornelius Scipio', 'Quintus Minucius Thermus', 'Lucius Canuleius', 'Lucius Licinius Crassus', 'Gaius Julius Caesar', 'Claudius Marcellus', 'Apollodorus Pyragrus']);
 const bare = name => String(name ?? '').replace(/ \((?:composite|inferred|schematic)\)/g, '');
