@@ -9,7 +9,9 @@ import {BUILDING_WAYS,waysOf,dwelling,premises,temple,lesser,life} from '../src/
 import {WAYSIDE,gravesOf,waysideDraw,strew} from '../src/wayside.js';
 import {WAYSIDE as TOLD,parcelFacts} from '../src/parcel-info.js';
 import {createWorld} from '../src/sim.js';
-import {mannersOf,bodyFor,dressFor,vehicleFor,beastFor,JARS,CLOTHS} from '../src/local-life.js';
+import {mannersOf,bodyFor,weathered,dressFor,vehicleFor,beastFor,JARS,CLOTHS} from '../src/local-life.js';
+import {localDay,wearWeather} from '../src/local-weather.js';
+import {startCampaign} from '../tools/start-campaign.mjs';
 import {PLACE_LOOK} from '../src/place-look.js';
 import {person} from '../src/stage/creatures.js';
 import * as furnishings from '../src/stage/furnishings.js';
@@ -77,6 +79,15 @@ test('people, arms, beasts and carts follow the country and the year',()=>{
  assert.equal(bodyFor(mannersOf(worldAt('ostia',90)),'soldier',1),'legionary');assert.notEqual(bodyFor(mannersOf(worldAt('ostia',240)),'soldier',1),'legionary');
  for(const foe of ['gaul','iberian','pirate','italic'])bodies.add(bodyFor(mannersOf(worldAt('ostia')),'warrior',1,foe));
  for(const kind of bodies)sound(person(kind,.09,false),kind);
+});
+test('rain and cold bring out cloaks, the sun of summer brings out hats, and nobody but the grown changes',()=>{
+ const share=(place,v,sky,kinds)=>{const m=mannersOf(worldAt(place,200));let n=0;for(let s=0;s<600;s++)n+=kinds.includes(weathered(m,bodyFor(m,v,s),v,s,sky));return n/600;};
+ for(const [place,wrap] of [['cosa','paenula'],['tarraco','sagatus'],['corinth','himation'],['narbo','paenula'],['carthage','paenula']]){
+  const [fair,cold,rain]=[null,'cold','rain'].map(sky=>share(place,'man',sky,[wrap]));assert.ok(fair<cold&&cold<rain,place);assert.equal(share(place,'man','hot',['paenula']),0,place);
+  assert.ok(share(place,'woman',null,['palla'])<share(place,'woman','rain',['palla']),place);for(const sky of ['rain','cold','hot'])assert.equal(share(place,'child',sky,['tunica']),1,place);
+ }
+ assert.ok(share('cosa','man','hot',['rusticus'])>share('cosa','man',null,['rusticus']));for(const sky of ['rain','cold','hot',null])assert.equal(share('cosa','citizen',sky,['toga']),1);
+ const w=startCampaign('cosa-218'),seen=new Set();for(let d=0;d<720;d++){w.day=d;const wear=wearWeather(w);seen.add(wear);if(localDay(w).rain)assert.equal(wear,'rain');}assert.deepEqual([...seen].map(String).sort(),['cold','hot','null','rain']);
 });
 test('the circus and the forum are furnished with sound things, and each town has its own field',()=>{
  const {meta,counter,altar,pillar,pedestal,benches,tribunal,awning,booth,portico,curia,platform,puteal,album,front}=furnishings,cloth=CLOTHS.italic[0];

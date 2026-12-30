@@ -25,6 +25,7 @@
 //    as answering it at the council (main.js), so this module still changes nothing itself.
 import { signsOfUse } from './interior-use.js';
 import { keyedRandom, clamp } from './kernel.js';
+import { latinName } from './onomastics.js';
 import { housingStanding } from './scene-model.js';
 import { localCulture } from './place-look.js';
 
@@ -72,12 +73,8 @@ export function doorBefore(world, definitions, x, z, heading = null, reach = 1.1
   return best;
 }
 
-const PRAENOMINA = ['Lucius', 'Gaius', 'Marcus', 'Publius', 'Quintus', 'Titus', 'Aulus', 'Gnaeus', 'Sextus', 'Manius', 'Numerius', 'Decimus'];
-// Plebeian and Italic gentile names of the middle Republic, as inscriptions and the annals give them.
-const NOMINA = ['Sextilius', 'Ovius', 'Pomponius', 'Titinius', 'Vibius', 'Statius', 'Caesius', 'Herennius', 'Oppius', 'Plautius', 'Rabirius', 'Salvius', 'Tettius', 'Veturius', 'Albius', 'Novius', 'Papius', 'Cluvius', 'Egnatius', 'Mamilius'];
-// Freed people kept the name they had borne as slaves, most often Greek, as a third name after the patron's two.
-const FREED = ['Philemo', 'Eros', 'Antiochus', 'Dama', 'Nicephorus', 'Stabilio', 'Philargurus', 'Pilotimus', 'Salvius', 'Chilo'];
-const pickOf = (list, world, tile, salt) => list[keyedRandom(world.seed ?? 0, 'interior', salt, tile) % list.length];
+/** Who lives behind a door, by the families of the place (onomastics.js). Freed people kept the name they had borne as slaves as a third name after the patron's two. */
+const dwellerOf = (world, tile, freed = false) => latinName(world.geography?.placeId, world.startYearBCE ?? 240, (key, n) => keyedRandom(world.seed ?? 0, 'interior', key, tile) % n, { freed });
 
 /** The nearest water point (well or cistern) to a parcel, in parcels, or Infinity. */
 function waterDistance(world, definitions, t) {
@@ -103,7 +100,7 @@ export function householdOf(world, definitions, tileId) {
   if (standing === 'stately') {
     const stately = [...housingStanding(world.map, definitions)].filter(([, s]) => s === 'stately').map(([id]) => id).sort((a, b) => a - b), others = (realm?.houses ?? []).filter(h => h.actor !== world.society?.player);
     const record = others.length ? others[stately.indexOf(tileId) % others.length] : null;
-    return { ...base, tier: 'domus', own: false, name: record?.name ?? `${pickOf(PRAENOMINA, world, tileId, 'p')} ${pickOf(NOMINA, world, tileId, 'n')}`, group: landed, record, served: true };
+    return { ...base, tier: 'domus', own: false, name: record?.name ?? dwellerOf(world, tileId), group: landed, record, served: true };
   }
   // Enslaved people lived in the households that held them; they are counted there and have no door of their own.
   const pool = groups.filter(g => g.count > 0 && g.cohort !== 3 && g.legalCondition !== 'enslaved'), total = pool.reduce((n, g) => n + g.count, 0);
@@ -111,8 +108,7 @@ export function householdOf(world, definitions, tileId) {
   let roll = keyedRandom(world.seed ?? 0, 'interior', 'group', tileId) % total, group = pool[0];
   for (const g of pool) { if (roll < g.count) { group = g; break; } roll -= g.count; }
   const freed = group.legalCondition === 'freed', foreign = group.citizenship === 'peregrine', named = /family|household of|’s? household/i.test(group.name);
-  const praenomen = pickOf(PRAENOMINA, world, tileId, 'p'), nomen = pickOf(NOMINA, world, tileId, 'n');
-  const name = named ? group.name : foreign ? 'A household of resident foreigners' : freed ? `${praenomen} ${nomen} ${pickOf(FREED, world, tileId, 'f')}` : `${praenomen} ${nomen}`;
+  const name = named ? group.name : foreign ? 'A household of resident foreigners' : dwellerOf(world, tileId, freed);
   // Artisans and wage-workers keep a shop-house on the street; farmers a house with a yard; the poorest a hut at the edge.
   const tier = standing === 'hut' ? 'hut' : group.cohort === 2 || (freed && group.wealth / Math.max(1, group.count) < 6) ? 'taberna' : 'casa';
   return { ...base, tier, own: false, name, group, freed, foreign, named };

@@ -4,28 +4,26 @@
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
 import { SIGNS } from './signs.js';
-import { latinNames } from './localization.js';
 import { escapeHTML as e, number as n, foodSummary, civilMonths, civilShort, dayLabel, monthNames } from './view.js';
 import { advisorNotes } from './advisor-notes.js';
 import { publicStock } from './logistics.js';
 import { HONOURS, dignitas, CHRONICLE, harvestDayOf, deedsFor, deedProgress, honourOf } from './living.js';
 import { personOf, titleIn } from './polity/state.js';
 import { regardWord } from './polity/regard.js';
-import { MONTHS, almanacForWorld } from './almanac.js';
+import { MONTHS, almanacDate, almanacForWorld } from './almanac.js';
 import { feria, feriaeAhead } from './house.js';
 import { calendarDisclosure } from './evidence-ui.js';
 import { moonOf, moonIcon } from './moon.js';
 import { starSigns, campaignYear } from './night-sky.js';
 import { latitudeOf } from './scene-scale.js';
 import { civil, yearLabel } from './civil-calendar.js';
+import { dateLinesOf } from './date-lines.js';
 import { titleMapCrop, placeOf } from './title-map.js';
 import { hinterlandModel } from './hinterland-model.js';
 import { worksCount, harborCapacityBp, securityBonusBp, levyShareBp } from './maritime.js';
 import { getBuildings } from './content.js';
 
 const FACTION_ICON = { people: 'housing', landowners: 'curia', priests: 'temple' };
-/** 21 → 21st, 112 → 112th. */
-const ordinal = v => v + (Math.floor(v / 10) % 10 === 1 ? 'th' : ['th', 'st', 'nd', 'rd'][v % 10] ?? 'th');
 const tone = v => (v >= 75 ? 'good' : v >= 45 ? 'fair' : 'poor');
 export const tile = (icon, value, label, extra = '') =>
   `<div class="vt" title="${e(label)}">${ico(icon, 44)}<strong>${value}</strong><small>${e(label)}</small>${extra}</div>`;
@@ -146,6 +144,10 @@ function skyCard(w) {
    <p class="vnote">The moon’s phase is the real one for this season of ${e(yearLabel((w.startYearBCE ?? 240) - Math.floor(w.day / 360)))}. The star signs are worked out for this town’s latitude, with the stars where the precession of the equinoxes had them then; the farm calendars give rounder dates, taken from Greek and Egyptian observers. See both from the street: <b>Street</b> in the map switch, after dark.</p></figure>`;
 }
 
+/** The day in full: as the town writes it, whose consulship it is at Rome, who is archon at Athens, and the Gregorian date. */
+export function dayCard(w, icon) {
+  const { roman, auc } = almanacDate(w.day, w.startYearBCE ?? 240); return `<div class="valm-now">${ico(icon, 56)}<span><strong>${e(roman)} ${auc} AUC</strong>${dateLinesOf(w).map(line => `<small>${e(line)}</small>`).join('')}</span></div>`;
+}
 function almanac(w) {
   const seasonal = almanacForWorld(w), now = seasonal.date, evidenced = seasonal.calendar.profile === 'mediterranean-v1';
   const harvestMonths = new Set((evidenced ? seasonal.calendar.crops.filter(c => (w.logistics?.crops || []).some(x => x.crop === c.id)).map(c => c.harvestDay) : (w.logistics?.crops || []).map(c => w.content?.crops?.[c.crop]).filter(Boolean).map(c => harvestDayOf(w, c))).map(d => Math.floor(d % 360 / 30)));
@@ -154,11 +156,11 @@ function almanac(w) {
   for (let d = first; d < first + 360; d++) { const f = feria(w, d); if (f) feasts[Math.floor((d - first) / 30)].push(f[2].replace(/^the /, '')); }
   const soon = feriaeAhead(w, 30), spans = MONTHS.map((_, i) => [...new Set([0, 29].map(d => civilShort(civil(first + i * 30 + d, w.startYearBCE, !w.options.constitutionRevision).month)))].join('–'));
   const c = now.civil, feast = i => feasts[i].length ? feasts[i].join(', ') : 'No public feast';
-  return `<div class="valm-now">${ico(seasonal.month.icon, 56)}<span><strong>${latinNames() ? '' : `${e(dayLabel(w, w.day))} · `}${e(now.roman)}</strong><small>${e(now.yearLabel)} · the ${ordinal(now.auc)} year of the city</small></span></div>
+  return `${dayCard(w, seasonal.month.icon)}
   <p class="intro">${e(seasonal.month.work)}</p><p class="vfeast">${ico('festival', 18)}In the next 30 days: ${e(soon.length ? soon.map(([day, name]) => `${name.replace(/^the /, '')}, ${dayLabel(w, day)}`).join('; ') : 'no public feast')}.</p>
   ${evidenced ? cropYear(w, seasonal.calendar.crops) : ''}${skyCard(w)}
   <div class="valm">${MONTHS.map((m, i) => `<div class="vmon ${i === now.month ? 'now' : ''} ${harvestMonths.has(i) ? 'reap' : ''}">${ico(m.icon, 34)}<strong>${monthNames()[i].startsWith(spans[i].replace('.', '')) ? monthNames()[i] : `${spans[i]} <small>by the sun, ${monthNames()[i]}</small>`}</strong><p>${e(m.work)}</p><small>${ico('festival', 14)}${e(feast(i))}</small>${harvestMonths.has(i) ? `<b class="vreap">${ico('grain', 14)}Your estates reap</b>` : ''}</div>`).join('')}</div>
-  <p class="vnote">The months above are the sun’s: the farmer’s year after Cato, Varro and Columella, in twelve even months from the spring. The town’s calendar is the Roman civil one, of 355 days with a month put in when the pontifices choose. ${c.julian ? 'Since Caesar’s reform it keeps step with the sun.' : c.ahead > 20 ? `It stands ${tally(c.ahead, 'days')} ahead of the sun this year, so each feast falls that much early in the season.` : 'This year it stands close to the sun.'}</p>${calendarDisclosure(w)}`;
+  <p class="vnote">The months above are the sun’s: the farmer’s year after Cato, Varro and Columella, in twelve even months from the spring. The town’s calendar is the Roman civil one, of 355 days with a month put in when the pontifices choose. ${c.julian ? 'Since Caesar’s reform it keeps step with the sun.' : c.ahead > 20 ? `It stands ${tally(c.ahead, 'days')} ahead of the sun this year, so each feast falls that much early in the season.` : 'This year it stands close to the sun.'} Every date is therefore given twice: as the town wrote it, and in the Gregorian calendar carried back, which tells you the season.</p>${calendarDisclosure(w)}`;
 }
 
 function chronicleHero(w) {

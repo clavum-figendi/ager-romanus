@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { realForum } from './real-forum.js';
 import { openStage, LIGHTS, box, at, country, statue, paved } from './set.js';
-import { portico, curia, platform, front, puteal, album, pedestal, altar, booth } from './furnishings.js';
+import { portico, curia, platform, front, siparium, puteal, album, pedestal, altar, booth } from './furnishings.js';
 import { madeOf } from '../domus.js';
 import { workShape } from '../works.js';
 import { temple, life } from '../building-ways.js';
@@ -113,21 +113,21 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
     const row = moves.rows + extra++, body = troop(person(kind, [.03, .024, .019][quality], true), cloth, 1), g = headGeometry(look, quality > 0), uv = g.attributes.uv, shaped = part(g, 2, ['#ffffff'], new THREE.Matrix4().makeTranslation(0, 1.553, .005)); shaped.setAttribute('uv', uv);
     const head = troop(shaped, face, 1), m = at(x, y, z, turn);
     for (const o of [body, head]) { o.setMatrixAt(0, m); o.userData.rows.setX(0, row); scene.add(o); } body.userData.dress(0, ...dress);
-    return { row, body, head, clip, at: 0, move(nx, nz, nt) { const k = at(nx, y, nz, nt); for (const o of [body, head]) { o.setMatrixAt(0, k); o.instanceMatrix.needsUpdate = true; } } };
+    // Somebody who falls lies on his back where he stood.
+    const flat = new THREE.Matrix4().makeRotationX(-Math.PI / 2), set = k => { for (const o of [body, head]) { o.setMatrixAt(0, k); o.instanceMatrix.needsUpdate = true; } };
+    return { row, body, head, clip, at: 0, down: false, move(nx, nz, nt) { set(at(nx, y, nz, nt)); }, lie(down) { this.down = down; set(down ? at(x, y + .15, z, turn + .5).multiply(flat) : m); } };
   };
   // At a play the platform carries a painted front with three doors and the players in their masks; at a speech, the
   // magistrate in his bordered toga and the herald, with his rival below.
   const cast = play ? [
-    manAt(play === 'comedy' ? 'tunica' : 'toga', 'contentio', -1.9, UP, -1.5, .3, 2, play === 'comedy' ? ['#b08a3a', '#ffffff', '#b0431f'] : ['#5d2430', '#6b2a3a', '#c9c2b4']),
-    manAt('toga', 'listen', .5, UP, -1.9, -.2, 0, play === 'comedy' ? ['#cbbf9f', '#a65f3e', '#8d8378'] : ['#3c4a5c', '#495a70', '#1c1512']),
-    manAt(play === 'comedy' ? 'palla' : 'tunica', 'stand', 2.4, UP, -1.6, -.45, 4, play === 'comedy' ? ['#d2b05a', '#7a3f5c', '#1c1512'] : ['#8a7d66', '#ffffff', '#3d281a'])
+    ...play.cast.map(([kind, dress], i) => manAt(kind, 'stand', [-1.9, .5, 2.4][i], UP, [-1.5, -1.9, -1.6][i], [.3, -.2, -.45][i], ['palla', 'chiton', 'corbularia'].includes(kind) ? 3 + i % 2 : kind === 'senex' ? 2 : i % 2, dress))
   ] : [
     manAt('toga', 'stand', 0, UP, -1.25, 0, 1, ['#c9bc9e', '#d6cab1', '#1c1512']),
     manAt('toga', 'listen', 4.4, 0, 2.3, Math.PI + .75, 0, ['#9b8a66', '#b3a688', '#3d281a']),
     manAt('tunica', 'stand', -3.2, UP, -2.6, .35, 2, ['#8b4a35', '#ffffff', '#8d8378'])
   ];
   if (play) {
-    stage.make(front(UP, cloths[0].concat(cloths[1])));
+    stage.make(play.genre === 'Mimus' ? siparium(UP, cloths[0].concat(cloths[1])) : front(UP, play.kind === 'tragedy' ? ['#4a2028', '#2f3a4c', '#5d2430'] : cloths[0].concat(cloths[1])));
   } else {
     // The purple border of the magistrate's toga.
     const stripe = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.13, 1.47, .1], [.02, 1.33, .15], [-.1, 1.16, .16], [-.17, 1.02, .1]].map(p => new THREE.Vector3(...p))), 20, .017, 6), new THREE.MeshStandardMaterial({ color: '#5b1630', roughness: .9 })); stripe.position.set(0, UP, -1.25); scene.add(stripe);
@@ -136,6 +136,11 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
   const state = { mood: [...mood], heat: .3, voice: null, charge: 0, sway: 0 };
   let time = 0, shot = 'speaker', first = true;
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), toEye = new THREE.Vector3(), toLook = new THREE.Vector3();
+  /** Leaves this share of the crowd in the square. */
+  function thin(share) {
+    const none = new THREE.Matrix4().makeScale(0, 0, 0);
+    for (const s of souls) if (s.heart > share && s.mesh.visible) { for (const [mesh, i] of [[s.mesh, s.i], ...s.head ? [[portraits[s.head[0]], s.head[1]]] : []]) { mesh.setMatrixAt(i, none); mesh.instanceMatrix.needsUpdate = true; } }
+  }
   function react(s) {
     const mood = state.mood[s.group], h = s.heart;
     if (state.sway > 0) return mood > .15 ? h < mood * .9 ? (h < .22 && s.group === 0 ? 'cheer' : 'acclaim') : 'clap' : mood < -.1 ? h < -mood * 1.2 ? 'fist' : 'scorn' : h < .3 ? 'clap' : 'listen';
@@ -150,7 +155,7 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
       s.mesh.userData.rows.setX(s.i, row); s.mesh.userData.rows.needsUpdate = true;
       if (s.head) { const { rows } = portraits[s.head[0]].userData; rows.setX(s.head[1], row); rows.needsUpdate = true; }
     }
-    if (play) cast.forEach((m, i) => { m.clip = state.acts?.[i] ?? 'stand'; });
+    if (play) cast.forEach((m, i) => { m.clip = state.acts?.[i] ?? 'stand'; if ((m.clip === 'fallen') !== m.down) m.lie(!m.down); });
     else { cast[0].clip = state.voice ?? (state.sway > 0 ? 'stand' : 'listen'); cast[1].clip = state.charge > 0 ? 'fist' : state.voice ? 'listen' : 'stand'; }
     for (const m of cast) { m.at = (m.at + dt * (m.clip === 'fist' ? .7 : .4)) % 1; poses.set(m.row, CLIPS[m.clip](m.at)); }
     // Over the speaker's shoulder; at the crowd; at the man who interrupts.
@@ -166,7 +171,7 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
   }
   stage.size();
   return {
-    state, update, camera, lift: stage.lift, shoot(name) { shot = name; }, draw() { stage.draw(reduced ? 0 : time); }, size: stage.size, ease: stage.ease, close: stage.close, sway(seconds) { state.sway = seconds; }, charge(seconds) { state.charge = seconds; },
+    state, update, camera, thin, lift: stage.lift, shoot(name) { shot = name; }, draw() { stage.draw(reduced ? 0 : time); }, size: stage.size, ease: stage.ease, close: stage.close, sway(seconds) { state.sway = seconds; }, charge(seconds) { state.charge = seconds; },
     root: scene, real: !!real, crowd: souls.length, stats: stage.stats
   };
 }

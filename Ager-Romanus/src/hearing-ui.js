@@ -6,13 +6,13 @@ import { personOf } from './polity/state.js';
 import { faceHTML, paintFaces } from './face-picture.js';
 import { sceneArtURL } from './city-sprites.js';
 import { settingPicture } from './campaign-art.js';
+import { numeral } from './civil-calendar.js';
 import { ico } from './icons.js';
 import { inDays } from './polity-ui-kit.js';
 import { escapeHTML as e } from './view.js';
 import { basis } from './surety.js';
 
 const stages = ['Witness', 'Inquiry', 'Terms', 'Return'];
-const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
 function picture(w, page) {
   const subject = page.art;
@@ -23,7 +23,7 @@ function picture(w, page) {
 const status = (w, page) => page.stage === 'wait' ? 'Return ' + inDays(w, page.due) :
   page.stage === 'end' ? 'Read past judgements' : page.stage === 'return' ? 'They have returned' : 'Resume the hearing';
 
-const count = page => `Private hearing · ${roman[page.number - 1]} / ${roman[page.total - 1]}`;
+const count = page => `Private hearing · ${numeral(page.number)} / ${numeral(page.total)}`;
 
 /** The same entrance on the desk and at home, with no simulation work in a frame loop. */
 export function hearingLink(w, page = hearingView(w)) {
@@ -36,7 +36,7 @@ export function hearingLink(w, page = hearingView(w)) {
 
 function choiceHTML(choice, i) {
   return `<button type="button" data-hear="${i}" aria-disabled="${!!choice.reason}">
-    <b>${roman[i]}</b><span><strong>${e(choice.label)}</strong><small>${e(choice.hint)}</small>
+    <b>${numeral(i + 1)}</b><span><strong>${e(choice.label)}</strong><small>${e(choice.hint)}</small>
     ${choice.reason ? `<em>${e(choice.reason)}</em>` : ''}</span>
     ${choice.parts ? `<span class="hearing-cost">${ico('clepsydra', 20)} ${choice.parts} part${choice.parts > 1 ? 's' : ''}</span>` : ico('forward', 18)}
   </button>`;
@@ -45,7 +45,7 @@ function choiceHTML(choice, i) {
 function archive(w) {
   const cases = settledHearings(w);
   return `<section class="hearing-book"><h4>Judgements of your house</h4>${cases.map((c, i) =>
-    `<details><summary><span>${roman[i]} · ${e(c.title)}</span><b>${c.finding}</b></summary>
+    `<details><summary><span>${numeral(i + 1)} · ${e(c.title)}</span><b>${c.finding}</b></summary>
       <small>${e(c.day)} · ${e(c.parties)}</small>
       <p><strong>${e(c.terms)}.</strong> ${e(c.evidence)} ${e(c.outcome)}</p>
       ${c.coins ? `<small>Your family paid ${c.coins} coins.</small>` : ''}</details>`).join('')}</section>`;
@@ -77,7 +77,7 @@ export function hearingHTML(w, page, { here, walk } = {}) {
     ${page.context ? `<p class="hearing-note">${e(page.context)}</p>` : ''}
     ${end ? archive(w) : page.clues.length ? `<dl>${page.clues.map(c => `<div><dt>${e(c.label)}</dt><dd>${e(c.text)}</dd></div>`).join('')}</dl>` : ''}
     <div class="hearing-prompt"><span>${end ? 'Matter settled' : wait ? 'The agreement' : 'Your word'}</span>
-      <span class="hearing-parts">${free} of 4 parts free ${roman.slice(0, 4).map((_, i) => `<i class="${i < free ? 'free' : ''}"></i>`).join('')}</span>
+      <span class="hearing-parts">${free} of 4 parts free ${[0, 1, 2, 3].map(i => `<i class="${i < free ? 'free' : ''}"></i>`).join('')}</span>
     </div>
     <div class="hearing-options">${page.choices.map(choiceHTML).join('')}</div>
     <p role="alert" hidden></p>

@@ -1,5 +1,5 @@
 import {appointed} from './civic-year.js';
-import { escapeHTML as e, dateLabel } from './view.js';
+import { escapeHTML as e, fullDate } from './view.js';
 import { ico } from './icons.js';
 import { mandateOf, mandates, pledgeStatus, promiseReward, promisePenalty } from './public-promise.js';
 export { mandates, pledgeStatus };
@@ -50,5 +50,5 @@ export function pledgePanel(w, deadline) {
     return `<article><strong>${e(status.name)}</strong><ul>${targets}</ul>${chosen ? '<b>' + (ended ? status.kept ? 'Promise kept' : 'Promise broken' : status.kept ? 'On course' : 'Still to do') + '</b>' : '<button class="secondary" data-pledge="' + choice + '">Make this promise</button>'}${backing}</article>`;
   });
   if (aims) return `<h3>${ico('laurel', 22)}${e(mandate[0])}</h3><p>Two things that the town might set itself in these years. You need not choose: whoever works for the one does not give up the other.</p><div class="pledges">${paths.join('')}</div>`;
-  return `<h3>${ico('laurel', 22)}${e(mandate[0])}</h3><p>${chosen ? 'Both targets are judged on ' + dateLabel(deadline, w.startYearBCE) + '.' : 'Choose one additional objective for this campaign. Both targets must hold at the end. The choice is final.'} ${w.constitution ? 'Keep it, and your name and the men who sway votes go with you; break it, and you lose more than you would have won.' : `Each constituency gains up to ${promiseReward} support for success or loses up to ${promisePenalty} for failure.`}</p><div class="pledges">${paths.join('')}</div>`;
+  return `<h3>${ico('laurel', 22)}${e(mandate[0])}</h3><p>${chosen ? 'Both targets are judged on ' + fullDate(w, deadline) + '.' : 'Choose one additional objective for this campaign. Both targets must hold at the end. The choice is final.'} ${w.constitution ? 'Keep it, and your name and the men who sway votes go with you; break it, and you lose more than you would have won.' : `Each constituency gains up to ${promiseReward} support for success or loses up to ${promisePenalty} for failure.`}</p><div class="pledges">${paths.join('')}</div>`;
 }

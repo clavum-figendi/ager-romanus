@@ -23,7 +23,7 @@ npm run stage -- x.y.z    # a release: numbers, credits, every build, checked by
 npm run package           # source, server and web archives in dist/
 ```
 
-* [docs/DEVELOPING.md](docs/DEVELOPING.md): where things are, the rules for changes, checks, releases
+* [docs/DEVELOPING.md](docs/DEVELOPING.md): where things are, the rules for changes, what still makes towns alike, checks, releases
 * [docs/RUST.md](docs/RUST.md): the engines · [docs/RENDERING.md](docs/RENDERING.md): how the town is drawn
 * [docs/CONTENT-PACKS.md](docs/CONTENT-PACKS.md) and [docs/EXTENSIONS.md](docs/EXTENSIONS.md): `.rmod` packs, `.rpanel` lenses and the map editor, under Settings → Advanced
 * [docs/NETWORK.md](docs/NETWORK.md): several towns sharing one region on a trusted network. The server has no accounts and no encryption: keep it off the public Internet

@@ -1,3 +1,4 @@
+import { FERIA_RITES } from './feasts.js';
 import { tally } from './number-words.js';
 import { lower, upper } from './kernel.js';
 import {alarm} from './signals.js';
@@ -267,24 +268,10 @@ function rome(w, r) {
 
 // ── The festal year ───────────────────────────────────────────────────────
 /** What is done on each feast of the town's calendar, from the writers who describe it. */
-export const FERIA_RITES = Object.freeze({
-  'the Kalends of March': 'The old new year. Fresh laurel is hung at the priests’ doors and the council house, Vesta’s fire is lit anew, and the matrons bring gifts to Juno (Ovid, Fasti 3.135–150, 229–258).',
-  'the Liberalia': 'Old women crowned with ivy sit through the town with honey cakes and a little hearth, offering for each buyer; boys of age put on the plain toga of a man (Varro, On the Latin Language 6.14; Ovid, Fasti 3.761–788).',
-  'the Cerialia': 'The town wears white for Ceres, who gave the grain, and offers her spelt, salt and incense (Ovid, Fasti 4.393–416, 619–620).',
-  'the Parilia': 'Shepherds sweep the folds, purify the flocks with sulphur smoke and leap three times through burning straw (Ovid, Fasti 4.721–806).',
-  'the Robigalia': 'A procession in white goes out to the grove of Robigus to pray that the rust spare the standing wheat (Ovid, Fasti 4.905–942).',
-  'the Vestalia': 'Matrons walk barefoot to Vesta. The mills stand idle, and the asses that turn them are hung with garlands and loaves (Ovid, Fasti 6.311–318, 395–398).',
-  'the Vinalia': 'A feast for the ripening vintage. Jupiter’s priest opens the grape harvest with the sacrifice of a lamb, and at Tusculum no new wine may be carried into town before the Vinalia are proclaimed; the market-gardeners keep holiday (Varro, On the Latin Language 6.16, 6.20).',
-  'the Consualia': 'The feast of Consus, when the harvest is in. Horses, mules and asses rest from work and are crowned with flowers (Plutarch, Roman Questions 48).',
-  'the Meditrinalia': 'The new wine is tasted with the old, as a medicine: “New wine, old wine I drink; of new sickness, old sickness I am cured” (Varro, On the Latin Language 6.21).',
-  'the Saturnalia': 'After the sacrifice a public banquet, and the shout of “Io Saturnalia” day and night; slaves dine with their masters (Livy 22.1.19–20; Seneca, Letters 47.14).',
-  'the Compitalia': 'Each neighbourhood feasts at its crossroads shrine, slaves with the rest; a woollen doll is hung there for every free person of the house and a ball for every slave (Dionysius of Halicarnassus 4.14; Festus, on pilae).',
-  'the Terminalia': 'Neighbours meet at the boundary stone, garland it from either side, and share the sacrifice and the meal (Ovid, Fasti 2.639–684).',
-});
 /** Who sees to the rites, and when the town last gave games. */
 function rites(w) {
   const { office, last } = feasts(w);
-  return `<p class="rl-note">${office.person ? `${person(w, office.person)}, ${esc(lower(office.office))}, sees to the rites.` : 'Nobody has charge of the rites.'}${last ? ` ${esc(last.name)} were last given on ${dayLabel(w, last.day)}.` : ''} <button type="button" class="pl-link" data-panel="stage">Forum &amp; games</button></p>`;
+  return `<p class="rl-note">${office.person ? `${person(w, office.person)}, ${esc(lower(office.office))}, sees to the rites.` : 'Nobody has charge of the rites.'}${last ? ` ${esc(last.name)} ${last.play ? 'was' : 'were last'} given on ${dayLabel(w, last.day)}.` : ''} <button type="button" class="pl-link" data-panel="stage">Forum &amp; games</button></p>`;
 }
 /** The feasts to come, in order: whether each is kept at public cost, and who pays and presides where it is not the sacred budget and the priest. */
 function feastsAhead(w, level = 0) {

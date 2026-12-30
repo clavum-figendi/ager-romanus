@@ -1,3 +1,4 @@
+import {feastNow} from './feasts.js';
 import {weatherAt} from './scene-weather.js';
 import {layerClasses,foodShare} from './landscape-engine.js';
 import {hourTint} from './hour-tint.js';
@@ -9,11 +10,13 @@ import {createLamps,lampSites} from './scene-lamps.js';
 import {createAir} from './scene-air.js';
 import {Rig,FOV,FARTHEST,distanceFor,naturalPitch} from './camera-rig.js';
 import {loadLandform,shapeLand} from './landform.js';
-import {buildCountry} from './country-land.js';
+import {buildCountry,namedWays} from './country-land.js';
+import {roadLines,roadNear} from './roman-roads.js';
 import {countryLife} from './country-life.js';
 import {namesOf} from './land-names.js';
 import {Pace,chipName} from './pace.js';
 import {createCompany,COMPANY_REACH} from './street-company.js';
+import {wearWeather} from './local-weather.js';
 import {createWalk} from './scene-walk.js';
 import {createInterior} from './scene-interior.js';
 import {moonOf} from './moon.js';
@@ -639,7 +642,7 @@ export class Renderer{
   if(!this.company){this.companyArt=this.art;this.companyHome=home;this.company=createCompany(this.scene,this.budget!=='economy',120,{world:this.world,art:this.art,redraw:()=>{if(!this.destroyed)this.touch();}});}
   this.company.group.visible=true;
   // From the map a face is made out only when the view is brought right down to the street.
-  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime,this.walk?.camera);
+  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime,this.walk?.camera,feastNow(this.world),this.world?wearWeather(this.world):null);
  }
  leaveWalk(){if(!this.walk)return;this.leaveInterior();const at=this.walk.info();if(this.unit)this.selectUnit(null);this.walk.leave();this.walk=null;this.streetBusy=false;this.lastDraw=undefined;this.resize();this.landscape?.updateView?.(this.camera,null,this.pace.at);this.rig.set({x:at.x,z:at.z});this.updateCamera();this.updateMarkers();this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
  /** Movement keys of the walk: forward, back, left, right, turn-left, turn-right, run. */
@@ -647,7 +650,7 @@ export class Renderer{
  /** Sets the walker's place and gaze directly, for tours and tests. */
  walkPose(to){return this.walk?.pose(to)??null;}
  /** Where the walker stands and looks, or null on the map. */
- walkInfo(){if(!this.walk)return null;if(this.indoor)return{...this.indoor.info(),following:null};const with_=this.unitInfo();return{...this.walk.info(),seen:this.walkSeen?{title:this.walkSeen.title,text:this.walkSeen.text}:null,following:with_?{title:with_.title,text:with_.text,fairSlot:with_.fairSlot}:null};}
+ walkInfo(){if(!this.walk)return null;if(this.indoor)return{...this.indoor.info(),following:null};const with_=this.unitInfo();return{...this.walk.info(),seen:this.walkSeen?{title:this.walkSeen.title,text:this.walkSeen.text}:null,following:with_?{title:with_.title,text:with_.text,fairSlot:with_.fairSlot,said:with_.said}:null};}
  /**
   * Goes in at a door (scene-interior.js): `plan` is the interior of a parcel (interior-plan.js). Only from the street.
   * While inside, the interior stands in for the walker, so the same keys, drags and strip serve.
@@ -697,6 +700,8 @@ export class Renderer{
   }
   return best;
  }
+ /** What is known of the named road under a point of the canvas, seen from over the country: a line each, or null. */
+ roadAt(x,y){const ways=this.country?namedWays(this.world,this.land,this.country.roads):[],hit=ways.length?this.landHit({x,y}):null,road=hit&&roadNear(ways,hit.x,hit.z,Math.max(.6,11*this.span/this.height));return road&&roadLines(road);}
  pickUnit(p){return this.counterHit(p)??this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z));}
  pick(p){const hit=this.landHit(p);if(!hit)return null;const x=Math.floor(hit.x),z=Math.floor(hit.z),m=this.world.map;return x>=0&&z>=0&&x<m.width&&z<m.height?m.tiles[z*m.width+x]?.id??null:null;}
  updateHover(p){if(this.indoor){this.indoor.hover(p);return;}if(this.walk){// On foot, whoever the pointer rests on is named in the strip (cart, boat, herd, builders: the figures the map can select).

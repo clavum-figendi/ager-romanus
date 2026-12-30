@@ -1,8 +1,9 @@
-// Ordinary consuls of the Roman Republic, 303–27 BCE, after the Fasti Capitolini as tabulated in
+// Ordinary consuls of the Roman Republic, 304–27 BCE, after the Fasti Capitolini as tabulated in
 // T. R. S. Broughton, The Magistrates of the Roman Republic (1951–52). Suffects are listed separately (SUFFECTS); a year
 // without a pair (301, a dictator year) has no entry, and 45 has Caesar alone.
 const PRAENOMINA = { A: 'Aulus', Ap: 'Appius', C: 'Gaius', Cn: 'Gnaeus', D: 'Decimus', L: 'Lucius', M: 'Marcus', "M'": 'Manius', Mam: 'Mamercus', N: 'Numerius', P: 'Publius', Q: 'Quintus', Ser: 'Servius', Sex: 'Sextus', Sp: 'Spurius', T: 'Titus', Ti: 'Tiberius', Imp: 'Imperator' };
-const RAW = `303 Ser. Cornelius Lentulus|L. Genucius Aventinensis
+const RAW = `304 P. Sempronius Sophus|P. Sulpicius Saverrio
+303 Ser. Cornelius Lentulus|L. Genucius Aventinensis
 302 M. Livius Denter|M. Aemilius Paullus
 300 M. Valerius Corvus V|Q. Appuleius Pansa
 299 M. Fulvius Paetinus|T. Manlius Torquatus

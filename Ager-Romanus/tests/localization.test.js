@@ -339,3 +339,11 @@ test('what an answer does to people is said whole in every language, with a man 
     for (const text of texts) for (const sentence of text.match(/[^.!?]+[.!?”]*/g)) if (/[a-z]+ [a-z]+ [a-z]+/.test(sentence)) assert.ok(!t(text).includes(sentence.trim()), `${code}: ${sentence}`);
   }
 });
+
+test('rows of names and of decrees are translated whole, whatever stands before them', async () => {
+  for (const code of ['fr', 'es', 'it', 'de']) {
+    const messages = (await import(`../src/locales/${code}.js`)).default, t = translator(code, messages), and = messages.and, small = s => code === 'de' ? s : s[0].toLowerCase() + s.slice(1);
+    for (const row of ['Lyson and Polemarchos', 'Aulus Titinius Labeo and Gaius Macolnius', 'Lucius Valgius, Aulus Manlius Torquatus and Gaius Sempronius Blaesus II']) assert.equal(t(row), row.replace(' and ', ` ${and} `));
+    assert.equal(t('Marcus Cluvius, duumvir: public yards and pits, gravel road.').split(/: | : |: /)[1], `${messages['public yards and pits']}, ${small(messages['Gravel road'])}.`);
+  }
+});

@@ -1,10 +1,11 @@
-// The title page's other pastimes as a player meets them: the submenu with its seven games, an evening of knucklebones with a knock at the
-// door, flashing fingers with the keys and in the dark, and the gladiators, fought to the end on both sides of the ropes. The fights are not
-// drawn between the pictures taken here, so that they go at their own speed where there is no graphics card.
+// The title page's other pastimes as a player meets them: the submenu with its eight pastimes, a play from its first line to its last, an
+// evening of knucklebones with a knock at the door, flashing fingers with the keys and in the dark, and the gladiators, fought to the end on
+// both sides of the ropes. The fights are not drawn between the pictures taken here, so that they go at their own speed where there is no
+// graphics card.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true }), url = process.env.GAME_URL || 'http://127.0.0.1:4173', wait = { timeout: 180000 }, DESK = { width: 1280, height: 800 }, PHONE = { width: 390, height: 844 };
-const GAMES = ['race', 'munus', 'latrunculi', 'scripta', 'lapilli', 'tali', 'micare'];
+const GAMES = ['race', 'play', 'munus', 'latrunculi', 'scripta', 'lapilli', 'tali', 'micare'];
 async function open(viewport, touch = false) { const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce' }), page = await context.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(url); await page.locator('#pastimes').click(); await page.locator('.pastimes').waitFor(); return { page, errors, close: async () => { assert.deepEqual(errors, []); await context.close(); } }; }
 /** Chooses a game on the submenu, ticks `terms` on its page and begins. */
 async function begin(page, game, ...terms) { await page.locator(`[data-pastime="${game}"]`).click(); for (const [name, value] of terms) await page.locator(`.stage-plan input[name="${name}"][value="${value}"]`).check({ force: true }); await page.locator('.stage-plan [data-go]').click(); }
@@ -16,12 +17,18 @@ async function until(page, press, limit = 300000) {
   throw Error('the game did not end');
 }
 try {
-  // ── The submenu: seven games in two groups, each with its picture and a way back ──
+  // ── The submenu: eight pastimes in two groups, each with its picture and a way back ──
   for (const [size, touch] of [[DESK, false], [PHONE, true]]) {
     const { page, close } = await open(size, touch); assert.deepEqual(await page.locator('[data-pastime]').evaluateAll(bs => bs.map(b => b.dataset.pastime)), GAMES); assert.ok(await page.locator('.pastime img').evaluateAll(is => Promise.all(is.map(i => i.decode())).then(() => is.every(i => i.naturalWidth > 600)))); assert.ok(await fits(page)); await page.screenshot({ path: `artifacts/pastimes-${size.width}.png` });
-    if (!touch) assert.ok(await page.evaluate(() => { const d = document.querySelector('.pastimes'); return d.scrollHeight <= d.clientHeight + 1; }), 'all seven are seen at once');
-    for (const id of GAMES) { await page.locator(`[data-pastime="${id}"]`).click(); await page.locator('.stage-plan [data-go]').waitFor(); assert.ok(await fits(page), id); if (id !== 'race') assert.ok(await page.locator('.stage-plan [data-go]').evaluate(b => b.getBoundingClientRect().bottom <= innerHeight), `${id}: the way in is on the screen`); await page.locator('.stage-plan [data-back]').click(); await page.locator('.pastimes').waitFor(); }
+    if (!touch) assert.ok(await page.evaluate(() => { const d = document.querySelector('.pastimes'); return d.scrollHeight <= d.clientHeight + 1; }), 'all eight are seen at once');
+    for (const id of GAMES) { await page.locator(`[data-pastime="${id}"]`).click(); await page.locator('.stage-plan [data-go]').waitFor(); assert.ok(await fits(page), id); assert.ok(await page.locator('.stage-plan [data-go]').evaluate(b => b.getBoundingClientRect().bottom <= innerHeight), `${id}: the way in is on the screen`); await page.locator('.stage-plan [data-back]').click(); await page.locator('.pastimes').waitFor(); }
     await page.locator('.pastimes [data-x]').click(); assert.equal(await page.locator('dialog[open]').count(), 0); await close();
+  }
+  // ── An afternoon at the play: any piece can be asked for, its lines are given in its own words, and the benches have the last one ──
+  for (const [size, touch, id, tongue, line] of [[DESK, false, 'aulularia', 'la', /[a-z]{3}/], [PHONE, true, 'troades', 'grc', /[α-ω]{3}/]]) {
+    const { page, close } = await open(size, touch); await begin(page, 'play', ['play', id]); await page.locator('.contio-page [data-next]').waitFor(wait); let lines = 0; assert.ok(await fits(page), id);
+    for (let i = 0; i < 4; i++) { const said = page.locator('.play-line'); if (await said.count()) { lines++; assert.match(await said.locator(`[lang="${tongue}"]`).innerText(), line); assert.ok((await said.locator('cite').innerText()).length > 4, 'the place is given'); if (lines === 1) await page.screenshot({ path: `artifacts/pastime-play-${size.width}.png` }); } await page.locator('[data-next]').click(); }
+    assert.ok(lines > 0); const after = page.locator('dialog.played'); await after.waitFor(wait); assert.ok((await after.locator('h2').innerText()).length > 3); await after.locator('[data-x]').click(); await page.locator('.stage-plan [data-go]').waitFor(wait); await close();
   }
   // ── Knucklebones in a back room: four dogs, a knock, the coins swept up; then the evening to its end ──
   {

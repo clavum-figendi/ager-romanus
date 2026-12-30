@@ -1,3 +1,4 @@
+import { FEAST_SCENES } from './scene-feasts.js';
 import { distributionRoute, pathPosition } from './town-journeys.js';
 import { activeSites, feedReports, priority, siteChanges } from './town-feedback.js';
 import { answerOf, eventPlace, happenings } from './happenings.js';
@@ -15,7 +16,7 @@ const eta = t => t.left > 0 ? t.left + ' d' : 'today';
 const FRESH = 10;
 
 /** The marks of the scenes on the map (happenings.js); anything else is a matter of people. */
-const MARK = { pedlars: 'market', captain: 'landing', drover: 'cart', refuge: 'people', column: 'military', watchers: 'warning', ladders: 'warning', horizon: 'warning', circus: 'quadriga', play: 'festival', players: 'festival', feast: 'festival', sick: 'health', queue: 'grain', stores: 'grain', hail: 'farm', locusts: 'farm', harvest: 'farm', wolves: 'pasture', flood: 'warning', quake: 'warning', flight: 'warning', camp: 'tower', billet: 'tower', muster: 'tower', wreck: 'landing', ships: 'landing', caravan: 'cart', sacrifice: 'temple', shrine: 'temple', poll: 'council', assembly: 'council', roadworks: 'tools', survey: 'tools' };
+const MARK = { ...Object.fromEntries(Object.keys(FEAST_SCENES).map(scene => [scene, scene === 'tombs' || scene === 'cleansing' || scene === 'blight' ? 'temple' : 'festival'])), pedlars: 'market', captain: 'landing', drover: 'cart', refuge: 'people', column: 'military', watchers: 'warning', ladders: 'warning', horizon: 'warning', circus: 'quadriga', play: 'festival', players: 'festival', feast: 'festival', sick: 'health', queue: 'grain', stores: 'grain', hail: 'farm', locusts: 'farm', harvest: 'farm', wolves: 'pasture', flood: 'warning', quake: 'warning', flight: 'warning', camp: 'tower', billet: 'tower', muster: 'tower', wreck: 'landing', ships: 'landing', caravan: 'cart', sacrifice: 'temple', shrine: 'temple', poll: 'council', assembly: 'council', roadworks: 'tools', survey: 'tools' };
 /** How far a mark may step aside from what stands in its place already, in pixels. */
 const ASIDE = [0, 40, -40];
 /** A council answer is headed by its own business, or every ruling in the record would carry the same name. */

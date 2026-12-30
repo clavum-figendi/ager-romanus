@@ -1,3 +1,4 @@
+import { ROMAN_DAY } from './civil-calendar.js';
 import { LATIN_NAMES, latinize } from './latin-names.js';
 import { bare as unbracketed } from './citations.js';
 
@@ -27,6 +28,10 @@ function isLight(parts) {
   return own.length < parts.length + 6 && !own.includes(':') || parts.length < 4 && own.length < 20 && !/\d/.test(own) && (own.match(word) ?? []).every(w => JOINING.has(w));
 }
 const names = new Set(Object.values(LATIN_NAMES));
+/** Names in a row: words with a capital each, commas between them and a conjunction. */
+const NAMES = /^\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*(?:(?:, | and )\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*)+$/u;
+/** A Roman date, with or without the year of the city and the Gregorian date in brackets. */
+const ROMAN = new RegExp(`^(${ROMAN_DAY})( \\d+ AUC)?(?: \\((.+)\\))?$`);
 // “The council” opens a sentence and “the council” stands inside one. German nouns keep their capital, articles do not.
 const turned = s => (/^\p{Lu}/u.test(s) ? s[0].toLowerCase() : s[0].toUpperCase()) + s.slice(1);
 const GERMAN_SMALL = /^(?:Der|Die|Das|Den|Dem|Des|Eine?|Eine[mnrs]|Kein|Keine) /;
@@ -194,8 +199,12 @@ export function translator(code, dictionary, useLatin = false) {
     if (/^\s|\s$/.test(s)) return s.replace(/\S[\s\S]*\S|\S/, part => phrase(part, depth));
     if (useLatin && Object.hasOwn(LATIN_NAMES, s)) return LATIN_NAMES[s];
     if (useLatin && names.has(s)) return s;
+    const inner = x => phrase(x, depth + 1);
     const exact = known(s);
     if (exact !== undefined) return exact;
+    // A Roman date stays as the Romans wrote it; the Gregorian one beside it is told in the reader’s language.
+    const roman = s.match(ROMAN);
+    if (roman) return roman[1] + (roman[2] ? ' ' + inner(roman[2].slice(1)) : '') + (roman[3] ? ` (${inner(roman[3])})` : '');
     // The days before the Kalends, Nones and Ides are written in Latin everywhere.
     if (/^(?:a\.d\.|pr(?:id)?\.) ?(?:[IVXL]+ |$)/.test(s)) return s;
     // A reference alone is a title and section number. Never localize the
@@ -210,13 +219,14 @@ export function translator(code, dictionary, useLatin = false) {
       const section = /^[\d., –—;-]+$/.test(passage) ? passage : phrase(passage, depth + 1);
       return prefix + phrase(title, depth + 1) + ' · ' + section;
     }
+    // Each line of a tooltip stands alone.
+    if (s.includes('\n')) return s.split('\n').map(line => phrase(line, depth + 1)).join('\n');
     // The dot separates independent fields of a ledger, date or tooltip.
     if (s.includes(' · ')) return s.split(' · ').map(part => whole(part, depth + 1)).join(' · ');
     if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+\.\d+$/.test(s))
       return number.format(Number(s.replaceAll(',', '')));
     // “2,981 → 2,927” has no words, and its figures are written as the language writes them.
     if (!/[a-zA-Z]/.test(s)) return s.includes(' → ') ? s.split(' → ').map(x => phrase(x, depth + 1)).join(' → ') : s;
-    const inner = x => phrase(x, depth + 1);
     // “The hill farms (they listen to Menon)”: a group, and whoever speaks for it.
     const led = s.match(/^([^()]+) (\(they listen to [^()]+\))$/);
     if (led) return inner(led[1]) + ' ' + inner(led[2]);
@@ -280,7 +290,7 @@ export function translator(code, dictionary, useLatin = false) {
     if (tail && !/[(“]/.test(s)) return inner(s.slice(0, tail.index)) + tail[0];
     // Election tallies use a final conjunction between names or voting groups.
     const last = s.lastIndexOf(' and ');
-    if (last > 0 && (s.includes('(they listen to ') || /^[A-Z][a-z]+ [A-Z][a-z]+(?:, | and )/.test(s))) {
+    if (last > 0 && (s.includes('(they listen to ') || NAMES.test(s))) {
       return inner(s.slice(0, last)) + ' ' + (lookup('and') || 'and') + ' ' + inner(s.slice(last + 5));
     }
     if (s.includes(' (they listen to ') && s.includes('), '))

@@ -1,5 +1,6 @@
 // What the town and its magistrate are in the middle of, for the music (situation-score.js). Read from the record and never written to it.
 import { journeyTo, kindOf } from './visit.js';
+import { feastNow } from './feasts.js';
 
 const crossings = new WeakMap();
 /** Days left at sea when the magistrate himself is on a ship, or null. */
@@ -18,6 +19,8 @@ export function situationsOf(w, { view = 'city', panel = null, matter = null, ni
   const world = w.settlement?.world, reaped = w.stats?.harvestHistory?.at(-1)?.day, since = reaped === undefined ? Infinity : w.day - reaped, sea = atSea(w);
   if (combat !== null) found.raid = { ...lasting(combat), waits: false };
   if (w.fires?.length) found.fire = open;
+  // A feast of the calendar sounds as it is kept: merry, of the vintage, or for the dead. Whoever is at sea does not hear it.
+  const feast = sea === null && feastNow(w); if (feast) found[feast.sound] = lasting(feast.day + feast.days - w.day);
   if (w.festivalUntil > w.day) found.festival = lasting(w.festivalUntil - w.day);
   if (matter === 'hearing') found.senate = open;
   if (canvassing) found.canvass = open;

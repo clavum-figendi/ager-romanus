@@ -40,6 +40,11 @@ export function localDay(w,day=w.day){
  const sky=skyNames[value&3],frost=!!(value&4),rain=value>>>16;
  return {sky,snow:!!rain&&frost,frost,wind:(value>>3)&7,breeze:(value>>6)&3,loss:(value>>8)&255,rain};
 }
+/** What the weather makes people wear: something against the 'rain', against the 'cold' of the three winter months, or against the sun when it is 'hot'. */
+export function wearWeather(w){
+ const {rain,frost}=localDay(w),month=Math.floor(w.day%360/30);
+ return rain?'rain':frost||month>8?'cold':month>2&&month<6?'hot':null;
+}
 export function riverSky(w){
  const p=profile(w);
  return skyNames[economy.river(w.seed,w.day,seasons(p),p.heat,p.wind,outlook(w))];
