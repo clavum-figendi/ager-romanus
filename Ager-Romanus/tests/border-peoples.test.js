@@ -56,9 +56,10 @@ test('an army comes into the country on its day, and is gone on its day', () => 
 
 test('the Boii bide their time until the colony stands', () => {
   const w = startCampaign('placentia-218', { seed: 11 }), boii = w.settlement.realm.peoples[numberOf(w, 'Boii')];
+  // Founded on the last day of May, the colony has a month in which to put up its fence.
   assert.equal(boii.stance, 'truce');
-  advance(w, 90); assert.equal(boii.stance, 'truce');
-  advance(w, 60); assert.equal(boii.stance, 'hostile');
+  advance(w, 20); assert.equal(boii.stance, 'truce');
+  advance(w, 20); assert.equal(boii.stance, 'hostile');
 });
 
 test('an army sells nothing and pays no tribute, but it takes money', () => {

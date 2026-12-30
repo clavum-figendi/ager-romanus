@@ -7,8 +7,9 @@ entry for every two to five square kilometres of land: farms and chapels in the 
 
 The ground between the points follows the sheet of the world map, and what the points say otherwise is spread between them (a linear radial
 basis over the forty-eight nearest). The coast is nought. Where the measured sheet of a neighbour reaches, that sheet is taken. `--check`
-builds the measured sheets again in this way and says how far they come out from the measured ones: 30 metres (root mean square) on the
-plain of the Po, 70 in Etruria, 120 in the high Apennines. Once tools/colony-relief.py has run for all towns this file is not needed.
+builds the measured sheets again in this way and says how far they come out from the measured ones (root mean square): 40 metres in Apulia,
+70 in Etruria, 80 round Placentia, 120 in the high Apennines, 195 round Narbo. Once tools/colony-relief.py has run for all towns this file
+is not needed.
 """
 import csv, json, re, subprocess, sys
 from pathlib import Path
