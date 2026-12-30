@@ -12,6 +12,8 @@ The simulation, saves and replays hold English only. `src/localization.js` says 
 
 So a new message needs whole sentences with slots for names and figures. Do not glue words together in the source (`'s'`, `' was '`): write one message for each case.
 
+What fills a slot is said by itself and comes in the nominative, often with its article. The word before the slot joins with it where a language does that: “à” and “le marché” become “au marché”, “di” and “il foro” “del foro”, “bei” and “ein Speicher” “bei einem Speicher”, “in” and “30 Tage” “in 30 Tagen” (`articles` and `dative` in `src/localization.js`). Everything else, gender and number above all, is out of its reach: there use a form that needs neither, such as “Payer : {0}” or “Έργο: {0}”.
+
 ## Where it stands
 
 Every message is there in all six languages, and `tests/localization.test.js` keeps it so: a new message needs its six texts, or the test fails.
@@ -24,4 +26,4 @@ Every message is there in all six languages, and `tests/localization.test.js` ke
 
 A text can have words in the dictionary and still come out half in English, when it is put together from pieces. The checks in the browser are the best way to find those: they show nearly every page, and whatever a page shows can be asked of `translator(code, messages)`.
 
-Tone: French says “vous”, German, Spanish, Italian and Greek say “du”, “tú”, “tu” and “εσύ”. Quotation marks are « » in French, with a no-break space inside, « » without it in Spanish, Italian, Latin and Greek, and „ “ in German.
+Tone: French says “vous”, German, Spanish, Italian and Greek say “du”, “tú”, “tu” and “εσύ”. Quotation marks are « » in French, with a no-break space inside and another before : ; ! and ?, « » without it in Spanish, Italian, Latin and Greek, and „ “ in German.

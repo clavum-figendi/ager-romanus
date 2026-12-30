@@ -4,15 +4,22 @@ import { bare as unbracketed } from './citations.js';
 
 // The simulation, saves and replays use the same source messages in every language.
 // Translate only at the point of display. Templates can reorder their arguments.
-const slot = /(?:(?<!\p{L})(à|a|de|di) )?\{(\d+)\}(\.(?!\.))?/gu;
+// The word before a slot may have to join with what fills it: “à” and “le marché”, “bei” and “die Stadt”.
+const slot = /(?:(?<!\p{L})(à|de|que|a|di|da|in|su|ο|nach|von|mit|bei|zu|aus|seit|vor|binnen) )?\{(\d+)\}(\.(?!\.))?/gu;
+const joined = stem => Object.fromEntries(['il', 'lo', 'la', 'i', 'gli', 'le', 'l'].map(article => [article, stem + { il: 'l', lo: 'llo', la: 'lla', i: 'i', gli: 'gli', le: 'lle', l: 'll' }[article]]));
 const articles = {
   fr: { 'à': { le: 'au', les: 'aux' }, de: { le: 'du', les: 'des' } },
   es: { a: { el: 'al' }, de: { el: 'del' } },
-  it: {
-    a: { il: 'al', lo: 'allo', la: 'alla', i: 'ai', gli: 'agli', le: 'alle', l: 'all' },
-    di: { il: 'del', lo: 'dello', la: 'della', i: 'dei', gli: 'degli', le: 'delle', l: 'dell' }
-  }
+  it: { a: joined('a'), di: joined('de'), da: joined('da'), in: joined('ne'), su: joined('su') }
 };
+const VOWEL = /^[aeiouyàâéèêëîïôœùû]/iu;
+/** German after a preposition that asks for the dative: “355 Tage”, “die Stadt”, “ein öffentlicher Speicher”. Whether “die” is one or many is told by the English word. */
+function dative(value, english) {
+  const span = /^(\d[\d.]*) (?:Tage|Monate|Jahre)$/.exec(value) ?? /^(ein) (?:Tag|Monat|Jahr)$/.exec(value); if (span) return span[1] === 'ein' ? `einem ${value.slice(4)}` : `${value}n`;
+  const thing = /^(der|die|das|eine?) (?:(\p{Ll}+?)e[rs]? )?(\p{Lu}[\p{L}-]*)(.*)$/u.exec(value); if (!thing) return value;
+  const [, article, quality, noun, rest] = thing, many = article === 'die' && /^the (?:[\p{Ll}-]+ )*?[\p{L}-]+[^s]s\b/u.test(english);
+  return `${many ? 'den' : { die: 'der', eine: 'einer', ein: 'einem' }[article] ?? 'dem'} ${quality ? `${quality}en ` : ''}${noun}${many && !/[ns]$/.test(noun) ? 'n' : ''}${rest}`;
+}
 const QUOTES = { fr: '«\u00a0…\u00a0»', es: '«…»', it: '«…»', de: '„…“', la: '«…»', el: '«…»' };
 const word = /[a-zA-Z]+/g;
 /** Where one sentence ends and the next begins; before a figure only after a word that is no abbreviation. */
@@ -31,7 +38,7 @@ const names = new Set(Object.values(LATIN_NAMES));
 /** Names in a row: words with a capital each, commas between them and a conjunction. */
 const NAMES = /^\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*(?:(?:, | and )\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*)+$/u;
 /** Every Roman date of a text, with or without the year of the city and the Gregorian date beside it. Its stops end no sentence: while the rest is said, one sign stands for it. */
-const ROMAN = new RegExp(`(${ROMAN_DAY})(?: (\\d+ AUC))?(?: \\(([^()]+)\\)| · (\\d{1,2} \\p{Lu}\\p{Ll}+ \\d+ (?:BCE|CE)))?`, 'gu');
+const ROMAN = new RegExp(`(${ROMAN_DAY})(?: (\\d+ AUC))?(?: \\(([^()]+)\\)|( (?:· )?)(\\d{1,2} \\p{Lu}\\p{Ll}+ \\d+ (?:BCE|CE)))?`, 'gu');
 const SIGN = 0xE000, SIGNS = /([\uE000-\uF8FF])(\.?)/g, DATED = /^[\uE000-\uF8FF]$/;
 // “The council” opens a sentence and “the council” stands inside one. German nouns keep their capital, articles do not.
 const turned = s => (/^\p{Lu}/u.test(s) ? s[0].toLowerCase() : s[0].toUpperCase()) + s.slice(1);
@@ -74,7 +81,7 @@ function indexTemplates(messages) {
 
     if (!index.has(anchor)) index.set(anchor, []);
     // Which texts a figure and its unit can stand for: never “Wood” for “{0}d”.
-    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || source === '{0} to {1} BCE' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|times|hands|men|years|votes|fires|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^(?:[+±−-]?[\d.,]+|[IVXLC]+) /;
+    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || source === '{0} to {1} BCE' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|timber|stone|iron|clay|wool|salt|wine|fish|olive oil|woollen cloth|(?:roof )?tiles|amphorae|BCE|CE|people|points|times|hands|men|years|votes|fires|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^(?:[+±−-]?[\d.,]+|[IVXLC]+) /;
     // “Go into {0}” may become “{0} betreten”: then what fills the slot opens the sentence.
     index.get(anchor).push({ parts, target, numeric, opens: parts[0] !== '' && target.startsWith('{'), weight: parts.join('').length, light: isLight(parts), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
   }
@@ -114,7 +121,9 @@ export function translator(code, dictionary, useLatin = false) {
     const other = lookup(turned(s)); if (other || /[.!?,:;]$/.test(s)) return other && cased(other, s, code);
     if (/^(?:the|an?) /i.test(s)) return bare(s);
     // “in the {0}” with “hill slopes”: the dictionary has the name with its article.
-    const place = /^\p{Ll}\S* /u.test(s) ? lookup(`The ${s}`) : undefined; return place && cased(place, s, code);
+    const place = /^\p{Ll}\S* /u.test(s) ? lookup(`The ${s}`) : undefined; if (place) return cased(place, s, code);
+    // “Settle the veterans” in a list of goals, “Settle the veterans.” by itself.
+    const sentence = s.includes(' ') ? lookup(`${s}.`) : undefined; return sentence?.endsWith('.') && !/\b\p{L}{1,3}\.$/u.test(sentence) ? sentence.slice(0, -1) : undefined;
   }
   /** “the honorific statue”, “an aedile”: a thing known by its name alone goes without its article. */
   function bare(s) { const thing = s.replace(/^(?:the|an?) /i, ''), name = known(thing) ?? (NAME.test(thing) ? thing : undefined); return name === undefined || /^[a-z]/.test(s) ? name : name[0].toUpperCase() + name.slice(1); }
@@ -151,8 +160,9 @@ export function translator(code, dictionary, useLatin = false) {
         const article = value.match(/^(?:(?:le|les|el|il|lo|la|i|gli)(?= )|l(?=[’']))/)?.[0];
         const contraction = articles[code]?.[preposition]?.[article];
         if (contraction) value = contraction + value.slice(article.length);
-        else if (code === 'fr' && preposition === 'de' && /^[aeiouyàâéèêëîïôœùû]/iu.test(value)) value = 'd’' + value;
-        else value = preposition + ' ' + value;
+        else if (code === 'fr' && (preposition === 'de' || preposition === 'que') && VOWEL.test(value)) value = preposition.slice(0, -1) + '’' + value;
+        else if (code === 'el' && preposition === 'ο' && /^(?:[οη]|το|οι|τα) /iu.test(value)) value = value[0].toLowerCase() + value.slice(1);
+        else value = `${preposition} ${code === 'de' && !(preposition === 'in' && /^d/.test(value)) ? dative(value, values[i]) : value}`;
       }
       // An era abbreviation can already supply the sentence's full stop.
       return stop && !value.endsWith('.') ? value + stop : value;
@@ -249,6 +259,8 @@ export function translator(code, dictionary, useLatin = false) {
     }
     // What follows a label begins with its colon: “: House-plots and seed for 10 households cost 40 coins.”
     if (/^[,:;] /.test(s)) return s.slice(0, 2) + inner(s.slice(2));
+    // “Street 2 lots north of the forum”: a thing, and where it stands.
+    const stands = /^(?!From the )(.+?),? (\d+ lots [a-z-]+ of the forum)$/.exec(s); if (stands) return `${inner(stands[1])}, ${inner(stands[2])}`;
     const all = list(s, inner); if (all !== undefined) return all;
     // A matter with its answer, or a head with what it is about: “A wreck on the shore: Shelter the crew”.
     const pair = /^(.+?)(: | — )(.+)$/.exec(s), both = () => inner(pair[1]) + (code === 'fr' && pair[2] === ': ' ? '\u00a0' : '') + pair[2] + inner(pair[3]);
@@ -333,7 +345,7 @@ export function translator(code, dictionary, useLatin = false) {
     return blocks;
   }
   /** A Roman date stays as the Romans wrote it; the Gregorian one beside it is told in the reader’s language. */
-  const dated = ([, day, city, short, long]) => day + (city ? ` ${phrase(city, 1)}` : '') + (short ? ` (${phrase(short, 1)})` : long ? ` · ${phrase(long, 1)}` : '');
+  const dated = ([, day, city, short, dot, long]) => day + (city ? ` ${phrase(city, 1)}` : '') + (short ? ` (${phrase(short, 1)})` : long ? dot + phrase(long, 1) : '');
   return source => !source || typeof source !== 'string' ? source : source.replace(/\S[\s\S]*\S|\S/, s => {
     const dates = [], text = s.replace(ROMAN, (...found) => String.fromCharCode(SIGN + dates.push(found) - 1)); lost = 0;
     const said = phrase(text, 0); if (lost) return s;

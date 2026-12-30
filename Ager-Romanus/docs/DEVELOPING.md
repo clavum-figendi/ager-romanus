@@ -93,7 +93,7 @@ npm run test:browser:report   # every page and scene, to the end, failures liste
 * A Roman date does not break in the middle: `tests/dates-fit.browser.mjs` opens every page on two phones and a desk and tells where one sticks out.
 * What a date and a road tell when they are pointed at or tapped stands in `src/date-lines.js` and `src/roman-roads.js`; `tests/under-the-pointer.browser.mjs` asks both maps and a report with a mouse and with a finger.
 * `tests/every-opening.browser.mjs` begins all openings and compares each with the rules, `tests/every-town-drawn.browser.mjs` draws them all, from above, on foot and within doors. Both must pass before a release.
-* `AGER_BROWSER_JOBS=2` runs independent browser checks together. `AGER_OFFLINE_FIXTURE=1` lets Playwright hand over the packaged page where a browser may not open files from disk.
+* `AGER_BROWSER_JOBS=2` runs independent browser checks together. `AGER_OFFLINE_FIXTURE=1` hands the packaged page and its sounds to the browser from a small server of the checks’ own, where a browser may not open files from disk (`tests/helpers/offline.mjs`).
 * `node tools/check-constitutions.mjs` goes through the towns rule by rule, `node tools/first-year-audit.mjs` plays years without a player, and `--manage`, `--answers`, `--term normal` make it play better or longer.
 
 ## A release
