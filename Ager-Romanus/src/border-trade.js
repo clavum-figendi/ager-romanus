@@ -38,7 +38,7 @@ const WARES = Object.freeze({
   apulian: [['tools', 'tiles', 'fish'], ['wool', 'oil'], 'The sheep about Tarentum wore jackets of hide, so fine was their wool (Varro, On Agriculture 2.2.18).'],
   campanian: [['fish', 'salt', 'cloth'], ['tools', 'wine'], 'Cato sends to Cales for iron tools, and to Capua and Nola for bronze vessels (On Agriculture 135).'],
   etruscan: [['salt', 'fish', 'wine'], ['timber', 'leather'], 'In 205 the Etruscan cities gave Scipio grain, iron, sailcloth and fir for his ships (Livy 28.45).'],
-  greek: [['cloth', 'tools', 'fish'], ['oil', 'wine'], 'The wine of Thurii had a name (Strabo 6.1.14), and Sicyon pressed its olives (Virgil, Georgics 2.519).'],
+  greek: [['cloth', 'tools', 'fish'], ['oil', 'wine'], 'The wine of Thurii had a name (Strabo 6.1.14), and Sicyon pressed its olives (Vergil, Georgics 2.519).'],
   epirote: [['salt', 'wine', 'fish'], ['meat', 'leather'], 'Varro had talked about cattle with the owners of great herds in Epirus (On Agriculture 2, preface).'],
   pontic: [['wine', 'oil', 'cloth'], ['fish', 'leather'], 'The Black Sea sent salt fish and hides, and took wine and clothing (Strabo 7.4.6, 11.2.3).'],
   paphlagonian: [['oil', 'salt', 'wine'], ['timber', 'wool'], 'The hills behind Sinope had timber for ships, and maple and mountain nut for tables (Strabo 12.3.12).'],
