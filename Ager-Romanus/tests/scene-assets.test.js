@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openingList } from '../tools/start-campaign.mjs';
+import { openingList, startCampaign } from '../tools/start-campaign.mjs';
 import { openingPicture } from '../src/openings-ui.js';
 import { CITY_MEDIA } from '../src/city-media.js';
 import { sceneArtURL } from '../src/city-sprites.js';
 import { CLIPS } from '../src/city-sounds.js';
+import { realmPanel, setRealmTab } from '../src/realm-ui.js';
 import { StageSound } from '../src/stage/stage-sound.js';
 
 test('each historical opening and charter has its own wide painting', () => {
@@ -38,4 +39,16 @@ test('leaving the stage during decoding cancels playback', async () => {
   await pending;
   assert.equal(sound.nodes, null);
   assert.deepEqual(loaded, ['foley-spectators','foley-cheer','foley-counter']);
+});
+
+test('an envoy has the face of his people, not of the town he comes to', () => {
+  setRealmTab('peoples');
+  for (const [town, faces] of Object.entries({
+    'luna-177': ['-ligurian', '-ligurian', '-italic'], 'turris-41': ['-sardinian', '-corsican', ''], 'aleria-81': ['-corsican', '-corsican', '-corsican', ''],
+    'cosa-218': ['-ligurian', '-italic'], 'palma-123': ['-iberian', '-iberian', '-sardinian'], 'puteoli-194': ['-hellenic'],
+    'brundisium-244': ['-italic', '', '-italic'], 'aquileia-181': ['', '', '-italic', '']
+  })) {
+    const shown = [...realmPanel(startCampaign(town)).matchAll(/class="person-portrait" src="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(shown.length === faces.length && shown.every((src, i) => src === CITY_MEDIA['portrait-envoy' + faces[i]]), town);
+  }
 });
