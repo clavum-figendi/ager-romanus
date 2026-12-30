@@ -584,8 +584,9 @@ export function createAir(renderer) {
       starUniforms.toSky.value.fromArray(toSky).transpose(); starUniforms.strength.value = hour.night * (1 - .2 * (hour.moon && hour.moon.elevation > 0 ? hour.moon.illumination : 0));
       moon.visible = !!hour.moon && hour.moon.elevation > -1.5; moonUniforms.strength.value = mix(.4, .72, hour.night);
     }
-    // From above, a night is kept light enough to read the town by; painted houses, which know nothing of the hour, are light as they are.
-    const dark = uniforms.nightGround.value = host.walk ? mix(.3, .58, sky.hour.moonlight ?? 1) : host.budget === 'economy' ? .7 : 2.2;
+    // From above, a night is kept light enough to read the town by, and lighter the higher one stands: the whole country is a map, to be read at any hour. Painted houses, which know nothing of the hour, are light as they are.
+    const moonlit = sky.hour.moonlight ?? 1, [near, far] = host.budget === 'economy' ? [.7, mix(2.3, 1.7, moonlit)] : [mix(3.4, 2.2, moonlit), mix(6.5, 4, moonlit)];
+    const dark = uniforms.nightGround.value = host.walk ? mix(.3, .58, moonlit) : mix(near, far, smooth(60, 150, host.span ?? 1));
     // Water is darkened with the rest of the ground when the picture is graded, so what it mirrors is given to it that much brighter.
     const undone = uniforms.grade.value.toArray().map(g => 1 / (g * mix(1, dark, sky.hour.night)));
     for (const [to, name] of [[airLight.airZenith, 'zenith'], [airLight.airHorizon, 'horizon']]) to.value.copy(uniforms[name].value).multiply(look.fromArray(undone));

@@ -19,6 +19,8 @@
 **Maps on phones**
 
 * **The sea is the sea again.** On many phones the brown bed of the sea was drawn over the water as soon as one looked from high up, so that land and sea seemed to have changed places. On others the plan had white water and bare land.
+* **By night the country can be read.** Once the parts of the day were used up, the whole country lay nearly black, and only the shallows shone. From high up a night is now blue and hardly darker than a day. In the town a night without a moon is a little lighter than before.
+* **Snow lies where it belongs.** North of the Apennines it came down too far: Equestris opened as a green square in a white country, with the trees as black dots. On the first of March it now lies there from about 790 metres up, as in the Alps in the winters of the last century, and on the heights within the map as well as beyond them.
 * When a phone had taken the graphics chip from the page, because another app came to the front or the screen was locked, town and country stayed dark afterwards. Now everything is painted again. If the chip does not come back, the page says so and offers to load itself again.
 * Browsers that darken every page leave this one as it is.
 * After a leap from the country down to a house the far picture no longer stands there in tiles until the near one is ready.

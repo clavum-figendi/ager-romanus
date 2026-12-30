@@ -1,6 +1,6 @@
 // A phone takes the graphics chip from a page that lies behind another, and gives it back: the town and the country must look as
 // before. Where the chip stays away, the page says so and offers to load itself again. And the country is right to begin with:
-// the sea lies over its bed on a phone's chip too.
+// the sea lies over its bed on a phone's chip too, and the night does not swallow the land.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -20,11 +20,14 @@ try {
   const colours = await page.evaluate(async ([data, spots]) => { const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob()), c = new OffscreenCanvas(image.width, image.height), g = c.getContext('2d'), k = image.width / innerWidth; g.drawImage(image, 0, 0); return spots.map(([x, y, h]) => [h, ...g.getImageData(x * k, y * k, 1, 1).data]); }, [shot, spots]);
   const blue = ([, r, , b]) => b > r + 18, deep = colours.filter(c => c[0] < -.4), high = colours.filter(c => c[0] > .4); assert.ok(deep.length > 8 && high.length > 8, `${deep.length} of sea, ${high.length} of land`);
   assert.ok(deep.filter(blue).length > deep.length * .8, `sea that is blue: ${deep.filter(blue).length} of ${deep.length}`); assert.ok(high.filter(blue).length < high.length * .25, `land that is blue: ${high.filter(blue).length} of ${high.length}`);
+  // The country is a map to be read at any hour: by night it is blue, and hardly darker than by day.
+  const lit = async phase => { await page.evaluate(p => __RENDERER__.setHour(p), phase); await page.waitForTimeout(5000); const map = (await seen(page)).slice(12, 30); return map.reduce((n, [r, g, b]) => n + .2126 * r + .7152 * g + .0722 * b, 0) / map.length; }, noon = await lit(.45), night = await lit(.9);
+  assert.ok(night > noon * .7, `${Math.round(night)} by night, ${Math.round(noon)} at noon`); await lit(null);
   const country = await seen(page), take = () => page.evaluate(() => { for (const g of window.__GL) if (!g.isContextLost()) (g.__lose = g.getExtension('WEBGL_lose_context'))?.loseContext(); }), give = () => page.evaluate(() => { for (const g of window.__GL) if (g.isContextLost()) g.__lose?.restoreContext(); });
   await take(); await page.waitForTimeout(900); await give(); await page.waitForTimeout(9000); assert.ok(apart(country, await seen(page)) < 26, 'the country looks as it did');
   await page.locator('.scales [data-view-level="city"]').click(); await page.waitForFunction(() => !__RENDERER__.rig.flight); await page.waitForTimeout(5000); assert.ok(apart(town, await seen(page)) < 30, 'and so does the town');
   // It stays away: said once, and a press on it saves the game and loads the page.
   await page.evaluate(() => document.querySelectorAll('style').forEach(s => { if (s.textContent.includes('#toasts, #matter-marks')) s.remove(); })); await take(); const offer = page.locator('#chip-gone'); await offer.waitFor({ state: 'visible', timeout: 20000 }); assert.match(await offer.innerText(), /Press here to load the page again/);
   const day = await page.evaluate(() => __PLAY__.world.day); await Promise.all([page.waitForNavigation(), offer.click()]); await page.waitForFunction(() => window.__PLAY__); await page.locator('[data-action="continue"], [data-action="resume"], #welcome').first().waitFor(); assert.equal(typeof day, 'number');
-  assert.deepEqual(faults, []); console.log('lost chip: the sea is blue on a phone, everything comes back with the chip, and without it the page offers to load again');
+  assert.deepEqual(faults, []); console.log('lost chip: the sea is blue on a phone, the country can be read by night, everything comes back with the chip, and without it the page offers to load again');
 } finally { await browser.close(); }

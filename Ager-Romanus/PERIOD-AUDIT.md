@@ -134,6 +134,8 @@ Opened for this list: Strabo 4.6.2, 4.6.9, 5.1.8, 5.1.12, 6.1.9 and 6.1.14, Diod
 | Tiled houses: Greeks and Italic peoples | The farms that the game draws elsewhere | A type. In the high Apennines many a roof will have been of thatch or shingles. |
 | Tents in rows: armies and herdsmen on the move | | Invented arrangement |
 
+**Where the snow lies.** On the land in the picture it comes down to about 1150 m in the Apennines in February and to 750 m on the northern edge of the Alps. The measure is the middle of the winters from 1961 to 2010 in Austria and Switzerland, 793 m (Hantel, Maurer and Mayer, “The snowline climate of the Alps”, 2012, after its summary). Nothing as exact is known of the first centuries BCE: inferred.
+
 ## Paintings of beginnings, embassies and civic life (6.3)
 
 Forty-eight wide paintings and four portraits of envoys came out of an image generator. I looked at each at the size at which the game shows it: dress, arms, buildings, crops and the lie of the land. No excavation report and no object was compared with them. A painting shows the kind of thing. It records no moment, and no town had a building because it is painted here. “Opened” means that the passage itself was read, “by quotation” that another page quotes it.

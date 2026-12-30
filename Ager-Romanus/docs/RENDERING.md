@@ -46,6 +46,10 @@ The town, its country and the street are one scene, in parcels, seen through one
 
 The sun follows latitude and date. With **The Roman day** on, dawn, noon and dusk follow the parts of your day. The moon has the phase of the season and year (`moon.js`); about 180 stars are carried back to the year of the campaign by precession (`night-sky.js`). Faint stars, clouds and the moon’s markings are generated; the moon is drawn four times its true size, so that its phase can be read.
 
+From above, a night is lifted (`nightGround` in `scene-air.js`), the more the higher the eye stands: the whole country is a map, to be read at any hour, so its night is blue and hardly darker than its day. In the street it stays dark.
+
+Snow has one rule for the ground of the map and for the land beyond it (`snowed` in `scene-art.js`, `snowLine` in `scene-model.js`): the height of the real mountain, the latitude and the day. Give them two, and the map lies as a green square in a white country.
+
 ## Rules for the page over the map
 
 * An endless animation may change only `opacity` and `transform`, in `steps()` where it can. Never `box-shadow`, `filter`, `background` or a size (`tests/quiet-page.test.js`).
