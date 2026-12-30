@@ -8100,7 +8100,7 @@ export default {
   "How well people in the town are.": "Wie es um die Gesundheit der Stadtbewohner steht.",
   "How will you receive them?": "Wie willst du sie empfangen?",
   "How you and the town stand": "Wie es um dich und die Stadt steht",
-  "How you stand": "Deine Stellung",
+  "How you stand": "Wie du dastehst",
   "Hulls, oars, and men who will not all come home.": "Schiffsrümpfe, Ruder und Männer, von denen manche nie heimkehren werden.",
   "Hundredfold wheat": "Hundertfacher Weizen",
   "Hunger at": "Hunger in",

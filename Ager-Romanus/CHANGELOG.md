@@ -1,6 +1,6 @@
 # Ager Romanus · Changelog
 
-## 6.5.1 · Sentences that hold together
+## 6.5.2 · Sentences that hold together
 
 **In the six other languages**
 
@@ -14,6 +14,12 @@
 * Long names such as “Hippo Diarrhytus” no longer hang over the edge of the map of the trade roads on a phone.
 * The note on Lugdunum names the last day of May, as the calendar of the game does.
 * “The magistrates have decided”, no longer “has”. A bill says before whom it is now. The first report names a man once if he settles both money and lawsuits.
+
+## 6.5.1 · Room for long words
+
+* On a phone the links under a goal lay on one another where a language needs two lines for them. Each has its own room now, large enough for a thumb.
+* The line under the figures tells the harvest and the settlers to the end in Greek and Spanish, too. On a narrow phone it broke off.
+* “How you stand” had the name of its page in German and Greek, a page that of its group in Italian and Greek, and in Latin the country was called like the land. Each has a name of its own.
 
 ## 6.5.0 · One name, one sign
 
