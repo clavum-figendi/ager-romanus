@@ -136,7 +136,7 @@ export function translator(code, dictionary, useLatin = false) {
   /** “the praetor Lucius Canuleius”: an office that has a name here, and whoever holds it. “Avle Camna of Vulci”: a man and his town. */
   function titled(s, inner) {
     const native = /^(\p{Lu}[\p{L}’'-]+(?: \p{Lu}[\p{L}’'-]+){0,2}) of (\p{Lu}.+)$/u.exec(s);
-    if (native && (NAME.test(native[2]) || known(native[2]) !== undefined)) return interpolate(lookup('{0} of the town {1}') ?? '{0} of {1}', native.slice(1), inner);
+    if (native && known(native[1]) === undefined && (NAME.test(native[2]) || known(native[2]) !== undefined)) return interpolate(lookup('{0} of the town {1}') ?? '{0} of {1}', native.slice(1), inner);
     if (!/^(?:the|a|an) /i.test(s)) return undefined;
     for (const { index } of s.matchAll(/ (?=\p{Lu})/gu)) if (NAME.test(s.slice(index + 1)) && known(s.slice(0, index)) !== undefined) return `${inner(s.slice(0, index))} ${s.slice(index + 1)}`;
     return undefined;
