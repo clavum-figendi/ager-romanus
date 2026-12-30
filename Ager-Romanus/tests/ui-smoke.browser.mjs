@@ -33,8 +33,8 @@ try {
  await page.locator('[data-panel=people]').first().click();
  await (await advancedControl(page,'[data-panel=land]')).click();
  await page.locator('#land-filter').selectOption('built');
- const selection=await page.locator('[data-tile]').first().getAttribute('data-tile');
- await page.locator(`[data-tile="${selection}"]`).click();
+ const selection=await page.locator('#modal [data-tile]').first().getAttribute('data-tile');
+ await page.locator(`#modal [data-tile="${selection}"]`).click();
  assert.equal(await page.locator('#inspector').isVisible(),true);
  assert.equal(await page.locator('#modal').isVisible(),false);
  await page.keyboard.press('Escape');

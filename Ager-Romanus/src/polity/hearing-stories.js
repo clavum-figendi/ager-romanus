@@ -1,6 +1,8 @@
 import { TRADES } from './hearing-trades.js';
+import { DISPUTES } from './hearing-disputes.js';
 
 // Each pair of findings is ordered like the two parties. The facts are fixed at campaign creation.
+// `opening` and `also` are two ways in which the matter reaches you; `after` is how it ends, by a promise, by your money, or by neither.
 // A witness may be self-serving. The physical evidence and the independent account agree.
 export const HEARINGS = Object.freeze({
   boundary: {
@@ -9,6 +11,7 @@ export const HEARINGS = Object.freeze({
     source: 'Cato, On Agriculture 149, on stating the bounds of pasture.',
     parties: [['new', 'tenants', 'smallholders'], ['earlier']],
     opening: (a, b) => `${a} meets you by the track with a cut length of thorn hedge. “He’s closed the lower path. How do I get my cart out?” ${b} says the old way was always uphill, through the gate. Both will take your word on it.`,
+    also: (a, b) => `The first that you hear of it is a cart standing across the lane with its pole in the air. ${a} is sitting on it. ${b} has hedged off the lower path, and neither will move until somebody says where the road runs.`,
     witness: ['“I followed the ruts last week. A low branch caught my load. Feel what it did to my cheek.”', '“Go and look at the holes for the gateposts. I’ll show you where my grandfather set the stones.”'],
     tell: ['He scratches the curve of the wheel ruts in the dust with his stick.', 'He gets up to show you the width of the gate with his hands.'],
     doubt: ['He has described the turn twice now, each time in a different direction.', 'Asked if he has seen a cart go through that gate, he talks about donkeys.'],
@@ -24,6 +27,7 @@ export const HEARINGS = Object.freeze({
     reveal: ['Hands clearing a ditch uncover a stretch of paving made of broken tiles. You can follow the wheel marks under the fig tree and on to the well.', 'A dead hedge above the gate comes down. Beyond it lies the lost stretch of the cart track. The lower path was a shortcut on foot.'],
     benefit: 'Hire hands to mend the track',
     epilogue: 'The first cart back brings the men their bread. There is a place to pass on the bend now.',
+    after: ['It is said on the track, with the whole lane listening.', 'The hedge has to be moved once more, and you hold one end of it.', 'The fig tree goes on dropping its fruit on both sides.'],
   },
   measure: {
     venue: 'market', female: 0, art: ['granary', 'threshingfloor', 'market'],
@@ -31,6 +35,7 @@ export const HEARINGS = Object.freeze({
     source: 'Cato, On Agriculture 136, on dividing grain by measure.',
     parties: [['women'], ['traders']],
     opening: (a, b) => `${a} paid ${b} for eight measures of wheat. At the mill the sack held seven. “His measure has two bottoms.” The dealer lays the empty sack across your knees. “Then look at hers.” They ask you to settle the loss.`,
+    also: (a, b) => `${a} asks your cook to measure a sack for her, and does not say why. It holds seven. She has paid for eight, at the stall of ${b}. He is sent for, and comes with his measure under his arm.`,
     witness: ['“I took it straight to the mill. I had to borrow a measure for the last batch. The miller was there.”', '“I struck each measure level myself. What falls on the road is for the birds.”'],
     tell: ['She turns the sack inside out to show you the stitching.', 'He offers to repeat the sale in front of you.'],
     doubt: ['She runs her thumb along the seam, then folds the cloth over it.', 'You ask to see the measure. He offers to bring a different one.'],
@@ -46,6 +51,7 @@ export const HEARINGS = Object.freeze({
     reveal: ['A cooper lifts out a disc of wood packed tight with chaff. With it in place the dealer can sell seven measures for eight.', 'At the mill a child pulls the seam apart. Wheat pours out in a bright little stream. A dozen sparrows have learnt to follow that sack.'],
     benefit: 'Buy matching measures for the stalls',
     epilogue: 'A child can now tell a short measure at a glance. Children crowd round the stalls.',
+    after: ['By noon it is known at every stall.', 'It is counted out at the stall, level with the rim, and nobody smiles.', 'The sparrows have the rest.'],
   },
   cart: {
     venue: 'gate', art: ['office', 'road', 'market'],
@@ -53,6 +59,7 @@ export const HEARINGS = Object.freeze({
     source: 'Cato, On Agriculture 144, on assessing damage under a contract.',
     parties: [['labourers'], ['traders']],
     opening: (a, b) => `The axle snapped at a bend in the road. ${a}, the driver, says ${b} put six extra sacks on top of the agreed load. The contractor says the axle was already cracked. They lay the broken ends on a bench by the gate.`,
+    also: (a, b) => `The road is shut at the bend. A cart lies across it, and ${a}, who drove it, sits on the bank and eats an onion. ${b} has come out to count the sacks. One of them says eighteen, and the other says twelve.`,
     witness: ['“Ask the man who tied the ropes. He stood on my shoulders to reach the top.”', '“Listen to the sound when I tap it. My boy heard that rattle before the first sack went on.”'],
     tell: ['He knows who tied the ropes and offers to take you there.', 'He shows you an old splinter he pulled from the axle at the yard.'],
     doubt: ['He cannot remember who tied the ropes.', 'When you ask to see the boy, he says the boy was away.'],
@@ -68,6 +75,7 @@ export const HEARINGS = Object.freeze({
     reveal: ['The man at the store brings his tally. Eighteen sacks left the yard on that cart. Six too many.', 'The wheelwright brings the old iron strap he took off the axle last month. He warned the driver then. Exactly twelve sacks left the yard.'],
     benefit: 'Stock spare axles at the yard',
     epilogue: 'Next time a wheel comes off, the team is back on the road by noon. Your mark is on the wood.',
+    after: ['It is sealed over the broken axle, which nobody has thrown away.', 'You carry one end of the new axle to the yard yourself.', 'The old axle becomes a bench by the gate.'],
   },
   surety: {
     venue: 'own', art: ['census', 'households', 'patron-heir'],
@@ -75,6 +83,7 @@ export const HEARINGS = Object.freeze({
     source: 'Cato, On Agriculture 146, on giving security for payment.',
     parties: [['freed'], ['traders']],
     opening: (a, b) => `${a}, a freed trader, stood surety for a neighbour who has fled. “I promised the first loan. The second was his own affair.” ${b}, the lender, says the promise covered both. They put the tablets in your hands.`,
+    also: (a, b) => `Somebody has put a chain on the shop of ${a}. It was ${b}, who wants his money for two loans. The man who had them is gone, and the freedman had given his word for one of them. Or for both.`,
     witness: ['“I had only just been freed. Would I have promised twice what I owned?”', '“When the second sum was counted out, he was standing just where you are now. He gave me his word.”'],
     tell: ['He asks you to send for the man who counted out the coins.', 'He can tell you who was there and exactly where each man stood.'],
     doubt: ['Asked when he left, he says before the counting. Then he tells you how many coins there were.', 'As he speaks he rubs a thumb across the second tablet.'],
@@ -90,6 +99,8 @@ export const HEARINGS = Object.freeze({
     reveal: ['A witness brings his own copy. Under the second loan there is only the runaway’s name. The freedman promised only once.', 'The runaway’s brother brings the letter that got him his second loan. The freedman promised to pay this debt too if his neighbour could not.'],
     benefit: 'Pay a scribe to copy agreements',
     epilogue: 'Both sides go home with a copy. For the first time the scribe has more work than the lender.',
+    after: ['This time somebody writes it down.', 'The receipt is written out twice, and you read it aloud.', 'The two tablets hang on one nail in the shop.'],
   },
   ...TRADES,
+  ...DISPUTES,
 });

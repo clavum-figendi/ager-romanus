@@ -21,7 +21,10 @@ const SEASONS = Object.freeze({
   boundary: between([0, 255]), measure: between([95, 330]), cart: between([20, 260]), wine: between([25, 80], [215, 360]), flock: between([0, 45], [215, 360]), tiles: between([35, 245]),
   // Interest fell due on the first of the month (Horace, Satires 1.3.87).
   surety: w => doy(w) % 30 < 8, water: between([85, 215]), cargo: between([15, 85], [165, 265]), tithe: between([100, 230]), offering: between([0, 290]),
-  cloaks: w => !!w.living.war || w.activeLevy > 0 || between([200, 330])(w)
+  cloaks: w => !!w.living.war || w.activeLevy > 0 || between([200, 330])(w),
+  rain: between([0, 60], [195, 360]), oxen: between([60, 260]), lantern: between([165, 360]), trunk: between([15, 265]), snakes: between([30, 215]),
+  // A schoolmaster had his money on the Ides (Horace, Satires 1.6.75).
+  letters: between(...Array.from({ length: 12 }, (_, i) => [i * 30 + 12, i * 30 + 20]))
 });
 /** When there is most of each ware to be had, or most need of it. */
 const WARES = Object.freeze({
@@ -83,7 +86,7 @@ const FIND = Object.freeze({
 const APART = Object.freeze({ 'two-stories': 0, 'sealed-lot': 75, 'missing-sack': 120 }), KINDS = Object.keys(FIND);
 /** The quiet before one of them: from the start of a campaign, between the first few, and later on, each with what may be added to it. */
 const WAITS = Object.freeze([[5, 16], [18, 16], [22, 24], [26, 34]]), WINTER = between([265, 350]), IN_WINTER = 14;
-/** In 6.0, whose journals may still have to be played on, they came sooner. */
+/** In 6.0 and 6.1, whose journals may still have to be played on, they came sooner. */
 const WAITS_6_0 = Object.freeze([[2, 3], [7, 9], [12, 14], [26, 34]]);
 /** The quiet before somebody comes about what became of an earlier one, and between two of those if nobody has come with anything new. */
 const AFTER = Object.freeze([12, 12]), AFTER_ANOTHER = 60;
@@ -104,10 +107,11 @@ export function privateDay(w, busy, open) {
   if (waiting(w, PRIVATE_MATTERS) || waiting(w, AFTERMATHS)) return;
   const told = KINDS.map(kind => ({ kind, day: toldOf(w, kind)?.day ?? -1, n: toldOf(w, kind)?.n ?? 0 })), last = told.reduce((a, b) => b.day > a.day ? b : a), n = told.reduce((sum, t) => sum + t.n, 0);
   const after = toldOf(w, 'aftermath')?.day ?? -1, latest = Math.max(last.day, after); if (after > last.day && w.day - after < AFTER[0]) return;
-  if (knows(w, 6.1) && latest >= 0 && w.day - latest >= (after > last.day ? AFTER_ANOTHER : AFTER[0] + roll(w, 'after-quiet', latest, AFTER[1])) && comeOfIt(w, open)) return;
-  const waits = knows(w, 6.1) ? WAITS : WAITS_6_0, [least, more] = waits[Math.min(n, waits.length - 1)], from = Math.max(storyEnd(w), last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= waits.length && WINTER(w) ? IN_WINTER : 0)) return;
+  if (knows(w, 6.2) && latest >= 0 && w.day - latest >= (after > last.day ? AFTER_ANOTHER : AFTER[0] + roll(w, 'after-quiet', latest, AFTER[1])) && comeOfIt(w, open)) return;
+  const waits = knows(w, 6.2) ? WAITS : WAITS_6_0, [least, more] = waits[Math.min(n, waits.length - 1)], from = Math.max(storyEnd(w), last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= waits.length && WINTER(w) ? IN_WINTER : 0)) return;
   const ready = told.flatMap(({ kind, day }) => { const found = day >= 0 && w.day - day < APART[kind] ? null : FIND[kind](w); return found ? [{ kind, ...found }] : []; }); if (!ready.length) return;
   const other = ready.filter(r => r.kind !== last.kind || last.day < 0), list = other.length ? other : ready;
-  const { kind, about, data, due } = list.find(r => r.own) ?? list[roll(w, 'private-kind', w.day, list.length)], c = open(kind, data); if (!c) return;
-  if (due) c.due = due; note(w, `${kind}/${about}`);
+  // Noted first: how a dispute begins goes by how often it has come.
+  const { kind, about, data, due } = list.find(r => r.own) ?? list[roll(w, 'private-kind', w.day, list.length)]; note(w, `${kind}/${about}`);
+  const c = open(kind, data); if (c && due) c.due = due;
 }

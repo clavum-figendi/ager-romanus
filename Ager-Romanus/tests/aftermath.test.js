@@ -102,9 +102,9 @@ test('the three long stories are told in governed towns: an act after an act, ea
   for (const [story, set] of ways) assert.ok(set.size > 1, `${story}: ${[...set]}`);
 });
 
-test('the journal of 6.0 is played on with its own callers and with nobody who came later, and older ones without any', () => {
+test('the journals of 6.0 and 6.1 are played on with their own callers and with nobody who came later, and older ones without any', () => {
   const came = (release, days = 420) => { const w = startCampaign('corinth-44', { seed: 8 }), lot = lots(8), kinds = new Set(), run = () => { for (let d = 0; d < days; d++) live(w, lot, c => kinds.add(c.kind)); }; if (release) playedAs(w, release, run); else run(); return kinds; };
   const has = (kinds, list) => Object.keys(list).some(k => kinds.has(k));
-  const now = came(null), then = came('6.0.0'), before = came('5.2.0');
-  assert.ok(has(now, PRIVATE_MATTERS) && has(now, AFTERMATHS)); assert.ok(has(then, PRIVATE_MATTERS) && !has(then, AFTERMATHS) && !has(then, STORY_MATTERS)); assert.ok(!has(before, PRIVATE_MATTERS) && !has(before, AFTERMATHS));
+  const now = came(null), before = came('5.2.0'); assert.ok(has(now, PRIVATE_MATTERS) && has(now, AFTERMATHS)); assert.ok(!has(before, PRIVATE_MATTERS) && !has(before, AFTERMATHS));
+  for (const release of ['6.0.0', '6.1.0']) { const then = came(release); assert.ok(has(then, PRIVATE_MATTERS) && !has(then, AFTERMATHS) && !has(then, STORY_MATTERS), release); }
 });

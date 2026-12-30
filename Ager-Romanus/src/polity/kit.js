@@ -12,7 +12,7 @@ export const inYear = (ids, bce, day) => w => ids.includes(town(w)) && yearNow(w
 const MONTH = 30, MIDDLE = 15;
 /** Comes up in one of so many months, each kind on a day of its own, by lot: in 6.0 it was always the middle of the month. */
 export const often = (key, odds, test = any) => w => {
-  const middle = w.day - w.day % MONTH + MIDDLE, day = knows(w, 6.1) ? middle - MIDDLE + roll(w, `day-${key}`, middle, MONTH) : middle;
+  const middle = w.day - w.day % MONTH + MIDDLE, day = knows(w, 6.2) ? middle - MIDDLE + roll(w, `day-${key}`, middle, MONTH) : middle;
   return w.day === day && w.day > 60 && roll(w, `matter-${key}`, middle, odds) === 0 && test(w);
 };
 /** Whether a matter of this kind came up within so many days. */

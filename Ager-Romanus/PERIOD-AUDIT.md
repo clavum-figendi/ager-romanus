@@ -1,5 +1,106 @@
 # Ager Romanus · Period audit
 
+## Dates, roads, names and plays (6.1)
+
+### Dates
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Days counted back from Kalends, Nones and Ides, with *a.d.* and *pridie* | The *Fasti Antiates maiores*; Censorinus 20–21; Macrobius, *Saturnalia* 1.13–15. | Attested. Which years got the extra month is only partly known; the game puts it in where it brings the calendar nearer to the two eclipses that Livy dates (37.4, 44.37). |
+| The year of the city, AUC | Varro’s count, by which Rome was founded in 753 BCE: 754 less the consular year. | The count is late republican. Nobody dated a letter by it: people named the consuls, and so does the hover text. Polybius, Cato and the Capitoline list were a year or more apart from Varro. |
+| The Gregorian date beside it | The sun: a day of the farming year has its place between the solstices, and that place is given in the Gregorian calendar carried back before 1582. | Reckoned. It is the date by the seasons, not a converted Roman date of a historian, who would use the Julian calendar. The Roman calendar ran up to four months ahead of the sun about 190 BCE, so the two dates can lie far apart. |
+| The two consuls on hover, and who took the place of whom | `src/fasti.js`, after the Capitoline Fasti, Livy and T. R. S. Broughton, *The Magistrates of the Roman Republic*. | Attested. Consuls entered office on 15 March until 154 and on 1 January from 153 (Livy, *Periochae* 47); before 222 the day varied, and the game keeps March. |
+| The archon at Athens on hover, 304/3 to 36/5 | Osborne, Traill, Habicht, Meritt and Follet, as named in `src/archons.js`. | Attested as names; many years of the third century rest on the order of the tribal secretaries, and the hover text says so, as it does for doubtful or broken names and for years without one. The Athenian year is taken to begin at the first crescent after midsummer; the true day may lie a month off. |
+
+### Roads
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Names, builders and years of the roads under the pointer | One ancient passage or milestone for each, printed with it (`src/roman-roads.js`). | Attested where the text says so. Where maker or year is disputed (Aurelia, Clodia, Caecilia, Cassia) the text says that too. |
+| The lines on the map | Surveys of Itiner-e near Rome; elsewhere straight lines between stations at the coordinates of Pleiades. | Attested stations, schematic lines. The surveys follow the later paved road. |
+| A road is there from its year on | The same passages. | Attested or, for old tracks without a date, simply there from the start. |
+| Which road leaves the farmland by which side | The bearing of the next station. | Inferred. |
+
+### Names
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| About 770 names in lists by people, place and period | The collections named in `src/onomastics.js`: CIL I² for the magistrates of Capua, the tombs of Praeneste and the contract of Puteoli; the bronze of Asculum of 89 BCE for Iberians; Livy, Cicero’s *Verrines*, the stamps of Sinope, the manumissions of Buthrotum. | Every name was borne by somebody. Who bears it in the game is invented. |
+| Who has a third name | Freeborn commoners rarely have one on stones before the late second century (O. Salomies, *Die römischen Vornamen*). | Inferred; how often is the game’s choice. |
+| Slaves called *Marcipor*, *Lucipor* | Quintilian 1.4.26; Pliny 33.26; Festus 306 L. | Attested as an old custom. Greek and Eastern names follow H. Solin’s collections. |
+
+### Plays
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Twenty-eight plays with their authors | The surviving plays of Plautus, Terence and Euripides; for the rest the fragments quoted by Cicero, Varro, Gellius, Festus, Nonius and others, named with each line. | Attested. Every line spoken in Latin, Punic or Greek is a quotation, with its place. The English is the game’s own. |
+| The year from which each can be given | The production notices for *Stichus* (200), *Pseudolus* (191), *Andria* (166), *Hecyra* (165), *Phormio* (161) and *Adelphoe* (160); Cicero, *Brutus* 72 for 240; Gellius 17.21 for Naevius in 235; Velleius and Jerome for the lives of the others. | Attested to the year where a notice exists; “about” means a guess from the author’s life. That a town had last year’s play from Rome is invented. |
+| What happens on the stage between the quotations | The plot of the surviving play. For lost plays, the myth or the customs of the kind. | Attested or, for *Gladiolus*, *Tarentilla*, *Quintus* and the farces, invented; the note on the page says so. |
+| Greek cities see Menander and Euripides in Greek | The guilds of the artists of Dionysus; Plutarch, *Nicias* 29 for the Sicilians and Euripides. | Attested in general; for Agyrium inferred. |
+| How the afternoon goes: a rope-walker, a sleeping actor, a line aimed at somebody, an encore, a short syllable, paid applause, a quarrel over seats | Terence, *Hecyra* 1–57; Horace, *Satires* 2.3.60; Cicero, *Letters to Atticus* 2.19, *For Sestius* 118–123, *On the Orator* 3.196, *On Friendship* 24; Plautus, *Amphitruo* 65–85; the charter of Urso, chapters 125–127. | The troubles are attested at Rome. That they befall your town, and what they are worth, is invented. |
+| Mimes play before a curtain, without masks, with women in the women’s parts | Festus 458 L; Cicero, *On the Consular Provinces* 14. | Attested. |
+| Music for two pipes with a clapper under the foot | The notices of Terence’s plays name the piper, Flaccus, slave of Claudius, and his pipes, equal or unequal; Cicero, *For Caelius* 65 for the *scabilla*. The rhythms are the trochaic septenarius and the anapaestic dimeter. | Instruments and metres attested. Every tune is invented: none survives. |
+
+### Talk in the street
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Thirty-six sayings in Latin and Greek | Plautus, Terence, Ennius, Cato, Varro, Caesar, Publilius, the boys’ verses in Gellius 4.5 and in Porphyrio on Horace, *Epistles* 1.1.59, the farmers’ rhyme in Macrobius 5.20; Epicharmus, Menander, Alcaeus and Aristotle in Greek. The place stands with each. | Attested. Those called proverbs by the author who has them may be heard in any campaign; a poet’s own line only from his year on. |
+| Bits of news: the Greek surgeon called the Butcher (219), the sundial from Catina (263), the ox that spoke (192), the ox on the third floor (218), barbers from Sicily (about 300), figs from Caunus (55), the Lyre that rose by decree (45) | Pliny 29.12–13 and 7.214; Livy 35.21 and 21.62; Varro, *On Farming* 2.11.10; Cicero, *On Divination* 2.84; Plutarch, *Caesar* 59. | Attested. That people in your town pass it on is invented. |
+| Cures and rules: cabbage before drinking, a charm for a dislocated shoulder, what good farming is | Cato, *On Farming* 156, 160 and 61. | Attested. |
+| “How goes it?” “It stands, as you see.” | Plautus, *Pseudolus* 457. | Attested. |
+| The wine and the wedding dated by consuls | Wine jars carried the consuls’ names. | The custom is attested, the jar is not. |
+| Everything without a source beside it | | Invented. |
+
+### Feasts
+
+The twelve feasts that a council votes money for stay as they were (`FERIAE` in `house.js`). The others are to be seen and heard only: they cost nothing, and no rule reads them (`feasts.js`, `scene-feasts.js`).
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| The days of the Quinquatrus (19 March), Lemuria (9 May), Matralia (11 June), Little Quinquatrus (13 June), Neptunalia (23 July), Volcanalia (23 August), Fontinalia (13 October), Armilustrium (19 October), Parentalia (13–21 February) | Ovid, *Fasti*; Varro, *On the Latin Language* 6.12–34; the painted calendar of Antium, the only one from the Republic. | Attested for Rome. That a colony kept them all, and on the same days, is inferred. |
+| The sowing holiday on 24 January, for two days | Varro 6.26 and Ovid 1.657–704: the priests announced it each year. | The feast is attested, the day is invented. |
+| Old women with ivy, honey cakes and a hearth (Liberalia); white dress (Cerialia); leaping over straw fires (Parilia); mill asses with loaves (Vestalia); pipers in masks and long dresses; huts of leaves; small fish in the fire; crowned wells; dolls and balls of wool at the crossroads; felt caps, wax lights and clay dolls (Saturnalia) | Varro 6.14; Ovid, *Fasti* 4.619–620, 4.727, 4.781–782, 6.311–318, 6.651–692; Festus 519 L. on *umbrae*, 274 L. on fish for Vulcan, 108 and 272 L. on the dolls; Varro 6.22 and 6.20; Macrobius, *Saturnalia* 1.7.31 and 1.11.49; Martial for the caps. | Attested. Macrobius and Martial are later. |
+| A greased hide to run over, and garlanded mules (Consualia) | Varro in Nonius 21; Plutarch, *Roman Questions* 48. | Attested. |
+| The god on a couch and tables in the open (Saturnalia) | Livy 22.1.19–20: a feast for the god and a public meal at Rome in 217. | Attested for Rome in 217. That a town did the same is inferred, and before 217 it is invented. |
+| Violets, salt and bread in wine on a tile at a tomb; the nine black beans at midnight | Ovid, *Fasti* 2.533–570 and 5.429–444. | Attested. |
+| At Agyrium: the games of Heracles, with boys’ hair for Iolaus and slaves at the common table; the homecoming of Kore; ten days of jests at the sowing | Diodorus 4.24 and 5.4, who was born there. | The customs are attested, the days are chosen by the season and invented. |
+| How many wear a wreath, a cap or white | | Invented. |
+| The pictures of the feasts, and of players, settlers, soldiers, wrecks, wolves and the other news | Taken of the scenes in the game itself (`tools/render-street-plates.mjs`) and worked into brushwork. | They show what the game shows, and nothing more. |
+
+### Pigs, hens and geese
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Pigs by the farms and gardens, geese by the water, hens at the doors | Varro, *On Farming* 2.4, 3.9 and 3.10; Cato 89 on fattening hens and geese, 162 on salting hams. | Attested on farms. That they walked about in the streets of a town is inferred. |
+| Dark and bristled, not pink | Varro 2.4.4 asks for beasts of one colour, Columella 7.9.2 for thick black bristles where it is cold. | Attested. |
+
+### Other words for the same news
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Leek, garlic, rue and live coals in wine for the oxen, three of each | Cato, *On Agriculture* 70. | Attested. He lists more besides. |
+| A mule that foaled; water that rolled jars out of a cellar | Livy 37.3 (Reate, 190) and 24.10 (Rome, 214). | Attested there. That the town has the like is invented. |
+| Fines on grain dealers in 189 | Livy 38.35. | Attested for Rome. |
+| Gilded horns; spiked collars; a holy day for no named god after an earthquake | Livy 25.12; Varro, *On Farming* 2.9.15; Gellius 2.28. | Attested. |
+| A shipmaster with a ring in his ear | A joke about Carthaginians in Plautus, *Poenulus* 980–981. | Attested as a joke. |
+| Women paid to weep, and pipers, at funerals | Varro, *On the Latin Language* 7.70; Cicero, *On the Laws* 2.59. | Attested. That they were hoarse, or paid by the day, is invented. |
+| All the rest that is said of fires, fevers, harvests, caravans, weddings and wolves | | Invented. |
+| The second beginnings of the stories at your door and in the town (`src/polity/openings.js`) | What each story rests on is in its source line and has not changed. | Invented. |
+
+### Six more callers
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| A wager on being a good man | Cicero, *On Duties* 3.77: Gaius Fimbria would not judge it. | Attested at Rome. The man at your door is invented, as in all six. |
+| A sheet of lead with a nail through it | Curse tablets in Oscan from Capua and Cumae, in Greek from Sicily; many about lawsuits. | The custom is attested. |
+| An ox lost at dice | Plautus, *Miles* 164, speaks of a law against dicing. | The law is attested for Rome. Loaded dice are known to Aristotle, *Problems* 16.3. |
+| A man who reads the stars, from 180 on | Cato 5.4: the steward is to consult no soothsayer, augur, diviner or Chaldaean. | Attested. |
+| A girl’s name on the eighth day, and her string of charms | Festus 107 L.; Macrobius, *Saturnalia* 1.16.36; Plautus, *Rudens* 1154–1171. | Attested. |
+| A ball, a barber’s hand and the man in his chair, from 295 on | Digest 9.2.11 pr. | A later question for lawyers. The first barbers: Varro, *On Farming* 2.11.10. |
+
+The six new disputes stand with the others under “Private hearings”.
+
 ## Shops of the townspeople (5.1)
 
 | In the game | What it rests on | Attested, inferred or invented |
@@ -51,10 +152,16 @@ Section numbers alone refer to the [Latin text of Cato’s *On Agriculture*](htt
 | The cloak on the roll | Polybius 6.39 describes deductions for clothing from a Roman soldier’s pay. | A private seller’s second bill. The family has no authority over the army account. |
 | The tenth behind the door | Cicero, *Against Verres* 2.3.67–74, alleges abuses in collecting the Sicilian tithe at Agyrium. | A duplicate credit, a carrier and a label on a potsherd. The collector’s demand stands. |
 | Two feet of clay | The sanctuary of Aesculapius at Fregellae has yielded anatomical terracotta votives. | The order placed by a family, its vow and the faulty firing. The local sanctuary and rite can differ. |
+| Whose rain is it? | Cicero, *Topica* 39, on rainwater that does harm by the lie of the land or by somebody’s hand; the Twelve Tables in *Digest* 40.7.21 pr. | The two farms, the stakes and the frogs. |
+| Two oxen at one trough | Quintus Mucius Scaevola (consul in 95) in *Digest* 9.1.1.11: nothing is owed for the beast that attacked. Hay on the horns of a goring ox: Horace, *Satires* 1.4.34. | The wounds, the witnesses and the second trough. |
+| A lamp on a stone | Alfenus Varus (consul in 39) in *Digest* 9.2.52.1, a case put to him. | Which of the two struck first. In Alfenus it was the man with the whip. |
+| Eight months of letters | Varro, *On Farming* 3.2.18, on the pupil’s fee; Plutarch, *Roman Questions* 59, on the first school for a fee, about 230. Not heard before 230. | The quarrel, the tablets and the barber’s tally. |
+| The trunk in the net | Plautus, *Rudens* 938–1190. Goods thrown overboard keep their owner in later law, *Digest* 14.2.2.8 and 41.1.9.8. | Whose trunk it is. |
+| A house with other tenants | Cicero, *On Duties* 3.54–57 and 3.66. Snakes kept in houses: Pliny 29.72. Marsians as snake charmers: Cicero, *On Divination* 2.70. | The plaster, the dishes and the maid. |
 
-The historical note in each opening gives the local context and its source. In the seven generated settings it gives a comparison. Each town has eight to eleven of the twelve disputes. The landing, cloak, offering and tithe stories depend on trade routes, recruitment, Italian votive practice and Sicilian taxation respectively. The other households can trade goods of the same kinds across the Mediterranean.
+The historical note in each opening gives the local context and its source. In the seven generated settings it gives a comparison. Each town has thirteen to seventeen of the eighteen disputes. The first two belong to the place and the year; the others come in an order drawn for each campaign. The landing, trunk, cloak, offering, tithe and school stories depend on trade routes, recruitment, Italian votive practice, Sicilian taxation and the date respectively. The other households can trade goods of the same kinds across the Mediterranean.
 
-The speakers, clues, private agreements and outcomes are fictional. In eight disputes a specific observation or witness can bring the families to an agreement. None of the sources prescribes such a procedure. Time costs, fees, the three to twelve days before a return and the thirty days between matters are game rules. They imply no uniform market cycle or court calendar.
+The speakers, clues, private agreements and outcomes are fictional. In fourteen disputes a specific observation or witness can bring the families to an agreement. None of the sources prescribes such a procedure. Time costs, fees, the three to twelve days before a return and the thirty days between matters are game rules. They imply no uniform market cycle or court calendar.
 
 ## Household grain accounts
 
@@ -293,6 +400,7 @@ The towns differ by what is known of each or, where little is, by what is known 
 | Mallorca | The talayots and dry-stone houses of the island; Strabo 3.5.1 for the colonies. | Towers stand oftener on the map than on the ground. |
 | Tophet, pillar tombs, tumuli, barrows | Burial customs of Carthage, Iberia, Etruria and Latium, Gaul. | Placed at random by the roads. Some were centuries old by the game's dates. |
 | Dress | Toga and tunic; Greek himation; long ungirt Punic tunics (Plautus, *Poenulus*); Gallic breeches and cloaks (Polybius 2.28; Diodorus 5.30); white Spanish tunics with bright borders (Livy 22.46). | About half of a colony's people keep Italian dress wherever it is. Complexions are a range, not a rule. |
+| Hooded cloaks in rain and cold, straw hats in summer | The *paenula* is a joke in Plautus (*Mostellaria* 991); Cato has hoods and patched cloaks mended on wet days (*On Agriculture* 2.3); the Lusitanians went in black cloaks (Strabo 3.3.7). | The garments are attested. How many wear them (seven in ten in rain, four in ten from December to February, hats for some from June to August) is invented. |
 | Arms | Polybius 6.22–23 for the lines before Marius; tomb paintings at Paestum and bronzes for the Italians' three-disc breastplates. | The change to one kit is put at 107 BCE. |
 | Flocks and herds | Pliny 8.190–191 and Columella 6.1 on fleeces and cattle by region. | Modern colours stand for the ancient words. |
 | Boats | Strabo 2.3.4 on the *hippoi* of Gades; towed barges on the Tiber. | One hull of each kind, painted differently. |
@@ -608,7 +716,7 @@ This version explains the rules on the page, joins the lessons into one course a
 
 **Music.** Which piece is heard in which town is a choice made for the mood. None of the pieces is ancient except the Epitaph of Seikilos and the First Delphic Hymn, both later than most openings. The credits name every composer.
 
-## 6.1.0
+## 6.2.0
 
 The story of the first days, the thirteen sequels to judgements, bargains and short sales, and the answers in the forum are invented and carry the mark for it. The three long stories keep the sources they had. New among what they presuppose:
 

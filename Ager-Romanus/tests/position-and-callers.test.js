@@ -15,6 +15,8 @@ import { eligible, runners, yourCandidate } from '../src/polity/government.js';
 import { CALLERS } from '../src/polity/callers.js';
 import { TOWN_MATTERS } from '../src/polity/matters-town.js';
 import { FRESH } from '../src/polity/tales.js';
+import { OPENINGS as BEGINNINGS } from '../src/polity/openings.js';
+import { MATTERS } from '../src/polity/matters.js';
 import { changed, kindOf, steps } from '../src/polity/position.js';
 import { entry, refusalKnown } from '../src/polity/entries.js';
 import { reasonsFor } from '../src/polity/reasons.js';
@@ -58,8 +60,12 @@ test('F4 and F5: twenty callers and more, each with the right word for a man or 
   assert.deepEqual(wrong, []);
 });
 
-test('F6: a Placentia that nobody made ready is taken in 200', () => {
-  let held = 0; for (const seed of [1, 2, 3]) { const w = startCampaign('placentia-218', { seed }); if (!w.constitution) return; advance(w, 18 * 360 + 120); if (w.constitution.diverged.some(d => /held/.test(d.text))) held++; } assert.equal(held, 0);
+test('F6: a Placentia without a wall is taken in 200, whatever else its council has done by itself', () => {
+  let bare = 0; for (const seed of [1, 2, 3, 4]) {
+    const w = startCampaign('placentia-218', { seed }); if (!w.constitution) return; advance(w, 18 * 360 + 89); const walled = w.map.tiles.some(t => t.building?.type === 'wall' && t.building.progress >= 100);
+    advance(w, 31); if (walled) continue; bare++; assert.ok(!w.constitution.diverged.some(d => /held/.test(d.text)), `seed ${seed}`);
+  }
+  assert.ok(bare > 1, 'most councils build no wall by themselves');
 });
 
 test('F7 and F8: no office where the record gives none, quaestor before chief magistrate, and no censor before there were magistrates', () => {
@@ -85,6 +91,24 @@ test('nothing is said twice within two years in a run of five, and no long silen
       for (const c of w.desk.cases) { const id = `${c.id}:${c.step}`, v = seen.has(id) ? null : view(w, c); if (!v) continue; seen.add(id); if (isYours(w, c)) { const from = (quiet % 360), winter = from >= 200 && from < 350; if (w.day - quiet > (winter ? 90 : 60)) silent.push(`${quiet} to ${w.day}`); quiet = w.day; } const key = plain(w, `${v.title}|${v.text}`); if (last.has(key) && w.day - last.get(key) < 720) twice.push(key.slice(0, 90)); last.set(key, w.day); } }
     assert.deepEqual(twice, [], `${town}, ${policy}`); assert.deepEqual(silent, [], `${town}, ${policy}: silence`);
   }
+});
+
+test('a story that comes back begins in other words, a campaign may begin with any of them, and an older campaign can go on', () => {
+  const again = new Map(), first = new Map();
+  for (const seed of [3, 11, 29]) {
+    const w = start('cosa-218', seed), last = new Map(), seen = new Set();
+    for (let d = 0; d < 9 * 360; d++) {
+      advance(w, 1); for (const c of w.desk.cases) if (!seen.has(c.id)) {
+        seen.add(c.id); if (!BEGINNINGS[c.kind] || c.data.stage) continue; const { text } = view(w, c); assert.ok(text.length > 60 && !/undefined|null/.test(text), text);
+        const bare = text.replace(/\p{Lu}[\p{L}’]*( \p{Lu}[\p{L}’]*)+/gu, '@'); if (last.has(c.kind)) { assert.notEqual(bare, last.get(c.kind), c.kind); again.set(c.kind, 1); } else first.set(c.kind, new Set([...first.get(c.kind) ?? [], bare])); last.set(c.kind, bare);
+      }
+    }
+    assert.equal(validateWorld(loadWorld(saveWorld(w))), true);
+  }
+  assert.ok(again.size > 15, `${again.size} came back`); assert.ok([...first.values()].some(x => x.size > 1), 'not every campaign begins alike');
+  for (const kind of Object.keys(BEGINNINGS)) assert.ok(Object.hasOwn(MATTERS, kind), kind);
+  // A campaign of 5.2 has no count of beginnings.
+  const w = start('cosa-218', 3); advance(w, 200); for (const t of Object.values(w.constitution.told)) delete t.times; assert.equal(validateWorld(w), true); advance(w, 400); assert.equal(validateWorld(w), true);
 });
 
 test('every other town has matters of its own, each with its source, and an imagined one says that it is invented', () => {

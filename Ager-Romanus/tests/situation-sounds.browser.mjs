@@ -21,7 +21,9 @@ try{
  await openOffline(page,pathToFileURL(resolve(process.env.AR_GAME||'dist/Ager Romanus.html')).href);
  const audio=()=>page.evaluate(()=>__AGER__.audio()),until=(fn,arg)=>page.waitForFunction(fn,arg,{timeout:60000}),beds=()=>page.evaluate(()=>begun.filter(b=>b.loop&&b.seconds>40));
  // ── All 59 are in the file or beside it, in one format, and decode to their full length ──
- assert.equal(await page.evaluate(()=>typeof agerSounds),'undefined','no town is heard yet, and nothing of theirs is loaded');
+ // The title draws one of the four pieces of Cosa, and one of them lies in the other file with the later music.
+ await until(()=>window.__AGER__?.audio().status==='playing');
+ assert.ok(await page.evaluate(()=>typeof agerSounds==='undefined'||__AGER__.audio().track==='mediterranean'),'no town is heard yet, and nothing of theirs is loaded');
  const decoded=await page.evaluate(async()=>{
   await new Promise((done,fail)=>document.head.append(Object.assign(document.createElement('script'),{src:'Ager%20Romanus%20sounds.js',onload:done,onerror:fail})));
   const list=JSON.parse(document.querySelector('#ager-media-manifest').textContent).filter(m=>m.uses.some(u=>u.includes('situation-recordings.js#'))),ctx=new OfflineAudioContext(2,48000,48000),out={};
@@ -32,7 +34,7 @@ try{
  // A bed has to be whole to the last frame, or its loop would click.
  for(const [key,{seconds,loop}] of Object.entries(clips)){assert.equal(decoded[key].mime,'audio/ogg');assert.ok(Math.abs(decoded[key].frames/48000-seconds)<(loop?1/48000:.005),`${key}: ${decoded[key].frames/48000} for ${seconds}`);}
  // ── A race from the title page has its music, and gives it back ──
- await until(()=>window.__AGER__?.audio().status==='playing');const title=(await audio()).track;
+ const title=(await audio()).track;
  await page.locator('#pastimes').click();await page.locator('[data-pastime="race"]').click();await page.locator('.stage-plan [data-go]').click();await until(()=>__AGER__.audio().situation==='race');
  assert.equal((await audio()).status,'paused','the title music has given way');
  await until(()=>begun.some(b=>!b.loop&&b.seconds>40));

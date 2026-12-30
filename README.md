@@ -1,4 +1,4 @@
-# Ager Romanus · 6.1.0
+# Ager Romanus · 6.2.0
 
 **A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
 
@@ -12,6 +12,7 @@ You are one person in a town, not the town. You are quaestor at Cosa, an officer
 * **People, not scores.** Whoever wants something comes to you with a face, a name and a reason, and answers when you have decided.
 * **Seen before you press.** Under every answer stands what it asks of you. Rest on it, or press the mark beside it on a phone, and you see what it moves, whom it pleases and whom it angers. Names, figures and underlined words explain themselves in the same way.
 * **Honest history.** One small mark tells whether a thing is attested, inferred or invented, and its source is one press away. What we do not know is not hidden.
+* **No two towns alike.** Names, feasts, plays, disputes and the talk of the street belong to the place, the people and the year. Every campaign is drawn anew, and the day is written as a Roman wrote it, with ours beside it.
 * **Your own feet.** Walk the streets, sit in the atrium, stand on the wall, plead for yourself. Those who go and look see what nobody reports.
 * **Light.** The town stands before you in seconds, runs without a graphics card, and the offline file needs no network at all.
 
@@ -24,7 +25,7 @@ You are one person in a town, not the town. You are quaestor at Cosa, an officer
 | ![Corinth between its two gulfs](previews/country.jpg) | ![A day and what waits in it](previews/desk.jpg) |
 | **Mind the land.** Your fields, the harvest, the roads to the neighbours, ships and prices. Bread runs short in a town long before the granary is empty. | **Govern with others.** Bring a proposal, win votes, let contracts, write to Rome, or stand for office and shake hands in the forum. |
 | ![Little soldiers on a table in the court](previews/board.jpg) | ![The militia meets raiders under the walls of Puteoli](previews/battle.jpg) |
-| **Take your ease.** Board games, knucklebones and flashing fingers against somebody who thinks, a chariot race, gladiators in the forum, a speech to the crowd. | **Stand your ground.** Raids, levies, sieges and civil wars come on their dates, and you have a part in them by what you are. |
+| **Take your ease.** Board games, knucklebones and flashing fingers against somebody who thinks, a chariot race, gladiators in the forum, an afternoon with Plautus or Ennius, a speech to the crowd. | **Stand your ground.** Raids, levies, sieges and civil wars come on their dates, and you have a part in them by what you are. |
 
 ![Evening at Corinth, among the walls of the city that Mummius burnt](previews/evening.jpg)
 

@@ -59,7 +59,7 @@ function balanced(w, id, pans) {
     weights.reduce((sum, q, i) => sum + (pans[i] === 'R' ? q : pans[i] === 'L' ? -q : 0), 0) === target;
 }
 
-/** The week in which the bargain that belongs to the opening is at the market: one of the first few, by lot, written down when the campaign begins. In one begun before 6.1 it was the first. */
+/** The week in which the bargain that belongs to the opening is at the market: one of the first few, by lot, written down when the campaign begins. In one begun before 6.2 it was the first. */
 const WEEKS = 5, ownWeek = w => w.constitution.ownWeek ?? 0;
 export const drawOwnWeek = w => { w.constitution.ownWeek = draw(w, 0, 'own-week', WEEKS); };
 function kind(w, id) {

@@ -9,6 +9,7 @@ import {dayLength} from './roman-day.js';
 import {latitudeOf} from './scene-scale.js';
 import {dayLabel,escapeHTML as e} from './view.js';
 import {ico} from './icons.js';
+import {dayCard} from './panel-visuals.js';
 import {disc} from './surety.js';
 
 export const skyName=d=>d.snow?'Snow':d.frost?'Frost':({fair:'Fair',dry:'Dry',rain:'Rain',storm:'Storm'})[d.sky];
@@ -19,6 +20,8 @@ function chart(q){
 
 // The Romans cut every day into twelve hours, so an hour grew and shrank with the season.
 const hourLength=minutes=>{const share=Math.round(minutes/60*100-100);return Math.abs(share)<3?'the twelve hours of the day are of equal length with the night’s':`each of the twelve hours of daylight is ${Math.abs(share)}% ${share>0?'longer':'shorter'} than at the equinox`;};
+/** A day on a narrow tile: the Roman date may be broken before the day it is counted from, and the date of our calendar has a line of its own. */
+const tile=(w,day)=>{const [roman,ours]=dayLabel(w,day).split(' (');return `${e(roman.replace(/\u00a0(?=Kal|Non|Id)/,' '))}<small>${e(ours.slice(0,-1))}</small>`;};
 export function openWeather(body,w,state,issue,town){
  const top=body.scrollTop,m=hinterlandModel(w),region=profile(w),today=localDay(w);
  const jobs=tendJobs(w),delay=state.delay??0,at=w.day+delay+1;
@@ -35,8 +38,9 @@ export function openWeather(body,w,state,issue,town){
  <b>${skyName(today)} today</b>
  <span>${wind(today)} wind · ${hourLength(daylight.hourMinutes)}</span>
  </header>
+ ${dayCard(w,'clepsydra')}
  <div class="wf-days" aria-label="Select first working day">${weather.map((d,i)=>`<button data-delay="${i}" aria-pressed="${i===delay}" title="${wind(d)} wind · Begin work ${when(w.day+i+1)}">
- ${ico(d.sky==='dry'?'drought':d.sky,29)}<span>${when(w.day+1+i)}<small>${skyName(d)} · ${windNames[d.wind]}</small></span></button>`).join('')}</div>
+ ${ico(d.sky==='dry'?'drought':d.sky,29)}<span>${tile(w,w.day+1+i)}<small>${skyName(d)} · ${windNames[d.wind]}</small></span></button>`).join('')}</div>
  <div class="fo-layout">
  <div class="fo-desk">
  <div class="wf-sheet">

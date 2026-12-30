@@ -6,7 +6,7 @@ import {placeForWorld} from './atlas-data.js';
 // inherit its transform, so hands, reins and wheels stay together.
 export const ADULT_HEIGHT=.166;
 export const humanScale=ADULT_HEIGHT/.38;
-const wildlife={sheep:.33,cattle:.41,hen:.28,boar:.44,deer:.53,fish:.44,bird:.48};
+const wildlife={sheep:.33,cattle:.41,hen:.42,boar:.44,deer:.53,fish:.44,bird:.48};
 export function actorScale(a){
  if(a.kind==='boat'||a.kind==='raidship')return 1;
  if(Object.hasOwn(wildlife,a.kind))return wildlife[a.kind];

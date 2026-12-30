@@ -10,7 +10,7 @@ import { HOUSE, personOf, purse, you } from '../src/polity/state.js';
 import { sealView, sealPhase } from '../src/polity/seal.js';
 import { GOODS, OPENINGS } from '../src/polity/seal-lots.js';
 
-/** The market of a campaign whose own bargain is there in the first week, as it was before 6.1. */
+/** The market of a campaign whose own bargain is there in the first week, as it was before 6.2. */
 const ownFirst = w => { w.constitution.ownWeek = 0; return w; };
 const town = seed => ownFirst(startCampaign('cosa-218', { era: 1, seed }));
 const order = (act, id = 0) => ({ type: 'polity.seal', id, act });

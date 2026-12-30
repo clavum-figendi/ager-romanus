@@ -8,6 +8,7 @@ import { HOUSE, inTown, personOf, purse, you } from './state.js';
 import { changeTie, owe } from './people.js';
 import { mood } from './kit.js';
 import { known } from './tale-kit.js';
+import { toldOf } from './tales.js';
 import { judged } from './regard.js';
 import { freeParts } from './desk.js';
 import { no } from './decrees.js';
@@ -56,10 +57,12 @@ export function untoldStories(w) {
   const heard = new Set((w.constitution.hearings ?? []).map(c => c.kind));
   return hearingList(w).filter(kind => !heard.has(kind) && couple(w, kind).every(Boolean));
 }
+/** The first words of a dispute. Whoever was not heard, and comes again years later, begins in the other way. */
+const onset = (w, kind) => { const s = HEARINGS[kind]; return s.also && (dice(w, 'hearing-onset-' + kind, 0, 2) + (toldOf(w, 'two-stories/' + kind)?.n ?? 1)) % 2 === 0 ? s.also : s.opening; };
 /** A dispute as it is brought to your door: what it is about, between whom, and the ways to begin with it. `ids`: the two, once they have come. */
 export function summons(w, kind, ids = null) {
   const s = HEARINGS[kind], local = localTestimony(w, kind), parties = ids ? [ids.man, ids.other].map(id => ({ id, name: personOf(w, id)?.name ?? 'The other' })) : couple(w, kind);
-  return { title: s.title, place: s.place, venue: s.venue, parties, text: s.opening(...parties.map(p => p.name)), source: `Invented dispute. ${local.source} Compare ${s.source}`, ways: options(w, { parties, district: 0 }, s, 'witness').map(([id, label, hint]) => ({ id, label, hint })) };
+  return { title: s.title, place: s.place, venue: s.venue, parties, text: onset(w, kind)(...parties.map(p => p.name)), source: `Invented dispute. ${local.source} Compare ${s.source}`, ways: options(w, { parties, district: 0 }, s, 'witness').map(([id, label, hint]) => ({ id, label, hint })) };
 }
 /** Begins to hear those who came to your door, in whatever order they came. */
 export const beginHearing = (w, kind, ids, act, ctx) => answer(w, { kind, revision: 3, parties: summons(w, kind, ids).parties, district: dice(w, 'hearing-country', w.constitution.hearings?.length ?? 0, w.country.length), witness: null, inquiry: null, plea: null, due: null, reply: null, closed: null }, act, ctx);
@@ -143,15 +146,23 @@ function options(w, c, s, stage) {
 }
 
 function ending(w, c, s) {
-  const party = c.parties[truth(w, c)];
+  const party = c.parties[truth(w, c)], [promised, repaid, released] = s.after;
   const winner = personOf(w, party.id) ? party.name : `The house of ${party.name}`;
   switch (c.reply) {
-    case 'support': return `${winner} has given your house a promise of support. Both families heard it.`;
-    case 'repay': return `${winner} takes the money. You admit your mistake in front of both households. People remember that too.`;
+    case 'support': return `${winner} has given your house a promise of support. ${promised}`;
+    case 'repay': return `${winner} takes the money. ${repaid}`;
     case 'benefit': return s.epilogue;
-    case 'release': return 'No money changes hands. They part on better terms with your house.';
+    case 'release': return `No money changes hands. ${released}`;
   }
 }
+
+// How the town takes it: mistaken, a compromise, upheld, and an agreement of the two.
+const TAKEN = [
+  ['The wrong household bore the loss. People think less of your judgement.', 'You had believed the better talker. People think less of your judgement.', 'The wrong people have paid, and everybody knows on whose word. People think less of your judgement.'],
+  ['Your compromise kept the peace.', 'Nobody has lost much, and so nobody has much to say.', 'It cost you something, and the two houses still greet each other.'],
+  ['Your word has held up. Your standing has risen.', 'People say that they had thought so all along. Your standing has risen.', 'Even the other side nods. Your standing has risen.'],
+  ['The neighbours praise the agreement. Other families want to follow it.', 'Two other families have asked how it was done. People speak well of it.', 'It is the first quarrel in years that ended at one table. People speak well of it.'],
+];
 
 function scene(w, c, s, stage) {
   const i = truth(w, c), me = c.parties[WITNESS.indexOf(c.witness)];
@@ -164,8 +175,7 @@ function scene(w, c, s, stage) {
       return [4, s.terms[decision], `${s.result[decision]} They will be back on ${dayText(w, c.due)}.`, c.parties[decision]];
     }
     case 'return': {
-      const result = c.plea === 'accord' ? 'The neighbours praise the agreement. Other families want to follow it.'
-        : ['The wrong household bore the loss. People think less of your judgement.', 'Your compromise kept the peace.', 'Your word has held up. Your standing has risen.'][verdict(w, c) + 1];
+      const result = TAKEN[c.plea === 'accord' ? 3 : verdict(w, c) + 1][dice(w, 'hearing-taken-' + c.kind, 0, 3)];
       return [4, `${c.parties[i].name} was right`, `${s.reveal[i]} ${result}`, c.parties[i]];
     }
     case 'end': return [4, 'What they remember', ending(w, c, s), c.parties[i]];

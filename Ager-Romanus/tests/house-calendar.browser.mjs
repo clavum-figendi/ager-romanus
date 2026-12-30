@@ -22,7 +22,7 @@ try {
   };
   const realm = () => page.evaluate(() => __AGER__.snapshot().settlement.realm);
   await open('cosa-218');
-  assert.match(await page.locator('#date-label').textContent(), /^1 March/);
+  assert.match(await page.locator('#date-label').textContent(), /^Kalendae\sMartiae\s535\sAUC/);
   // The family purse opens the house.
   await page.locator('#purse').click();
   assert.equal(await page.locator('#modal-title').textContent(), 'Your house');
@@ -77,7 +77,7 @@ try {
   await village.getByRole('button', { name: /Sit in judgment/ }).click();
   assert.equal(await page.evaluate(() => __AGER__.snapshot().queue.filter(e => e.type === 'errand' && e.data.command.act === 'hear').length), 1);
   await page.keyboard.press('Escape');
-  await page.locator('#date').hover(); assert.match(await page.locator('#date').getAttribute('data-tip'), /Kalendae Martiae .* by the sun/);
+  await page.locator('#date').hover(); assert.match(await page.locator('#date').getAttribute('data-tip'), /Year 535 of the city[^]*Consuls at Rome: Lucius Aemilius Paullus and Marcus Livius Salinator[^]*Archon at Athens in 219\/8[^]*by the sun/);
   // The farmer's year lists the feasts where they fall by the sun.
   await page.evaluate(() => __AGER__.open('almanac'));
   assert.match(await page.locator('.vmon').first().textContent(), /Kalends of March/);
@@ -85,7 +85,7 @@ try {
   // A town opened in 197, when the calendar ran some twelve weeks ahead of the sun.
   await open('cosa-218', 1);
   const label = await page.locator('#date-label').textContent();
-  assert.doesNotMatch(label, /^1 March/, `Cosa in 197 opens on ${label}`); assert.match(label, /May|June/);
+  assert.doesNotMatch(label, /^Kalendae\sMartiae/, `Cosa in 197 opens on ${label}`); assert.match(label, /(Mai|Iun)\.\s557\sAUC/);
   assert.match(await page.locator('#date').getAttribute('data-tip'), /the calendar runs \d+ days ahead/);
   await page.locator('[data-view-level="hinterland"]').click(); await page.waitForTimeout(600);
   assert.deepEqual(errors, []);

@@ -2,9 +2,12 @@
 // Gains are linear, before the bus and the master volume; times are real seconds. Pure: what plays them is in audio.js,
 // town-bed.js and situation-score.js, and nothing here reads or moves the simulation's random numbers.
 import { SITUATION_RECORDINGS } from './situation-recordings.js';
+import { AUDIO_PACK } from './audio-pack-data.js';
+import { STAGE_MUSIC } from './stage-music.js';
+import { figureCall, tileCall } from './street-calls.js';
 
-/** The recordings as clips, each fetched when it is first asked for. */
-export const SITUATION_CLIPS = Object.freeze(Object.fromEntries(Object.keys(SITUATION_RECORDINGS).map(key => [key, () => SITUATION_RECORDINGS[key]])));
+/** The recordings as clips, each fetched when it is first asked for. A feast of the vintage has a piece of the score. */
+export const SITUATION_CLIPS = Object.freeze({ ...Object.fromEntries([SITUATION_RECORDINGS, STAGE_MUSIC].flatMap(from => Object.keys(from).map(key => [key, () => from[key]]))), 'ar-score-vintage': () => AUDIO_PACK['harvest-moon'].url });
 /** How many decoded recordings of a kind are kept: a town bed or a piece of music is some 18 MB once decoded. */
 export const KEPT = Object.freeze({ 'ar-town-': 1, 'ar-score-': 1, 'ar-detail-': 4 });
 
@@ -17,9 +20,10 @@ export const TOWN = Object.freeze({ gain: .4, crossfade: 3, ease: .8, night: .5,
  */
 export const SCORE = Object.freeze({
   gain: .55, fadeIn: .6, fadeOut: 1.5, handover: 1.2, breath: 8, apart: 60, least: 12,
-  order: Object.freeze(['raid', 'fire', 'race', 'festival', 'senate', 'haggle', 'canvass', 'election', 'voyage', 'plague', 'harvest', 'night']),
+  order: Object.freeze(['raid', 'fire', 'race', 'comedy', 'tragedy', 'mourning', 'vintage', 'festival', 'senate', 'haggle', 'canvass', 'election', 'voyage', 'plague', 'harvest', 'night']),
   scenes: Object.freeze({
     raid: { dwell: 0, fresh: 20, rest: 20 }, fire: { dwell: .8, fresh: Infinity, rest: 90 }, race: { dwell: 0, fresh: 15, rest: 20 }, festival: { dwell: .3, fresh: 15, rest: 60 },
+    comedy: { dwell: 0, fresh: 20, rest: 0 }, tragedy: { dwell: 0, fresh: 20, rest: 0 }, mourning: { dwell: 1.5, fresh: 40, rest: 240 }, vintage: { dwell: 1.5, fresh: 40, rest: 240 },
     senate: { dwell: 0, fresh: 15, rest: 60 }, haggle: { dwell: 1.2, fresh: 20, rest: 90 }, canvass: { dwell: 1.5, fresh: 20, rest: 180 }, election: { dwell: .6, fresh: 15, rest: 60 },
     voyage: { dwell: 2, fresh: 40, rest: 240 }, plague: { dwell: 2, fresh: 60, rest: 600 }, harvest: { dwell: 1.5, fresh: 30, rest: 300 }, night: { dwell: 8, fresh: 45, rest: 900 }
   })
@@ -59,14 +63,13 @@ export function earshot(map, context, clipOf, seen = () => true) {
   if (!context || !map || context.span > 44) return { district: [], works: [] };
   const { span, center, right } = context, reach = Math.max(4, span * .55), zoom = Math.min(1, (44 - span) / 26), heard = new Map(), works = [];
   for (const t of map.tiles) {
-    const b = t.building; if (b && b.progress < 100) continue;
-    const dx = t.x + .5 - center.x, dz = t.y + .5 - center.z, d = Math.hypot(dx, dz); if (d > reach) continue;
-    const clip = clipOf(t); if (!clip) continue;
-    const close = (1 - d / reach) * zoom, near = close * (clip === 'hearth' ? .5 : b ? 1 : .35), pan = (dx * right.x + dz * right.z) / reach, old = heard.get(clip);
-    if (!old || near > old.near) heard.set(clip, { clip, near, pan });
-    if (b && span < DETAIL.leaveSpan && close >= DETAIL.leaveNear && detailKey(clip) && seen(t.id)) works.push({ tile: t.id, clip, close, near, pan });
+    const b = t.building, dx = t.x + .5 - center.x, dz = t.y + .5 - center.z, d = Math.hypot(dx, dz); if (d > reach) continue;
+    const site = b && b.progress < 100, close = (1 - d / reach) * zoom, pan = (dx * right.x + dz * right.z) / reach, offer = (clip, near) => { const old = heard.get(clip); if (!old || near > old.near) heard.set(clip, { clip, near, pan }); };
+    const call = tileCall(t), clip = site ? null : clipOf(t); if (call) offer(call, close * (site ? .8 : .62)); if (!clip) continue;
+    offer(clip, close * (clip === 'hearth' ? .5 : b ? 1 : .35));
+    if (b && span < DETAIL.leaveSpan && close >= DETAIL.leaveNear && detailKey(clip) && seen(t.id)) works.push({ tile: t.id, clip, close, near: heard.get(clip).near, pan });
   }
-  return { district: [...heard.values()].sort((a, b) => b.near - a.near).slice(0, 6), works };
+  return { district: [...heard.values()].sort((a, b) => b.near - a.near).slice(0, 8), works };
 }
 
 /** Which building the camera has come to rest on. A building heard once must be left before it is heard again. */
@@ -104,15 +107,18 @@ export function streetSources(map, camera, actors = []) {
     nearby.push({id,clip,pan,near:1-distance/reach});
   }
   for (const actor of actors) {
-    if (actor.stock!=='cart'||!actor.moving||actor.visible===false||actor.asleep||!actor.matrix) continue;
-    const m=actor.matrix.elements;
-    source(actor,'street-cart',m[12],m[14],3.5);
+    if (actor.visible===false||actor.asleep||!actor.matrix) continue;
+    const m=actor.matrix.elements, call=figureCall(actor);
+    if (call) source(actor,call,m[12],m[14],4.5);
+    if (actor.stock==='cart'&&actor.moving) source(actor,'street-cart',m[12],m[14],3.5);
   }
   const i=Math.floor(center.x),j=Math.floor(center.z);
   for(let z=Math.max(0,j-3);z<=Math.min(map.height-1,j+3);z++){
     for(let x=Math.max(0,i-3);x<=Math.min(map.width-1,i+3);x++){
       const tile=map.tiles[z*map.width+x], b=tile?.building, clip=streetClips[b?.type];
       if (clip && b.progress>=100 && b.condition!==0) source(tile.id,clip,x+.5,z+.5,clip==='street-clay'?2.4:3.3);
+      const call=tile&&tileCall(tile);
+      if (call) source('call'+tile.id,call,x+.5,z+.5,b.progress<100?4.2:2.2);
     }
   }
   return nearby.sort((a,b)=>b.near-a.near);

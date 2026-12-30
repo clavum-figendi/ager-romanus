@@ -3,7 +3,7 @@
 import { tally } from '../number-words.js';
 import { menAgainst } from '../battle.js';
 import { feriaeAhead, feriaOn } from '../house.js';
-import { gamesDuty, lastGames, SHOWS } from '../games.js';
+import { gamesDuty, lastGames, lastPlay, SHOWS } from '../games.js';
 import { streetOrder } from '../street-business.js';
 import { crews, duties } from '../quarter.js';
 import { formations } from '../encounter.js';
@@ -31,7 +31,7 @@ export function feasts(w) {
   // Whoever proposed a feast and has died since neither pays for it nor presides.
   for (const d of open) { const giver = personOf(w, d.proposer)?.id ?? null; list.push({ day: d.until, name: PURPOSES[d.terms.purpose].name, payer: d.fund !== 'family' ? 'The town, by decree' : giver && nameOf(w, giver), scale: `Up to ${tally(d.budget, 'coins')}`, president: giver }); }
   if (duty) list.push({ day: duty.due ?? w.day, name: 'The games of the year', payer: 'The magistrate and the town together', scale: 'Four days at Urso; here one', president: null });
-  const held = lastGames(w); return { ahead: list.sort((a, b) => a.day - b.day || a.name.localeCompare(b.name)), last: held ? { day: held.day, name: SHOWS[held.command.show]?.name ?? 'Games' } : null, office: who };
+  const held = lastGames(w), given = held && lastPlay(w)?.play.english; return { ahead: list.sort((a, b) => a.day - b.day || a.name.localeCompare(b.name)), last: held ? { day: held.day, name: given ?? SHOWS[held.command.show]?.name ?? 'Games', play: !!given } : null, office: who };
 }
 /** One dated history of the town: votes, decrees, works, cargoes, wars, deaths and what departs from the record. Newest first. */
 export function annals(w) {

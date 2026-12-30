@@ -1,5 +1,8 @@
 import {stockExchange, merchantInfo} from './scene-exchange.js';
-import {identity,testimony,minor} from './residents.js';
+import {calledIn,identity,testimony,minor,tongueAt} from './residents.js';
+import {placeKind,remark,talkToday} from './street-talk.js';
+import {greeting} from './street-calls.js';
+import {skyOf} from './scene-model.js';
 import {weatherAt} from './scene-weather.js';
 import {buildSignals} from './signal-scene.js';
 import {battleScene} from './encounter.js';
@@ -10,7 +13,7 @@ import {stageHappening} from './scene-happenings.js';
 import {mannersOf,CLOTHS} from './local-life.js';
 import {stances,townMask} from './town-circuit.js';
 import {dressFigure,quadruped} from './scene-figures.js';
-import {dateLabel,whereabouts} from './view.js';
+import {dateLabel,dayLabel,whereabouts} from './view.js';
 import * as THREE from 'three';
 import {noise,heightAt,visualFor} from './scene-model.js';
 import {patrol,canvasser} from './street-business.js';
@@ -24,6 +27,15 @@ const ERRAND_SHOWN=2;
 /** Hands in a field gang. */
 const GANG=4;
 const PICK_RADIUS={merchant:17,seller:9,customer:8,petitioner:10,candidate:10,citizen:6,shopper:6,worker:7,cart:9,patrol:9,distribution:14,builder:12,voters:14,envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14,bystander:9,porter:9,racer:16};
+/** What somebody in the street says when he is stopped, and the voice he says it in. `a.asked` counts how often he has been; his words to each asking are kept, and he does not repeat himself. */
+function speech(a,world,id,tongue='latin'){
+ const asked=a.asked??0,words=a.words??=[];
+ if(!words[asked]){
+  const to=a.journey&&(a.journeyState==='return'?a.journey.origin:a.journey.destination),b=a.kind==='worker'?{progress:0}:world.map.tiles[to]?.building,talk=talkToday(world,{sky:skyOf(world)});
+  for(let nth=asked;nth<asked+400;nth+=40){words[asked]=remark(world,talk,{id,woman:!!a.woman,at:placeKind(b),tongue,nth});if(!words.slice(0,asked).some(w=>w?.text===words[asked].text))break;}
+ }
+ return {said:words[asked],voice:greeting(tongue,a.woman?'f':'m')};
+}
 const OWNERS={public:'The town (public account)',private:'A landed family',trade:'Merchants trading with the town'};
 /** Plain-language facts for a selectable figure on the town map. */
 function unitInfo(a,world,definitions,picture){
@@ -33,7 +45,7 @@ function unitInfo(a,world,definitions,picture){
  const toward=id=>{const name=work(id);return name.startsWith('the ')?name:'the '+name[0].toLowerCase()+name.slice(1);};
  if(a.happening&&a.kind!=='smoke'){
   const h=a.happening,left=h.until-world.day;
-  return {kind:'happening',icon:'people',title:h.title,text:h.text,tile:h.tile,rows:[['Since',dateLabel(h.from,world.startYearBCE).split(' · ')[0],'clepsydra'],...(h.petition?[['Before the council',left+(left===1?' day':' days')+' left','council']]:[])],audience:h.petition?'council':undefined};
+  return {kind:'happening',icon:'people',title:h.title,text:h.text,tile:h.tile,rows:[['Since',dayLabel(world,h.from),'clepsydra'],...(h.petition?[['Before the council',left+(left===1?' day':' days')+' left','council']]:[])],audience:h.petition?'council':undefined};
  }
  if(a.kind==='petitioner'){
   const d=world.decisions?.[a.slot];
@@ -62,9 +74,9 @@ function unitInfo(a,world,definitions,picture){
    const m=roll.market.find(m=>m.id===h.id),plea=roll.pleas.findLast(q=>q.home===h.id);
    const errand=a.kind==='seller'?'Selling '+a.goods:a.kind==='customer'?'Shopping for '+a.goods:j?'Walking to '+toward(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'At the building site':'Buying provisions';
    const concern=m?.why|| (m?.loan?'We borrowed to eat.':g?.health<80?'There is illness at home.':'We have enough for now.');
-   return {kind:a.kind,icon:'people',title:person.name.replace(/ · \d+$/,''),text:errand+'. '+concern,house:h.id,
+   return {kind:a.kind,icon:'people',title:calledIn(world,p,h),text:errand+'. '+concern,house:h.id,...speech(a,world,p[0],tongueAt(world,h)),
     rows:[['House '+h.id,g?.name??'Residents','housing'],['In town since',dateLabel(person.since,world.startYearBCE),'clepsydra'],
-     ...(m?[['Grain',m.fed+' / '+m.need+' · '+dateLabel(m.day,world.startYearBCE).split(' · ')[0],'grain']]:[]),...(plea?[['Council',plea.answer,'council']]:[])]};
+     ...(m?[['Grain',m.fed+' / '+m.need+' · '+dayLabel(world,m.day),'grain']]:[]),...(plea?[['Council',plea.answer,'council']]:[])]};
   }
  }
  if(['citizen','shopper','worker'].includes(a.kind)){
@@ -72,7 +84,7 @@ function unitInfo(a,world,definitions,picture){
   const names=a.woman?['Tertia','Prima','Secunda','Fausta','Thais','Daphne']:['Felix','Dama','Agatho','Dion','Primus','Rufus'];
   const errand=j?'Walking to '+toward(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'Working on a building site':'Buying provisions';
   const concern=g?.food<98?'There is too little to eat.':g?.debt?'We owe money.':g?.health<80?'Illness is keeping us from work.':world.decisions?.[0]?.title??'No pressing complaint.';
-  return {kind:a.kind,icon:'people',title:names[a.seed%names.length],text:errand+'. '+concern,
+  return {kind:a.kind,icon:'people',title:names[a.seed%names.length],text:errand+'. '+concern,...speech(a,world,a.seed),
     rows:[['Household',g?.name??'Town residents','housing'],['Portrait','Illustrative, based on group conditions','people']]};
  }
  if(a.kind==='distribution'&&a.order)return {kind:'cart',icon:'grain',title:'Public distribution',tile:a.order.source,rows:[],text:a.order.text+' The cart illustrates the distribution. Households have received their shares.'};
@@ -90,6 +102,7 @@ function unitInfo(a,world,definitions,picture){
  if(a.kind==='cargo'&&a.cargo)return {kind:'cart',icon:'cattle',title:`Ox cart · ${a.cargo.quantity} ${commodity(a.cargo.commodity)}`,progress:a.cargo.progress,rows:[['Going to','The town stores at the forum','forum']],text:'A real haul from an estate or deposit. The load joins public stores when the cart arrives.'};
  if(a.kind==='sheep'||a.kind==='cattle'){const h=(world.herds||[]).find(h=>h.species===a.kind),g=world.logistics?.grazing?.find(g=>world.herds?.[g.herd]?.species===a.kind);
   return {kind:'herd',icon:'pasture',title:a.kind==='sheep'?'Flock of sheep':'Herd of cattle',rows:[['Animals in the herd',h?String(h.count):'—','pasture'],['Pasture grass',g?`${g.grass}%`:'—','farm'],['Disease',g?.disease?'Present':'None','health']],text:a.kind==='sheep'?'Privately owned sheep give wool and meat to their owners’ estates.':'Plough oxen and cattle. Twenty or more healthy beasts make ploughing faster at harvest.'};}
+ if(a.kind==='yard'||a.kind==='hen')return {kind:'herd',icon:'pasture',...YARD_FOLK[a.keeps??'hen']};
  if(a.trav){const t=a.trav,place=placeName(world,t.to);return {kind:'traveller',icon:t.kind==='envoy'?'route':t.kind==='soldiers'?'tower':'cattle',title:t.label,
   rows:[[t.out?'Bound for':'Coming home from',place,'route'],[t.out?'Back in':'Home in',`${Math.max(0,t.left)} day${t.left===1?'':'s'}`,'clepsydra'],...(t.good?[['Carrying',`${t.quantity} ${commodity(t.good)}`,'coin']]:[])],
   text:t.kind==='voters'?'Citizens travel to Rome to vote in the assembly.':t.kind==='funeral'?'The house carries its dead out to the tombs along the road beyond the walls, the masks of the ancestors worn by men walking before the bier.':t.kind==='wedding'?'Torches, flute players and the bride’s friends lead her through the streets to her new house.':t.kind==='envoy'?'The town’s messengers ride with letters and gifts. What they bring back is read out in the council.':t.kind==='soldiers'?'Men of the town called to serve with Rome’s legions. Their fields wait for them and their families do the work.':'Pack mules with the town’s goods. The price is settled at the market and the return cargo comes back with them.'};}
@@ -103,6 +116,12 @@ function unitInfo(a,world,definitions,picture){
  if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'tower',title:f.title,rows:[['Seen for',days(f.days),'clepsydra']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
  return null;
 }
+/** What is said of the animals about the yards. */
+const YARD_FOLK=Object.freeze({
+ hen:{title:'Hens',rows:[],text:'They scratch where people live. Cato says how hens and geese are fattened, shut up and fed on balls of barley meal (On Agriculture 89).'},
+ goose:{title:'Geese',rows:[],text:'They wake sooner than a dog. On the Capitol at Rome it was the geese of Juno that gave the alarm when the Gauls were climbing up (Livy 5.47).'},
+ pig:{title:'A pig',rows:[],text:'People say that nature gave the pig to be feasted on, and gave it a soul instead of salt, to keep the meat (Varro, On Agriculture 2.4.10).'},
+});
 /** The least size in parcels of what casts a shadow among figures seen from high up. */
 const SHADE=.03;
 /** `near`: the figures are looked at from close by or on foot, and every part of them counts. */
@@ -254,6 +273,11 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  // Cattle and sheep, and the mules and oxen that work: a barrel, a head carried low, four legs, ears, muzzle and tail.
  const beast=(a,kind,ox=0,oz=0)=>{
   (a.beasts??=[]).push({kind,x:ox,z:oz});const start=a.parts.length;
+  if(kind==='hen'||kind==='goose'){
+   const hen=kind==='hen',s=hen?1:1.7,m=!hen||a.seed%2?'linen':'hairBrown';part(a,'sphere',m,ox,.04*s,oz,.032*s,.03*s,.045*s);part(a,'sphere',m,ox,(hen?.07:.085)*s,oz+.04*s,.014*s,(hen?.02:.032)*s,.016*s);
+   if(hen)part(a,'cone','red',ox,.095,oz+.04,.006,.012,.012);if(detailed){part(a,'cone','ochre',ox,(hen?.075:.108)*s,oz+.062*s,.008*s,.016*s,.008*s,Math.PI/2);for(const x of [-.012,.012])part(a,'cylinder','ochre',ox+x*s,.01*s,oz,.003*s,.03*s,.003*s);}
+   for(const p of a.parts.slice(start))p.body=true;return;
+  }
   if(detailed){quadruped(a,kind,part,ox,oz);for(const p of a.parts.slice(start))p.body=true;return;}
   const cow=kind==='cattle'||kind==='ox',mule=kind==='mule',s=cow?1.4:mule?1.25:1,hide=cow?'cattle':mule?'leather':'wool',face=cow?'cattle':mule?'leather':'dark',from=a.parts.length;
   part(a,'sphere',hide,0,.17*s,0,(mule?.085:.105)*s,.09*s,.16*s);part(a,'sphere',face,0,(mule?.27:.22)*s,.17*s,.05*s,.06*s,.065*s);
@@ -299,6 +323,13 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    const t=grazing[Math.floor(noise(i,herd.species==='sheep'?87:88)*grazing.length)],cow=herd.species==='cattle';
    beast(actor(cow?'cattle':'sheep',t.x+.5,t.y+.5),herd.species);
   }
+ }
+ // Pigs root about the farms and the gardens, and geese keep to the water.
+ const beside=(t,test)=>[-1,1,-map.width,map.width].some(d=>test(map.tiles[t.id+d])),dwelt=n=>!!n?.building&&visualFor(n.building.type,definitions)==='housing',farmed=n=>!!n?.building&&['farm','pasture'].includes(visualFor(n.building.type,definitions));
+ const yards=map.tiles.filter(t=>t.terrain==='grass'&&!t.building&&!t.road&&beside(t,n=>dwelt(n)||farmed(n)));
+ for(let i=0,n=yards.length?quality==='low'?2:10:0;i<n;i++){
+  const t=yards[Math.floor(noise(i,921)*yards.length)],keeps=beside(t,n=>n?.terrain==='water')||noise(i,922)>(beside(t,farmed)?.8:.55)?'goose':'pig',u=t.x+.5+(noise(i,923)-.5)*.5,v=t.y+.5+(noise(i,924)-.5)*.5;
+  for(let k=0,flock=keeps==='pig'?1+Math.floor(noise(i,925)*2):2+Math.floor(noise(i,925)*4);k<flock;k++)beast(actor('yard',u+(noise(i*9+k,926)-.5)*.32,v+(noise(i*9+k,927)-.5)*.32,{keeps,scale:keeps==='pig'?.33:.5,face:noise(i*9+k,928)*6.28}),keeps);
  }
  // The country at work, by the season: most of an ancient town's people are in its fields, not its streets.
  // Spring and winter, hoeing and weeding; summer, reaping with the sickle; autumn, ox teams at the plough and sowers behind them.
@@ -385,7 +416,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   for(let i=0;i<Math.min(12,Math.floor(water.length/30));i++){const t=water[Math.floor(noise(i,240)*water.length)],a=actor('fish',t.x+.5,t.y+.5);part(a,'sphere','iron',0,0,0,.028,.02,.07);part(a,'cone','iron',0,0,-.07,.02,.04,.006,Math.PI/2,0,0);}
   const homes=map.tiles.filter(t=>visualFor(t.building?.type,definitions)==='housing');
-  for(let i=0;i<Math.min(16,homes.length);i++){const t=homes[Math.floor(noise(i,250)*homes.length)];for(let j=0;j<2;j++){const a=actor('hen',t.x+.18+noise(i,j+260)*.64,t.y+.86);part(a,'sphere',j?'hairBrown':'linen',0,.035,0,.028,.028,.04);part(a,'sphere',j?'hairBrown':'linen',0,.06,.03,.016,.018,.016);part(a,'cone','red',0,.082,.032,.006,.012,.012);}}
+  for(let i=0;i<Math.min(16,homes.length);i++){const t=homes[Math.floor(noise(i,250)*homes.length)];for(let j=0;j<2;j++)beast(actor('hen',t.x+.18+noise(i,j+260)*.64,t.y+.86),'hen');}
  }
  // Burning parcels: licking flames, sparks and a dark smoke column; a bucket
  // chain of neighbours runs from the nearest street.
@@ -526,6 +557,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
 
    if(a.kind==='boat'){if(a.traffic==='fishing'){const t=time*.18+a.seed;x+=Math.cos(t)*.32;z+=Math.sin(t)*.32;heading=-t;}else if(a.traffic==='moored')heading=a.heading+Math.sin(time*.4+a.seed)*.08;else heading=a.heading;y=.01+Math.sin(time+a.seed)*.015;}
    else if(a.kind==='citizen'&&a.moving)bob=Math.sin(time*8+a.seed)*.007;
+   else if(a.kind==='yard'){heading=a.face+Math.sin(time*.23+a.seed)*1.4;x+=Math.sin(time*.11+a.seed)*.045;z+=Math.cos(time*.13+a.seed)*.045;y=ground(x,z);}
    else if(a.kind==='sheep'||a.kind==='cattle'){heading=Math.sin(time*.13+a.seed)*.7;x+=Math.sin(time*.15+a.seed)*.14;z+=Math.cos(time*.17+a.seed)*.13;y=ground(x,z);}
    else if(a.kind==='smoke')y+=a.base;
    else if(a.kind==='worker')heading=Math.sin(time*2)*.15;
@@ -533,7 +565,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     // Working down the row: a step, a stoop to the ground, and up again.
     const row=Math.sin(time*.06+a.seed)*.3;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.06+a.seed)<0?Math.PI:0);a.tilt=.3+Math.sin(time*2.4+a.seed)*.28;a.moving=false;y=ground(x,z);
    }
-   else if(a.kind==='ploughteam'){const row=Math.sin(time*.05+a.seed)*.42;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.05+a.seed)<0?Math.PI:0);a.moving=true;y=ground(x,z);}
+   else if(a.kind==='ploughteam'){const row=Math.sin(time*.05+a.seed)*.42;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.05+a.seed)<0?Math.PI:0);a.moving=true;y=ground(x,z);if(a.leaps)y+=Math.max(0,Math.sin((k*3-.25)*2*Math.PI))*.05;}
    else if(a.kind==='builder'){
     // Out along the street grid to the site and back: east–west first, then north–south.
     const f=((time*.022+a.slot*.31+a.seed*.07)%2+2)%2,k=f<=1?f:2-f,dx=a.to.x-a.from.x,dz=a.to.y-a.from.y,total=Math.abs(dx)+Math.abs(dz)||1,d=k*total,onX=d<Math.abs(dx);
@@ -565,7 +597,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     bob=travel*Math.abs(Math.sin(time*7))*.005;y=ground(x,z)+.022;
    }
    else if(a.kind==='shopper'){x+=Math.sin(time*.3+a.seed)*.06;z+=Math.cos(time*.27+a.seed)*.06;heading=a.heading+Math.sin(time*.5+a.seed)*.5;y=ground(x,z);}
-   else if(a.kind==='guard'||a.kind==='porter'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z);}
+   else if(a.kind==='guard'||a.kind==='porter'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z)+(a.lift??0)*.1;}
    else if(a.kind==='bystander'){heading=a.face+Math.sin(time*.35+a.seed)*.1;y=ground(x,z)+(a.lift??0)*.1;}
    else if(a.kind==='racer'){const t=time*a.pace+a.start;[x,z]=a.lane(t);heading=a.bend(t);a.moving=true;y=ground(x,z)+.01;}
    else if(a.kind==='drill'){const k=Math.sin(time*.5);x+=k*.3;heading=Math.cos(time*.5)>0?Math.PI/2:-Math.PI/2;a.moving=true;bob=Math.abs(Math.sin(time*7))*.006;y=ground(x,z);}

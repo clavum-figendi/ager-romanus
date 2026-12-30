@@ -60,9 +60,9 @@ export function dressFigure(a,part,k,woman,soldier,hair){
 // Expressive profiles, separated cloven feet and a pivot at the withers.
 // The same proportions apply to a grazing animal and a paired draught team.
 export function quadruped(a,kind,part,ox,oz){
- const cow=kind==='cattle'||kind==='ox',mule=kind==='mule';
- const hide=cow?'cattle':mule?'leather':'wool',face=cow||mule?hide:'dark';
- const scale=cow?1.36:mule?1.06:1;
+ const cow=kind==='cattle'||kind==='ox',mule=kind==='mule',pig=kind==='pig';
+ const hide=cow?'cattle':mule||pig?'leather':'wool',face=cow||mule||pig?hide:'dark';
+ const scale=cow?1.36:mule?1.06:pig?.82:1;
  const add=(m,x,y,z,w,h,d,rx=0,rz=0,shape='sphere')=>
   part(a,shape,m,ox+x*scale,y*scale,oz+z*scale,w*scale,h*scale,d*scale,rx,0,rz);
  const height=mule?.19:.167;

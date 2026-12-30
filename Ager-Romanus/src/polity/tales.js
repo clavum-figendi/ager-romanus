@@ -6,6 +6,7 @@ import { YEAR, inTown, personOf, you } from './state.js';
 import { economy } from '../economy-engine.js';
 import { pick } from './kit.js';
 import { knows } from './played-as.js';
+import { OPENINGS } from './openings.js';
 
 /** Within how many days nothing is told twice. */
 export const FRESH = 2 * YEAR + 60;
@@ -13,11 +14,14 @@ export const FRESH = 2 * YEAR + 60;
 const SPREAD = 26;
 /** When somebody last came to this house before the campaign began: whoever takes office need not wait a month for the first caller. */
 const BEFORE = -12;
-/** Notes that something of a kind has been told. `stage` is the scene, `was` the answer to it, `who` the person it was about. */
+/**
+ * Notes that something of a kind has been told. `n` counts the scenes and `times` how often the story began, `stage` is the scene, `was` the answer to it, `who` the
+ * person it was about. Campaigns of 6.0 and before have no `times`.
+ */
 export function note(w, kind, stage = 0) {
-  const { told } = w.constitution, t = told[kind]; told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, stage, was: null, who: null };
-  // Single disputes, wares and rulings (“kind/which”) may come round again after a time: the note of them goes with it.
-  for (const key of Object.keys(told)) if (key.includes('/') && !stale(w, key)) delete told[key];
+  const { told } = w.constitution, t = told[kind]; told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, times: (t ? t.times ?? 1 : 0) + (stage ? 0 : 1), stage, was: null, who: null };
+  // Wares and rulings (“kind/which”) may come round again after a time: the note of them goes with it. Of a dispute it stays, since it begins in other words then.
+  for (const key of Object.keys(told)) if (key.includes('/') && !key.startsWith('two-stories/') && !stale(w, key)) delete told[key];
 }
 export const toldOf = (w, kind) => w.constitution.told[kind] ?? null;
 /** How often a kind of thing had come up before this time: chooses among several ways of putting it. */
@@ -30,6 +34,10 @@ const PRONOUNS = Object.freeze({ m: { he: 'he', He: 'He', him: 'him', his: 'his'
 export const words = (w, id) => ({ ...PRONOUNS[personOf(w, id)?.sex ?? 'm'], name: personOf(w, id)?.name ?? 'a neighbour' });
 
 const say = (v, w, c) => typeof v === 'function' ? v(w, c, words(w, c.data.man)) : v;
+/** The first words of a story, `first` or one of its other beginnings: a campaign starts with one of them, and each time the story comes back it takes the next. */
+export function opening(w, c, first) {
+  const others = c.step || c.data.stage ? null : OPENINGS[c.kind], k = others ? (roll(w, `opening-${c.kind}`, 0, others.length + 1) + (toldOf(w, c.kind)?.times ?? 1) - 1) % (others.length + 1) : 0; return k ? say(others[k - 1], w, c) : first(w, c);
+}
 /**
  * A matter in one scene or several. `who` picks the person, `when` says where and in what season it can happen; a later
  * scene has `after`, which looks at the last answer, and `wait`, the days before it. `once` belongs to one year of history. The
@@ -56,7 +64,7 @@ export function tale({ scenes, who = null, when = () => true, affair = 'house', 
 /** Opens a scene when the town has been quiet long enough: what comes back first, then what belongs to this year, then anything else. */
 export function tell(w, matters, open, busy, datedOnly = matters) {
   if (!inTown(w, you(w))) return;
-  const since=w.constitution.lastCall||(knows(w,6.1)?BEFORE:0);
+  const since=w.constitution.lastCall||(knows(w,6.2)?BEFORE:0);
   const due=economy.tale_due(w.day,since,roll(w,'quiet',since,SPREAD),busy);
   // Most days have no eligible scene. Allocate a list only when one is ready.
   let dated,back,town,callers;
@@ -78,5 +86,5 @@ export function tell(w, matters, open, busy, datedOnly = matters) {
 }
 export function validateTales(w, must, record, int) {
   const { told, lastCall } = w.constitution; must(told && typeof told === 'object' && !Array.isArray(told) && Object.keys(told).length <= 400 && int(lastCall, 0, w.day), 'tales');
-  for (const t of Object.values(told)) { record(t, 'day n stage was who'); must(int(t.day, 0, w.day) && int(t.n, 1, 1e6) && int(t.stage, 0, 9) && (t.was === null || typeof t.was === 'string') && (t.who === null || typeof t.who === 'string'), 'tale'); }
+  for (const t of Object.values(told)) { record(t, Object.hasOwn(t, 'times') ? 'day n times stage was who' : 'day n stage was who'); must(int(t.day, 0, w.day) && int(t.n, 1, 1e6) && int(t.times ?? 1, 0, t.n) && int(t.stage, 0, 9) && (t.was === null || typeof t.was === 'string') && (t.who === null || typeof t.who === 'string'), 'tale'); }
 }

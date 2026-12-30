@@ -12,6 +12,8 @@ import { waterOf, waterText } from '../water-measure.js';
 import { holdsAgainst } from './fates.js';
 import { openDecrees } from './decrees.js';
 import { produceCommodity } from '../logistics.js';
+/** What is said of those who left: another thing from quarter to quarter. */
+const GONE = Object.freeze([', to Rome or to their kin.', '. They sold the bed first, and the hens last.', '. The doors are tied shut with string, as if they meant to come back.']);
 import { reconcileSociety } from '../society.js';
 
 const YEAR = 360;
@@ -77,12 +79,12 @@ export function regardMonth(w, ctx) {
     const purse = Math.floor(g.wealth * n / g.count); for (const x of [g, c, w.society.aggregate.find(a => a.id === c.id)]) { x.count -= n; x.wealth -= purse; } left += n;
   }
   if (!left) return; r.went += left; g.left += Math.ceil(left / 4);
-  ctx.refresh(); if (w.day % 90 === 0) { const worst = talk(w)[0]; ctx.report('population', 'Families leave the town', `${counted(r.went, 'person has', 'people have')} gone since the new year, to Rome or to their kin. ${worst.name}: ${worst.text}`, 'significant'); }
+  ctx.refresh(); if (w.day % 90 === 0) { const worst = talk(w)[0]; ctx.report('population', 'Families leave the town', `${counted(r.went, 'person has', 'people have')} gone since the new year${GONE[w.day / 90 % GONE.length]} ${worst.name}: ${worst.text}`, 'significant'); }
 }
 /** The year in a few lines, on the first of March. */
 export function regardYear(w, ctx) {
   const r = w.constitution.regard, list = talk(w), best = list.at(-1), worst = list[0], more = w.population - r.people, trend = r.now - r.was;
-  if (w.day) ctx.report('population', `The year: ${regardWord(r.now).toLowerCase()}`, `${tally(w.population, 'people')} live in the town, ${more ? `${Math.abs(more)} ${more > 0 ? 'more' : 'fewer'} than a year ago` : 'as many as a year ago'}. ${r.went ? `${r.went} went away for good. ` : ''}${Math.abs(trend) < 3 ? 'Little has changed in what is said of it.' : trend > 0 ? 'More good is said of it than last year.' : 'Less good is said of it than last year.'} Best: ${best.name.toLowerCase()}. Worst: ${worst.name.toLowerCase()}. ${worst.text}`, 'significant');
+  if (w.day) ctx.report('population', `The year: ${regardWord(r.now).replace(/^./, x => x.toLowerCase())}`, `${tally(w.population, 'people')} live in the town, ${more ? `${Math.abs(more)} ${more > 0 ? 'more' : 'fewer'} than a year ago` : 'as many as a year ago'}. ${r.went ? `${r.went} went away for good. ` : ''}${Math.abs(trend) < 3 ? 'Little has changed in what is said of it.' : trend > 0 ? 'More good is said of it than last year.' : 'Less good is said of it than last year.'} Best: ${best.name.toLowerCase()}. Worst: ${worst.name.toLowerCase()}. ${worst.text}`, 'significant');
   w.constitution.regard = { now: r.now, was: r.now, went: 0, people: w.population };
 }
 /** Every town that was lived in had some water: three people in five are served on the first day, however few wells the map shows. */

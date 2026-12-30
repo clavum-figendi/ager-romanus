@@ -7,7 +7,7 @@ import { bustle } from './happenings.js';
 import { POSTERS } from './stage-plates.js';
 import { ico } from './icons.js';
 import { translate } from './localization.js';
-import { dateLabel, escapeHTML as e } from './view.js';
+import { escapeHTML as e, fullDate } from './view.js';
 import { disc } from './surety.js';
 
 const GROUPS = ['Households', 'Council', 'Priests'], signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
@@ -23,7 +23,7 @@ export function contioCard(w) {
   if (!hasContio(w)) return '';
   const why = speechIssue(w), word = pledgeRunning(w);
   return `<section class="stage-invite"><img src="${POSTERS.forum}" alt=""><div><h3>Speak in the forum</h3><p>Call the people together and give them your account of the year. What you can truthfully say depends on the town.</p>
-   ${word ? `<p class="fine">You have promised ${e(word.promise)}. Held to it until ${e(dateLabel(word.due, w.startYearBCE))}${word.holds ? '; so far it holds' : ''}.</p>` : ''}
+   ${word ? `<p class="fine">You have promised ${e(word.promise)}. Held to it until ${e(fullDate(w, word.due))}${word.holds ? '; so far it holds' : ''}.</p>` : ''}
    ${why ? `<p class="fine">${e(why)}</p>` : `<button class="act primary" data-action="contio">${ico('rostra', 24)}<span>Call a contio</span></button>`}</div></section>`;
 }
 

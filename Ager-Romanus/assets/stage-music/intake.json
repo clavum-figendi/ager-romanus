@@ -1,0 +1,19 @@
+{
+  "origin": "Rendered by tools/render-stage-music.py for this game",
+  "clips": {
+    "ar-score-comedy": {
+      "title": "Septenarii",
+      "file": "comedy.ogg",
+      "seconds": 54.5,
+      "bytes": 834851,
+      "sha256": "5dc2c3f56c3f0981a242d414ef0ae5feca41b9d7cf96ae440379d3d996355bfb"
+    },
+    "ar-score-tragedy": {
+      "title": "Anapaests",
+      "file": "tragedy.ogg",
+      "seconds": 49.0,
+      "bytes": 709689,
+      "sha256": "4c51b830d35272dbab50bd7945cd0d4318a18ff8bd4c0b0c2af7c34b832d3a5a"
+    }
+  }
+}
