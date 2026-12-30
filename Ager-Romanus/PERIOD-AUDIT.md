@@ -87,6 +87,22 @@ A town founded in summer takes over a standing crop, sown by whoever had the lan
 | A Roman foundation after the consul Barbula took Nerulum in 317 | Livy 9.20 has Nerulum only | Possible, and not used |
 | Two yearly masters | Festus on villages | Inferred from other villages |
 
+## Paintings of beginnings, embassies and civic life (6.3)
+
+Forty-eight wide paintings and four portraits of envoys came out of an image generator. I looked at each at the size at which the game shows it: dress, arms, buildings, crops and the lie of the land. No excavation report and no object was compared with them. A painting shows the kind of thing. It records no moment, and no town had a building because it is painted here. “Opened” means that the passage itself was read, “by quotation” that another page quotes it.
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Levy, armoury and the landing at Tarraco: long shields, mail, plain bronze helmets | Polybius 6.23, by quotation, for the long shield, and for mail on those rated above 10,000 drachmas. | The kit of Polybius’ own time, the second century. It takes the place of banded armour, army standards and curved rectangular shields. |
+| Men draw lots from a jar at the levy | At Rome lots were drawn for the tribes (Polybius 6.20, by quotation). | That single men drew them in a colony is invented. |
+| Survey of new land, orchard, rent roll | Stakes and a cord, figs and a wax tablet, for a sighting tube on a tripod, oranges and a clipboard. | Things of the right age. Place and people are invented. |
+| Amphitheatre, baths, forum, emporium, market day | Timber stands, one changing room, a single temple beside shops with awnings, a shed of posts by the water, for high arcades, great halls and uniform courts. | Kinds of building. The amphitheatre that a town can build from 70 BCE is of stone, after Pompeii; the painting shows an arena of timber, as fights were held in before. |
+| The wooden cask at the emporium | Strabo 5.1.8 and 5.1.12, opened: wine in wooden jars at Aquileia and on the Po. | Attested for the north at the end of the period. Elsewhere wine and oil travelled in clay. |
+| The first days of eighteen openings: palisades, tents, stakes, reeds, ruins | The plans under “Town sheets” below. | Inferred. The distances between hills, shore and town are a painter’s. |
+| A veiled founder ploughs the first furrow (citizen colony) | Varro, *On the Latin Language* 5.143, by quotation: a bull and a cow under one yoke. | The rite is attested. The colony is imagined, like the other six kinds. |
+| Twelve chapters of the embassies | The stories in `src/embassies.js`, which name their sources. | Invented, as the chapters are. |
+| Envoys: a Ligurian, a Sardinian, a Corsican, a man of Italy | Cicero, *On the Consular Provinces* 15, opened, has robbers in Sardinia dressed in sheepskins; behind the Sardinian stands a nuraghe. Nothing in particular for the other three. | Types, and no evidence of how a people looked. Each goes with his people (`src/realm-ui.js`), so that a Pisan at Luna is no Ligurian. |
+
 ## Dates, roads, names and plays (6.1)
 
 ### Dates
@@ -616,6 +632,8 @@ Dates are BCE. The table covers every fixed opening and later date. Twenty-seven
 ## Illustration decisions
 
 Numbers below refer to the inventory. Substitutions change selection at runtime. Original media and credits remain available in source. A substitute depicting an activity stands for that activity only.
+
+Since 6.3 the subjects of the rows that begin with 23, 25, 29, 34, 43, 87, 90, 26 and 140 have wide paintings of their own, described at the head of this audit, and the substitutions of scenes named in those rows have ended. The table keeps the reasons for them. The small plates are still the ones that it describes.
 
 | Numbers | Finding and use |
 |---|---|

@@ -120,5 +120,5 @@ test('period details follow the correct grid and opening',()=>{
  const w=startCampaign('paestum-273');
  assert.deepEqual([38,51,53].map(y=>templeOrder(w,{y})),[[6,13],[6,14],[9,18]]);
  assert.equal(masonryOf(startCampaign('tarraco-218')),'rampart');
- assert.equal(campaignPainting('carthage-122','carthage',44)===CITY_MEDIA['scene-carthage-122'],true);
+ assert.equal(campaignPainting('carthage-122','carthage',44)===CITY_MEDIA['scene-carthage-44'],true);
 });

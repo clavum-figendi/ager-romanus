@@ -114,7 +114,7 @@ export function completePolity(w) {
   for (const s of g.stakes) s.share ??= false; for (const s of g.estate.shops) s.tile ??= null; for (const x of g.contracts) { x.offer ??= null; x.job ??= null; }
   if (w.desk) { w.desk.rules ??= []; w.desk.cases = w.desk.cases.filter(c => c.kind === 'petition' || matterOf(c.kind)); }
   if (w.familia) { w.familia.deputy ??= null; for (const m of w.familia.members) m.willed ??= false; }
-  // Before 6.3 a promise outlived whoever had given it.
+  // Before 6.4 a promise outlived whoever had given it.
   for (const o of w.obligations ?? []) if (o.settled === null && [o.debtor, o.creditor].some(id => /^[phr]\d+$/.test(id) && !personOf(w, id))) o.settled = w.day;
 }
 export function beginPolity(w, options, base) {

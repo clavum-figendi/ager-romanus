@@ -90,6 +90,6 @@ test('dated openings use the reviewed paintings', async () => {
   ]) for (const year of years) {
     const key = 'scene-' + place + '-' + (year ?? scenario);
     const image = campaignPainting(scenario,place,year);
-    assert.ok(image && image === CITY_MEDIA[key==='scene-carthage-44'?'scene-carthage-122':key],key);
+    assert.ok(image && image === CITY_MEDIA[key],key);
   }
 });

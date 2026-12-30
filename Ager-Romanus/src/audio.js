@@ -176,7 +176,7 @@ export class Soundscape {
  clip(key){
   if(!this.ctx||!Object.hasOwn(CLIPS,key))return Promise.resolve(null);
   if(!this.clips.has(key)){
-   const pending=loadClip(this.ctx,CLIPS[key],alternatives[key]);
+   const pending=loadClip(this.ctx,CLIPS[key],alternatives[key==='market'?'ar-detail-market':key]);
    this.clips.set(key,pending);
    pending.then(buffer=>{if(!buffer&&this.clips.get(key)===pending)this.clips.delete(key);});
   }

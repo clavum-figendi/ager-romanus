@@ -101,6 +101,9 @@ test('mobile HUD install hook is present and wires a phone navigation surface', 
     await page.setViewportSize({width:1440,height:900});assert.ok(!await page.locator('[data-mobile-tray]').isVisible());
     await clear('.rail button');await tap('.rail [data-panel="settings"]');assert.ok(await page.locator('#modal').isVisible());
     await page.keyboard.press('Escape');await page.setViewportSize({width:390,height:844});await clear('[data-mobile-tray] button');
+    // Every switch of the settings, down to the last, leaves the title of the page and its way out where they are.
+    await tap('.rail [data-panel="settings"]');const switches=page.locator('#modal-body label:has(input[type=checkbox])'),count=await switches.count();assert.ok(count>9);
+    for(let i=0;i<count;i++){await switches.nth(i).tap();assert.equal(await page.locator('#modal').evaluate(el=>el.scrollTop),0,`switch ${i+1} of ${count} drags the page along`);}
     assert.deepEqual(external,[]);
     assert.deepEqual(errors, [], 'no uncaught errors from the mobile HUD bootstrap on a phone');
   } finally {

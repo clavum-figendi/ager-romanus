@@ -775,7 +775,7 @@ export const eraOf = options => (options.era && townOf(options.scenario)?.eras?.
 export const townOf = id => Object.hasOwn(TOWNS, id) ? TOWNS[id] : null;
 /**
  * The options that place an opening of a governed town in its year. `opens` in the registry is the day, counted from 1 March as every
- * day is; a town without one opens on the first, as every campaign did before 6.3.
+ * day is; a town without one opens on the first, as every campaign did before 6.4.
  */
 export const openingTerms = (scenario, era = 0) => { const town = townOf(scenario), opens = (era ? town?.eras?.[era - 1] : town)?.opens; return opens ? { opens } : {}; };
 /** The day a campaign opened on. */
