@@ -1,5 +1,37 @@
 # Ager Romanus · Changelog
 
+## 6.7.0 · The border peoples come to market
+
+**Their villages are back on the map**
+
+* When town and country became one picture in 5.0, the villages of the border peoples stayed behind on the old plan. That was an oversight. Now they lie in the country again, on the side where each people lived, with a track down to the road. Each is built in the manner of its people: long thatched halls, round huts of dry stone, the “ships turned over” of the Numidians, flat roofs of clay, tiles, or an army’s tents.
+* A name over each says how they stand to the town. On a phone an arrow at the edge of the picture points to those that lie outside it: one press leads there, a press on the name opens their page. “Choose a place” lists them too.
+* On the plan of the farms no two of them lie on the same spot any more, and none is left out.
+
+**They come by themselves**
+
+* **On market days peoples at peace with you come to town and trade,** if the town has something to spare that they lack: wine, oil, salt, tools and the like, for timber, wool, hides, meat or salt fish. Nobody has to order it. Those near by come more often than those far off, allies and guest-friends more often than others, few in winter, and those from over the sea only in the sailing season.
+* The town keeps back 40 of everything and what its households need. What is given from its own store is paid for into its store; what the traders sell is their business, and the town takes its toll. If the council lets no goods out, they stay at home.
+* You see them on the road from their village, among the stalls with their mules, and on the way home the next day. The page of the border peoples says what each looks for, what it brings, when it was last here and why it stays away. The pages of the market and of the neighbours tell of them too.
+* What each people had to offer follows the ancient writers where they speak of it. The sources stand behind the small disc on the page, and in the [period audit](PERIOD-AUDIT.md).
+* A running campaign has all this from the day on which it is opened.
+
+**Maps on phones**
+
+* **The sea is the sea again.** On many phones the brown bed of the sea was drawn over the water as soon as one looked from high up, so that land and sea seemed to have changed places. On others the plan had white water and bare land.
+* When a phone had taken the graphics chip from the page, because another app came to the front or the screen was locked, town and country stayed dark afterwards. Now everything is painted again. If the chip does not come back, the page says so and offers to load itself again.
+* Browsers that darken every page leave this one as it is.
+
+**Pictures and sounds**
+
+* Equestris and Muranum open with painted scenes in place of views taken from the game, and their town sounds are mixed anew from later recordings. Neither has been painted for these two places: for Equestris soldiers and waggons at a ford stand in, for Muranum carts on a mountain road.
+
+**Put right**
+
+* Roads, farms, trees and the towns of the neighbours stood up to half a parcel above or below the hillsides beyond the map.
+* The road north of Puteoli had a hole, and so had one at Sinope. New campaigns have them whole.
+* The Sequani, Raeti, Veragri, Cimbri, Paeligni and Bergistani had no names of their own in the other languages. A people “in revolt” was “rising”, as a price is, in four of them.
+
 ## 6.6.0 · The first days
 
 **A new beginning**
