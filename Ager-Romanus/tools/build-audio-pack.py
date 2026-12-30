@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Embed pinned, separately licensed 0 A.D. audio bytes, and the music of the plays. No codec/tool dependency.
-
-Three modules: src/audio-pack-data.js (the score and the beds every town may use), src/street-pack-data.js (single sounds of the street: beasts,
-strokes of work, a word in Latin or Greek) and src/country-music.js (pieces that belong to some towns only or to one occasion, which the single
-page keeps in the file beside it).
-"""
+"""Embed the recorded bytes of the 0 A.D. audio and of the game's own music for the stage. No codec/tool dependency."""
 import base64
 import hashlib
 import json
@@ -24,6 +19,20 @@ ITEMS = [
     ('celtica', 'music/Celtica.ogg', 'Celtica', 'music'),
     ('hellespont', 'music/The_Hellespont.ogg', 'The Hellespont', 'music'),
     ('atlas', 'music/Peaks_of_Atlas.ogg', 'Peaks of Atlas', 'music'),
+    ('honor', 'music/Honor_Bound.ogg', 'Honor Bound', 'music'),
+    ('mediterranean', 'music/Mediterranean_Waves.ogg', 'Mediterranean Waves', 'music'),
+    ('elysian', 'music/Elysian_Fields.ogg', 'Elysian Fields', 'music'),
+    ('waters-edge', 'music/Waters_Edge.ogg', 'Water’s Edge', 'music'),
+    ('sunrise', 'music/Sunrise.ogg', 'Sunrise', 'music'),
+    ('cisalpine', 'music/Cisalpine_Gaul.ogg', 'Cisalpine Gaul', 'music'),
+    ('pillars', 'music/The_Pillars_of_Hercules.ogg', 'The Pillars of Hercules', 'music'),
+    ('harsh-lands', 'music/Harsh_Lands_Rugged_People.ogg', 'Harsh Lands, Rugged People', 'music'),
+    ('city-state', 'music/Forging_a_City-State.ogg', 'Forging a City-State', 'music'),
+    ('warhorse', 'music/An_old_Warhorse_goes_to_Pasture.ogg', 'An Old Warhorse Goes to Pasture', 'music'),
+    ('every-corner', 'music/From_Every_Corner.ogg', 'From Every Corner', 'music'),
+    ('harvest-moon', 'music/Harvest_Moon.ogg', 'Harvest Moon', 'music'),
+    ('expedition', 'music/Expedition.ogg', 'Expedition', 'music'),
+    ('northern-frontier', 'music/Northern_Frontier.ogg', 'Northern Frontier', 'music'),
     ('waves', 'ambient/water/wave_21.ogg', 'Waves on a beach', 'ambience'),
     ('river', 'ambient/water/river_slow_21.ogg', 'Slow river', 'ambience'),
     ('farmyard', 'ambient/building/amb_farm_10.ogg', 'Farmyard ambience', 'ambience'),
@@ -55,18 +64,13 @@ CALLS = [
     ('greek-f', 'voice/greek/civ/civ_female_', ('what_is_it_1', 'what_is_it_2', 'what_is_it_3')),
 ]
 STREET = [(f'call-{family}-{i + 1}', f'{stem}{take}.ogg') for family, stem, takes in CALLS for i, take in enumerate(takes)]
-COUNTRY = [
-    ('ar-land-cisalpine', 'music/Cisalpine_Gaul.ogg'), ('ar-land-pillars', 'music/The_Pillars_of_Hercules.ogg'), ('ar-land-city', 'music/Forging_a_City-State.ogg'),
-    ('ar-land-waves', 'music/Mediterranean_Waves.ogg'), ('ar-land-olympus', 'music/In_the_Shadow_of_Olympus.ogg'), ('ar-land-harsh', 'music/Harsh_Lands_Rugged_People.ogg'),
-    ('ar-land-shore', "music/Water's_Edge.ogg"), ('ar-score-vintage', 'music/Harvest_Moon.ogg'), ('ar-score-mourning', 'music/Dried_Tears.ogg'),
-]
-NOTICE = '// Audio DATA: Copyright (C) 2009 Wildfire Games, CC BY-SA 3.0.\n// https://www.wildfiregames.com/ https://creativecommons.org/licenses/by-sa/3.0/\n// Unmodified Ogg bytes; base64 embedding only. See assets/audio-0ad/LICENSE.txt and intake.json.\n'
+NOTICE = '// Audio DATA: Copyright (C) 2009 Wildfire Games, CC BY-SA 3.0.\n// https://www.wildfiregames.com/ https://creativecommons.org/licenses/by-sa/3.0/\n// Music encoded again as Opus (tools/build-score.py); every other recording is the original Ogg file. Base64 embedded for the offline game.\n'
 
 
-def pinned(root, path, digest):
+def recorded(root, path, digest):
     data = (root / path).read_bytes()
     if not data.startswith(b'OggS') or hashlib.sha256(data).hexdigest() != digest:
-        raise ValueError(f'Original asset bytes do not match pinned intake: {path}')
+        raise ValueError(f'Asset bytes do not match the intake record: {path}')
     return 'data:audio/ogg;base64,' + base64.b64encode(data).decode('ascii')
 
 
@@ -78,12 +82,12 @@ def write(name, notice, export, value):
 
 def main():
     digests = {r['path']: r['sha256'] for r in json.loads((SOURCE / 'intake.json').read_text())['files']}
-    recording = lambda path: pinned(SOURCE, path, digests[path])
+    recording = lambda path: recorded(SOURCE, path, digests[path])
     write('audio-pack-data.js', NOTICE, 'AUDIO_PACK', {key: {'title': title, 'bus': bus, 'path': path, 'sha256': digests[path], 'url': recording(path)} for key, path, title, bus in ITEMS})
     write('street-pack-data.js', NOTICE, 'STREET_CALLS', {key: recording(path) for key, path in STREET})
     clips = json.loads((STAGE / 'intake.json').read_text())['clips']
-    write('country-music.js', NOTICE + '// ar-score-comedy and ar-score-tragedy are this game\'s own: tools/render-stage-music.py.\n', 'COUNTRY_MUSIC',
-          {**{key: recording(path) for key, path in COUNTRY}, **{key: pinned(STAGE, clip['file'], clip['sha256']) for key, clip in clips.items()}})
+    write('stage-music.js', NOTICE + "// ar-score-comedy and ar-score-tragedy are this game's own: tools/render-stage-music.py.\n", 'STAGE_MUSIC',
+          {'ar-score-mourning': recording('music/Dried_Tears.ogg'), **{key: recorded(STAGE, clip['file'], clip['sha256']) for key, clip in clips.items()}})
 
 
 if __name__ == '__main__':

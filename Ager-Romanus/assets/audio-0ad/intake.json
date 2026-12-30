@@ -2,12 +2,6 @@
   "commit": "61a3b9507d974084e6badb88a0826bd89a6d5b8b",
   "files": [
     {
-      "path": "music/The_Governor.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/The_Governor.ogg",
-      "bytes": 1777290,
-      "sha256": "93b4e5d6aa10aa3f924a89201ea9b17e6ad1b03b97cf165ad51b3cb444899d85"
-    },
-    {
       "path": "ambient/building/amb_port_21.ogg",
       "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/ambient/building/amb_port_21.ogg",
       "bytes": 182955,
@@ -24,18 +18,6 @@
       "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/LICENSE.txt",
       "bytes": 836,
       "sha256": "dabb2ee881522112ee70539aec179f3a639b8fc58e6a7ca06df2791fabd51537"
-    },
-    {
-      "path": "music/Roman_Ingenuity.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Roman_Ingenuity.ogg",
-      "bytes": 5129515,
-      "sha256": "6ad7f7cebf09b721a39552594eff6db07b5aa48b6a8bd20bcf9a8d0b5080c534"
-    },
-    {
-      "path": "music/Harvest_Festival.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Harvest_Festival.ogg",
-      "bytes": 4090963,
-      "sha256": "c15bbaf451b931bbee6e943e0c085f00b14c7f58795e16c2d714483d9c721212"
     },
     {
       "path": "actor/gate/stonegate_open_21.ogg",
@@ -98,34 +80,280 @@
       "sha256": "6819d3873433fd16ebf69112f776969a35fb4ff7aa64084a1e5dd1a256121655"
     },
     {
-      "path": "music/Celtica.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Celtica.ogg",
-      "bytes": 3830032,
-      "sha256": "77df565d8ca8d7c2bd7c962b35dc4be40892eae376ff9acc4cdaa8f684ef1c10"
+      "path": "music/The_Governor.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/The_Governor.ogg",
+      "bytes": 795854,
+      "sha256": "690f2a6454aa5182eea0199c1c02fcac0f1090e29c173210fce1065c3d71799f",
+      "original": {
+        "bytes": 1777290,
+        "sha256": "93b4e5d6aa10aa3f924a89201ea9b17e6ad1b03b97cf165ad51b3cb444899d85"
+      },
+      "encoding": "Opus 60 kbit/s",
+      "lufs": -12.5
     },
     {
-      "path": "music/Helen_Leaves_Sparta.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Helen_Leaves_Sparta.ogg",
-      "bytes": 4572954,
-      "sha256": "99f8d940a275ea0a19d42aea0842653521ed2bb32816c2eec8dcf9c0649caa2c"
+      "path": "music/Roman_Ingenuity.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Roman_Ingenuity.ogg",
+      "bytes": 891562,
+      "sha256": "2af57484cf7235798f0ef7fbb5d403dbea1627ee3caa9480b3d96b0a7b4b0425",
+      "original": {
+        "bytes": 5129515,
+        "sha256": "6ad7f7cebf09b721a39552594eff6db07b5aa48b6a8bd20bcf9a8d0b5080c534"
+      },
+      "encoding": "Opus 60 kbit/s",
+      "lufs": -13.2
+    },
+    {
+      "path": "music/Harvest_Festival.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Harvest_Festival.ogg",
+      "bytes": 1982874,
+      "sha256": "4bbbee5691e84d4e668acad2d3a639cffe4bd031aa33f5e2cd75aefb476a8507",
+      "original": {
+        "bytes": 4090963,
+        "sha256": "c15bbaf451b931bbee6e943e0c085f00b14c7f58795e16c2d714483d9c721212"
+      },
+      "encoding": "Opus 60 kbit/s",
+      "lufs": -17.0
     },
     {
       "path": "music/Juno_Protect_You.ogg",
       "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Juno_Protect_You.ogg",
-      "bytes": 4597621,
-      "sha256": "48a48373d635944a055b1a2687f63d32e877cc51f7ff2b537f3023539a9ef41d"
+      "bytes": 2191780,
+      "sha256": "559147caacbac551c8548971296b1074bcfe0fd8d314b2b72df60168dac67ac4",
+      "original": {
+        "bytes": 4597621,
+        "sha256": "48a48373d635944a055b1a2687f63d32e877cc51f7ff2b537f3023539a9ef41d"
+      },
+      "encoding": "Opus 60 kbit/s",
+      "lufs": -16.8
     },
     {
-      "path": "music/Peaks_of_Atlas.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Peaks_of_Atlas.ogg",
-      "bytes": 3281507,
-      "sha256": "a71c1667f5ea916cdf73f8f80bbf7d9d12c2bed3deb266c92d6da392592f39b5"
+      "path": "music/Helen_Leaves_Sparta.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Helen_Leaves_Sparta.ogg",
+      "bytes": 2257873,
+      "sha256": "2fb48015ee76e3324e5caa4b82893d79efdb2bd278ca8ef364c95e3e9086d6b0",
+      "original": {
+        "bytes": 4572954,
+        "sha256": "99f8d940a275ea0a19d42aea0842653521ed2bb32816c2eec8dcf9c0649caa2c"
+      },
+      "encoding": "Opus 60 kbit/s",
+      "lufs": -13.8
+    },
+    {
+      "path": "music/Celtica.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Celtica.ogg",
+      "bytes": 1651430,
+      "sha256": "d6061f86baa8e7d50eae259f743743ecb11f3ab37f38601443134a91997cdc5e",
+      "original": {
+        "bytes": 3830032,
+        "sha256": "77df565d8ca8d7c2bd7c962b35dc4be40892eae376ff9acc4cdaa8f684ef1c10"
+      },
+      "encoding": "Opus 60 kbit/s",
+      "lufs": -12.7
     },
     {
       "path": "music/The_Hellespont.ogg",
       "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/The_Hellespont.ogg",
-      "bytes": 2464754,
-      "sha256": "88341456c46a1b7446ab3fb4d7ece9aa3b71b611137c0ea9f1d5ccb60813b0e2"
+      "bytes": 1102304,
+      "sha256": "e018632250f2b456d9a31dea745e3e8dae94676ea389754e7369f6c382c82bd0",
+      "original": {
+        "bytes": 2464754,
+        "sha256": "88341456c46a1b7446ab3fb4d7ece9aa3b71b611137c0ea9f1d5ccb60813b0e2"
+      },
+      "encoding": "Opus 60 kbit/s",
+      "lufs": -17.1
+    },
+    {
+      "path": "music/Peaks_of_Atlas.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Peaks_of_Atlas.ogg",
+      "bytes": 1373735,
+      "sha256": "142edb7360092b4691e2b7ee869e4bfedd4b1d4fd03703c2bd8863840fac606e",
+      "original": {
+        "bytes": 3281507,
+        "sha256": "a71c1667f5ea916cdf73f8f80bbf7d9d12c2bed3deb266c92d6da392592f39b5"
+      },
+      "encoding": "Opus 60 kbit/s",
+      "lufs": -13.9
+    },
+    {
+      "path": "music/Honor_Bound.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Honor_Bound.ogg",
+      "bytes": 1069280,
+      "sha256": "77816acba58b302d7b9d4479651bdeb64f965adceb4f8115b5d9261614317099",
+      "original": {
+        "bytes": 3239443,
+        "sha256": "6fbaf3324cb24c6bfcdca5511ae7f32b093d8325f9818cac07c6b36dff42c434"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -16.2
+    },
+    {
+      "path": "music/Mediterranean_Waves.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Mediterranean_Waves.ogg",
+      "bytes": 1690926,
+      "sha256": "e07a18f26c26f102555dc51dbfc3dee33e905c95683e3de212877e64fb79dd7c",
+      "original": {
+        "bytes": 4891823,
+        "sha256": "778ad0d62d347004b2a579e2c188bcd998c3c61324038a03fb4903e9faa1bade"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -16.6
+    },
+    {
+      "path": "music/Elysian_Fields.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Elysian_Fields.ogg",
+      "bytes": 2401640,
+      "sha256": "3d9651ad3429779e1a06a13176e3876839bf2d429074d5d781443f35c54f3e5e",
+      "original": {
+        "bytes": 6575429,
+        "sha256": "e6103fbdbc5015ea080c13e930932ff2e9becd01bcf196e2ee761884b300c2e5"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -14.9
+    },
+    {
+      "path": "music/Waters_Edge.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Water%27s_Edge.ogg",
+      "bytes": 1239031,
+      "sha256": "74608ec54b96bae23100f1de35ff597cec5f4f02690bdddac119ce9e269faf84",
+      "original": {
+        "bytes": 3271155,
+        "sha256": "6258c5002428a8bfabe89754c41f3bff63d736d543baa704726ba5cbd8d97365"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -14.3
+    },
+    {
+      "path": "music/Sunrise.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Sunrise.ogg",
+      "bytes": 976329,
+      "sha256": "898ac8eb6c5fbb258f36ae6cd738522e960c529ba3f846176b08d804698aae78",
+      "original": {
+        "bytes": 2674467,
+        "sha256": "5487816dcde1b07cf019c43571fa26f5f264f4139185035bfd0e5ac9e6641b85"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -13.4
+    },
+    {
+      "path": "music/Cisalpine_Gaul.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Cisalpine_Gaul.ogg",
+      "bytes": 1416602,
+      "sha256": "16f6ad6609215323bfdd0871d4110b3732b341c915b1711677b8fb07a492c019",
+      "original": {
+        "bytes": 3754558,
+        "sha256": "2ed65fa9ed605dcf99fd25571d07177c6f2c1e2400efcc2c2ea75fa0d618c741"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -11.5
+    },
+    {
+      "path": "music/The_Pillars_of_Hercules.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/The_Pillars_of_Hercules.ogg",
+      "bytes": 1286999,
+      "sha256": "24ab4f33d4a2e22c3f0275e4ec13a5849bf2ab6818bb4a4dea3f67add2d4a7e6",
+      "original": {
+        "bytes": 2990892,
+        "sha256": "b072989b5d89a0dae96a1cea4089ebfb597502f88e0478faee0dfac259200593"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -16.1
+    },
+    {
+      "path": "music/Harsh_Lands_Rugged_People.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Harsh_Lands_Rugged_People.ogg",
+      "bytes": 1041343,
+      "sha256": "50c9e85d6b7838c4a42e3e43c3f4f1419a88a1d4bb1e109eb1fd4443e8116edc",
+      "original": {
+        "bytes": 2980455,
+        "sha256": "20e2de98401fa91c801e3b86d76dcbc7c54050a18006a1912ef6fe5db7e3ee1d"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -14.8
+    },
+    {
+      "path": "music/Forging_a_City-State.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Forging_a_City-State.ogg",
+      "bytes": 1434282,
+      "sha256": "065ff8d3fabf8850184a74ba5dca9d4ae2f98ff40d37739b1bf29766e18487fb",
+      "original": {
+        "bytes": 4138391,
+        "sha256": "83e749eb93c07f4ff1479fe52059e44d1e8a002e13cb717f44ad762e1f9aa477"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -13.9
+    },
+    {
+      "path": "music/An_old_Warhorse_goes_to_Pasture.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/An_old_Warhorse_goes_to_Pasture.ogg",
+      "bytes": 1438178,
+      "sha256": "25ac57ae69a1da07105a6ab70df8628d00a255e0ddf793aa260639af36e54fc8",
+      "original": {
+        "bytes": 3333339,
+        "sha256": "b09ca8d9b177fd793569741cae4062e52e888f3f6aaef6312049c69259b0b791"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -12.9
+    },
+    {
+      "path": "music/From_Every_Corner.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/From_Every_Corner.ogg",
+      "bytes": 689509,
+      "sha256": "3ceb32e4cf4cc20ccc7972d8fa63d8ece9a135129b1fd6e42b01c5aa7bce5e2f",
+      "original": {
+        "bytes": 2768442,
+        "sha256": "9037cf26b1ef28cedee1d7bda5ac6545823853ebdabc7019e94aa78cc0a083ff"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -17.4
+    },
+    {
+      "path": "music/Harvest_Moon.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Harvest_Moon.ogg",
+      "bytes": 396704,
+      "sha256": "1075d91a7783e019f02c3af0739dbd0080bc301de3fd9a0a5f31d7f56c6189e9",
+      "original": {
+        "bytes": 1533066,
+        "sha256": "54ee63b01ef02299fad6a9fc0ce045b78fcdf08ebb16482fc2ce418444ff667a"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -15.0
+    },
+    {
+      "path": "music/Expedition.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Expedition.ogg",
+      "bytes": 696141,
+      "sha256": "8479930ecc94591c873784c02840e714eb5753d1c952bd50fe711aa7f93d2455",
+      "original": {
+        "bytes": 2792697,
+        "sha256": "6d0aa31f7d0236c5b5fa4d999a38d210b0da173be3517c662b2b199e30ed866b"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -17.4
+    },
+    {
+      "path": "music/Northern_Frontier.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Northern_Frontier.ogg",
+      "bytes": 780864,
+      "sha256": "a8732326b98b570134c752b82f71523c4458f5fe323b0efa67269071b515a33c",
+      "original": {
+        "bytes": 3328656,
+        "sha256": "846340613a0cb358a989ff2923b0e0192d8a8b62b9be5cd3d431c704dfffc9d3"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -18.5
+    },
+    {
+      "path": "music/Dried_Tears.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Dried_Tears.ogg",
+      "bytes": 553063,
+      "sha256": "5473244493c687812cc28ae95f698a3f607360be1938ca4ada622d7a1f701119",
+      "original": {
+        "bytes": 1627128,
+        "sha256": "eb582af1937562437a94bbac87ef50fe08a64bd8e3380d8025c578700e8889cb"
+      },
+      "encoding": "Opus 48 kbit/s",
+      "lufs": -12.7
     },
     {
       "path": "actor/fauna/animal/cattle_01.ogg",
@@ -450,60 +678,6 @@
       "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/voice/greek/civ/civ_female_what_is_it_3.ogg",
       "bytes": 9183,
       "sha256": "a9b5d30910a805f42ee6afb13e0b088d1eb58f55274a40534059858ac6a236f6"
-    },
-    {
-      "path": "music/Cisalpine_Gaul.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Cisalpine_Gaul.ogg",
-      "bytes": 3754558,
-      "sha256": "2ed65fa9ed605dcf99fd25571d07177c6f2c1e2400efcc2c2ea75fa0d618c741"
-    },
-    {
-      "path": "music/The_Pillars_of_Hercules.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/The_Pillars_of_Hercules.ogg",
-      "bytes": 2990892,
-      "sha256": "b072989b5d89a0dae96a1cea4089ebfb597502f88e0478faee0dfac259200593"
-    },
-    {
-      "path": "music/Mediterranean_Waves.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Mediterranean_Waves.ogg",
-      "bytes": 4891823,
-      "sha256": "778ad0d62d347004b2a579e2c188bcd998c3c61324038a03fb4903e9faa1bade"
-    },
-    {
-      "path": "music/In_the_Shadow_of_Olympus.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/In_the_Shadow_of_Olympus.ogg",
-      "bytes": 4464415,
-      "sha256": "7d3d1fe055e82b78a5017e58597927c716e44eadbc3706eab5a36f5dada6462c"
-    },
-    {
-      "path": "music/Harsh_Lands_Rugged_People.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Harsh_Lands_Rugged_People.ogg",
-      "bytes": 2980455,
-      "sha256": "20e2de98401fa91c801e3b86d76dcbc7c54050a18006a1912ef6fe5db7e3ee1d"
-    },
-    {
-      "path": "music/Water's_Edge.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Water%27s_Edge.ogg",
-      "bytes": 3271155,
-      "sha256": "6258c5002428a8bfabe89754c41f3bff63d736d543baa704726ba5cbd8d97365"
-    },
-    {
-      "path": "music/Harvest_Moon.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Harvest_Moon.ogg",
-      "bytes": 1533066,
-      "sha256": "54ee63b01ef02299fad6a9fc0ce045b78fcdf08ebb16482fc2ce418444ff667a"
-    },
-    {
-      "path": "music/Dried_Tears.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Dried_Tears.ogg",
-      "bytes": 1627128,
-      "sha256": "eb582af1937562437a94bbac87ef50fe08a64bd8e3380d8025c578700e8889cb"
-    },
-    {
-      "path": "music/Forging_a_City-State.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Forging_a_City-State.ogg",
-      "bytes": 4138391,
-      "sha256": "83e749eb93c07f4ff1479fe52059e44d1e8a002e13cb717f44ad762e1f9aa477"
     }
   ]
 }

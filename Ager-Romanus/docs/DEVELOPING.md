@@ -7,15 +7,22 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 | | |
 |---|---|
 | `src/sim.js` | The rules’ front door: `createWorld`, `command`, `advance`, `saveWorld`, `stateHash` |
-| `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `hearing*.js` private disputes, `seal*.js` bargains, `walkabout.js` the forum before a vote |
+| `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `private-matters.js` when people bring their own disputes, bargains and short sales to your door, `hearing*.js`, `seal*.js` and `inquest.js` what comes of them, `walkabout.js` the forum before a vote |
 | `src/polity/shops.js`, `src/private-trade.js` | Shops of the townspeople: who opens one, where and why, and what the traders buy, make and sell with their own purse (`TRADE`) beside the town’s (`TOWN`) |
+| `src/outcome.js`, `src/prospect.js` | What an order would do, tried in copies of the town; who would vote how. Nothing is moved, and nothing told that the player cannot know |
+| `src/signs.js`, `src/outcome-ui.js`, `src/about.js`, `src/about-ui.js` | One sign for each thing that an answer can move, the words under an answer, and the card behind every answer, name, figure and measure |
+| `src/first-year.js`, `src/first-year-ui.js`, `src/spotlight.js` | The one course through the game: eleven chapters, what is lit in each step, and when it counts as done |
+| `src/traces.js`, `src/traces-ui.js` | What the player has left behind: one list for map, street, pages and the end of the year |
+| `src/surety.js`, `src/recorded.js` | How firmly a thing is known, as a disc; which people and families are on record |
+| `src/citations.js` | Passages named in brackets, “(Livy 27.10)”: pages show the text and put them behind a disc (`tuckPassages`), messages leave them out (`bare`), and the translator knows both forms |
+| `src/music-plan.js`, `src/recorded-score.js` | Which pieces belong to which town and kind of place; two players that fade into each other |
 | `src/boards/`, `src/pastimes/` | Three board games; knucklebones, flashing fingers and gladiators: rules and opponents, without a page. `table-ui.js` is the table they are played at, `play…` in `*-ui.js` runs a game and says how it ended |
 | `src/coram.js`, `src/stage/` | Scenes face to face: sets, people, bodies, light |
 | `src/scene-*.js`, `src/land*.js` | The town and its country |
 | `src/*-ui.js`, `src/main.js` | Pages, map cards, input |
 | `rust/src/` | The engines |
 | `content/constitutions/` | One record for each town: offices, bodies, who may do what, and when that changed. The schema is compiled by `tools/build-schema.mjs` |
-| `src/locales/` | Six dictionaries |
+| `src/locales/` | Six dictionaries ([how texts are said](TRANSLATIONS.md)) |
 | `tools/`, `tests/` | Builds and measurements, unit tests (`*.test.js`) and browser checks (`*.browser.mjs`) |
 
 ## Rules
@@ -32,10 +39,12 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 **The pages**
 
 * A button that cannot be pressed says why and whom to ask: `order` in `polity-ui-kit.js`, or `${shut(w, command)}` from `ask-instead.js`. Never a bare `disabled`.
+* A page speaks in sentences. Under an answer stands only what it asks (`termsOf`): money, goods, the day, a debt, who is against it. How it works, with figures, odds, faces and groups, stands on the card that opens when one points at the answer (`outcomeCard`). `order` does both by itself: a new figure needs a line in `figures` (`outcome.js`) and a sign in `signs.js`, and is then told everywhere. Signs belong on cards, on the map and at the head of a page, not in rows between the words.
+* Whatever can be asked about carries `data-about="kind:id"`, and `about.js` answers. A card may open further cards. In running text names, groups and words of the time are linked by themselves (`about-words.js`). A card that is opened in a dialog lies inside that dialog: what the dialog says of all its buttons, headings or small print must stop short of it, by a child selector or `:where(:not(.about-card *))`.
+* A step of the course points at something real (`target`) and is done when the town shows it (`done`), never by a press alone. A target in a folded part is unfolded by the course.
 * A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`).
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
-* Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`).
-
+* Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`). An office, a group or a list of names is found in either case and with its holder’s name behind it, so that “the quaestor” needs one message.
 * Nothing disappears without a word. What somebody may not do stays in its place, shut, with the reason; a slider or a list goes together with its button. `tests/nothing-vanishes.test.js` compares the pages with `tests/fixtures/controls.json`: write that list anew when something is added or taken away on purpose, and read the diff.
 
 **The picture**
@@ -44,18 +53,23 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 **Texts**
 
-* Say plainly what is known, what is guessed and what is invented. Sources are ancient authors in public-domain translations or works named in the audit.
-* Plain sentences, no scores in people’s mouths, dates that a traveller could have carried.
+* A text for the simulation may end with its passage in brackets; nothing more is needed for it to become a disc on every page.
+* What is known, guessed or invented is told by the disc (`basis(note)`, `disc(kind)`), never by a sentence on the page. The note stands in the card behind it. Sources are ancient authors in public-domain translations or works named in the audit.
+* Plain sentences that can be understood where they stand, no scores in people’s mouths, dates that a traveller could have carried.
+
+**The music**
+
+* A place asks for a kind (`street`, `house`, `forum` …), never for a piece: `sound.setMusic(scene, town)`. A new town needs its people and four pieces of its own in `TOWNS`; a new kind of place a list in `PLACES`. A piece goes on where it was left when the player comes back.
 
 ## What still makes towns alike
 
-5.3.0 went through the game for what repeats: the seed of every campaign, names, plays, streets where nobody spoke, feasts without a scene, disputes with one opening, news in one wording. The [changelog](../CHANGELOG.md) says what was done, the [period audit](../PERIOD-AUDIT.md) what it rests on.
+6.1.0 went through the game for what repeats: the seed of every campaign, names, plays, streets where nobody spoke, feasts without a scene, disputes with one opening, news in one wording. The [changelog](../CHANGELOG.md) says what was done, the [period audit](../PERIOD-AUDIT.md) what it rests on.
 
-`node tools/measure-variety.mjs` plays twelve towns for five years and counts what a town has already had in the same words, names and numbers apart. Of 100 reports that was 29 in 5.2.0 and is 16 now, of 100 stories at the desk 15 and now 6; the sentence that comes back most often does so five or six times, not ten. A text that is new to the rules should come with two or three wordings: `pick`, `turn` and `OTHERWISE` in `src/polity/voice.js` for reports and petitions, `src/polity/openings.js` for the first words of a story.
+`node tools/measure-variety.mjs` plays twelve towns for five years and counts what a town has already had in the same words, names and numbers apart. Of 100 reports that was 30 in 6.0.0 and is 16 now, of 100 stories at the desk 18 and now 4; the sentence that comes back most often does so five times, not ten. A text that is new to the rules should come with two or three wordings: `pick`, `turn` and `OTHERWISE` in `src/polity/voice.js` for reports and petitions, `src/polity/openings.js` for the first words of a story.
 
 What is left, the most worth doing first:
 
-1. **The five newest colonies speak English.** About 350 texts of Luna, Copia, Turris Libisonis, Aleria and Buthrotum have no translation, and Latin and Greek lack some 1,300 older ones. In French, Spanish, Italian and German the twelve older disputes were translated word for word and read stiffly.
+1. **The five newest colonies speak English.** Most of what is told in Luna, Copia, Turris Libisonis, Aleria and Buthrotum has no translation; [the guide to the translations](TRANSLATIONS.md) says what else is missing and which drafts read stiffly.
 2. **The stories of a single town.** There are 148 of them. Unlike the callers at your door and the common matters, they still begin with the same scene when they come back after two years. `src/polity/openings.js` takes a second beginning for each.
 3. **Voices.** What people say in the street is written, and only their calls are heard. A few dozen lines spoken in Latin, Greek and Punic by people who can would do more than another recording of a crowd.
 4. **Faces.** Everybody in the streets has one of 14 heads, and there are 22 painted portraits: six for the houses, seven for the kin, five for envoys, four for the rest.
@@ -75,6 +89,7 @@ npm run test:browser:report   # every page and scene, to the end, failures liste
 ```
 
 * A Roman date does not break in the middle: `tests/dates-fit.browser.mjs` opens every page on two phones and a desk and tells where one sticks out.
+* What a date and a road tell when they are pointed at or tapped stands in `src/date-lines.js` and `src/roman-roads.js`; `tests/under-the-pointer.browser.mjs` asks both maps and a report with a mouse and with a finger.
 * `tests/every-opening.browser.mjs` begins all openings and compares each with the rules, `tests/every-town-drawn.browser.mjs` draws them all, from above, on foot and within doors. Both must pass before a release.
 * `AGER_BROWSER_JOBS=2` runs independent browser checks together. `AGER_OFFLINE_FIXTURE=1` lets Playwright hand over the packaged page where a browser may not open files from disk.
 * `node tools/check-constitutions.mjs` goes through the towns rule by rule, `node tools/first-year-audit.mjs` plays years without a player, and `--manage`, `--answers`, `--term normal` make it play better or longer.

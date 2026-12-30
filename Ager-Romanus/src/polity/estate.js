@@ -4,7 +4,7 @@
 // season (149), the yield of a flock (150), and the working of oil (64-67). Quantities and prices are game values.
 import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
-import { HOUSE, YEAR, fit, personOf, yearNow, you } from './state.js';
+import { HOUSE, YEAR, fit, personOf, placeIn, yearNow, you } from './state.js';
 import { changeTie, feeling, owe, tie } from './people.js';
 import { SHOPS, chance, openShop, rentFor, shopAt } from './shops.js';
 import { TRADERS } from '../private-trade.js';
@@ -106,7 +106,7 @@ export const ESTATE_ORDER = {
       case 'use': { const [kind, use] = c.what.split(':'); e.uses[kind] = use; if (kind === 'flock' && use === 'let' && e.ewes) { ctx.pay(w, -e.ewes * 3); book(w, 'The flock sold', e.ewes * 3); e.ewes = 0; } ctx.report('agriculture', `Written to the steward: ${USES[kind].name.toLowerCase()}`, USES[kind].list[use][0] + '.'); break; }
       case 'press': ctx.pay(w, PRESS); e.press = true; book(w, 'A press and vats', -PRESS); ctx.report('agriculture', 'A press for the farm', 'Beam, stone, vats and jars. Say now which crop it is for.'); break;
       case 'ewes': ctx.pay(w, FLOCK); e.ewes = EWES; e.uses.flock = 'keep'; book(w, `${EWES} ewes bought`, -FLOCK); ctx.report('agriculture', 'A flock of your own', `${EWES} ewes, bought with the usual warranty that they are sound (Varro 2.2.6).`); break;
-      case 'borrow': { const { d, i } = freeField(w), coins = +c.what; ctx.pay(w, -coins); e.loans.push({ person: p.id, coins, from: w.day, due: w.day + 2 * YEAR, district: d.id, field: i }); book(w, `Borrowed from ${p.name}`, coins); ctx.report('economy', `${p.name} lends you ${tally(coins, 'coins')}`, `For two years, at ${INTEREST} in the hundred. A field in ${d.name} is pledged for it, and witnesses have seen the stones.`, 'significant'); break; }
+      case 'borrow': { const { d, i } = freeField(w), coins = +c.what; ctx.pay(w, -coins); e.loans.push({ person: p.id, coins, from: w.day, due: w.day + 2 * YEAR, district: d.id, field: i }); book(w, `Borrowed from ${p.name}`, coins); ctx.report('economy', `${p.name} lends you ${tally(coins, 'coins')}`, `For two years, at ${INTEREST} in the hundred. A field in ${placeIn(d.name)} is pledged for it, and witnesses have seen the stones.`, 'significant'); break; }
       case 'shop': {
         const plot = c.what.startsWith(PLOT) ? chance(w, c.what.slice(PLOT.length)) : null, coins = plot?.coins ?? SHOP, s = { person: p.id, trade: plot?.type ?? c.what, since: w.day, worth: coins, due: 0, tile: plot?.tile ?? null };
         if (plot) openShop(w, { type: plot.type, tile: plot.tile, stands: 'freed', person: p.id, name: p.name, rent: rentFor(w) }, () => ctx.pay(w, coins), ctx); else ctx.pay(w, SHOP);

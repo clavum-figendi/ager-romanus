@@ -179,7 +179,8 @@ function settled(w){
   return old&&s.groups.some(g=>g.cohort===c.id)&&['count','wealth','debt','inventory','food','health'].every((k,j)=>c[k]===totals[i+j]&&old[k]===totals[i+j]);
  });
 }
-function projection(w){
+/** The town as it stands once every group has its share of what the day has brought: the next order or the next day settles it for good. */
+export function projection(w){
  if(settled(w))return w;
  const p={...w,authority:clone(w.authority),cohorts:clone(w.cohorts),society:clone(w.society)};reconcile(p);authority(p);return p;
 }

@@ -21,7 +21,7 @@ const plans={
  luna:'The shore lay about two kilometres further in than today, and the harbour lies under silt. The forum, theatre and amphitheatre at the site belong to later generations. The camp here is a hypothesis.',
  copia:'The colony used part of the great Greek plan of Thurii. How much of it was inhabited in the first years is uncertain. The theatre and the baths at the site are later.',
  turris:'No building of the first colony has been identified for certain. The bridge, the baths, the aqueduct and the wall came long after. The stone towers in the country are more than a thousand years older.',
- buthrotum:'The theatre, the stoas and the sanctuary of Asclepius are older than the colony. The Roman forum, the aqueduct and the bridge came later. Where the first settlers lived is uncertain.',
+ buthrotum:'The theatre, the stoas and the sanctuary of Asclepius are older than the colony. The Roman forum and the aqueduct came later. The long bridge over the channel is dated to the colony’s first decades; here it stands from the start, in timber. Where the first settlers lived is uncertain.',
  aleria:'The wall along the south side is older than the colony. How much of it stood in 81 BCE, and what closed the other sides, is uncertain. The forum with its arcades, the two temples, the baths and the amphitheatre belong to later generations.'
 };
 export function planNote(w,painting=true){

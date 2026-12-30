@@ -309,32 +309,16 @@
       "source": "https://gitea.wildfiregames.com/0ad/0ad",
       "author": "Wildfire Games",
       "authorUrl": "https://www.wildfiregames.com/",
-      "generator": "tools/build-audio-pack.py",
+      "generator": "tools/build-score.py; tools/build-audio-pack.py",
       "license": "CC-BY-SA-3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
       "licenseFile": "docs/licenses/0ad-audio.txt",
       "acquisitionDate": "2026-11-17",
       "originalLocation": "binaries/data/mods/public/audio at 61a3b9507d974084e6badb88a0826bd89a6d5b8b",
       "manifest": "assets/audio-0ad/intake.json",
-      "modifications": "Seventeen music tracks (The Governor, Roman Ingenuity, Harvest Festival, Juno Protect You, Helen Leaves Sparta, Celtica, The Hellespont, Peaks of Atlas; since 5.3 Cisalpine Gaul, Water's Edge, The Pillars of Hercules, Harsh Lands Rugged People, Mediterranean Waves, Forging a City-State, In the Shadow of Olympus, Harvest Moon, Dried Tears), fifty-four single sounds since 5.3 (beasts, strokes of work, greetings in Latin and Greek), seven ambiences (harbour, trading, farmyard, beach, river, birdsong, wind in leaves), thunder, and four effects (forge, stone gate, ship, building collapse). The source archive and --full-media builds embed the original Ogg bytes; the default single-file build re-encodes each recording to Ogg Vorbis quality 1 and records the original SHA-256 and the transcoding in its media manifest. Playback gain, panning, scheduling and fades are applied by original program code.",
+      "modifications": "Twenty-three music tracks (The Governor, Roman Ingenuity, Harvest Festival, Juno Protect You, Helen Leaves Sparta, Celtica, The Hellespont, Peaks of Atlas, Honor Bound, Mediterranean Waves, Elysian Fields, Water's Edge, Sunrise, Cisalpine Gaul, The Pillars of Hercules, Harsh Lands Rugged People, Forging a City-State, An old Warhorse goes to Pasture, From Every Corner, Harvest Moon, Expedition, Northern Frontier, Dried Tears), encoded again as Opus at 48 to 60 kbit/s, uncut; the intake record holds the SHA-256 of each original. Seven ambiences (harbour, trading, farmyard, beach, river, birdsong, wind in leaves), thunder, four effects (forge, stone gate, ship, building collapse) and fifty-four single sounds (beasts, strokes of work, greetings in Latin and Greek) as original Ogg bytes; the default single-file build encodes these again as Ogg Vorbis quality 1 and records the SHA-256 and the transcoding in its media manifest. Playback gain, panning, scheduling and fades are applied by original program code.",
       "redistributionPermission": true,
       "attributionRequired": true
-    },
-    {
-      "id": "audio.stage-music",
-      "source": "original composition",
-      "author": "Ager Romanus contributors, AI-assisted",
-      "generator": "tools/render-stage-music.py",
-      "license": "MIT",
-      "acquisitionDate": "2026-12-29",
-      "originalLocation": "assets/stage-music; titles and SHA-256 in assets/stage-music/intake.json",
-      "modifications": "Two pieces for two reed pipes and a foot-clapper, rendered in code: Septenarii in the rhythm of the trochaic septenarius, Anapaests in anapaestic dimeters. Embedded by tools/build-audio-pack.py.",
-      "redistributionPermission": true,
-      "attributionRequired": false,
-      "aiMetadata": {
-        "method": "AI-assisted audio-program generation",
-        "historicalReview": "One player with two pipes, the scabellum and the metres are attested (Terence's production notices; Cicero, For Caelius 65). No melody of a Roman play survives; these are invented."
-      }
     },
     {
       "id": "text.historical-commentary",
@@ -415,10 +399,10 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "originalLocation": "tools/city/render_audio.py",
-      "modifications": "The Salt Road, Courts of Olive, and Lamps on the Tiber. Original written melodies and arrangements, rendered from additive and noise synthesis with room responses. Song of Seikilos: the public-domain melody of the Seikilos stele (first or second century CE), its pitches as read from the stone, played on a synthesized plucked string and reed pipe. The Hills of Etruria is an original Etrurian campaign score.",
+      "modifications": "The Salt Road, Courts of Olive, and Lamps on the Tiber. Original written melodies and arrangements, rendered from additive and noise synthesis with room responses. Song of Seikilos: the public-domain melody of the Seikilos stele (first or second century CE), its pitches as read from the stone, played on a synthesized plucked string and reed pipe. The Hills of Etruria is an original Etrurian campaign score. Seven later pieces (The Open Court, Stepping Stones, The Speaker's Step, Incense, Dice and Must, Furrow and Fallow, The Coasting Ship), one for each kind of place: original melodies for lyre, double pipe, frame drum, struck bronze and horn, rendered by the same instrument models.",
       "redistributionPermission": true,
       "attributionRequired": true,
-      "generator": "tools/city/render_audio.py; tools/city/render_regional_audio.py",
+      "generator": "tools/city/render_audio.py; tools/city/render_regional_audio.py; tools/city/render_place_audio.py",
       "licenseUrl": "https://opensource.org/license/mit",
       "acquisitionDate": "2026-12-01"
     },
@@ -461,21 +445,6 @@
       "acquisitionDate": "2026-12-07",
       "originalLocation": "src/plates.js; assets/plates/*.webp; assets/city/art/card-*.webp, scene-*.webp, seal-*.webp, inscription-stone.webp; assets/city/art/portrait-*.webp",
       "modifications": "Cut from larger sheets and paintings, cropped, scaled (plates 288x288, town views 627x627, wide scenes 720x400, seals 96x96) and encoded as WebP. Illegible lettering under one relief was painted over. Country portraits are role illustrations. Added Republican town views and wide scenes, sized to 627 × 627 and 720 × 400. Added 192 × 192 character portraits. Added plates and opening scenes for Luna, Copia (193 and 72 BCE), Turris Libisonis, Aleria and Buthrotum.",
-      "redistributionPermission": true,
-      "attributionRequired": true
-    },
-    {
-      "id": "art.feasts",
-      "source": "Photographs of the game's own towns on the days of their feasts and after a piece of news, worked into brushwork",
-      "author": "Ager Romanus contributors; imported buildings and ground textures by Wildfire Games and contributors",
-      "authorUrl": "https://www.wildfiregames.com/",
-      "generator": "tools/render-street-plates.mjs; tools/paint-town-plates.py; tools/build-city-media.mjs",
-      "license": "CC-BY-SA-3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "licenseFile": "docs/licenses/0ad-art.txt",
-      "acquisitionDate": "2026-12-29",
-      "originalLocation": "assets/city/art/scene-feast-*.webp, scene-event-*.webp",
-      "modifications": "Twenty-five scenes of src/scene-feasts.js and twenty-six of src/scene-happenings.js as they stand in seven campaigns, 720 × 400, filtered with OpenCV and encoded as WebP. No image generator had a part in them. The towns contain adapted 0 A.D. art (art.0ad-shells), so the pictures carry its licence.",
       "redistributionPermission": true,
       "attributionRequired": true
     },
@@ -699,6 +668,37 @@
       "generator": "OpenAI Sound",
       "licenseUrl": "https://opensource.org/license/mit",
       "acquisitionDate": "2026-12-28"
+    },
+    {
+      "id": "audio.stage-music",
+      "source": "original composition",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "tools/render-stage-music.py",
+      "license": "MIT",
+      "acquisitionDate": "2026-12-29",
+      "originalLocation": "assets/stage-music; titles and SHA-256 in assets/stage-music/intake.json",
+      "modifications": "Two pieces for two reed pipes and a foot-clapper, rendered in code: Septenarii in the rhythm of the trochaic septenarius, Anapaests in anapaestic dimeters. Embedded by tools/build-audio-pack.py.",
+      "redistributionPermission": true,
+      "attributionRequired": false,
+      "aiMetadata": {
+        "method": "AI-assisted audio-program generation",
+        "historicalReview": "One player with two pipes, the scabellum and the metres are attested (Terence's production notices; Cicero, For Caelius 65). No melody of a Roman play survives; these are invented."
+      }
+    },
+    {
+      "id": "art.feasts",
+      "source": "Photographs of the game's own towns on the days of their feasts and after a piece of news, worked into brushwork",
+      "author": "Ager Romanus contributors; imported buildings and ground textures by Wildfire Games and contributors",
+      "authorUrl": "https://www.wildfiregames.com/",
+      "generator": "tools/render-street-plates.mjs; tools/paint-town-plates.py; tools/build-city-media.mjs",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "licenseFile": "docs/licenses/0ad-art.txt",
+      "acquisitionDate": "2026-12-29",
+      "originalLocation": "assets/city/art/scene-feast-*.webp, scene-event-*.webp",
+      "modifications": "Twenty-five scenes of src/scene-feasts.js and twenty-six of src/scene-happenings.js as they stand in seven campaigns, 720 × 400, filtered with OpenCV and encoded as WebP. No image generator had a part in them. The towns contain adapted 0 A.D. art (art.0ad-shells), so the pictures carry its licence.",
+      "redistributionPermission": true,
+      "attributionRequired": true
     }
   ],
   "runtimeExternalAssets": [],

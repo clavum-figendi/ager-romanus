@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FERIAE} from '../src/house.js';
-import {RecordedScore} from '../src/recorded-score.js';
 import {Soundscape} from '../src/audio.js';
 import {dayRate,FestivalDiary} from '../src/quiet-town.js';
 
@@ -13,9 +12,6 @@ test('individual feast illustrations, once per campaign, with a real time rest',
  const diary=new FestivalDiary(), [a,b]=FERIAE;
  assert.ok(diary.admit(a[2],0));assert.ok(!diary.admit(b[2],4000));
  assert.ok(!diary.admit(a[2],50000));assert.ok(diary.admit(b[2],50000));
-});test('title opens on Salt and Laurel without restarting the current piece in town',()=>{
- const score=new RecordedScore({}, {},{random:()=>0});score.select('title');
- assert.equal(score.key,'salt-road');score.select('city');assert.equal(score.key,'salt-road');
 });
 test('closely spaced interface actions share a breathing interval; alerts still sound',()=>{
  const s=new Soundscape();s.ctx={currentTime:1};s.ready=()=>true;s.sample=()=>true;

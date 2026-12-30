@@ -1,5 +1,3 @@
-import { dice } from '../kernel.js';
-
 // The circumstances of the dispute belong to the opening, even if the player leaves
 // it for a later year. A citation supports the setting only. The dispute, witnesses,
 // evidence and terms of settlement are fiction. Keys are stable constitution IDs.
@@ -105,13 +103,13 @@ const shipping = /^(luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ost
 const votives = /^(luna|copia|buthrotum|aleria|cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
 export const ORIGINAL_HEARINGS = ['boundary', 'measure', 'cart', 'surety'];
 
-/** What was added in the third revision, and where each can arise. A school that asks for a fee is not older than the 230s. */
+/** What came later than the rest, and where each can arise. A school that asks for a fee is not older than the 230s. */
 const LATER = { rain: () => true, oxen: () => true, lantern: () => true, letters: (id, year) => year <= 230, trunk: id => shipping.test(id + '-'), snakes: () => true };
-export const HEARING_REVISION = 3;
 
 /** Use opening data only. Leaving a matter unanswered through a new year or
- * a change of government must never give it a different answer. */
-export function hearingList(w, revision = HEARING_REVISION) {
+ * a change of government must never give it a different answer. The order is that of the older journals; when each is brought to
+ * your door is the business of private-matters.js. */
+export function hearingList(w) {
   const id = w.constitution.id, year = w.startYearBCE;
   const rural = year > 200 ? ['flock', 'water', 'wine', 'tiles'] : ['tiles', 'wine', 'water', 'flock'];
   const first = firstHearing(w);
@@ -125,10 +123,5 @@ export function hearingList(w, revision = HEARING_REVISION) {
   for (let i = 0; i < rural.length; i++) {
     local.push(ORIGINAL_HEARINGS[(shift + i) % ORIGINAL_HEARINGS.length], rural[i]);
   }
-  const known = [...new Set(local)], later = Object.keys(LATER).filter(k => LATER[k](id, year));
-  // A campaign that began under the older list keeps its order, and hears the new matters after the old.
-  if (revision < 3) return [...known, ...later];
-  // The first two belong to the place. What follows them is drawn for each campaign.
-  const drawn = [...known.slice(2), ...later].map(k => [dice(w, 'hearing-order-' + k, 0, 1e6), k]).sort(([a, x], [b, y]) => a - b || (x < y ? -1 : 1));
-  return [...known.slice(0, 2), ...drawn.map(([, k]) => k)];
+  return [...new Set(local), ...Object.keys(LATER).filter(k => LATER[k](id, year))];
 }

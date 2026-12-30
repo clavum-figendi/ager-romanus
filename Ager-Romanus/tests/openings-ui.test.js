@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { openingList, scenarios, startCampaign } from '../tools/start-campaign.mjs';
 import { openingPicture } from '../src/openings-ui.js';
 import { RECORDS, recordFor } from '../src/polity/state.js';
-import { hearingView } from '../src/polity/hearing.js';
+import { summons } from '../src/polity/hearing.js';
+import { hearingList } from '../src/polity/local-testimony.js';
 import { sealView } from '../src/polity/seal.js';
 import { bundledContent } from '../src/bundled-content.js';
 import { TOWNS } from '../src/towns.js';
@@ -25,7 +26,7 @@ test('the chronology leads to every government and founding date, with its own o
     const w = startCampaign(scenario, { era, ...founding });
     assert.equal(w.constitution.id, id);
     assert.equal(w.startYearBCE, year);
-    assert.ok(hearingView(w)?.context, id);
+    assert.ok(summons(w, hearingList(w)[0]).parties.every(Boolean), id);
     assert.ok(sealView(w)?.title, id);
   }
   assert.deepEqual(found.sort(), Object.keys(CHARTERS).flatMap(key => yearsOf(key).map(year => `${key}-${year}`)).sort());

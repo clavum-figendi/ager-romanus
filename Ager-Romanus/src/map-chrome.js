@@ -3,6 +3,8 @@
 export const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 /** The box of something `wide` and `tall` that stands with the middle of its foot at a point. */
 export const footed = (x, y, wide, tall) => [x - wide / 2, y - tall, x + wide / 2, y];
+/** The same box to the right of all that it would lie on. It begins at the very number at which its neighbour ends: worked out from the middle, rounding could leave the two a hair one over the other for ever. */
+export function beside(box, taken) { for (let before; before = taken.find(b => overlaps(b, box));) box = [before[2], box[1], before[2] + box[2] - box[0], box[3]]; return box; }
 export const within = (box, width, height) => box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height;
 /** The earlier list where the new one says the same, so that whoever holds it need only compare the two. */
 export const unchanged = (was, now) => was.length === now.length && was.every((box, i) => box.every((v, k) => Math.abs(v - now[i][k]) < .5)) ? was : now;

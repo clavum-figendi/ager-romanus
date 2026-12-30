@@ -29,7 +29,8 @@ try {
   await page.waitForFunction(()=>document.querySelector('.it-horizon canvas').getContext('2d').getImageData(0,0,1,1).data[3]);
   await page.screenshot({path:'artifacts/lookout-phone.png'});
   assert.ok(await page.locator('.itinerary').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-  await click('.it-pact summary');
+  // What was laid open stays open when another road is looked at.
+  assert.equal(await page.locator('.itinerary .it-pact[open]').count(),1);
   await page.locator('[data-retain]:enabled').first().click();
   assert.equal(await page.evaluate(()=>__AGER__.snapshot().queue.filter(e=>e.type==='retainer').length),1);
   assert.deepEqual(errors,[]);

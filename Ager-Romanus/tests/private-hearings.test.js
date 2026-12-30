@@ -4,15 +4,21 @@ import { advance, command, exportReplay, playReplay, loadWorld, saveWorld, state
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { OPENINGS, IMAGINED, open } from '../tools/check-position.mjs';
 import { LESSONS } from '../src/lessons.js';
-import { hearingDue, hearingParts, hearingVenue, hearingView, settledHearings, HEARING_INTERVAL } from '../src/polity/hearing.js';
+import { hearingDue, hearingParts, hearingVenue, hearingView, settledHearings, summons, untoldStories, HEARING_INTERVAL } from '../src/polity/hearing.js';
 import { hearingList, ORIGINAL_HEARINGS } from '../src/polity/local-testimony.js';
 import { HEARINGS } from '../src/polity/hearing-stories.js';
 import { hearingHTML, hearingLink } from '../src/hearing-ui.js';
 import { HOUSE, personOf, purse, you } from '../src/polity/state.js';
 import { tie } from '../src/polity/people.js';
-import { book, freeParts } from '../src/polity/desk.js';
+import { book, freeParts, open as onDesk, openCases, view } from '../src/polity/desk.js';
 
 const start = (id, seed = 240) => open(OPENINGS.find(o => o.id === id), seed);
+const atDoor = w => openCases(w).find(c => c.kind === 'two-stories');
+const answer = (w, option, c = atDoor(w)) => command(w, { type: 'polity.case', case: c.id, way: 'decide', option, person: '' });
+/** The next dispute of the town, brought to the door today whatever the season. */
+function bring(w, story = untoldStories(w)[0]) { const { parties: [a, b] } = summons(w, story); return onDesk(w, 'two-stories', { story, man: a.id, other: b.id }, { report() {} }); }
+/** The next one that comes by itself; everybody else who comes meanwhile is left waiting. */
+function next(w, within = 400) { for (let d = 0; d < within && !atDoor(w); d++) advance(w, 1); assert.ok(atDoor(w), `somebody comes within ${within} days`); return atDoor(w); }
 const choice = (w, id) => hearingView(w).choices.find(a => a.id === id);
 function act(w, id) {
   const ch = choice(w, id);
@@ -25,32 +31,37 @@ function act(w, id) {
   assert.equal(parts - freeParts(w), ch.parts);
 }
 
-test('every governed opening offers a local private hearing, even without public office', () => {
+test('every governed opening has a dispute of its own, which is brought to the door', () => {
   const settings = new Set(), kinds = new Set(), available = new Set();
   for (const o of [...OPENINGS, ...IMAGINED]) {
-    const w = open(o), h = hearingView(w);
-    assert.ok(h?.context && h.source && h.speaker, o.id);
-    assert.equal(h.stage, 'witness');
-    assert.equal(h.venue, hearingVenue(w));
-    assert.ok(h.venueLabel && h.art.length === 3);
-    const list = hearingList(w);
+    const w = open(o), list = hearingList(w), first = summons(w, list[0]);
+    assert.equal(hearingView(w), null, 'nobody is heard who has not come');
+    assert.ok(first.source && first.place && first.text.includes(first.parties[0].name) && first.text.includes(first.parties[1].name), o.id);
+    assert.notEqual(first.parties[0].id, first.parties[1].id);
+    if (!w.constitution.id.endsWith('greek')) assert.ok(!first.parties[0].name.split(' ').some(x => first.parties[1].name.split(' ').includes(x)), 'two of one name are not told apart');
     assert.ok(list.length >= 8);
-    assert.equal(h.total, list.length);
     assert.equal(new Set(list).size, list.length);
     assert.equal(list.includes('tithe'), ['agyrium-73', 'generated-greek'].includes(w.constitution.id));
     if (w.constitution.id.startsWith('ostia-')) assert.ok(list.includes('cargo'));
     if (w.constitution.id.startsWith('alba-')) assert.ok(!list.includes('cargo'));
     for (const kind of list) available.add(kind);
     assert.equal(w.constitution.hearings, undefined, 'reading is free');
+    kinds.add(list[0]);
+    const c = bring(w), chest = w.treasury, parts = freeParts(w);
+    assert.equal(view(w, c).title, HEARINGS[list[0]].title);
+    assert.deepEqual(view(w, c).options.map(x => x.id), ['first', 'second', 'brief', 'away']);
+    assert.equal(answer(w, 'brief').ok, true);
+    const h = hearingView(w);
+    assert.equal(h.stage, 'inquiry');
+    assert.equal(h.venue, hearingVenue(w));
+    assert.equal(h.total, list.length);
+    assert.ok(h.context && h.venueLabel && h.art.length === 3);
     settings.add(h.context);
-    kinds.add(h.kind);
-    const chest = w.treasury;
-    act(w, 'brief');
     act(w, 'enough');
     act(w, 'right');
     assert.equal(hearingDue(w), 8);
     assert.equal(w.treasury, chest);
-    assert.equal(freeParts(w), 3);
+    assert.equal(freeParts(w), parts - 2, 'an answer at the door and the ruling');
   }
   assert.equal(settings.size, OPENINGS.length + IMAGINED.length);
   assert.deepEqual(kinds, new Set(ORIGINAL_HEARINGS));
@@ -59,18 +70,18 @@ test('every governed opening offers a local private hearing, even without public
   assert.equal(hearingView(startCampaign('tarraco-218', { constitution: false })), null);
 });
 
-test('each case can be heard once, a late answer waits, and the next hearing opens a month later', () => {
-  const w = start('agyrium-73'), kinds = new Set();
-  const total = hearingView(w).total;
+test('each case can be heard once, whatever the order in which they come, and a late answer waits', () => {
+  const w = start('agyrium-73'), kinds = new Set(), total = hearingList(w).length;
   for (let n = 1; n <= total; n++) {
-    const h = hearingView(w);
-    assert.equal(h.number, n); for (const html of [hearingLink(w, h), hearingHTML(w, h)]) assert.match(html, /Private hearing · [IVX]+ (\/|of) [IVX]+</, 'numbered to the last');
-    assert.ok(!kinds.has(h.kind));
-    kinds.add(h.kind);
-    const stale = h.choices[0].command;
-    const witness = personOf(w, h.speaker), before = tie(witness, HOUSE), parts = freeParts(w);
-    act(w, 'first');
+    const c = next(w, 1200), { story, man } = c.data;
+    assert.ok(!kinds.has(story));
+    kinds.add(story);
+    const witness = personOf(w, man), before = tie(witness, HOUSE), parts = freeParts(w);
+    assert.equal(answer(w, 'first').ok, true);
     assert.ok(tie(witness, HOUSE) > before);
+    const h = hearingView(w);
+    assert.equal(h.kind, story);
+    assert.equal(h.number, n); for (const html of [hearingLink(w, h), hearingHTML(w, h)]) assert.match(html, /Private hearing · [IVX]+ (\/|of) [IVX]+</, 'numbered to the last');
     act(w, 'inspect');
     assert.equal(freeParts(w), parts - 2);
     assert.equal(hearingView(w).clues.length, 2);
@@ -88,12 +99,11 @@ test('each case can be heard once, a late answer waits, and the next hearing ope
     assert.equal(settledHearings(w).length, n);
     assert.equal(settledHearings(w).at(-1).title, h.title);
     assert.equal(hearingDue(w), null);
-    advance(w, 29);
-    assert.equal(hearingView(w).stage, 'end');
-    advance(w, 1);
-    assert.equal(command(w, stale).ok, false);
+    assert.equal(hearingView(w).stage, 'end'); assert.doesNotMatch(hearingHTML(w, hearingView(w)), /undefined/);
   }
-  assert.equal(hearingView(w).stage, 'end'); assert.doesNotMatch(hearingHTML(w, hearingView(w)), /undefined/);
+  advance(w, HEARING_INTERVAL);
+  assert.equal(hearingView(w), null, 'what is over goes from the desk after a month');
+  assert.deepEqual(untoldStories(w), []);
   assert.equal(validateWorld(w), true);
   assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
 });
@@ -104,10 +114,11 @@ test('inspect and trust the evidence, or buy peace with your own money. Both clo
   assert.equal(command(w, { type: 'polity.hearing', kind: 'cart', act: 'split' }).ok, false);
   assert.equal(command(w, { type: 'polity.hearing', kind: 'cart', act: 'first', fee: -2 }).ok, false);
   assert.equal(stateHash(w), before);
-  const cash = purse(w).wealth, chest = w.treasury;
-  act(w, 'second');
+  const s = HEARINGS[next(w).data.story], cash = purse(w).wealth, chest = w.treasury, met = w.day;
+  assert.equal(s, HEARINGS.cart, 'the first belongs to the opening');
+  assert.equal(answer(w, 'second').ok, true);
   act(w, 'hire');
-  const s = HEARINGS.cart, h = hearingView(w);
+  const h = hearingView(w);
   assert.equal(purse(w).wealth, cash - 12);
   const correct = s.report.indexOf(h.clues[1].text);
   assert.notEqual(correct, -1);
@@ -117,6 +128,7 @@ test('inspect and trust the evidence, or buy peace with your own money. Both clo
   act(split, 'split');
   assert.equal(purse(split).wealth, cash - 12 - s.cost);
   assert.equal(split.treasury, chest);
+  assert.equal(hearingDue(split), met + 8);
   advance(split, 8);
   act(split, 'benefit');
   assert.equal(validateWorld(split), true);
@@ -138,11 +150,9 @@ test('inspect and trust the evidence, or buy peace with your own money. Both clo
 
 test('a busy day, an empty purse, a journey and malformed records do not permit orders', () => {
   const w = start('narbo-45');
-  book(w, you(w), w.day, 4, 'polity.inspect');
-  const ch = choice(w, 'first');
-  assert.equal(ch.reason, command(w, ch.command).message);
-  assert.equal(w.constitution.hearings, undefined);
-  act(w, 'brief');
+  bring(w);
+  assert.equal(answer(w, 'brief').ok, true);
+  book(w, you(w), w.day, 3, 'polity.inspect');
   assert.equal(command(w, choice(w, 'hire').command).code, 'NO_TIME');
   const tomorrow = structuredClone(w);
   act(tomorrow, 'enough');
@@ -172,18 +182,12 @@ test('a busy day, an empty purse, a journey and malformed records do not permit 
 
 test('an agreement needs the right witness and a part of the day, then follows the local date', () => {
   const w = start('agyrium-73');
-  act(w, 'brief');
-  act(w, 'enough');
-  act(w, 'right');
-  advance(w, 8);
-  act(w, 'release');
-  advance(w, HEARING_INTERVAL);
+  while (next(w).data.story !== 'tithe') { assert.equal(answer(w, 'away').ok, true); assert.equal(hearingView(w), null); }
+  const cash = purse(w).wealth;
+  assert.equal(answer(w, 'first').ok, true);
   const h = hearingView(w);
-  assert.equal(h.kind, 'tithe');
   assert.equal(h.venue, 'granary');
   assert.equal(h.delay, 7);
-  const cash = purse(w).wealth;
-  act(w, 'first');
   const other = structuredClone(w);
   act(other, 'inspect');
   assert.equal(choice(other, 'accord'), undefined);
@@ -207,16 +211,13 @@ test('an agreement needs the right witness and a part of the day, then follows t
   assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
 });
 
-test('legacy orders preserve the original calendar and order and saves can take up the new cases', () => {
+test('orders of older versions keep their calendar and their order, and an old save goes on with those at the door', () => {
   let w = start('tarraco-218');
+  const old = (kind, act, more = {}) => { const result = command(w, { type: 'polity.hearing', kind, act, ...more }); assert.equal(result.ok, true, result.message); };
   for (const kind of ['cart', 'surety', 'boundary', 'measure']) {
-    assert.equal(hearingView(w).kind, kind, 'the previous announcement is honoured');
-    const old = act => {
-      const result = command(w, { type: 'polity.hearing', kind, act });
-      assert.equal(result.ok, true, result.message);
-    };
     const before = freeParts(w);
-    old('brief');
+    assert.equal(command(w, { type: 'polity.hearing', kind: 'cloaks', act: 'brief' }).ok, false, 'one after another');
+    old(kind, 'brief');
     if (kind === 'surety') {
       const resumed = loadWorld(saveWorld(w));
       act(resumed, 'inspect');
@@ -225,46 +226,43 @@ test('legacy orders preserve the original calendar and order and saves can take 
       assert.equal(freeParts(resumed), before - 2);
       assert.equal(stateHash(playReplay(exportReplay(resumed))), stateHash(resumed));
     }
-    old('hire');
-    old('right');
+    old(kind, 'hire');
+    old(kind, 'right');
     assert.equal(freeParts(w), before);
     assert.equal(w.constitution.hearings.at(-1).revision, undefined);
     advance(w, 8);
-    old('release');
+    old(kind, 'release');
     advance(w, HEARING_INTERVAL);
   }
-  assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
-  w = loadWorld(saveWorld(w));
-  assert.equal(hearingView(w).kind, 'cloaks');
-  act(w, 'brief');
+  old('cloaks', 'brief', { revision: 2 });
   act(w, 'inspect');
   act(w, 'accord');
   assert.equal(hearingDue(w), w.day + 12);
+  advance(w, 12);
+  act(w, 'release');
+  assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
+  w = loadWorld(saveWorld(w));
+  const { story } = next(w).data;
+  assert.ok(!['cart', 'surety', 'boundary', 'measure', 'cloaks'].includes(story), 'nobody comes twice');
+  assert.equal(answer(w, 'second').ok, true);
+  assert.equal(w.constitution.hearings.at(-1).revision, 3);
   assert.ok(validateWorld(w));
   assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
 });
 
-test('each campaign draws its own order after the two matters of the place; an older one keeps the order in which it began', () => {
+test('two campaigns of one town hear its disputes in different orders; the newer ones come after the rest in an old journal', () => {
   const orders = new Set();
-  for (let seed = 240; seed < 246; seed++) {
-    const w = start('cosa-218', seed), list = hearingList(w), old = hearingList(w, 2);
-    assert.deepEqual(list.slice(0, 2), old.slice(0, 2)); assert.deepEqual([...list].sort(), [...old].sort());
-    orders.add(list.join());
+  for (let seed = 240; seed < 244; seed++) {
+    const w = start('cosa-218', seed), told = [];
+    for (let n = 0; n < 5; n++) { told.push(next(w, 1200).data.story); assert.equal(answer(w, 'away').ok, true); }
+    assert.equal(told[0], hearingList(w)[0], 'the first belongs to the place'); assert.equal(new Set(told).size, told.length); orders.add(told.join());
   }
-  assert.ok(orders.size > 4);
-  const w = start('cosa-218'), old = hearingList(w, 2);
-  for (const kind of old.slice(0, 4)) {
-    for (const act of ['brief', 'enough', 'split']) { purse(w).wealth += 100; while (!freeParts(w)) advance(w, 1); const x = command(w, { type: 'polity.hearing', kind, act, revision: 2 }); assert.equal(x.ok, true, `${kind} ${act} ${x.message}`); }
-    advance(w, HEARINGS[kind].delay ?? 8); while (!freeParts(w)) advance(w, 1);
-    assert.equal(command(w, { type: 'polity.hearing', kind, act: 'release', revision: 3 }).ok, false);
-    assert.equal(command(w, { type: 'polity.hearing', kind, act: 'release', revision: 2 }).ok, true); advance(w, HEARING_INTERVAL);
-  }
-  assert.equal(validateWorld(w), true); assert.equal(hearingView(w).kind, old[4]); assert.equal(choice(w, 'brief').command.revision, 2);
-  assert.ok(!old.slice(0, -6).some(k => ['rain', 'oxen', 'lantern', 'snakes'].includes(k)), 'the new matters come after the old');
+  assert.equal(orders.size, 4);
+  assert.deepEqual(hearingList(start('cosa-218')).slice(-5), ['rain', 'oxen', 'lantern', 'letters', 'snakes'], 'no trunk comes ashore in a town without a port');
 });
 test('a matter reaches you in one of two ways, and each has an end of its own', () => {
   const told = new Set(), ends = Object.values(HEARINGS).flatMap(s => s.after);
-  for (let seed = 240; seed < 260; seed++) told.add(hearingView(start('cosa-218', seed)).text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+( [A-Z][a-z]+)?\b/g, 'N'));
+  for (let seed = 240; seed < 260; seed++) { const w = start('cosa-218', seed); told.add(summons(w, hearingList(w)[0]).text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+( [A-Z][a-z]+)?\b/g, 'N')); }
   assert.equal(told.size, 2); assert.equal(new Set(ends).size, ends.length); assert.equal(ends.length, 3 * Object.keys(HEARINGS).length);
   for (const [kind, s] of Object.entries(HEARINGS)) for (const list of [s.terms, s.result, s.after]) assert.equal(list.length, 3, kind);
   assert.ok(!hearingList(start('alba-303')).includes('letters'), 'no school asked for a fee yet'); assert.ok(hearingList(start('cosa-218')).includes('trunk') === hearingList(start('cosa-218')).includes('cargo'));

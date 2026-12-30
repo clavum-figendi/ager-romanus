@@ -1,7 +1,7 @@
 // The men who go to war have names and farms. When a contingent leaves, a handful of its men are remembered: where they
 // come from, who asked to be excused, who writes, who does not come back. The rest are a number, as they are in Livy.
 import { listed, roll } from '../kernel.js';
-import { fit } from './state.js';
+import { fit, placeIn } from './state.js';
 import { localName } from './people.js';
 
 const NAMED = 8;
@@ -19,7 +19,7 @@ const risk = w => (w.living?.war ? 9 : 3) + (w.constitution.service < 40 ? 2 : 0
 function news(w, ctx) {
   const m = w.constitution.muster, dead = m.named.filter(s => s.state === 'serving' && roll(w, 'soldier-death', w.day * 16 + m.named.indexOf(s), 100) < risk(w)); if (!dead.length) return;
   for (const s of dead) { s.state = 'dead'; if (s.from >= 0) w.country[s.from].mood = fit(w.country[s.from].mood - 2, 0, 100); }
-  const s = dead[0], place = s.from < 0 ? 'the town' : w.country[s.from].name; m.lost += dead.length;
+  const s = dead[0], place = s.from < 0 ? 'the town' : placeIn(w.country[s.from].name); m.lost += dead.length;
   ctx.report('politics', `${s.name} is dead`, `The letter came with a mule-driver. ${s.name}, from ${place}, ${roll(w, 'soldier-how', w.day, 2) ? 'died of a fever in camp' : 'fell in a fight that has no name'}.${dead.length > 1 ? ` So did ${dead.slice(1).map(x => x.name).join(' and ')}.` : ''} His mother has asked who has his cloak.`, 'significant');
   if (s.from >= 0) ctx.open('empty-farm', { soldier: s.name, district: s.from });
 }

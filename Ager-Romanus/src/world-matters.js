@@ -13,7 +13,7 @@ import { sealView } from './polity/seal.js';
 import { inDays } from './polity-ui-kit.js';
 import { nextPoll, yourCandidate } from './polity/government.js';
 import { inTown, personOf, titleIn, you } from './polity/state.js';
-import { footed, overlaps, within } from './map-chrome.js';
+import { beside, footed, overlaps, within } from './map-chrome.js';
 
 /** How many matters of the desk are shown at once, and how near a vote must be to walk the forum for it, in days. */
 const MOST = 9, CANVASS = 150;
@@ -28,7 +28,8 @@ export function onTheMap(w) {
     const v = view(w, c); return v ? [{ id: c.id, at: c, title: v.title, place: v.place ?? c.place, due: c.due, person: people(w, c)[0], icon: c.kind === 'petition' ? 'petition' : 'council', mine: isYours(w, c), grave: !!v.grave }] : [];
   });
   const h = hearingView(w); if (h && !['wait', 'end'].includes(h.stage)) marks.push({ id: 'private-hearing', at: { id: 'private-hearing', where: h.venue ?? 'own' }, title: h.title, place: h.venueLabel ?? h.place, due: h.due, person: h.parties[0], icon: 'domus', mine: true, action: 'private-hearing' });
-  const s = sealView(w); if (s?.phase === 'offer') marks.push({ id: 'under-seal', at: { id: 'under-seal', where: 'market' }, title: s.title, place: s.place, due: s.due, person: s.person && personOf(w, s.person), icon: 'amphora', mine: true, action: 'under-seal' });
+  // While the broker stands at your door he is not at the market as well.
+  const s = all.some(c => c.kind === 'sealed-lot') ? null : sealView(w); if (s?.phase === 'offer') marks.push({ id: 'under-seal', at: { id: 'under-seal', where: 'market' }, title: s.title, place: s.place, due: s.due, person: s.person && personOf(w, s.person), icon: 'amphora', mine: true, action: 'under-seal' });
   // Before a vote the forum itself is waiting for you.
   const poll = voteAhead(w); if (poll && w.constitution.walked <= w.day && yourCandidate(w, poll.office) && inTown(w, you(w))) marks.push({ id: 'walk', at: { id: 'walk', where: 'forum' }, title: 'Walk the forum', place: `The vote for ${titleIn(w, poll.office)}`, due: poll.day, person: null, icon: 'laurel', mine: true, action: 'walk-forum' });
   return marks;
@@ -61,10 +62,8 @@ export class WorldMatters {
     const on = show && this.marks.length > 0; if (this.layer.hidden === on) this.layer.hidden = !on; if (!on) { this.boxes = NONE; this.seen = ''; return; } if (seen === this.seen && bars === this.bars) return; this.seen = seen; this.bars = bars;
     const r = this.tools.renderer, lift = Math.min(70, 260 / r.span), boxes = [];
     for (const m of this.marks) {
-      const p = r.screenForPoint(m.x, m.z); let box = p && footed(p.x, p.y - lift, WIDE, TALL), before;
-      // Whoever would stand in front of another stands beside him: at his very edge. Worked out from its middle, a box can fall short of
-      // that edge by a hair and never get clear of it.
-      if (box) while (before = boxes.find(b => overlaps(b, box))) box = [before[2], box[1], before[2] + WIDE, box[3]];
+      // Whoever would stand in front of another stands beside him.
+      const p = r.screenForPoint(m.x, m.z), box = p && beside(footed(p.x, p.y - lift, WIDE, TALL), boxes);
       const hide = !box || p.z > 1 || m.id === this.now || !within(box, r.width, r.height) || bars.some(b => overlaps(b, box)); if (m.el.hidden !== hide) m.el.hidden = hide; if (hide) continue;
       const x = box[0] + WIDE / 2; boxes.push(box); m.el.classList.toggle('leftward', x > r.width - LINE);
       m.el.style.transform = `translate(${x.toFixed(1)}px,${box[3].toFixed(1)}px) translate(-50%,-100%)`;

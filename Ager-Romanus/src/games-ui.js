@@ -12,11 +12,12 @@ import { ico } from './icons.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { keyedRandom } from './kernel.js';
 import { getBuildings } from './content.js';
+import { disc, tuckPassages } from './surety.js';
 
 const year = w => w.startYearBCE - Math.floor(w.day / 360), signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
 const PACE = { easy: .955, normal: .985, hard: 1.015 };
 const COLOURS = [['White', '#efe8d6'], ['Red', '#c4442f'], ['Ochre', '#d8a13d'], ['Umber', '#8a6a55']];
-const SOURCE = `<details class="stage-source"><summary>What this rests on</summary><p>The charter of Urso, a colony of 44 BCE, tells each of its two magistrates to give a show for Jupiter, Juno and Minerva, to spend at least 2,000 sesterces of his own on it, and not to take more than 2,000 from the town (chapter 70). It names the circus and the forum as places for games (71) and keeps seats for the town council (125–127). Livy dates the starting stalls at Rome to 329 BCE (8.20) and the eggs that count the circuits to 174 (41.27). White and red are the oldest colours (Tertullian, <i>On the Shows</i> 9).</p><p>One coin here stands for ten sesterces. That every town had this duty, two centuries early in some, and what it does to a vote, are rules of this game. The course outside the walls is a reconstruction.</p></details>`;
+const SOURCE = disc('partly', `<p>The charter of Urso, a colony of 44 BCE, tells each of its two magistrates to give a show for Jupiter, Juno and Minerva, to spend at least 2,000 sesterces of his own on it, and not to take more than 2,000 from the town (chapter 70). It names the circus and the forum as places for games (71) and keeps seats for the town council (125–127). Livy dates the starting stalls at Rome to 329 BCE (8.20) and the eggs that count the circuits to 174 (41.27). White and red are the oldest colours (Tertullian, <i>On the Shows</i> 9).</p><p>One coin here stands for ten sesterces. That every town had this duty, two centuries early in some, and what it does to a vote, are rules of this game. The course outside the walls is a reconstruction.</p>`);
 
 /** The line on the goals card, and the state of the duty. */
 export function gamesLink(w) {
@@ -48,7 +49,7 @@ export function showGames(w, { issue, settings, sound, onDone, host = null }) {
       <legend>The distance</legend><div class="colours">${[[3, 'Three circuits'], [7, 'Seven, as at Rome']].map(([l, t]) => `<label class="colour"><input type="radio" name="laps" value="${l}" ${l === race.laps ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset></div>` : ''}
      <p class="worth">${[['Households', q.people], ['Council', q.council], ['Priests', q.gods]].map(([t, v]) => `<span>${t} <b>${signed(v)}</b></span>`).join('')}${c.show === 'circus' ? '<span>A win <b>+4</b> households</span>' : ''}</p>
      ${why ? `<p class="refusal" role="alert">${e(why)}</p>` : ''}
-     <div class="stage-choices">${c.show === 'circus' ? `<button class="cta" data-go="ride" ${why ? `disabled title="${e(why)}"` : ''}>${ico('quadriga', 24)} Take the reins</button><button data-go="watch" ${why ? `disabled title="${e(why)}"` : ''}>${ico('sella', 22)} Preside from the tribunal</button>` : `<button class="cta" data-go="play" ${why ? `disabled title="${e(why)}"` : ''}>${ico('festival', 24)} Give the play</button>`}</div>${SOURCE}`;
+     <div class="stage-choices">${c.show === 'circus' ? `<button class="cta" data-go="ride" ${why ? `disabled title="${e(why)}"` : ''}>${ico('quadriga', 24)} Take the reins</button><button data-go="watch" ${why ? `disabled title="${e(why)}"` : ''}>${ico('sella', 22)} Preside from the tribunal</button>` : `<button class="cta" data-go="play" ${why ? `disabled title="${e(why)}"` : ''}>${ico('festival', 24)} Give the play</button>`}</div>${SOURCE}`; tuckPassages(d);
   };
   d.addEventListener('change', ({ target: t }) => {
     if (t.name === 'show') { c.show = t.value; c.purse = Math.min(c.purse, 2); choose(c.show); } else if (t.name === 'play') c.play = t.value; else if (t.name === 'purse') c.purse = +t.value; else if (t.name === 'grant' || t.name === 'bread') c[t.name] = t.checked; else if (t.name === 'team') race.team = t.value; else race[t.name] = +t.value;
@@ -72,7 +73,7 @@ function afterPlay({ play, turn, aimed }, onDone) {
   const d = stagePlan('played'), [heading, story] = TURNS[turn];
   d.innerHTML = `<img class="played-art" src="${POSTERS[play.kind]}" alt=""><p class="stage-kicker"><span translate="no">${e(play.genre)}</span> · <span>${e(play.english)}</span></p><h2>${e(heading)}</h2>
    <p>${e(story.replace('{who}', aimed))}</p><p class="fine">${e(play.note)}</p>
-   <div class="stage-choices"><button class="cta" data-x>${ico('laurel', 22)} Thank the players</button></div>`;
+   <div class="stage-choices"><button class="cta" data-x>${ico('laurel', 22)} Thank the players</button></div>`; tuckPassages(d);
   d.addEventListener('click', ev => { if (ev.target.closest('[data-x]')) d.close(); });
   d.addEventListener('close', () => onDone?.());
   d.showModal();
@@ -85,7 +86,7 @@ export function showFreePlay({ settings, sound, back }) {
     <img class="played-art" src="${POSTERS[chosen.kind]}" alt=""><p class="lead">Real plays, with a line or two of each in its own words. How the afternoon goes is up to the benches.</p>
     ${[['Comedies', 'comedy'], ['Tragedies', 'tragedy']].map(([title, kind]) => `<fieldset class="bill"><legend>${title}</legend><div class="colours">${REPERTOIRE.filter(p => p.kind === kind).map(p => `<label class="chip"><input type="radio" name="play" value="${p.id}" ${p === chosen ? 'checked' : ''}><span>${e(p.english)}<small>${e(p.author)} · ${e(p.when)}</small></span></label>`).join('')}</div></fieldset>`).join('')}
     <p class="fine"><b${chosen.greek ? ' lang="grc"' : ' lang="la"'} translate="no">${e(chosen.title)}</b> · <span>${e(chosen.note)}</span></p>
-    <div class="stage-choices"><button class="cta" data-go>${ico('festival', 24)} Take a seat</button><button data-back>Other pastimes</button></div>`;
+    <div class="stage-choices"><button class="cta" data-go>${ico('festival', 24)} Take a seat</button><button data-back>Other pastimes</button></div>`; tuckPassages(d);
   };
   d.addEventListener('change', ({ target: t }) => { chosen = playOf(t.value); const top = d.scrollTop, lists = [...d.querySelectorAll('.colours')].map(x => x.scrollTop); paint(); d.scrollTop = top; d.querySelectorAll('.colours').forEach((x, i) => { x.scrollTop = lists[i]; }); d.querySelector(`[value="${chosen.id}"]`).focus({ preventScroll: true }); });
   d.addEventListener('click', async ev => {
@@ -103,7 +104,7 @@ export function showFreeRace({ settings, sound, back }) {
   let level = 'normal';
   const paint = () => {
     d.innerHTML = `<header><div><p class="stage-kicker">Ludi circenses</p><h2>A day at the races</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header>
-    <img class="played-art" src="${POSTERS.circus}" alt=""><p class="lead">Four teams, a bank of earth, three posts at either end. No town to govern: only the next turn.</p>
+    <img class="played-art" src="${POSTERS.circus}" alt=""><p class="lead">Four teams race round a bank of earth with three posts at either end.</p>
     <div class="stable"><fieldset><legend>Your horses</legend>${teamCards(race.team)}</fieldset><fieldset><legend>Your colour</legend><div class="colours">${COLOURS.map(([name, hue], i) => `<label class="colour"><input type="radio" name="colour" value="${i}" ${i === race.colour ? 'checked' : ''}><span style="--hue:${hue}">${name}</span></label>`).join('')}</div>
     <legend>The distance</legend><div class="colours">${[[3, 'Three circuits'], [7, 'Seven, as at Rome']].map(([l, t]) => `<label class="colour"><input type="radio" name="laps" value="${l}" ${l === race.laps ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
     <legend>The other drivers</legend><div class="colours">${[['easy', 'Town boys'], ['normal', 'Hired men'], ['hard', 'Men from Rome']].map(([l, t]) => `<label class="colour"><input type="radio" name="level" value="${l}" ${l === level ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset></div>

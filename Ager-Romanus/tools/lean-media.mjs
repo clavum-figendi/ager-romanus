@@ -4,6 +4,7 @@
 // the manifest embedded in the build records each source sha256 and the transcoding applied.
 import {TOWN_RECORDINGS} from '../src/town-recordings.js';
 import {MUSIC} from '../src/city-sounds.js';
+import {AUDIO_PACK} from '../src/audio-pack-data.js';
 import {build} from 'esbuild';
 import {pack} from './compact-blocks.mjs';
 import {sharedJson} from './shared-json.mjs';
@@ -15,7 +16,7 @@ import {tmpdir} from 'node:os';
 import {deflateRawSync} from 'node:zlib';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
-export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|street-media|street-pack-data|country-music|plates|colony-relief|landforms)\.js$/;
+export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|street-media|street-pack-data|stage-music|plates|colony-relief|landforms)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
  'audio/ogg':{mime:'audio/ogg',ext:'ogg',args:['-c:a','libvorbis','-q:a','1'],settings:'ffmpeg libvorbis -q:a 1'},
  'image/png':{mime:'image/webp',ext:'webp',args:['-c:v','libwebp','-quality','90','-compression_level','6'],settings:'ffmpeg libwebp -quality 90'}
@@ -38,7 +39,13 @@ const RUNTIME=fileURLToPath(new URL('./offline-media.mjs',import.meta.url));
 const ILLUSTRATIONS=/[\\/](?:inspection-art|itinerary-art|lamps|market-art|material-images|reapers|signal-art|sky-art|stage-plates|water-art|wayfarers)\.js$/;
 // The beds of the towns, the music of a situation and the close-ups are a quarter of the single file. They lie beside it in
 // a file of their own, fetched when the first of them is to be heard; without that file the older sounds go on alone.
-const APART=/^ar-(?:town|score|detail|land)-/;
+const APART=/^ar-(?:town|score|detail)-/;
+// The same holds for the later music. These pieces stay in the page, so that it has a score without the other file.
+const KEPT=new Set(['governor','ingenuity','harvest','juno','helen','celtica','hellespont','atlas','salt-road','olive-courts','lamps-on-the-tiber','seikilos','seikilos-sung','seikilos-midi','delphic-hymn','carnyx','alba-longa','etruscan-hills','mountain-idyll']);
+const LATER=new Set(MUSIC.filter(key=>!KEPT.has(key)).map(key=>AUDIO_PACK[key]?.path??key));
+/** What a recording is called: its key, or in the pack, where every key is `url`, the path of its file. */
+const nameOf=(text,f)=>{if(f.key!=='url')return f.key;const at=text.lastIndexOf('"path":"',f.start)+8;return text.slice(at,text.indexOf('"',at));};
+const goesBeside=name=>APART.test(name)||LATER.has(name);
 /** The file beside the single page: every recording kept apart, by its id. */
 export const soundsBeside=apart=>`globalThis.agerSounds={${[...apart.values()].sort((a,b)=>a.id<b.id?-1:1).map(m=>`"${m.id}":"data:${m.mime};base64,${m.base64}"`).join(',\n')}};\n`;
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -94,7 +101,8 @@ export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'
   return out;
  }
  async function encode(mime,base64,alreadyEncoded){
-  const bytes=Buffer.from(base64,'base64'),source=sha(bytes),profile=!alreadyEncoded&&canTranscode&&LEAN_PROFILE[mime];
+  // Music in Opus is as small as it may be: encoding it a second time would only cost quality.
+  const bytes=Buffer.from(base64,'base64'),source=sha(bytes),profile=!alreadyEncoded&&canTranscode&&!bytes.subarray(0,64).includes('OpusHead')&&LEAN_PROFILE[mime];
   const out=profile&&await transcode(bytes,profile,source),lean=out&&out.length<bytes.length;
   return {id:source.slice(0,16),source,sourceBytes:bytes.length,...(lean?{mime:profile.mime,base64:out.toString('base64'),bytes:out.length,settings:profile.settings}:{mime,base64,bytes:bytes.length,settings:'original'})};
  }
@@ -142,7 +150,7 @@ export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'
    const encoded=await Promise.all(found.map(f=>encode(f.mime,f.base64,path.endsWith('field-recordings.js'))));
    const origin=path.slice(root.length+1).replaceAll('\\','/'),parts=external?[]:['import {media as __agerMedia,apart as __agerApart} from "ager:media";'];let last=0;
    found.forEach((f,i)=>{
-    const m=encoded[i],aside=!external&&APART.test(f.key),kept=aside?apart:media;if(!kept.has(m.id))kept.set(m.id,{...m,uses:[]});kept.get(m.id).uses.push(`${origin}#${f.key}`);
+    const m=encoded[i],aside=!external&&goesBeside(nameOf(text,f)),kept=aside?apart:media;if(!kept.has(m.id))kept.set(m.id,{...m,uses:[]});kept.get(m.id).uses.push(`${origin}#${f.key}`);
     parts.push(text.slice(last,f.start),`get ${JSON.stringify(f.key)}(){return ${external?JSON.stringify(external(m)):`${aside?'__agerApart':'__agerMedia'}(${JSON.stringify(m.id)})`}}`);last=f.end;
    });
    parts.push(text.slice(last));

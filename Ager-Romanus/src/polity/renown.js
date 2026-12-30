@@ -10,7 +10,7 @@ export const KNOWN = Object.freeze({
   merchant: { skill: 'trade', name: 'a man of business', text: 'You are seen at the quay and the counters.', wins: { traders: 8, freed: 6 } },
 });
 /** Which kind of business makes which name. */
-const BY_AFFAIR = Object.freeze({ lease: 'farmer', spend: 'farmer', levy: 'soldier', alarm: 'soldier', justice: 'advocate', capital: 'advocate', census: 'advocate', works: 'builder', market: 'merchant', coin: 'merchant', foreign: 'advocate' });
+const BY_AFFAIR = Object.freeze({ lease: 'farmer', spend: 'merchant', levy: 'soldier', alarm: 'soldier', justice: 'advocate', capital: 'advocate', census: 'advocate', works: 'builder', market: 'merchant', coin: 'merchant', foreign: 'advocate' });
 const ENOUGH = 6, MOST = 60;
 export const newRenown = () => Object.fromEntries(Object.keys(KNOWN).map(k => [k, 0]));
 export function seen(w, kind, n = 1) { const r = w.constitution.renown; if (Object.hasOwn(r, kind)) r[kind] = fit(r[kind] + n, 0, MOST); }

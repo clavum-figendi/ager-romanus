@@ -13,7 +13,7 @@ export const FRESH = 2 * YEAR + 60;
 const SPREAD = 26;
 /**
  * Notes that something of a kind has been told. `n` counts the scenes and `times` how often the story began, `stage` is the scene, `was` the answer to it, `who` the
- * person it was about. Campaigns of 5.2 and before have no `times`.
+ * person it was about. Campaigns of 6.0 and before have no `times`.
  */
 export function note(w, kind, stage = 0) { const t = w.constitution.told[kind]; w.constitution.told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, times: (t ? t.times ?? 1 : 0) + (stage ? 0 : 1), stage, was: null, who: null }; }
 export const toldOf = (w, kind) => w.constitution.told[kind] ?? null;

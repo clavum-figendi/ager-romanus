@@ -44,10 +44,9 @@ try{
  await page.waitForFunction(h=>__AGER__.hash()===h,stateHash(historical));
  await page.keyboard.press('j');
  const claim=page.locator('[data-chronicle-claim="chronicle:punic-war:v1"]');
- await claim.locator('summary').focus();await page.keyboard.press('Space');
- assert.equal(await claim.getAttribute('open'),'');
- assert.match(await claim.innerText(),/21.18/);assert.match(await claim.innerText(),/day within the year is invented/);
- assert.match(await claim.innerText(),/In the game\./);
+ await claim.locator('.sure').focus();await page.keyboard.press('Enter');
+ const note=page.locator('.about-card .about-note');await note.waitFor();
+ assert.match(await note.innerText(),/21.18/);assert.match(await note.innerText(),/day within the year is invented/);
  assert.equal(await page.evaluate(()=>__AGER__.hash()),stateHash(historical));
  assert.ok(await claim.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Expanded evidence does not overflow');
  await page.setViewportSize({width:800,height:900});

@@ -2,11 +2,12 @@
 // Gains are linear, before the bus and the master volume; times are real seconds. Pure: what plays them is in audio.js,
 // town-bed.js and situation-score.js, and nothing here reads or moves the simulation's random numbers.
 import { SITUATION_RECORDINGS } from './situation-recordings.js';
-import { COUNTRY_MUSIC } from './country-music.js';
+import { AUDIO_PACK } from './audio-pack-data.js';
+import { STAGE_MUSIC } from './stage-music.js';
 import { figureCall, tileCall } from './street-calls.js';
 
-/** The recordings as clips, each fetched when it is first asked for. */
-export const SITUATION_CLIPS = Object.freeze(Object.fromEntries([SITUATION_RECORDINGS, COUNTRY_MUSIC].flatMap(from => Object.keys(from).filter(key => !key.startsWith('ar-land-')).map(key => [key, () => from[key]]))));
+/** The recordings as clips, each fetched when it is first asked for. A feast of the vintage has a piece of the score. */
+export const SITUATION_CLIPS = Object.freeze({ ...Object.fromEntries([SITUATION_RECORDINGS, STAGE_MUSIC].flatMap(from => Object.keys(from).map(key => [key, () => from[key]]))), 'ar-score-vintage': () => AUDIO_PACK['harvest-moon'].url });
 /** How many decoded recordings of a kind are kept: a town bed or a piece of music is some 18 MB once decoded. */
 export const KEPT = Object.freeze({ 'ar-town-': 1, 'ar-score-': 1, 'ar-detail-': 4 });
 

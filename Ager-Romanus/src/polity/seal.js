@@ -150,6 +150,15 @@ export function sealDay(w, ctx) {
   ctx.report('economy', title, x.name + ' · ' + text + ' ' + balance(net), 'significant');
 }
 
+/** The bargain of these days as its broker brings it to your door: null once you have looked at it, or when it is beyond your purse. */
+export function broughtLot(w) {
+  const phase = sealPhase(w), p = phase?.phase === 'offer' && !current(w) ? neighbour(w, phase.id) : null, l = p && lot(w, phase.id);
+  return l && purse(w).wealth >= l.stake ? { id: phase.id, due: phase.due, good: l.good, man: p.id } : null;
+}
+export const lotOf = (w, id) => { const { title, story } = lot(w, id); return { title, story }; };
+/** To say no at the door is to say it at the market. */
+export function declineLot(w, id, ctx) { const c = { type: 'polity.seal', id, act: 'pass' }; if (!issue(w, c)) SEAL_ORDER.run(w, c, ctx); }
+
 export const SEAL_ORDER = {
   syntax: c => Number.isSafeInteger(c.id) && c.id >= 0 && c.id <= 1e9 && typeof c.act === 'string' &&
     (c.act === 'weigh' ? Object.keys(c).length === 4 && positions(c.pans)
@@ -193,7 +202,7 @@ export const SEAL_ORDER = {
 const balance = n => !n ? 'No money changed hands.' : n > 0 ? 'Your family gained ' + n + ' coins.' : 'Your family paid out ' + -n + ' coins.';
 const promise = { trust: 'You took the seller’s word.', test: 'The seller must replace faulty goods.', clear: 'The seller must clear any prior claim.' };
 const sealed = (x, l) => promise[x.act] + ' Your house has put up ' + l.stake + ' coins. The reckoning comes at dawn.';
-function source(w) {
+export function sealSource(w) {
   const caution = w.startYearBCE > 160 ? 'His manual is later than this opening.' : 'The local terms are conjectural.';
   return 'Invented bargain. In Italy Cato describes pledges and a wine test (On Agriculture 146, 148). ' + caution +
     ' For a seller’s duty to disclose faults, see Cicero, On Duties 3.54–57 (44 BCE). ' +
@@ -225,7 +234,7 @@ export function sealView(w) {
   const l = lot(w, id), { title, place, good, spec, stake, profit } = l;
   const record = (book(w) ?? []).filter(y => y.act && !waiting(w, y)).map(y => outcome(w, y));
   const view = { ...phase, title, place, good, person: p?.id ?? null, name: x?.name ?? p.name, role: position(p),
-    source: source(w), purse: purse(w).wealth, stake, story: l.story, terms: '', record, clues: [], choices: [] };
+    source: sealSource(w), purse: purse(w).wealth, stake, story: l.story, terms: '', record, clues: [], choices: [] };
   if (phase.phase === 'settled') {
     view.story = record[0].text;
     view.terms = balance(record[0].net);
