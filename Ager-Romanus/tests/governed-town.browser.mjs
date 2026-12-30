@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
+import { firstCaller } from './helpers/welcome.mjs';
 
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), faults = [];
 page.on('pageerror', e => faults.push(e.message)); await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, coram: false, graphicsQuality: 'canvas' })));
@@ -13,7 +14,7 @@ try {
   await click('[data-action="new"]'); await page.waitForSelector('dialog.campaign-briefing', { timeout: 120000 });
   assert.match(await page.locator('dialog.campaign-briefing').textContent(), /quaestor in his first year.*You may bring before the council: public money/s);
   await click('dialog.campaign-briefing .cta'); await page.waitForTimeout(1500);
-  await open('desk'); assert.match(await body(), /Your door/); await click('.pl-ways [data-order]');
+  assert.ok(await firstCaller(page) >= 3, 'the first days are quiet'); await open('desk'); assert.match(await body(), /Your door|Go and see/); await click('.pl-ways [data-order]');
   await open('government'); assert.match(await body(), /What you may bring/); await page.evaluate(() => document.querySelector('[data-order-form="polity.propose"]').requestSubmit()); await page.waitForTimeout(400);
   await open('day'); const parts = await page.locator('.pl-parts li.taken').count(); assert.ok(parts >= 2, `${parts} parts of the day are taken`);
   // The vote on what you brought stops the days first, with somebody who says how it went.

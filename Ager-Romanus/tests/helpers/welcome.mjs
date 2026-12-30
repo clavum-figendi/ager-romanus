@@ -24,13 +24,13 @@ export async function enter(page) {
 }
 /**
  * Lets days pass on the page of the desk, giving whoever else comes the last answer that is open, until somebody with a matter of this
- * kind has come. He is left waiting on that page; what is told is the day.
+ * kind has come, or with any at all. He is left waiting on that page; what is told is the day.
  */
-export async function waitFor(page, kind, days = 120) {
+export async function waitFor(page, kind = null, days = 120) {
   await page.evaluate(() => __AGER__.open('desk'));
   for (let i = 0; i < days * 4; i++) {
     const at = await page.evaluate(kind => {
-      const w = __AGER__.snapshot(), here = w.desk.cases.find(c => c.kind === kind && c.state !== 'settled'), card = document.querySelector('#answer-card .cta'); if (card) { card.click(); return null; }
+      const w = __AGER__.snapshot(), here = w.desk.cases.find(c => (!kind || c.kind === kind) && c.state !== 'settled'), card = document.querySelector('#answer-card .cta'); if (card) { card.click(); return null; }
       for (const d of document.querySelectorAll('dialog[open]')) d.close();
       if (document.querySelector('#modal')?.dataset.panel !== 'desk' || !document.querySelector('#modal-body .pl')) { __AGER__.open('desk'); return null; }
       if (here) return w.day;
@@ -39,7 +39,9 @@ export async function waitFor(page, kind, days = 120) {
     }, kind);
     if (at !== null) return at; await page.waitForTimeout(40);
   }
-  throw new Error(`nobody came with ${kind} within ${days} days`);
+  throw new Error(`nobody came with ${kind ?? 'anything'} within ${days} days`);
 }
+/** The first who has business with you has come, and the page is shut: a campaign begins with a few days in which nobody does. */
+export async function firstCaller(page) { const day = await waitFor(page); await page.keyboard.press('Escape'); await page.locator('#modal-backdrop').waitFor({ state: 'hidden' }); return day; }
 /** The answer of this name to a matter of the desk. */
 export const answerTo = (page, option) => page.locator(`#modal-body [data-order*='"way":"decide"'][data-order*='"option":"${option}"']`).first();

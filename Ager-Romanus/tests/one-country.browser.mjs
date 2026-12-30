@@ -5,10 +5,10 @@ import { chromium } from 'playwright';
 import { farmPlan } from './helpers/free-page.mjs';
 
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), url = process.env.GAME_URL || 'http://127.0.0.1:4173';
-/** Cosa in 197, played on to within four months of a vote, in a source build. */
+/** Cosa in 197, played on to within four months of a vote and until somebody waits, in a source build. */
 const begin = page => page.evaluate(async () => {
-  const [{ startCampaign }, sim, { nextPoll }] = await Promise.all(['new-campaign', 'sim', 'polity/government'].map(m => import(`/src/${m}.js`))), w = startCampaign('cosa-218', { seed: 240, era: 1 });
-  while (nextPoll(w).day - w.day > 120) sim.advance(w); __PLAY__.start(w);
+  const [{ startCampaign }, sim, { nextPoll }, { openCases }] = await Promise.all(['new-campaign', 'sim', 'polity/government', 'polity/desk'].map(m => import(`/src/${m}.js`))), w = startCampaign('cosa-218', { seed: 240, era: 1 });
+  while (nextPoll(w).day - w.day > 120 || !openCases(w).length) sim.advance(w); __PLAY__.start(w);
 });
 /** A press as a finger makes it: the button must be the topmost thing at its middle. */
 const press = async (page, target) => { const box = await target.boundingBox(); assert.ok(box, 'a button to press'); const own = await target.evaluate(b => { const r = b.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return top === b || b.contains(top); }); assert.ok(own, `something lies over ${await target.innerText()}`); await target.click(); };

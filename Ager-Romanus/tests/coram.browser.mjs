@@ -2,7 +2,7 @@
 // Under every answer stands what it asks before it can be given, without any scene before it (reduced motion), and whoever points at one is told all that comes of it, beside the answers and never over the next one.
 // Whoever comes with a quarrel, a bargain or a missing sack leads on to a scene of his own, and the days go on after it.
 // Also: his face on the map, or the knock where he is out of sight, opens the same scene, Escape leaves it with nothing changed, and no canvas is left behind.
-import assert from 'node:assert/strict'; import { chromium } from 'playwright';
+import assert from 'node:assert/strict'; import { chromium } from 'playwright'; import { firstCaller } from './helpers/welcome.mjs';
 const towns = (process.env.CORAM_TOWNS || 'cosa-218,tarraco-218,colony').split(','), days = Number(process.env.CORAM_DAYS || 60), browser = await chromium.launch();
 try {
   for (const town of towns) {
@@ -12,7 +12,7 @@ try {
     await page.evaluate(id => { const s = document.querySelector('#scenario'); s.value = id; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-action="new"]').click(); }, town);
     await page.waitForFunction(() => document.querySelector('#welcome').hidden && __AGER__.snapshot(), null, { timeout: 90000 }); await page.waitForTimeout(1500); await page.keyboard.press('Escape');
     const settled = () => page.waitForFunction(() => window.__AGER_CORAM__ && !['enter'].includes(__AGER_CORAM__.stage), null, { timeout: 60000 });
-    const face = page.locator('#knock:not([hidden]), #matter-marks [data-matter]:not([hidden])').first(); await face.waitFor({ timeout: 90000 }); const hash = await page.evaluate(() => __AGER__.hash()); await face.evaluate(b => b.click()); await settled();
+    await firstCaller(page); const face = page.locator('#knock:not([hidden]), #matter-marks [data-matter]:not([hidden])').first(); await face.waitFor({ timeout: 90000 }); const hash = await page.evaluate(() => __AGER__.hash()); await face.evaluate(b => b.click()); await settled();
     while (await page.locator('.coram [data-on]').count()) { await page.locator('.coram [data-on]').first().click(); await page.waitForTimeout(150); } const answers_ = page.locator('.coram-option:not(.shut)'); await answers_.first().locator('.pl-tell').waitFor({ state: 'attached' });
     if (await answers_.count() > 1) { await answers_.first().locator('.coram-answer').hover(); await page.locator('.about-card').waitFor(); assert.match(await page.locator('.about-card').innerText(), /What comes of it/); await answers_.nth(1).locator('.coram-answer').hover({ timeout: 5000 }); await page.waitForFunction(() => document.querySelectorAll('.coram-option')[1].matches(':hover')); await page.mouse.move(2, 2); await page.waitForFunction(() => !document.querySelector('.about-card')); }
     await page.keyboard.press('Escape'); await page.waitForFunction(() => !window.__AGER_CORAM__); assert.equal(await page.evaluate(() => __AGER__.hash()), hash, 'nothing was changed by listening'); assert.equal(await page.locator('.coram').count(), 0);

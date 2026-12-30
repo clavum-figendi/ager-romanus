@@ -1,6 +1,6 @@
 // The town drawn without WebGL: whoever waits stands over his place there too, moves with the map, and is heard before a
 // painting of the place.
-import assert from 'node:assert/strict'; import { chromium } from 'playwright';
+import assert from 'node:assert/strict'; import { chromium } from 'playwright'; import { firstCaller } from './helpers/welcome.mjs';
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -12,7 +12,7 @@ try {
   // It opens on the forum. From the whole of the town's land the same button goes back there.
   const forumAt = () => page.evaluate(() => { const f = __AGER__.snapshot().map.tiles.find(t => t.building?.type === 'forum'), p = __AGER__.screenForTile(f.id); return Math.hypot(p.x - innerWidth / 2, p.y - innerHeight / 2); }); assert.ok(await forumAt() < 40, 'the forum is in the middle at first');
   await page.locator('[data-action="home"]').first().click(); assert.ok(await forumAt() > 40); await page.locator('[data-action="civic"]').first().click(); assert.ok(await forumAt() < 40, 'and again at a press'); await page.locator('[data-action="home"]').first().click();
-  const face = page.locator('#matter-marks [data-matter]:not([hidden])').first(); await face.waitFor();
+  await firstCaller(page); const face = page.locator('#matter-marks [data-matter]:not([hidden])').first(); await face.waitFor();
   const corners = () => page.evaluate(() => ['#matter-marks [data-matter]:not([hidden])', '#city-landmarks [data-landmark]'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
   await page.waitForFunction(() => { const r = document.querySelector('#matter-marks [data-matter]:not([hidden])').getBoundingClientRect(); return r.x > 60 && r.y > 60; }); const [a, forum] = await corners();
   await page.mouse.move(860, 600); await page.mouse.down(); await page.mouse.move(800, 570, { steps: 4 }); await page.mouse.move(760, 550, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(400); const [b, moved] = await corners();

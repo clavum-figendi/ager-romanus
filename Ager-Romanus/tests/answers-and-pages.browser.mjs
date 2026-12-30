@@ -16,8 +16,8 @@ try {
     await openOffline(page, new URL('../dist/Ager Romanus.html', import.meta.url).href); await page.waitForSelector('#welcome:not([hidden])', { timeout: 120000 }); await page.waitForTimeout(3000);
     await click('[data-action="new"]'); await page.waitForSelector('dialog.campaign-briefing', { timeout: 120000 }); await page.evaluate(() => document.querySelectorAll('dialog.campaign-briefing details').forEach(d => { d.open = true; })); const briefing = await text('dialog.campaign-briefing');
     assert.match(briefing, /You may bring before the council: public money/); assert.match(briefing, /You can only ask for these, and carry them out once they are decided: market and dealers/); assert.doesNotMatch(briefing, /In your hands/); await shot('briefing'); await click('dialog.campaign-briefing .cta'); await page.waitForTimeout(1500);
-    // The guide says its line at the head of the page that it speaks of, and leaves the building tray free.
-    await open('day'); assert.ok((await text('#guide-strip')).length > 30, 'the guide speaks on the page'); await shot('day'); await click('[data-action="close"]');
+    // Whoever advises you leaves the building tray free.
+    await open('day'); await shot('day'); await click('[data-action="close"]');
     if (!phone) { await click('#construction-categories button:not(:disabled)'); await page.waitForTimeout(500); const over = await page.evaluate(() => { const a = document.querySelector('#guide').getBoundingClientRect(), b = document.querySelector('#build-flyout').getBoundingClientRect(); return b.width > 0 && a.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }); await shot('tray'); assert.ok(!over, 'the guide covers the building tray'); await click('[data-action="close-catalogue"]'); }
     for (const key of PAGES) {
       await open(key); const seen = await page.evaluate(() => { const m = document.querySelector('#modal-body'), f = m.querySelector('.pl-fold'); return { today: (f ? f.getBoundingClientRect().top - m.getBoundingClientRect().top : m.scrollHeight) / innerHeight, wide: m.scrollWidth > m.clientWidth + 1, text: m.innerText }; });

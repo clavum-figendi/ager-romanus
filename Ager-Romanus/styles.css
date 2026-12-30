@@ -4353,8 +4353,8 @@ dialog.levels { width: min(760px, calc(100vw - 20px)); max-height: calc(100dvh -
 .lv-left { margin: 16px 0 4px; text-align: left; } .lv-left h3 { margin: 0 0 6px; } .lv-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 16px 0 4px; } .lv-ways .cta { margin: 0; } .lv-ways .cta.plain { background: none; box-shadow: inset 0 0 0 1px #c98f7c; color: #7c2119; }
 @media (max-width: 640px) { dialog.levels { padding: 18px 16px 12px; } .lv-cards { grid-template-columns: minmax(0, 1fr); gap: 14px; } .lv-card { grid-template-columns: 48px minmax(0, 1fr); justify-items: start; align-items: center; min-height: 0; padding: 14px; text-align: left; } .lv-card > i { left: auto; right: 12px; translate: none; } .lv-ways .cta { width: 100%; } }
 /* What there is to know, as a list. */
-.fy-flow { list-style: none; margin: 0; padding: 9px 4px; display: flex; border-radius: 10px; background: #ffffff0b; }
-.fy-flow li { flex: 1; position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 0 9px; text-align: center; font: 500 calc(max(12px, var(--least)) * var(--ts, 1))/1.25 var(--sans); color: #e6d9bb; }
+.fy-flow { list-style: none; margin: 0; padding: 9px 4px; display: flex; flex-wrap: wrap; row-gap: 8px; border-radius: 10px; background: #ffffff0b; }
+.fy-flow li { flex: 1 1 76px; min-width: 0; position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 0 9px; text-align: center; font: 500 calc(max(12px, var(--least)) * var(--ts, 1))/1.25 var(--sans); color: #e6d9bb; }
 .fy-flow li + li::before { content: "→"; position: absolute; left: -7px; top: 4px; color: var(--gilt-l); font-size: 14px; }
 .fy-ico { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1px #c99a4599; }
 .fy-why summary { min-height: 32px; padding: 4px 0; cursor: pointer; color: var(--link); font: 600 calc(max(13px, var(--least)) * var(--ts, 1))/1.6 var(--sans); } .fy-why p { margin: 6px 0; line-height: 1.45; }

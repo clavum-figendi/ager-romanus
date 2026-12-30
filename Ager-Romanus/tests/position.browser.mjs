@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
+import { firstCaller } from './helpers/welcome.mjs';
 
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage({ viewport: { width: 320, height: 640 } }), faults = [];
 page.on('pageerror', e => faults.push(e.message)); await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false })));
@@ -24,7 +25,7 @@ try {
   const silent = await page.evaluate(() => [...document.querySelectorAll('.pl-index [data-why]')].filter(b => { b.click(); const text = document.querySelector('.about-card')?.textContent ?? ''; b.click(); return text.length < 24; }).map(b => b.dataset.why)); assert.deepEqual(silent, []);
   await open('day'); assert.equal(await parts(), before, 'reading takes no time');
   // A refusal explains itself, a caller at the door takes one part, and How to play points here.
-  await open('desk'); const way = page.locator('.pl-ways').first(); assert.match(await way.textContent(), /Have a word/); assert.match(await way.locator('.pl-terms').first().textContent(), /one part of the day/i, 'a word takes one part of the day'); await open('howto'); assert.match(await body(), /Learning the game[\s\S]*Matters come to the desk[\s\S]*The world outside[\s\S]*The signs[\s\S]*Everything explained/); await click('#modal-body .signs-key [data-about="time:day"]'); assert.equal(await card.count(), 1); await page.keyboard.press('Escape');
+  await firstCaller(page); await open('desk'); const way = page.locator('.pl-ways').first(); assert.match(await way.textContent(), /Have a word/); assert.match(await way.locator('.pl-terms').first().textContent(), /one part of the day/i, 'a word takes one part of the day'); await open('howto'); assert.match(await body(), /Learning the game[\s\S]*Matters come to the desk[\s\S]*The world outside[\s\S]*The signs[\s\S]*Everything explained/); await click('#modal-body .signs-key [data-about="time:day"]'); assert.equal(await card.count(), 1); await page.keyboard.press('Escape');
   // Wherever a card opens it looks as it does on a page: what a dialog or a stage says of its own buttons, headings and small print stops short of it.
   const strange = await page.evaluate(() => {
     const look = box => [box, ...box.querySelectorAll('*')].filter(n => !n.closest('svg')).map(n => { const s = getComputedStyle(n); return ['color', 'backgroundColor', 'backgroundImage', 'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing', 'textTransform', 'textShadow', 'display', 'position', 'paddingTop', 'paddingLeft', 'marginTop', 'minHeight', 'borderRadius', 'boxShadow'].map(k => s[k]).join(); }).join('|');
