@@ -127,13 +127,13 @@ function trade(w, r) {
       <label>Bring home<span class="rl-pair"><select name="back">${opt('', 'Nothing', p.back)}${p.m.offers.map(g => opt(g, `${goodName(g)} · ${Math.floor(w.logistics.market.prices[g] * 7 / 10)} a unit there`, p.back)).join('')}</select>
         <input name="backQuantity" type="number" min="10" max="${p.hold}" step="10" value="${p.backQuantity || 20}" ${p.back ? '' : 'disabled'} aria-label="Units to bring home"></span></label>
       <dl class="rl-quote"><div><dt>Sale</dt><dd class="plus">+${proceeds}</dd></div><div><dt>Purchase</dt><dd>−${cost}</dd></div><div><dt>Carrier</dt><dd>−${fee}</dd></div>
-        <div><dt>Home in</dt><dd>${tally(2 * days + 2, 'days')}</dd></div><div class="net"><dt>${p.back ? `Coin, plus ${p.backQuantity} ${goodName(p.back).toLowerCase()} worth ${worth}` : 'Net coin'}</dt><dd>${proceeds - cost - fee >= 0 ? '+' : '−'}${Math.abs(proceeds - cost - fee)}</dd></div></dl>
+        <div><dt>Home in</dt><dd>${tally(2 * days + 2, 'days')}</dd></div><div class="net"><dt>${p.back ? `Coin, plus ${tally(p.backQuantity, goodName(p.back).toLowerCase())} worth ${worth}` : 'Net coin'}</dt><dd>${proceeds - cost - fee >= 0 ? '+' : '−'}${Math.abs(proceeds - cost - fee)}</dd></div></dl>
       ${check.ok || w.constitution ? '' : `<p class="rl-note">${ico('info', 16)}${esc(check.message ?? '')}</p>`}`}
       ${apart(w, orders)}
     </div>`;
   const voyages = r.voyages.map(v => {
     const total = 2 * (passage(w, v.market, v.mode) ?? 10) + 2, left = Math.max(0, v.returns - w.day);
-    return `<li>${ico(MODE_ICON[v.mode], 26)}<span><b>${esc(marketOf(w, v.market).name)}</b>${v.carrier === 'hired' ? ' · hired' : ''}<small>${v.quantity ? `${v.quantity} ${goodName(v.good).toLowerCase()} out for ${v.value}` : 'in ballast'}${v.back ? ` · ${v.backQuantity} ${goodName(v.back).toLowerCase()} home` : ''} · ${tally(left, 'days')}</small></span>${bar(total - left, total, 'gold')}</li>`;
+    return `<li>${ico(MODE_ICON[v.mode], 26)}<span><b>${esc(marketOf(w, v.market).name)}</b>${v.carrier === 'hired' ? ' · hired' : ''}<small>${v.quantity ? `${tally(v.quantity, goodName(v.good).toLowerCase())} out for ${v.value}` : 'in ballast'}${v.back ? ` · ${tally(v.backQuantity, goodName(v.back).toLowerCase())} home` : ''} · ${tally(left, 'days')}</small></span>${bar(total - left, total, 'gold')}</li>`;
   }).join('');
   const water = { fishing: true, barge: w.routes.some(x => x.type === 'river'), merchant: w.routes.some(x => x.type === 'sea'), warship: w.routes.some(x => x.type === 'sea') };
   const boats = Object.keys(VESSELS).filter(k => water[k]).map(k => {

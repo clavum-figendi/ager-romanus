@@ -123,7 +123,7 @@ test('composed lines: a name in either case, a list, an office with its holder, 
 test('dates inside a sentence, sums of wares, Roman numerals, arrows, an abbreviation at the end, and what somebody says', async () => {
   const t = translator('fr', (await languages.fr[1]()).default);
   assert.equal(t('Welcome back. It is 1 March · 240 BCE.'), 'Bon retour. Nous sommes le 1ᵉʳ mars 240 av. J.-C.');
-  assert.equal(t('Each month: 24 clay + 4 timber → 16 amphorae + 8 roof tiles, with 8 workers.'), 'Chaque mois\u00a0: 24 d’argile + 4 unités de bois → 16 amphores + 8 tuiles, avec 8 travailleurs.');
+  assert.equal(t('Each month: 24 clay + 4 timber → 16 amphorae + 8 roof tiles, with 8 workers.'), 'Chaque mois\u00a0: 24 unités d’argile + 4 unités de bois → 16 amphores + 8 tuiles, avec 8 travailleurs.');
   assert.equal(t('Chapter II of IV · 9 March · 240 BCE'), 'Chapitre II sur IV · 9 mars · 240 av. J.-C.');
   assert.equal(t('Country · brigands · 13 d ↗'), 'Campagne · brigands · 13 j ↗');
   assert.equal(t('“Sit down. You take the light ones.”'), '«\u00a0Asseyez-vous. Vous prenez les clairs.\u00a0»');
@@ -154,6 +154,12 @@ test('what stands before a slot joins with what fills it, and a figure keeps the
 test('in French no line can begin with one of its double signs', async () => {
   const messages = (await languages.fr[1]()).default;
   assert.deepEqual(Object.values(messages).filter(said => / [;:!?»](?!\p{L})|« /u.test(said)), []);
+});
+
+test('a ware is counted in its measure, one of it in the singular', async () => {
+  const said = { fr: ['1 mesure de blé', '1 unité d’étain', '32 pièces d’étoffe', '1 outil', '4 têtes de bétail'], es: ['1 medida de trigo', '1 unidad de estaño', '32 piezas de tela', '1 herramienta', '4 cabezas de ganado'], it: ['1 misura di grano', '1 unità di stagno', '32 pezze di tessuto', '1 attrezzo', '4 capi bovini'], de: ['1 Maß Getreide', '1 Zinn', '32 Ballen Tuch', '1 Werkzeug', '4 Stück Vieh'], la: ['1 modius frumenti', '1 pondus plumbi albi', '32 panni', '1 ferramentum', '4 capita pecoris'], el: ['1 μονάδα σιτηρών', '1 μονάδα κασσίτερου', '32 τόπια ύφασμα', '1 εργαλείο', '4 κεφαλές βοοειδών'] };
+  for (const [language, want] of Object.entries(said)) { const t = translator(language, (await languages[language][1]()).default); assert.deepEqual(['1 grain', '1 tin', '32 cloth', '1 tool', '4 head of cattle'].map(x => t(x)), want, language); }
+  assert.equal(translator('fr', (await languages.fr[1]()).default)('Each month: 1 tool → 18 clay, with 8 workers.'), 'Chaque mois\u00a0: 1 outil → 18 unités d’argile, avec 8 travailleurs.');
 });
 
 test('all twelve hours and four night watches use their own ordinal forms', async () => {

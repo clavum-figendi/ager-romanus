@@ -13,7 +13,7 @@ import { functioning } from './built.js';
 
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 /** “24 clay + 4 timber”: wares and how much of each, by their names. */
-const amount = (key, n) => `${n} ${goodName(key).toLowerCase()}`, amounts = items => Object.entries(items ?? {}).map(([key, n]) => amount(key, n)).join(' + ');
+const amount = (key, n) => tally(n, goodName(key).toLowerCase()), amounts = items => Object.entries(items ?? {}).map(([key, n]) => amount(key, n)).join(' + ');
 
 /** What each kind of work is for, in a sentence the player can act on. Works that serve like another have their own words. */
 const GUIDE = {

@@ -52,7 +52,7 @@ export function stockAudit(w){
 const goodName=(w,k)=>getContent(w).commodities[k].name;
 const inHand=goods=>Object.entries(goods).filter(([,q])=>q>0);
 /** What lies in a store, in a line: “125 wool · 4 meat”. */
-const contents=(w,goods)=>inHand(goods).map(([k,q])=>`${n(q)} ${e(goodName(w,k).toLowerCase())}`).join(' · ');
+const contents=(w,goods)=>inHand(goods).map(([k,q])=>e(tally(n(q),goodName(w,k).toLowerCase()))).join(' · ');
 const choice=(w,goods)=>select('commodity','What',inHand(goods).map(([k])=>[k,goodName(w,k)]));
 const howMany=(value,max)=>quantity('quantity','How much',value,max);
 /** A button that takes a work in hand: the next click on the map says where. */
@@ -64,7 +64,7 @@ export function resourcePanel(w){
  const l=w.logistics,db=getContent(w),b=getBuildings(w),s=readSociety(w),family=s.actors.find(a=>a.id===s.player).group,nameOf=id=>s.groups.find(g=>g.id===id)?.name??id,ownerOf=estate=>nameOf(s.tenures.find(t=>t.estate===estate)?.owner);
  const goods=Object.keys(db.commodities).filter(k=>k!=='grain'),{held=[],rest=[]}=Object.groupBy(goods,k=>publicStock(w,k)>0?'held':'rest');
  const table=(rows,ours)=>`<div class="table-scroll"><table><thead><tr><th>Goods</th>${ours?'<th class="num">In store</th>':''}<th class="num">At market</th><th class="num">Price</th></tr></thead><tbody>${rows.map(k=>`<tr><td>${ico(k,18)} ${e(goodName(w,k))}</td>${ours?`<td class="num">${n(publicStock(w,k))}</td>`:''}<td class="num">${n(l.market.goods[k])}</td><td class="num">${tally(l.market.prices[k],'coins')}</td></tr>`).join('')}</tbody></table></div>`;
- const sites=w.map.tiles.filter(t=>t.owner==='public'&&['quarry','mine','forester'].includes(b[t.building?.type]?.role)),ground=t=>l.deposits.filter(d=>d.tile===t.id).map(d=>`${n(d.remaining)} ${e(goodName(w,d.commodity).toLowerCase())}`).join(', ')||'the woods beside it';
+ const sites=w.map.tiles.filter(t=>t.owner==='public'&&['quarry','mine','forester'].includes(b[t.building?.type]?.role)),ground=t=>l.deposits.filter(d=>d.tile===t.id).map(d=>e(tally(n(d.remaining),goodName(w,d.commodity).toLowerCase()))).join(', ')||'the woods beside it';
  const crews=sites.map(t=>`<section class="petition"><h4 class="with-ico">${place(w,t.id)}</h4><p class="small">${t.building.progress<100?`${t.building.progress}% complete. `:''}There is still: ${ground(t)}.</p>${form('extract',hidden('tile',t.id)+quantity('workers','Men a month',l.workers[t.id]??8,24),'Send the crew')}${show(t.id)}</section>`).join('');
  const waiting=l.stores.filter(x=>inHand(x.goods).length).map(x=>{const {owner}=w.map.tiles[x.tile];return `<section class="petition"><h4 class="with-ico">${place(w,x.tile)}</h4><p>${contents(w,x.goods)}${owner==='public'?'':` · ${OWNERS[owner]}`}</p>${owner==='public'?form('haul',hidden('tile',x.tile)+choice(w,x.goods)+howMany(Math.min(20,...inHand(x.goods).map(([,q])=>q))),'Haul it to town'):''}</section>`;}).join('');
  const cropOf=estate=>l.crops.find(c=>c.estate===estate).crop,fields=s.tenures.filter(t=>t.owner===family),other=fields.length&&Object.keys(db.crops).find(k=>k!==cropOf(fields[0].estate));
