@@ -1,5 +1,9 @@
 # Ager Romanus · Changelog
 
+## 6.2.1 · The settings keep still
+
+* **A switch in the settings no longer carries the page away.** From the middle of the list down, pressing one drew the title of the page and its way out off the screen, on phones most of all.
+
 ## 6.2.0 · An app on your phone
 
 * **The web game can be installed.** Where the browser allows it, **Install** stands at the foot of the title page and in Settings, and puts the game among the apps, with a picture of its own and without the browser’s bars.
