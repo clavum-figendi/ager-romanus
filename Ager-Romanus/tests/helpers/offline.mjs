@@ -20,8 +20,8 @@ const serve = () => folder ??= new Promise((done, fail) => {
 
 /** The file that an address of our server names, if it is one of the two. */
 const fileAt = address => served.get(decodeURIComponent(new URL(address).pathname.slice(1)));
-/** Whether a request is for one of the two files, which a check that counts requests must let pass. */
-export const fixtureNavigation = request => FIXTURE && !!origin && request.url().startsWith(origin) && !!fileAt(request.url());
+/** Whether a request stays beside the page, where a page opened from the disk would look on the disk: a check that counts what goes out to the network lets it pass. */
+export const fixtureNavigation = request => FIXTURE && !!origin && request.url().startsWith(origin);
 
 export async function openOffline(page, url, options) {
   if (!FIXTURE) return page.goto(url, options);
@@ -29,8 +29,8 @@ export async function openOffline(page, url, options) {
   for (const file of [source, sounds]) served.set(basename(fileURLToPath(file)), fileURLToPath(file));
   // A context that has been set offline would not reach the server either: the rule below takes its place.
   await page.context().setOffline(false); await page.context().route(address => !address.href.startsWith(at), route => route.abort('internetdisconnected'));
-  // A check may have shut out the network by itself: our two files come first.
-  await page.route(address => address.href.startsWith(at), route => fixtureNavigation(route.request()) ? route.continue() : route.fallback());
+  // A check may have shut out the network by itself: what lies beside the page comes first.
+  await page.route(address => address.href.startsWith(at), route => route.continue());
   console.log('Offline document fixture', source.pathname);
   return page.goto(at + source.pathname.split('/').pop() + source.search + source.hash, options);
 }

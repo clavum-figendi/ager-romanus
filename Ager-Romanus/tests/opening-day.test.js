@@ -68,3 +68,12 @@ test('reports that an earlier release dated otherwise still open with their save
     assert.ok(validateWorld(as(then)), event); assert.throws(() => validateWorld(as({ ...then, scheduledDay: then.scheduledDay - 3 })), /provenance/, event);
   }
 });
+
+test('a campaign that an earlier release opened in March keeps the days and the order of its news', () => {
+  for (const [id, event, opens] of [['lugdunum-43', 'lugdunum-founded', 90], ['palma-123', 'palma-founded', 210]]) {
+    const w = startCampaign(id), { opens: _, ...options } = w.options, older = { ...w, options }, list = localChronicle(older), at = list.findIndex(e => e.id === event), entry = list[at];
+    assert.equal(chronicleTiming(older, entry).scheduledDay, entry.at, id); assert.equal(chronicleTiming(w, entry).scheduledDay, opens, id); assert.equal(chronicleTiming(older, entry, true).scheduledDay, opens, 'a save that 6.4 has told it to again');
+    for (const x of [w, older]) { const days = localChronicle(x).map(e => chronicleTiming(x, e).scheduledDay); assert.deepEqual(days, days.toSorted((a, b) => a - b), id); }
+    if (id === 'lugdunum-43') assert.ok(at < list.findIndex(e => e.id === 'mutina') && localChronicle(w).findIndex(e => e.id === event) > localChronicle(w).findIndex(e => e.id === 'mutina'), 'before the war at Mutina, and after it');
+  }
+});

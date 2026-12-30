@@ -21,7 +21,7 @@ import {districtSize, harvestNeeded} from './district.js';
 // 35–45 per thousand) and the late-summer mortality peak seen in epitaphs. They are
 // engineering assumptions, not measurements.
 import { roll, clamp } from './kernel.js';
-import { daysPlayed } from './towns.js';
+import { daysPlayed, openingDay } from './towns.js';
 import { legalPopulations } from './legal-population.js';
 import { getBuildings } from './content.js';
 import { worksCount, closureDays } from './maritime.js';
@@ -301,24 +301,24 @@ const SUN = Object.freeze({
   'spartacus-crushed': { at: 40 }, crassus: { at: 40 },
   // The colony was still Caesar’s own work: the news of it comes before that of his death, a fortnight into the campaign.
   'corinth-refounded': { at: 1 },
-  // These two open on the day of their founding (`opens` in towns.js), and the news of it comes in the first week.
-  'lugdunum-founded': { at: 90 }, 'palma-founded': { at: 210 },
 });
+/** The day of the founding of the two towns that open on it (`opens` in towns.js): the news of it comes in the first week. In a campaign that opened in March, as those of earlier releases did, it stands where the older list has it. */
+const FOUNDED = Object.freeze({ 'lugdunum-founded': 90, 'palma-founded': 210 });
 /** What a town now settles for itself, and may settle otherwise than the record, is not also told as news. */
 const OWN_STORY = Object.freeze({ 'placentia-218': ['placentia-sacked'], 'fregellae-209': ['fregellae-razed'], 'paestum-273': ['paestum-paterae', 'paestum-ships'], 'alba-fucens-303': ['alba-refuses', 'alba-punished'], 'sicily-agyrium': ['verres-trial'] });
 /** Entries that earlier releases told on the day of the entry itself, and that their saves still date so. */
-const FORMERLY = new Set(['corinth-refounded', 'hasdrubal-siege', 'metaurus', 'spartacus-crushed', 'crassus', 'lugdunum-founded', 'palma-founded']);
-const byDate = (a, b) => when(b).yearBCE - when(a).yearBCE || when(a).at - when(b).at, when = e => ({ yearBCE: e.yearBCE, at: e.at, ...SUN[e.id] });
+const FORMERLY = new Set(['corinth-refounded', 'hasdrubal-siege', 'metaurus', 'spartacus-crushed', 'crassus']);
+const when = (e, late) => ({ yearBCE: e.yearBCE, at: late && FOUNDED[e.id] || e.at, ...SUN[e.id] }), byDate = late => (a, b) => when(b, late).yearBCE - when(a, late).yearBCE || when(a, late).at - when(b, late).at;
 const localLists = new Map();
 /** The dated entries of a campaign's own town, in the order in which it hears them. */
 export function localChronicle(w) {
-  const { scenario, constitutionRevision } = w.options, key = `${scenario}/${constitutionRevision ?? ''}`; let list = localLists.get(key);
-  if (!list) { list = LOCAL_CHRONICLE.filter(e => e.places.includes(scenario) && !(constitutionRevision && OWN_STORY[scenario]?.includes(e.id))); if (constitutionRevision) list.sort(byDate); localLists.set(key, list); }
+  const { scenario, constitutionRevision } = w.options, late = !!openingDay(w), key = `${scenario}/${constitutionRevision ?? ''}/${late}`; let list = localLists.get(key);
+  if (!list) { list = LOCAL_CHRONICLE.filter(e => e.places.includes(scenario) && !(constitutionRevision && OWN_STORY[scenario]?.includes(e.id))); if (constitutionRevision) list.sort(byDate(late)); localLists.set(key, list); }
   return list;
 }
 /** When an entry happened, in days of this campaign, and how many days later or earlier the town hears of it. A governed town hears of everything as fast as a letter: from two to eight days. */
 export function chronicleTiming(w, e, former = false) {
-  const { yearBCE, at } = w.options.constitutionRevision && !(former && FORMERLY.has(e.id)) ? when(e) : e, scheduledDay = (w.startYearBCE - yearBCE) * YEAR + at;
+  const { yearBCE, at } = w.options.constitutionRevision && !(former && FORMERLY.has(e.id)) ? when(e, !!openingDay(w) !== former) : e, scheduledDay = (w.startYearBCE - yearBCE) * YEAR + at;
   if (w.options.constitutionRevision) return { scheduledDay, jitter: 2 + roll(w, 'news-travels', yearBCE * YEAR + at, 7) };
   return { scheduledDay, jitter: w.historyMode !== 'grounded' ? 0 : e.places ? roll(w, 'living-local-news', localChronicle(w).indexOf(e), 41) - 20 : roll(w, 'living-news', CHRONICLE.indexOf(e), 41) - 20 };
 }

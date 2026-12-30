@@ -28,9 +28,9 @@ try {
     await page.locator('.scales [data-action="walk"]').click(); await page.waitForFunction(() => __AGER__.walk()); await page.evaluate(() => document.querySelector('.scales [data-view-level="hinterland"]').click()); assert.equal(await page.evaluate(() => __AGER__.walk()), null, 'the street is left on the way up');
     await page.waitForTimeout(400); await page.locator('.scales [data-view-level="city"]').click(); await page.waitForTimeout(2600);
 
-    // Somebody waits; his matter is heard and can be put off where he stands.
+    // Somebody waits; his matter is heard and can be put off where he stands, or from the card at the door if that lies over his place.
     await page.evaluate(() => { __RENDERER__.rig.set({ span: 34 }); __RENDERER__.updateCamera(); }); // the whole town, also on a narrow screen
-    const face = page.locator('#matter-marks button:not([hidden])[data-matter]').first(); await face.waitFor(); await face.evaluate(b => b.click()); const card = page.locator('#talk-card'); await card.waitFor(); assert.ok((await card.innerText()).length > 60);
+    const face = page.locator('#matter-marks button:not([hidden])[data-matter], #knock:not([hidden])[data-case]').first(); await face.waitFor(); await face.evaluate(b => b.click()); const card = page.locator('#talk-card'); await card.waitFor(); assert.ok((await card.innerText()).length > 60);
     assert.ok(await card.locator('button:visible').count() >= 2); await page.keyboard.press('Escape'); await card.waitFor({ state: 'detached' }).catch(async () => assert.ok(!await card.isVisible()));
 
     // The round of the forum: every other man is called by a wrong name.

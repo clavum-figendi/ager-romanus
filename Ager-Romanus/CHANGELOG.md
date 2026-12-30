@@ -29,9 +29,9 @@
 * A vote that fell on a day you let pass from an open page was not told.
 * “What you have left behind” could lose the name of the builder.
 * The tray of buildings was pushed aside while something new glowed.
-* On a phone “How to play” ran over the edge of the screen.
+* On a phone “How to play” ran over the edge of the screen, and the button for the steward’s advice was called “Guide”.
 * A farm let to a tenant showed a number in place of his name, and a kiln made “tiles” where roof tiles were meant.
-* A campaign of an earlier release lost the days since its last snapshot when it was opened in a later one: those of 6.0 since 6.1, those of 5.0 since 5.1. They are taken up again to the last day.
+* A campaign of an earlier release lost the days since its last snapshot when it was opened in a later one: those of 6.0 since 6.1, those of 5.0 since 5.1. They are taken up again to the last day. A campaign at Lugdunum or Palma that was begun in one of them keeps its own dates: it had come to miss the war at Mutina and to hear of its founding twice.
 * At Tarraco and Palma somebody congratulated you on your election on the second day, before there had been one, and the town’s own bargain never came to a market that opens in summer or autumn.
 
 ## 6.5.0 · One name, one sign
