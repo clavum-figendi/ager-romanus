@@ -1,5 +1,39 @@
 # Ager Romanus · Changelog
 
+## 6.1.0 · The first days
+
+**A new beginning**
+
+* **“The first days”: a short story at Cosa, press by press,** in place of the guide of the first year. Somebody stands at your door, his street has no water, there is too little money, a vote is won by one voice, and at the end the first bucket comes up. Only what is to be pressed next is lit. A mistake costs nothing, and a campaign of your own is not touched.
+* **Before it you say how much you want explained:** everything, the short of it, or nothing but your aim. It can be changed at any time under Settings.
+* What there is to know besides comes as a hint when it first matters, once, and stands on “How to play” to be read again.
+* **Campaigns begin quietly.** The guide had been offered at every start, the same boy had stood at every door on the first day, and the same broker had come on the fourth. Now nobody has business with you for the first few days, every new campaign has a world of its own, and who comes first is different each time.
+
+**What becomes of it**
+
+* **What you decided comes back.** Some weeks after a judgement, a bargain or a short sale somebody stands at your door with what has become of it: a ham in a cloth, a song about you, a wedding between two houses that you reconciled, the man who bought what you had let go by. Thirteen such sequels, told in many ways. Which one comes depends on what you did, on who was right and on luck, and many an answer can end in two ways. The parties take what they think of you with them to the next vote.
+* **The three long stories** are part of the ordinary game: the grain across the bar at Ostia, the twelve colonies that would give Rome no more men, and the price of bread everywhere else. Each act depends on the answers before it.
+* **People in the forum remember what they had to do with you.** Before a vote you can ask after the other household, the bargain or the count, and the answer goes by how it ended.
+* Matters come on days of their own. All those drawn by lot had come on the fifteenth of the month.
+
+**In seven languages**
+
+* **Everything is translated.** The five colonies of 6.0.0, the private hearings, bargains and board games in Latin and Greek, the new texts above, and some 700 smaller messages that had stayed in English in every language: what people say of your answers, names of peoples and gods, consequences, the weather, marks on the map.
+* The hearings and bargains are written anew in Italian, and where they were still raw drafts in Spanish.
+* Dates, sums and lists of conditions inside a sentence are said as the language would have them.
+
+**Put right**
+
+* Women were spoken of as “he” in the round of the forum, in some reactions and as elders of Kese.
+* A guest who had died since could preside at a public feast.
+* After a raid the page said “You held them, and has slept since then”.
+* The answers in the street were cream on cream and could hardly be read.
+* A vote that fell on a day you let pass from an open page was not told.
+* “What you have left behind” could lose the name of the builder.
+* The tray of buildings was pushed aside while something new glowed.
+* On a phone “How to play” ran over the edge of the screen.
+* A farm let to a tenant showed a number in place of his name, and a kiln made “tiles” where roof tiles were meant.
+
 ## 6.0.0 · Seen before you press
 
 Under every answer now stands what it asks of you. Rest on it and a card tells everything that comes of it; every name, figure and underlined word explains itself in the same way; and one course leads through the first year.

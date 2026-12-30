@@ -1,4 +1,4 @@
-# Ager Romanus · 6.0.0
+# Ager Romanus · 6.1.0
 
 **A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
 
@@ -36,7 +36,7 @@ On a phone it is the same game, upright or on its side.
 
 **[In the browser](https://clavum-figendi.github.io/ager-romanus/),** or offline: open [`Ager-Romanus/Ager Romanus.html`](Ager-Romanus/Ager%20Romanus.html) in a current Chrome, Edge, Firefox or Safari, with `Ager Romanus sounds.js` beside it.
 
-1. Choose a town and press **Begin**. **Begin your guided first year** leads you through it in eleven short chapters, in your own town, and lights what to press next.
+1. New here? **The first days** is a short story at Cosa that shows, press by press, how one governs. Otherwise choose a town and press **Begin**. The first days are quiet, and nobody has business with you yet.
 2. Open **The day** each morning. A day has four parts, and going somewhere uses them up.
 3. Then let the days pass. Time stops when somebody needs you. What you have done is found again on the map, in the street and in the annals.
 
@@ -49,7 +49,7 @@ On a phone it is the same game, upright or on its side.
 | B · V · P | Works · map lenses · picture mode |
 | ? | All keys. They can be changed |
 
-**Languages:** English, French, Spanish, Italian, German, Latin and Modern Greek, in Settings. The translations began as machine drafts and are still being read over; some long stories are in English in Latin and Greek.
+**Languages:** English, French, Spanish, Italian, German, Latin and Modern Greek, in Settings. The translations are complete. They began as machine drafts and are still being read over.
 
 **Saves** stay in your browser. **Settings → Download** gives you a file to keep.
 
