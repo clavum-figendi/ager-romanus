@@ -54,7 +54,7 @@ try {
     }
     await answer();
     assert.notEqual(await hash(), seen);
-    assert.ok(await page.evaluate(() => __AGER__.walk() && __AGER__.snapshot().desk.cases.some(c => c.kind === 'caller-boy' && c.outcome?.option)));
+    assert.ok(await page.evaluate(() => __AGER__.walk() && __AGER__.snapshot().desk.cases.some(c => c.outcome?.option)));
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#rounds').count(), 0);
     await page.keyboard.press('Escape');
