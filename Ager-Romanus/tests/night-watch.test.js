@@ -86,7 +86,7 @@ test('guarded banks avoid a storm hit and care reduces seasonal health losses',(
  for(const game of [w,next])groundMonth(game,{},()=>{},[],()=>{});
  assert.equal(t.building.condition-next.map.tiles[t.id].building.condition,6);
  const home=w.map.tiles.find(t=>t.building?.type==='housing');
- home.elevation=1;w.day=240;
+ home.elevation=1;w.day=180;
  const loss=feverReview(w,[home],w.day).loss;
  assert.ok(command(w,order(home.id,'fever')).ok);
  assert.ok(feverReview(w,[home],w.day).loss<loss);

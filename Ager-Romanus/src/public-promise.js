@@ -1,9 +1,9 @@
 import { foodSummary } from './food-summary.js';
 import { aimsOf } from './aims.js';
-import { campaignGoals } from './lessons.js';
+import { closingDay } from './lessons.js';
 import { recordOf } from './polity/state.js';
 
-export const promiseDeadline = w => (campaignGoals(w)?.years ?? 0) * 360;
+export const promiseDeadline = w => closingDay(w) || 0;
 export const promiseReward = 6, promisePenalty = 9;
 
 const metrics = {

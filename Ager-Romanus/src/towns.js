@@ -136,7 +136,9 @@ export const TOWNS = deepFreeze({
   'placentia-218': {
     hazards: ['flood'],
     eras: [{ start: 190, name: 'Six thousand families', blurb: 'War and plague have emptied Placentia and Cremona. The senate enrols six thousand families to refill them, a year after the Boii surrendered.', peoples: [['friendly', 25], ['friendly', 35], ['friendly', 15], ['ally', 40], { name: 'Ligurians', from: 1, strength: 40, stance: 'hostile', look: 'gaul', note: 'In 193 fifteen thousand of them came as far as the walls of Placentia, killing and burning (Livy 34.56).' }] }],
-    town: 'Placentia', place: 'placentia', atlas: 'placentia-padus', founded: 218, start: 218,
+    // The annalists whom Asconius had read gave the day (on Cicero, Against Piso, p. 3 Clark). The manuscripts have the last of December;
+    // Madvig’s “prid. Kal. Iun.”, the last of May, is what the events of the year require.
+    town: 'Placentia', place: 'placentia', atlas: 'placentia-padus', founded: 218, start: 218, opens: 90,
     // The broad water is the Po (Padus), on whose bank the colony stood (Polybius 3.40).
     openWater: 'The Padus',
     // The rival houses: invented.
@@ -247,7 +249,8 @@ export const TOWNS = deepFreeze({
     hazards: ['tempest'],
     eras: [{ start: 197, name: 'Hither Spain', blurb: 'Rome makes two provinces of Spain and sends a praetor to each. The tribes rise almost at once.', peoples: [['friendly', 30], ['friendly', 35], ['hostile', 35], ['ally', 20], { name: 'Bergistani', from: 1, where: 'in the mountains to the north', at: [1.85, 42.1], strength: 30, stance: 'hostile', look: 'iberian', turns: [{ year: 195, at: 230, to: GONE, title: 'The Bergistani are sold', text: 'The Bergistani have risen twice in one year. Cato has taken their seven forts a second time and sold them all as slaves (Livy 34.16).' }], note: 'Seven small forts in the hills, and a name for robbery (Livy 34.16, 34.21).' }] }],
     harbour: { at: [1.258, 41.117], via: ['iberus'] },
-    town: 'Tarraco', place: 'tarraco', atlas: 'tarraco-base', founded: 218, start: 218,
+    // Gnaeus Scipio left the Rhône in September at the earliest (Polybius 3.49, 3.76), and wintered here. The month is inferred.
+    town: 'Tarraco', place: 'tarraco', atlas: 'tarraco-base', founded: 218, start: 218, opens: 210,
     // The rival houses: invented.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [['Lucius Cornelius', 'wine', 'colonist'], ['Gnaeus Fulvius', 'oil', 'colonist'], ['Marcus Porcius', 'cloth', 'colonist'], ['Quintus Fabius', 'wine', 'colonist'], ['Gaius Valerius', 'grain', 'colonist'], ['Publius Licinius', 'iron', 'colonist']],
@@ -436,7 +439,8 @@ export const TOWNS = deepFreeze({
   'palma-123': {
     hazards: ['tempest'],
     harbour: { at: [2.65, 39.55], via: ['iberus', 'palos', 'sardinia'] },
-    town: 'Palma', place: 'palma', atlas: 'palma-bay', founded: 123, start: 123,
+    // The towns were founded when the islands had been taken, and a consul of 123 campaigned in the summer. The month is inferred.
+    town: 'Palma', place: 'palma', atlas: 'palma-bay', founded: 123, start: 123, opens: 210,
     // The rival houses: invented. Caecilii are common on the island's later stones, after the founder.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [['Quintus Caecilius', 'wine', 'colonist'], ['Lucius Manlius', 'oil', 'colonist'], ['Gaius Octavius', 'fish', 'colonist'], ['Marcus Aemilius', 'wool', 'colonist'], ['Publius Cornelius', 'salt', 'colonist'], ['Gnaeus Pompeius', 'grain', 'colonist']],
@@ -492,7 +496,8 @@ export const TOWNS = deepFreeze({
   },
   'lugdunum-43': {
     hazards: ['flood'],
-    town: 'Lugdunum', place: 'lugdunum', atlas: 'lugdunum-confluence', founded: 43, start: 43,
+    // The senate gave its order after the news from Mutina, and before it knew that Lepidus had joined Antony (Cassius Dio 46.50): in May.
+    town: 'Lugdunum', place: 'lugdunum', atlas: 'lugdunum-confluence', founded: 43, start: 43, opens: 90,
     // The rival houses: invented. The first settlers were Romans driven out of Vienna and Plancus' veterans.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [['Gaius Munatius', 'wine', 'freedman'], ['Lucius Valerius', 'grain', 'colonist'], ['Marcus Licinius', 'cloth', 'colonist'], ['Quintus Sollius', 'amphorae', 'colonist'], ['Titus Cassius', 'wool', 'colonist'], ['Sextus Attius', 'iron', 'colonist']],
@@ -768,6 +773,15 @@ export const TOWNS = deepFreeze({
 export const eraOf = options => (options.era && townOf(options.scenario)?.eras?.[options.era - 1]) || null;
 /** The registry entry for a scenario, or null. */
 export const townOf = id => Object.hasOwn(TOWNS, id) ? TOWNS[id] : null;
+/**
+ * The options that place an opening of a governed town in its year. `opens` in the registry is the day, counted from 1 March as every
+ * day is; a town without one opens on the first, as every campaign did before 6.1.
+ */
+export const openingTerms = (scenario, era = 0) => { const town = townOf(scenario), opens = (era ? town?.eras?.[era - 1] : town)?.opens; return opens ? { opens } : {}; };
+/** The day a campaign opened on. */
+export const openingDay = w => w.options.opens ?? 0;
+/** The days a campaign has run. */
+export const daysPlayed = w => w.day - openingDay(w);
 const peopleLists = new Map();
 /** The peoples on a campaign's borders, as its opening finds them. */
 export function peoplesOf(options) {

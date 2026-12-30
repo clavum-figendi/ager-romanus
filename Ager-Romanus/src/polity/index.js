@@ -32,6 +32,7 @@ import { yardsMonth, regardMonth, regardYear, seedRegard, validateRegard } from 
 import { armyRations, dealersDay, shipsDay, validateShips } from './dealers.js';
 import { ESTATE_ORDER, balance, estateDay, newEstate, validateEstate } from './estate.js';
 import { knownFor, newRenown, renownYear, seen, seenAt, validateRenown } from './renown.js';
+import { openingDay } from '../towns.js';
 import { validateCustom } from './custom.js';
 import { validateTales } from './tales.js';
 import { WALKABOUT } from './walkabout.js';
@@ -109,7 +110,7 @@ function whole(w, run) { const kept = w.authority; w.authority = { ...FULL }; tr
 /** What later versions added to the record of a town. A new campaign and one from an older release are completed by the same lines. */
 export function completePolity(w) {
   const g = w.constitution; if (!g) return;
-  for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w.people ? newPlace(w) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, shops: () => adoptShops(w), leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
+  for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => openingDay(w), reasons: () => [], place: () => w.people ? newPlace(w) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, shops: () => adoptShops(w), leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
   for (const s of g.stakes) s.share ??= false; for (const s of g.estate.shops) s.tile ??= null; for (const x of g.contracts) { x.offer ??= null; x.job ??= null; }
   if (w.desk) { w.desk.rules ??= []; w.desk.cases = w.desk.cases.filter(c => c.kind === 'petition' || matterOf(c.kind)); }
   if (w.familia) { w.familia.deputy ??= null; for (const m of w.familia.members) m.willed ??= false; }
@@ -119,9 +120,9 @@ export function beginPolity(w, options, base) {
   if (options.constitutionRevision !== CONSTITUTION_REVISION || !w.peers) throw new Error('A constitution needs constitution-v1 and civic-v7');
   const rec = recordFor(w.options, w.startYearBCE, w.content); if (!rec) throw new Error(`No constitution describes ${w.options.scenario} in ${w.startYearBCE} BCE`);
   w.taxRate = 0; w.ration = false;
-  w.constitution = { version: 2, id: rec.id, phase: rec.firstPhase, since: 0, offices: {}, opened: {}, decrees: [], requests: [], motions: [], votes: [], polls: [], changes: [], grants: {}, agreements: {}, standing: {}, sent: [], romans: [], tried: {}, episodes: [], diverged: [], hulls: [], wrecked: 0,
-    dealt: { day: 0, country: 0, dealers: 0, short: 0 }, rationed: 0, nextPerson: 0, nextDebt: 0, nextMotion: 0, nextDecree: 0, nextRequest: 0, nextCase: 0, nextMandate: 0, romeDays: core.romeDays(w), service: 55, seedOwed: 0, arrivals: { town: 0, country: 0 }, newcomers: 0, left: 0, foreclosed: 0, labourDays: 0, revenue: 0, thinSince: null, censusDue: null, counted: null, auditDue: null, gifts: 0, fraud: 0, convictions: 0, roof: 0, roofer: null, water: 0, ditch: 0, titles: 0, archive: null, famine: 0, unsown: 0, peak: w.population,
-    contracts: [], nextContract: 0, unrest: seedUnrest(), billet: null, receipts: [], audience: null, referred: null, reapers: null, merchants: [], cargoes: [], stakes: [], nextCargo: 0, justice: 50, regard: null, springs: 0 };
+  w.constitution = { version: 2, id: rec.id, phase: rec.firstPhase, since: w.day, offices: {}, opened: {}, decrees: [], requests: [], motions: [], votes: [], polls: [], changes: [], grants: {}, agreements: {}, standing: {}, sent: [], romans: [], tried: {}, episodes: [], diverged: [], hulls: [], wrecked: 0,
+    dealt: { day: w.day, country: 0, dealers: 0, short: 0 }, rationed: 0, nextPerson: 0, nextDebt: 0, nextMotion: 0, nextDecree: 0, nextRequest: 0, nextCase: 0, nextMandate: 0, romeDays: core.romeDays(w), service: 55, seedOwed: 0, arrivals: { town: 0, country: 0 }, newcomers: 0, left: 0, foreclosed: 0, labourDays: 0, revenue: 0, thinSince: null, censusDue: null, counted: null, auditDue: null, gifts: 0, fraud: 0, convictions: 0, roof: 0, roofer: null, water: 0, ditch: 0, titles: 0, archive: null, famine: 0, unsown: 0, peak: w.population,
+    contracts: [], nextContract: 0, unrest: seedUnrest(w), billet: null, receipts: [], audience: null, referred: null, reapers: null, merchants: [], cargoes: [], stakes: [], nextCargo: 0, justice: 50, regard: null, springs: 0 };
   completePolity(w); Object.assign(w, { desk: { cases: [], mandates: [], rules: [] }, agenda: [], people: [], obligations: [], country: [], familia: null, fate: { town: null, house: null, warnings: [], past: [], over: false } });
   // Your house is a household with a purse of its own, not the pooled cash of the landed.
   const landed = w.society.groups.filter(g => g.cohort === 3 && g.legalCondition === 'freeborn').sort((a, b) => b.count - a.count)[0], heads = Math.max(1, Math.min(HOUSE_HEADS, landed.count - 1)), before = w.society.nextGroup;
@@ -141,7 +142,7 @@ export function beginPolity(w, options, base) {
 const welcome = (w, ctx) => { const kind = 'caller-boy', scene = MATTERS[kind].ready(w, kind); if (scene) open(w, kind, {}, ctx, scene); };
 /** What last year's magistrates left in force: somebody already pays the clerks and collects the rents. */
 function openingDecrees(w) {
-  for (const id of ['running', 'rents', 'measures']) { const p = PURPOSES[id], a = affairs(w)[p.affair]; if (!a.decide.length || !a.carryOut.length) continue; w.constitution.decrees.push({ id: w.constitution.nextDecree++, caseId: null, affair: p.affair, proposer: lastYear(w, a), decidedBy: [...a.decide], terms: { purpose: id, place: null, limit: 0, used: 0 }, budget: Math.floor(p.budget / 2), spent: 0, until: 120 + 30 * w.constitution.nextDecree, closed: false, fund: 'public', rebate: 0 }); }
+  for (const id of ['running', 'rents', 'measures']) { const p = PURPOSES[id], a = affairs(w)[p.affair]; if (!a.decide.length || !a.carryOut.length) continue; w.constitution.decrees.push({ id: w.constitution.nextDecree++, caseId: null, affair: p.affair, proposer: lastYear(w, a), decidedBy: [...a.decide], terms: { purpose: id, place: null, limit: 0, used: 0 }, budget: Math.floor(p.budget / 2), spent: 0, until: w.day + 120 + 30 * w.constitution.nextDecree, closed: false, fund: 'public', rebate: 0 }); }
 }
 /** Who brought them: not you, who have just come in, but another holder of the right, or the best known man of the body that has it. */
 function lastYear(w, { propose, decide, carryOut }) {

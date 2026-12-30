@@ -21,7 +21,7 @@ import { ONCE, hasOne, BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6, REALM_COMMODITI
 import { prepareGround, groundIssue, footprint, footprintIssue, groundMonth, validateGround } from './settlement-geography.js';
 import { initializeStory, monthlyStory, validateStory } from './settlement-story.js';
 import { initializeWorld, monthlyWorld, validateWorldState, validateWorldOptions, worldSyntax, worldIssue, executeWorldCommand, muleLoad, raiseRaid } from './settlement-world.js';
-import { TOWNS as REGISTRY, townOf } from './towns.js';
+import { TOWNS as REGISTRY, daysPlayed, openingDay, townOf } from './towns.js';
 import { initializeRealm, monthlyRealm, realmSyntax, realmIssue, executeRealm, validateRealm } from './realm.js';
 
 export const SETTLEMENT_REVISION = 'settlement-v6';
@@ -88,7 +88,7 @@ export function placeAnnexes(w, d, t) {
 
 export function initializeSettlement(w) {
   if (!settlementLevel(w)) return;
-  if (w.day !== 0) throw new Error('Towns & trades starts with a new campaign');
+  if (w.day !== openingDay(w)) throw new Error('Towns & trades starts with a new campaign');
   for (const id of Object.keys(worksAt(settlementLevel(w)))) if (!Object.hasOwn(w.content.buildings, id)) throw new Error('Towns & trades needs its catalogue');
   if (settlementLevel(w) >= 2) {
     // A city that was old before it was a colony keeps the large works it had.
@@ -461,7 +461,7 @@ export function monthlySettlement(w, ctx = {}) {
     // Burial outside the walls: the priests mind its absence after the first year.
     const priests = w.factions[2];
     if (s.necropolis.length) { if (priests.support < 70) priests.support++; }
-    else if (w.day >= 360 && priests.support > 40) { priests.support--; if (w.day % 360 === 0) ctx.report?.('religion', 'No burial ground', 'Families must carry their dead far along the roads. The priesthood asks for a burial ground outside the walls.', 'significant'); }
+    else if (daysPlayed(w) >= 360 && priests.support > 40) { priests.support--; if (w.day % 360 === 0) ctx.report?.('religion', 'No burial ground', 'Families must carry their dead far along the roads. The priesthood asks for a burial ground outside the walls.', 'significant'); }
   }
   if (s.theatre.length && w.factions[0].support < 75) w.factions[0].support++;
   if (s.monument.length && w.factions[1].support < 75) w.factions[1].support++;

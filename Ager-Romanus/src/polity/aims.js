@@ -1,13 +1,14 @@
 // What a career in a governed town could aim at. Never a building to tick off: a name, friends, full bowls, and the one
 // question that is this town's own.
+import { daysPlayed } from '../towns.js';
 import { HOUSE, holdersOf, officesOf, phaseOf, recordOf, personOf, officeDef, you } from './state.js';
 import { debtsOf, tie } from './people.js';
 import { FACTS } from './government.js';
 import { holdsAgainst } from './fates.js';
 import { poorFood, standing } from './purposes.js';
 
-// What is judged only `from` a certain day on says nothing before it; how it stands meanwhile is `today`.
-const aim = (id, text, today, goal, from = 0) => { const now = w => w.day >= from ? today(w) : null; return { id, text, today, now, done: w => (now(w) ?? 0) >= goal, goal, from }; };
+// What is judged only `from` a certain day of the campaign on says nothing before it; how it stands meanwhile is `today`.
+const aim = (id, text, today, goal, from = 0) => { const now = w => daysPlayed(w) >= from ? today(w) : null; return { id, text, today, now, done: w => (now(w) ?? 0) >= goal, goal, from }; };
 const homes = w => FACTS['settler-households'](w);
 /** Everyone's: bread, a name, people. */
 const COMMON = [

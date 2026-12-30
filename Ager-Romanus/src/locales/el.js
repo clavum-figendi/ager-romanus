@@ -12454,7 +12454,7 @@ export default {
   "She will come on the agreed days, and otherwise has a door of her own.": "Θα έρχεται τις μέρες που συμφωνήσατε. Τον υπόλοιπο καιρό θα ζει στο δικό της σπίτι.",
   "She wraps the sausages up again, one by one. She leaves you yours.": "Ξανατυλίγει τα λουκάνικα ένα ένα. Σου αφήνει το δικό σου.",
   "Shear": "Κούρεμα",
-  "Shear surviving sheep once a year in late spring/summer (days 120–210).": "Κούρεψε όσα πρόβατα επέζησαν μία φορά τον χρόνο, στα τέλη της άνοιξης ή το καλοκαίρι (ημέρες 120–210).",
+  "Shear surviving sheep once a year, between April and the end of June.": "Κούρεψε όσα πρόβατα επέζησαν μία φορά τον χρόνο, από τον Απρίλιο ως το τέλος του Ιουνίου.",
   "Sheep": "Πρόβατα",
   "Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk.": "Τα πρόβατα μετακινούνται ανάμεσα στα ψηλά βοσκοτόπια των Απεννίνων και στα χαμηλότερα χειμαδιά. Το μαλλί ταξιδεύει μακρύτερα από το φρέσκο γάλα.",
   "Sheep, goats, pigs, cattle and milk/cheese processing; fishpond discussion is elite husbandry.": "Πρόβατα, κατσίκες, χοίροι, βοοειδή, επεξεργασία γάλακτος και τυροκομία. Η συζήτηση για τα ιχθυοτροφεία αφορά την εκτροφή ψαριών από ευπόρους.",

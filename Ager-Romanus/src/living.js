@@ -21,6 +21,7 @@ import {districtSize, harvestNeeded} from './district.js';
 // 35–45 per thousand) and the late-summer mortality peak seen in epitaphs. They are
 // engineering assumptions, not measurements.
 import { roll, clamp } from './kernel.js';
+import { daysPlayed, openingDay } from './towns.js';
 import { legalPopulations } from './legal-population.js';
 import { getBuildings } from './content.js';
 import { worksCount, closureDays } from './maritime.js';
@@ -300,13 +301,13 @@ const SUN = Object.freeze({
   'spartacus-crushed': { at: 40 }, crassus: { at: 40 },
   // The colony was still Caesar’s own work: the news of it comes before that of his death, a fortnight into the campaign.
   'corinth-refounded': { at: 1 },
-  // The senate gave the order after Mutina, for fear that the two would join Antony (Cassius Dio 46.50): in May.
-  'lugdunum-founded': { at: 75 },
+  // These two open on the day of their founding (`opens` in towns.js), and the news of it comes in the first week.
+  'lugdunum-founded': { at: 90 }, 'palma-founded': { at: 210 },
 });
 /** What a town now settles for itself, and may settle otherwise than the record, is not also told as news. */
 const OWN_STORY = Object.freeze({ 'placentia-218': ['placentia-sacked'], 'fregellae-209': ['fregellae-razed'], 'paestum-273': ['paestum-paterae', 'paestum-ships'], 'alba-fucens-303': ['alba-refuses', 'alba-punished'], 'sicily-agyrium': ['verres-trial'] });
-/** Dates that 4.4 gave, and its saves still hold. */
-const FORMER_DATES = Object.freeze({ 'corinth-refounded': { yearBCE: 44, at: 30 }, 'lugdunum-founded': { yearBCE: 43, at: 30 } });
+/** Entries that earlier releases told on the day of the entry itself, and that their saves still date so. */
+const FORMERLY = new Set(['corinth-refounded', 'hasdrubal-siege', 'metaurus', 'spartacus-crushed', 'crassus', 'lugdunum-founded', 'palma-founded']);
 const byDate = (a, b) => when(b).yearBCE - when(a).yearBCE || when(a).at - when(b).at, when = e => ({ yearBCE: e.yearBCE, at: e.at, ...SUN[e.id] });
 const localLists = new Map();
 /** The dated entries of a campaign's own town, in the order in which it hears them. */
@@ -317,7 +318,7 @@ export function localChronicle(w) {
 }
 /** When an entry happened, in days of this campaign, and how many days later or earlier the town hears of it. A governed town hears of everything as fast as a letter: from two to eight days. */
 export function chronicleTiming(w, e, former = false) {
-  const { yearBCE, at } = former && FORMER_DATES[e.id] || (w.options.constitutionRevision ? when(e) : e), scheduledDay = (w.startYearBCE - yearBCE) * YEAR + at;
+  const { yearBCE, at } = w.options.constitutionRevision && !(former && FORMERLY.has(e.id)) ? when(e) : e, scheduledDay = (w.startYearBCE - yearBCE) * YEAR + at;
   if (w.options.constitutionRevision) return { scheduledDay, jitter: 2 + roll(w, 'news-travels', yearBCE * YEAR + at, 7) };
   return { scheduledDay, jitter: w.historyMode !== 'grounded' ? 0 : e.places ? roll(w, 'living-local-news', localChronicle(w).indexOf(e), 41) - 20 : roll(w, 'living-news', CHRONICLE.indexOf(e), 41) - 20 };
 }
@@ -383,7 +384,7 @@ function deedMeasures(w, test) {
   const out = [];
   for (const [k, v] of Object.entries(test)) {
     if (Array.isArray(v)) out.push(typeof v[0] === 'string' ? [workingCount(w, v[0]), v[1]] : [w.factions[v[0]].support, v[1]]);
-    else out.push([k === 'served' ? w.living?.served ?? 0 : k === 'imported' ? w.stats.imported : k === 'population' ? w.population : k === 'grain' ? w.grain : k === 'treasury' ? w.treasury : w.day, v]);
+    else out.push([k === 'served' ? w.living?.served ?? 0 : k === 'imported' ? w.stats.imported : k === 'population' ? w.population : k === 'grain' ? w.grain : k === 'treasury' ? w.treasury : daysPlayed(w), v]);
   }
   return out;
 }
@@ -393,7 +394,7 @@ export function deedProgress(w, id) {
   if (L?.honours.some(h => h.id === id)) return 100;
   if (Object.hasOwn(DEED_TESTS, id)) return Math.min(...deedMeasures(w, DEED_TESTS[id]).map(([v, goal]) => pct(v, goal)));
   switch (id) {
-    case 'agy-ploughmen': return w.cohorts[1].count >= 150 ? pct(w.day, YEAR * 3) : 0;
+    case 'agy-ploughmen': return w.cohorts[1].count >= 150 ? pct(daysPlayed(w), YEAR * 3) : 0;
     case 'agy-heracles': return pct(w.factions[2].support, 75);
     case 'agy-frumentum': { const d = provincialDuty(w); return pct(d.delivered, d.required); }
     default: return 0;
@@ -410,25 +411,31 @@ export function createLiving(w) {
   evidenceProfileOf(w);
   const p = w.population;
   const children = Math.floor(p * 35 / 100), elders = Math.floor(p * 7 / 100);
-  // Skip chronicle entries dated before the campaign begins.
-  let news = 0;
-  while (news < CHRONICLE.length && dayOf(w, CHRONICLE[news]) < 0) news++;
   return {
     ages: [children, p - children - elders, elders],
     acc: { birth: [0, 0, 0, 0], death: [0, 0, 0, 0], age: [0, 0] },
     tally: { births: 0, deaths: 0, arrivals: 0, departures: 0, minFood: 100, startPopulation: p, startTreasury: w.treasury },
     years: [],
-    war: null,
-    warStart: 0,
+    war: warAt(w),
+    warStart: w.day,
     wars: 0,
     served: 0,
     tributum: true,
-    news,
+    news: past(w, CHRONICLE),
     honours: [],
-    ...(hasLocal(w) ? { local: localStart(w) } : {}),
+    ...(hasLocal(w) ? { local: past(w, localChronicle(w)) } : {}),
   };
 }
-function localStart(w) { const list = localChronicle(w); let i = 0; while (i < list.length && dayOf(w, list[i]) < 0) i++; return i; }
+/** How many entries of a list are dated before the campaign opens: they are history by then, and no news. */
+function past(w, list) { const i = list.findIndex(e => dayOf(w, e) >= w.day); return i < 0 ? list.length : i; }
+/** Brundisium was founded in the twentieth year of the war for Sicily, and its own annals begin after that. */
+const BEGUN_BEFORE = Object.freeze({ 'brundisium-244': 'First Punic War' });
+/** The war that is on when a campaign opens: the last that history had begun, unless that has ended. */
+function warAt(w) {
+  if (w.historyMode === 'counterfactual') return null; if (!w.options.era && Object.hasOwn(BEGUN_BEFORE, w.options.scenario)) return BEGUN_BEFORE[w.options.scenario];
+  const told = [CHRONICLE, ...(hasLocal(w) ? [localChronicle(w)] : [])].flatMap(list => list.slice(0, past(w, list))).filter(e => e.war !== undefined);
+  return told.reduce((last, e) => last && dayOf(w, e) < dayOf(w, last) ? last : e, null)?.war ?? null;
+}
 
 /** Labour pool from the age structure: adults plus a share of older children. */
 export function livingLabor(w) {
@@ -633,7 +640,7 @@ function earned(w, id) {
   switch (id) {
     case 'benefactor': return w.journal.some(j => j.command?.type === 'build' && w.map.tiles[j.command.tile]?.building?.progress === 100);
     case 'harvest': return w.stats.harvestHistory.length > 0;
-    case 'year': return w.day >= YEAR && termsHeld(w) >= 1;
+    case 'year': return daysPlayed(w) >= YEAR && termsHeld(w) >= 1;
     case 'water': return w.map.tiles.filter(t => t.building?.type === 'well' && t.building.progress === 100 && (t.building.condition ?? 100) >= 25).length >= 2;
     case 'trade': return w.stats.imported > 0;
     case 'plenty': return L.years.some(y => y.minFood >= 85);
@@ -645,8 +652,8 @@ function earned(w, id) {
     case 'treasury': return w.treasury >= 10000;
     case 'survivor': return L.wars > 0;
     case 'thriving': return w.population >= 1000;
-    case 'decade': return w.day >= YEAR * 10 && termsHeld(w) >= 5;
-    case 'agy-ploughmen': return w.day >= YEAR * 3 && w.cohorts[1].count >= 150;
+    case 'decade': return daysPlayed(w) >= YEAR * 10 && termsHeld(w) >= 5;
+    case 'agy-ploughmen': return daysPlayed(w) >= YEAR * 3 && w.cohorts[1].count >= 150;
     case 'agy-heracles': return w.factions[2].support >= 75 && w.map.tiles.some(t => t.building?.type === 'temple' && t.building.progress === 100 && (t.building.condition ?? 100) >= 25);
     case 'agy-frumentum': { const d = provincialDuty(w); return d.delivered >= d.required; }
     default: return false;

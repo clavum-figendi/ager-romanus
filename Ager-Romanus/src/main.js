@@ -146,7 +146,7 @@ import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } f
 import { placesToGo } from './visit.js';
 import { foundingCeremony } from './founding-ui.js';
 import { IMAGINED_SPAN, imagined, LAND_REVISION } from './founding.js';
-import { LESSONS, lessonOf, campaignGoals } from './lessons.js';
+import { LESSONS, lessonOf, campaignGoals, closingDay } from './lessons.js';
 import { lessonWorld } from './lesson-worlds.js';
 import { RELEASE } from './credits.js';
 import { closeTerm, PROGRESS_KEY, readProgress, campaignKey, ladderHTML, goalsFor, goalsCard, goalsPanel } from './lessons-ui.js';
@@ -171,7 +171,7 @@ import { shopAt } from './polity/shops.js';
 import { comfortCells, COMFORT_LEGEND, houseComfort, houseTitle, eraNote, tradesPanel, groundTitle, waterTitle, groundCard, groundCells, GROUND_LEGEND } from './settlement-ui.js';
 import { panelHero, yearReport } from './panel-visuals.js';
 import { titleMapSVG, PLACES, PITCH, placeOf } from './title-map.js';
-import { TOWNS } from './towns.js';
+import { TOWNS, daysPlayed, openingTerms } from './towns.js';
 import { bindGallery, showTowns } from './town-gallery.js';
 import { browseYears, openings, openingPicture } from './openings-ui.js';
 import { EMPORIA } from './realm.js';
@@ -1599,7 +1599,7 @@ function checkYear() {
   if (years.length > seenYears && settings.yearCards !== false) {
     seenYears = years.length;
     yearShown = years.at(-1);
-    if (!panel && world.day !== campaignGoals(world)?.years * 360) openPanel('year');
+    if (!panel && world.day !== closingDay(world)) openPanel('year');
   } else seenYears = years.length;
 }
 let yearShown = null;
@@ -2644,7 +2644,7 @@ function renderPanelBody() {
     const expanded = ['standing-book', 'honours-book'].filter(key => body.querySelector('.' + key)?.open);
     setHeader('goals', lesson ? 'Lesson ' + (LESSONS.indexOf(lesson) + 1) : 'Goals',
       lesson ? lesson.teaches : campaignGoals(world) ? 'Your years in public life' : 'Your standing');
-    const verdict = guideRecord()?.judged && world.day < 720 ? yearVerdict(world) : '';
+    const verdict = guideRecord()?.judged && daysPlayed(world) < 720 ? yearVerdict(world) : '';
     const honours = lesson ? '' : `<p><button class="text-button" data-panel="timeline">Timeline and household standing ↗</button></p>
       ${governed(world) ? rememberedPanel(world) : ''}<details class="honours-book"><summary><h3 class="goals-honours">${governed(world) ? 'The history of the real town' : 'Honours and deeds'}</h3></summary>
       ${panelHero(world, 'honours')}${storyPanel(world)}</details>`;
@@ -3404,7 +3404,9 @@ function syncScenarioCards() {
   }
   const title = preset?.town || place?.name || selected.where;
   const role = (era && hasGovernment() && choices.find(r => r.era === chosenEra)?.role) || era?.name || selected.role;
-  const date = era ? era.start + ' BCE' : selected.year;
+  // A town that is founded on a day of its own opens on it (`opens` in towns.js).
+  const { opens } = hasGovernment() ? openingTerms(current, chosenEra) : {};
+  const date = opens ? calendarDate(opens, era?.start ?? s.startYearBCE) : era ? era.start + ' BCE' : selected.year;
   const picker = variants.length > 1 || eraChips;
   const setup = $('#opening-stores');
   const modern = newCampaignRuleOptions($('#rules-mode').value, $('#evidence-profile').value, $('#contract-revision').value).contractRevision === 'contracts-v1';
@@ -3617,7 +3619,7 @@ async function planOpening(seed, intent) {
     rules.civicRevision = 'civic-v7';
     if (!$('#civic-year').dataset.free && (scenario === GENERATED_SCENARIO.id ||
         polity.recordFor({ scenario, founding: rules.founding }, TOWNS[scenario]?.eras?.[chosenEra - 1]?.start ??
-          catalogue.scenarios[scenario].startYearBCE, catalogue))) rules.constitutionRevision = CONSTITUTION_REVISION;
+          catalogue.scenarios[scenario].startYearBCE, catalogue))) Object.assign(rules, { constitutionRevision: CONSTITUTION_REVISION }, openingTerms(scenario, chosenEra));
   }
   if (rules.founding && rules.constitutionRevision) rules.founding.local = LAND_REVISION;
   const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
@@ -3768,7 +3770,7 @@ async function action(name, el = null) {
       break;
     }
     case 'continue-town':
-      if (!remote.view && panel === 'goals' && world.day >= campaignGoals(world)?.years * 360) {
+      if (!remote.view && panel === 'goals' && world.day >= closingDay(world)) {
         wasPaused = false; budget = 0; closePanel();
       }
       break;
@@ -4466,7 +4468,7 @@ function loop(time) { drawn(() => frame(time)); requestAnimationFrame(loop); }
 // A manual day step, reading through a deadline and waiting for a return
 // all run this path. No separate day advance inside any conversation.
 function passDays(time) {
-  const term = campaignGoals(world)?.years * 360;
+  const term = closingDay(world);
   const threat=world.settlement?.world?.threats[0];
   // Stop at the delegation's return even at maximum speed. Resuming after
   // closing the chapter must let the player work on a blocked option.

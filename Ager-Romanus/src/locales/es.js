@@ -12980,7 +12980,7 @@ export default {
   "She will come on the agreed days, and otherwise has a door of her own.": "Vendrá los días acordados. El resto del tiempo tendrá su propia casa.",
   "She wraps the sausages up again, one by one. She leaves you yours.": "Vuelve a envolver las salchichas una por una. Te deja la tuya.",
   "Shear": "Esquilar",
-  "Shear surviving sheep once a year in late spring/summer (days 120–210).": "Esquila a las ovejas que queden una vez al año, a finales de primavera o en verano (días 120–210).",
+  "Shear surviving sheep once a year, between April and the end of June.": "Esquila a las ovejas que queden una vez al año, entre abril y finales de junio.",
   "Sheep": "Ovejas",
   "Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk.": "Las ovejas se desplazan entre los altos pastos de los Apeninos y los pastos invernales de las tierras bajas. Los vellones viajan más lejos que la leche fresca.",
   "Sheep, goats, pigs, cattle and milk/cheese processing; fishpond discussion is elite husbandry.": "Ovejas, cabras, cerdos, vacas, tratamiento de la leche y elaboración de queso. La discusión sobre los viveros de peces se refiere a las prácticas de la élite.",

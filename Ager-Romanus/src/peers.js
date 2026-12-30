@@ -24,7 +24,7 @@ export const CAUSES = Object.freeze(['a spring that both have always used', 'the
 
 export function beginPeers(w) {
   w.battles = beginBattles();
-  w.peers = { towns: w.neighbors.map(n => ({ base: n.population, men: Math.floor(n.population / 12), hunger: 0, mood: 'well', until: 0, foe: null, pact: 0, grown: 0 })), quarrel: null, nextQuarrel: 90 + dice(w, 'peer-quarrel', 0, 180), refugees: null, visit: null, matter: null };
+  w.peers = { towns: w.neighbors.map(n => ({ base: n.population, men: Math.floor(n.population / 12), hunger: 0, mood: 'well', until: 0, foe: null, pact: 0, grown: 0 })), quarrel: null, nextQuarrel: w.day + 90 + dice(w, 'peer-quarrel', 0, 180), refugees: null, visit: null, matter: null };
 }
 /** Both ledgers of friendship, the merchants' and the council's, move together. */
 export function warm(w, i, n) {

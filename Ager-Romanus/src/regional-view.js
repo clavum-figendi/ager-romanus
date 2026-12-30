@@ -149,9 +149,19 @@ export class RegionalView extends AtlasView{
   if(Math.abs(dy)>1e-6)camera.y+=dy;
  }
  setLevel(level){if(!['region','world'].includes(level))throw new Error('Unknown regional level');this.level=level;this.pointer=null;this.hold();this.invalidate();}
- setWorld(world){this.world=world;this.loadSprites();this.invalidate();}
+ setWorld(world){
+  this.world=world;this.loadSprites();
+  const home=placeForWorld(world)?.id;if(this.level==='region'&&this.width&&this.framed!==home){this.framed=home;this.resetCamera();}
+  this.invalidate();
+ }
  setReducedMotion(value){this.reducedMotion=!!value;this.invalidate();}
- resetCamera(){Object.assign(this.camera,{zoom:this.level==='region'?1.65:1.25,x:0,y:0});this.hold();this.invalidate();}
+ resetCamera(){
+  const {camera,width,height}=this,region=this.level==='region',home=region&&placeForWorld(this.world);
+  Object.assign(camera,{zoom:region?1.65:1.25,x:0,y:0});
+  // The town of the campaign may lie in a corner of its region: it is brought out from under the buttons along the edges.
+  if(home&&width&&height){const at=this.flat(home.lon,home.lat),into=(v,size,low,high)=>Math.max(size*low,Math.min(size*high,v))-v;camera.x+=into(at.x,width,.25,.75);camera.y+=into(at.y,height,.32,.72);}
+  this.hold();this.invalidate();
+ }
  zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.camera.zoom=Math.max(.65,Math.min(8,this.camera.zoom*factor));this.hold();this.invalidate();}
  getViewContext(){
   return {level:this.level,camera:{...this.camera},bounds:[...this.data.bounds],placeId:this.selected,
@@ -597,7 +607,7 @@ export class RegionalView extends AtlasView{
   if(this.plate)cartouche(c,this.plate[0],this.plate[1],...this.sheetTitle());
   if(this.rose)compassRose(c,this.width-64,this.rose,32);
   const a=this.project(12,42),b=this.project(12,42+10/111.32),{scale,credits}=this.room,[x,up,align,wide]=credits(this.width);scaleBar(c,scale[0],this.height-scale[1],Math.abs(a.y-b.y)/10);
-  c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign=align;c.fillText(world?'Pleiades · Natural Earth · NASA · Mapzen · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',x,this.height-up,wide);c.restore();
+  c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign=align;c.fillText(world?'Pleiades · Natural Earth · NASA · Mapzen · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · GeoNames · Itiner-e',x,this.height-up,wide);c.restore();
  }
  destroy(){
   if(this.destroyed)return;for(const image of Object.values(this.images||{})){image.onload=null;image.onerror=null;}

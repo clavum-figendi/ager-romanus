@@ -12454,7 +12454,7 @@ export default {
   "She will come on the agreed days, and otherwise has a door of her own.": "Diebus pactis veniet. Ceterum iam aedes suas habet.",
   "She wraps the sausages up again, one by one. She leaves you yours.": "Farcimina singillatim rursus involvit. Tuum tibi relinquit.",
   "Shear": "Tonde",
-  "Shear surviving sheep once a year in late spring/summer (days 120–210).": "Oves superstites semel in anno exeunte vere aut aestate tonde (diebus 120–210).",
+  "Shear surviving sheep once a year, between April and the end of June.": "Oves superstites semel in anno tonde, inter mensem Aprilem et finem Iunii.",
   "Sheep": "Oves",
   "Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk.": "Oves ex altis pascuis Appennini ad hiberna inferiora et inde rursus in montes aguntur. Vellera longius quam lac recens ferri possunt.",
   "Sheep, goats, pigs, cattle and milk/cheese processing; fishpond discussion is elite husbandry.": "Oves, caprae, sues, boves, lac et caseus faciendus. De piscinis disserit ut de cura locupletium.",

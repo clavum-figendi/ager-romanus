@@ -10,7 +10,7 @@ import { clamp, roll } from './kernel.js';
 import {touchHousing, functioning } from './built.js';
 import { getBuildings } from './content.js';
 import { changePublic, consumeCommodity, produceCommodity, publicStock } from './logistics.js';
-import { townOf, peoplesOf } from './towns.js';
+import { daysPlayed, openingDay, peoplesOf, townOf } from './towns.js';
 import { EMPORIA } from './emporia.js';
 import { harbourOf, mishap, sailing } from './seaways.js';
 import { isNeighbour } from './neighbourhood.js';
@@ -145,7 +145,7 @@ export function initializeRealm(w) {
     fleet: { fishing: landing(w) ? 2 : 0, barge: 0, merchant: 0, warship: 0 },
     yard: [], voyages: [], nextVoyage: 0, routes: [], glut: Array(w.neighbors.length + EMPORIA.length).fill(0),
     garrison: 0, auxilia: 0, auxiliaUntil: 0, tumultusUntil: 0, tumultusLast: -YEAR, reliefUntil: 0, sanctionUntil: 0, lent: { men: 0, until: 0 }, quartered: 0, enrolled: 0, municipium: false, sacra: 'customary',
-    peoples: peoplesOf(w.options).map(({ stance, strength }, i) => ({ id: i, stance, strength, truceUntil: stance === 'truce' ? YEAR : 0, raided: -YEAR, trade: false, dues: 1, temper: 50, heard: -YEAR, worked: -YEAR, client: false })),
+    peoples: peoplesOf(w.options).map(({ stance, strength }, i) => ({ id: i, stance, strength, truceUntil: stance === 'truce' ? w.day + YEAR : 0, raided: -YEAR, trade: false, dues: 1, temper: 50, heard: -YEAR, worked: -YEAR, client: false })),
     rome: { influence: 20, friends, envoy: -YEAR },
     houses: createTownHouses(w),
     inscriptions: [],
@@ -805,7 +805,7 @@ export function dailyRealm(w, ctx) {
 /** The day on which a turn in a people's affairs falls: that on which the town hears of an entry of the chronicle, or its own. */
 const turnDay = (w, t) => { if (!t.on) return (w.startYearBCE - t.year) * YEAR + t.at; const { scheduledDay, jitter } = chronicleTiming(w, chronicleEntry(t.on)); return scheduledDay + jitter; };
 /** The last turn that a people has taken since the campaign opened. Where history goes its own way there are none. */
-const lastTurn = (w, d) => w.historyMode === 'counterfactual' ? undefined : d.turns?.findLast(t => { const day = turnDay(w, t); return day >= 0 && day <= w.day; });
+const lastTurn = (w, d) => w.historyMode === 'counterfactual' ? undefined : d.turns?.findLast(t => { const day = turnDay(w, t); return day >= openingDay(w) && day <= w.day; });
 export function monthlyRealm(w, ctx) {
   const r = w.settlement.realm, doy = w.day % YEAR, month = Math.floor(doy / 30), report = (...a) => ctx.report?.(...a);
   // A petition that lapsed: a disaster takes its course whether or not the council met.
@@ -875,17 +875,17 @@ export function monthlyRealm(w, ctx) {
   if (doy === 0 && w.day) houseYear(w, ctx);
   // An army sends no elders to the forum to ask for money.
   const s = w.settlement.world, hostile = r.peoples.filter(p => p.stance === 'hostile'), envoys = hostile.find(p => !peopleDef(w, p.id).party);
-  if (s && !s.threats.length && hostile.length && w.day >= 60 && roll(w, 'realm-people-raid', w.day, 8) === 0) {
+  if (s && !s.threats.length && hostile.length && daysPlayed(w) >= 60 && roll(w, 'realm-people-raid', w.day, 8) === 0) {
     const p = hostile[roll(w, 'realm-raider', w.day, hostile.length)], d = peopleDef(w, p.id);
     p.raided = w.day; ctx.raid?.('raiders', d.from, Math.min(80, p.strength + roll(w, 'realm-raid-strength', w.day, 16)));
   }
   // Scripted petitions come first: a town's opening dilemma, and Rome's decrees in the month they fall, or as soon after as the council is free.
   if (!r.event) {
-    const due = Object.keys(REALM_PETITIONS).find(k => { const p = REALM_PETITIONS[k], day = w.constitution && Object.hasOwn(IN_SEASON, k) ? IN_SEASON[k] === null ? Infinity : (p.town ? 0 : (w.startYearBCE - p.yearBCE) * YEAR) + IN_SEASON[k] : p.town ? p.day : (w.startYearBCE - p.yearBCE) * YEAR + p.at; return (p.town ? p.town === w.options.scenario && !w.options.era : !!p.yearBCE && (!p.places || p.places.includes(w.options.scenario))) && w.day >= day && w.day < day + SCRIPTED_WINDOW && !Object.hasOwn(w.petitionHistory, k); });
+    const due = Object.keys(REALM_PETITIONS).find(k => { const p = REALM_PETITIONS[k], day = w.constitution && Object.hasOwn(IN_SEASON, k) ? IN_SEASON[k] === null ? Infinity : (p.town ? 0 : (w.startYearBCE - p.yearBCE) * YEAR) + IN_SEASON[k] : p.town ? openingDay(w) + p.day : (w.startYearBCE - p.yearBCE) * YEAR + p.at; return (p.town ? p.town === w.options.scenario && !w.options.era : !!p.yearBCE && (!p.places || p.places.includes(w.options.scenario))) && w.day >= day && w.day < day + SCRIPTED_WINDOW && !Object.hasOwn(w.petitionHistory, k); });
     if (due) offer(w, due, { people: REALM_PETITIONS[due].people ?? null }, ctx);
   }
   // Neighbours and strangers: one realm petition at a time.
-  if (!r.event && w.day >= 90 && w.decisions.length < 3 && roll(w, 'realm-event', w.day, 4) === 0) {
+  if (!r.event && daysPlayed(w) >= 90 && w.decisions.length < 3 && roll(w, 'realm-event', w.day, 4) === 0) {
     const hazards = townOf(w.options.scenario)?.hazards ?? [];
     const open = p => !p.town && !p.yearBCE && !(w.constitution && (p === REALM_PETITIONS['neighbour-famine'] || p === REALM_PETITIONS.censors && !['latin-colony', 'roman-colony', 'municipium'].includes(recordOf(w).status))) && (!p.hazard || hazards.includes(p.hazard)) && (!p.needs || (p.needs === 'road' ? markets(w) && w.routes.some(x => x.type === 'road') : p.needs === 'landing' ? landing(w) && w.routes.some(x => x.type === 'sea' || x.type === 'river') : p.needs === 'war' ? !!w.living?.war && !r.quartered : !!envoys));
     const kinds = Object.keys(REALM_PETITIONS).filter(k => open(REALM_PETITIONS[k]) && (!w.constitution || rested(w, k)));

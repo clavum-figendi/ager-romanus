@@ -118,7 +118,7 @@ export class CampaignServer{
   const sharedNeighbors=administrations[0].city.neighbors;for(const a of administrations)a.city.neighbors=sharedNeighbors;
   const routes=[];for(let a=0;a<slots;a++)for(let b=a+1;b<slots;b++)routes.push({id:routes.length,owner:'region',endpoints:[a,b],capacity:1000,travelDays:6,type:'road',closedUntil:0,seasonStart:0,seasonEnd:359});
   const city=administrations[0].city;
-  this.#state={...NETWORK_COMPATIBILITY,contentHash:getContent(city).hash,format:'ager-romanus-region',regionVersion:2,day:0,paused:true,speed:1,host:0,administrations,routes,contracts:[],nextContract:0,sharedNeighbors,initialSharedGrain:sharedNeighbors.reduce((n,x)=>n+x.grain,0),freightSpent:0,conditions:conditionsFor(city),origin:{seed,slots,options:copy(city.options),content:getContent(city)},journal:[],checkpoints:[]};
+  this.#state={...NETWORK_COMPATIBILITY,contentHash:getContent(city).hash,format:'ager-romanus-region',regionVersion:2,day:city.day,paused:true,speed:1,host:0,administrations,routes,contracts:[],nextContract:0,sharedNeighbors,initialSharedGrain:sharedNeighbors.reduce((n,x)=>n+x.grain,0),freightSpent:0,conditions:conditionsFor(city),origin:{seed,slots,options:copy(city.options),content:getContent(city)},journal:[],checkpoints:[]};
   const encoded={...this.#state,administrations:administrations.map(a=>({...a,city:{...a.city,content:undefined}}))};
   if(Buffer.byteLength(JSON.stringify(encoded))>8000000)throw new Error('Initial region exceeds the 8 MB content/state budget; use fewer slots or a smaller local profile');
  }

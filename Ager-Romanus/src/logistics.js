@@ -13,6 +13,7 @@ import {getContent,getBuildings} from './content.js';
 import {scheduleTimeline} from './chronology.js';
 import {harvestDayOf} from './living.js';
 import {clamp,keyedRandom,roll} from './kernel.js';
+import {daysPlayed} from './towns.js';
 import {worksCount,hasWaterAccess} from './maritime.js';
 import {changeGroupWealth,reconcileSociety,allocate} from './society.js';
 import {SEASON_DAYS,monthOf} from './seaways.js';
@@ -319,7 +320,7 @@ function animals(w){
   const h=w.herds[g.herd];
   let nearby=0;
   for(const n of adj(w,w.map.tiles[g.tile]))if(n.terrain==='grass'||n.terrain==='field')nearby++;
-  const draw=w.day>360?keyedRandom(w.seed,'herd-disease',w.day,h.id)%100:100;
+  const draw=daysPlayed(w)>360?keyedRandom(w.seed,'herd-disease',w.day,h.id)%100:100;
   const result=economy.graze(w.day,h.count,h.species==='cattle',w.herds[0].count*2+w.herds[1].count,
     pastures,nearby,g.grass,g.disease,w.conserve,draw);
   g.grass=result&255;

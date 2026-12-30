@@ -11,7 +11,7 @@ import { bump, working } from './settlement-story.js';
 import { resolveLivingDecision, livingDecisionIssue } from './living.js';
 import { publishHealth } from './settlement.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
-import { TOWNS } from './towns.js';
+import { TOWNS, daysPlayed } from './towns.js';
 import { publishSociety, reconcileSociety } from './society.js';
 import { harbourOf } from './seaways.js';
 import { realmDefence, peopleDef } from './realm.js';
@@ -159,6 +159,8 @@ export function initializeWorld(w) {
   };
 }
 
+/** From the first of June to the first of October, in days counted from 1 March. */
+const SUMMER_PASTURE = Object.freeze({ from: 90, to: 210 });
 const MAX_THREAT = 80, REPUTE_START = 30, MAX_SALLY = 200;
 /**
  * Where a band means to strike: those who come by sea the coast; others an outlying estate (half the time), a village of the
@@ -300,15 +302,15 @@ function livestock(w, ctx) {
     for (const h of w.herds) h.count -= Math.floor(h.count / 10);
     ctx.report?.('agriculture', 'The murrain spreads', 'Another tenth of the cattle and sheep die.', 'significant');
   }
-  // Transhumance: the sheep spend summer on the mountain pastures along the drove roads.
+  // Transhumance: the sheep are on the mountain pastures along the drove roads from June to September.
   if (s.transhumance && w.logistics.grazing[1]) {
-    const away = doy >= 150 && doy < 270, g = w.logistics.grazing[1], sheep = w.herds[1];
-    if (doy === 150) ctx.report?.('agriculture', 'The flocks go up to the mountains', 'Shepherds drive the sheep along the drove roads to summer pastures. The home pasture rests.', 'info');
+    const away = doy >= SUMMER_PASTURE.from && doy < SUMMER_PASTURE.to, g = w.logistics.grazing[1], sheep = w.herds[1];
+    if (doy === SUMMER_PASTURE.from) ctx.report?.('agriculture', 'The flocks go up to the mountains', 'Shepherds drive the sheep along the drove roads to summer pastures. The home pasture rests.', 'info');
     if (away) {
       g.grass = sheep.pasture = Math.min(100, g.grass + 5);
       if (roll(w, 'world-drove', w.day, 12) === 0) { const lost = Math.floor(sheep.count / 20); sheep.count -= lost; ctx.report?.('agriculture', 'Rustlers on the drove road', `${lost} sheep are lost on the way to the summer pastures.`, 'info'); }
     }
-    if (doy === 270) { sheep.count += Math.floor(sheep.count * 8 / 100); ctx.report?.('agriculture', 'The flocks come home', 'Fattened on mountain grass, the sheep return with lambs.', 'info'); }
+    if (doy === SUMMER_PASTURE.to) { sheep.count += Math.floor(sheep.count * 8 / 100); ctx.report?.('agriculture', 'The flocks come home', 'Fattened on mountain grass, the sheep return with lambs.', 'info'); }
   }
 }
 
@@ -350,7 +352,7 @@ export function monthlyWorld(w, ctx) {
   const s = w.settlement.world, odds = difficultyOf(w), year = yearOf(w), doy = w.day % YEAR, italy = ITALY.includes(w.options.scenario) && !abroad(w);
   // Repute settles towards what can be seen of the town's strength, a step a month.
   shift(s, Math.sign(visibleDefence(w) - s.repute));
-  if (!s.threats.length && w.day >= 60 && roll(w, 'world-threat', w.day, odds.threats) === 0) raiseThreat(w, ctx);
+  if (!s.threats.length && daysPlayed(w) >= 60 && roll(w, 'world-threat', w.day, odds.threats) === 0) raiseThreat(w, ctx);
   relations(w, ctx);
   // Epidemics: the recorded years in Italy, or crowding and poor health anywhere.
   const dated = italy && doy === 120 ? PESTILENCES.find(p => p.yearBCE === year) : null;

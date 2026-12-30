@@ -34,7 +34,7 @@ function name(w, i, salt, not = '') {
   const at = roll(w, `leader-name-${salt}`, 0, 97) + i * 2 + (String(salt).startsWith('b') ? 1 : 0); const called = n => list.map((x, k) => x[(n * (k ? 5 : 1)) % x.length]).join(' '), first = called(at); return first === not ? called(at + 1) : first;
 }
 export function seedNeighbours(w) {
-  return w.neighbors.map((n, i) => ({ leader: name(w, i, 0), rival: name(w, i, 'b0', name(w, i, 0)), nature: TRAITS[roll(w, 'leader-nature', i, TRAITS.length)], hold: 45 + roll(w, 'leader-hold', i, 40), friend: roll(w, 'leader-friend', i, 2) === 0, need: Object.keys(NEEDS)[roll(w, 'leader-need', i, 5)], since: 0, known: -YEAR, owed: null, kept: 0, broken: 0 }));
+  return w.neighbors.map((n, i) => ({ leader: name(w, i, 0), rival: name(w, i, 'b0', name(w, i, 0)), nature: TRAITS[roll(w, 'leader-nature', i, TRAITS.length)], hold: 45 + roll(w, 'leader-hold', i, 40), friend: roll(w, 'leader-friend', i, 2) === 0, need: Object.keys(NEEDS)[roll(w, 'leader-need', i, 5)], since: w.day, known: -YEAR, owed: null, kept: 0, broken: 0 }));
 }
 const trustOf = (w, i) => w.neighbors[i].trust;
 export function warmTo(w, i, n) { const a = w.neighbors[i], b = w.settlement.world.relations[i]; a.trust = fit(a.trust + n, 0, 100); if (b) b.trust = fit(b.trust + n, 0, 100); }

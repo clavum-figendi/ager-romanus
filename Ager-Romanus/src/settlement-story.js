@@ -10,7 +10,7 @@ import { consumeCommodity } from './logistics.js';
 import { dignitas, resolveLivingDecision, livingDecisionIssue } from './living.js';
 import { cargoPlan, buyCargo } from './settlement.js';
 import { difficultyOf } from './settlement-world.js';
-import { TOWNS } from './towns.js';
+import { TOWNS, daysPlayed } from './towns.js';
 
 const YEAR = 360;
 const OSTIA = ['colony', 'harbor', 'wartime-218'];
@@ -303,16 +303,16 @@ const EVENTS = Object.freeze([
   ['labour-unrest', w => w.cohorts[0].food < 75 || w.taxRate >= 8],
   ['credit-squeeze', w => w.cohorts[0].debt > 60],
   ['ritual-dispute', w => working(w, ['temple']) > 0],
-  ['sanctuary', w => w.day >= 180],
+  ['sanctuary', w => daysPlayed(w) >= 180],
   ['store-damage', w => w.grain > 500 && working(w, ['granary', 'warehouse']) > 0],
   ['merchant-offer', w => person(w, 'trader').favour > 25, w => {
     const good = OFFER_GOODS[roll(w, 'story-offer', w.day, OFFER_GOODS.length)], unit = w.logistics.market.prices[good];
     w.settlement.story.offer = { good, quantity: 60, price: Math.max(1, Math.floor(60 * unit * (person(w, 'trader').favour >= 60 ? 75 : 90) / 100)) };
   }],
   ['quaestor', w => OSTIA.includes(w.options.scenario) && w.day % YEAR >= 150 && w.day % YEAR <= 210],
-  ['rival-bid', w => w.day >= YEAR && person(w, 'rival').favour <= 30],
-  ['benefaction', w => w.day >= YEAR && w.factions[1].support >= 55],
-  ['patron-favour', w => w.day >= YEAR && w.day % YEAR >= 60 && w.day % YEAR <= 150],
+  ['rival-bid', w => daysPlayed(w) >= YEAR && person(w, 'rival').favour <= 30],
+  ['benefaction', w => daysPlayed(w) >= YEAR && w.factions[1].support >= 55],
+  ['patron-favour', w => daysPlayed(w) >= YEAR && w.day % YEAR >= 60 && w.day % YEAR <= 150],
 ]);
 
 // ── Goals and career ──────────────────────────────────────────────────────
@@ -341,11 +341,11 @@ export const goalProgress = (w, g) => g.done ? 100 : clamp(Math.floor((GOALS[g.i
 export function initializeStory(w) {
   const arcs = [];
   for (const a of arcsFor(w)) {
-    const stage = a.stages.findIndex(s => dueDay(w, s) >= 0);
+    const stage = a.stages.findIndex(s => dueDay(w, s) >= w.day);
     if (stage >= 0) arcs.push({ id: a.id, stage, pending: false, picks: [] });
   }
   w.settlement.story = {
-    people: ROLE_IDS.map((role, i) => { const pool = ROLES[role].agendas, agenda = pool[roll(w, 'story-agenda', i, pool.length)]; return { role, favour: ROLES[role].start, agenda, since: 0, mark: markOf(w, agenda) }; }),
+    people: ROLE_IDS.map((role, i) => { const pool = ROLES[role].agendas, agenda = pool[roll(w, 'story-agenda', i, pool.length)]; return { role, favour: ROLES[role].start, agenda, since: w.day, mark: markOf(w, agenda) }; }),
     arcs, goals: [], career: { rank: 0, points: 0 }, offer: null,
   };
   w.settlement.story.goals = newGoals(w);

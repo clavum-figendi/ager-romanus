@@ -12980,7 +12980,7 @@ export default {
   "She will come on the agreed days, and otherwise has a door of her own.": "Verrà nei giorni stabiliti. Per il resto, ora ha una casa sua.",
   "She wraps the sausages up again, one by one. She leaves you yours.": "Riavvolge le salsicce a una a una. Ti lascia la tua.",
   "Shear": "Tosa",
-  "Shear surviving sheep once a year in late spring/summer (days 120–210).": "Tosa le pecore superstiti una volta all’anno, tra la tarda primavera e l’estate (giorni 120–210).",
+  "Shear surviving sheep once a year, between April and the end of June.": "Tosa le pecore superstiti una volta all’anno, tra aprile e la fine di giugno.",
   "Sheep": "Pecore",
   "Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk.": "Le pecore si spostano fra i pascoli alti degli Appennini e quelli invernali a valle. I velli viaggiano più lontano del latte fresco.",
   "Sheep, goats, pigs, cattle and milk/cheese processing; fishpond discussion is elite husbandry.": "Ovini, caprini, suini, bovini e produzione casearia. Il passo sulle peschiere riguarda gli allevamenti dei ricchi.",

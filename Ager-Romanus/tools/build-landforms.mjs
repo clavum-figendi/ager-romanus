@@ -7,7 +7,7 @@
 // of the scene. Near the town a parcel stands for `k` metres; farther off for more, so that whatever is seen from the
 // walls on a clear day stands on the horizon at its true bearing. Heights keep the angle at which they are seen, times LIFT.
 //
-// Sources: the relief sheets of tools/colony-relief.py (Mapzen Terrain Tiles), Natural Earth coasts, ancient-coast.js.
+// Sources: the relief sheets of tools/colony-relief.py (Mapzen Terrain Tiles) and tools/gazetteer-relief.py (GeoNames), Natural Earth coasts, ancient-coast.js.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';

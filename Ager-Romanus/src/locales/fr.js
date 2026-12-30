@@ -12980,7 +12980,7 @@ export default {
   "She will come on the agreed days, and otherwise has a door of her own.": "Elle viendra les jours convenus. Le reste du temps, elle sera chez elle.",
   "She wraps the sausages up again, one by one. She leaves you yours.": "Elle remballe les saucisses une à une. Elle vous laisse la vôtre.",
   "Shear": "Tondre",
-  "Shear surviving sheep once a year in late spring/summer (days 120–210).": "Tondez les moutons survivants une fois par an, à la fin du printemps ou en été (jours 120–210).",
+  "Shear surviving sheep once a year, between April and the end of June.": "Tondez les moutons survivants une fois par an, entre avril et la fin de juin.",
   "Sheep": "Moutons",
   "Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk.": "Les moutons vont des hauts pâturages des Apennins aux pâtures d’hiver en contrebas. Les toisons voyagent plus loin que le lait frais.",
   "Sheep, goats, pigs, cattle and milk/cheese processing; fishpond discussion is elite husbandry.": "Élevage des moutons, chèvres, porcs et bovins, traitement du lait et fabrication du fromage. Le passage sur les viviers concerne les pratiques des grands propriétaires.",

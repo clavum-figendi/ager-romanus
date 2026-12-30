@@ -2,6 +2,7 @@
 // thing costs and who will be against it, and afterwards why a town went hungry. The same list serves his warning, the
 // books, and the page that says where you stand.
 import { lower } from '../kernel.js';
+import { daysPlayed } from '../towns.js';
 import { tally } from '../number-words.js';
 import { dayText } from '../civil-calendar.js';
 import { INTERESTS } from './people.js';
@@ -50,7 +51,7 @@ export function whyHungry(w) {
 const ownBarn = (w, ctx) => { const g = ctx.purse(w), barn = [...w.estates].sort((a, b) => b.grain - a.grain || a.id - b.id)[0], q = Math.min(Math.floor(6000 / w.price), Math.floor(barn.grain / 4)); barn.grain -= q; g.inventory += q; w.cohorts[g.cohort].inventory += q; w.society.aggregate[g.cohort].inventory += q; };
 export const BREAD_MATTERS = Object.freeze({
   'bread-ahead': { affair: 'house', days: 25, place: 'Your house', source: 'The reckoning is invented; the remedies are ordinary ones. Towns bought grain abroad and favoured those who brought it (Livy 2.34, 4.12; many Greek decrees).', once: true,
-    opens: w => { const g = w.constitution.gap; return !!g && recordOf(w).status !== 'command-post' && w.day % 30 === 2 && w.day > 60 && g.day - w.day <= WARN * 2 && !recent(w, 'bread-ahead', WARN - 10); },
+    opens: w => { const g = w.constitution.gap; return !!g && recordOf(w).status !== 'command-post' && w.day % 30 === 2 && daysPlayed(w) > 60 && g.day - w.day <= WARN * 2 && !recent(w, 'bread-ahead', WARN - 10); },
     title: w => `Your steward has been counting${recent(w, 'bread-ahead', 540) && w.desk.cases.filter(c => c.kind === 'bread-ahead').length > 1 ? ' again' : ''}`,
     text: w => `${reckoning(w) ?? 'It comes out better than he feared.'} He has put a mark beside each thing that could still be proposed.`,
     fallback: 'He puts the tablet away, and will be asked about it.',

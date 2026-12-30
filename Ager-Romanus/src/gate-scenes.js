@@ -5,6 +5,7 @@ import { callers } from './callers.js';
 import { armiesHere, stateOf } from './peers.js';
 import { named } from './wars.js';
 import { peopleDef } from './realm.js';
+import { daysPlayed } from './towns.js';
 import { HOME, threatName } from './settlement-world.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 
@@ -30,7 +31,7 @@ export function gateScenes(w) {
   if (camp) add('refuge', 'country', camp.until - (camp.fed ? 60 : 25), camp.until, `Families from ${w.neighbors[camp.from].name}`, `${camp.heads} people are camped outside the walls. ${camp.fed ? 'Bread is carried out to them every morning.' : 'They have eaten what they brought.'}`, { size: Math.min(3, camp.heads / 18), weight: 4, petition: w.decisions.find(d => d.kind === 'peer-refugees')?.id });
   // While an enemy stands within reach, Roman columns pass every few weeks.
   const near = armiesHere(w), since = w.day % COLUMN_EVERY;
-  if (near.length && w.day > 20 && since < COLUMN_DAYS) add('column', 'country', w.day - since, w.day - since + COLUMN_DAYS, 'A column on the road', `Two maniples and their baggage, marching against ${named(near[0].label)}, ${near[0].miles} miles off. They will not stop for more than water.`, { weight: 4 });
+  if (near.length && daysPlayed(w) > 20 && since < COLUMN_DAYS) add('column', 'country', w.day - since, w.day - since + COLUMN_DAYS, 'A column on the road', `Two maniples and their baggage, marching against ${named(near[0].label)}, ${near[0].miles} miles off. They will not stop for more than water.`, { weight: 4 });
   const t = w.settlement.world.threats[0], left = t ? t.arrives - w.day : 0;
   if (t && left > 8 && t.from !== 'sea') add('watchers', 'country', w.day, t.arrives - 8, 'Strangers on the rise', `Two riders have sat there since morning, counting the gates. ${threatName(t)}: ${left} days off, by the scouts.`, { weight: 4, foe: true });
   else {

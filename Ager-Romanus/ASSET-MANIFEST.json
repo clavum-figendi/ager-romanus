@@ -162,6 +162,20 @@
       "attributionRequired": false
     },
     {
+      "id": "data.geonames-heights",
+      "source": "https://www.geonames.org/",
+      "author": "GeoNames contributors",
+      "generator": "tools/gazetteer-relief.py",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseFile": "docs/licenses/regional-geography.txt",
+      "acquisitionDate": "2026-12-30",
+      "originalLocation": "GeoNames dump of 2 October 2014, column 17 (dem)",
+      "modifications": "The measured heights of the entries round Luna, Copia, Turris Libisonis, Aleria, Buthrotum, Equestris and Muranum, with the ground between them interpolated onto grids of 161 × 121 and 321 × 257 samples in content/geography/colony-relief.js.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    },
+    {
       "id": "data.itiner-e",
       "source": "https://doi.org/10.5281/zenodo.17122148",
       "author": "de Soto, Pažout, Brughmans and Itiner-e contributors",

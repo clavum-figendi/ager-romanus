@@ -12980,7 +12980,7 @@ export default {
   "She will come on the agreed days, and otherwise has a door of her own.": "Sie kommt an den vereinbarten Tagen. Sonst hat sie jetzt ihr eigenes Zuhause.",
   "She wraps the sausages up again, one by one. She leaves you yours.": "Sie wickelt die Würste wieder ein, eine nach der anderen. Deine lässt sie dir.",
   "Shear": "Scheren",
-  "Shear surviving sheep once a year in late spring/summer (days 120–210).": "Schere die verbliebenen Schafe einmal jährlich im späten Frühjahr oder Sommer (Tag 120–210).",
+  "Shear surviving sheep once a year, between April and the end of June.": "Schere die verbliebenen Schafe einmal im Jahr, zwischen April und Ende Juni.",
   "Sheep": "Schafe",
   "Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk.": "Die Schafe wechseln zwischen den Hochweiden des Apennin und tiefer gelegenen Winterweiden. Schafwolle verkraftet längere Wege als frische Milch.",
   "Sheep, goats, pigs, cattle and milk/cheese processing; fishpond discussion is elite husbandry.": "Schafe, Ziegen, Schweine, Rinder sowie Milch- und Käseverarbeitung. Der Abschnitt über Fischteiche behandelt die Tierhaltung der Oberschicht.",

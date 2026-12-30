@@ -10,6 +10,7 @@ import { functioning } from './built.js';
 import { siteCheck, firstSite } from './works-impact.js';
 import { enceinte } from './town-circuit.js';
 import { RADIUS } from './settlement-catalog.js';
+import { daysPlayed } from './towns.js';
 import { harvestDay } from './polity/fields.js';
 import { openDecrees } from './polity/decrees.js';
 import { eligible, nextPoll, runners } from './polity/government.js';
@@ -181,7 +182,7 @@ export const CHAPTERS = Object.freeze([
       page('goals', 'See what your life here may come to.', 'Aim at one or two of these. The others come and go.', 'See your aims', ['.aims']),
       { id: 'stand', kind: 'order', panel: 'government', types: ['polity.stand'], label: 'Stand for office', target: ['#modal[data-panel="government"] .pl-stand'], skip: w => !votes(w) || !Object.keys(w.constitution.offices).some(o => eligible(w, personOf(w, you(w)), o)) && !mine(w), text: w => `The next vote is for ${titleIn(w, nextPoll(w).office)}, in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Say who of your house is to stand.`, done: w => orders(w, 'polity.stand') > 0 },
       { id: 'canvass', kind: 'order', panel: 'faces', types: ['polity.canvass'], label: 'Ask for votes', skip: w => !votes(w) || !mine(w) || nextPoll(w).day - w.day > 60, text: () => 'The names are known. Call on somebody who brings others to the vote.', done: w => done(w, 'polity.canvass') },
-      { id: 'close', kind: 'time', text: w => votes(w) ? `The town votes in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Until then the year is yours.` : 'Nobody votes here. Your year is judged by whoever gave you the post.', done: w => w.constitution.polls.length > 0 || w.day >= 360 },
+      { id: 'close', kind: 'time', text: w => votes(w) ? `The town votes in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Until then the year is yours.` : 'Nobody votes here. Your year is judged by whoever gave you the post.', done: w => w.constitution.polls.length > 0 || daysPlayed(w) >= 360 },
     ],
   },
 ]);
