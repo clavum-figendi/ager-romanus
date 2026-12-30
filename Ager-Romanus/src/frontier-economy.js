@@ -1,6 +1,6 @@
 import {economy} from './economy-engine.js';
 // Municipal food-and-navigation economy, on in every Living-rules campaign; never mutates released content.
-import {townOf} from './towns.js';
+import {openingDay,townOf} from './towns.js';
 export const ECONOMY_REVISION='frontier-economy-v1';
 /** Coins the treasury gives the town's provisioning purse at the founding. */
 export const ECONOMY_FUND=600;
@@ -23,7 +23,7 @@ export const ECONOMY_SOURCES=Object.freeze([
 export function validateEconomyOptions(o){if(Object.hasOwn(o,'economyRevision')&&o.economyRevision!==ECONOMY_REVISION)throw new Error('Unsupported economy revision');}
 export function initializeEconomy(w){
  validateEconomyOptions(w.options);if(!w.options.economyRevision)return;
- if(w.economy||w.day!==0||w.treasury<ECONOMY_FUND)throw new Error('Economy requires a funded new campaign');
+ if(w.economy||w.day!==openingDay(w)||w.treasury<ECONOMY_FUND)throw new Error('Economy requires a funded new campaign');
  w.treasury-=ECONOMY_FUND;
  const home={...zeros(),emmer:12,barley:24,beans:12,hay:80,salt:12,manure:8};
  const river={...zeros(),barley:80,beans:40,hay:100,salt:8},coast={...zeros(),salt:100,oil:30,wine:30};
@@ -40,6 +40,8 @@ const shape=(o,keys)=>o&&Object.getPrototypeOf(o)===Object.prototype&&Object.key
 const sufficient=(stock,input,n=1)=>Object.entries(input).every(([k,q])=>stock[k]>=q*n);
 const exchange=(e,input,output,n=1)=>{for(const[k,q]of Object.entries(input)){e.stores.home[k]-=q*n;e.used[k]+=q*n;}return Object.fromEntries(Object.entries(output).map(([k,q])=>[k,q*n]));};
 const put=(e,goods)=>{for(const[k,q]of Object.entries(goods)){e.stores.home[k]+=q;e.produced[k]+=q;}};
+/** Varro (On Farming 2.11.6) shears between the equinox of spring and the solstice; Columella (11.2.35, 44) from the middle of April. */
+const SHEARING=Object.freeze({from:30,to:120});
 const year=w=>Math.floor(w.day/360),season=w=>w.day%360;
 export function navigableEconomyLeg(w,mode){
  const landing=w.map?.tiles?.some(t=>t.building?.progress===100&&t.building.condition>0&&(['landing','harbor'].includes(w.content?.buildings?.[t.building.type]?.role)||t.building.type==='landing'));
@@ -72,7 +74,7 @@ export function validateEconomyCommand(w,c){
  }
  if(action==='process'&&(!has(RECIPES,c.recipe)||!integer(c.batches,1,20)||e.jobs.length>=32||!sufficient(h,RECIPES[c.recipe]?.input??{},c.batches)))return fail('Processing requires finite inputs and an available work slot.');
  if(action==='husbandry'&&(e.husbandryDue||e.jobs.length>=32||!sufficient(h,{hay:Math.ceil((e.animals.sheep+e.animals.goats+e.animals.cattle)/2),barley:e.animals.pigs})||!Object.values(e.animals).some(n=>n)))return fail('Feed the surviving herd with hay and barley; wait for the current cycle.');
- if(action==='shear'&&(e.lastShear===year(w)||!e.animals.sheep||season(w)<120||season(w)>210))return fail('Shear surviving sheep once a year in late spring/summer (days 120–210).');
+ if(action==='shear'&&(e.lastShear===year(w)||!e.animals.sheep||season(w)<SHEARING.from||season(w)>SHEARING.to))return fail('Shear surviving sheep once a year, between April and the end of June.');
  if(action==='slaughter'&&(e.husbandryDue||!has(e.animals,c.species)||!integer(c.quantity,1,10)||c.quantity>e.animals[c.species]))return fail('Choose animals from the surviving herd.');
  if(action==='fish'||action==='sail'){
   const boat=e.boats.find(b=>b.id===c.boat);

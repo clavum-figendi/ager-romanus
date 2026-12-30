@@ -2,7 +2,7 @@ import { rulesOf } from '../civic-engine.js';
 // What a harvest is made of. Every district has four fields of different ground; their soil, drainage, slope and
 // distance, the year's rain and what was done with them explain the crop. Some are yours: walk them, ask why one failed,
 // leave written instructions, and see next year whether they were followed. Figures are game values.
-import { roll } from '../kernel.js';
+import { listed, roll } from '../kernel.js';
 import { HOUSE, YEAR, fit, placeIn } from './state.js';
 import { mandateHolder } from './mandate-holder.js';
 
@@ -13,7 +13,7 @@ const PLANTED = Object.freeze({ vines: 3, olives: 7 });
  * The day the district farms reap, counted from 1 March. Africa and Greece begin in late May, Italy in June, the Po plain at
  * the end of it, the mountains and Gaul in July (general; the days of each place are inferred from its climate).
  */
-const HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, sinope: 130, lugdunum: 134, 'alba-fucens': 142 });
+const HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, muranum: 128, sinope: 130, lugdunum: 134, equestris: 138, 'alba-fucens': 142 });
 export const harvestDay = w => HARVEST[w.geography?.placeId] ?? 115;
 export const untilHarvest = w => { const n = harvestDay(w) - w.day % YEAR; return n > 0 ? n : n + YEAR; };
 /** What may be written to a steward: what it does this year, and what it does to the ground. */
@@ -64,7 +64,7 @@ export function sowing(w, ctx) {
     f.kept = f.plan === 'careful' || roll(w, 'instruction', w.day + d.id * 4 + f.kind, 100) < kept;
     if (!f.kept) slack.push(`${fieldName(f)} in ${placeIn(d.name)}`); else { if (PLANS[f.plan].coins) ctx.pay(w, PLANS[f.plan].coins); if (!PLANTED[f.plan]) f.planted = null; else if (f.planted === null) f.planted = w.day; }
   }
-  if (slack.length) ctx.report('agriculture', 'Instructions not followed', `${steward ? steward.name : 'The hands'} did otherwise with ${slack.join(' and ')}: the oxen were lame, or the letter came late.`);
+  if (slack.length) ctx.report('agriculture', 'Instructions not followed', `${steward ? steward.name : 'The hands'} did otherwise with ${listed(slack)}: the oxen were lame, or the letter came late.`);
 }
 export const FIELD_ORDER = {
   syntax: (c, keys, int) => keys(c, 4) && int(c.district, 0, 15) && int(c.field, 0, 3) && Object.hasOwn(PLANS, c.plan), parts: () => 0,

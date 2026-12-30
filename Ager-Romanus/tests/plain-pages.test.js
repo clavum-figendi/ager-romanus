@@ -6,7 +6,7 @@ import { startCampaign } from '../tools/start-campaign.mjs';
 import { POLICIES } from '../tools/compare-policies.mjs';
 import { advance, command, validateCommand } from '../src/sim.js';
 import { agree, tally } from '../src/number-words.js';
-import { civilMonths, civilShort } from '../src/view.js';
+import { civilMonths, civilShort, prose } from '../src/view.js';
 import { gateIssue } from '../src/street-business.js';
 import { refusal } from '../src/ask-instead.js';
 import { watchPanel } from '../src/civic-ui.js';
@@ -25,13 +25,19 @@ test('a number and its noun agree, however the noun is qualified', () => {
   assert.equal(tally(2, 'men'), '2 men'); assert.equal(agree('1 coins and 21 coins, 1 families are here'), '1 coin and 21 coins, 1 family is here');
 });
 
-test('every page of five towns for a year: no singular with a plural, no open button that is refused, no shut one without a reason', () => {
+test('a report puts its sums in thousands, and leaves years and the numbers of inscriptions as they are', () => {
+  assert.equal(prose('the chest pays 1200 coins, and 15000 people hear of it.'), 'The chest pays 1,200 coins, and 15,000 people hear of it.');
+  for (const text of ['A colony among the Raurici (CIL X 6087; Pliny, Natural History 4.106).', 'A stone (CIL I² 1529).', 'A. Mastino and C. Vismara (1994).', 'In 1204 BCE.']) assert.equal(prose(text), text);
+});
+
+test('every page of five towns for a year: no singular with a plural, nobody named by a number, no open button that is refused, no shut one without a reason', () => {
   const faults = new Set();
   for (const [id, era] of [['cosa-218', 1], ['tarraco-218', 0], ['colony', 0], ['corinth-44', 0], ['sicily-agyrium', 0]]) {
     const w = startCampaign(id, { seed: 240, era });
     for (let month = 0; month < 12; month++) {
       for (const [name, html] of pages(w)) {
         for (const m of words(html).matchAll(/(?<![\d.,–-])1(?: |\u0001)+([a-z]+s)\b/g)) if (!SINGLE.test(m[1])) faults.add(`${name}: 1 ${m[1]}`);
+        for (const m of words(html).matchAll(/(?<![\w-])[hpr]\d+\b/g)) faults.add(`${name}: ${m[0]} for a name`);
         for (const [tag] of html.matchAll(/<button[^>]*>/g)) {
           const order = tag.match(/data-(?:cmd|order)="([^"]+)"/); if (!order || /\sdisabled|aria-disabled/.test(tag)) continue;
           const r = validateCommand(w, JSON.parse(plain(order[1]))); if (!r.ok) faults.add(`${name}: ${order[1].slice(0, 60)} is refused: ${r.message}`);

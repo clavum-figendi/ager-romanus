@@ -4,13 +4,13 @@
 // measure the magistrate. Every change goes through journaled petitions or the monthly step.
 import { charterOf, sicilian } from './founding.js';
 import { clamp, roll } from './kernel.js';
-import {touchHousing, builtTiles, functioning } from './built.js';
+import {touchBuilt, touchHousing, builtTiles, functioning } from './built.js';
 import { getBuildings } from './content.js';
 import { consumeCommodity } from './logistics.js';
 import { dignitas, resolveLivingDecision, livingDecisionIssue } from './living.js';
 import { cargoPlan, buyCargo } from './settlement.js';
 import { difficultyOf } from './settlement-world.js';
-import { TOWNS } from './towns.js';
+import { TOWNS, daysPlayed } from './towns.js';
 
 const YEAR = 360;
 const OSTIA = ['colony', 'harbor', 'wartime-218'];
@@ -59,6 +59,7 @@ const HEIRS = {
   // Sulla died in 78 (Appian, Civil Wars 1.105; Plutarch, Sulla 37). Faustus, still a child then, was killed after Thapsus in 46 (Suetonius, Caesar 75).
   // New settlers came under Caesar, as the colony’s later title Iulia shows; that he took over its patronage is inferred.
   'aleria-81': [[78, 'Faustus Cornelius Sulla', 'Lucius Cornelius Sulla has died at his house by Cumae. His colonies pass to his son Faustus, who is still a boy.'], [46, 'Gaius Julius Caesar', 'Faustus Sulla fought on the losing side in Africa and has been killed. The colony looks to Caesar now, like everybody else.'], [44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
+  'equestris-45': [[44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
   'carthage-122': [[44, 'Gaius Julius Caesar', 'Caesar has ordered Carthage founded again. The colony is his.'], [44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
 };
 const PRAENOMINA = ['Gaius', 'Lucius', 'Marcus', 'Publius', 'Quintus', 'Gnaeus', 'Titus', 'Aulus'];
@@ -160,10 +161,19 @@ function restoreWorst(w) {
 }
 const LIRIS = 'Frusino';
 const lirisRoute = w => { const i = w.neighbors.findIndex(n => n.name === LIRIS); return w.routes[i < 0 ? 0 : i]; };
+/** The water between two ends of a road that stop opposite each other on the banks: where a bridge has been. */
+function brokenSpan({ tiles, width }) {
+  for (const t of tiles) if (t.road && t.terrain !== 'water') for (const step of [1, width]) {
+    const span = []; let o = tiles[t.id + step];
+    while (o?.terrain === 'water' && !o.road && !o.building && span.length < 3) { span.push(o); o = tiles[o.id + step]; }
+    if (span.length && o?.road && o.terrain !== 'water' && (step > 1 || o.y === t.y)) return span;
+  }
+  return [];
+}
 export const PETITIONS = Object.freeze({
   // Fregellae
   'liris-bridge': { title: () => 'The Liris bridge lies broken', text: () => 'In 211 BCE the Fregellans cut their bridge to delay Hannibal’s march on Rome (Livy 26.9). Carts still cross by ferry; the road to Frusino is slow and carries half its load.', choices: [
-    c('rebuild', 'Rebuild in stone · 300 coins, 20 timber, 30 stone', 'The road to Frusino carries full loads again and is two days shorter. Rome notices.', { cost: { coins: 300, timber: 20, stone: 30 }, support: [2, 3, 0], favour: { patron: 10, trader: 10 }, points: 2, effect: w => { const r = lirisRoute(w); r.capacity = r.capacity * 2 + 100; r.travelDays = Math.max(2, r.travelDays - 2); } }),
+    c('rebuild', 'Rebuild in stone · 300 coins, 20 timber, 30 stone', 'The road to Frusino carries full loads again and is two days shorter. Rome notices.', { cost: { coins: 300, timber: 20, stone: 30 }, support: [2, 3, 0], favour: { patron: 10, trader: 10 }, points: 2, effect: w => { const r = lirisRoute(w); r.capacity = r.capacity * 2 + 100; r.travelDays = Math.max(2, r.travelDays - 2); for (const t of brokenSpan(w.map)) t.road = true; touchBuilt(w); } }),
     c('ferry', 'Keep the ferry', 'No cost. The merchants grumble.', { favour: { trader: -5 } })] },
   'hasdrubal': { title: () => 'Hasdrubal crosses the Alps', text: () => 'A second Carthaginian army is coming over the Alps. Rome asks the loyal colonies to guard the roads and feed the troops passing south (Livy 27.38–43).', choices: [
     c('guard', 'Guard the roads · 150 coins, 200 grain', 'Men and grain for the passing army. Rome and the landed families approve.', { cost: { coins: 150, grain: 200 }, support: [-1, 3, 0], favour: { patron: 10 }, points: 1 }),
@@ -293,16 +303,16 @@ const EVENTS = Object.freeze([
   ['labour-unrest', w => w.cohorts[0].food < 75 || w.taxRate >= 8],
   ['credit-squeeze', w => w.cohorts[0].debt > 60],
   ['ritual-dispute', w => working(w, ['temple']) > 0],
-  ['sanctuary', w => w.day >= 180],
+  ['sanctuary', w => daysPlayed(w) >= 180],
   ['store-damage', w => w.grain > 500 && working(w, ['granary', 'warehouse']) > 0],
   ['merchant-offer', w => person(w, 'trader').favour > 25, w => {
     const good = OFFER_GOODS[roll(w, 'story-offer', w.day, OFFER_GOODS.length)], unit = w.logistics.market.prices[good];
     w.settlement.story.offer = { good, quantity: 60, price: Math.max(1, Math.floor(60 * unit * (person(w, 'trader').favour >= 60 ? 75 : 90) / 100)) };
   }],
   ['quaestor', w => OSTIA.includes(w.options.scenario) && w.day % YEAR >= 150 && w.day % YEAR <= 210],
-  ['rival-bid', w => w.day >= YEAR && person(w, 'rival').favour <= 30],
-  ['benefaction', w => w.day >= YEAR && w.factions[1].support >= 55],
-  ['patron-favour', w => w.day >= YEAR && w.day % YEAR >= 60 && w.day % YEAR <= 150],
+  ['rival-bid', w => daysPlayed(w) >= YEAR && person(w, 'rival').favour <= 30],
+  ['benefaction', w => daysPlayed(w) >= YEAR && w.factions[1].support >= 55],
+  ['patron-favour', w => daysPlayed(w) >= YEAR && w.day % YEAR >= 60 && w.day % YEAR <= 150],
 ]);
 
 // ── Goals and career ──────────────────────────────────────────────────────
@@ -331,11 +341,11 @@ export const goalProgress = (w, g) => g.done ? 100 : clamp(Math.floor((GOALS[g.i
 export function initializeStory(w) {
   const arcs = [];
   for (const a of arcsFor(w)) {
-    const stage = a.stages.findIndex(s => dueDay(w, s) >= 0);
+    const stage = a.stages.findIndex(s => dueDay(w, s) >= w.day);
     if (stage >= 0) arcs.push({ id: a.id, stage, pending: false, picks: [] });
   }
   w.settlement.story = {
-    people: ROLE_IDS.map((role, i) => { const pool = ROLES[role].agendas, agenda = pool[roll(w, 'story-agenda', i, pool.length)]; return { role, favour: ROLES[role].start, agenda, since: 0, mark: markOf(w, agenda) }; }),
+    people: ROLE_IDS.map((role, i) => { const pool = ROLES[role].agendas, agenda = pool[roll(w, 'story-agenda', i, pool.length)]; return { role, favour: ROLES[role].start, agenda, since: w.day, mark: markOf(w, agenda) }; }),
     arcs, goals: [], career: { rank: 0, points: 0 }, offer: null,
   };
   w.settlement.story.goals = newGoals(w);

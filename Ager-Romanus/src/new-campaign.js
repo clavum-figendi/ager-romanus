@@ -18,7 +18,7 @@ import {GOVERNANCE_REVISION} from './republican-governance.js';
 import {ECONOMY_REVISION} from './frontier-economy.js';
 import {CHRONICLE_REVISION} from './living.js';
 import {HAZARD_REVISION} from './fire.js';
-
+import {openingTerms} from './towns.js';
 import {CIVIC_REVISION} from './civic-year.js';
 import {CONSTITUTION_REVISION} from './polity/index.js';
 import {FISCAL_REVISION} from './civic-costs.js';
@@ -42,7 +42,7 @@ export function startCampaign(scenario,{difficulty = 'normal',seed = 240,era = 0
   }
   if (difficulty !== 'normal') options.difficulty = difficulty;
   if (magistrates(scenario,content)) options.civicRevision = CIVIC_REVISION;
-  if (constitution && options.civicRevision) options.constitutionRevision = CONSTITUTION_REVISION;
+  if (constitution && options.civicRevision) Object.assign(options,{constitutionRevision:CONSTITUTION_REVISION},openingTerms(scenario,era));
   if (options.founding && options.constitutionRevision) options.founding.local = LAND_REVISION;
   return createWorld(seed,{...options,content:openingContent(content,createWorld(seed,options))});
 }

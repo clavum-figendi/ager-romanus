@@ -3,12 +3,12 @@
 import { tally } from './number-words.js';
 import { BATTLE_ORDER, byNight, CAMP_DAYS, GATE, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, atTheWall, fightOf, fromTheLine, priceOf, pursuers, pursuitOf } from './battle.js';
 import { GROUPS, ORDERS, STEP_SECONDS, command, outcome, resolve, standing, step } from './combat.js';
-import { THREAT_NAMES, targetOf } from './settlement-world.js';
+import { foeOf, targetOf, threatName } from './settlement-world.js';
 import { StageSound } from './stage/stage-sound.js';
 import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
 
-const NAMES = { garrison: 'Garrison', militia: 'Militia', sally: 'Men sent out' }, SPEEDS = [1, 3, 8], KINDS = { brigands: 'brigands', pirates: 'pirates', foragers: 'enemy foragers', raiders: 'hill men' }, SIGNS = { wall: 'wall', stand: 'milestone', charge: 'arms', forum: 'forum' };
+const NAMES = { garrison: 'Garrison', militia: 'Militia', sally: 'Men sent out' }, SPEEDS = [1, 3, 8], SIGNS = { wall: 'wall', stand: 'milestone', charge: 'arms', forum: 'forum' };
 const TOOLS = `<div class="battle-tools"><button data-do="speed" aria-label="Speed">×1</button><button data-do="find">${ico('search', 20)}Find the fight</button><button data-do="finish">${ico('forward', 20)}To the end</button></div>`;
 let session = null;
 export const battleLive = () => session;
@@ -16,7 +16,7 @@ export const battleLive = () => session;
 /** The lines on the goals card: an enemy in sight, his camp, a broken gate, people held for ransom. */
 export function battleLinks(w) {
   if (!w.battles) return ''; const t = atTheWall(w), { camp, gates, captives } = w.battles, link = (action, icon, text, call, more = '') => `<button class="story-link${more}" data-action="${action}">${ico(icon, 20)}${text} <b>${call}</b></button>`;
-  return (t ? link('battle', 'military', `${t.strength} ${KINDS[t.kind]} are in sight`, 'Take command', ' alarm') : '') + (camp ? link('pursue', 'military', `${camp.men} raiders camped with their plunder`, `${camp.until - w.day} d`, ' alarm') : '') + (captives ? link('ransom', 'peoples', `${captives.heads} of our people held for ransom`, `${tally(priceOf(w), 'coins')}`) : '') + gates.map(g => `<button class="story-link" data-action="mend-gate" data-gate="${g.gate}">${ico('wall', 20)}A gate lies broken <b>Mend: ${GATE.timber} timber, ${tally(GATE.coins, 'coins')}</b></button>`).join('');
+  return (t ? link('battle', 'military', `${t.strength} ${foeOf(w, t)} are in sight`, 'Take command', ' alarm') : '') + (camp ? link('pursue', 'military', `${camp.men} raiders camped with their plunder`, `${camp.until - w.day} d`, ' alarm') : '') + (captives ? link('ransom', 'peoples', `${captives.heads} of our people held for ransom`, `${tally(priceOf(w), 'coins')}`) : '') + gates.map(g => `<button class="story-link" data-action="mend-gate" data-gate="${g.gate}">${ico('wall', 20)}A gate lies broken <b>Mend: ${GATE.timber} timber, ${tally(GATE.coins, 'coins')}</b></button>`).join('');
 }
 /** Orders given at a press. */
 export const battleOrder = (action, el, issue) => issue(action === 'mend-gate' ? { type: MEND_ORDER, gate: Number(el.dataset.gate) } : { type: RANSOM_ORDER });
@@ -34,7 +34,7 @@ export function runBattle(w, kind, { renderer, issue, settings, sound, walking, 
   if (dark) renderer.setHour?.(.004);
   function before() {
     fight = make(); chosen = counts(fight)[0]?.[0] ?? 'garrison'; const own = counts(fight), can = !!renderer.battlefield;
-    root.innerHTML = `<div class="battle-card"><p class="stage-kicker">${camp ? 'The camp in the fields' : THREAT_NAMES[t.kind]}</p><h2>${camp ? `${camp.men} raiders, asleep round their fires` : `${tally(t.strength, 'men')}, making for ${e(targetOf(w, t))}`}</h2>
+    root.innerHTML = `<div class="battle-card"><p class="stage-kicker">${camp ? 'The camp in the fields' : threatName(t)}</p><h2>${camp ? `${camp.men} raiders, asleep round their fires` : `${tally(t.strength, 'men')}, making for ${e(targetOf(w, t))}`}</h2>
      <p>${camp ? `They have ${[camp.coins && `${tally(camp.coins, 'coins')}`, camp.grain && `${camp.grain} grain`, camp.cattle && `${camp.cattle} cattle`, camp.captives && `${camp.captives} of our people`].filter(Boolean).join(', ')} with them, and will be gone in ${tally(camp.until - w.day, 'days')}.` : `${dark ? 'They come before first light, when the town is asleep. ' : ''}${w.constitution && t.target === 'town' ? 'They have no ladders: they will make for a gate. ' : ''}Against them: ${own.map(([g, n]) => `${NAMES[g].toLowerCase()} ${n}`).join(', ') || 'nobody'}. Every man on the map is a man of the town, and the fight decides who comes home.`}</p>
      ${camp ? `<label>Men to take <b>${men}</b><input type="range" min="5" max="${Math.max(5, pursuers(w))}" value="${men}"></label>` : ''}
      <div class="stage-choices">${can ? `<button class="cta" data-do="lead">${ico('military', 22)} Lead them yourself</button>` : ''}<button data-do="captains">Leave it to the captains</button><button data-do="wait">${camp ? 'Let them go' : 'Not yet'}</button></div></div>`;
@@ -43,7 +43,7 @@ export function runBattle(w, kind, { renderer, issue, settings, sound, walking, 
   }
   function lead() {
     fight = make(); speed = 1; session.fight = fight; renderer.battlefield.play(session); noise.open(['wreck']); sound.cue('alarm'); music = sound.enterScene?.('raid');
-    root.innerHTML = `<header><span class="foe"><b></b> ${KINDS[fight.foe.kind]}</span><i><b></b></i><span class="own"><b></b> of ours</span></header><p class="battle-shout" role="status"></p>
+    root.innerHTML = `<header><span class="foe"><b></b> ${camp ? 'raiders' : e(foeOf(w, t))}</span><i><b></b></i><span class="own"><b></b> of ours</span></header><p class="battle-shout" role="status"></p>
      ${kind === 'stand' ? `<div class="battle-panel"><p class="battle-line">You stand in the line. The orders are not yours.</p>${TOOLS}</div>` : `<div class="battle-panel"><div class="battle-groups" role="group" aria-label="Whom to command"></div><div class="battle-orders">${Object.entries(ORDERS).filter(([id]) => !camp || id !== 'wall').map(([id, name]) => `<button data-order="${id}">${ico(SIGNS[id], 20)}${id === 'forum' && camp ? 'Fall back' : name}</button>`).join('')}</div>
      ${TOOLS}</div>`}`;
     const p = fight.points?.[0]; look(...(camp ? fight.foe.from : p === undefined ? fight.foe.from : [(p % fight.ground.W) * 50, Math.floor(p / fight.ground.W) * 50]), 10); show(); last = performance.now(); raf = requestAnimationFrame(tick);

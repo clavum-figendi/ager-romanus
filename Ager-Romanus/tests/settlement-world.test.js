@@ -140,11 +140,12 @@ test('animals, mules and the drove roads; enslaved labour and captives', () => {
   assert.equal(sim.stateHash(sim.playReplay(sim.exportReplay(w))), sim.stateHash(w));
 });
 
-test('the strategic map follows the year, and strict information shows last year’s reports', () => {
+test('the strategic map follows the day, and strict information shows last year’s reports', () => {
   const w = town('fregellae-209', 1), strict = town('fregellae-209', 1, { information: 'strict' });
   assert.deepEqual(strategicMarkers(w).find(m => m.label === 'Hannibal’s army'), { label: 'Hannibal’s army', kind: 'army', lon: 15.8, lat: 40.6 });
   assert.ok(strategicMarkers(strict).some(m => m.label === 'Hannibal’s army (last reported)'));
   const s = town('sicily-agyrium', 1);
+  assert.deepEqual(strategicMarkers(s).map(m => m.label).sort(), ['King Mithridates', 'Pirate squadrons']); s.day = 120; // Spartacus broke out in the summer of 73.
   assert.deepEqual(strategicMarkers(s).map(m => m.label).sort(), ['King Mithridates', 'Pirate squadrons', 'Spartacus']);
   for (const panel of [healthPanel, animalsPanel]) { assert.match(panel(strict), /≈/); assert.doesNotMatch(panel(w), /≈/); }
 });

@@ -6,9 +6,9 @@ import { CITY_MEDIA } from '../src/city-media.js';
 import { PLATES } from '../src/plates.js';
 import { townKey } from '../src/sound-routing.js';
 
-test('the five colonies have distinct town plates and all six dated opening paintings', () => {
+test('the seven latest places have distinct plates and a picture for each of their eight openings', () => {
   const seen = new Set();
-  for (const id of ['luna-177', 'copia-193', 'turris-41', 'aleria-81', 'buthrotum-43']) {
+  for (const id of ['luna-177', 'copia-193', 'turris-41', 'aleria-81', 'buthrotum-43', 'equestris-45', 'muranum-132']) {
     const { place, start, eras = [] } = TOWNS[id];
     assert.ok(PLATES[place]?.startsWith('data:image/webp;base64,'), place);
     seen.add(PLATES[place]);
@@ -20,5 +20,5 @@ test('the five colonies have distinct town plates and all six dated opening pain
       seen.add(scene);
     }
   }
-  assert.equal(seen.size, 11);
+  assert.equal(seen.size, 15);
 });

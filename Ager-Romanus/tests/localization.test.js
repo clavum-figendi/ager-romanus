@@ -12,6 +12,8 @@ import { HISTORICAL_CLAIMS, SOURCE_RECORDS } from '../src/knowledge.js';
 import { windNames } from '../src/local-weather.js';
 import { dateText } from '../src/civil-calendar.js';
 import { openCases, view } from '../src/polity/desk.js';
+import * as said from '../src/polity/said.js';
+import * as voices from '../src/polity/voices.js';
 import { advance } from '../src/sim.js';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import sicily from '../content/sicily-coverage-v1.json' with { type: 'json' };
@@ -122,22 +124,26 @@ test('all twelve hours and four night watches use their own ordinal forms', asyn
   }
 });
 
-test('the catalogs support the same source messages; Greek and Latin may still leave long prose in English', async () => {
-  const { default: reference } = await languages.fr[1]();
-  const sources = Object.keys(reference).sort();
+test('every catalog has every message, with the same slots and its own quotation marks', async () => {
+  const sources = Object.keys((await languages.fr[1]()).default), slots = text => (text.match(/\{\w+\}/g) ?? []).sort().join();
+  // A quotation inside a quotation has the marks “ ” outside German, too.
+  const foreign = { de: /[«»”]/, other: /[„“”]/ }, own = text => text.replace(/«[^»]*»/g, said => said.replace(/“[^“”]*”/g, ''));
   for (const [code, [, load]] of Object.entries(languages)) {
     if (code === 'en') continue;
     const { default: catalog } = await load();
-    const missing = sources.filter(key => !Object.hasOwn(catalog, key));
-    assert.deepEqual(Object.keys(catalog).filter(key => !Object.hasOwn(reference, key)), [], code);
-    if (code === 'el' || code === 'la') assert.ok(missing.length < sources.length / 20, `${code} lacks ${missing.length}`);
-    else assert.deepEqual(missing, [], code);
+    assert.deepEqual(Object.keys(catalog), sources, code);
+    assert.deepEqual(sources.filter(key => slots(catalog[key]) !== slots(key)), [], code);
+    assert.deepEqual(sources.filter(key => (foreign[code] ?? foreign.other).test(own(catalog[key])) || /'(?!$)/.test(catalog[key])), [], code);
   }
 });
 
-test('what four towns report and ask in a season has words in every living language', async () => {
-  const texts = new Set(), prose = /\b(?:the|and|of|is|was|are|were|has|his|her|you|they|with)\b/;
-  for (const town of ['wartime-218', 'sicily-agyrium', 'corinth-44', 'narbo-118']) {
+const PROSE = /\b(?:the|and|of|is|was|are|were|has|his|her|you|they|with)\b/;
+/** The sentences of these texts that a language leaves as they are. */
+const leftInEnglish = (texts, say) => [...new Set([...texts].flatMap(text => { const told = say(text); return text.split(/(?<=[.!?][”’)]?) (?=[A-Z“])/).filter(s => s.length > 15 && PROSE.test(s) && told.includes(s)); }))];
+
+test('what eleven towns report and ask in a season has words in every language', async () => {
+  const texts = new Set();
+  for (const town of ['wartime-218', 'sicily-agyrium', 'corinth-44', 'narbo-118', 'luna-177', 'copia-193', 'turris-41', 'buthrotum-43', 'aleria-81', 'equestris-45', 'muranum-132']) {
     const w = startCampaign(town, { seed: 7 }); let last = 0;
     for (let day = 0; day < 90; day++) {
       advance(w, 1);
@@ -146,12 +152,15 @@ test('what four towns report and ask in a season has words in every living langu
       if (day % 10 === 0) for (const c of openCases(w)) { const v = view(w, c); for (const text of [v.title, v.text, v.fallback, ...v.options.flatMap(o => [o.label, o.text])]) if (text) texts.add(text); }
     }
   }
-  assert.ok(texts.size > 300, `${texts.size}`);
-  for (const code of ['fr', 'es', 'it', 'de']) {
-    const say = translator(code, (await languages[code][1]()).default);
-    const left = [...texts].flatMap(text => { const said = say(text); return text.split(/(?<=[.!?][”’)]?) (?=[A-Z“])/).filter(s => s.length > 15 && prose.test(s) && said.includes(s)); });
-    assert.deepEqual([...new Set(left)], [], code);
-  }
+  assert.ok(texts.size > 700, `${texts.size}`);
+  for (const [code, [, load]] of Object.entries(languages)) if (code !== 'en') assert.deepEqual(leftInEnglish(texts, translator(code, (await load()).default)), [], code);
+});
+
+test('what people answer has words in every language, whether a man says it or a woman', async () => {
+  const strings = value => typeof value === 'string' ? [value] : Object.values(value ?? {}).flatMap(strings), told = { sum: '120', chest: '3,400', Kind: 'Veterans', answer: 'Let it run its course' };
+  const texts = strings({ ...voices, ...said }).filter(text => / /.test(text)).flatMap(text => [{ He: 'He', he: 'he', him: 'him', his: 'his', His: 'His', name: 'Gnaeus Veturius' }, { He: 'She', he: 'she', him: 'her', his: 'her', His: 'Her', name: 'Vibia' }].map(who => text.replace(/\{(\w+)\}/g, (all, k) => who[k] ?? told[k] ?? all)));
+  assert.ok(new Set(texts).size > 1000, `${new Set(texts).size}`);
+  for (const [code, [, load]] of Object.entries(languages)) if (code !== 'en') assert.deepEqual(leftInEnglish(texts, translator(code, (await load()).default)), [], code);
 });
 
 test('historical citations translate the title without rounding section numbers', async () => {
@@ -361,4 +370,20 @@ test('a Roman date is one piece of its sentence, with or without the years, and 
       }
     }
   }
+});
+test('a sentence put together from pieces is a sentence in every language', async () => {
+  const t = Object.fromEntries(await Promise.all(Object.entries(languages).filter(([code]) => code !== 'en').map(async ([code, [, load]]) => [code, translator(code, (await load()).default)]))), all = text => Object.values(t).map(say => say(text));
+  // An era that ends in a stop takes no second one, and a stop at the end stays there, wherever the last slot goes.
+  assert.match(t.de('Up to 90 coins, until 8 April 165 BCE.'), /165 v\. Chr\.$/); assert.equal(t.de('Your money is back from Massalia.'), 'Dein Geld aus Massalia ist wieder da.');
+  // Prepositions join the article that follows.
+  assert.match(t.it('Vulnerable if the men from the far hill farms stay at home.'), / dei poderi lontani in collina /); assert.match(t.fr('You go to the harvest at the hill farms'), / aux fermes des collines /);
+  // Two things of which one has an “and” of its own, and fields in their places.
+  assert.match(t.fr('Philo did otherwise with the middle field in the hill farms and the terraces in the shore farms: the oxen were lame, or the letter came late.'), /le champ du milieu \(les fermes des collines\) et les terrasses \(les fermes du littoral\)/);
+  // What is quoted may have several sentences, and an answer may be something said.
+  for (const text of ['It rose when you answered “The boundary” with “Let him go. Nobody is a prisoner here”.', 'Gnaeus Naevius has settled it: “The wet one”.', 'It fell when people spoke of “Half a roof”.', 'Who builds the watch house? Marcus Critonius · 99 coins in all. It is what you asked for.']) for (const said of all(text)) assert.doesNotMatch(said, /\b(?:when|with|settled|people|wet|coins|asked)\b/, said);
+});
+test('every stretch of country has its name in every language, with and without its article', async () => {
+  const { startCampaign, scenarios } = await import('../tools/start-campaign.mjs'), { placeIn } = await import('../src/polity/state.js'), places = new Set(scenarios.flatMap(id => (startCampaign(id, { seed: 1 }).country ?? []).flatMap(d => [d.name, placeIn(d.name)])));
+  assert.ok(places.size > 200, String(places.size));
+  for (const [code, [, load]] of Object.entries(languages)) if (code !== 'en') { const t = translator(code, (await load()).default); for (const place of places) if (place !== 'Val d’Oro') assert.doesNotMatch(t(place), /\b(?:the|far|farms?|farmsteads|fields|meadows|pastures|road|terraces|gardens|under)\b/i, `${code}: ${place}`); }
 });

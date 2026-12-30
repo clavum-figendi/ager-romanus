@@ -6,7 +6,7 @@
 import {grainJourney} from './logistics.js';
 import {errandName} from './view.js';
 import {marketOf, passage} from './realm.js';
-import {townOf} from './towns.js';
+import {peoplesOf} from './towns.js';
 import {homeOf, kindOf} from './visit.js';
 import {SERVICE_YEARS} from './house.js';
 
@@ -68,4 +68,4 @@ export const territoryTravellers = w => travellers(w).filter(t=>!atGate(t)).map(
  const gate=gateDays(t);return {...t,k:Math.max(0,(t.k*t.span-gate)/Math.max(.5,t.span-gate))};
 });
 /** Where a traveller is bound, by name. */
-export const placeName = (w, to) => to.local ? (to.local === 'tombs' ? 'the tombs beyond the walls' : 'the bridegroom’s house') : to.rome ? 'Rome' : to.people !== undefined ? townOf(w.options.scenario)?.peoples?.[to.people]?.name ?? 'the hill peoples' : to.market !== undefined ? marketOf(w, to.market).name : w.neighbors[to.neighbor]?.name ?? 'a neighbour';
+export const placeName = (w, to) => to.local ? (to.local === 'tombs' ? 'the tombs beyond the walls' : 'the bridegroom’s house') : to.rome ? 'Rome' : to.people !== undefined ? peoplesOf(w.options)[to.people]?.name ?? 'the hill peoples' : to.market !== undefined ? marketOf(w, to.market).name : w.neighbors[to.neighbor]?.name ?? 'a neighbour';

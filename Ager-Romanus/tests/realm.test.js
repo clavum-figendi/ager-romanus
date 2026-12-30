@@ -20,7 +20,7 @@ const temple = w => w.map.tiles.find(t => sim.getBuildings(w)[t.building?.type]?
 
 test('the realm starts with the town: peoples from the registry, three friends at Rome, boats only at a landing', () => {
   const w = town(), r = w.settlement.realm;
-  assert.deepEqual(r.peoples.map(p => p.stance), ['hostile', 'friendly', 'friendly']);
+  assert.deepEqual(r.peoples.map(p => p.stance), ['hostile', 'truce', 'friendly']);
   assert.equal(r.rome.friends.length, 3);
   assert.equal(new Set(r.rome.friends.map(f => f.name)).size, 3);
   assert.equal(r.fleet.fishing, 2, 'Alba has a landing on the Fucine Lake');
@@ -45,8 +45,8 @@ test('punitive raids answer raids; war and treaties need the senate or a prefect
   const w = town();
   ok(w, { type: 'realm.garrison', size: 60 });
   refused(w, { type: 'realm.people', people: 0, act: 'raid' }, 'LAW');
-  refused(w, { type: 'realm.people', people: 1, act: 'alliance' }, 'LAW');
-  refused(w, { type: 'realm.people', people: 1, act: 'raid' }, 'STANCE');
+  refused(w, { type: 'realm.people', people: 2, act: 'alliance' }, 'LAW');
+  refused(w, { type: 'realm.people', people: 2, act: 'raid' }, 'STANCE');
   const t = town('tarraco-218');
   ok(t, { type: 'realm.people', people: 0, act: 'alliance' });
   assert.equal(t.settlement.realm.peoples[0].stance, 'ally');
@@ -256,7 +256,7 @@ test('the country beyond the site continues its terrain without a seam and carri
 });
 
 test('the three towns overseas open with their own peoples, tenants and offices', () => {
-  for (const [scenario, peoples] of [['carteia-171', 4], ['narbo-118', 4], ['corinth-44', 2]]) {
+  for (const [scenario, peoples] of [['carteia-171', 4], ['narbo-118', 5], ['corinth-44', 4]]) {
     const w = town(scenario);
     assert.equal(w.settlement.realm.peoples.length, peoples, scenario);
     assert.ok(w.settlement.realm.book.length >= 3, `${scenario}: three leases are on the book`);

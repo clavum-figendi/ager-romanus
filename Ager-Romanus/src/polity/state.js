@@ -67,7 +67,8 @@ export function personOf(w,id){
 }
 /** Whether an id is that of a person, still here or not: a letter and a number. */
 export const isPerson = id => /^[a-z]\d+$/.test(id ?? '');
-export const nameOf = (w, id) => personOf(w, id)?.name ?? (isPerson(id) ? 'a man who is dead' : id ? titleOf(w, id) : '');
+/** Whoever has died or gone away is still known by his name where something that he did is told. Saves from before 6.4 did not keep it. */
+export const nameOf = (w, id) => personOf(w, id)?.name ?? w.constitution.gone[id] ?? (isPerson(id) ? 'somebody who is no longer here' : id ? titleOf(w, id) : '');
 /** You are the head of your house, whoever that is today. */
 export const you = w => `h${w.settlement.realm.house.head}`;
 export const player = w => w.society.actors.find(a => a.id === w.society.player);
@@ -86,6 +87,11 @@ export const inTown = (w, id) => id === you(w) ? !w.peers?.visit : personOf(w, i
 export const councillors = w => w.people.filter(p => p.roles.includes('council'));
 export const councilId = w => phaseOf(w).bodies.find(b => bodyDef(w, b).kind === 'council' && bodyDef(w, b).filledBy !== 'own-custom') ?? null;
 export const voters = w => phaseOf(w).bodies.find(b => ['assembly', 'meeting'].includes(bodyDef(w, b).kind)) ?? null;
+/** Whether the leading men sit in council. Where they do not, and a meeting decides, the pages name the meeting. */
+export const inCouncil = w => !w.constitution || !!councilId(w) || !voters(w);
+export const assembled = w => inCouncil(w) ? 'the council' : titleIn(w, voters(w));
+/** What one of the leading men is called there, and what several are. */
+export const notables = w => inCouncil(w) ? ['councillor', 'councillors'] : ['leading man', 'leading men'];
 /** What an actor may do in an affair: any one name in `propose`, `carryOut` or `block` may act, every name in `decide` must agree. */
 export function rights(w, person, affair) {
   const a = affairs(w)[affair], held = officesOf(w, person), has = list => list.some(x => held.includes(x));

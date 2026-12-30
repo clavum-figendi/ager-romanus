@@ -4,7 +4,7 @@ import { tale } from './tales.js';
 import { at, during, season } from './tale-kit.js';
 
 const luna = at('luna-177'), plain = at('copia-193'), war = at('copia-72');
-const gulf = at('turris-41'), ford = at('aleria-81'), lake = at('buthrotum-43');
+const gulf = at('turris-41'), ford = at('aleria-81'), lake = at('buthrotum-43'), riders = at('equestris-45'), pass = at('muranum-132');
 /** Does a road cross the water anywhere on the map of the town? */
 const bridged = w => w.map.tiles.some(t => t.road && t.terrain === 'water');
 const choice = (id, label, result, support, oppose) =>
@@ -145,4 +145,46 @@ export const COLONIES = Object.freeze({
     'A woman asks to have her freedom cut into the stone beside the names of the others. The stonecutter says there is room if he writes small.', [
       choice('stone', 'Find room beside the others', 'She traces each Greek letter with a finger.', 'freed', 'landed'),
       choice('roll', 'Enter her name in the new register', 'She asks the clerk to read the name back to her.', 'new', 'old')]),
+
+  'equi-meadow': scene(season(riders, 21, 200), 'The common meadow', 'Pliny 4.106. That the first settlers were horsemen is read from the name.', 'What the horse was given',
+    'A rider has sold his lot and kept his horse. He says that Caesar gave the land to the two of them, and that the horse never agreed to the sale. It is in the common meadow, eating its half.', [
+      choice('graze', 'Let the horse graze', 'By evening it has brought two friends.', 'veterans', 'smallholders'),
+      choice('hay', 'Have him buy his hay', 'He pays, and wants it written down as the horse’s money.', 'smallholders', 'veterans')]),
+  'equi-stakes': scene(season(riders, 40, 230), 'The landing', 'Caesar, Gallic War 1.8, on the wall from the lake to the Jura.', 'Old stakes',
+    'Two boats have come from Genava with oak stakes, cheap. A centurion knows them. He drove them in himself, when Caesar shut the Helvetii out with nineteen miles of wall. The buyer is one of the Helvetii, and needs a fence.', [
+      choice('sell', 'Let him have them', 'He sets them with the points up. The centurion comes to correct the spacing.', 'old', 'veterans'),
+      choice('keep', 'Buy them for the common meadow', 'The horses look over the top.', 'veterans', 'old')]),
+  'equi-hams': scene(season(riders, 100, 300), 'The road over the Jura', 'Strabo 4.3.2, on the salt pork of the Sequani.', 'Hams for Rome',
+    'Eleven mules have come down from the pass with hams for Rome. One load smells. The Sequanian says that it smelt when he left home, and that this is what the Romans pay for.', [
+      choice('pass', 'Send it on as it is', 'A month later a merchant writes for more of the same.', 'traders', 'new'),
+      choice('salt', 'Have it salted again', 'It tastes of nothing now, and is praised for keeping so well.', 'new', 'traders')]),
+  'equi-tolls': scene(season(riders, 120, 260), 'The inn by the landing', 'Caesar, Gallic War 3.1, and Strabo 4.6.7, on the tolls of the passes.', 'What the pass costs',
+    'A merchant has come over the Alps from Italy. He paid the Salassi, then the Veragri, and then a man who said that he was neither. He would like the last payment back, and has come to the first Roman town he saw.', [
+      choice('letter', 'Write to the governor for him', 'The answer asks for a description of the man.', 'traders', 'old'),
+      choice('board', 'Put the prices up on the landing', 'The next one pays the same, and is less surprised.', 'old', 'traders')]),
+  'equi-figs': scene(season(riders, 60, 280), 'The market', 'Pliny 12.5, on Helico the smith.', 'Helico’s figs',
+    'A smith has come home from Rome with dried figs, oil and wine. The old men call him Helico, after one who did the same long ago, and who is said to have set all Gaul marching on Italy. He asks for a stall.', [
+      choice('stall', 'Give him one', 'He has sold out by noon. Nobody marches.', 'traders', 'landed'),
+      choice('buy', 'Buy the figs for the riders', 'One of them bites into his and says the name of his village.', 'veterans', 'traders')]),
+
+  'mura-miles': scene(season(pass, 21, 240), 'The inn on the road', 'The stone of Polla (CIL I² 638), which gives 74 miles to Muranum and 123 to Consentia.', 'Forty-nine miles',
+    'A carter was hired by the mile to Consentia and has come back with a bill for fifty-three. The consul’s stone makes it forty-nine. The carter says that the consul did not have this mule.', [
+      choice('stone', 'Pay by the stone', 'He takes the money, and next time asks to be paid by the day.', 'landed', 'traders'),
+      choice('mule', 'Pay by the mule', 'By summer it is fifty-five miles to Consentia.', 'traders', 'landed')]),
+  'mura-letters': scene(season(pass, 60, 330), 'The inn on the road', 'The stone of Polla (CIL I² 638), whose author posted letter-carriers along the road.', 'On public business',
+    'Another letter-carrier has slept here, eaten here and changed his mule here. He leaves a receipt with a seal on it. The innkeeper has a box of them. He asks who changes them into money.', [
+      choice('village', 'Pay him from the village chest', 'He gives you the box. It is heavier than it looks, and worth nothing.', 'traders', 'smallholders'),
+      choice('rome', 'Send the box to Rome with the next carrier', 'The carrier signs for it.', 'smallholders', 'traders')]),
+  'mura-dolls': scene(season(pass, 296, 312), 'The shrine at the crossroads', 'Festus, On the Meaning of Words, under “pilae”, on the feast of the crossroads; Dionysius of Halicarnassus 4.14.', 'One doll too many',
+    'On the night before the feast a doll of wool is hung up at the crossroads for every free person, and a ball for every slave. This year there is one doll more than there are free people. An old herdsman is standing beside it, looking at something else.', [
+      choice('leave', 'You have counted wrong', 'You count again, aloud, and get it wrong again.', 'labourers', 'landed'),
+      choice('ball', 'Have it changed for a ball', 'It is done in a moment. He asks whether he may keep the doll.', 'landed', 'labourers')]),
+  'mura-snow': scene(season(pass, 270, 345), 'The road to the pass', 'Siculus Flaccus, On the Conditions of Land, on the masters of country districts, who call out the landholders to mend the side roads.', 'Eleven baskets of fish',
+    'A praetor’s cook is stuck in the snow below the pass, with eleven baskets of fish for his master’s table at Rhegium. The road is the village’s to clear. The village points out that Rhegium is by the sea.', [
+      choice('dig', 'Call everybody out to dig', 'They bring him down by dark. The fish has kept very well.', 'old', 'smallholders'),
+      choice('wait', 'Take him up some hay and a blanket', 'It thaws on the third day. For a week the whole road smells of the praetor’s dinner.', 'smallholders', 'old')]),
+  'mura-sausage': scene(season(pass, 100, 300), 'The market', 'Varro, On the Latin Language 5.111, and Cicero, Letters to Friends 9.16, on the sausage called lucanica.', 'Lucanian sausage',
+    'The soldiers call this sausage a Lucanian, because they learnt it here. Two women sell it on the road. Each says that it was her grandmother who taught the legions. A third has set up opposite, and says that hers taught the grandmothers.', [
+      choice('board', 'Let one of them put up a board', 'The other two put up boards as well. Theirs are larger.', 'old', 'new'),
+      choice('taste', 'Taste all three, and give no opinion', 'You are asked to come back tomorrow, in case you were hungry.', 'new', 'old')]),
 });

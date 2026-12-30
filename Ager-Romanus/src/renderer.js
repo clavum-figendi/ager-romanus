@@ -1398,7 +1398,9 @@ export class Renderer {
     // How each side is armed: the town's men with the oblong shield, crested helmet and spear; a band by its people.
     const ARMS={town:{tunic:['#a9553c'],shield:'#8f2f22',rim:'#d4a64a',crest:'#b8302a',oblong:true},italic:{tunic:['#8a6a48','#b89a58','#6c8b7b'],shield:'#9a7a4a',rim:'#5c4a32',crest:'#e8dcc0',oblong:true},
       gaul:{tunic:['#c9a27a','#7f9a6b','#c9a27a'],shield:'#4f6f8f',rim:'#c8c0a8',oblong:true,bare:true},iberian:{tunic:['#efe6d2','#e8dfc8'],shield:'#6b4a2c',rim:'#c9b07a',round:true},
+      libyan:{tunic:['#e6dfcd','#d9cfb6','#d9b88f'],shield:'#8a6a4c',rim:'#4f3a2a',round:true},roman:{tunic:['#cbbfa6','#a58662'],shield:'#3f5a63',rim:'#d4a64a',crest:'#2a2620',oblong:true},
       pirate:{tunic:['#6c8b7b','#b08a4a','#7a4a34','#a5483a'],shield:'#5a4a3a',rim:'#9a8a6a',round:true},brigand:{tunic:['#7a5a3a','#8a7a5a','#6a5a40','#a08060'],shield:'#6a5a40',rim:'#4a3a2a',round:true}};
+    ARMS.rustic=ARMS.brigand;
     const soldier=(x,z,arms,i,{face=1,step=0,thrust=0,fallen=false}={})=>{const p=P(x,z),tunic=arms.tunic[i%arms.tunic.length];
       if(fallen){ellipse(ctx,p.x,p.y+.5,7,2.2,'rgba(59,65,41,.25)');polygon(ctx,[{x:p.x-6,y:p.y-1},{x:p.x+3,y:p.y-2.2},{x:p.x+4,y:p.y+.8},{x:p.x-5,y:p.y+1.4}],tunic);ellipse(ctx,p.x+5.5,p.y-1,1.8,1.5,'#b28e65');ellipse(ctx,p.x-2,p.y+3,3.2,1.6,arms.shield);line(ctx,[{x:p.x-9,y:p.y+3.5},{x:p.x+5,y:p.y-4.5}],'#5c4a32',.8);return;}
       const lift=Math.abs(Math.sin(step))*1.4,lean=thrust*2.2*face;ellipse(ctx,p.x+2,p.y+1.2,4,1.5,'rgba(59,65,41,.24)');

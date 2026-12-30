@@ -22,7 +22,7 @@ export function grievances(w) {
   return { bread: Math.max(0, 85 - poorFood(w)), debt: Math.min(45, Math.floor(owed * 3 / heads) + Math.floor(farms / homes)), land: Math.min(35, Math.floor(lost * 60 / homes)), levy: Math.min(40, Math.floor(w.activeLevy * 100 / Math.max(1, w.population))) };
 }
 const anger = w => { const list = Object.entries(grievances(w)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), mood = Math.floor(w.country.reduce((n, d) => n + d.mood * sumHouseholds(d), 0) / (homesOf(w) || 1)); return { cause: list[0][0], force: list[0][1] + Math.floor(list[1][1] / 2) + Math.max(0, 50 - w.factions[0].support) / 2 + Math.max(0, 45 - mood) / 2 | 0 }; };
-export const seedUnrest = () => ({ stage: 0, since: 0, cause: 'bread', spokesman: null, promised: null, risings: 0 });
+export const seedUnrest = w => ({ stage: 0, since: w.day, cause: 'bread', spokesman: null, promised: null, risings: 0 });
 function spokesman(w, u) {
   const known = personOf(w, u.spokesman); if (known) return known;
   const list = w.people.filter(p => p.roles.includes('broker') && ['smallholders', 'tenants', 'labourers', 'veterans', 'new'].includes(p.interest)).sort((a, b) => tie(a, HOUSE) - tie(b, HOUSE) || a.id.localeCompare(b.id)), p = list[0] ?? makePerson(w, { roles: ['broker'], interest: 'labourers', standing: 40 });

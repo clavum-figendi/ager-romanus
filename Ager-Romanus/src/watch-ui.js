@@ -13,7 +13,7 @@ export const localBrief=Object.freeze({
  ostia:'The fort stood south of the lower Tiber. Salt workings and shallow lagoons lay behind a shoreline much closer to the town than today.',
  agyrium:'The summit of Agyrium commands the Chrysas valley in the Sicilian interior. The river lies far below the houses.',
  cosa:'The walls follow a limestone headland above the lagoon and Portus Cosanus. The port and the high town occupy very different ground.',
- fregellae:'A plateau overlooks the Liris below its meeting with the Trerus. The crossing carried the Via Latina through the valley.',
+ fregellae:'A plateau stands in the angle where the Trerus comes into the Liris. The Via Latina crosses the Liris just above it.',
  'alba-fucens':'Alba stands high above the Fucine basin. Before modern drainage the lake filled much of the plain below.',
  paestum:'Poseidonia sits on a travertine shelf between the sea and the mountains. Strabo describes the marshes formed by a nearby stream.',
  placentia:'The plain south of the Padus is low and nearly level. The Trebia approaches the river from the Apennines to the west.',
@@ -32,7 +32,9 @@ export const localBrief=Object.freeze({
  copia:'The plain between the Crathis and the Sybaris is nearly flat, and both rivers flood it. The older cities lie deep under their mud.',
  turris:'The settlement faces north over the gulf, east of the river mouth. A shallow lagoon lies behind the beach towards the east.',
  buthrotum:'The town fills a low hill with water on three sides. The channel below it joins Lake Pelodes to the strait of Corcyra.',
- aleria:'The town holds the north end of a low plateau. The Rhotanus bends round its foot on two sides, and a salt lagoon lies behind the beach to the north-east.'
+ aleria:'The town holds the north end of a low plateau. The Rhotanus bends round its foot on two sides, and a salt lagoon lies behind the beach to the north-east.',
+ equestris:'The town stands on a flat-topped hill above the lake, with a stream in a ravine on either side. The Jura shuts the whole north-west.',
+ muranum:'One cone of rock stands in the basin, with mountains on three sides. The road comes down from the pass, goes by below the village and leaves under the ridge to the east.'
 });
 const labels={fire:'Fire',flood:'High water',fever:'Fever'};
 export const watchAvailable=w=>Object.keys(duties).some(k=>canPost(w,k));

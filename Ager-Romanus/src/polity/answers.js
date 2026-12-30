@@ -1,7 +1,7 @@
 // What people say when you have done something: after every answer to a matter, every word before a vote, every vote on
 // something you brought. The words for a matter are in said.js; here they get a speaker, and with him his mood, what you
 // did before, who else has heard of it and what it did to your name. The record is read by the pages and by no rule.
-import { lower, roll, upper } from '../kernel.js';
+import { lower, quoted, roll, upper } from '../kernel.js';
 import { agree } from '../number-words.js';
 import { HOUSE, YEAR, many, nameOf, officesOf, ownerName, personOf, recordOf, titleIn, you } from './state.js';
 import { INTERESTS, tie } from './people.js';
@@ -68,7 +68,7 @@ function speaker(w, c, leans) {
 /** What he has not forgotten: the last thing of weight that you did to him, before today. */
 function remembers(w, id) {
   const r = reasonsFor(w, id, w.day - 2 * YEAR).find(r => Math.abs(r.n) >= 8 && r.day < w.day && !/^“?(The month|A month)/.test(r.why)); if (!r) return '';
-  const by = words(w, id); return ` ${r.n > 0 ? `${by.He} has not forgotten that ${r.why}.` : `${by.He} is still sore that ${r.why}.`}`;
+  const by = words(w, id); const bare = /^“/.test(r.why); return ` ${by.He} ${r.n > 0 ? 'has not forgotten' : 'is still sore'}${bare ? r.n > 0 ? '' : ' about' : ' that'} ${r.why}.`;
 }
 /** Takes the matter as it stands before it is settled, and returns what writes the answer down afterwards. */
 export function hearing(w, c, { title, option, by, delegated, hand = null, support }) {
@@ -80,7 +80,7 @@ export function hearing(w, c, { title, option, by, delegated, hand = null, suppo
   const told = option.narrated && option.after && text !== option.after ? `${option.after} ` : '', said = told + (text ?? PLAIN[roll(w, 'plain-answer', c.opened + step, PLAIN.length)]), judge = ownerName(w, by), crowd = taken(option.leans, support), own = mine && !delegated;
   const past = own && who && !teller ? remembers(w, who) : '';
   return moved => record(w, own ? { title, did, who, teller, said: fill(said, { ...p, answer: lower(did).replace(/^./, x => upper(x)) }) + past, heard: heard(w, moved, who) }
-    : { title, did, by, mine: false, who: hand ?? (mine ? who : personOf(w, by)?.id ?? who), said: `${mine ? 'It was settled for you' : `${upper(judge)} ${many(judge) ? 'have' : 'has'} settled it`}: “${did}”.${text && !/\byou(r|rs|rself)?\b/i.test(text) ? ` ${fill(text, p)}` : ''}`, heard: crowd });
+    : { title, did, by, mine: false, who: hand ?? (mine ? who : personOf(w, by)?.id ?? who), said: `${mine ? 'It was settled for you' : `${upper(judge)} ${many(judge) ? 'have' : 'has'} settled it`}: ${quoted(did)}.${text && !/\byou(r|rs|rself)?\b/i.test(text) ? ` ${fill(text, p)}` : ''}`, heard: crowd });
 }
 
 // ── Before a vote ──

@@ -54,7 +54,7 @@ import {makeOstiaMap} from './immersive-campaign.js';
 import {nameFrontierNeighbors} from './frontier-cities.js';
 import {initializeEconomy,validateEconomyOptions,economySyntax,validateEconomyCommand,executeEconomyCommand,advanceEconomy,validateEconomy} from './frontier-economy.js';
 import {initializeProvince,SICILY_ID} from './provincial-scenario.js';
-import {eraOf} from './towns.js';
+import {daysPlayed,eraOf} from './towns.js';
 import {pushEvent,popEvent,compareEvents,canonicalHash,roll,clamp} from './kernel.js';
 import {touchHousing,builtTiles,touchBuilt,trackBuilt} from './built.js';
 import {BUILDINGS,VERSION,COMMAND_FIELDS,DEFAULT_CONTENT,getContent,getBuildings,validateContent,deepFreeze,roleTable} from './content.js';
@@ -141,17 +141,25 @@ function makeMap(w) {
 /** The year a campaign opens: of the date chosen in a town's history, of an imagined town, or of the scenario. */
 const likeness=w=>{const like=charterOf(w.options)?.like;return like?{like}:{};};
 const startYear=(options,definition)=>eraOf(options)?.start??foundingYear(options)??definition.startYearBCE;
+/** A town with a government may open on the first of any month (`openingTerms`); every other campaign opens on 1 March. */
+const opensRightly=o=>!Object.hasOwn(o,'opens')||Object.hasOwn(o,'constitutionRevision')&&int(o.opens,1,359)&&o.opens%30===0;
+/** What each of the twenty farms has in store in spring, and in the months after a harvest; and what the four neighbours have together. */
+const SPRING_BARN=700,FULL_BARN=1000,REAPED=120,NEIGHBOURS_GRAIN=44000;
+/** The next day of each thing that comes round every month, every quarter and every year. */
+const recurring=w=>({weather:Math.floor((w.day-1)/360)*360+361,harvest:w.options.rules===LIVING_RULES?Math.floor((w.day+240)/360)*360+120:Math.floor((w.day+120)/360)*360+240,month:Math.floor(w.day/30)*30+30,hazard:Math.floor(w.day/90)*90+90});
 export function createWorld(seed=240,options={}) {
  if(!int(seed,0,4294967295)||!options||typeof options!=='object'||Array.isArray(options)) throw new Error('Invalid scenario seed/options');
- if(Object.keys(options).some(k=>!['historyMode','climate','scenario','content','rules','evidenceProfile','contractRevision','populationRevision','governanceRevision','economyRevision','chronicleRevision','hazardRevision','settlementRevision','difficulty','information','founding','era','civicRevision','fiscalRevision','constitutionRevision'].includes(k)))throw new Error('Unknown scenario option');
+ if(Object.keys(options).some(k=>!['historyMode','climate','scenario','content','rules','evidenceProfile','contractRevision','populationRevision','governanceRevision','economyRevision','chronicleRevision','hazardRevision','settlementRevision','difficulty','information','founding','era','opens','civicRevision','fiscalRevision','constitutionRevision'].includes(k)))throw new Error('Unknown scenario option');
  validateFiscalOptions(options);validateContractRevision(options);validateSettlementOptions(options);validateFounding(options);validatePopulationOptions(options);validateGovernanceOptions(options);validateNativeEconomyOptions(options);
  const content=settlementLevel({options})?settlementContent(options.content??DEFAULT_CONTENT,settlementLevel({options})):options.content??DEFAULT_CONTENT;validateContent(content);
  const scenario=options.scenario??'colony',definition=content.scenarios[scenario];if(!definition)throw new Error('Unknown scenario');
  const historyMode=options.historyMode??'grounded',climate=options.climate??definition.climate;
  if(Object.hasOwn(options,'era')&&!(int(options.era,1)&&eraOf(options)))throw new Error('Unknown era');
+ if(!opensRightly(options))throw new Error('Unknown opening day');
+ const opens=options.opens??0,barns=opens>REAPED?FULL_BARN:SPRING_BARN;
  if(!['grounded','chronology','counterfactual'].includes(historyMode)||!['normal','dry','wet'].includes(climate)) throw new Error('Unknown scenario mode');
  if(options.rules!==undefined&&options.rules!==LIVING_RULES) throw new Error('Unknown rules profile');
- const w={version:VERSION,contentHash:content.hash,content:deepFreeze(structuredClone(content)),inventory:Object.fromEntries(Object.entries(content.commodities).filter(([k])=>!ROOT_COMMODITIES.includes(k)).map(([k,d])=>[k,d.initial])),seed,startYearBCE:startYear(options,definition),options:{historyMode,climate,scenario,...(options.era?{era:options.era}:{})},day:0,treasury:3200,grain:4800,timber:240,stone:200,iron:28,ore:0,tools:40,
+ const w={version:VERSION,contentHash:content.hash,content:deepFreeze(structuredClone(content)),inventory:Object.fromEntries(Object.entries(content.commodities).filter(([k])=>!ROOT_COMMODITIES.includes(k)).map(([k,d])=>[k,d.initial])),seed,startYearBCE:startYear(options,definition),options:{historyMode,climate,scenario,...(options.era?{era:options.era}:{}),...(opens?{opens}:{})},day:opens,treasury:3200,grain:4800,timber:240,stone:200,iron:28,ore:0,tools:40,
  price:100,population:480,housing:504,labor:264,baseLabor:264,weather:'fair',harvestForecast:100,taxRate:5,ration:false,conserve:false,historyMode,
  health:90,activeLevy:0,levyDue:0,festivalUntil:0,lastFestival:-360,climateMemory:0,disruptionUntil:0,
  authority:{construct:true,spend:true,tax:true,trade:true,ritual:true,levy:true},
@@ -165,7 +173,7 @@ export function createWorld(seed=240,options={}) {
  deposits:{stone:2800,iron:1200,timber:2200},events:[],decisions:[],journal:[],queue:[],nextSeq:0,nextEvent:0,nextShipment:0,nextDecision:0,
  stats:{harvest:0,lastHarvest:0,consumed:0,produced:0,imported:0,losses:0,regionalProduced:0,regionalConsumed:0,grainExported:0,initialGrain:62800,privateBuildings:0,publicBuildings:0,levied:0,constructionLabor:0,grainLedger:{initial:4800,harvest:0,imports:0,releases:0,rations:0,festivals:0,aid:0,losses:0},resourceProduced:{stone:0,timber:0,iron:0,tools:0},harvestHistory:[],priceHistory:[],populationHistory:[],taxCollected:0,tradePaid:0,householdImports:0,maintenancePaid:0,privateMaterialSales:0,hazards:0,wool:0,meat:0}};
  // An estate is named for the family that first held it, as a Roman farm was (fundus Cornelianus).
- for(let i=0;i<20;i++) w.estates.push({id:i,name:'Fundus '+ESTATE_NAMES[i],area:8+i%5,labor:8+i%3,grain:700,owner:i%4,soil:80+roll(w,'estate',i,21),seed:20});
+ for(let i=0;i<20;i++) w.estates.push({id:i,name:'Fundus '+ESTATE_NAMES[i],area:8+i%5,labor:8+i%3,grain:barns,owner:i%4,soil:80+roll(w,'estate',i,21),seed:20});
  ['Ficulea','Nomentum','Tibur','Ostia'].forEach((name,i)=>{
   w.neighbors.push({id:i,name,population:800+i*230,grain:8000+i*2000,trust:55,price:95+i*9,distance:12+i*9,wealth:5000,memories:[]});
   w.routes.push({id:i,from:i,to:'city',type:'road',open:true,travelDays:6+i*3,capacity:500+i*100,condition:100,closedUntil:0});
@@ -177,7 +185,7 @@ export function createWorld(seed=240,options={}) {
  purses?.forEach((p,i)=>{w.cohorts[i].wealth=Math.floor(w.cohorts[i].wealth*p/100);});
  Object.assign(w.deposits,deposits);Object.assign(w.inventory,inventory??{});
  if(Object.hasOwn(options,'founding')){w.options.founding={...options.founding};applyFounding(w,options.founding);}
- w.stats.grainLedger.initial=w.grain;w.stats.initialGrain=58000+w.grain;w.stats.commodityProduced={};
+ w.stats.grainLedger.initial=w.grain;w.stats.initialGrain=NEIGHBOURS_GRAIN+20*barns+w.grain;w.stats.commodityProduced={};
  w.authority=Object.fromEntries(Object.keys(w.authority).map(k=>[k,content.offices[definition.office].capabilities.includes(k)]));
  if(atlasId==='ostia-castrum'){
   // The Tiber mouth's neighbours in 240 BCE: Laurentum and Lavinium on the Latin coast, the maritime
@@ -206,7 +214,10 @@ export function createWorld(seed=240,options={}) {
  evidenceProfileOf(w);initializeStapleWork(w,w.logistics.crops);
  if(options.rules===LIVING_RULES){refresh(w);w.living=createLiving(w);}
  if(Object.hasOwn(options,'hazardRevision')){if(options.hazardRevision!==HAZARD_REVISION)throw new Error('Unknown hazard revision');w.options.hazardRevision=options.hazardRevision;}
- createFires(w);refresh(w); schedule(w,1,1,'weather'); schedule(w,30,4,'month'); schedule(w,w.options.rules===LIVING_RULES?120:240,2,'harvest'); schedule(w,firstGovernanceDemandDay(w),0,'boundary'); schedule(w,90,5,'hazard');
+ createFires(w);refresh(w);
+ // The weather of a year is settled on its first morning.
+ const coming=recurring(w);if(opens)weather(w);else schedule(w,coming.weather,1,'weather');
+ schedule(w,coming.month,4,'month');schedule(w,coming.harvest,2,'harvest');schedule(w,opens+firstGovernanceDemandDay(w),0,'boundary');schedule(w,coming.hazard,5,'hazard');
  if(scenario===SICILY_ID)report(w,'administration','Agyrium’s grain delegation','Preserve private holdings, fund civic obligations and carry grain to the Syracuse depot.');
  else report(w,'administration','A colony in your care','Build on public land, watch the harvest, and keep grain within reach of every household.');
  if(options.populationRevision)report(w,'population','Legal population register opened','Free foreigners, enslaved people and freed men and women now appear in Households & food access. Status, citizenship and wealth are tracked separately; status limits contracts and office.');
@@ -907,7 +918,9 @@ function petitions(w) {
  if(w.cohorts[0].debt>150) addDecision(w,'debt','A plea from indebted households','Laboring families report rising debts. Their grain needs and ability to pay are not the same.',[
   choice('relief','Fund debt relief · 180 coins','Pay creditors, reduce poor households’ debt by up to 180 and restore common support; landed patrons resent intervention.'),
   choice('defer','Leave contracts untouched','No public cost; common households lose support and debts continue.')]);
- if((!district||!w.ration)&&(settlementLevel(w)>=6?w.weather==='dry':w.harvestForecast<85)) addDecision(w,'harvest','Farmers ask for a reserve policy','The dry outlook threatens both local farms and neighboring reserves.',[
+ // Under a constitution the farmers speak of a dry spring, and come before the harvest.
+ const dry=settlementLevel(w)>=6?w.weather==='dry':w.harvestForecast<85,spring=w.day%360>=30&&w.day%360<120;
+ if((!district||!w.ration)&&dry&&(spring||!w.constitution)) addDecision(w,'harvest','Farmers ask for a reserve policy','The dry outlook threatens both local farms and neighboring reserves.',[
   choice('ration','Open the civic ration','Monthly grain distributions use the actual public reserve.'),choice('watch','Watch the stores','Keep the reserve intact; households must continue to purchase their own grain.')]);
  if(feastDue&&w.day-w.lastFestival>=180&&complete(w,'temple')) addDecision(w,'festival',
   district?(year%2?'The last sheaf':'A feast before reaping'):'A feast for the community',
@@ -1217,7 +1230,7 @@ function validateSchema(w) {
   requireState(w.settlement&&w.options.information!=='strict'&&promiseDeadline(w)>0&&int(pledge,1,2),'public promise');
   requireState(w.day<promiseDeadline(w)?values===null:Array.isArray(values)&&values.length===2&&values.every(v=>Number.isSafeInteger(v)),'promise readings');
  }
- record(w.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision constitutionRevision');validateFounding(w.options);validateFiscalOptions(w.options);validateContractRevision(w.options);validatePopulationOptions(w.options);validateGovernanceOptions(w.options);validateNativeEconomyOptions(w.options);validateChronicleOptions(w.options);evidenceProfileOf(w);record(w.authority,'construct spend tax trade ritual levy');
+ record(w.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era opens civicRevision fiscalRevision constitutionRevision');validateFounding(w.options);validateFiscalOptions(w.options);validateContractRevision(w.options);validatePopulationOptions(w.options);validateGovernanceOptions(w.options);validateNativeEconomyOptions(w.options);validateChronicleOptions(w.options);evidenceProfileOf(w);record(w.authority,'construct spend tax trade ritual levy');
  record(w.map,'width height tiles');requireState(Array.isArray(w.map.tiles),'tiles');
  for(const t of w.map.tiles) {
   record(t,'id x y terrain owner road building fertility',settlementLevel(w)>=2?'estateId ground elevation':'estateId');
@@ -1307,8 +1320,7 @@ function validateSchema(w) {
  requireState(contracts.length<=3&&new Set(contracts.map(j=>j.data.estate)).size===contracts.length,'duplicate or excess field work');
  for(const j of contracts)requireState(newContracts(w)&&int(j.data.estate,0,19)&&['hands','manure'].includes(j.data.task)&&j.day<=w.day+(j.data.task==='hands'?15:25),'field contract');
  for(const entry of w.journal) record(entry,'day command');
- const next={weather:Math.floor((w.day-1)/360)*360+361,harvest:w.options.rules===LIVING_RULES?Math.floor((w.day+240)/360)*360+120:Math.floor((w.day+120)/360)*360+240,month:Math.floor(w.day/30)*30+30,hazard:Math.floor(w.day/90)*90+90};
- for(const [type,day] of Object.entries(next)) requireState(w.queue.filter(e=>e.type===type&&e.day===day).length===1,'next '+type+' event');
+ for(const [type,day] of Object.entries(recurring(w))) requireState(w.queue.filter(e=>e.type===type&&e.day===day).length===1,'next '+type+' event');
  requireState(w.queue.filter(e=>e.type==='boundary'&&e.day<=w.day+780).length===1,'next boundary event');
  requireState(w.activeLevy<=w.baseLabor&&w.queue.every(e=>e.type!=='returnLevy'||e.day<=w.day+180),'levy bounds');
  requireState(w.queue.filter(e=>e.type==='festivalEnd').length===(w.festivalUntil>w.day?1:0)&&w.queue.every(e=>e.type!=='festivalEnd'||e.day===w.festivalUntil),'festival end');
@@ -1327,7 +1339,7 @@ function validateSnapshot(w,baseline) {
  validateSchema(w);validateEconomy(w);validateFires(w,requireState,int);validateSettlement(w,requireState,int);if(Object.hasOwn(w.options,'hazardRevision'))requireState(w.options.hazardRevision===HAZARD_REVISION,'hazard revision');
  validateContent(w.content);requireState(w.version===VERSION&&w.contentHash===w.content.hash,'unsupported simulation/content version');
  record(w.inventory,Object.keys(w.content.commodities).filter(k=>!ROOT_COMMODITIES.includes(k)).join(' '));for(const q of Object.values(w.inventory))requireState(int(q),'commodity inventory');
- requireState(Object.hasOwn(w.content.scenarios,w.options.scenario)&&(!Object.hasOwn(w.options,'era')||int(w.options.era,1)&&!!eraOf(w.options))&&w.startYearBCE===startYear(w.options,w.content.scenarios[w.options.scenario]),'scenario reference/date');
+ requireState(Object.hasOwn(w.content.scenarios,w.options.scenario)&&(!Object.hasOwn(w.options,'era')||int(w.options.era,1)&&!!eraOf(w.options))&&opensRightly(w.options)&&daysPlayed(w)>=0&&w.startYearBCE===startYear(w.options,w.content.scenarios[w.options.scenario]),'scenario reference/date');
  requireState(w.stats.commodityProduced&&typeof w.stats.commodityProduced==='object'&&!Array.isArray(w.stats.commodityProduced),'commodity production ledger record');
  for(const [key,q] of Object.entries(w.stats.commodityProduced))requireState(Object.hasOwn(w.content.commodities,key)&&int(q,0,Number.MAX_SAFE_INTEGER),'commodity production ledger');
  requireState(int(w.seed,0,4294967295)&&int(w.day,0,1000000000),'invalid seed/day');
@@ -1456,7 +1468,7 @@ export function exportReplay(w) {
 export function playReplay(text) {
  const e=parsePortable(text),{checksum,...data}=e;
  record(e,'format version contentHash content seed options day journal origin finalHash checksum');
- record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision constitutionRevision');validateFounding(e.options);validateFiscalOptions(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
+ record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era opens civicRevision fiscalRevision constitutionRevision');validateFounding(e.options);validateFiscalOptions(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
  requireState(e.format==='ager-romanus-replay'&&e.version===VERSION&&e.contentHash===e.content.hash&&int(e.day,0,1000000000),'unsupported replay');
  validateContent(e.content);requireState(checksum===canonicalHash(data),'replay checksum');
  let w;

@@ -9,7 +9,7 @@ import { housesOf } from '../town-houses.js';
 import { HOUSE, holdersOf, inTown, officeDef, personOf, phaseOf, titleIn, you } from './state.js';
 import { changeTie, tie } from './people.js';
 import { runners } from './government.js';
-import { because, reasonsFor } from './reasons.js';
+import { because, clause, reasonsFor } from './reasons.js';
 
 /** From how long before a vote men go round, how often each finds the time, and how well somebody must think of him to give his word. */
 const SEASON = 150, EVERY = 4, READY = 10, DINNER = 40, KNOWN_AS = 68;
@@ -46,5 +46,5 @@ function speakAgainst(w, c, ahead, office, ctx) {
   const heard = w.people.filter(p => listens(w, p) && p.id !== c.id && p.id !== ahead.id), p = heard[roll(w, `ear-${w.day}`, c.id, Math.max(1, heard.length))]; if (!p) return;
   const mine = ahead.id === you(w), hit = p.traits.includes('honest') ? 3 : 7, why = mine ? reasonsFor(w, 'name', w.day - 360).find(r => r.n < 0)?.why ?? null : null;
   because(w, `${c.name} spoke against you`, () => { changeTie(p, ahead.household, -hit); if (mine && why) { const me = personOf(w, ahead.id); me.standing = Math.max(0, me.standing - 1); } });
-  if (mine) ctx.report('politics', `${c.name} speaks against you`, `${why ? `He says that ${why}. He says it at the baths, and leaves out nothing.` : `He has found nothing to say about you, and says that nobody knows you. ${p.name} was listening.`} He wants to be ${titleIn(w, office)} himself.`);
+  if (mine) ctx.report('politics', `${c.name} speaks against you`, `${why ? `He says that ${clause(why)}. He says it at the baths, and leaves out nothing.` : `He has found nothing to say about you, and says that nobody knows you. ${p.name} was listening.`} He wants to be ${titleIn(w, office)} himself.`);
 }

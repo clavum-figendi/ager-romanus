@@ -73,7 +73,8 @@ export function placementHint(tile,type,map,definitions){
 /** Foundation dates (years BCE). Ostia's castrum: c. 300 (Meiggs, Roman Ostia); Cosa: 273
  * (Velleius 1.14; Livy, Per. 14); Fregellae: 328 (Livy 8.22); Agyrium refounded by Timoleon, 339
  * (Diodorus 16.82). A generated colony is founded when the campaign opens. */
-export const FOUNDED = Object.freeze({ ostia: 300, agyrium: 339, ...Object.fromEntries(Object.values(TOWNS).map(t => [t.place, t.founded])) });
+const UNDATED_AGE = 60; // a village that nobody founded is drawn two generations old when it is first named
+export const FOUNDED = Object.freeze({ ostia: 300, agyrium: 339, ...Object.fromEntries(Object.values(TOWNS).map(t => [t.place, t.founded ?? t.named + UNDATED_AGE])) });
 /** An Italian allied town is older than Rome's reach: its streets have stood for generations. */
 const ALLIED_AGE = 250;
 const CIVIC = new Set(['temple', 'forum', 'basilica', 'wall', 'gate', 'granary', 'well', 'market']);
@@ -97,7 +98,7 @@ export function wearStage(w, t, visual) {
   const stage = age < 4 ? 0 : age < 15 ? 1 : age < 40 ? 2 : age < 80 ? 3 : 4;
   return Math.min(4, stage + (c < 30 ? 2 : c < 55 ? 1 : 0));
 }
-/** Streets are compacted gravel until the censors of 174 BCE contracted the first silex paving (Livy 41.27). */
+/** Streets are compacted gravel until the censors of 174 BCE contracted the first silex paving (Livy 41.27). A village lets no contracts for paving. */
 const PAVING_YEAR_BCE=174;
 /** How many houses round the forum are shown as the houses of the landed families. */
 const STATELY_HOUSES=12;
@@ -132,7 +133,7 @@ export function houseTradition(geography, tile, level) {
 
 /** The comfort a house is drawn at: its own, or the least its standing allows. */
 export const houseLevel=(tile,standing)=>Math.max(tile.building.level??1,{family:4,stately:3}[standing]??1);
-export const pavedStreets=w=>(w?.startYearBCE??240)-Math.floor((w?.day??0)/360)<=PAVING_YEAR_BCE;
+export const pavedStreets=w=>!TOWNS[w?.options?.scenario]?.named&&(w?.startYearBCE??240)-Math.floor((w?.day??0)/360)<=PAVING_YEAR_BCE;
 // The Greek temples that stood before the Romans came: Paestum's three Doric temples (the "Basilica" and the temples of
 // Hera and Athena, sixth and fifth centuries) and the archaic temple of Apollo that survived the sack of Corinth. Parcels
 // are the town plan's (towns.js), centred in the larger campaign map.
@@ -161,8 +162,8 @@ const RAMPART = Object.freeze({ 'tarraco-218': 200, 'luna-177': 167 });
 export const masonryOf = world => { const id = world?.options?.scenario; return Object.hasOwn(RAMPART, id) && world.startYearBCE - Math.floor((world.day ?? 0) / 360) > RAMPART[id] ? 'rampart' : MASONRY[id] ?? 'ashlar'; };
 /** The tower that carries a relief: Minerva's at Tarraco, the first of the circuit. */
 export const reliefTower = world => masonryOf(world) === 'cyclopean';
-// Snow on the mountain towns in winter (Alba Fucens lies at a thousand metres in the Apennines): 0 to 1, deepest in January.
-const SNOW = Object.freeze({ 'alba-fucens-303': 1 });
+// Snow on the mountain towns in winter (Alba Fucens lies at a thousand metres in the Apennines, Equestris at four hundred below the Jura, Muranum at seven hundred under the Pollino): 0 to 1, deepest in January.
+const SNOW = Object.freeze({ 'alba-fucens-303': 1, 'equestris-45': .35, 'muranum-132': .6 });
 export function snowDepth(world) {
   const k = SNOW[world?.options?.scenario]; if (!k) return 0;
   const doy = ((world.day ?? 0) % 360 + 360) % 360, month = Math.floor(doy / 30);

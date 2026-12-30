@@ -3,6 +3,7 @@
 // opens a scene of its own (hearing.js, seal.js, inquest.js). Whoever is sent away, or waits in vain, goes to somebody else.
 import { roll } from '../kernel.js';
 import { isLesson } from '../lesson-seeds.js';
+import { openingDay } from '../towns.js';
 import { changeTie } from './people.js';
 import { doy, o } from './kit.js';
 import { HOUSE, inTown, personOf, you } from './state.js';
@@ -95,7 +96,7 @@ export function privateDay(w, busy, open) {
   if (busy > 1 || w.day - w.constitution.lastCall < 2 || older.has(w) || isLesson(w) || w.fate.over || w.fate.town || w.fate.house || !inTown(w, you(w))) return;
   if (w.desk.cases.some(c => c.state !== 'settled' && PRIVATE_MATTERS[c.kind])) return;
   const told = KINDS.map(kind => ({ kind, day: toldOf(w, kind)?.day ?? -1, n: toldOf(w, kind)?.n ?? 0 })), last = told.reduce((a, b) => b.day > a.day ? b : a), n = told.reduce((sum, t) => sum + t.n, 0);
-  const [least, more] = WAITS[Math.min(n, WAITS.length - 1)], from = Math.max(0, last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= WAITS.length && WINTER(w) ? IN_WINTER : 0)) return;
+  const [least, more] = WAITS[Math.min(n, WAITS.length - 1)], from = Math.max(openingDay(w), last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= WAITS.length && WINTER(w) ? IN_WINTER : 0)) return;
   const ready = told.flatMap(({ kind, day }) => { const found = day >= 0 && w.day - day < APART[kind] ? null : FIND[kind](w); return found ? [{ kind, ...found }] : []; }); if (!ready.length) return;
   const other = ready.filter(r => r.kind !== last.kind || last.day < 0), list = other.length ? other : ready, own = list.find(r => r.kind === 'sealed-lot' && !r.data.lot) ?? list.find(r => r.kind === 'two-stories' && !toldOf(w, 'two-stories'));
   const { kind, about, data, due } = own ?? list[roll(w, 'private-kind', w.day, list.length)]; note(w, `${kind}/${about}`);

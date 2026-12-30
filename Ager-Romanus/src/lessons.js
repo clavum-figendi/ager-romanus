@@ -9,7 +9,7 @@ import { poorFood } from './polity/purposes.js';
 import { deepFreeze, getBuildings } from './content.js';
 import { upper } from './kernel.js';
 import { foodSummary } from './food-summary.js';
-import { TOWNS } from './towns.js';
+import { TOWNS, daysPlayed, openingDay } from './towns.js';
 
 const working = (w, role) => w.map.tiles.filter(t => t.building?.progress === 100 && (t.building.condition ?? 100) >= 25 && getBuildings(w)[t.building.type]?.role === role).length;
 const roads = w => w.map.tiles.filter(t => t.road).length;
@@ -160,10 +160,10 @@ export const goalStatus = (w, goals, ui) => goals.map(g => ({ ...g, met: !!g.don
 
 // Campaign goals for the real towns, judged against the term of office.
 const residents = n => ({ id: 'residents', text: `Grow to ${n.toLocaleString('en')} residents`, now: w => w.population, done: w => w.population >= n });
-const fed = p => ({ id: 'fed', text: `Feed ${p}% of households after the first year`, done: w => w.day >= 360 && foodSummary(w) >= p });
+const fed = p => ({ id: 'fed', text: `Feed ${p}% of households after the first year`, done: w => daysPlayed(w) >= 360 && foodSummary(w) >= p });
 const works = roles => ({ id: 'works', text: `Run ${roles.map(r => `a ${ROLE_NAMES[r] ?? r}`).join(' and ')}`, done: w => roles.every(r => working(w, r) >= 1) });
 const coin = n => ({ id: 'coin', text: `Hold ${n.toLocaleString('en')} coins in the treasury`, now: w => w.treasury, done: w => w.treasury >= n });
-const reserve = n => ({ id: 'reserve', text: `Hold ${n.toLocaleString('en')} grain in reserve after two years`, done: w => w.day >= 720 && w.grain >= n });
+const reserve = n => ({ id: 'reserve', text: `Hold ${n.toLocaleString('en')} grain in reserve after two years`, done: w => daysPlayed(w) >= 720 && w.grain >= n });
 const ROLE_NAMES = { clinic: 'care house', market: 'market', firewatch: 'watch house', landing: 'landing', granary: 'granary', temple: 'temple', well: 'well', tower: 'watchtower', pasture: 'managed pasture', harbor: 'stone quay', barracks: 'drill ground', warehouse: 'warehouse', shipyard: 'shipyard' };
 const GOAL_KINDS = { residents, fed, works, reserve, coin };
 export const CAMPAIGN_GOALS = deepFreeze({
@@ -176,6 +176,8 @@ export const CAMPAIGN_GOALS = deepFreeze({
   ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.lessons).map(([id, t]) => [id, { years: t.lessons.years, goals: t.lessons.goals.map(([kind, n]) => GOAL_KINDS[kind](n)) }])),
 });
 export const campaignGoals = w => w?.constitution ? aimsFor(w) : CAMPAIGN_GOALS[w?.options?.scenario] ?? null;
+/** The day on which the accounts of a campaign are closed; NaN, which no day reaches, where it has no term. */
+export const closingDay = w => { const plan = campaignGoals(w); return plan ? openingDay(w) + plan.years * 360 : NaN; };
 
 const RANKS = [[90, 'Celebrated'], [80, 'Esteemed'], [65, 'Respected'], [45, 'Tolerated'], [0, 'Disgraced']];
 const share = v => Math.max(0, Math.min(1, v));

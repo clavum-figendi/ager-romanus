@@ -5,21 +5,17 @@
 import {cityEncounter,encounterFrame} from './encounter.js';
 import { visualFor } from './scene-model.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
-import { HOME, THREAT_NAMES, defenceOf, responseStrength, targetOf } from './settlement-world.js';
-import { townOf } from './towns.js';
+import { HOME, defenceOf, raiderOf, responseStrength, targetOf, threatName } from './settlement-world.js';
 import { fightOf } from './battle.js';
 
-const OUTCOMES = Object.freeze({ 'Raiders driven off': 'repelled', 'The band is caught in the fields': 'repelled', 'An estate is plundered': 'plundered', 'War bands burn the farms': 'plundered', 'Brigands raid the farms': 'plundered', 'Foragers strip the countryside': 'plundered', 'Pirates strike': 'plundered' });
+const OUTCOMES = Object.freeze({ 'Raiders driven off': 'repelled', 'The band is caught in the fields': 'repelled', 'An estate is plundered': 'plundered', 'War bands burn the farms': 'plundered', 'Brigands raid the farms': 'plundered', 'Foragers strip the countryside': 'plundered', 'Pirates strike': 'plundered', 'Enemy ships strike the coast': 'plundered' });
+const BY_SEA = new Set(['Pirates strike', 'Enemy ships strike the coast']);
 const AFTERMATH_DAYS = 5, CAMP_DAYS = 20, FIGHT_DAYS = 4, MAX_GUARDS = 16, GAP = 7;
-// How a band is dressed and armed, from the people it belongs to. Italic hill peoples carry the oblong shield and a
-// crested bronze helmet; Celts fight bare-chested behind tall oval shields with long swords; Iberians wear white
-// tunics and carry the small round caetra; pirates and brigands have what they could find.
-const CULTURES = Object.freeze({ gaul: ['Boii', 'Insubres', 'Carni', 'Volcae Arecomici', 'Volcae Tectosages'], iberian: ['Cessetani', 'Ilergetes', 'Lusitani', 'Turdetani'] });
-export const cultureOf = (world, threat) => {
-  if (threat.kind === 'pirates' || threat.kind === 'brigands') return threat.kind === 'pirates' ? 'pirate' : 'brigand';
-  const name = townOf(world.options?.scenario)?.peoples?.find(p => p.from === threat.from)?.name;
-  return Object.keys(CULTURES).find(k => CULTURES[k].includes(name)) ?? 'italic';
-};
+// How a band is dressed and armed, from the people it belongs to (`look` in towns.js). Italic hill peoples carry the oblong
+// shield and a crested bronze helmet; Celts fight bare-chested behind tall oval shields with long swords; Iberians wear white
+// tunics and carry the small round caetra; Libyans go lightly dressed behind a round shield; Romans are armed as the town's
+// own soldiers are; pirates, brigands and risen herdsmen have what they could find.
+export const cultureOf = (world, threat) => threat.kind === 'pirates' ? 'pirate' : threat.kind === 'brigands' ? 'brigand' : raiderOf(world, threat)?.look ?? 'italic';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const centre = t => ({ x: t.x + .5, z: t.y + .5 });
 
@@ -81,7 +77,7 @@ export function militaryPicture(world, definitions, last = null) {
   if (world.battles) {
     // Where every man is worked out for the fight itself (scene-battle.js draws them): the band stands where it will set out from.
     const l = world.battles.last, visible = threat && threat.arrives - day <= 4;
-    if (visible && threat.prepared !== 'tribute') { const [x, y] = fightOf(world, threat).foe.from, at = { x: x / 100, z: y / 100 }; band = { id: threat.id, kind: threat.kind, culture: cultureOf(world, threat), name: THREAT_NAMES[threat.kind], target: threat.target, place: targetOf(world, threat), sally: threat.sally, sea: threat.from === 'sea', dir: { x: 0, z: 1 }, from: at, to: at, meet: at, phase: 'camp', progress: 1, days: threat.arrives - day, strength: threat.strength, prepared: threat.prepared, count: threat.strength, defenders: 0, fallen: { foe: 0, town: 0 }, sortie: null, muster: true }; }
+    if (visible && threat.prepared !== 'tribute') { const [x, y] = fightOf(world, threat).foe.from, at = { x: x / 100, z: y / 100 }; band = { id: threat.id, kind: threat.kind, culture: cultureOf(world, threat), name: threatName(threat), target: threat.target, place: targetOf(world, threat), sally: threat.sally, sea: threat.from === 'sea', dir: { x: 0, z: 1 }, from: at, to: at, meet: at, phase: 'camp', progress: 1, days: threat.arrives - day, strength: threat.strength, prepared: threat.prepared, count: threat.strength, defenders: 0, fallen: { foe: 0, town: 0 }, sortie: null, muster: true }; }
     if (l && day - l.day < AFTERMATH_DAYS - 2 && l.burnt.length) aftermath = { event: l.day, title: '', outcome: 'burnt', sea: true, dir: { x: 0, z: 1 }, from: forum, to: forum, meet: forum, days: 1, culture: 'brigand', burning: l.burnt.filter(t => !world.fires?.some(f => f.tile === t)) };
   } else if (threat) {
     const left = Math.max(0, threat.arrives - day), phase = left > CAMP_DAYS ? 'camp' : left > FIGHT_DAYS ? 'march' : threat.prepared === 'tribute' ? 'parley' : 'fight';
@@ -92,12 +88,12 @@ export function militaryPicture(world, definitions, last = null) {
     const defenders = stand && phase !== 'camp' ? clamp(Math.ceil(defence / 8), 4, 20) : 0, count = clamp(6 + Math.floor(threat.strength / 5), 8, 24);
     // In the last days the line closes; men fall on both sides as the fight goes on.
     const fought = phase === 'fight' && defenders ? (FIGHT_DAYS - left) / FIGHT_DAYS : 0, winning = defence >= threat.strength;
-    band = { formation:world.civic?.watch.formation, id: threat.id, kind: threat.kind, culture: cultureOf(world, threat), name: THREAT_NAMES[threat.kind], target: threat.target, place: targetOf(world, threat), sally: threat.sally, ...way, phase, progress, days: left, strength: threat.strength, defence, prepared: threat.prepared, count, defenders,
+    band = { formation:world.civic?.watch.formation, id: threat.id, kind: threat.kind, culture: cultureOf(world, threat), name: threatName(threat), target: threat.target, place: targetOf(world, threat), sally: threat.sally, ...way, phase, progress, days: left, strength: threat.strength, defence, prepared: threat.prepared, count, defenders,
       // The men sent out march from the forum to where they will stand while the band comes on, and wait there.
       sortie: defenders && phase !== 'camp' ? { from: forum, progress: phase === 'march' ? Math.min(1, progress * 1.6) : 1 } : null,
       fallen: { foe: Math.floor(count * (winning ? .35 : .15) * fought), town: Math.floor(defenders * (winning ? .12 : .3) * fought) } };
   } else if (recent && Object.hasOwn(OUTCOMES, recent.title)) {
-    const way = last?.band ?? last?.aftermath ?? approach(world, definitions, recent.title === 'Pirates strike' ? 'sea' : 0, forum), outcome = OUTCOMES[recent.title];
+    const way = last?.band ?? last?.aftermath ?? approach(world, definitions, BY_SEA.has(recent.title) ? 'sea' : 0, forum), outcome = OUTCOMES[recent.title];
     // What burns lies out where they came in, not inside the town: holdings no nearer the forum than five parcels inside the meeting place.
     const out = Math.hypot(way.to.x - forum.x, way.to.z - forum.z) - 5, far = t => Math.hypot(t.x + .5 - forum.x, t.y + .5 - forum.z) >= out;
     const near = (kinds, n) => { const all = map.tiles.filter(t => kinds.includes(visual(t))), pool = way.sea || !all.some(far) ? all : all.filter(far); return pool.map(t => [Math.hypot(t.x + .5 - way.to.x, t.y + .5 - way.to.z), t.id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n).map(x => x[1]); };
@@ -107,6 +103,7 @@ export function militaryPicture(world, definitions, last = null) {
   const column = !!recent && !Object.hasOwn(OUTCOMES, recent.title), drill = levy ? forum : null;
   return { key: `${guards.length}/${+levy}/${band ? `${band.id}:${band.phase}:${band.count}:${band.defenders}:${band.fallen.foe}:${band.fallen.town}:${band.sortie ? Math.round(band.sortie.progress * 10) : ''}` : ''}/${aftermath ? `${aftermath.event}:${aftermath.burning}` : ''}/${+column}`, guards, drill, band, aftermath, column, garrison, levy };
 }
+const shipsOf = kind => kind === 'pirates' ? 'Pirates offshore' : 'Enemy ships offshore';
 /**
  * What the alarm at the top of the screen says, or null when nothing threatens and nothing burns. Between the day a band is
  * known to be near and the day it can be seen from the wall there is nobody to draw: it is said all the same.
@@ -116,9 +113,9 @@ export function alarmText(world, field) {
   if (threat && !cityEncounter(threat, world.day)) return `Country · ${threat.kind} · ${left} d`;
   if (band) {
     if (band.phase === 'fight') return band.defenders ? `Fighting at ${band.place}` : band.prepared === 'shelter' ? 'The enemy is at the empty farms' : `The enemy is at ${band.place}`;
-    return band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? 'Pirates offshore' : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`;
+    return band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? shipsOf(band.kind) : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`;
   }
-  if (threat) return threat.prepared === 'tribute' ? 'The raiders wait for their price' : `${threat.from === 'sea' ? 'Pirates offshore' : 'War band on the march'} · ${left} d${threat.sally ? ` · ${threat.sally} men out` : ''}`;
+  if (threat) return threat.prepared === 'tribute' ? 'The raiders wait for their price' : `${threat.from === 'sea' ? shipsOf(threat.kind) : 'War band on the march'} · ${left} d${threat.sally ? ` · ${threat.sally} men out` : ''}`;
   return field?.aftermath ? field.aftermath.outcome === 'repelled' ? 'The enemy is driven off' : 'Farms are burning' : null;
 }
 // Preserve the full strategic picture for observers; only the last leg is drawable here.

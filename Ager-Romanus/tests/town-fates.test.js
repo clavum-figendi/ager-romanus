@@ -26,7 +26,7 @@ test('every campaign town has its afterword, with sources', () => {
   for (const id of ['colony', 'harbor', 'wartime-218']) assert.equal(fateOf({ options: { scenario: id } }).town, 'Ostia');
   assert.equal(fateOf({ options: { scenario: 'sicily-agyrium' } }).town, 'Agyrium');
   assert.equal(fateOf({ options: { scenario: 'generated-colony' } }), null, 'an invented site has no history');
-  assert.equal(Object.keys(FATES).length, 23);
+  assert.equal(Object.keys(FATES).length, 25);
 });
 test('the afterwords keep to the record', () => {
   const all = id => FATES[id].text.join(' ');

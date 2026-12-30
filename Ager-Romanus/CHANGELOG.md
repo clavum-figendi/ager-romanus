@@ -1,6 +1,6 @@
 # Ager Romanus · Changelog
 
-## 6.4.0 · One name, one sign
+## 6.5.0 · One name, one sign
 
 Every page, card, plan and scene was opened in nine towns, on a desk, a tablet and a phone, by day and at night, and set beside the others. This release puts right what did not agree. Everything that could be done before can still be done.
 
@@ -26,7 +26,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * A link to another page says which. An arrow to the right stays in the game, a slanting one leads out of it.
 * A vow that the town still owes stands on “Feasts & vows” until it is paid.
 * Folded parts of a page follow one another without gaps, and lists begin at one line.
-* **What 6.0.0, 6.1.0 and 6.2.0 brought follows the same rules.** The link at the foot of a card bears the name of its page, a price stands once under its answer, and a mark of certainty stays beside the words that it speaks of.
+* **What 6.0 to 6.4 brought follows the same rules.** The link at the foot of a card bears the name of its page, a price stands once under its answer, and a mark of certainty stays beside the words that it speaks of.
 * A play is chosen from one list of its kind, with what is known of it under its name, and the page scrolls as a whole.
 * The feasts that are kept at home stand on “Feasts & vows” too, under those that the town pays for.
 * **The town chest, the town store and your purse have one name each**, over the map, on cards, in accounts and in charts. They had three.
@@ -49,7 +49,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * On a phone the painting on the card of a building fills its frame.
 * A visit face to face has a cross to leave it by, at any moment. What would come of an answer stands over the answers, where it had covered the words of the caller. On a phone held sideways the caller, the answers and your figures each have their place.
 * On the map of the region the days of travel make room for the names of the roads, and no road runs through a figure.
-* The card of a feast tells its sentence to the end, with a larger picture. At the Parilia people do leap over the fires.
+* The card of a feast tells its sentence to the end, with a larger picture.
 * On a phone the line under the figures says two things in full: when the harvest comes, and whether settlers will. It broke off in the middle.
 * At every size of window nothing lies on anything else. On tablets and on phones held sideways the key of a lens, the finder of a farm, the card of a building and the clock had crowded one another.
 * The list of lenses gives way to the card of a parcel. Buttons, choices and fields are large enough for a thumb.
@@ -72,8 +72,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 **In seven languages**
 
 * The names of offices, districts, farms and groups, decrees with their dates, and most sentences put together from several parts were half in English. They are translated. In long languages charts, goods and buttons were cut off on a phone.
-* So are some hundred sentences that four years of play in sixteen towns still brought up in English, or half in it: what an answer does to people, what somebody says when his matter is settled, how each office is filled, the sources of a hearing. Articles run together with the word before them and are small inside a sentence.
-* A Roman date stands whole in its sentence in every language. With its year it had stayed in English, and in German it had pushed the verb out of its place.
+* So are some hundred sentences that four years of play in sixteen towns still brought up in English, or half in it: what an answer does to people, what somebody says when his matter is settled, how each office is filled, the sources of a hearing. Articles are small inside a sentence, and who must agree is named in a form that fits one man and many.
 
 **Put right**
 
@@ -105,6 +104,41 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * One card said that men carry the grain of a farm without a road, another that mules do. Mules do.
 * Multiplayer said that a campaign cannot be shared, and now also says what to do instead.
 * The last page of a lesson did not come if another page was open at that moment.
+
+## 6.4.0 · Nyon, Muranum, and every town checked again
+
+Two places are new. For all the others I went back to the sources: who lived round them, which towns were their neighbours, and how their roads got over the water. What each point rests on, and what is only inferred, stands in [PERIOD-AUDIT.md](PERIOD-AUDIT.md).
+
+**Two places**
+
+* **Equestris** (Nyon on Lake Geneva), 45 BCE: Caesar’s old horsemen between the Jura and the lake, with the Helvetii and Sequani as neighbours, Genava down the shore and Raetian raiders beyond.
+* **Muranum** (Morano Calabro), 132 BCE: no colony but a village on a rock beside a consul’s new road. The stone of Polla gives its name and its distance. That it was the village of two yearly masters is inferred, and the game says so.
+* Both have their own country, bridges, first cases, chronicle, music and picture.
+
+**Every town again**
+
+* **Pirates are no longer a people.** They come to every coast in the years when there were many of them, as before. In their place stand those who were there: Samnites, Lusitani, islanders of the Balearics, and the armies and bands of the civil wars, such as the old soldiers of Marius at Mariana or the men of Sextus Pompeius, each for as long as they were in the country.
+* Twenty-eight peoples stand in their own country and no longer beyond the wrong town. Three neighbours that were not there yet, or not next to the town, have made way for those that were.
+* **Bridges** where one is attested or likely in that year; elsewhere the road stops at a ford or a ferry. Roads on the maps keep out of the sea and the lakes, boats follow their rivers.
+* **Armies stand on the map on their day.** Hannibal is no longer beside Placentia nine months before he came.
+* **Four towns open when they were founded:** Placentia on 31 May 218, Lugdunum on 1 June 43, Tarraco and Palma in October. A town founded in summer finds a crop standing, one founded in autumn has the harvest in the barn.
+* Fevers, shearing and the summer pastures came two months late and now have their season.
+* Luna, Copia, Turris, Buthrotum and Aleria have measured heights and a country out to the horizon.
+
+**Six languages, whole**
+
+* Every message is there in German, French, Spanish, Italian, Latin and Greek. Latin and Greek had lacked some 1,200. The hearings, bargains and rounds are written anew in Spanish and Italian. The five colonies that came with 6.0 speak all six.
+* What is put together from pieces, places above all, now makes sentences in each of them.
+
+**Put right**
+
+* Whoever dies or goes home keeps his name in the annals, in promises and in the books; he used to become “a man who is dead”. Heirs take over loans, shops and debts. A promise of support ends with whoever gave it.
+* A shop on your money could stop the game when it burned down or its keeper had died. Now it is wound up, and you get back what is left.
+* A decision taken by others says what it was about.
+* In the six other languages every sentence with a date in it had stood in English since the Roman dates came.
+* At the Parilia people jump over the fires again, and no longer stand before them.
+* Many small numbers: “1 family has come in”, “There is 1 day left”.
+* Saves of 6.0 and 6.1 open as they were.
 
 ## 6.3.0 · A picture for every beginning
 

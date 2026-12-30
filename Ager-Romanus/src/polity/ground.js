@@ -7,7 +7,7 @@ import { recordFor } from './state.js';
 const CAMP = ['market', 'temple', 'foundry', 'pottery', 'smithy', 'weaver', 'emporium', 'shipyard', 'compitum', 'dyeworks', 'winepress', 'oilpress', 'wall', 'fishery', 'garum', 'barracks', 'cistern', 'claypit'];
 const ABSENT = Object.freeze({
   'cosa-197': ['fishery', 'garum', 'compitum'], 'cosa-218': ['fishery', 'garum', 'compitum'], 'alba-303': CAMP, 'alba-209': ['weaver', 'compitum'], 'placentia-218': CAMP, 'placentia-190': ['temple', 'foundry', 'compitum'], 'aquileia-181': CAMP, 'aquileia-169': ['foundry'],
-  'narbo-118': CAMP, 'palma-123': CAMP, 'carthage-122': [...CAMP, 'tower'], 'puteoli-194': ['emporium', 'shipyard', 'pottery', 'compitum'], 'lugdunum-43': CAMP.filter(x => x !== 'smithy'), 'luna-177': CAMP, 'copia-193': ['emporium', 'shipyard', 'dyeworks', 'compitum'], 'turris-41': CAMP, 'buthrotum-43': ['emporium', 'shipyard', 'compitum'], 'aleria-81': ['emporium', 'shipyard', 'dyeworks', 'barracks', 'compitum'], 'brundisium-244': ['emporium', 'shipyard', 'dyeworks', 'harbor', 'compitum'], 'paestum-273': ['compitum'], 'carteia-171': ['compitum'],
+  'narbo-118': CAMP, 'palma-123': CAMP, 'carthage-122': [...CAMP, 'tower'], 'puteoli-194': ['emporium', 'shipyard', 'pottery', 'compitum'], 'lugdunum-43': CAMP.filter(x => x !== 'smithy'), 'equestris-45': CAMP.filter(x => x !== 'smithy'), 'muranum-132': CAMP.filter(x => !['smithy', 'compitum', 'weaver'].includes(x)), 'luna-177': CAMP, 'copia-193': ['emporium', 'shipyard', 'dyeworks', 'compitum'], 'turris-41': CAMP, 'buthrotum-43': ['emporium', 'shipyard', 'compitum'], 'aleria-81': ['emporium', 'shipyard', 'dyeworks', 'barracks', 'compitum'], 'brundisium-244': ['emporium', 'shipyard', 'dyeworks', 'harbor', 'compitum'], 'paestum-273': ['compitum'], 'carteia-171': ['compitum'],
   'ostia-240': ['emporium'], 'ostia-240-harbour': ['emporium', 'dyeworks', 'fishery'], 'ostia-218': [],
 });
 /**
@@ -24,7 +24,7 @@ const STATES = Object.freeze({
   'paestum-216': { built: ['comitium', 'curia'] }, 'brundisium-200': { built: ['temple', 'barracks', 'wall'] }, 'placentia-190': { ruins: 11 }, 'aquileia-169': { built: ['curia'] },
   'generated-mature': { built: ['curia', 'temple', 'warehouse', 'macellum'] }, 'generated-caesarian': { built: ['curia', 'warehouse', 'bakery'] }, 'generated-post': { built: ['wall', 'barracks', 'tower'] }, 'generated-greek': { built: ['theatre', 'curia', 'temple'] },
   'puteoli-105': { built: ['temple', 'harbor', 'warehouse', 'curia'] }, 'narbo-45': { built: ['curia', 'warehouse', 'bakery', 'tavern'] }, 'carthage-44': { ruins: 6 }, 'corinth-44': { ruins: 9 },
-  'copia-72': { built: ['comitium', 'curia', 'wall', 'temple', 'warehouse'] }, 'buthrotum-43': { built: ['wall'] }, 'aleria-81': { built: ['wall'] },
+  'copia-72': { built: ['comitium', 'curia', 'wall', 'temple', 'warehouse'] }, 'buthrotum-43': { built: ['wall'] }, 'aleria-81': { built: ['wall'] }, 'muranum-132': { built: ['compitum'] },
   'sinope-45': { built: ['harbor', 'shipyard', 'wall', 'curia'] }, 'agyrium-73': { built: ['theatre', 'curia', 'temple'] }, 'carteia-171': { built: ['wall'] },
 });
 /** Clears what is too early and leaves as many houses as the townspeople need, with a few to spare. */

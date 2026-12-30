@@ -18,6 +18,7 @@ import { INTERESTS, KINDS, feeling, tie } from './polity/people.js';
 import { KNOWN } from './polity/renown.js';
 import { PURPOSES } from './polity/purposes.js';
 import { SHOPS } from './polity/shops.js';
+import { peopleDef } from './realm.js';
 import { inDays } from './polity-ui-kit.js';
 
 const PEOPLE = 3, SIDE = 2, HEARD = 2, TOLD = 4, SMALL = 3;
@@ -29,7 +30,7 @@ export function signOf(w, key) {
   switch (kind) {
     case 'd': return { ...KIND.d, name: w.country.find(d => d.id === +id)?.name ?? KIND.d.name };
     case 'n': return { ...KIND.n, name: w.neighbors[+id]?.name ?? KIND.n.name };
-    case 'b': return { ...KIND.b, name: w.settlement.realm.peoples[+id]?.name ?? KIND.b.name };
+    case 'b': return { ...KIND.b, name: upper(peopleDef(w, +id)?.name ?? KIND.b.name) };
     case 's': return { ...KIND.s, icon: SKILLS[id][0], name: SKILLS[id][1] };
     case 'g': return { icon: AIMS[id].icon, name: AIMS[id].title, ref: `aim:${id}`, good: 1, count: false, steps: [3, 12], aim: true };
     case 'k': return { ...KIND.k, name: upper(KNOWN[id].name) };

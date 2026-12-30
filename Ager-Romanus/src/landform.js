@@ -59,6 +59,8 @@ function folds(x, z) { let s = 0, a = .5; x *= .11; z *= .11; for (let o = 0; o 
 const TURNS = [[1, 0, 0, 1], [0, -1, 1, 0], [-1, 0, 0, -1], [0, 1, -1, 0], [-1, 0, 0, 1], [1, 0, 0, -1], [0, 1, 1, 0], [0, -1, -1, 0]];
 /** How steep the ground may be, in parcels of height to a parcel: on the forum, in and about the town, on worked land, elsewhere. */
 const STEEP = { forum: .012, built: .12, field: .26, wild: .45 };
+/** Between which distances from its forum the ground of a town passes into open country, in parcels. A village on a rock is soon at the edge. */
+const BROW = [15, 25], BROWS = { muranum: [6, 8] };
 /** Parcels beyond the edge of the map over which its land passes into the measured country. */
 const SEAM = 34;
 
@@ -97,10 +99,10 @@ function layOut(world) {
   }
 
   // Inside the map: the country's own heights as far as water and use allow, never steeper than carts, terraces or crags stand.
-  const w1 = W + 1, n = w1 * (H + 1), heights = new Float32Array(n), limit = new Float32Array(n).fill(STEEP.wild), shore = new Float32Array(n), corner = (x, y, take) => { let v = null; for (const [i, j] of [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]]) if (i >= 0 && j >= 0 && i < W && j < H) v = take(v, j * W + i); return v; };
+  const brow = BROWS[geography.placeId] ?? BROW, w1 = W + 1, n = w1 * (H + 1), heights = new Float32Array(n), limit = new Float32Array(n).fill(STEEP.wild), shore = new Float32Array(n), corner = (x, y, take) => { let v = null; for (const [i, j] of [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]]) if (i >= 0 && j >= 0 && i < W && j < H) v = take(v, j * W + i); return v; };
   for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) {
     const at = y * w1 + x, near = corner(x, y, (v, i) => Math.min(v ?? Infinity, toWater[i])), far = hasWater ? near : 60; shore[at] = far;
-    const wild = corner(x, y, (v, i) => Math.min(v ?? Infinity, tiles[i].terrain === 'field' ? STEEP.field : STEEP.wild)), off = Math.hypot(x - centre.x, y - centre.z), town = STEEP.forum + (STEEP.built - STEEP.forum) * smooth(3, 8, off); limit[at] = town + (wild - town) * smooth(15, 25, off);
+    const wild = corner(x, y, (v, i) => Math.min(v ?? Infinity, tiles[i].terrain === 'field' ? STEEP.field : STEEP.wild)), off = Math.hypot(x - centre.x, y - centre.z), town = STEEP.forum + (STEEP.built - STEEP.forum) * smooth(3, 8, off); limit[at] = town + (wild - town) * smooth(...brow, off);
     const real = Math.max(0, measured(x, y)) + folds(x * 1.9, y * 1.9) * .16 * Math.min(1, far / 9), room = far <= 1 ? 0 : .34 * (far - 1) ** 1.12;
     heights[at] = far <= .99 ? 0 : Math.min(room, Math.max(real - .05, 0));
   }

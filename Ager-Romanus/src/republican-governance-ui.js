@@ -13,7 +13,7 @@ import {basis,footnote} from './surety.js';
 import {ico} from './icons.js';
 const cap=x=>String(x).replace(/^[a-z]/,c=>c.toUpperCase());
 /** A governed town is described by its own record, not by its kind. */
-const STATUS={'latin-colony':'A Latin colony','roman-colony':'A colony of Roman citizens','command-post':'A base of the army','provincial-city':'A city of the province'};
+const STATUS={'latin-colony':'A Latin colony','roman-colony':'A colony of Roman citizens','command-post':'A base of the army','provincial-city':'A city of the province','road-village':'A village on a Roman road'};
 const descriptions={
  'citizen-colony':['Citizen colonial community','The colonists are Roman citizens. They elect the town’s own magistrates each year and vote at Rome in person when they go there.'],
  'latin-colony':['Latin colonial community','The colonists gave up Roman citizenship for Latin rights and land. The town elects its own magistrates, keeps its own census and owes Rome a contingent of men.'],

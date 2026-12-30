@@ -17,7 +17,7 @@ import {noise} from './scene-model.js';
 import {strategicMarkers} from './settlement-world.js';
 import {stateOf} from './peers.js';
 import {PLACE_COORDINATES} from './settlement-catalog.js';
-import {landBetween} from './hinterland-geo.js';
+import {landBetween,landGrid} from './hinterland-geo.js';
 import {marketOf,passage} from './realm.js';
 import {seaRoute} from './sea-lanes.js';
 import {townOf} from './towns.js';
@@ -66,13 +66,14 @@ function toSea(course){
 // The course of a route over a grid of the map window: the cheapest chain of cells of its element (open water for a
 // sea lane; dry land clear of lakes for a road, lakes being [name, lon, lat, rx, ry]) from any such cell near one town
 // to any near the other. Returns [lon, lat] points from town to town, or null when the element does not join them.
-function gridCourse(from,to,{land,lakes,sea,bounds,relief}){
- const [w,s,e,n]=bounds,cols=150,cell=(e-w)/cols,rows=Math.ceil((n-s)/cell),N=cols*rows;
+// The grid reaches as far as the farther town, or a lane would leave the water where the sheet ends.
+function gridCourse(from,to,{lakes,sea,bounds,relief}){
+ const [x,y]=to,[w,s,e,n]=x<bounds[0]||x>bounds[2]||y<bounds[1]||y>bounds[3]?[Math.min(bounds[0],x-.3),Math.min(bounds[1],y-.3),Math.max(bounds[2],x+.3),Math.max(bounds[3],y+.3)]:bounds,cols=150,cell=(e-w)/cols,rows=Math.ceil((n-s)/cell),N=cols*rows;
  const at=i=>[w+(i%cols+.5)*cell,n-(Math.floor(i/cols)+.5)*cell],index=([x,y])=>Math.min(rows-1,Math.max(0,Math.floor((n-y)/cell)))*cols+Math.min(cols-1,Math.max(0,Math.floor((x-w)/cell)));
  const inLake=([x,y])=>lakes.some(([,lon,lat,rx,ry])=>Math.hypot((x-lon)/rx,(y-lat)/ry)<1.1);
- const ok=new Uint8Array(N);for(let i=0;i<N;i++){const p=at(i);ok[i]=sea?!land(...p):land(...p)&&!inLake(p)?1:0;}
- // Cells of the element within a few miles of a town (the walk down to its harbour). A town beyond the window is met where its bearing leaves the window: the search widens by the distance outside.
- const near=p=>{const out=[],q=[Math.min(e,Math.max(w,p[0])),Math.min(n,Math.max(s,p[1]))],c=index(q),r=Math.ceil(((sea?.14:.03)+Math.min(.5,Math.hypot(p[0]-q[0],p[1]-q[1])))/cell);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=c%cols+dx,y=Math.floor(c/cols)+dy;if(x>=0&&y>=0&&x<cols&&y<rows&&ok[y*cols+x]&&dx*dx+dy*dy<=r*r)out.push(y*cols+x);}return out;};
+ const ok=landGrid(w,n,cell,cols,rows);for(let i=0;i<N;i++)ok[i]=sea?1-ok[i]:ok[i]&&!inLake(at(i));
+ // Cells of the element within a few miles of a town (the walk down to its harbour).
+ const near=p=>{const out=[],c=index(p),r=Math.ceil((sea?.14:.03)/cell);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=c%cols+dx,y=Math.floor(c/cols)+dy;if(x>=0&&y>=0&&x<cols&&y<rows&&ok[y*cols+x]&&dx*dx+dy*dy<=r*r)out.push(y*cols+x);}return out;};
  const starts=near(from),goals=new Set(near(to));if(!starts.length||!goals.size)return null;
  // Prefer valleys and gentle passes when sketching overland corridors.
  // The costs here only shape the ink. Carrier tariffs are authoritative.
@@ -81,6 +82,15 @@ function gridCourse(from,to,{land,lakes,sea,bounds,relief}){
  const path=traceCourse(ok,cols,goals,starts,at,from,cell,km,cos,height);
  if(path)path.push(to);
  return path;
+}
+/** The hills of a sheet without measured heights, as a road finds them: a dozen kilometres from any shore. */
+const drawnRelief=profile=>{const height=profileElevation(profile);return {sample:(lon,lat)=>height(lon,lat,12)};};
+/** A way by river between two towns: along the river that passes nearest to both, in its own bends. Null when none leads there. */
+function riverCourse(rivers,from,to){
+ const nearest=(line,[x,y])=>line.reduce((best,[u,v],i)=>{const d=Math.hypot(u-x,v-y);return d<best.d?{i,d}:best;},{i:0,d:Infinity});
+ let best=null,least=.7*Math.hypot(to[0]-from[0],to[1]-from[1]);
+ for(const {geometry:{coordinates:line}} of rivers){const a=nearest(line,from),b=nearest(line,to);if(a.i!==b.i&&a.d+b.d<least){least=a.d+b.d;best=a.i<b.i?line.slice(a.i,b.i+1):line.slice(b.i,a.i+1).reverse();}}
+ return best&&[from,...best,to];
 }
 export class RegionalView extends AtlasView{
  constructor(canvas,options={}){
@@ -140,9 +150,19 @@ export class RegionalView extends AtlasView{
   if(Math.abs(dy)>1e-6)camera.y+=dy;
  }
  setLevel(level){if(!['region','world'].includes(level))throw new Error('Unknown regional level');this.level=level;this.pointer=null;this.hold();this.invalidate();}
- setWorld(world){this.world=world;this.loadSprites();this.invalidate();}
+ setWorld(world){
+  this.world=world;this.loadSprites();
+  const home=placeForWorld(world)?.id;if(this.level==='region'&&this.width&&this.framed!==home){this.framed=home;this.resetCamera();}
+  this.invalidate();
+ }
  setReducedMotion(value){this.reducedMotion=!!value;this.invalidate();}
- resetCamera(){Object.assign(this.camera,{zoom:this.level==='region'?1.65:1.25,x:0,y:0});this.hold();this.invalidate();}
+ resetCamera(){
+  const {camera,width,height}=this,region=this.level==='region',home=region&&placeForWorld(this.world);
+  Object.assign(camera,{zoom:region?1.65:1.25,x:0,y:0});
+  // The town of the campaign may lie in a corner of its region: it is brought out from under the buttons along the edges.
+  if(home&&width&&height){const at=this.flat(home.lon,home.lat),into=(v,size,low,high)=>Math.max(size*low,Math.min(size*high,v))-v;camera.x+=into(at.x,width,.25,.75);camera.y+=into(at.y,height,.32,.72);}
+  this.hold();this.invalidate();
+ }
  zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.camera.zoom=Math.max(.65,Math.min(8,this.camera.zoom*factor));this.hold();this.invalidate();}
  getViewContext(){
   return {level:this.level,camera:{...this.camera},bounds:[...this.data.bounds],placeId:this.selected,
@@ -169,7 +189,7 @@ export class RegionalView extends AtlasView{
   engraveSea(c,this.width,this.height);
   this.rippleLayer??=document.createElement('canvas');engraveCoast(c,coast,this.rippleLayer,this.dpr,world?.5:1);
   c.fillStyle='#99a36f';c.fill(coast,'evenodd');c.save();c.clip(coast,'evenodd');
-  const raster=world?relief('world',()=>reliefImage({bounds:[-11,27,40,48],features:LAND,width:1400,elevation:worldElevation(),shade:1.1})):profile?relief(placeForWorld(this.world).id,()=>{const [w,s,e,n]=profile.bounds,dw=(e-w)*.5,dh=(n-s)*.5;return reliefImage({bounds:[w-dw,s-dh,e+dw,n+dh],features:LAND,width:1250,elevation:measuredRelief(placeForWorld(this.world).id,true)?.sample??profileElevation(profile),shade:1.5,fade:false});}):null;
+  const raster=world?relief('world',()=>reliefImage({bounds:[-11,27,40,49],features:LAND,width:1400,elevation:worldElevation(),shade:1.1})):profile?relief(placeForWorld(this.world).id,()=>{const [w,s,e,n]=profile.bounds,dw=(e-w)*.5,dh=(n-s)*.5;return reliefImage({bounds:[w-dw,s-dh,e+dw,n+dh],features:LAND,width:1250,elevation:measuredRelief(placeForWorld(this.world).id,true)?.sample??profileElevation(profile),shade:1.5,fade:false});}):null;
   if(raster){const [w,s,e,n]=raster.bounds,a=this.project(w,n),b=this.project(e,s);c.imageSmoothingEnabled=true;c.drawImage(raster.image,a.x,a.y,b.x-a.x,b.y-a.y);}
   else{if(!this.terrain)this.buildTerrain();const [w,s,e,n]=REGIONAL_BOUNDS,a=this.project(w,n),b=this.project(e,s);c.imageSmoothingEnabled=true;c.drawImage(this.terrain,a.x,a.y,b.x-a.x,b.y-a.y);}
   if(!world){const elevation=raster?(lon,lat)=>raster.sample(lon,lat):terrainElevation;this.fields(c,elevation);this.woods(c,elevation);}
@@ -190,6 +210,11 @@ export class RegionalView extends AtlasView{
   }
   this.landNames=this.taken.slice(this.towns.boxes.length);
   agePaper(c,this.width,this.height);
+ }
+ /** The name of a great road, beside the middle of its course. */
+ roadName(c,text,pts,look){
+  const k=pts.length>>1,[p,q]=[pts[k-1],pts[k]],slope=Math.atan2(q.y-p.y,q.x-p.x),angle=Math.abs(slope)>Math.PI/2?slope+Math.PI:slope;
+  mapName(c,text,(p.x+q.x)/2+10*Math.sin(angle),(p.y+q.y)/2-10*Math.cos(angle),{size:12,spacing:1.2,angle,...look});
  }
  /** The window's measured relief, sampled once for each place. */
  reliefSheet(){
@@ -270,7 +295,7 @@ export class RegionalView extends AtlasView{
    // Sea lanes bow out to sea in one sweep; roads and rivers wind across the country between the two towns.
    const mx=(from.x+to.x)/2,my=(from.y+to.y)/2,dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy)||1,bow=(sea?.22:river?.08:.05)*len*(r.from%2?1:-1),cx=mx-dy/len*bow,cy=my+dx/len*bow;
    c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(from.x,from.y);
-   const key=`${home.id}/${r.from}/${r.type}`,course=river?null:(this.courses2??=new Map()).get(key)??this.courses2.set(key,gridCourse([home.lon,home.lat],at,{land:this.land(),lakes,sea,bounds:this.profile.bounds,relief:measuredRelief(home.id,true)})).get(key);
+   const key=`${home.id}/${r.from}/${r.type}`,town=[home.lon,home.lat],course=river?riverCourse(this.data.rivers.features,town,at):(this.courses2??=new Map()).get(key)??this.courses2.set(key,gridCourse(town,at,{lakes,sea,bounds:this.profile.bounds,relief:measuredRelief(home.id,true)??drawnRelief(this.profile)})).get(key);
    const routeKey=r.from+'/'+r.type;
    if(course)this.routesDrawn.set(routeKey,course.map(([lon,lat])=>this.project(lon,lat)));
    else if(sea)this.routesDrawn.set(routeKey,Array.from({length:25},(_,i)=>{
@@ -348,8 +373,6 @@ export class RegionalView extends AtlasView{
   const spot=spots.find(s=>!this.taken.some(b=>overlaps(b,box(s))))??(always?spots[0]:null);if(!spot)return;
   this.taken.push(box(spot));mapName(c,text,...spot,options);
  }
- // The dry-land test of the frontier window, built once per window.
- land(){const id=placeForWorld(this.world)?.id,[,s,,n]=this.profile.bounds;if(this.landKey!==id){this.landKey=id;this.landTest=landBetween(s-1,n+1);}return this.landTest;}
  // Named landmark peaks of a frontier window: a drawn summit over the shaded relief.
  peaks(c){
   for(const [name,lon,lat,size] of this.profile.peaks){
@@ -602,7 +625,7 @@ export class RegionalView extends AtlasView{
   if(this.plate)cartouche(c,this.plate[0],this.plate[1],...this.sheetTitle());
   if(this.rose)compassRose(c,this.width-64,this.rose,32);
   const a=this.project(12,42),b=this.project(12,42+10/111.32),{scale,credits}=this.room,[x,up,align,wide]=credits(this.width);scaleBar(c,scale[0],this.height-scale[1],Math.abs(a.y-b.y)/10);
-  c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign=align;c.fillText(world?'Pleiades · Natural Earth · NASA · Mapzen · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',x,this.height-up,wide);c.restore();
+  c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign=align;c.fillText(world?'Pleiades · Natural Earth · NASA · Mapzen · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · GeoNames · Itiner-e',x,this.height-up,wide);c.restore();
  }
  destroy(){
   if(this.destroyed)return;for(const image of Object.values(this.images||{})){image.onload=null;image.onerror=null;}

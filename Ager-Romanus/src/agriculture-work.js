@@ -8,8 +8,18 @@ export function createStapleWork(w,a,after=w.day){
  const h=harvestDayOf(w,w.content.crops[a.crop],a.crop);
  return season(after,h,cropCalendarOf(w,a.crop)?.sowing[0][1]??-1);
 }
+/**
+ * The work on each farm's corn as a campaign opens. A town founded in summer takes over a standing crop, as Virgil's veterans did
+ * (Eclogue 1.70-71): whoever had the land before has sown it with his own seed, and hoed it until that morning.
+ */
 export function initializeStapleWork(w,crops){
- if(newContracts(w))for(const a of crops)a.work=a.crop==='grain'?createStapleWork(w,a):null;
+ if(!newContracts(w))return;
+ for(const a of crops){
+  const r=a.work=a.crop==='grain'?createStapleWork(w,a):null;if(!r||w.day<r.sowStart)continue;
+  const {labor,seed}=w.estates[a.estate],done=(from,to)=>Math.max(0,Math.min(w.day,to)-from+1)*labor*100;
+  r.sow=done(r.sowStart,r.sowEnd);r.tend=done(r.sowEnd+1,r.harvestDay-15);r.harvest=done(r.harvestDay-14,r.harvestDay);
+  r.seedSpent=Math.ceil(seed*(Math.min(w.day,r.sowEnd)-r.sowStart+1)/(r.sowEnd-r.sowStart+1));
+ }
 }
 export function advanceAgriculturalWork(w,remaining){
  if(!newContracts(w))return;

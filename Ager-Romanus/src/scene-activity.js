@@ -260,7 +260,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    if(a.culture==='gaul'){shield(.062,.115,a.seed%2?'red':'ochre');blade(.17);part(a,'box','sage',0,.085,0,.062,.12,.046);}
    else if(a.culture==='iberian'){shield(.048,.048,'wood');blade(.11);part(a,'box','red',0,.165,0,.078,.014,.055);}
    else if(a.culture==='pirate'){blade(.12);part(a,'sphere','red',0,.36,-.004,.031,.018,.032);}
-   else if(a.culture==='brigand')part(a,'cylinder','trunk',.068,.24,0,.012,.2,.012);
+   else if(a.culture==='libyan'){shield(.05,.05,'wood');spear();}
+   else if(a.culture==='brigand'||a.culture==='rustic')part(a,'cylinder','trunk',.068,.24,0,.012,.2,.012);
    else{shield(.055,.1,'wood');spear();part(a,'sphere','bronze',0,.357,0,.032,.025,.033);part(a,'box','red',0,.386,0,.007,.026,.042);}
    return v;
   }
@@ -463,7 +464,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  let picture=military;const soldiers=[],anchorOf=a=>a.side==='town'?picture.band?.meet??picture.aftermath?.meet:a.shore?picture.band?.to:picture.band?bandAt(picture.band):picture.aftermath?.to;
  const bandAt=b=>({x:b.from.x+(b.to.x-b.from.x)*b.progress,z:b.from.z+(b.to.z-b.from.z)*b.progress});
  const rank=(i,n,dir,sign)=>{const wide=Math.ceil(n/2),back=sign*(Math.floor(i/wide)*.26+.02+noise(i,570+n)*.08),col=i%wide-(wide-1)/2+(noise(i,580+n)-.5)*.3;return {ox:-dir.z*col*.27+dir.x*back,oz:dir.x*col*.27+dir.z*back};};
- const DRESS={gaul:['skin','skin','sage','skin'],iberian:['linen','linen','wool','linen'],pirate:['sage','ochre','leather','red'],brigand:['leather','wool','leather','ochre'],italic:['leather','ochre','sage','wool']},foe=()=>picture.band?.culture??picture.aftermath?.culture??'italic';
+ const DRESS={gaul:['skin','skin','sage','skin'],iberian:['linen','linen','wool','linen'],pirate:['sage','ochre','leather','red'],brigand:['leather','wool','leather','ochre'],rustic:['leather','wool','leather','ochre'],libyan:['linen','linen','wool','ochre'],roman:['linen','wool','linen','wool'],italic:['leather','ochre','sage','wool']},foe=()=>picture.band?.culture??picture.aftermath?.culture??'italic';
  const fighter=(kind,side,i,n,dir,role,extra={})=>{const sign=side==='town'?-1:1,culture=role==='warrior'?foe():undefined,a=actor(kind,0,0,{military:true,scale:1.35,unitIndex:i,side,dir,culture,face:Math.atan2(-dir.x*sign,-dir.z*sign),...rank(i,n,dir,sign),...extra});person(a,role==='warrior'?DRESS[culture][i%4]:'red',role);soldiers.push(a);return a;};
  const prop=(x,z,build,extra={})=>{const a=actor('prop',x,z,extra);build(a);return a;};
  const blaze=(tile,heat)=>{const t=map.tiles[tile];for(let i=0;i<5;i++){const a=actor('flame',t.x+.2+noise(tile,i+500)*.6,t.y+.2+noise(tile,i+520)*.6,{base:.3+noise(tile,i+540)*.2,heat});part(a,'cone','flame',0,.2,0,.11,.42,.11);part(a,'cone','ember',0,.12,0,.06,.22,.06);}const plume=actor('plume',t.x+.5,t.y+.5,{base:.7,heat});for(let i=0;i<8;i++)part(plume,'sphere','soot',0,i*.12,0,.1,.09,.1);};

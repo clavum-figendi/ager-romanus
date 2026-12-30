@@ -12,12 +12,23 @@ import { charterOf } from './founding.js';
 const deepFreeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach(deepFreeze); Object.freeze(v); } return v; };
 
 const latin = 'Latin colonial magistracy';
+/** Where a turn leaves a people that is no longer there. */
+const GONE = ['friendly', 0];
+/**
+ * `peoples`: who lives beyond the town's bounds, or under it (`subject`). The name is written as it follows “the” in a
+ * sentence. `from` is the neighbour they live behind, or 'sea'; `where` says it in words, and `at` gives [longitude, latitude],
+ * when no neighbour lies that way. `party` marks an army or a band, with no elders, villages or cattle. `look` is how they are
+ * armed: 'gaul', 'iberian', 'libyan', 'roman' or 'rustic', and Italic if nothing is said. `turns` are what history does to them,
+ * in order: `on` an entry of the chronicle, or in a `year` BCE and `at` so many days from 1 March, `to` a stance and a strength.
+ * A people whose strength is 0 is not there, or not there yet. A truce lasts for a year.
+ */
 export const TOWNS = deepFreeze({
   'cosa-218': {
     hazards: ['tempest'],
-    eras: [{ start: 197, name: 'The colony reinforced', blurb: 'The war with Hannibal is won and Cosa is short of men. The senate has granted a thousand new colonists.', peoples: [['hostile', 25], ['tributary', 15]] }],
+    eras: [{ start: 197, name: 'The colony reinforced', blurb: 'The war with Hannibal is won, and Cosa is short of men. Two years ago the senate would not hear of new colonists. This year it will send a thousand.', peoples: [{ name: 'slaves of the great estates', from: 1, where: 'on the estates towards Vulci', strength: 25, stance: 'truce', party: true, look: 'rustic', turns: [{ on: 'etruria-slaves', to: GONE }], note: 'The war has filled the farms with prisoners. In 198 slaves plotted to seize Setia and Praeneste (Livy 32.26), and in 196 they rise in Etruria (33.36).' }, ['tributary', 15]] }],
     harbour: { at: [11.29, 42.41], via: ['corsica', 'tyrrhenian'] },
-    peoples: [{ name: 'Ligurians', from: 'sea', strength: 30, stance: 'hostile' }, { name: 'Etruscans of the Albegna', from: 0, strength: 15, stance: 'tributary', subject: true }],
+    peoples: [{ name: 'Carthaginians', from: 'sea', strength: 0, stance: 'friendly', look: 'libyan', turns: [{ on: 'punic-war', to: ['hostile', 30] }, { on: 'peace-201', to: GONE }], note: 'In the first summer of the war their ships plundered the coast about Vibo, and in 217 they took a convoy off Cosa’s own harbour (Livy 21.51, 22.11).' },
+      { name: 'Etruscans of the Albegna', from: 0, strength: 15, stance: 'tributary', subject: true }],
     town: 'Cosa', place: 'cosa', atlas: 'cosa-arx', founded: 273, start: 218,
     innerWater: 'Lagoon',
     // The rival houses: the Sestii, whose amphorae stamped SES carried Cosa's wine (Manacorda); the others are invented.
@@ -25,7 +36,7 @@ export const TOWNS = deepFreeze({
     houses: [['Publius Sestius', 'wine', 'colonist'], ['Gaius Volusius', 'grain', 'colonist'], ['Lucius Titius', 'wool', 'colonist'], ['Gnaeus Fulcinius', 'fish', 'colonist'], ['Aulus Caesius', 'amphorae', 'colonist'], ['Titus Sulpicius', 'oil', 'colonist']],
     name: 'Cosa · Tyrrhenian headland', geography: 'Cosa and Portus Cosanus · Etruria',
     office: 'cosa-magistracy', officeName: latin, profile: 'latin-colony', italy: true, coastal: true, navigation: 'coastal', romeDays: 5, fever: 1,
-    herds: [60, 20, 180], neighbors: ['Rusellae', 'Vulci', 'Graviscae', 'Portus Cosanus'], climate: 'dry',
+    herds: [60, 20, 180], neighbors: ['Rusellae', 'Vulci', 'Tarquinii', 'Portus Cosanus'], climate: 'dry',
     initial: { treasury: 3800, grain: 3500 }, routes: [['road', 620, 6], ['road', 680, 8], ['road', 740, 10], ['sea', 1250, 7]],
     source: 'https://www.cosaexcavations.org/welcome', authority: 'Cosa Excavations',
     interpretation: 'A Latin colony on the Tyrrhenian coast, with a hilltop town and coastal approach.',
@@ -33,21 +44,23 @@ export const TOWNS = deepFreeze({
   'fregellae-209': {
     hazards: ['quake', 'flood'],
     eras: [{ start: 177, name: 'Four thousand families', blurb: 'Samnites and Paelignians have moved to Fregellae in their thousands, and their own towns complain at Rome that they cannot fill their levies.', peoples: [['friendly', 30], ['ally', 15], ['friendly', 20]] }],
-    peoples: [{ name: 'Samnites', from: 0, strength: 40, stance: 'truce' }, { name: 'Volsci', from: 1, strength: 15, stance: 'ally', subject: true }, { name: 'Hernici', from: 2, strength: 20, stance: 'friendly' }],
+    peoples: [{ name: 'Samnites', from: 0, strength: 40, stance: 'friendly', note: 'The nearest of them are the Pentri, the only Samnites who stayed with Rome after Cannae (Livy 22.61).' },
+      { name: 'Volsci', from: 1, strength: 15, stance: 'ally', subject: true },
+      { name: 'Hernici', from: 2, strength: 20, stance: 'friendly' }],
     town: 'Fregellae', place: 'fregellae', atlas: 'fregellae-plateau', founded: 328, start: 209,
     // The rival houses: Marcus Sextilius spoke for the eighteen loyal colonies in 209 (Livy 27.10.3); Lucius Papirius of Fregellae was an orator (Cicero, Brutus 170); Q. Numitorius Pullus opened the gates in 125.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [['Marcus Sextilius', 'grain', 'colonist'], ['Lucius Papirius', 'wool', 'colonist'], ['Quintus Numitorius', 'wine', 'colonist'], ['Gaius Vettius', 'cloth', 'colonist'], ['Publius Ovius', 'iron', 'native'], ['Titus Pontius', 'wool', 'native']],
     name: 'Fregellae · The Liris crossing', geography: 'Fregellae and the Liris–Sacco confluence · Latium',
     office: 'fregellae-magistracy', officeName: latin, profile: 'latin-colony', italy: true, coastal: false, navigation: 'inland', romeDays: 4, fever: 0,
-    herds: [40, 30, 160], neighbors: ['Aquinum', 'Fabrateria Vetus', 'Frusino', 'Sora'], climate: 'normal',
+    herds: [40, 30, 160], neighbors: ['Aquinum', 'Fabrateria', 'Frusino', 'Sora'], climate: 'normal',
     initial: { treasury: 2850, grain: 4200 }, routes: [['road', 620, 6], ['road', 680, 8], ['road', 740, 10], ['road', 800, 12]],
     source: 'https://www.sifcultura.it/museo-archeologico-a-maiuri-di-ceprano/', authority: 'Museo Archeologico A. Maiuri',
     interpretation: 'A Latin colony established in 328 BCE on a plateau near the Liris–Sacco confluence.',
   },
   'alba-fucens-303': {
     hazards: ['quake'],
-    eras: [{ start: 209, name: 'The twelve colonies', blurb: 'Ten years into the war with Hannibal, Alba is one of twelve Latin colonies that tell the consuls they have no more men or money to give.', peoples: [['friendly', 20], ['ally', 30], ['friendly', 25]] }, { start: 167, name: 'A king in custody', blurb: 'Macedon has fallen at Pydna. The senate sends King Perseus and his son to be held at Alba.', peoples: [['friendly', 15], ['ally', 30], ['ally', 25]] }, { start: 91, name: 'The Italian war', blurb: 'The allies have risen for the citizenship Rome refused them. The Marsi are in arms all round the lake, and Alba, a Latin colony in their midst, is about to be besieged (Livy, Periochae 72).', peoples: [['friendly', 15], ['hostile', 70], ['hostile', 40]] }],
+    eras: [{ start: 209, name: 'The twelve colonies', blurb: 'Ten years into the war with Hannibal, Alba is one of twelve Latin colonies that tell the consuls they have no more men or money to give.', peoples: [['friendly', 20], ['ally', 30], ['friendly', 25]] }, { start: 167, name: 'A king in custody', blurb: 'Macedon has fallen at Pydna. The senate sends King Perseus and his son to be held at Alba.', peoples: [['friendly', 15], ['ally', 30], ['ally', 25]] }, { start: 91, name: 'The Italian war', blurb: 'The allies of Rome want its citizenship, and the tribune Drusus has promised it to them. His friends among the Marsi live all round the lake. If he fails, Alba is a Latin colony in the middle of their country (Livy, Periochae 71–72).', peoples: [['friendly', 15], ['friendly', 70], ['friendly', 40], { name: 'Paeligni', from: 1, where: 'beyond the mountains to the east', at: [13.84, 42.11], strength: 50, stance: 'friendly', turns: [{ on: 'social-war', to: ['hostile', 50] }, { year: 88, at: 30, to: ['friendly', 40] }], note: 'Corfinium is their chief town. The allies make it their capital, and call it Italica (Strabo 5.4.2).' }] }],
     town: 'Alba Fucens', place: 'alba-fucens', atlas: 'alba-heights', founded: 303, start: 303,
     // The broad water is the Fucine lake, drained only under Claudius (Suetonius, Claud. 20).
     openWater: 'Lake Fucinus',
@@ -81,11 +94,13 @@ export const TOWNS = deepFreeze({
     region: { bounds: [12.75, 41.65, 14.15, 42.5], rivers: [[[13.15, 42.17], [13.07, 42.11], [13.0, 42.05]]], riverNames: [['Tolenus', 13.06, 42.13]], seas: [], lakes: [['Lacus Fucinus', 13.535, 41.995, .08, .049]], peaks: [['Mons Velinus', 13.39, 42.15, 2], ['Mons Sirente', 13.57, 42.13, 1]] },
     lessons: { years: 4, goals: [['residents', 650], ['fed', 85], ['works', ['tower', 'pasture']], ['reserve', 2500]] },
     patron: 'Gaius Junius', icon: 'mountain', folk: 'Aequi',
-    peoples: [{ name: 'Aequi', from: 0, strength: 45, stance: 'hostile' }, { name: 'Marsi', from: 1, strength: 35, stance: 'friendly' }, { name: 'Vestini', from: 2, strength: 25, stance: 'friendly' }],
+    peoples: [{ name: 'Aequi', from: 0, strength: 45, stance: 'hostile', turns: [{ on: 'carsioli', to: ['friendly', 20] }], note: 'The colony stands on their land. In 304 the consuls took thirty-one of their towns within fifty days (Livy 9.45).' },
+      { name: 'Marsi', from: 1, where: 'round the lake, about Marruvium', strength: 35, stance: 'truce', turns: [{ year: 301, at: 120, to: ['friendly', 30], title: 'The Marsi have their treaty again', text: 'The Marsi have fought for land that was given to settlers. The dictator Marcus Valerius Maximus beat them in one battle and took Milionia, Plestina and Fresilia. Now they have their treaty again, and less land (Livy 10.3).' }, { on: 'social-war', to: ['hostile', 70] }, { year: 88, at: 30, to: ['friendly', 45], title: 'Quiet round the lake', text: 'Gnaeus Pompeius has brought the Marsi, the Marrucini and the Vestini back under Rome (Appian, Civil Wars 1.52).' }], note: 'They asked Rome for a treaty in 304, when they had seen what became of the Aequi (Livy 9.45).' },
+      { name: 'Vestini', from: 1, where: 'beyond the mountains to the north-east', at: [13.6, 42.3], strength: 25, stance: 'friendly', turns: [{ on: 'social-war', to: ['hostile', 40] }, { year: 88, at: 30, to: ['friendly', 30] }], note: 'In 302 they ask Rome for its friendship and are given a treaty (Livy 10.3).' }],
   },
   'paestum-273': {
     hazards: ['quake', 'flood', 'locusts'],
-    eras: [{ start: 216, name: 'After Cannae', blurb: 'Hannibal has destroyed the army at Cannae and half the south has gone over to him. Paestum holds; before the battle it had sent the senate its golden bowls.', peoples: [['hostile', 45], ['tributary', 15]] }],
+    eras: [{ start: 216, name: 'The year of Cannae', blurb: 'Hannibal has wintered in Apulia, and Rome is raising the largest army it has ever had. Paestum has golden bowls in its temple and thinks of offering them to the senate. By autumn half the south will have gone over to Hannibal (Livy 22.36, 22.61).', peoples: [['friendly', 45], ['tributary', 15], ['friendly', 20]] }],
     harbour: { at: [15.005, 40.421], via: ['campania'] },
     town: 'Paestum', place: 'paestum', atlas: 'paestum-plain', founded: 273, start: 273,
     // The rival houses: invented, with Oscan and Latin names.
@@ -111,15 +126,19 @@ export const TOWNS = deepFreeze({
       blurb: 'A Latin colony planted in an old Greek city. Doric temples, Greek neighbours and a marshy coastal plain.' },
     briefing: [['temple', 'Inherit a Greek city', 'Poseidonia’s great Doric temples still stand. Latin colonists now share the town with its Greek and Lucanian families.'], ['landing', 'Trade by sea', 'The gulf links Paestum to Velia and Neapolis. Ships carry grain, oil and wine along the coast.'], ['grain', 'Drain and farm the plain', 'The Silarus plain is fertile, but standing water near the shore breeds fever.']],
     landscape: { scenery: ['temples'], name: 'Paestum · Silarus plain', landform: 'Coastal plain · travertine shelf', waterLabel: 'Gulf of Poseidonia', sanctuary: 'Temple of Hera', clusters: ['Plain farms', 'Shore pastures', 'Terrace farms', 'River farmsteads'], palette: { land: '#a9a575', roof: '#b06a4c', water: '#5e95a1' }, caption: 'Paestum on its plain by the sea: the old Greek temples, a new Latin forum and farms to the hills.' },
-    region: { bounds: [14.45, 40.05, 15.75, 40.95], rivers: [[[15.32, 40.68], [15.18, 40.6], [15.06, 40.51], [14.98, 40.47]], [[15.25, 40.45], [15.12, 40.43], [15.0, 40.42]]], riverNames: [['Silarus', 15.14, 40.57], ['Capodifiume', 15.12, 40.42]], seas: [['Sinus Paestanus', 14.75, 40.4]], peaks: [['Mons Alburnus', 15.3, 40.52, 2], ['Mons Calpazio', 15.1, 40.37, 1]] },
+    region: { bounds: [14.45, 40.05, 15.75, 40.95], rivers: [[[15.32, 40.68], [15.18, 40.6], [15.06, 40.51], [14.98, 40.47]], [[15.055, 40.435], [15.03, 40.425], [15.0, 40.413], [14.985, 40.408]]], riverNames: [['Silarus', 15.14, 40.57], ['Capodifiume', 15.085, 40.403]], seas: [['Sinus Paestanus', 14.75, 40.4]], peaks: [['Mons Alburnus', 15.3, 40.52, 2], ['Mons Calpazio', 15.075, 40.44, 1]] },
     lessons: { years: 4, goals: [['residents', 650], ['fed', 85], ['works', ['harbor', 'clinic']], ['reserve', 3000]] },
     patron: 'Gnaeus Fulvius', icon: 'temple', folk: 'Greeks and Lucanians',
-    peoples: [{ name: 'Lucanians', from: 1, strength: 40, stance: 'truce' }, { name: 'Picentini', from: 2, strength: 15, stance: 'tributary', subject: true }],
+    peoples: [{ name: 'Lucanians', from: 1, strength: 40, stance: 'hostile', turns: [{ on: 'tarentum-falls', to: ['friendly', 30] }, { on: 'cannae', to: ['hostile', 45] }, { year: 209, at: 150, to: ['friendly', 25], title: 'The Lucanians come back', text: 'The Hirpini and the Lucanians have handed Hannibal’s garrisons over to the consul Quintus Fulvius. He has let them off with some hard words (Livy 27.15).' }], note: 'The city was theirs for more than a hundred years before the colony came. In 273 and 272 Roman generals triumph over them (the triumphal lists).' },
+      { name: 'Greeks of Poseidonia', from: 0, strength: 15, stance: 'tributary', subject: true, note: 'Once a year they come together, call one another by the old names, and weep (Aristoxenus, in Athenaeus 14.632).' },
+      { name: 'Picentini', from: 2, where: 'across the Silarus', strength: 0, stance: 'friendly', turns: [{ year: 268, at: 200, to: ['friendly', 15], title: 'New neighbours across the Silarus', text: 'Rome has beaten the Picentes on the other sea and moved many of them here, to the coast between the Silarus and Surrentum (Strabo 5.4.13).' }, { on: 'cannae', to: ['hostile', 20] }, { on: 'peace-201', to: ['friendly', 10] }], note: 'Picentes from the Adriatic, whom Rome settled on this gulf in 268. They took Hannibal’s side (Strabo 5.4.13).' }],
   },
   'placentia-218': {
     hazards: ['flood'],
-    eras: [{ start: 190, name: 'Six thousand families', blurb: 'War and plague have emptied Placentia and Cremona. The senate enrols six thousand families to refill them, a year after the Boii surrendered.', peoples: [['truce', 25], ['truce', 35], ['friendly', 15], ['ally', 40]] }],
-    town: 'Placentia', place: 'placentia', atlas: 'placentia-padus', founded: 218, start: 218,
+    eras: [{ start: 190, name: 'Six thousand families', blurb: 'War and plague have emptied Placentia and Cremona. The senate enrols six thousand families to refill them, a year after the Boii surrendered.', peoples: [['friendly', 25], ['friendly', 35], ['friendly', 15], ['ally', 40], { name: 'Ligurians', from: 1, strength: 40, stance: 'hostile', look: 'gaul', note: 'In 193 fifteen thousand of them came as far as the walls of Placentia, killing and burning (Livy 34.56).' }] }],
+    // The annalists whom Asconius had read gave the day (on Cicero, Against Piso, p. 3 Clark). The manuscripts have the last of December;
+    // Madvig’s “prid. Kal. Iun.”, the last of May, is what the events of the year require.
+    town: 'Placentia', place: 'placentia', atlas: 'placentia-padus', founded: 218, start: 218, opens: 90,
     // The broad water is the Po (Padus), on whose bank the colony stood (Polybius 3.40).
     openWater: 'The Padus',
     // The rival houses: invented.
@@ -142,17 +161,20 @@ export const TOWNS = deepFreeze({
       ['put', 31, 12, 'landing'], ['farms', 18, 18, 8, 4], ['estates', 12, 14, 63, 60],
     ] },
     title: { region: 'Cisalpine Gaul · river Padus', at: [9.698, 45.053], icon: 'military', label: 'right',  tags: [['military', 'Frontier at war'], ['landing', 'River port'], ['grain', 'Po plain']],
-      blurb: 'Six thousand colonists on the Po, months before Hannibal comes over the Alps. The Boii are already in arms.' },
-    briefing: [['military', 'Survive the first year', 'The Boii have attacked the land commissioners. Hannibal is crossing the Alps, and the consul’s army will fight beside the town.'], ['landing', 'Hold the river', 'The Padus brings grain upstream when the roads are closed. Keep the landing working.'], ['grain', 'Clear the plain', 'The plain is rich but wet and wooded. Every field cleared feeds the garrison.']],
+      blurb: 'Six thousand colonists on the Po, months before Hannibal comes over the Alps. The Boii are waiting for their chance.' },
+    briefing: [['military', 'Survive the first year', 'The Boii mean to rise as soon as Hannibal is on his way. Before the winter is over the consuls’ armies will have fought beside the town.'], ['landing', 'Hold the river', 'The Padus brings grain upstream when the roads are closed. Keep the landing working.'], ['grain', 'Clear the plain', 'The plain is rich but wet and wooded. Every field cleared feeds the garrison.']],
     landscape: { scenery: ['camp'], name: 'Placentia · Po plain', landform: 'River plain · Trebia confluence', waterLabel: 'Padus and Trebia', sanctuary: 'Riverside shrine', clusters: ['Riverside farms', 'Plain grainlands', 'Woodland clearings', 'Trebia meadows'], palette: { land: '#93a274', roof: '#a6644a', water: '#6d9aa6' }, caption: 'Placentia on the Po plain where the Trebia comes in: a new grid of streets in cleared woodland.' },
-    region: { bounds: [9.0, 44.6, 10.5, 45.45], rivers: [[[9.0, 45.13], [9.4, 45.12], [9.7, 45.07], [10.0, 45.11], [10.5, 45.0]], [[9.45, 44.75], [9.55, 44.9], [9.63, 45.05]]], riverNames: [['Padus', 10.1, 45.1], ['Trebia', 9.52, 44.84]], seas: [], peaks: [['Appenninus', 9.55, 44.68, 2]] },
+    region: { bounds: [9.0, 44.6, 10.5, 45.45], rivers: [[[9.0, 45.13], [9.4, 45.12], [9.7, 45.07], [10.0, 45.11], [10.5, 45.0], [10.9, 45.05], [11.13, 45.06], [11.43, 44.94], [11.62, 44.83], [12.1, 44.72], [12.28, 44.68]], [[9.45, 44.75], [9.55, 44.9], [9.6, 45.03], [9.62, 45.083]]], riverNames: [['Padus', 10.1, 45.1], ['Trebia', 9.52, 44.84]], seas: [], peaks: [['Appenninus', 9.55, 44.68, 2]] },
     lessons: { years: 3, goals: [['residents', 600], ['fed', 80], ['works', ['barracks', 'clinic']], ['reserve', 2000]] },
     patron: 'Gaius Lutatius', icon: 'military', folk: 'Boii and Insubres',
-    peoples: [{ name: 'Boii', from: 2, strength: 60, stance: 'hostile' }, { name: 'Insubres', from: 1, strength: 55, stance: 'hostile' }, { name: 'Anares', from: 1, strength: 15, stance: 'friendly', subject: true }, { name: 'Cenomani', from: 0, strength: 40, stance: 'ally' }],
+    peoples: [{ name: 'Boii', from: 2, where: 'on the plain towards Mutina', strength: 60, stance: 'truce', look: 'gaul', turns: [{ on: 'boii-rise', to: ['hostile', 60] }, { year: 191, at: 200, to: ['friendly', 25], title: 'The Boii give themselves up', text: 'Publius Scipio Nasica has beaten the Boii, and the whole people has surrendered. He has taken hostages and nearly half of their land (Livy 36.38–39).' }], note: 'Rome has hostages of theirs. They have long been waiting for a chance to throw it off, and rise as soon as the colony is there (Polybius 3.40).' },
+      { name: 'Insubres', from: 1, where: 'across the Padus, about Mediolanum', strength: 55, stance: 'truce', look: 'gaul', turns: [{ on: 'boii-rise', to: ['hostile', 55] }, { year: 194, at: 120, to: ['friendly', 35], title: 'The Insubres beaten again', text: 'Lucius Valerius Flaccus has beaten the Insubres, and the Boii who had come to rouse them, in a hard battle near Mediolanum (Livy 34.46).' }] },
+      { name: 'Anares', from: 1, strength: 15, stance: 'friendly', subject: true, look: 'gaul' },
+      { name: 'Cenomani', from: 0, strength: 40, stance: 'ally', look: 'gaul', turns: [{ on: 'placentia-sacked', to: ['hostile', 40] }, { year: 197, at: 130, to: ['ally', 40], title: 'The Cenomani stand aside', text: 'Gaius Cornelius has beaten the Insubres on the Mincius. The elders of the Cenomani had promised him that their young men would not fight (Livy 32.30).' }] }],
   },
   'brundisium-244': {
     hazards: ['tempest', 'locusts'],
-    eras: [{ start: 200, name: 'The gate to the East', blurb: 'Rome declares war on Philip of Macedon. The consul’s army and fleet cross from Brundisium.', peoples: [['friendly', 20], ['truce', 25], ['tributary', 15]] }],
+    eras: [{ start: 200, name: 'The gate to the East', blurb: 'Rome declares war on Philip of Macedon. The consul’s army and fleet cross from Brundisium.', peoples: [['friendly', 20], { name: 'Illyrians', from: 'sea', strength: 25, stance: 'friendly', note: 'Their king Pleuratus comes to the consul’s camp this winter and offers his help against Philip (Livy 31.28).' }, ['tributary', 15]] }],
     harbour: { at: [17.943, 40.639], via: ['otranto'] },
     town: 'Brundisium', place: 'brundisium', atlas: 'brundisium-harbour', founded: 244, start: 244,
     innerWater: 'Harbour',
@@ -181,11 +203,13 @@ export const TOWNS = deepFreeze({
     region: { bounds: [17.2, 40.2, 18.6, 41.0], rivers: [], riverNames: [], seas: [['Mare Hadriaticum', 18.25, 40.8]], peaks: [] },
     lessons: { years: 4, goals: [['residents', 650], ['fed', 85], ['works', ['harbor', 'shipyard']], ['reserve', 3000]] },
     patron: 'Aulus Atilius', icon: 'harbor', folk: 'Messapians',
-    peoples: [{ name: 'Messapians', from: 1, strength: 25, stance: 'friendly' }, { name: 'Illyrians', from: 'sea', strength: 35, stance: 'hostile' }, { name: 'Sallentini', from: 2, strength: 15, stance: 'tributary', subject: true }],
+    peoples: [{ name: 'Messapians', from: 1, strength: 25, stance: 'friendly' },
+      { name: 'Illyrians', from: 'sea', strength: 35, stance: 'friendly', turns: [{ on: 'illyria', to: ['hostile', 45] }, { on: 'illyria-peace', to: ['friendly', 20] }], note: 'The kingdom across the strait is not at war with Rome. Its people have long robbed ships from Italy, and its rulers say that they cannot forbid a private man to do so (Polybius 2.8).' },
+      { name: 'Sallentini', from: 2, strength: 15, stance: 'tributary', subject: true }],
   },
   'aquileia-181': {
     hazards: ['quake', 'flood'],
-    eras: [{ start: 169, name: 'Fifteen hundred families', blurb: 'The colony’s envoys have told the senate that it is weak and unwalled among Istrians and Illyrians. Fifteen hundred families are enrolled to strengthen it.', peoples: [['tributary', 25], ['friendly', 30], ['friendly', 20], ['hostile', 40]] }],
+    eras: [{ start: 169, name: 'Fifteen hundred families', blurb: 'The colony’s envoys have told the senate that it is weak and unwalled among Istrians and Illyrians. Fifteen hundred families are enrolled to strengthen it.', peoples: [['tributary', 25], ['friendly', 30], ['friendly', 20], ['truce', 40]] }],
     harbour: { at: [13.371, 45.77], via: ['histria'] },
     town: 'Aquileia', place: 'aquileia', atlas: 'aquileia-lagoon', founded: 181, start: 181,
     innerWater: 'Lagoon',
@@ -195,7 +219,7 @@ export const TOWNS = deepFreeze({
     houses: [['Gaius Barbius', 'wine', 'colonist'], ['Lucius Statius', 'iron', 'colonist'], ['Quintus Etuvius', 'salt', 'colonist'], ['Publius Caesernius', 'iron', 'colonist'], ['Gaius Vibius', 'wool', 'colonist'], ['Titus Annius', 'grain', 'colonist']],
     name: 'Aquileia · The northern march', geography: 'Aquileia on the Natiso by the lagoon · Venetia',
     office: 'aquileia-magistracy', officeName: latin, profile: 'latin-colony', italy: true, coastal: true, navigation: 'fluvial', romeDays: 22, fever: 2,
-    herds: [60, 25, 170], neighbors: ['Patavium', 'Ateste', 'Tergeste', 'Altinum'], climate: 'wet',
+    herds: [60, 25, 170], neighbors: ['Patavium', 'Opitergium', 'Tergeste', 'Altinum'], climate: 'wet',
     initial: { treasury: 2200, grain: 3200, timber: 600 }, routes: [['road', 520, 9], ['road', 480, 11], ['road', 420, 4], ['river', 1200, 6]],
     source: 'https://www.perseus.tufts.edu/hopper/text?doc=Liv.+40.34', authority: 'Livy 40.34',
     interpretation: 'Three thousand Latin colonists sent in 181 BCE to the head of the Adriatic, against Gauls and Istrians.',
@@ -216,13 +240,17 @@ export const TOWNS = deepFreeze({
     region: { bounds: [12.7, 45.3, 14.1, 46.2], rivers: [[[13.42, 46.15], [13.4, 45.95], [13.37, 45.77], [13.4, 45.66]], [[13.55, 46.1], [13.52, 45.9], [13.55, 45.72]]], riverNames: [['Natiso', 13.35, 45.9], ['Sontius', 13.6, 45.95]], seas: [['Mare Hadriaticum', 13.2, 45.5]], peaks: [['Alpes Iuliae', 13.6, 46.15, 2]] },
     lessons: { years: 4, goals: [['residents', 600], ['fed', 80], ['works', ['barracks', 'clinic']], ['reserve', 2000]] },
     patron: 'Lucius Manlius', icon: 'tower', folk: 'Istrians and Carni',
-    peoples: [{ name: 'Istri', from: 2, strength: 45, stance: 'hostile' }, { name: 'Carni', from: 0, strength: 30, stance: 'friendly' }, { name: 'Veneti of the lagoons', from: 1, strength: 20, stance: 'friendly', subject: true, note: 'The Veneti as a people are old allies of Rome. These are their fishing and salt villages inside the colony’s bounds.' }, { name: 'Iapydes', from: 2, strength: 40, stance: 'hostile' }],
+    peoples: [{ name: 'Istri', from: 2, strength: 45, stance: 'hostile', turns: [{ on: 'istria-subdued', to: ['tributary', 25] }], note: 'They tried to stop the colony from being founded, and a Roman army was sent against them (Livy 40.26).' },
+      { name: 'Carni', from: 1, where: 'in the mountains to the north', at: [13.0, 46.45], strength: 30, stance: 'friendly', look: 'gaul' },
+      { name: 'Veneti of the lagoons', from: 3, strength: 20, stance: 'friendly', subject: true, note: 'The Veneti as a people are old allies of Rome. These are their fishing and salt villages inside the colony’s bounds.' },
+      { name: 'Iapydes', from: 2, strength: 40, stance: 'friendly', turns: [{ year: 171, at: 150, to: ['truce', 40], title: 'The consul came by', text: 'Gaius Cassius set out for Macedonia by land without asking the senate, and has been called back. On his way he burnt and plundered among the Carni, the Istrians and the Iapydes, who thought that he was a friend (Livy 43.1, 43.5).' }], note: 'In 170 their envoys complain at Rome that a consul plundered them in time of peace (Livy 43.5).' }],
   },
   'tarraco-218': {
     hazards: ['tempest'],
-    eras: [{ start: 197, name: 'Hither Spain', blurb: 'Rome makes two provinces of Spain and sends a praetor to each. The tribes rise almost at once.', peoples: [['friendly', 30], ['hostile', 45], ['hostile', 35], ['ally', 20]] }],
+    eras: [{ start: 197, name: 'Hither Spain', blurb: 'Rome makes two provinces of Spain and sends a praetor to each. The tribes rise almost at once.', peoples: [['friendly', 30], ['friendly', 35], ['hostile', 35], ['ally', 20], { name: 'Bergistani', from: 1, where: 'in the mountains to the north', at: [1.85, 42.1], strength: 30, stance: 'hostile', look: 'iberian', turns: [{ year: 195, at: 230, to: GONE, title: 'The Bergistani are sold', text: 'The Bergistani have risen twice in one year. Cato has taken their seven forts a second time and sold them all as slaves (Livy 34.16).' }], note: 'Seven small forts in the hills, and a name for robbery (Livy 34.16, 34.21).' }] }],
     harbour: { at: [1.258, 41.117], via: ['iberus'] },
-    town: 'Tarraco', place: 'tarraco', atlas: 'tarraco-base', founded: 218, start: 218,
+    // Gnaeus Scipio left the Rhône in September at the earliest (Polybius 3.49, 3.76), and wintered here. The month is inferred.
+    town: 'Tarraco', place: 'tarraco', atlas: 'tarraco-base', founded: 218, start: 218, opens: 210,
     // The rival houses: invented.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [['Lucius Cornelius', 'wine', 'colonist'], ['Gnaeus Fulvius', 'oil', 'colonist'], ['Marcus Porcius', 'cloth', 'colonist'], ['Quintus Fabius', 'wine', 'colonist'], ['Gaius Valerius', 'grain', 'colonist'], ['Publius Licinius', 'iron', 'colonist']],
@@ -249,11 +277,17 @@ export const TOWNS = deepFreeze({
     region: { bounds: [0.5, 40.7, 2.0, 41.6], rivers: [[[1.13, 41.45], [1.2, 41.3], [1.23, 41.12]], [[0.52, 41.2], [0.6, 41.0], [0.75, 40.8]]], riverNames: [['Tulcis', 1.18, 41.3], ['Iberus', 0.6, 40.95]], seas: [['Mare Balearicum', 1.4, 40.9]], peaks: [['Mons Pratensis', 1.02, 41.37, 1]] },
     lessons: { years: 3, goals: [['residents', 550], ['fed', 85], ['works', ['harbor', 'clinic']], ['reserve', 3000]] },
     patron: 'Gnaeus Cornelius Scipio', icon: 'military', folk: 'Cessetani',
-    treaty: true, peoples: [{ name: 'Cessetani', from: 2, strength: 30, stance: 'friendly', subject: true, note: 'The people of Kese, the Iberian town beside which the Scipios made their base.' }, { name: 'Ilergetes', from: 1, strength: 50, stance: 'hostile' }, { name: 'Lacetani', from: 1, strength: 35, stance: 'hostile' }, { name: 'Greeks of Emporion', from: 0, strength: 20, stance: 'ally' }],
+    treaty: true, peoples: [{ name: 'Cessetani', from: 2, strength: 30, stance: 'friendly', subject: true, look: 'iberian', note: 'The people of Kese, the Iberian town beside which the Scipios made their base.' },
+      { name: 'Ilergetes', from: 1, where: 'about Ilerda', strength: 50, stance: 'hostile', look: 'iberian', turns: [{ year: 208, at: 90, to: ['friendly', 50], title: 'Indibilis changes sides', text: 'Indibilis and Mandonius have left Hasdrubal with all their people and come over to Scipio (Livy 27.17).' }, { year: 206, at: 210, to: ['hostile', 45], title: 'They say that Scipio is dead', text: 'Scipio has been ill, and Spain has heard that he is dead. Mandonius and Indibilis have called out their people and are plundering Rome’s allies (Livy 28.24).' }, { year: 205, at: 120, to: ['friendly', 30], title: 'Indibilis is dead', text: 'The Ilergetes rose again as soon as Scipio had gone. Indibilis has fallen, and his people have to give up Mandonius and their arms (Livy 29.1–3).' }] },
+      { name: 'Lacetani', from: 1, where: 'in the wooded hills inland', strength: 35, stance: 'hostile', look: 'iberian' },
+      { name: 'Greeks of Emporion', from: 0, where: 'at Emporiae', strength: 20, stance: 'ally' },
+      { name: 'Carthaginians', from: 2, where: 'beyond the Ebro', strength: 60, stance: 'hostile', look: 'libyan', turns: [{ year: 206, at: 180, to: GONE, title: 'The Carthaginians leave Spain', text: 'Scipio has beaten their last great army. Mago has sailed away, and Gades has opened its gates to Rome (Livy 28.12–16, 28.36–37).' }], note: 'In the autumn of 218 Hasdrubal crosses the river and kills the men of the fleet who are scattered in the fields near Tarraco (Livy 21.61).' }],
   },
   'puteoli-194': {
     hazards: ['quake', 'tempest', 'locusts'],
-    eras: [{ start: 105, name: 'Little Delos', blurb: 'Puteoli has become the great harbour of Italy. The duumvirs let a contract for a wall before the temple of Serapis; the Cimbri are loose in Gaul.' }],
+    eras: [{ start: 105, name: 'Little Delos', blurb: 'Puteoli has become the great harbour of Italy. The duumvirs let a contract for a wall before the temple of Serapis; the Cimbri are loose in Gaul.', peoples: [['ally', 30], ['friendly', 25], { name: 'slaves of Titus Vettius', from: 2, where: 'on the estates about Capua', strength: 0, stance: 'friendly', party: true, look: 'rustic', turns: [{ year: 104, at: 70, to: ['hostile', 40], title: 'A debtor arms his slaves', text: 'Titus Vettius, a young knight, has bought a girl for more than he can ever pay. He has put weapons into the hands of his slaves, killed the men who came for the money, and calls himself a king (Diodorus 36.2).' }, { year: 104, at: 160, to: GONE, title: 'Vettius is betrayed', text: 'The praetor Lucius Lucullus has won over Apollonius, who commanded for Vettius. Vettius has killed himself, and his people have died with him (Diodorus 36.2).' }], note: 'The praetor who is sent against them has to raise four thousand men (Diodorus 36.2).' },
+        { name: 'Samnites of Gaius Papius', from: 2, where: 'about Nola and Nuceria', strength: 0, stance: 'friendly', party: true, turns: [{ year: 90, at: 90, to: ['hostile', 60], title: 'Samnites on the plain', text: 'Gaius Papius has Nola, Stabiae and Salernum, has stripped the country about Nuceria, and lies before Acerrae (Appian, Civil Wars 1.42).' }, { year: 89, at: 110, to: GONE, title: 'Beaten under the walls of Nola', text: 'Lucius Sulla has beaten Lucius Cluentius near Pompeii and chased him to Nola, where only one gate was opened (Appian, Civil Wars 1.50).' }], note: 'The Italian allies, who have risen for the citizenship.' },
+        { name: 'men of Gaius Norbanus', from: 2, where: 'at Capua', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ year: 83, at: 90, to: ['hostile', 45], title: 'Two Roman armies in Campania', text: 'Sulla is back from Asia, and the consul Gaius Norbanus holds Capua against him. Each lays waste whatever is not on his side (Appian, Civil Wars 1.84, 1.86).' }, { on: 'colline-gate', to: GONE }], note: 'The party of Marius and Cinna. Which side Puteoli took is not recorded.' }] }],
     harbour: { at: [14.122, 40.826], via: ['campania'] },
     town: 'Puteoli', place: 'puteoli', atlas: 'puteoli-bay', founded: 194, start: 194,
     // The rival houses: the Granii, merchants of Puteoli (Plutarch, Sulla 37), and the banker Vestorius (Cicero, Att. 4.6); Calpurnius is invented.
@@ -282,7 +316,8 @@ export const TOWNS = deepFreeze({
     region: { bounds: [13.75, 40.6, 14.65, 41.15], rivers: [[[14.25, 41.1], [14.12, 41.02], [14.03, 40.98]]], riverNames: [['Clanis', 14.15, 41.04]], seas: [['Sinus Cumanus', 14.15, 40.72]], lakes: [['Lacus Avernus', 14.075, 40.839, .012, .008]], peaks: [['Vesuvius', 14.426, 40.821, 3], ['Gaurus', 14.09, 40.86, 1]] },
     lessons: { years: 4, goals: [['residents', 600], ['fed', 85], ['works', ['harbor', 'warehouse']], ['reserve', 4000]] },
     patron: 'Quintus Minucius Thermus', icon: 'amphora', folk: 'Campanians and Greeks',
-    peoples: [{ name: 'Greeks of Neapolis', from: 1, strength: 30, stance: 'ally' }],
+    peoples: [{ name: 'Greeks of Neapolis', from: 1, where: 'at Neapolis', strength: 30, stance: 'ally' },
+      { name: 'Campanians', from: 2, where: 'about Capua', strength: 25, stance: 'friendly', note: 'In 211 Rome took their land, their council and their magistrates for having gone over to Hannibal (Livy 26.16). The colony’s fields were theirs (34.45).' }],
   },
   'carteia-171': {
     hazards: ['tempest', 'locusts'],
@@ -306,11 +341,14 @@ export const TOWNS = deepFreeze({
     region: { bounds: [-6.4, 35.7, -4.3, 36.9], rivers: [[[-5.45, 36.5], [-5.44, 36.3], [-5.43, 36.18]], [[-5.9, 36.85], [-6.0, 36.7], [-6.2, 36.6]]], riverNames: [['Palmones', -5.5, 36.32]], seas: [['Fretum Gaditanum', -5.5, 35.95], ['Oceanus', -6.25, 36.2]], peaks: [['Calpe', -5.345, 36.14, 1], ['Abila', -5.3, 35.89, 1]] },
     lessons: { years: 4, goals: [['residents', 520], ['fed', 85], ['works', ['fishery', 'garum']], ['reserve', 2500]] },
     patron: 'Lucius Canuleius', icon: 'fishery', folk: 'Turdetani and Punic townsfolk',
-    peoples: [{ name: 'Turdetani', from: 2, strength: 25, stance: 'friendly' }, { name: 'Lusitani', from: 1, strength: 50, stance: 'hostile' }, { name: 'Bastuli', from: 1, strength: 20, stance: 'tributary', subject: true, note: 'The coast about Calpe belongs to the Bastetani, whom some call Bastuli (Strabo 3.1.7).' }, { name: 'Mauri', from: 'sea', strength: 35, stance: 'truce' }],
+    peoples: [{ name: 'Turdetani', from: 2, where: 'in the valley of the Baetis', strength: 25, stance: 'friendly', look: 'iberian' },
+      { name: 'Lusitani', from: 0, where: 'in the hills to the north-west', at: [-7.6, 38.4], strength: 35, stance: 'hostile', look: 'iberian', note: 'No war with them is recorded this year. The poorest of their young men gather in the hills and live by plunder, and no general has ever put a stop to it (Diodorus 5.34).' },
+      { name: 'Bastuli', from: 1, strength: 20, stance: 'tributary', subject: true, look: 'iberian', note: 'The coast about Calpe belongs to the Bastetani, whom some call Bastuli (Strabo 3.1.7).' },
+      { name: 'Mauri', from: 'sea', strength: 35, stance: 'friendly', look: 'libyan', note: 'The Moors across the strait have kings of their own, and no quarrel with Rome is recorded at this time.' }],
   },
   'narbo-118': {
     hazards: ['flood', 'tempest'],
-    eras: [{ start: 45, name: 'Veterans of the Tenth', blurb: 'Caesar refounds the colony with the veterans of his Tenth legion. It is the chief town of Roman Gaul.', peoples: [['ally', 30], ['ally', 40], ['ally', 20], ['truce', 30]] }],
+    eras: [{ start: 45, name: 'Veterans of the Tenth', blurb: 'Caesar refounds the colony with the veterans of his Tenth legion. It is the chief town of Roman Gaul.', peoples: [['ally', 30], ['ally', 40], ['ally', 20], ['friendly', 30], { name: 'men of Sextus Pompeius', from: 3, where: 'in the Pyrenees', at: [1.6, 42.3], strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ on: 'munda-peace', to: ['hostile', 30], title: 'Pompey’s other son', text: 'Sextus Pompeius got away from Corduba and is hiding among the Lacetani, in the Pyrenees. His father’s old soldiers are finding their way to him (Cassius Dio 45.10; Appian, Civil Wars 4.83).' }, { year: 44, at: 210, to: GONE, title: 'Sextus Pompeius comes to terms', text: 'Sextus Pompeius may come home. Antony has proposed it, and he is to have money for his father’s house and lands (Appian, Civil Wars 3.4).' }], note: 'From here Pompey’s younger son fought Caesar’s generals (Strabo 3.4.10).' }] }],
     harbour: { at: [3.0, 43.18], via: ['lion'] },
     town: 'Narbo Martius', place: 'narbo', atlas: 'narbo-lagoon', founded: 118, start: 118,
     innerWater: 'Lagoon',
@@ -332,7 +370,11 @@ export const TOWNS = deepFreeze({
     region: { bounds: [2.2, 42.6, 4.0, 43.7], rivers: [[[2.3, 43.2], [2.7, 43.22], [3.0, 43.18], [3.1, 43.05]], [[3.0, 43.6], [3.2, 43.35], [3.3, 43.28]]], riverNames: [['Atax', 2.6, 43.24], ['Orbis', 3.15, 43.45]], seas: [['Sinus Gallicus', 3.5, 42.95]], lakes: [['Lacus Rubresus', 3.03, 43.08, .05, .04]], peaks: [['Mons Cebenna', 2.9, 43.62, 2]] },
     lessons: { years: 4, goals: [['residents', 620], ['fed', 85], ['works', ['warehouse', 'winepress']], ['reserve', 4000]] },
     patron: 'Lucius Licinius Crassus', icon: 'amphora', folk: 'Volcae and Italian traders',
-    peoples: [{ name: 'Volcae Arecomici', from: 2, strength: 35, stance: 'truce' }, { name: 'Volcae Tectosages', from: 1, strength: 55, stance: 'friendly' }, { name: 'Atacini', from: 3, strength: 20, stance: 'friendly', subject: true, note: 'The people of the Atax, in whose country the colony stands (Pomponius Mela 2.75).' }, { name: 'Ruteni', from: 1, strength: 40, stance: 'hostile' }],
+    peoples: [{ name: 'Volcae Arecomici', from: 2, strength: 35, stance: 'friendly', look: 'gaul' },
+      { name: 'Volcae Tectosages', from: 1, where: 'about Tolosa', strength: 55, stance: 'friendly', look: 'gaul', turns: [{ year: 107, at: 200, to: ['hostile', 55], title: 'Tolosa changes sides', text: 'Tolosa had a treaty with Rome. Now it hopes for the Cimbri, and has put the Roman garrison in chains (Cassius Dio 27, fr. 90).' }, { on: 'tolosa-gold', to: ['friendly', 35] }] },
+      { name: 'Atacini', from: 1, strength: 20, stance: 'friendly', subject: true, look: 'gaul', note: 'The people of the Atax, in whose country the colony stands (Pomponius Mela 2.75).' },
+      { name: 'Ruteni', from: 1, where: 'in the hills to the north', at: [2.57, 44.35], strength: 40, stance: 'friendly', look: 'gaul', note: 'Rome beat them in 121 together with the Arverni, and left them their land and their laws (Caesar, Gallic War 1.45).' },
+      { name: 'Cimbri', from: 2, where: 'this side of the Rhodanus', strength: 0, stance: 'friendly', party: true, look: 'gaul', turns: [{ on: 'arausio', to: ['hostile', 90] }, { year: 104, at: 90, to: GONE, title: 'The Cimbri go over the mountains', text: 'The Cimbri have laid waste everything between the Rhodanus and the Pyrenees, and have gone over a pass into Spain (Livy, Periochae 67).' }], note: 'A whole people on the march, with its wagons and children. Nobody knows where it means to stop.' }],
   },
   'corinth-44': {
     hazards: ['quake', 'tempest'],
@@ -359,11 +401,14 @@ export const TOWNS = deepFreeze({
     patron: 'Gaius Julius Caesar', icon: 'temple', folk: 'Freedmen, veterans and Greeks',
     // Sicyon had held most of the Corinthian land and the Isthmian games since 146 (Strabo 8.6.23; Pausanias 2.2.2) and
     // loses both to the colony; Greeks who stayed on in the ruined territory farm it in hamlets (Cicero, Tusc. 3.53).
-    peoples: [{ name: 'Sicyonians', from: 0, strength: 20, stance: 'friendly' }, { name: 'Greeks of the Corinthia', from: 1, strength: 10, stance: 'tributary', subject: true }],
+    peoples: [{ name: 'Sicyonians', from: 0, where: 'at Sicyon', strength: 20, stance: 'friendly' },
+      { name: 'Greeks of the Corinthia', from: 1, strength: 10, stance: 'tributary', subject: true },
+      { name: 'men of Marcus Brutus', from: 2, where: 'at Athens', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ year: 44, at: 215, to: ['truce', 35], title: 'Brutus is at Athens', text: 'Marcus Brutus has come to Athens and goes to hear the philosophers. He is also writing to the commanders in Macedonia, and collecting the young Romans who study there (Plutarch, Brutus 24).' }, { on: 'philippi', to: GONE }], note: 'He killed Caesar, and this is Caesar’s colony.' },
+      { name: 'men of the young Caesar', from: 3, where: 'in the gulf', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ year: 31, at: 130, to: ['hostile', 50], title: 'Agrippa in the gulf', text: 'Marcus Agrippa has surprised Leucas and taken Patrae from Antony’s admiral. You are on Antony’s side of the world, and next up the gulf (Cassius Dio 50.13).' }, { on: 'actium', to: GONE }], note: 'Before the battle of Actium Agrippa takes Corinth as well (Cassius Dio 50.13).' }],
   },
   'carthage-122': {
     hazards: ['locusts', 'tempest'],
-    eras: [{ start: 44, name: 'Caesar’s Carthage', blurb: 'A century after the destruction and eighty years after Gracchus’ colony was disowned, Caesar orders Carthage founded again. The settlers of the Rubrian law have farmed here all the while.', peoples: [['ally', 35], ['tributary', 20], ['truce', 30]] }],
+    eras: [{ start: 44, name: 'Caesar’s Carthage', blurb: 'A century after the destruction and eighty years after Gracchus’ colony was disowned, Caesar orders Carthage founded again. The settlers of the Rubrian law have farmed here all the while.', peoples: [{ name: 'Numidians', from: 1, where: 'in the west, about Cirta', at: [6.61, 36.36], strength: 35, stance: 'friendly', look: 'libyan', turns: [{ year: 43, at: 290, to: ['hostile', 35] }, { year: 42, at: 150, to: ['friendly', 35] }], note: 'Caesar gave the west of their kingdom to Publius Sittius and to Bocchus. After his death the prince Arabio comes home from Spain, kills Sittius and drives Bocchus out (Appian, Civil Wars 4.54).' }, ['tributary', 20], ['friendly', 30], { name: 'men of Titus Sextius', from: 1, where: 'in the new province, beyond Tunes', strength: 45, stance: 'friendly', party: true, look: 'roman', turns: [{ year: 43, at: 290, to: ['hostile', 45], title: 'Two governors, one Africa', text: 'The three men at Rome have given all Africa to the young Caesar, and Titus Sextius, who governs the new province, wants the old one for him. Quintus Cornificius says that he has it from the senate. You live in it (Appian, Civil Wars 4.53).' }, { year: 42, at: 150, to: GONE, title: 'One governor for Africa', text: 'Cornificius has been killed outside Utica by Arabio’s horsemen. Sextius has both provinces, and has pardoned everybody (Appian, Civil Wars 4.55–56).' }], note: 'The governor of Africa Nova, which was Numidia until 46.' }] }],
     harbour: { at: [10.33, 36.85], via: ['africa'] },
     town: 'Carthage', place: 'carthage', atlas: 'carthage-byrsa', founded: 122, start: 122,
     innerWater: 'Lagoon',
@@ -387,12 +432,15 @@ export const TOWNS = deepFreeze({
     lessons: { years: 4, goals: [['residents', 600], ['fed', 85], ['works', ['harbor', 'warehouse']], ['reserve', 3500]] },
     // Patron: the tribune Rubrius carried the law that founded the colony (Plutarch, Gaius Gracchus 10); his care for it afterwards is invented.
     patron: 'Gaius Rubrius', icon: 'grain', folk: 'Italian settlers and Punic farmers',
-    peoples: [{ name: 'Numidae', from: 1, strength: 55, stance: 'ally' }, { name: 'Libyphoenices', from: 2, strength: 20, stance: 'tributary', subject: true, note: 'The Punic-speaking farmers of the old territory, left on their land as payers of tribute when Carthage fell (Appian, Punica 135).' }, { name: 'Gaetuli', from: 1, strength: 35, stance: 'hostile' }],
+    peoples: [{ name: 'Numidae', from: 1, where: 'in their kingdom to the west', strength: 55, stance: 'ally', look: 'libyan', turns: [{ on: 'cirta', to: ['hostile', 55] }, { on: 'jugurtha-taken', to: ['ally', 40] }] },
+      { name: 'Libyphoenices', from: 2, strength: 20, stance: 'tributary', subject: true, look: 'libyan', note: 'The Punic-speaking farmers of the old territory, left on their land as payers of tribute when Carthage fell (Appian, Punica 135).' },
+      { name: 'Gaetuli', from: 1, where: 'in the steppe to the south', at: [8.6, 34.6], strength: 35, stance: 'friendly', look: 'libyan', note: 'Herdsmen beyond Numidia. In Jugurtha’s day most of them had not yet heard the name of Rome (Sallust, Jugurtha 80).' }],
   },
   'palma-123': {
     hazards: ['tempest'],
     harbour: { at: [2.65, 39.55], via: ['iberus', 'palos', 'sardinia'] },
-    town: 'Palma', place: 'palma', atlas: 'palma-bay', founded: 123, start: 123,
+    // The towns were founded when the islands had been taken, and a consul of 123 campaigned in the summer. The month is inferred.
+    town: 'Palma', place: 'palma', atlas: 'palma-bay', founded: 123, start: 123, opens: 210,
     // The rival houses: invented. Caecilii are common on the island's later stones, after the founder.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [['Quintus Caecilius', 'wine', 'colonist'], ['Lucius Manlius', 'oil', 'colonist'], ['Gaius Octavius', 'fish', 'colonist'], ['Marcus Aemilius', 'wool', 'colonist'], ['Publius Cornelius', 'salt', 'colonist'], ['Gnaeus Pompeius', 'grain', 'colonist']],
@@ -407,12 +455,14 @@ export const TOWNS = deepFreeze({
       ['hilltown', 6, 2, [[16, 32], [36, 31], [26, 23]], [3, 2, 3, 3], 1.2], ['core', [-1, 0], [1, -4], [1, 0], [-1, 4], [3, 2]], ['lane', 16, 32, 0, 30], ['lane', 36, 31, 63, 26], ['lane', 26, 23, 26, 0], ['lane', 27, 39, 27, 43], ['put', 27, 44, 'landing'], ['put', 30, 43, 'housing', 'private'], ['put', 24, 43, 'housing', 'private'], ['put', 21, 26, 'tower'],
       ['farms', 40, 16, 6, 6], ['estates', 0, 10, 62, 40]] },
     title: { region: 'Insulae Baliares · bay of Palma', at: [2.65, 39.57], icon: 'landing', label: 'right', tags: [['military', 'Slingers'], ['landing', 'An island harbour'], ['people', 'Romans from Iberia']], blurb: 'Metellus has cleared the pirates’ islands and left three thousand settlers from Spain on the great bay. The islanders’ sling-stones break shields and helmets (Diodorus 5.18).' },
-    briefing: [['landing', 'Make the bay a port', 'Everything the town needs and everything it sells crosses the sea. A harbour first; ships to Tarraco and to Italy after.'], ['military', 'Win the slingers', 'The islanders fought Metellus from rafts with three slings apiece. Rome will pay well for such men, if they will serve.'], ['people', 'Plant an Iberian Rome', 'Your settlers were born in Spain to Roman fathers. The island has wine to plant, salt to rake and no town but yours and Pollentia.']],
+    briefing: [['landing', 'Make the bay a port', 'Everything the town needs and everything it sells crosses the sea. A harbour first; ships to Tarraco and to Italy after.'], ['military', 'Win the slingers', 'The islanders fought Metellus from rafts with three slings apiece. Rome will pay well for such men, if they will serve.'], ['people', 'Plant an Iberian Rome', 'Your settlers were born in Spain to Roman fathers. The island has wine to plant, salt to rake and no Roman town but yours and Pollentia.']],
     landscape: { scenery: ['harbour'], name: 'Palma · the great bay', landform: 'Bay shore · plain under a mountain wall', waterLabel: 'Mare Balearicum', sanctuary: 'Shrine on the shore', clusters: ['Farms of the plain', 'Bayside farms', 'Foothill farms', 'Mountain pastures'], palette: { land: '#b8a870', roof: '#b46e48', water: '#3f93a6' }, caption: 'Palma on its low rise above the bay, pine hills behind and the plain running east.' },
     region: { bounds: [1.9, 39.1, 3.6, 40.1], rivers: [], riverNames: [], seas: [['Mare Balearicum', 2.45, 39.28]], peaks: [] },
     lessons: { years: 4, goals: [['residents', 560], ['fed', 85], ['works', ['harbor', 'winepress']], ['reserve', 3000]] },
     patron: 'Quintus Caecilius Metellus', icon: 'landing', folk: 'Baliares and Romans from Iberia',
-    peoples: [{ name: 'Baliares', from: 1, strength: 30, stance: 'tributary', subject: true, note: 'The islanders, the best slingers known, who went all but naked and were called Gymnesians for it (Strabo 3.5.1; Diodorus 5.17–18).' }, { name: 'Ebusitani', from: 2, strength: 15, stance: 'friendly' }, { name: 'Sardi', from: 'sea', strength: 30, stance: 'hostile', note: 'Sardinian raiders: the island was at war with Rome again in 126–122 BCE, when Lucius Aurelius Orestes triumphed over it.' }],
+    peoples: [{ name: 'Baliares', from: 3, strength: 30, stance: 'tributary', subject: true, look: 'iberian', note: 'The islanders, the best slingers known, who went all but naked and were called Gymnesians for it (Strabo 3.5.1; Diodorus 5.17–18).' },
+      { name: 'Ebusitani', from: 1, where: 'at Ebusus', strength: 15, stance: 'friendly', look: 'libyan' },
+      { name: 'Baliares of the hills', from: 0, where: 'in the mountains along the north coast', at: [2.78, 39.8], strength: 25, stance: 'hostile', look: 'iberian', turns: [{ on: 'balearic-triumph', to: GONE }], note: 'When Metellus had landed the islanders ran for the nearest hills, and had to be hunted there before they were beaten (Florus 1.43).' }],
   },
   'sinope-45': {
     hazards: ['tempest', 'quake'],
@@ -439,11 +489,15 @@ export const TOWNS = deepFreeze({
     lessons: { years: 4, goals: [['residents', 620], ['fed', 85], ['works', ['fishery', 'garum']], ['reserve', 4000]] },
     // Patron: Cn. Domitius Calvinus commanded for Caesar in Pontus in 48–47 BCE (Bellum Alexandrinum 34–40) and lived into the thirties; his patronage of the colony is invented.
     patron: 'Gnaeus Domitius Calvinus', icon: 'fishery', folk: 'Greeks of Sinope and Roman colonists',
-    peoples: [{ name: 'Sinopeis', from: 2, strength: 20, stance: 'tributary', subject: true, note: 'The Greek citizens, colonists of Miletus long ago, who keep part of the city and its territory beside the Romans (Strabo 12.3.11).' }, { name: 'Paphlagones', from: 3, strength: 35, stance: 'friendly' }, { name: 'Galatae', from: 2, strength: 45, stance: 'ally' }, { name: 'Heniochi', from: 'sea', strength: 30, stance: 'hostile' }],
+    peoples: [{ name: 'Sinopeis', from: 2, strength: 20, stance: 'tributary', subject: true, note: 'The Greek citizens, colonists of Miletus long ago, who keep part of the city and its territory beside the Romans (Strabo 12.3.11).' },
+      { name: 'Paphlagones', from: 1, where: 'in the mountains inland', strength: 35, stance: 'friendly' },
+      { name: 'Galatae', from: 3, where: 'beyond the Halys, about Ancyra', at: [32.86, 39.94], strength: 45, stance: 'ally', look: 'gaul' },
+      { name: 'Bosporans', from: 'sea', strength: 30, stance: 'truce', note: 'Caesar told Mithridates of Pergamon to take their kingdom from Asander. Asander has killed him, and nobody has called him to account (Strabo 13.4.3; Cassius Dio 42.48).' }],
   },
   'lugdunum-43': {
     hazards: ['flood'],
-    town: 'Lugdunum', place: 'lugdunum', atlas: 'lugdunum-confluence', founded: 43, start: 43,
+    // The senate gave its order after the news from Mutina, and before it knew that Lepidus had joined Antony (Cassius Dio 46.50): in May.
+    town: 'Lugdunum', place: 'lugdunum', atlas: 'lugdunum-confluence', founded: 43, start: 43, opens: 90,
     // The rival houses: invented. The first settlers were Romans driven out of Vienna and Plancus' veterans.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     houses: [['Gaius Munatius', 'wine', 'freedman'], ['Lucius Valerius', 'grain', 'colonist'], ['Marcus Licinius', 'cloth', 'colonist'], ['Quintus Sollius', 'amphorae', 'colonist'], ['Titus Cassius', 'wool', 'colonist'], ['Sextus Attius', 'iron', 'colonist']],
@@ -460,10 +514,14 @@ export const TOWNS = deepFreeze({
     title: { region: 'Gallia Comata · Arar and Rhodanus', at: [4.82, 45.76], icon: 'route', label: 'right', tags: [['people', 'Exiles from Vienna'], ['route', 'Where the rivers meet'], ['military', 'Armies in the balance']], blurb: 'Romans driven out of Vienna by the Allobroges, given a hill above two rivers by a senate that wants its generals kept busy. All Gaul’s traffic passes below.' },
     briefing: [['people', 'House the exiles', 'Your first citizens lost their homes at Vienna and camped at the confluence. Plancus’ veterans join them on the hill.'], ['route', 'Take the rivers’ trade', 'The Arar comes down from the north and the Rhodanus from the lake; below you they run to the sea. Wine goes up, tin, hides and corn come down.'], ['military', 'Outlast the generals', 'Plancus, Lepidus and Antony command the armies of the West, and the senate commands none of them. Whoever wins will want the colony’s loyalty proved.']],
     landscape: { scenery: [], name: 'Lugdunum · the confluence', landform: 'Hill above two rivers · green plateau', waterLabel: 'Arar', sanctuary: 'Sanctuary on the hill', clusters: ['Plateau farms', 'Arar-side farms', 'Farms between the rivers', 'Hill pastures'], palette: { land: '#8fa666', roof: '#a86a4c', water: '#5c8f9e' }, caption: 'The colony on its hill above the Arar, the Rhodanus coming in from the east and the two rivers running south together.' },
-    region: { bounds: [4.0, 45.2, 5.7, 46.3], rivers: [[[4.86, 46.3], [4.83, 46.05], [4.8, 45.85], [4.83, 45.73]], [[5.7, 45.82], [5.3, 45.84], [4.95, 45.79], [4.83, 45.73], [4.78, 45.5], [4.8, 45.2]]], riverNames: [['Arar', 4.72, 46.1], ['Rhodanus', 5.3, 45.9]], seas: [], peaks: [['Iura', 5.6, 46.2, 2]] },
+    region: { bounds: [4.0, 45.2, 5.7, 46.3], rivers: [[[4.86, 46.3], [4.83, 46.05], [4.8, 45.85], [4.83, 45.73]], [[5.7, 45.82], [5.3, 45.84], [4.95, 45.79], [4.83, 45.73], [4.8, 45.64], [4.775, 45.585], [4.82, 45.555], [4.866, 45.525], [4.85, 45.49], [4.77, 45.46], [4.75, 45.35], [4.8, 45.2]]], riverNames: [['Arar', 4.72, 46.1], ['Rhodanus', 5.3, 45.9]], seas: [], peaks: [['Iura', 5.6, 46.2, 2]] },
     lessons: { years: 4, goals: [['residents', 620], ['fed', 85], ['works', ['warehouse', 'emporium']], ['reserve', 3500]] },
     patron: 'Lucius Munatius Plancus', icon: 'route', folk: 'Segusiavi and Romans from Vienna',
-    peoples: [{ name: 'Allobroges', from: 1, strength: 45, stance: 'truce' }, { name: 'Segusiavi', from: 3, strength: 20, stance: 'tributary', subject: true, note: 'The people in whose country the colony stands (Strabo 4.3.2).' }, { name: 'Aedui', from: 0, strength: 50, stance: 'ally' }, { name: 'Helvetii', from: 2, strength: 30, stance: 'friendly' }],
+    peoples: [{ name: 'Allobroges', from: 0, where: 'about Vienna', strength: 45, stance: 'friendly', look: 'gaul', note: 'Vienna is their city, and they drove the Romans out of it (Cassius Dio 46.50). In June 43 their horsemen hold the crossings of the Isara for Plancus (Cicero, Letters to Friends 11.13a).' },
+      { name: 'Segusiavi', from: 3, strength: 20, stance: 'tributary', subject: true, look: 'gaul', note: 'The people in whose country the colony stands (Strabo 4.3.2).' },
+      { name: 'Aedui', from: 3, where: 'about Bibracte', strength: 50, stance: 'ally', look: 'gaul' },
+      { name: 'Helvetii', from: 2, strength: 30, stance: 'friendly', look: 'gaul' },
+      { name: 'men of Lepidus and Antony', from: 0, where: 'beyond Vienna, south of the Isara', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ year: 43, at: 97, to: ['hostile', 60], title: 'Lepidus has joined Antony', text: 'Marcus Lepidus and Antony have made one army of their two. Plancus has come back over the Isara and broken the bridge behind him (Cicero, Letters to Friends 10.23).' }, { year: 43, at: 205, to: GONE, title: 'Plancus makes his choice', text: 'Asinius Pollio has reconciled Plancus with Antony, and Plancus has gone over to him with three legions (Appian, Civil Wars 3.97).' }], note: 'Plancus holds Gaul for the senate until the autumn of 43. These two do not.' }],
   },
   'luna-177': {
     hazards: ['flood', 'tempest'],
@@ -494,11 +552,13 @@ export const TOWNS = deepFreeze({
     region: { bounds: [8.8, 43.5, 11.1, 44.85], rivers: [[[9.88, 44.38], [9.93, 44.27], [9.95, 44.17], [9.98, 44.08], [9.985, 44.045]], [[9.62, 44.32], [9.75, 44.24], [9.86, 44.19], [9.94, 44.16]], [[10.4, 44.1], [10.5, 43.95], [10.45, 43.86], [10.38, 43.73]], [[11.1, 43.72], [10.7, 43.68], [10.4, 43.71], [10.28, 43.69]]], riverNames: [['Macra', 9.84, 44.33], ['Auser', 10.52, 43.98], ['Arnus', 10.8, 43.66]], seas: [['Mare Ligusticum', 9.55, 43.85]], peaks: [['Anidus', 10.2, 44.1, 2], ['Ballista', 10.55, 44.42, 2]] },
     lessons: { years: 4, goals: [['residents', 640], ['fed', 85], ['works', ['tower', 'harbor']], ['reserve', 2600]] },
     patron: 'Marcus Aemilius Lepidus', icon: 'mountain', folk: 'Ligurians and Etruscans',
-    peoples: [{ name: 'Apuan Ligurians', from: 2, strength: 45, stance: 'hostile', note: 'Those who were left. Two Roman armies moved some forty-seven thousand of their people to Samnium in 180 (Livy 40.38, 40.41).' }, { name: 'Friniate Ligurians', from: 2, strength: 35, stance: 'hostile', note: 'Ligurians took the citizen colony of Mutina in the year Luna was founded; Livy does not say which (41.14).' }, { name: 'Pisans', from: 0, strength: 25, stance: 'friendly', note: 'Allies of Rome, and claimants to part of the colony’s land (Livy 45.13).' }],
+    peoples: [{ name: 'Apuan Ligurians', from: 2, where: 'in the mountains behind the town', strength: 45, stance: 'hostile', look: 'gaul', turns: [{ on: 'luna-ravaged', to: ['friendly', 25] }], note: 'Those who were left. Two Roman armies moved some forty-seven thousand of their people to Samnium in 180 (Livy 40.38, 40.41).' },
+      { name: 'Friniate Ligurians', from: 2, where: 'in the Apennine, this side of Mutina', strength: 35, stance: 'hostile', look: 'gaul', turns: [{ on: 'luna-ravaged', to: ['friendly', 25] }], note: 'Ligurians took the citizen colony of Mutina in the year Luna was founded; Livy does not say which (41.14).' },
+      { name: 'Pisans', from: 0, where: 'at Pisae', strength: 25, stance: 'friendly', note: 'Allies of Rome, and claimants to part of the colony’s land (Livy 45.13).' }],
   },
   'copia-193': {
     hazards: ['flood', 'quake'],
-    eras: [{ start: 72, name: 'The gladiator’s winter', blurb: 'Spartacus has beaten both consuls and turned back from the road to Rome. He is coming south, no city has joined him, and Thurii lies on his way (Appian, Civil Wars 1.117).', peoples: [['friendly', 20], ['friendly', 20], ['ally', 10]] }],
+    eras: [{ start: 72, name: 'The gladiator’s winter', blurb: 'Spartacus has wintered in this country with an army of the enslaved, and is setting out for the north with two consuls after him. No city has joined him. In autumn he will be back, and Thurii lies on his way (Florus 2.8; Appian, Civil Wars 1.117).', peoples: [['friendly', 20], ['friendly', 20], ['ally', 10], { name: 'men of Spartacus', from: 0, strength: 80, stance: 'hostile', party: true, look: 'rustic', turns: [{ on: 'spartacus-crushed', to: GONE }], note: 'Gladiators, herdsmen and field hands. They have plundered Thurii and Metapontum once already (Florus 2.8).' }, { name: 'men of Sextus Pompeius', from: 0, where: 'before your walls', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ on: 'sextus-thurii', to: ['hostile', 40] }, { on: 'brundisium-pact', to: GONE }], note: 'He besieges Thurii and Consentia in 40 (Appian, Civil Wars 5.56, 5.58).' }] }],
     harbour: { at: [16.52, 39.71], via: ['tarentine'] },
     town: 'Copia', place: 'copia', atlas: 'copia-plain', founded: 193, start: 193,
     // The rival houses: invented, with Latin and Oscan names. The Greeks of Thurii stand among the peoples below.
@@ -524,7 +584,9 @@ export const TOWNS = deepFreeze({
     region: { bounds: [15.9, 39.1, 17.45, 40.6], rivers: [[[16.28, 39.2], [16.25, 39.4], [16.27, 39.58], [16.4, 39.69], [16.5, 39.708], [16.54, 39.712]], [[16.1, 39.86], [16.2, 39.79], [16.33, 39.73], [16.45, 39.735], [16.53, 39.735]], [[16.2, 40.1], [16.45, 40.14], [16.69, 40.15]], [[16.1, 40.33], [16.45, 40.24], [16.73, 40.22]]], riverNames: [['Crathis', 16.18, 39.5], ['Sybaris', 16.2, 39.84], ['Siris', 16.42, 40.1], ['Aciris', 16.4, 40.29]], seas: [['Sinus Tarentinus', 17.0, 39.85]], peaks: [['Apenninus', 16.19, 39.91, 3], ['Sila', 16.55, 39.4, 2]] },
     lessons: { years: 4, goals: [['residents', 640], ['fed', 90], ['works', ['harbor', 'granary']], ['reserve', 3000]] },
     patron: 'Lucius Apustius Fullo', icon: 'grain', folk: 'Greeks of Thurii, Bruttians and Lucanians',
-    peoples: [{ name: 'Lucanians', from: 0, strength: 30, stance: 'truce', note: 'They held Thurii before the war, and went over to Hannibal with it.' }, { name: 'Bruttians', from: 1, strength: 35, stance: 'truce', note: 'Hannibal’s last allies in Italy. Rome disarmed them and used them as couriers and attendants (Gellius 10.3.19).' }, { name: 'Greeks of Thurii', from: 2, strength: 15, stance: 'tributary', subject: true, note: 'The old citizens who stayed; Strabo says the colonists were sent to make up their numbers (6.1.13).' }],
+    peoples: [{ name: 'Lucanians', from: 0, where: 'in the mountains to the north-west', strength: 30, stance: 'friendly', note: 'They held Thurii before the war, and went over to Hannibal with it.' },
+      { name: 'Bruttians', from: 1, where: 'about Consentia', strength: 35, stance: 'friendly', note: 'Hannibal’s last allies in Italy. Rome disarmed them and used them as couriers and attendants (Gellius 10.3.19).' },
+      { name: 'Greeks of Thurii', from: 2, strength: 15, stance: 'tributary', subject: true, note: 'The old citizens who stayed; Strabo says the colonists were sent to make up their numbers (6.1.13).' }],
   },
   'turris-41': {
     hazards: ['tempest', 'locusts'],
@@ -555,7 +617,9 @@ export const TOWNS = deepFreeze({
     region: { bounds: [7.9, 39.0, 9.9, 41.5], rivers: [[[8.55, 40.62], [8.46, 40.71], [8.42, 40.78], [8.385, 40.84]], [[8.75, 40.33], [8.6, 40.29], [8.48, 40.28]], [[8.98, 40.62], [8.92, 40.78], [8.83, 40.94]], [[9.0, 39.95], [8.75, 39.95], [8.53, 39.88]]], riverNames: [['Temus', 8.72, 40.38], ['Thyrsus', 8.85, 40.0]], seas: [['Mare Sardoum', 8.1, 40.35], ['Taphros', 9.3, 41.36]], peaks: [['Gorditanum', 8.2, 40.965, 1]] },
     lessons: { years: 4, goals: [['residents', 600], ['fed', 85], ['works', ['harbor', 'clinic']], ['reserve', 2400]] },
     patron: 'Gaius Julius Caesar Octavianus', icon: 'tower', folk: 'Sardinians and Corsi',
-    peoples: [{ name: 'Balari', from: 1, strength: 30, stance: 'hostile', note: 'Hill people who live by plunder and dress in hides (Strabo 5.2.7); with the Ilienses and Corsi the best known in the island (Pliny 3.85).' }, { name: 'Corsi', from: 3, strength: 20, stance: 'truce' }, { name: 'Captains of Sextus Pompeius', from: 'sea', strength: 40, stance: 'hostile', note: 'His freedman Menodorus took the island in 40 and gave it up in 38 (Appian, Civil Wars 5.56, 66, 78–80).' }],
+    peoples: [{ name: 'Balari', from: 1, where: 'in the hills towards Olbia', strength: 30, stance: 'hostile', look: 'rustic', note: 'Hill people who live by plunder and dress in hides (Strabo 5.2.7); with the Ilienses and Corsi the best known in the island (Pliny 3.85).' },
+      { name: 'Corsi', from: 3, strength: 20, stance: 'truce', look: 'rustic' },
+      { name: 'men of Sextus Pompeius', from: 'sea', strength: 40, stance: 'hostile', party: true, look: 'roman', turns: [{ on: 'menodorus-lands', to: ['friendly', 40] }, { on: 'menodorus-turns', to: ['hostile', 40] }, { on: 'sextus-defeated', to: GONE }], note: 'His freedman Menodorus took the island in 40 and gave it up in 38 (Appian, Civil Wars 5.56, 66, 78–80).' }],
   },
   'buthrotum-43': {
     hazards: ['quake', 'flood'],
@@ -586,7 +650,12 @@ export const TOWNS = deepFreeze({
     region: { bounds: [19.2, 38.9, 21.2, 40.85], rivers: [[[20.55, 39.75], [20.4, 39.61], [20.25, 39.57], [20.16, 39.55]], [[20.75, 39.35], [20.6, 39.28], [20.48, 39.24]], [[20.2, 40.1], [19.95, 40.3], [19.65, 40.5], [19.35, 40.62]]], riverNames: [['Thyamis', 20.45, 39.68], ['Acheron', 20.68, 39.36], ['Aous', 19.8, 40.44]], seas: [['Mare Ionium', 19.5, 39.35]], lakes: [['Pelodes', 20.03, 39.785, .02, .045]], peaks: [['Montes Cerauni', 19.8, 40.1, 3], ['Istone', 19.87, 39.75, 2]] },
     lessons: { years: 4, goals: [['residents', 620], ['fed', 85], ['works', ['fishery', 'harbor']], ['reserve', 3200]] },
     patron: 'Lucius Plotius Plancus', icon: 'fish', folk: 'Greeks of Buthrotum and Chaonians',
-    peoples: [{ name: 'Greeks of Buthrotum', from: 0, strength: 25, stance: 'truce', subject: true, note: 'The citizens whose land was forfeit. In July 44 it was rumoured at Rome that they had driven Plancus and the settlers out (Cicero, Att. 15.29, 16.1, 16.4).' }, { name: 'Chaonians', from: 0, strength: 25, stance: 'friendly' }, { name: 'Thesprotians', from: 2, strength: 20, stance: 'friendly' }, { name: 'Corcyraeans', from: 1, strength: 25, stance: 'friendly' }],
+    peoples: [{ name: 'Greeks of Buthrotum', from: 0, strength: 25, stance: 'truce', subject: true, note: 'The citizens whose land was forfeit. In July 44 it was rumoured at Rome that they had driven Plancus and the settlers out (Cicero, Att. 15.29, 16.1, 16.4).' },
+      { name: 'Chaonians', from: 0, where: 'about Phoenice', strength: 25, stance: 'friendly' },
+      { name: 'Thesprotians', from: 2, where: 'beyond the Thyamis, to the south', strength: 20, stance: 'friendly' },
+      { name: 'Corcyraeans', from: 1, where: 'on Corcyra, across the channel', strength: 25, stance: 'friendly' },
+      { name: 'men of Marcus Brutus', from: 3, where: 'about Apollonia', strength: 55, stance: 'truce', party: true, look: 'roman', turns: [{ on: 'philippi', to: GONE }], note: 'Apollonia is on his side. Gaius Antonius, who marched from there for Buthrotum, lost three cohorts and then the rest of his army (Plutarch, Brutus 26).' },
+      { name: 'men of the young Caesar', from: 1, where: 'on Corcyra and under the mountains to the north', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ year: 31, at: 40, to: ['truce', 60], title: 'An army goes by', text: 'The young Caesar has put his infantry ashore under the Ceraunian mountains and taken Corcyra, which Antony’s garrison had left. Both are marching or sailing past you to Actium (Cassius Dio 50.12).' }, { on: 'actium', to: GONE }], note: 'Your land is on Antony’s side of the line drawn at Scodra.' }],
   },
   'aleria-81': {
     hazards: ['flood', 'tempest'],
@@ -617,16 +686,113 @@ export const TOWNS = deepFreeze({
     region: { bounds: [8.4, 40.75, 10.95, 43.15], rivers: [[[8.94, 42.26], [9.05, 42.29], [9.15, 42.305], [9.21, 42.25], [9.3, 42.2], [9.4, 42.15], [9.5, 42.112], [9.556, 42.104]], [[8.9, 42.35], [9.02, 42.34], [9.2, 42.46], [9.3, 42.5], [9.42, 42.52], [9.54, 42.53]], [[9.2, 42.09], [9.3, 42.06], [9.38, 42.03], [9.48, 42.02]]], riverNames: [['Rhotanus', 9.27, 42.17], ['Guola', 9.12, 42.45], ['Hieros', 9.32, 41.99]], seas: [['Mare Tyrrhenum', 10.25, 41.7], ['Taphros', 9.2, 41.32]], lakes: [['Portus Dianae', 9.535, 42.132, .016, .022]], peaks: [['Mons Aureus', 8.945, 42.38, 3], ['Ilva', 10.2, 42.78, 2]] },
     lessons: { years: 4, goals: [['residents', 620], ['fed', 85], ['works', ['warehouse', 'clinic']], ['reserve', 2800]] },
     patron: 'Lucius Cornelius Sulla', icon: 'shield', folk: 'Corsi and old Alerians',
-    peoples: [{ name: 'Old Alerians', from: 1, strength: 15, stance: 'tributary', subject: true, note: 'The townspeople whom the settlers found here. No ancient text mentions them; the digs show that the town was lived in without a break.' }, { name: 'Syrbi', from: 1, strength: 35, stance: 'hostile', note: 'One of the peoples whom Ptolemy later lists in the interior (3.2). Strabo says that the mountain people lived by plunder (5.2.7).' }, { name: 'Macrini', from: 0, strength: 20, stance: 'truce', note: 'A people between Aleria and Mariana in Ptolemy’s list (3.2).' }, { name: 'Pirates', from: 'sea', strength: 35, stance: 'hostile', note: 'In 67 Pompey gave these waters to Publius Atilius and Lentulus Marcellinus to clear (Appian, Mithridatic Wars 95).' }],
+    peoples: [{ name: 'Old Alerians', from: 1, strength: 15, stance: 'tributary', subject: true, note: 'The townspeople whom the settlers found here. No ancient text mentions them; the digs show that the town was lived in without a break.' },
+      { name: 'Syrbi', from: 1, strength: 35, stance: 'hostile', look: 'rustic', note: 'One of the peoples whom Ptolemy later lists in the interior (3.2). Strabo says that the mountain people lived by plunder (5.2.7).' },
+      { name: 'Macrini', from: 0, where: 'on the road to Mariana', strength: 20, stance: 'truce', look: 'rustic', note: 'A people between Aleria and Mariana in Ptolemy’s list (3.2).' },
+      { name: 'settlers of Mariana', from: 0, where: 'at Mariana', strength: 25, stance: 'truce', party: true, look: 'roman', turns: [{ on: 'sulla-lays-down', to: ['friendly', 25], title: 'The road to Mariana', text: 'Sulla is a private man again, and nobody at either end of the road wants to fight his war a second time.' }, { on: 'lepidus-sardinia', to: ['hostile', 25], title: 'They are asking whose land it was', text: 'Lepidus promised that Sulla’s settlers should give their land back, and his army is across the strait. At Mariana they talk of nothing else.' }, { year: 76, at: 90, to: ['friendly', 25] }], note: 'Gaius Marius gave his old soldiers land there, and now Sulla has given his own men land here (Pliny 3.80). How the two colonies got on is not recorded.' },
+      { name: 'men of Marcus Lepidus', from: 3, where: 'in Sardinia', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ on: 'lepidus-sardinia', to: ['truce', 40] }, { year: 76, at: 60, to: GONE, title: 'They sail for Spain', text: 'Marcus Perperna has taken most of Lepidus’ men to Sertorius in Spain, and the rest have run off one by one (Appian, Civil Wars 1.107).' }], note: 'He promised to give back the land that Sulla had taken, and yours is such land. Nothing says that any of them crossed the strait.' }],
+  },
+  'equestris-45': {
+    hazards: ['flood', 'tempest'],
+    town: 'Equestris', place: 'equestris', atlas: 'equestris-terrace', founded: 45, start: 45,
+    // The broad water is Lake Geneva. Caesar calls it Lacus Lemannus and knows that the Rhône runs through it (Gallic War 1.8, 3.1).
+    openWater: 'Lacus Lemannus',
+    // The rival houses: Lucconii, Severii and Cusseii are names on the town’s later stones and bronzes. Gaius Julius is one of the Gallic
+    // horsemen who had the citizenship from Caesar, and took his name with it. Attius and Vibius are invented.
+    // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
+    houses: [['Gaius Lucconius', 'grain', 'colonist'], ['Quintus Severius', 'wine', 'colonist'], ['Publius Attius', 'fish', 'colonist'], ['Lucius Cusseius', 'iron', 'colonist'], ['Titus Vibius', 'cloth', 'colonist'], ['Gaius Julius', 'wool', 'native']],
+    name: 'Equestris · Caesar’s horsemen on Lake Lemannus', geography: 'Colonia Iulia Equestris · between the Jura and Lake Lemannus',
+    office: 'duumvir', officeName: null, profile: 'citizen-colony', italy: false, coastal: false, navigation: 'fluvial', romeDays: 21, fever: 0,
+    herds: [90, 30, 140], neighbors: ['Genava', 'Eburodunum', 'Vesontio', 'Octodurus'], climate: 'wet',
+    initial: { treasury: 3300, grain: 2800, timber: 580, stone: 240 }, routes: [['river', 850, 2], ['road', 420, 3], ['road', 360, 5], ['road', 300, 5]],
+    source: 'https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+4.106', authority: 'Pliny, Natural History 4.106',
+    interpretation: 'Pliny lists two Roman colonies in this part of Gaul, Equestris and Raurica, and gives no dates. The full name, Colonia Iulia Equestris, points to Caesar, and the land between the Jura and the lake had been taken from the Helvetii. Modern accounts put the founding between 50 and 44 BCE, most of them at 46 to 44. The game takes 45. Equestris means “of the horsemen”, so the first settlers are thought to have been cavalry veterans; where they came from and how many there were is nowhere recorded. The town is Nyon in Switzerland. Its Celtic name, Noviodunum, is first written down about 400 CE.',
+    map: { town: [29, 30], ops: [
+      ['sea', 's', 39, 1.2, 9, -1.1], ['blob', 'hill', 3, 2, 15, 10, 1], ['blob', 'hill', 1, 16, 5, 8, 1], ['blob', 'forest', 13, 9, 12, 5, 1], ['blob', 'forest', 5, 24, 5, 6, 1], ['blob', 'forest', 38, 5, 6, 3, 1],
+      ['river', 'x', 14, .3, 1, 9, 2, 0, 46], ['river', 'x', 31, .72, .8, 9, 2, 0, 24],
+      ['rect', 'field', 20, 10, 34, 17, .9], ['rect', 'field', 38, 9, 50, 15, .8], ['rect', 'field', 3, 48, 11, 56, .8], ['rect', 'field', 12, 27, 18, 34, .8], ['rect', 'field', 18, 43, 24, 47, .7],
+      ['hilltown', 7, 3, [[18, 31], [29, 19], [27, 41], [39, 27]], [3, 2, 3, 3], 1.2], ['core', [1, 0], [-1, -4], [-1, 0], [1, 4], [3, -1]],
+      ['lane', 18, 31, 0, 19], ['lane', 29, 19, 24, 0], ['lane', 27, 41, 8, 60], ['lane', 39, 27, 61, 2], ['lane', 35, 31, 36, 32], ['put', 36, 33, 'landing'],
+      ['farms', 21, 11, 5, 6], ['estates', 2, 9, 52, 57]] },
+    title: { region: 'Lake Lemannus · below the Jura', at: [6.239, 46.382], icon: 'shield', label: 'right', tags: [['military', 'Caesar’s old horsemen'], ['water', 'A lake like a sea'], ['mountain', 'Between the Jura and the Alps']],
+      blurb: 'Caesar has given his horsemen land that the Helvetii burnt, rebuilt at his order, and have now lost. The lake is at the door, and there is snow on both sides of it.' },
+    briefing: [['military', 'Make farmers of horsemen', 'Each man has a lot, a deed and a horse that has never pulled a plough. Somebody has to show both of them how it is done.'], ['people', 'Live on Helvetian land', 'The people who farmed here burnt their villages in 58 and were sent home by Caesar to build them again. They are your neighbours now, and your ploughmen.'], ['road', 'Hold the door to Gaul', 'One road runs between the mountain and the lake. Whoever goes from the Province to the Rhine passes under your wall, or would if you had one.']],
+    landscape: { scenery: ['lake', 'snow'], name: 'Equestris · terrace, lake and mountain', landform: 'Terrace above a lake · foot of the Jura', waterLabel: 'Lacus Lemannus', sanctuary: 'Temple on the terrace', clusters: ['Lakeside meadows', 'Farms on the road to Genava', 'Farms under the mountain', 'Forest pastures'], palette: { land: '#8fa76a', roof: '#a5694a', water: '#5a8fa6' }, caption: 'Equestris on its terrace above Lake Lemannus, the long wall of the Jura behind it and the Alps across the water.' },
+    region: { bounds: [5.3, 45.8, 7.5, 47.35], rivers: [[[7.5, 46.285], [7.36, 46.23], [7.2, 46.17], [7.07, 46.11], [7.0, 46.21], [6.95, 46.28], [6.88, 46.39]], [[6.15, 46.205], [6.05, 46.17], [5.9, 46.11], [5.82, 46.06], [5.8, 45.95], [5.78, 45.87], [5.62, 45.8]], [[6.2, 46.71], [6.34, 46.9], [6.6, 47.05], [6.84, 47.15], [6.97, 47.3], [6.85, 47.35]], [[6.5, 47.35], [6.3, 47.32], [6.02, 47.24], [5.6, 47.1], [5.33, 46.96]]], riverNames: [['Rhodanus', 7.2, 46.25], ['Dubis', 6.5, 47.08]], seas: [['Lacus Lemannus', 6.5, 46.44]], peaks: [['Iura', 6.05, 46.43, 2], ['Alpes Poeninae', 7.17, 45.87, 3]] },
+    lessons: { years: 4, goals: [['residents', 620], ['fed', 85], ['works', ['warehouse', 'fishery']], ['reserve', 2800]] },
+    patron: 'Gaius Julius Caesar', icon: 'shield', folk: 'Helvetii',
+    peoples: [{ name: 'Helvetii', from: 1, where: 'from Eburodunum to the Rhenus', strength: 40, stance: 'friendly', look: 'gaul', note: 'In 58 BCE they burnt their towns and villages and set out for the ocean. Caesar beat them and sent home the third that was left, to build again (Caesar, Gallic War 1.5, 1.28–29). They have a treaty with Rome (Cicero, For Balbus 32).' },
+      { name: 'Allobroges', from: 0, strength: 45, stance: 'friendly', look: 'gaul', note: 'Genava at the end of the lake is their last town (Caesar, Gallic War 1.6).' },
+      { name: 'Sequani', from: 2, where: 'beyond the Jura, about Vesontio', strength: 40, stance: 'friendly', look: 'gaul', note: 'The people beyond the Jura. The best salt pork in Rome comes from them (Strabo 4.3.2).' },
+      { name: 'Veragri', from: 3, where: 'about Octodurus, under the pass', strength: 30, stance: 'hostile', look: 'gaul', note: 'They hold the road over the Poenine Alps, and merchants pay heavily to use it. In 57 they attacked one of Caesar’s legions in its winter quarters at Octodurus. It beat them off, and left the next day (Caesar, Gallic War 3.1–6).' },
+      { name: 'Raeti', from: 1, where: 'in the mountains beyond the Helvetii', at: [9.0, 46.9], strength: 30, stance: 'hostile', look: 'gaul', turns: [{ on: 'raurica-founded', to: ['friendly', 20] }], note: 'They raid the Helvetii and the Sequani (Strabo 4.6.8). Plancus, who governs Gaul from 44, triumphs over them (CIL X 6087).' }],
+  },
+  'muranum-132': {
+    hazards: ['quake'],
+    town: 'Muranum', place: 'muranum', atlas: 'muranum-pass', start: 132,
+    // Nobody founded it. The village is first named on the stone of Polla, and nobody knows how old it was then.
+    named: 132,
+    // The rival houses: Gnaeus Acerronius owned land in the country of Thurii two generations later (Cicero, For Tullius 16), and Lamponius
+    // is the name of the Lucanian commander of 90 (Appian, Civil Wars 1.41). Gaius Octavius is the freedman and rope-maker of the country of
+    // Thurii whom Antony made out to be the great-grandfather of Augustus (Suetonius, Augustus 2). The others are invented.
+    // The six leading houses: the first three stand for office, the rest wait their turn.
+    houses: [['Gnaeus Acerronius', 'grain', 'colonist'], ['Lucius Atinius', 'iron', 'colonist'], ['Marcus Lamponius', 'wool', 'native'], ['Gaius Octavius', 'cloth', 'freedman'], ['Quintus Fuficius', 'wine', 'colonist'], ['Vibius Stennius', 'wool', 'native']],
+    name: 'Muranum · a village on the new road', geography: 'Muranum above the springs of the Sybaris · the inland road through Lucania',
+    office: 'muranum-masters', officeName: 'Masters of the village', profile: 'citizen-colony', italy: true, coastal: false, navigation: 'inland', romeDays: 15, fever: 0,
+    herds: [110, 90, 110], neighbors: ['Nerulum', 'Copia', 'Consentia', 'Grumentum'], climate: 'normal',
+    initial: { treasury: 1900, grain: 2600, timber: 620, stone: 340 }, routes: [['road', 420, 3], ['road', 480, 4], ['road', 460, 6], ['road', 320, 6]],
+    source: 'https://it.wikipedia.org/wiki/Muranum', authority: 'The stone of Polla (CIL I² 638)',
+    interpretation: 'Muranum was no colony, and who founded it is not recorded. Attested: a stone at Polla gives the miles on the road from Capua to Rhegium, 74 to Muranum and 49 more to Consentia. Its author, most likely Publius Popillius, consul in 132 BCE, says that he built all the bridges, and that he was the first to make shepherds give way to ploughmen on the public land. Inferred: the village stood on the cone of rock, since a later road book calls the stop Summuranum, “below Muranum”. People had farmed by the stream long before, for graves with pottery in them and coins of Thurii have been found there. Plausible: the name comes from the estate of a man called Murrus, and the land commission of the Gracchi settled people below the rock, where traces of old survey lines have been read. How it was governed is not known: the game gives it the two yearly masters that villages in Roman Italy had. Today it is Morano Calabro.',
+    map: { town: [28, 30], ops: [
+      ['rect', 'hill', 0, 14, 9, 63, 1], ['blob', 'hill', 11, 20, 6, 9, 1], ['blob', 'hill', 14, 54, 13, 12, 1], ['blob', 'hill', 24, 60, 9, 8, 1], ['rect', 'hill', 0, 0, 14, 3, 1], ['blob', 'hill', 52, 4, 13, 7, 1], ['blob', 'hill', 54, 25, 6, 5, 1],
+      ['blob', 'forest', 5, 26, 5, 10, 1], ['blob', 'forest', 9, 47, 6, 8, 1], ['blob', 'forest', 44, 3, 6, 3, 1], ['blob', 'forest', 58, 9, 5, 4, 1], ['blob', 'forest', 20, 58, 5, 4, 1],
+      ['river', 'y', 33, .32, 1.4, 9, 2, 7, 63],
+      ['rect', 'field', 21, 7, 32, 16, .8], ['rect', 'field', 38, 9, 47, 15, .8], ['rect', 'field', 46, 31, 57, 43, .8], ['rect', 'field', 32, 43, 44, 55, .8], ['rect', 'field', 54, 48, 62, 58, .7],
+      ['hilltown', 6, 3, [[18, 30], [28, 20], [29, 40], [38, 29]], [3, 3, 3, 3], 1.1], ['core', [1, 0], [-1, -3], [-1, 1], [2, 3], [2, -1]],
+      ['lane', 20, 0, 22, 9], ['lane', 22, 9, 28, 18], ['lane', 28, 20, 28, 18], ['lane', 28, 18, 50, 19], ['lane', 50, 19, 48, 32], ['lane', 48, 32, 63, 45], ['lane', 38, 29, 47, 30], ['lane', 18, 30, 12, 34], ['lane', 29, 40, 38, 63],
+      ['farms', 23, 9, 5, 5], ['estates', 20, 6, 60, 58]] },
+    title: { region: 'Lucania · the road to Rhegium', at: [16.137, 39.843], icon: 'road', label: 'left', tags: [['road', 'On the new road'], ['sheep', 'Summer pastures'], ['people', 'No town, and no colony']],
+      blurb: 'A consul has built a road over the mountains to Rhegium, and your village lies on it. He says on a stone that he made the shepherds give way to the ploughmen. Nobody has told the shepherds.' },
+    briefing: [['road', 'Live off the road', 'Carts, letters and officials come over the pass. They want hay, a smith and a bed, and most of them say that Rome is paying.'], ['sheep', 'Plough where the flocks walk', 'The commissioners have given out public land below the village. The flocks have crossed it every spring and autumn for longer than anybody can say.'], ['council', 'Govern without a charter', 'There is no council house and no court. Two masters are chosen every year. Whatever needs a judge goes to Rome, or to whoever is passing.']],
+    landscape: { scenery: ['snow'], name: 'Muranum · the rock below the pass', landform: 'Cone of rock in a mountain basin · foot of a pass', waterLabel: 'Sybaris', sanctuary: 'Shrine at the crossroads', clusters: ['Farms by the springs', 'Farms on the road', 'New lots', 'Mountain pastures'], palette: { land: '#9aa46e', roof: '#a4674a', water: '#5f97a6' }, caption: 'Muranum on its rock above the springs of the Sybaris, with the new road coming down from the pass and snow on the mountains behind.' },
+    region: { bounds: [15.35, 39.2, 16.95, 40.45], rivers: [[[16.1, 39.86], [16.15, 39.84], [16.2, 39.79], [16.33, 39.73], [16.45, 39.735], [16.53, 39.735]], [[16.28, 39.2], [16.25, 39.4], [16.27, 39.58], [16.4, 39.69], [16.5, 39.708], [16.54, 39.712]], [[16.12, 39.99], [16.0, 39.95], [15.92, 39.93], [15.84, 39.84], [15.79, 39.77]], [[15.95, 40.02], [16.2, 40.1], [16.45, 40.14], [16.69, 40.15]], [[15.83, 40.2], [16.1, 40.33], [16.45, 40.24], [16.73, 40.22]]], riverNames: [['Sybaris', 16.33, 39.77], ['Crathis', 16.18, 39.45], ['Laus', 15.88, 39.88], ['Siris', 16.42, 40.1], ['Aciris', 16.4, 40.29]], seas: [['Mare Tyrrhenum', 15.55, 39.6], ['Sinus Tarentinus', 16.82, 39.85]], peaks: [['Apenninus', 16.19, 39.91, 3]] },
+    lessons: { years: 4, goals: [['residents', 560], ['fed', 85], ['works', ['stabulum', 'pasture']], ['reserve', 2400]] },
+    patron: 'Publius Popillius Laenas', icon: 'road', folk: 'Lucanians and herdsmen',
+    peoples: [{ name: 'herdsmen of the pass', from: 0, where: 'on the pass towards Nerulum', strength: 30, stance: 'truce', party: true, look: 'rustic', note: 'Most of them are enslaved, most carry arms, and their owners seldom see them. In 185 a praetor condemned seven thousand herdsmen in Apulia for robbery on the roads (Livy 39.29).' },
+      { name: 'Lucanians', from: 3, where: 'in the hills about Grumentum', strength: 25, stance: 'friendly', turns: [{ on: 'lamponius-grumentum', to: ['hostile', 45] }, { on: 'colline-gate', to: ['friendly', 20] }], note: 'The old people of these hills, allies of Rome who lost much of their land after they had gone over to Hannibal.' },
+      { name: 'Bruttians', from: 2, where: 'about Consentia', strength: 20, stance: 'friendly', note: 'Lucanians say that the name means runaways, and that these people once kept sheep for them (Strabo 6.1.4).' },
+      { name: 'men of Spartacus', from: 1, where: 'in the hills of Thurii', strength: 0, stance: 'friendly', party: true, look: 'rustic', turns: [{ on: 'spartacus-below', to: ['hostile', 80] }, { on: 'spartacus-crushed', to: GONE }], note: 'Herdsmen from every hill between here and Vesuvius are with him.' },
+      { name: 'men of Sextus Pompeius', from: 1, where: 'before Thurii and Consentia', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ on: 'sextus-road', to: ['hostile', 40] }, { on: 'brundisium-pact', to: GONE }], note: 'He besieges both towns in 40 (Appian, Civil Wars 5.56, 5.58).' }],
   },
 });
 /**
  * The later opening a campaign was started in (`options.era`, an index into the town's `eras`), or null for the
- * town's first date. An era is { start, name, blurb } with optional `peoples`: [stance, strength] by index.
+ * town's first date. An era is { start, name, blurb } with optional `peoples`, by index: [stance, strength] for a people of
+ * the first date, or a whole entry for one that has taken its place or come since.
  */
 export const eraOf = options => (options.era && townOf(options.scenario)?.eras?.[options.era - 1]) || null;
 /** The registry entry for a scenario, or null. */
 export const townOf = id => Object.hasOwn(TOWNS, id) ? TOWNS[id] : null;
+/**
+ * The options that place an opening of a governed town in its year. `opens` in the registry is the day, counted from 1 March as every
+ * day is; a town without one opens on the first, as every campaign did before 6.4.
+ */
+export const openingTerms = (scenario, era = 0) => { const town = townOf(scenario), opens = (era ? town?.eras?.[era - 1] : town)?.opens; return opens ? { opens } : {}; };
+/** The day a campaign opened on. */
+export const openingDay = w => w.options.opens ?? 0;
+/** The days a campaign has run. */
+export const daysPlayed = w => w.day - openingDay(w);
+const peopleLists = new Map();
+/** The peoples on a campaign's borders, as its opening finds them. */
+export function peoplesOf(options) {
+  const key = `${options.scenario}/${options.era ?? 0}`; let list = peopleLists.get(key);
+  if (!list) {
+    const first = townOf(options.scenario)?.peoples ?? [], later = eraOf(options)?.peoples ?? [];
+    list = Object.freeze(Array.from({ length: Math.max(first.length, later.length) }, (_, i) => Array.isArray(later[i]) ? Object.freeze({ ...first[i], stance: later[i][0], strength: later[i][1] }) : later[i] ?? first[i]));
+    peopleLists.set(key, list);
+  }
+  return list;
+}
 // Ostia's first named magistrates are of the first century BCE: P. Lucilius Gamala (CIL XIV 375) and C. Cartilius
 // Poplicola, eight times duovir (his tomb stands outside the Porta Marina). Their family names are lent to the
 // council of the early colony; the other four houses are invented, as are all six of a colony on unmapped ground.

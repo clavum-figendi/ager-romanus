@@ -7,8 +7,8 @@ import { escapeHTML as e, familyOf, number as n } from './view.js';
 import { ico } from './icons.js';
 import { date, mark } from './polity-ui-kit.js';
 import { faceHTML } from './face-picture.js';
-import { AFFAIRS, HOUSE, affairIn, affairs, holdersOf, isOffice, officesOf, personOf, titleIn, you } from './polity/state.js';
-import { KINDS, ageOf, debtsOf, feeling, standingWord, tie } from './polity/people.js';
+import { AFFAIRS, HOUSE, affairIn, affairs, assembled, holdersOf, inCouncil, isOffice, notables, officesOf, personOf, titleIn, you } from './polity/state.js';
+import { KINDS, ageOf, debtsOf, feeling, partOf, standingWord, tie } from './polity/people.js';
 import { PURPOSES } from './polity/purposes.js';
 import { jobOf } from './polity/familia.js';
 import { reasonsFor } from './polity/reasons.js';
@@ -43,15 +43,15 @@ const TRAIT = Object.freeze({ careful: 'Weighs a thing twice. What he pays for i
 const TRAIT_SIGN = Object.freeze({ careful: 'modius', greedy: 'coin', honest: 'council', idle: 'clouds', bold: 'arms', vain: 'laurel', devout: 'temple', stubborn: 'stone' });
 /** What somebody may do for the town by the offices he holds, in the order in which one would ask him. */
 const canBring = (w, id) => AFFAIRS.filter(a => affairs(w)[a].propose.some(o => isOffice(w, o) && holdersOf(w, o).some(h => h.holder === id)));
-const roleOf = (w, p) => { const held = officesOf(w, p.id).map(o => titleIn(w, o)); return held.length ? held.join(', ') : p.household === HOUSE ? p.roles.includes('household') ? jobOf(p) || 'of your household' : 'of your family' : p.roles.includes('council') ? 'councillor' : p.roles.find(r => !['broker', 'freed'].includes(r)) ?? 'known in the town'; };
+const roleOf = (w, p) => { const held = officesOf(w, p.id).map(o => titleIn(w, o)); return held.length ? held.join(', ') : p.household === HOUSE ? p.roles.includes('household') ? jobOf(p) || 'of your household' : 'of your family' : p.roles.includes('council') ? notables(w)[0] : partOf(p); };
 function person(w, id) {
   const p = personOf(w, id); if (!p) return ''; const own = p.household === HOUSE, t = tie(p, HOUSE), why = own ? [] : reasonsFor(w, id).slice(0, 2), debts = debtsOf(w, id).filter(o => o.debtor === you(w) || o.creditor === you(w)), brings = canBring(w, id), word = w.constitution.agreements[id], best = Object.entries(p.skills).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2);
   return `${head(faceHTML(id, p.name, 'large'), p.name, `${e(roleOf(w, p))} · ${tally(ageOf(w, p), 'years')} old`, personMark(w, p), true)}
     ${own ? '' : `<div class="about-tie">${scale(t, -100, 100, feeling(t))}<p><b>${upper(feeling(t))}</b>${why[0] ? ` <span class="${why[0].n > 0 ? 'up' : 'down'}">${e(upper(why[0].why))}</span>` : ''}</p></div>`}
     ${lines([
       GROUPS[p.interest] && line(GROUPS[p.interest].icon, `<span>Speaks for</span> ${groupTag(p.interest)}`),
-      brings.length && line('petition', `<span>May bring before the council</span> ${tags(brings.slice(0, 6).map(a => link(`affair:${a}`, `<span>${e(affairIn(a))}</span>`)))}`),
-      !brings.length && p.roles.includes('council') && line('council', '<span>Has a voice in the council</span>'),
+      brings.length && line('petition', `<span>May bring before ${e(assembled(w))}</span> ${tags(brings.slice(0, 6).map(a => link(`affair:${a}`, `<span>${e(affairIn(a))}</span>`)))}`),
+      !brings.length && p.roles.includes('council') && line('council', `<span>${inCouncil(w) ? 'Has a voice in the council' : 'Is one of the leading men'}</span>`),
       p.roles.includes('broker') && line('uti', '<span>Brings others to the vote</span>'),
       ...debts.map(o => line('clasp', o.debtor === you(w) ? `<span>${o.kind === 'support' ? 'You owe a good turn' : `You promised: ${e(KINDS[o.kind] ?? o.kind)}`}</span>${o.due ? ` <small>${date(w, o.due)}</small>` : ''} ${link('turn:owe', '<span>What is that?</span>')}` : `<span>${o.kind === 'support' ? 'Owes you a good turn' : `Promised you: ${e(KINDS[o.kind] ?? o.kind)}`}</span> ${link('turn:owed', '<span>What is that?</span>')}`)),
       word && line('uti', `<span>${p.sex === 'f' ? 'Her word is given to' : 'His word is given to'}</span> ${personTag(w, word)}`),
@@ -76,12 +76,12 @@ export function groupsOf(w) {
   }).sort((a, b) => b.council * 2 + b.brokers * 3 - a.council * 2 - a.brokers * 3 || a.id.localeCompare(b.id));
 }
 /** What a group weighs where things are decided. */
-export const weighs = x => [x.council ? tally(x.council, 'councillors') : 'No seat in the council', x.brokers && `${tally(x.brokers, 'people')} who bring others to the vote`].filter(Boolean).join(' · ');
+export const weighs = (w, x) => [x.council ? tally(x.council, notables(w)[1]) : inCouncil(w) && 'No seat in the council', x.brokers && `${tally(x.brokers, 'people')} who bring others to the vote`].filter(Boolean).join(' · ');
 /** What a group would like to see decreed, and what it would not. */
 export const wishes = (id, side, k = 4) => Object.entries(PURPOSES).filter(([, p]) => (p.wanted[id] ?? 0) * side >= LIKED).sort((a, b) => ((b[1].wanted[id] ?? 0) - (a[1].wanted[id] ?? 0)) * side || a[0].localeCompare(b[0])).slice(0, k).map(([p]) => p);
 function group(w, id) {
   const g = GROUPS[id], x = groupsOf(w).find(x => x.id === id); if (!g) return ''; if (!x) return `${head(ico(g.icon, 44), g.short, '')}<p>Nobody here speaks for them.</p>`;
-  return `${head(ico(g.icon, 44), g.short, weighs(x))}
+  return `${head(ico(g.icon, 44), g.short, weighs(w, x))}
     <div class="about-tie">${scale(x.feeling, -60, 60, feeling(x.feeling))}<p><b>Towards your house: ${feeling(x.feeling)}</b></p></div>
     ${lines([line('people', `<span>They listen to</span> ${tags(x.speak.slice(0, 3).map(p => personTag(w, p.id)))}`), line('uti', `<span>They would like</span> ${tags(wishes(id, 1).map(p => purposeTag(p, 'up')))}`), line('antiquo', `<span>They are against</span> ${tags(wishes(id, -1).map(p => purposeTag(p, 'down'))) || '<small>nothing in particular</small>'}`),
       x.near.length && line('clasp', `<span>Often of one mind with</span> ${tags(x.near.map(k => groupTag(k)))}`), x.far.length && line('council', `<span>Often against</span> ${tags(x.far.map(k => groupTag(k)))}`)])}<footer>${go('groups')}</footer>`;
@@ -105,7 +105,7 @@ function res(w, id) {
 // ── Good turns ──
 function turn(w, side) {
   const me = you(w), list = debtsOf(w, me).filter(o => side === 'owe' ? o.debtor === me : o.creditor === me);
-  return `${head(ico('clasp', 44), 'A good turn', side === 'owe' ? 'owed by you' : 'owed to you')}<p>${side === 'owe' ? 'Somebody has done something for you. When he brings something of his own before the council, you speak for it. Then you are quits.' : 'Somebody is in your debt. You can call it in once: for his voice in the council, or for the men he brings to a vote.'}</p>
+  return `${head(ico('clasp', 44), 'A good turn', side === 'owe' ? 'owed by you' : 'owed to you')}<p>${side === 'owe' ? `Somebody has done something for you. When he brings something of his own before ${e(assembled(w))}, you speak for it. Then you are quits.` : `Somebody is in your debt. You can call it in once: for his voice in ${e(assembled(w))}, or for the men he brings to a vote.`}</p>
     ${lines([side === 'owe' ? line('uti', '<span>Speak for him: you are quits, and your name gains</span>') : line('uti', '<span>His voice, once, when you ask for it</span>'), side === 'owe' ? line('antiquo', '<span>Say nothing, or speak against him: he remembers it, and tells others</span>') : line('clepsydra', '<span>It does not run out by itself</span>'), list.length ? line('people', tags(list.slice(0, 8).map(o => personTag(w, side === 'owe' ? o.creditor : o.debtor)))) : line('people', `<small>${side === 'owe' ? 'You owe nobody anything.' : 'Nobody owes you anything.'}</small>`)])}<footer>${go('faces')}</footer>`;
 }
 

@@ -12,7 +12,7 @@ import { eligible, nextPoll, prospects, runners, transitions, waitsForYou, yourC
 import { KNOWN, knownFor } from './renown.js';
 import { isYours, openCases, view } from './desk.js';
 import { offered } from './alone.js';
-import { powers, reasonsFor, rightsIn } from './reasons.js';
+import { clause, powers, reasonsFor, rightsIn } from './reasons.js';
 import { ageOf as ageInHouse, houseOf } from '../house.js';
 import { familyOf } from '../view.js';
 
@@ -134,7 +134,7 @@ export function paths(w) {
     acts: office.may && ours?.id !== you(w) ? [{ command: { type: 'polity.stand', office: office.id, person: you(w) }, label: 'Put your name down' }] : office.may && brokers[0] ? [{ command: { type: 'polity.canvass', person: brokers[0].id, office: office.id, how: 'greet' }, label: `Greet ${brokers[0].name}` }] : [], panel: 'government' });
   }
   const praise = reasonsFor(w, 'name').filter(r => r.n > 0)[0], blame = reasonsFor(w, 'name').filter(r => r.n < 0)[0];
-  out.push({ id: 'name', ref: 'bar:name', title: 'A better name', lines: [met(praise, `What raised it last: ${praise?.why}.`, 'Nothing you did has been talked about yet.'), ...(blame ? [met(false, '', `What lowered it last: ${blame.why}.`)] : []), { ok: null, text: 'Go and look before you settle a matter: an answer that only somebody on the spot can give is the one that is told afterwards.' }], acts: [], panel: 'desk' });
+  out.push({ id: 'name', ref: 'bar:name', title: 'A better name', lines: [met(praise, praise && `It rose when ${clause(praise.why)}.`, 'Nothing you did has been talked about yet.'), ...(blame ? [met(false, '', `It fell when ${clause(blame.why)}.`)] : []), { ok: null, text: 'Go and look before you settle a matter: an answer that only somebody on the spot can give is the one that is told afterwards.' }], acts: [], panel: 'desk' });
   if (brokers.length) out.push({ id: 'people', ref: 'bar:tie', title: 'People who bring others', lines: [...brokers.slice(0, 3).map(b => ({ ok: null, text: `${b.name} speaks for the ${b.speaksFor}.${b.hinge ? ' That group is undecided.' : ''}` })), met(owing.length, `${list([...new Set(owing.map(o => nameOf(w, o.debtor)))].slice(0, 3), 'and')} ${owing.length === 1 ? 'owes' : 'owe'} you a good turn.`, 'Nobody owes you anything. A matter settled in somebody’s favour changes that.')], acts: [], face: brokers[0].id, panel: 'faces' });
   if (body) out.push({ id: 'council', ref: `body:${body}`, title: `A seat ${among(w, body)}`, lines: [met(seat, 'You have one.', 'You have none.'), { ok: null, text: `${upper(COUNCIL[bodyDef(w, body).filledBy] ?? 'It chooses its own members.')} ${seat ? 'Whoever draws up the next list can leave you off it.' : 'Whoever draws up the list looks at friends first, and at offices held.'}` }], acts: [], panel: 'government' });
   const gift = ['water', 'feast', 'streets'].find(id => !proposalIssue(w, you(w), termsOf(w, id, 'family')));
@@ -156,7 +156,7 @@ export function steps(w) {
   if (first && first.due - w.day <= 6) add(95, 'due', `Answer “${view(w, first).title}”. After ${first.due - w.day <= 1 ? 'tomorrow' : `${tally(first.due - w.day, 'days')}`} it is settled without you.`, { panel: 'desk', label: 'Answer it' });
   if (g.auditDue !== null && g.auditDue - w.day <= 45) add(92, 'audit', `Your accounts are read ${ahead(g.auditDue - w.day)}. Look at them before others do.`, { panel: 'books', label: 'Accounts & stores' });
   const debt = debtsOf(w, you(w)).filter(o => o.debtor === you(w) && o.due !== null && o.due - w.day <= 60).sort((a, b) => a.due - b.due)[0];
-  if (debt) add(84, 'debt', `Keep your word to ${nameOf(w, debt.creditor)}: ${KINDS[debt.kind] ?? debt.kind}. There are ${tally(Math.max(0, debt.due - w.day), 'days')} left.`, { face: debt.creditor, label: nameOf(w, debt.creditor) });
+  const left = debt && Math.max(0, debt.due - w.day); if (debt) add(84, 'debt', `Keep your word to ${nameOf(w, debt.creditor)}: ${KINDS[debt.kind] ?? debt.kind}. There ${left === 1 ? 'is' : 'are'} ${tally(left, 'days')} left.`, { face: debt.creditor, label: nameOf(w, debt.creditor) });
   if (gap || hungry) { const way = ['store', 'purchase', 'stock'].map(id => ({ id, way: wayToPut(w, termsOf(w, id)) })).find(x => !x.way.issue); add(gap && gap.day - w.day > 120 ? 66 : 88, 'bread', gap ? `Your steward reckons that bread runs short in about ${tally(Math.max(1, gap.day - w.day), 'days')}. Whoever brings the answer is remembered for it.` : 'People are hungry now. Whoever brings the answer is remembered for it.', way ? offer(w, way.id, way.way) : { panel: 'books', label: 'Accounts & stores' }); }
   if (kind === 'beaten') {
     const by = g.beaten.by.map(id => personOf(w, id)).filter(Boolean)[0], last = g.polls.findLast(r => r.office === g.beaten.office), against = last?.names.filter(x => x.for === you(w) && x.side < 0 || x.for !== you(w) && x.side > 0).map(x => personOf(w, x.person)).find(x => x && inTown(w, x.id));

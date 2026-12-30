@@ -160,14 +160,14 @@ export const GENERATED_NEIGHBORS = Object.freeze(['Vicus Superior', 'Pagus Silva
 export const PLACE_COORDINATES = Object.freeze({
   Ostia: [12.288, 41.756], Roma: [12.483, 41.893], Tibur: [12.798, 41.963], Nomentum: [12.640, 42.033], Ficulea: [12.600, 41.990],
   Laurentum: [12.393, 41.679], Lavinium: [12.481, 41.664], Fregenae: [12.196, 41.855], Ficana: [12.345, 41.787],
-  Cosa: [11.285, 42.411], Rusellae: [11.165, 42.828], Vulci: [11.630, 42.419], Graviscae: [11.703, 42.212], 'Portus Cosanus': [11.290, 42.405], Telamon: [11.155, 42.555],
-  Fregellae: [13.517, 41.553], Aquinum: [13.716, 41.523], 'Fabrateria Vetus': [13.333, 41.567], Frusino: [13.350, 41.640], Sora: [13.613, 41.718],
+  Cosa: [11.285, 42.411], Rusellae: [11.165, 42.828], Vulci: [11.630, 42.419], Tarquinii: [11.791, 42.257], 'Portus Cosanus': [11.290, 42.405], Telamon: [11.155, 42.555],
+  Fregellae: [13.517, 41.553], Aquinum: [13.716, 41.523], Fabrateria: [13.333, 41.567], Frusino: [13.350, 41.640], Sora: [13.613, 41.718],
   Agyrium: [14.522, 37.656], Herbita: [14.390, 37.750], Henna: [14.279, 37.567], Catina: [15.087, 37.502], Syracuse: [15.287, 37.075],
   'Alba Fucens': [13.411, 42.080], Carsioli: [13.050, 42.100], Marruvium: [13.624, 42.004], Amiternum: [13.306, 42.401],
   Paestum: [15.005, 40.421], Velia: [15.155, 40.161], Volcei: [15.330, 40.640], Nuceria: [14.670, 40.745], Neapolis: [14.250, 40.840],
   Placentia: [9.698, 45.053], Cremona: [10.020, 45.135], Clastidium: [9.130, 45.000], Mutina: [10.925, 44.645], Ariminum: [12.568, 44.060],
   Brundisium: [17.943, 40.639], Tarentum: [17.240, 40.470], Uria: [17.660, 40.530], Lupiae: [18.170, 40.350], Apollonia: [19.430, 40.720],
-  Aquileia: [13.371, 45.770], Patavium: [11.876, 45.408], Ateste: [11.660, 45.227], Tergeste: [13.770, 45.650], Altinum: [12.400, 45.550],
+  Aquileia: [13.371, 45.770], Patavium: [11.876, 45.408], Opitergium: [12.494, 45.781], Tergeste: [13.770, 45.650], Altinum: [12.400, 45.550],
   Carteia: [-5.41, 36.18], Gades: [-6.29, 36.53], Malaca: [-4.42, 36.72], Corduba: [-4.78, 37.88], Tingis: [-5.80, 35.78],
   'Narbo Martius': [3.0, 43.18], Tolosa: [1.44, 43.6], Baeterrae: [3.22, 43.34], Ruscino: [2.94, 42.71],
   Corinth: [22.88, 37.91], Sicyon: [22.72, 37.98], Argos: [22.72, 37.63], Athens: [23.73, 37.98], Patrae: [21.73, 38.25],
@@ -181,7 +181,11 @@ export const PLACE_COORDINATES = Object.freeze({
   'Turris Libisonis': [8.396, 40.837], Carales: [9.11, 39.215], Olbia: [9.5, 40.923], Bosa: [8.498, 40.299], Tibula: [9.189, 41.241],
   Buthrotum: [20.021, 39.746], Phoenice: [20.059, 39.913], Corcyra: [19.907, 39.608], Ambracia: [20.985, 39.161],
   Aleria: [9.51, 42.102], Mariana: [9.496, 42.539], Venicium: [9.175, 42.237], Populonium: [10.49, 42.99],
+  Equestris: [6.24, 46.382], Eburodunum: [6.64, 46.783], Vesontio: [6.028, 47.237], Octodurus: [7.074, 46.101],
+  Muranum: [16.137, 39.843], Nerulum: [16.04, 39.95], Grumentum: [15.91, 40.285],
   Sinope: [35.15, 42.03], Amisus: [36.33, 41.29], Amastris: [32.38, 41.75], 'Heraclea Pontica': [31.42, 41.28], Amaseia: [35.83, 40.65],
+  // Neighbours that a town had in older campaigns: Graviscae was only founded in 181, Fabrateria was called Vetus after 124, and Ateste lies beyond Patavium.
+  Graviscae: [11.703, 42.212], 'Fabrateria Vetus': [13.333, 41.567], Ateste: [11.660, 45.227],
 });
 
 /** Comfort steps of a courtyard house: capacity and what lifts it to the next step. */

@@ -213,7 +213,8 @@
       "provincial-city",
       "rome",
       "founding",
-      "citizen-association"
+      "citizen-association",
+      "road-village"
      ]
     },
     "yearBCE": {
@@ -863,7 +864,8 @@
       "provincial-city",
       "rome",
       "founding",
-      "citizen-association"
+      "citizen-association",
+      "road-village"
      ]
     },
     "summary": {

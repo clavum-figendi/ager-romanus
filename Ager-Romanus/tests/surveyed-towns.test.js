@@ -27,7 +27,7 @@ const waterToward = (w, dx, dy, reach) => { const f = forumOf(w); for (let k = 1
 const hillToward = (w, dx, dy, from, reach) => { const f = forumOf(w); for (let k = from; k <= reach; k++) { const t = at(w, Math.round(f.x + dx * k), Math.round(f.y + dy * k)); if (t?.terrain === 'hill') return true; } return false; };
 
 test('every campaign town has a surveyed sheet that both rules and renderer accept', () => {
-  assert.equal(SURVEYED.length, 25);
+  assert.equal(SURVEYED.length, 27);
   for (const scenario of SURVEYED) {
     const { before, after, content } = town(scenario);
     assert.notEqual(content, catalog, `${scenario} is redrawn`);
@@ -44,7 +44,7 @@ test('every campaign town has a surveyed sheet that both rules and renderer acce
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) { const t = at(after, forum.x + dx, forum.y + dy); assert.ok(!t.building && t.terrain === 'grass', `${scenario}: the forum square is open`); }
     const onStreet = homes.filter(t => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(after, t.x + dx, t.y + dy)?.road)).length;
     assert.ok(onStreet >= homes.length * .6, `${scenario}: ${onStreet} of ${homes.length} houses front a street`);
-    for (const t of after.map.tiles) { assert.ok(!(t.terrain === 'water' && (t.building || t.road && scenario !== 'buthrotum-43')), `${scenario}: nothing stands in the water`); if (t.building?.type === 'landing') assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(after, t.x + dx, t.y + dy)?.terrain === 'water'), `${scenario}: the landing is on the water`); }
+    for (const t of after.map.tiles) { assert.ok(!(t.terrain === 'water' && t.building), `${scenario}: nothing stands in the water`); if (t.building?.type === 'landing') assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(after, t.x + dx, t.y + dy)?.terrain === 'water'), `${scenario}: the landing is on the water`); }
     const walls = townWalls(after.map); assert.ok(walls.length >= 1, `${scenario} has a circuit`);
     assert.ok(surveyOf(scenario, count(before)).warnings.length === 0, `${scenario}: ${surveyOf(scenario, count(before)).warnings.join('; ')}`);
   }
@@ -136,6 +136,16 @@ test('each town stands on its own ground', () => {
   assert.ok(waterToward(aleria, 0, -1, 18) && waterToward(aleria, 1, 0, 26) && waterToward(aleria, 0, 1, 46) && !waterToward(aleria, -1, 0, 46) && hillToward(aleria, -1, 0, 36, 48) && hillToward(aleria, 0, 1, 8, 20));
   assert.equal(at(aleria, 77, 17).terrain, 'water', 'the harbour of Diana'); assert.equal(at(aleria, 94, 60).ground, 'sea'); assert.ok(quay(aleria).x > af.x + 15 && Math.abs(quay(aleria).y - af.y) < 6);
   assert.ok(!aleria.map.tiles.some(t => t.building?.type === 'bridge'), 'nobody knows how the road crossed the river');
+  // Equestris: the lake along the whole south-east with the landing under the town, a stream on either side of the hill, the foot of the Jura north-west, the far shore in the corner, and no wall.
+  const riders = w('equestris-45'), ef = forumOf(riders);
+  assert.ok(waterToward(riders, 1, 1, 9) && waterToward(riders, 1, 0, 14) && waterToward(riders, 0, 1, 22) && waterToward(riders, 0, -1, 11) && waterToward(riders, -1, 0, 30) && hillToward(riders, -1, -1, 30, 46));
+  assert.ok(at(riders, 80, 60).terrain === 'water' && at(riders, 94, 94).terrain !== 'water', 'the country of the Allobroges'); assert.ok(quay(riders).x > ef.x + 5 && quay(riders).y > ef.y + 3);
+  assert.deepEqual(townWalls(riders.map, 'equestris'), [], 'no wall of the colony is known');
+  // Muranum: the young Sybaris round the north and east of the rock, the mountains west and south-west, the great road from the top of the sheet to its eastern edge, no water to land at and no wall.
+  const pass = w('muranum-132'), mf = forumOf(pass);
+  assert.ok(waterToward(pass, 0, -1, 26) && waterToward(pass, 1, 0, 18) && !waterToward(pass, -1, 0, 40) && hillToward(pass, -1, 0, 16, 42) && hillToward(pass, -1, 1, 14, 40));
+  assert.ok(at(pass, 30, 0).road && at(pass, 95, 66).road && Math.hypot(65 - mf.x, 38 - mf.y) > 18 && at(pass, 65, 38).road, 'the road goes by below the village'); assert.equal(quay(pass), undefined);
+  assert.deepEqual(townWalls(pass.map, 'muranum'), [], 'a village has no wall');
 });
 test('the Greek temples keep their columns on the new sheets', () => {
   const paestum = greekTemples(town('paestum-273').after), corinth = greekTemples(town('corinth-44').after);

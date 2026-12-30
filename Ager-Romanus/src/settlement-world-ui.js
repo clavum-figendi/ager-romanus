@@ -3,19 +3,18 @@
 import { tally } from './number-words.js';
 import { shut } from './ask-instead.js';
 import { ahead } from './civil-calendar.js';
+import { upper } from './kernel.js';
 import {watchPanel} from './civic-ui.js';
-import {responseStrength} from './settlement-world.js';
 import { menAgainst } from './battle.js';
 import { ico } from './icons.js';
-import { defenceOf, strictInformation, LIVESTOCK_CAPS, MULE_PRICE, MAX_MULES, PESTILENCES } from './settlement-world.js';
+import { defenceOf, responseStrength, sightingOf, strictInformation, LIVESTOCK_CAPS, MULE_PRICE, MAX_MULES, PESTILENCES } from './settlement-world.js';
 
 import { escapeHTML as esc, supplyBar as bar } from './view.js';
-import { townOf } from './towns.js';
 import { warName } from './polity/voice.js';
-import { EMPORIA } from './realm.js';
+import { EMPORIA, peopleDef } from './realm.js';
 import { institutionalProfile } from './republican-governance.js';
 import { fold } from './polity-ui-kit.js';
-const KIND = { brigands: 'Brigands', pirates: 'Pirates', foragers: 'Enemy foragers', raiders: 'A war band' };
+const KIND = { brigands: 'Brigands', pirates: 'Pirates', foragers: 'Enemy foragers' };
 
 /**
  * What travellers and traders are saying today, read from the state of the world: raiders on a road, a neighbour's mood,
@@ -24,13 +23,13 @@ const KIND = { brigands: 'Brigands', pirates: 'Pirates', foragers: 'Enemy forage
 function newsOfTheRoads(w){
  const world=w.settlement?.world,realm=w.settlement?.realm;if(!world)return '';
  const year=w.startYearBCE-Math.floor(w.day/360),lines=[],say=(icon,text)=>lines.push(`<li>${ico(icon,18)}<span>${esc(text)}</span></li>`),open=i=>w.routes.some(r=>r.from===i&&r.open&&r.closedUntil<=w.day);
- for(const t of world.threats)say('tower',`${t.from==='sea'?'Fishermen report':`Carters from ${w.neighbors[t.from].name} report`} ${t.kind==='pirates'?'pirate ships':t.kind==='raiders'?'a war band':t.kind==='brigands'?'an armed band':'enemy foragers'}, some ${t.strength} strong, perhaps ${tally(Math.max(0,t.arrives-w.day), 'days')} off.`);
+ for(const t of world.threats)say('tower',`${t.from==='sea'?'Fishermen report':`Carters from ${w.neighbors[t.from].name} report`} ${sightingOf(w,t)}, some ${t.strength} strong, perhaps ${tally(Math.max(0,t.arrives-w.day), 'days')} off.`);
  if(!world.threats.length)say('road','The roads are quiet: no band is reported within a month’s march.');
  for(const r of world.relations){const name=w.neighbors[r.neighbor].name;
   if(!open(r.neighbor))say('road',`No one has come in from ${name} lately; the road there is closed or unsafe.`);
   else if(r.resentment>=50)say('warning',`At ${name} they speak ill of this town. Brigands find shelter where a town is resented.`);
   else if(r.trust>=60)say('council',`${name} counts this town a friend, and would send men if raiders came.`);}
- for(const [i,p] of (realm?.peoples??[]).entries()){const d=townOf(w.options.scenario)?.peoples?.[i];if(d&&p.stance==='hostile')say('peoples',`The ${d.name} are hostile, and traders put their strength at about ${Math.round(p.strength/5)*5}.`);}
+ for(const [i,p] of (realm?.peoples??[]).entries())if(p.stance==='hostile')say('peoples',`The ${peopleDef(w,i).name} are hostile, and traders put their strength at about ${Math.round(p.strength/5)*5}.`);
  if(w.living?.war)say('military',w.constitution?`Rome is at war: ${warName(w)}. Armies take what they need, and those who live off the land follow them.`:`Rome is at war (${w.living.war}). Armies requisition and their foragers follow.`);
  // A port shut for a war is this year's news; one shut for a generation lies ruined, and its own card says so.
  const shut=EMPORIA.filter(x=>x.closed.some(([from,to])=>year<=from&&year>=to&&from-to<=10)).map(x=>x.name);
@@ -43,7 +42,7 @@ export const shown = (w, v, step) => strictInformation(w) ? `≈${(Math.round(v 
 /** Who is on the way to the town, as the scouts tell it, or that nobody is. */
 function threatNotice(w) {
   const strict = strictInformation(w), t = w.settlement.world.threats[0], ours = t => menAgainst(w, t).reduce((n, [, men]) => n + men, 0);
-  return t ? `<div class="world-threat">${ico('warning', 22)}<div><strong>${KIND[t.kind]} ${t.from === 'sea' ? 'at sea' : `on the road from ${esc(w.neighbors[t.from].name)}`}</strong>
+  return t ? `<div class="world-threat">${ico('warning', 22)}<div><strong>${t.kind === 'raiders' ? esc(upper(sightingOf(w, t))) : KIND[t.kind]} ${t.from === 'sea' ? 'at sea' : `on the road from ${esc(w.neighbors[t.from].name)}`}</strong>
      <small>${strict ? 'Strength unknown' : `About ${t.strength} strong`} · ${w.peers ? `${ours(t)} of ours would meet them` : `our defence ${responseStrength(w,t)}`} · expected ${ahead(t.arrives - w.day)} · ${t.prepared === 'muster' ? 'militia mustered' : t.prepared === 'tribute' ? 'paid off' : t.prepared === 'shelter' ? 'country brought inside' : 'no preparations'}</small></div></div>`
     : `<p>${ico('check', 18)}No raiders reported. Towers and barracks strengthen the town’s defence (now ${w.peers ? `${tally(ours(), 'men')}` : defenceOf(w)} before mustering).</p>`;
 }

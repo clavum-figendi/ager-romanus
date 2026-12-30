@@ -8,7 +8,8 @@ import {hearingPanel} from './civic-ui.js';
 import { mandates, pledgePanel, pledgeStatus } from './mandates.js';
 import { ico } from './icons.js';
 import { foodSummary, escapeHTML as e, outOfOffice, passedOver } from './view.js';
-import { LESSONS, lessonOf, nextLesson, goalStatus, campaignGoals, standing } from './lessons.js';
+import { LESSONS, lessonOf, nextLesson, goalStatus, campaignGoals, closingDay, standing } from './lessons.js';
+import { daysPlayed } from './towns.js';
 import { sceneArtURL } from './city-sprites.js';
 import { AIMS } from './signs.js';
 import { aimBar, helpTag } from './about.js';
@@ -43,7 +44,7 @@ const closing = id => ['fed','reserve','coin'].includes(id);
 // granary on that day. Never invent a closing balance from later play.
 export function closeTerm(w, record) {
   const plan = campaignGoals(w);
-  if (!plan || w.day !== plan.years * 360 || record.closing) return false;
+  if (w.day !== closingDay(w) || record.closing) return false;
   const fed = foodSummary(w), coins = w.treasury, score = standing(w).score;
   const verdict = w.promise ? pledgeStatus(w, w.promise.pledge) : null;
   const title = coins <= 0 ? 'Empty coffers' : fed < 80 ? 'Hungry streets' :
@@ -70,7 +71,7 @@ export function goalsFor(w, ui, progress) {
   if (lesson) return { kind: 'lesson', lesson, goals: goalStatus(w, lesson.goals, ui).map(g => ({ ...g, state: g.met ? 'done' : 'open' })) };
   const plan = campaignGoals(w);
   if (!plan) return null;
-  const record = progress.campaigns[campaignKey(w)] ?? {}, deadline = plan.years * 360;
+  const record = progress.campaigns[campaignKey(w)] ?? {}, deadline = closingDay(w);
   const goals = goalStatus(w, plan.goals, ui).map(goal => {
     const now = goal.met ? null : goal.now?.(w), g = now == null ? goal : { ...goal, text: `${goal.text} · now ${now.toLocaleString('en')}${goal.goal ? ` of ${goal.goal.toLocaleString('en')}` : ''}` };
     if (!closing(g.id)) return {...g, state:record[g.id] !== undefined ? 'done' : g.met && w.day <= deadline ? 'met' : w.day > deadline ? 'missed' : 'open'};
@@ -79,7 +80,7 @@ export function goalsFor(w, ui, progress) {
     if (w.day === deadline) return {...g, state:g.met ? 'done' : 'missed'};
     return {...g, state:'unknown', text:g.text + ' · Closing balance not recorded'};
   });
-  return {kind:'campaign', deadline, goals};
+  return {kind:'campaign', years:plan.years, deadline, goals};
 }
 
 /** Compact card on the map: the lesson checklist, or the term's goals and standing. */
@@ -118,7 +119,7 @@ export function goalsPanel(w, ui, progress) {
     head = `<div class="lesson-brief">${painting ? `<img class="lesson-painting" src="${painting}" alt="">` : ''}${set.lesson.briefing.map(p => `<p>${e(p)}</p>`).join('')}</div><h3>Goals</h3>${checklist(set.goals)}
      ${set.goals.every(g => g.state === 'done') ? `<p class="lesson-done">${ico('laurel', 22)}${e(set.lesson.success)}</p><div class="button-row">${next ? `<button class="cta" data-action="lesson" data-lesson="${next.id}">Lesson ${LESSONS.indexOf(next) + 1}: ${e(next.title)}</button>` : `<button class="cta" data-action="menu">Choose a real town</button>`}</div>` : set.goals.some(g => g.state === 'done') ? '' : '<div class="button-row"><button class="cta" data-action="close">Begin</button></div>'}`;
   } else if (set) {
-    const year = Math.floor(w.day / 360), years = set.deadline / 360;
+    const { years } = set, year = Math.floor(daysPlayed(w) / 360);
     const introduction = w.day >= set.deadline
       ? `<p class="intro">The ${years}-year campaign is complete. You can keep governing after closing day. Your closing balance stays fixed as the town changes.</p>
          ${ui.shared ? '' : `<div class="button-row"><button class="primary" data-action="continue-town">Continue playing</button>
