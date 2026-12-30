@@ -186,7 +186,8 @@ import { shopAt } from './polity/shops.js';
 import { comfortCells, COMFORT_LEGEND, houseComfort, eraNote, tradesPanel, groundFacts, drainButton, groundCells, GROUND_LEGEND } from './settlement-ui.js';
 import { panelHero, yearReport } from './panel-visuals.js';
 import { titleMapSVG, PLACES, PITCH, placeOf } from './title-map.js';
-import { TOWNS, openingTerms } from './towns.js';
+import { TOWNS, openingTerms, peoplesOf } from './towns.js';
+import { dressOf } from './gate-scenes.js';
 import { bindGallery, showTowns } from './town-gallery.js';
 import { browseYears, openings, openingPicture } from './openings-ui.js';
 import { EMPORIA } from './realm.js';
@@ -937,7 +938,8 @@ const SCENES = [
   [/^(Regional agreement|An agreement with|Alliance with|The .* submit|Truce with|Peace with|Trade with the|Gifts for the|Parley with)|border fair/i, 'border-fair', 'border-fair'],
   [/^(A gift for|.* speaks for the town|The senate)/i, 'curia', 'senate-answer'],
   [/harvest/i, 'tenant-harvest', 'tenant-harvest'],
-  [/^The .* at market$/, 'border-fair', 'border-fair'],
+  // The painting of the fair has a man of the north in it. For the visit of any other people the common one of the market serves.
+  [{ test: title => peoplesOf(world.options).some(d => title === `The ${d.name} at market` && dressOf(d) === 'gallic') }, 'border-fair', 'border-fair'],
   [/market|caravan|cargo|voyage/i, 'market-day', 'market-day'],
   [/^An errand comes to nothing/, null],
 ];

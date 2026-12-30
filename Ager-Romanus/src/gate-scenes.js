@@ -22,7 +22,8 @@ function wayTo(w, i) {
 }
 const goods = (w, c) => c.sells ? `${c.quantity} ${(w.content.commodities?.[c.good]?.name ?? c.good).toLowerCase()} for ${c.ask} coins` : `${c.ask} coins for ${c.quantity} grain`;
 /** The dress of the border peoples, as near as the street has it. */
-const DRESS = { ligurian: 'gallic', sardinian: 'italic', corsican: 'italic', '': 'gallic' }, dressOf = def => { const culture = cultureOf(def); return DRESS[culture] ?? culture; };
+const DRESS = { ligurian: 'gallic', sardinian: 'italic', corsican: 'italic', '': 'gallic' };
+export const dressOf = def => { const culture = cultureOf(def); return DRESS[culture] ?? culture; };
 export function gateScenes(w) {
   const out = [], add = (scene, where, from, until, title, text, more = {}) => out.push({ scene, where, from, until, title, text, ...more });
   // Those from across the border who have come to market of their own accord.
