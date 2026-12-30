@@ -35,8 +35,8 @@ const MARGIN = .12, WIDE = 1536, BROAD = 2.6;
 const UNTOUCHED = 2;
 /** Dots of the kept picture between two corners of the net it is laid out on. */
 const MESH = 8;
-/** How far a view may swing round its middle, in radians, before the town is drawn anew for it, and before the kept one is of no use. */
-const SWUNG = .2, SPUN = .65;
+/** How far a view may swing round its middle, in radians, before the town is drawn anew for it, and before the kept one is of no use; and how many times too large its dots may stand there. */
+const SWUNG = .2, SPUN = .65, TILES = 5;
 /** Depths from here on are open sky. */
 const SKY = .999995;
 
@@ -688,8 +688,8 @@ export function createAir(renderer) {
         return { stats: moving(host, camera, live, w, h, true), kind: 'picture', shown: true, taken: true, owed: !resting };
       }
       const swing = valid ? swung(kept.camera, camera) : Infinity, { covered, scale } = valid && !same ? serves(camera, focus) : { covered: 1, scale: 1 };
-      // The kept picture is of no use to a view swung far round, or gone somewhere else: that one is drawn at once, coarsely, until it comes to rest.
-      const useless = !valid || kept.afoot || swing > SPUN || covered < .3, turning = useless && !resting && paced;
+      // The kept picture is of no use to a view swung far round, gone somewhere else, or come so near at one leap that its dots would stand there as tiles: that one is drawn at once, coarsely, until it comes to rest.
+      const useless = !valid || kept.afoot || swing > SPUN || covered < .3 || scale > TILES, turning = useless && !resting && paced;
       // Whether the town must be drawn again: it has changed, or this view of it is a poor one and at rest, or a very poor one.
       const stale = change === 2 || useless || !same && (resting || covered < .8 || scale > 1.7 || scale < .45 || swing > SWUNG) || late;
       if (wideReady && swung(broad.camera, camera) > SPUN) wideReady = false;

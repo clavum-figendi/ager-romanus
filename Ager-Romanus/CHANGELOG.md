@@ -21,6 +21,7 @@
 * **The sea is the sea again.** On many phones the brown bed of the sea was drawn over the water as soon as one looked from high up, so that land and sea seemed to have changed places. On others the plan had white water and bare land.
 * When a phone had taken the graphics chip from the page, because another app came to the front or the screen was locked, town and country stayed dark afterwards. Now everything is painted again. If the chip does not come back, the page says so and offers to load itself again.
 * Browsers that darken every page leave this one as it is.
+* After a leap from the country down to a house the far picture no longer stands there in tiles until the near one is ready.
 
 **Pictures and sounds**
 
