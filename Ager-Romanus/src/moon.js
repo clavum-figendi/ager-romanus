@@ -15,6 +15,9 @@
 // the civil year itself often stood weeks or months from the seasons (civil-calendar.js follows that drift).
 // The moon here is therefore reckoned from the sun's year, like the fields, and not from the date the
 // pontiffs gave the day: on the Ides of a campaign the moon may be new.
+import { campaignDay } from './day-count.js';
+export { julianDay } from './day-count.js';
+
 const RAD = Math.PI / 180;
 const turn = degrees => ((degrees % 360) + 360) % 360;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -24,16 +27,8 @@ export const SYNODIC_MONTH = 29.530588861;
 /** The obliquity the game's sun uses (roman-day.js); the moon is placed in the same sky. */
 const OBLIQUITY = 23.44 * RAD;
 
-/** The Julian Day of a date of the proleptic Julian calendar. Years are astronomical: 1 BCE is 0, 240 BCE is -239. */
-export function julianDay(year, month, day) {
-  const y = month > 2 ? year : year - 1, m = month > 2 ? month : month + 12;
-  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day - 1524.5;
-}
-/** The Julian Day of a campaign day at nightfall: 1 March of the game year plus the share of the solar year gone by. */
-export function campaignJulianDay(world) {
-  const day = Number(world?.day) || 0, years = Math.floor(day / 360), bce = (Number(world?.startYearBCE) || 240) - years;
-  return julianDay(1 - bce, 3, 1) + (day - years * 360) * 365.25 / 360 + .75;
-}
+/** The Julian Day of a campaign day at nightfall. */
+export const campaignJulianDay = world => campaignDay(Number(world?.day) || 0, Number(world?.startYearBCE) || 240);
 /** Terrestrial time less universal time, in days, for a year long before telescopes (Morrison and Stephenson 2004). */
 const deltaT = jd => { const u = ((jd - 2451545) / 365.25 + 2000 - 1820) / 100; return (-20 + 32 * u * u) / 86400; };
 

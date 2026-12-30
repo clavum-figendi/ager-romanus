@@ -5,7 +5,8 @@ import { tally } from '../number-words.js';
 import { charterOf } from '../founding.js';
 import { roll, upper } from '../kernel.js';
 import { YEAR, fit, inTown, personOf, you } from './state.js';
-import { TRAITS, localName } from './people.js';
+import { latinName, tongueName, tongueOf } from '../onomastics.js';
+import { TRAITS } from './people.js';
 import { seen } from './renown.js';
 
 export const NEEDS = Object.freeze({
@@ -15,22 +16,14 @@ export const NEEDS = Object.freeze({
   judge: { name: 'a judge from outside', text: 'Two of their families have not spoken for a year, and no one there is thought fair.', grain: 0, coins: 10 },
   pasture: { name: 'your hill pasture in August', text: 'Their springs dry up before yours.', grain: 0, coins: 25 },
 });
-/** Whose names people bear there. A place without an entry is Latin or Roman. */
-const SPEECH = Object.freeze({ greek: ['Massalia', 'Emporiae', 'Velia', 'Neapolis', 'Cumae', 'Tarentum', 'Apollonia', 'Sicyon', 'Argos', 'Athens', 'Patrae', 'Amisus', 'Amastris', 'Heraclea Pontica', 'Amaseia', 'Herbita', 'Henna', 'Catina', 'Syracuse'], etruscan: ['Rusellae', 'Vulci', 'Graviscae', 'Telamon'], oscan: ['Aquinum', 'Fabrateria Vetus', 'Frusino', 'Marruvium', 'Amiternum', 'Volcei', 'Nuceria', 'Capua', 'Uria', 'Lupiae'], gallic: ['Clastidium', 'Mutina', 'Tolosa', 'Baeterrae', 'Ruscino', 'Vienna', 'Matisco', 'Genava', 'Bibracte'], venetic: ['Patavium', 'Ateste', 'Tergeste', 'Altinum'], iberian: ['Ilerda', 'Hibera', 'Pollentia', 'Bocchoris', 'Corduba', 'Tarraco'], punic: ['Gades', 'Malaca', 'Tingis', 'Ebusus', 'Utica', 'Tunes', 'Hippo Diarrhytus', 'Clupea'] });
-const TONGUE = new Map(Object.entries(SPEECH).flatMap(([k, list]) => list.map(n => [n, k])));
-/** First names and family names, or single names, as inscriptions of each people give them. */
-const NAMES = Object.freeze({
-  etruscan: [['Larth', 'Arnth', 'Vel', 'Avle', 'Laris', 'Sethre', 'Ramsa'], ['Vipina', 'Velcha', 'Tite', 'Seianti', 'Ane', 'Camna', 'Spurinna']], oscan: [['Pakis', 'Statis', 'Trebis', 'Numis', 'Maras', 'Upfals', 'Vibis'], ['Kluvatiis', 'Magiis', 'Blaisiis', 'Herenniis', 'Viriis', 'Sadiris']],
-  greek: [['Dion', 'Philinos', 'Nikon', 'Sosias', 'Archias', 'Damon', 'Herakleides', 'Apollonios', 'Menon', 'Zopyros', 'Kallias', 'Lysis', 'Philon', 'Timon', 'Xenokles', 'Aristippos']], punic: [['Hanno', 'Bodmelqart', 'Himilco', 'Abdeshmun', 'Gisco', 'Mago', 'Bomilcar', 'Azrubaal', 'Abdmelqart', 'Bostar']],
-  gallic: [['Togirix', 'Litugenos', 'Segomaros', 'Bitutos', 'Andecamulos', 'Cingetorix', 'Dannotalos', 'Lugurix', 'Matugenos', 'Vindillos']], venetic: [['Voltiomnos', 'Kants', 'Enno', 'Lessa', 'Vants', 'Moldo', 'Fougon', 'Ostios', 'Voltigenes', 'Lemetor']], iberian: [['Bilosti', 'Edekon', 'Baisebilos', 'Adimels', 'Sosimilos', 'Beles', 'Turinnus', 'Arranes', 'Balciadin', 'Umargibas']],
-});
 /** Two neighbours never have the same man, and nobody is his own rival (`not`). */
-function name(w, i, salt, not = '') {
-  const list = NAMES[TONGUE.get(w.neighbors[i].name) ?? charterOf(w.options)?.tongue]; if (!list) return localName(w, 'latin', `leader-${i}-${salt}`);
-  const at = roll(w, `leader-name-${salt}`, 0, 97) + i * 2 + (String(salt).startsWith('b') ? 1 : 0); const called = n => list.map((x, k) => x[(n * (k ? 5 : 1)) % x.length]).join(' '), first = called(at); return first === not ? called(at + 1) : first;
+function name(w, i, salt, not = []) {
+  const town = w.neighbors[i].name, tongue = tongueOf(town) ?? charterOf(w.options)?.tongue, year = w.startYearBCE - Math.floor(w.day / YEAR);
+  for (let t = 0; ; t++) { const draw = (k, n) => roll(w, `leader-${town}-${k}-${salt}-${t}`, i, n), called = tongue ? tongueName(tongue, '', draw) : latinName('', year, draw); if (!not.includes(called) || t > 40) return called; }
 }
 export function seedNeighbours(w) {
-  return w.neighbors.map((n, i) => ({ leader: name(w, i, 0), rival: name(w, i, 'b0', name(w, i, 0)), nature: TRAITS[roll(w, 'leader-nature', i, TRAITS.length)], hold: 45 + roll(w, 'leader-hold', i, 40), friend: roll(w, 'leader-friend', i, 2) === 0, need: Object.keys(NEEDS)[roll(w, 'leader-need', i, 5)], since: 0, known: -YEAR, owed: null, kept: 0, broken: 0 }));
+  const taken = [], fresh = (i, salt) => { taken.push(name(w, i, salt, taken)); return taken.at(-1); };
+  return w.neighbors.map((n, i) => ({ leader: fresh(i, 0), rival: fresh(i, 'b0'), nature: TRAITS[roll(w, 'leader-nature', i, TRAITS.length)], hold: 45 + roll(w, 'leader-hold', i, 40), friend: roll(w, 'leader-friend', i, 2) === 0, need: Object.keys(NEEDS)[roll(w, 'leader-need', i, 5)], since: 0, known: -YEAR, owed: null, kept: 0, broken: 0 }));
 }
 const trustOf = (w, i) => w.neighbors[i].trust;
 export function warmTo(w, i, n) { const a = w.neighbors[i], b = w.settlement.world.relations[i]; a.trust = fit(a.trust + n, 0, 100); if (b) b.trust = fit(b.trust + n, 0, 100); }
@@ -42,7 +35,7 @@ export function neighboursMonth(w, ctx) {
     if (w.day % 90 === 0) { warmTo(w, i, l.friend ? 1 : -1); l.hold = fit(l.hold + roll(w, 'leader-drift', w.day + i, 21) - 11 + (l.kept - l.broken), 5, 95); }
     if (l.owed && w.day > l.owed.due) { l.owed = null; l.broken = Math.min(9, l.broken + 1); warmTo(w, i, -16); l.hold = fit(l.hold - (l.friend ? 15 : -5), 5, 95); const p = personOf(w, you(w)); p.standing = fit(p.standing - 3, 0, 100); ctx.report('region', `Your word at ${w.neighbors[i].name}`, `${l.leader} had told his people what you promised. The day has passed, and he has had to stand there.`, 'significant'); }
     if (l.hold < 25 && w.day - l.since > YEAR) {
-      const old = l.leader; Object.assign(l, { leader: l.rival, rival: name(w, i, `b${w.day}`, l.rival), nature: TRAITS[roll(w, 'leader-nature', w.day + i, TRAITS.length)], friend: !l.friend, hold: 50 + roll(w, 'leader-hold', w.day + i, 25), since: w.day, known: Math.min(l.known, w.day - YEAR), owed: null });
+      const old = l.leader; Object.assign(l, { leader: l.rival, rival: name(w, i, `b${w.day}`, w.constitution.leaders.flatMap(x => [x.leader, x.rival])), nature: TRAITS[roll(w, 'leader-nature', w.day + i, TRAITS.length)], friend: !l.friend, hold: 50 + roll(w, 'leader-hold', w.day + i, 25), since: w.day, known: Math.min(l.known, w.day - YEAR), owed: null });
       ctx.report('region', `A new man at ${w.neighbors[i].name}`, `${old} no longer speaks for the town. ${l.leader} does, and he won it by saying the opposite.`, 'significant');
     }
     if (w.day % YEAR === 30 && !l.owed) l.need = Object.keys(NEEDS)[roll(w, 'leader-need', w.day + i, 5)];

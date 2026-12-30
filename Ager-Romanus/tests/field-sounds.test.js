@@ -52,7 +52,7 @@ test('rural sounds follow visible holdings, season, sheep and work without chang
  assert.ok(clips().some(s=>s.clip==='flock'));assert.ok(clips().some(s=>s.clip==='footfall'));
  assert.ok(!clips().some(s=>s.clip==='hearth'));assert.equal(JSON.stringify(model),before);
  estate.grazing[0].species='cattle';estate.labor=0;model.region.season='Spring';
- assert.deepEqual(clips().map(s=>s.clip),['songbirds']);
+ assert.deepEqual(clips().map(s=>s.clip),['songbirds','cattle'],'cattle low, and are no flock');
  estate.x=-18;assert.deepEqual(clips(),[]);
  estate.x=0;estate.grazing=[{species:'sheep',count:0}];model.region.season='Winter';
  assert.deepEqual(clips().map(s=>s.clip),['leaves']);

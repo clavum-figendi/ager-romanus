@@ -8,7 +8,10 @@ import { notYours, holdersOf, recordOf, you } from './polity/state.js';
 import { COIN } from './measures.js';
 import { changeGroupWealth } from './society.js';
 import { consumeCommodity } from './logistics.js';
+import { keyedRandom } from './kernel.js';
 import { appointed, latest } from './civic-year.js';
+import { greekCity } from './house.js';
+import { TURNS, playOf, playable, turnOf } from './repertoire.js';
 
 export const GAMES_ORDER = 'games.open', PALM_ORDER = 'games.close';
 /** What the charter asks of him, and the most the town may add. */
@@ -47,13 +50,20 @@ export function gamesDuty(w) {
   const office = seat(w), last = lastGames(w);
   return { due: office.nextElection - DUE, given: !!last && last.day >= office.termStart };
 }
+const yearOf = w => w.startYearBCE - Math.floor(w.day / 360);
+/** What the players can give here this year, the newest first. */
+export const playsFor = (w, show) => playable(show, yearOf(w), greekCity(w));
+/** The play last given and how the afternoon went, `{ day, play, turn }`, or null: orders from before there was a choice name no play. */
+export function lastPlay(w) { const e = lastGames(w), play = e && playOf(e.command.play); return play ? { day: e.day, play, turn: turnOf(w.seed, e.day, play.id) } : null; }
+/** Whom a line was aimed at: somebody who sits in the council, and not you. */
+export function aimedAt(w, day) { const men = (w.people ?? []).filter(p => p.roles.includes('council') && p.sex === 'm' && p.id !== you(w)); return men.length ? men[keyedRandom(w.seed, 'aimed-at', day) % men.length].name : 'one of the councillors'; }
 export function gamesQuote(w, c) {
   const show = SHOWS[c.show], own = show.purses[c.purse], grant = c.grant ? GRANT : 0;
   const [people, council, gods] = show.effect[c.purse];
   return { show, own, grant, timber: show.timber, grain: c.bread ? BREAD : 0, people: people + (c.bread ? 2 : 0), council, gods };
 }
 export const gamesSyntax = c => c.type === GAMES_ORDER
-  ? Object.keys(c).length === 5 && typeof c.show === 'string' && Object.hasOwn(SHOWS, c.show) && Number.isInteger(c.purse) && c.purse >= 0 && c.purse <= 2 && typeof c.grant === 'boolean' && typeof c.bread === 'boolean'
+  ? Object.keys(c).length === (Object.hasOwn(c, 'play') ? 6 : 5) && typeof c.show === 'string' && Object.hasOwn(SHOWS, c.show) && (!Object.hasOwn(c, 'play') || playOf(c.play)?.kind === c.show) && Number.isInteger(c.purse) && c.purse >= 0 && c.purse <= 2 && typeof c.grant === 'boolean' && typeof c.bread === 'boolean'
   : Object.keys(c).length === 2 && Number.isInteger(c.place) && c.place >= 0 && c.place <= 4;
 
 export function gamesIssue(w, c) {
@@ -61,7 +71,8 @@ export function gamesIssue(w, c) {
   if (!w.authority.spend || !w.authority.ritual) return notYours(w, 'rites') ?? 'Only the sitting magistrate gives the games.';
   const q = gamesQuote(w, c), last = lastGames(w), wait = last ? last.day + GAMES_EVERY - w.day : 0;
   // Cicero, Brutus 72: Livius Andronicus, in the consulship of 240.
-  if (w.startYearBCE - Math.floor(w.day / 360) > (q.show.since ?? 999)) return `Nobody has yet put a play in Latin on a stage. The first is remembered in ${q.show.since} BCE.`;
+  if (yearOf(w) > (q.show.since ?? 999)) return `Nobody has yet put a play in Latin on a stage. The first is remembered in ${q.show.since} BCE.`;
+  if (c.play && !playsFor(w, c.show).some(p => p.id === c.play)) return 'The players do not have that play.';
   if (wait > 0) return `The town has just had its games. Wait ${wait} days.`;
   if (gamesPurse(w).wealth < q.own) return 'Your family purse cannot carry it.';
   if (w.treasury < q.grant) return 'The treasury cannot add its share.';
@@ -88,10 +99,11 @@ export function holdGames(w, c, ctx, release) {
   consumeCommodity(w, 'timber', q.timber);
   if (q.grain) release(w, q.grain, 'festivals');
   favour(w, q.people, q.council, q.gods);
+  const play = playOf(c.play), turn = play && TURNS[turnOf(w.seed, w.day, play.id)]; if (play) favour(w, ...turn[2]);
   for (const n of w.neighbors) n.trust = Math.min(100, n.trust + 2);
   ctx.refresh();
   ctx.report('religion', q.show.name + ' for Jupiter, Juno and Minerva',
-    `You paid ${q.own} coins from your own purse${q.grant ? ` and the town ${q.grant}` : ''}.${q.grain ? ' Bread went round the benches.' : ''} Visitors came in from the neighbouring towns.`, 'significant');
+    `You paid ${q.own} coins from your own purse${q.grant ? ` and the town ${q.grant}` : ''}.${q.grain ? ' Bread went round the benches.' : ''} Visitors came in from the neighbouring towns.${play ? ` The players gave ${play.english}, by ${play.author}. ${turn[1].replace('{who}', aimedAt(w, w.day))}` : ''}`, 'significant');
 }
 /** Once a term, ten days before the poll: a magistrate who has given nothing answers for it. */
 export function gamesDay(w, ctx) {

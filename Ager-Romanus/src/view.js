@@ -1,7 +1,7 @@
 import { economy } from './economy-engine.js';
 import { agree } from './number-words.js';
 import {appointed,appraisal} from './civic-year.js';
-import { civil, civilYear, yearLabel, romanDay, CIVIL_MONTHS, LATIN_MONTHS } from './civil-calendar.js';
+import { dateHeading, dateText, LATIN_MONTHS } from './civil-calendar.js';
 import { latinNames } from './localization.js';
 import { townOf } from './towns.js';
 import { electionForecast, projection } from './society.js';
@@ -54,15 +54,16 @@ export const outOfOffice=w=>{const seat=seatOf(w);return !!seat&&!sitsIn(w,seat,
 /** Passed over: the town has chosen another household at each of its last three votes. */
 export const passedOver=w=>{if(appointed(w))return false;const last=(w.society?.elections??[]).filter(x=>x.office===w.society.primaryOffice).slice(-3);return last.length===3&&last.every(x=>x.winner!==w.society.player);};
 /** A day index as day and month only, for ledgers where the year is plain from context. */
-export const dayLabel=(w,day)=>dateLabel(day,w.startYearBCE??240).split(' · ')[0];
+export const dayLabel=(w,day)=>dateText(day,w.startYearBCE);
+/** The same with both years, for a sentence. */
+export const fullDate=(w,day)=>dateText(day,w.startYearBCE,true);
 /** How the next vote looks from the three constituencies' goodwill. A challenger must overcome the holder's margin, so needs more of it. */
 export const votePrognosis=(w,forecast=electionForecast(w))=>{if(appointed(w))return appraisal(w).average>=60?'on course for appointment':'at risk of recall';if(forecast)return forecast.outlook;const mean=w.factions.reduce((n,f)=>n+f.support,0)/w.factions.length,out=outOfOffice(w);return mean>=(out?73:60)?(out?'likely won':'likely to hold'):mean>=(out?64:52)?'open':out?'out of reach for now':'likely lost';};
-export function dateLabel(day,startYearBCE=240) {
- // The civil date, as the town counted it: republican months of 31 and 29 days, an intercalary month when the pontiffs
- // put one in, and a calendar that may run weeks or months ahead of the sun (see civil-calendar.js).
- const c = civil(day, startYearBCE);
- return `${latinNames() ? romanDay(c) : `${c.day} ${CIVIL_MONTHS[c.month]}`} · ${yearLabel(civilYear(c))}`;
-}
+/**
+ * A day as every page writes it: the Roman civil date with the year of the city, and beside it the Gregorian date. The two are different things. The first is the date
+ * the town counted by, which may run weeks or months ahead of the sun (civil-calendar.js); the second says where in the year of the sun the day lies.
+ */
+export const dateLabel=dateHeading;
 export function season(day) { return ['Spring','Summer','Autumn','Winter'][Math.floor(day % 360 / 90)]; }
 export function number(value) { return Math.round(Number(value) || 0).toLocaleString('en-US'); }
 /** Source notes written as "Label: https://…" become a link on the label; anything else is shown as written. */

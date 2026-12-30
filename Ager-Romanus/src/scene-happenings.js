@@ -8,17 +8,15 @@ import { workShape, spar } from './works.js';
 import { waysideDraw } from './wayside.js';
 import { altar, awning, benches, booth, counter, front, meta, platform } from './stage/furnishings.js';
 import { life } from './building-ways.js';
+import { audience, bench, bowl, heap, queue, ring, sack, table } from './scene-kit.js';
+import { FEAST_SCENES, FEAST_THINGS } from './scene-feasts.js';
 
 const lie = { grain: 1 }, P = (x, y, z) => new THREE.Vector3(x, y, z);
-const sack = (b, x, y, z, k = 0) => b.turned(x, y, z, [[.24, 0], [.34, .2], [.32, .45], [.12, .6], [.13, .68]], 'linen', ['cream', 'pale', 'mud'][k % 3], b.fine ? 10 : 5);
-const bench = (b, x, z, long, turn = 0) => b.within(x, 0, z, turn, w => { w.box(0, .4, 0, long, .06, .34, 'wood', 'pale', { grain: 1, under: true }); for (const e of [-1, 1]) w.box(e * long * .4, 0, 0, .07, .4, .28, 'wood', 'oak'); });
-const table = (b, x, z, long, wide = .75, cloth = null) => { b.box(x, .72, z, long, .06, wide, 'wood', 'oak', { grain: 1, under: true }); for (const e of [-1, 1]) for (const f of [-1, 1]) b.box(x + e * long * .43, 0, z + f * wide * .36, .07, .72, .07, 'wood', 'deep'); if (cloth) b.box(x, .5, z + wide / 2 + .01, long, .28, .02, 'linen', cloth); };
-const bowl = (b, x, y, z, paint = 'clay', r = .14) => b.turned(x, y, z, [[r * .4, 0], [r, .07], [r * .9, .08], [r * .3, .03]], 'clay', paint, b.fine ? 10 : 5);
-const heap = (b, x, z, r, h, stuff, paint) => b.turned(x, 0, z, [[r, 0], [r * .95, h * .3], [r * .65, h * .72], [r * .2, h * .97], [0, h]], stuff, paint, b.fine ? 13 : 6);
 const board = (b, x, y, z, w, d, turn, lift = 0) => b.within(x, y, z, turn, v => v.quad([-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, lift, -d / 2], [-w / 2, lift, -d / 2], 'wood', 'oak', lie));
 
 /** Things put up for a day or a season. */
 const THINGS = {
+  ...FEAST_THINGS,
   altar, meta, counter, awning(b, s) { const { w = 5, d = 3.4 } = s; awning(w, d, 2.7, s.hues, .3)(b); for (const x of [-1, 1]) for (const z of [-1, 1]) b.post(x * w / 2, 0, z * d / 2, .055, 2.75); }, stage: (b, s) => { platform(1.1, false)(b); front(1.1, s.hues)(b); }, booth: (b, s) => booth(s.hues, Math.floor(s.r(1) * 3))(b),
   stand: (b, s) => benches(10, 5, s.hues)(b),
   sacks(b, s) { for (let i = 0; i < 14; i++) { const low = i < 9; sack(b, -1.4 + (low ? i % 5 : i - 9) * .66 + s.r(i) * .1 + (low ? 0 : .3), low ? 0 : .5, low ? Math.floor(i / 5) * .62 : .3, i); } },
@@ -83,17 +81,13 @@ export function plainWork() {
 export const thingShape = (name, style, seed) => WORKS.has(name) ? workShape(name, style) : madeOf(THINGS[name] ?? waysideDraw(name), style, seed);
 export const THING_NAMES = Object.freeze(Object.keys(THINGS));
 
-/** `n` places in a ring or half-ring at distance `r` from (x, z), each with the way to its middle. */
-const ring = (k, n, x, z, r, from, to, each) => { for (let i = 0; i < n; i++) { const a = from + (to - from) * (n > 1 ? i / (n - 1) : .5), d = r * (.88 + .24 * k.r(i + 700 + r * 10)); each(x + Math.sin(a) * d, z + Math.cos(a) * d, a + Math.PI, i); } };
-/** People standing about a middle, in `rows` half rings opening towards +z. */
-const audience = (k, n, x, z, near, clip, rows = 3) => { const each = Math.ceil(n / rows); for (let j = 0; j < rows; j++) ring(k, each, x, z, near + j * 1.15, -1.05, 1.05, (a, b, turn, i) => k.man(a, b, turn, { clip: typeof clip === 'function' ? clip(i + j * each) : clip })); };
-const queue = (k, n, x, z) => { for (let i = 0; i < n; i++) k.man(x + Math.sin(i * .9) * .3 + (i > 7 ? (i - 7) * .8 : 0), z + Math.min(i, 7) * .92, i > 7 ? -Math.PI / 2 : Math.PI, { clip: i % 4 === 1 ? 'clap' : 'listen', as: i % 3 === 1 ? 'woman' : i % 7 === 5 ? 'child' : 'man', holds: i % 2 ? 'pot' : null }); };
 
 const WARES = { wine: 'packs', oil: 'packs', salt: 'sacks', cloth: 'wares', finecloth: 'wares', dye: 'wares', tin: 'wares', copper: 'wares', amber: 'wares' }, SAILCLOTH = { greek: ['#ffffff', '#6f93ad'], punic: ['#8c3f4a', '#d9a86a'], venetic: ['#c9b48e', '#a8906a'], italic: ['#ffffff', '#b4543c'] };
 /** Each scene in metres about its spot. `k` puts things and people there; `h` is the happening. */
 /** Where the ground before a house begins, counted from the middle of it. */
 const BEFORE_A_DOOR = 6.9;
 export const SCENES = {
+  ...FEAST_SCENES,
   // Dealers from other towns sit behind what they have brought, each with his beast and a customer or two.
   pedlars(k, h) {
     h.who.forEach(({ speech, good }, i) => {
@@ -189,27 +183,32 @@ export const SCENES = {
   family(k) { k.man(-.5, 6.1, 0, { as: 'citizen', clip: 'sermo' }); k.man(.4, 6.1, 0, { as: 'woman' }); for (let i = 0; i < 6; i++) k.man(-1.8 + i * .72, 7.9 + (i % 2) * .6, Math.PI, { clip: i % 2 ? 'clap' : 'acclaim', as: i % 3 === 1 ? 'woman' : 'man' }); }
 };
 
+/** How far the boards of a landing and the top of a mole lie over the ground, in metres: they are walked on, not under. */
+const DECK = { landing: 1.2, harbor: 1.25 };
 /** The kit a scene is built with, for `h` in the town of a `town` of tools lent by scene-activity.js. */
 export function stageHappening(h, town) {
   const { actor, person, beast, part, ground, tile, economy, hues, homes, away } = town, M = .1, share = economy ? .28 : 1;
   let x0 = h.x, z0 = h.z, turn0 = h.turn;
   const r = n => noise(h.seed + 17, Math.round(n * 10)), at = (x, z) => { const c = Math.cos(turn0), s = Math.sin(turn0); return [x0 + (x * c + z * s) * M, z0 + (-x * s + z * c) * M]; };
   const stood = (x, z) => { const [u, v] = at(x, z), t = tile(u, v); return t && t.terrain !== 'water' && !(t.building && !['forum', 'market', 'pasture', 'necropolis'].includes(t.building.type) && t.id !== h.tile) ? [u, v] : null; };
+  const deck = (u, v) => { const t = tile(u, v); return t && Math.max(Math.abs(u - t.x - .5), Math.abs(v - t.y - .5)) < .45 ? DECK[t.building?.type] ?? 0 : 0; };
   const about = { happening: h }; let folk = 0;
-  const load = (a, holds) => { if (a.small) return; if (holds === 'pot') part(a, 'pot', 'pot', .072, .16, .02, .2, .2, .2); else if (holds === 'sack') part(a, 'sphere', 'crop', .03, .285, -.05, .04, .05, .034); else if (holds === 'sheaf') part(a, 'cone', 'crop', 0, .33, -.03, .06, .2, .05, 1.3); else if (holds === 'pole') part(a, 'cylinder', 'timber', .06, .22, 0, .006, .5, .006); };
+  const load = (a, holds) => { if (a.small) return; if (holds === 'pot') part(a, 'pot', 'pot', .072, .16, .02, .2, .2, .2); else if (holds === 'sack') part(a, 'sphere', 'crop', .03, .285, -.05, .04, .05, .034); else if (holds === 'sheaf') part(a, 'cone', 'crop', 0, .33, -.03, .06, .2, .05, 1.3); else if (holds === 'pole') part(a, 'cylinder', 'timber', .06, .22, 0, .006, .5, .006); else if (holds === 'pipes') for (const s of [-1, 1]) part(a, 'cylinder', 'timber', s * .012, .27, .07, .003, .09, .003, 1.1, 0, s * .16); };
   const DRESS = ['linen', 'ochre', 'wool', 'red', 'sage', 'tunicBlue'], stand = (kind, u, v, { as = 'man', of = null, holds = null, ...more }) => {
     if (r(folk++ + 300) > share && of === null && as !== 'citizen') return null;
-    const a = actor(kind, u, v, { ...about, moving: false, human: true, ...more }), seed = Math.floor(r(folk + 100) * 997); a.seed = seed; if (as === 'hunter') a.culture = 'brigand';
-    a.small = as === 'child'; person(a, of === 'envoy' ? 'sage' : of === 'player' ? 'red' : of === 'captive' ? 'wool' : DRESS[seed % 6], as === 'hunter' ? 'warrior' : as); load(a, holds); return a;
+    const a = actor(kind, u, v, { ...about, moving: false, human: true, ...more }), seed = Math.floor(r(folk + 100) * 997); a.seed = seed; if (as === 'hunter') a.culture = 'brigand'; const hue = { white: 'linen', dark: 'wool', gay: ['red', 'ochre', 'sage', 'tunicBlue'][seed % 4] }[a.dress];
+    a.small = as === 'child'; person(a, hue ?? (of === 'envoy' ? 'sage' : of === 'player' ? 'red' : of === 'captive' ? 'wool' : DRESS[seed % 6]), as === 'hunter' ? 'warrior' : as); load(a, holds); return a;
   };
   const k = {
     r, day: town.day, most: n => Math.max(6, Math.round(n * share)),
-    put(name, x, z, turn = 0, style = {}, seed = 0) { const [u, v] = at(x, z), t = tile(u, v); if (t) town.put(name, { hues, ...style }, 1 + (h.seed + seed) % 3, u, ground(u, v), v, turn0 + turn, life(h.seed + folk++, 2, 100, .5)); },
-    man(x, z, turn, how = {}) { const p = stood(x, z); return p && stand('bystander', p[0], p[1], { face: turn0 + turn, clip: how.clip ?? 'stand', ...how }); },
-    walk(x, z, u, v, how = {}) { const a = stood(x, z), b = stood(u, v); return a && b && stand('porter', a[0], a[1], { ax: b[0], az: b[1], ...how }); },
-    beast(kind, x, z, turn, pack = false) { const p = stood(x, z); if (!p) return; const a = actor('bystander', p[0], p[1], { ...about, face: turn0 + turn, moving: false, scale: town.figure }); beast(a, kind); if (pack) for (const s of [-1, 1]) part(a, 'box', 'linen', s * .09, .27, 0, .05, .07, .18); },
+    put(name, x, z, turn = 0, style = {}, seed = 0) { const [u, v] = at(x, z), t = tile(u, v); if (t) town.put(name, { hues, ...style }, 1 + (h.seed + seed) % 3, u, ground(u, v) + deck(u, v) * M, v, turn0 + turn, life(h.seed + folk++, 2, 100, .5)); },
+    man(x, z, turn, how = {}) { const p = stood(x, z); return p && stand('bystander', p[0], p[1], { face: turn0 + turn, clip: how.clip ?? 'stand', ...how, lift: (how.lift ?? 0) + deck(...p) }); },
+    walk(x, z, u, v, how = {}) { const a = stood(x, z), b = stood(u, v); return a && b && stand('porter', a[0], a[1], { ax: b[0], az: b[1], lift: Math.min(deck(...a), deck(...b)), ...how }); },
+    beast(kind, x, z, turn, pack = false) { const p = stood(x, z); if (!p) return; const a = actor('bystander', p[0], p[1], { ...about, face: turn0 + turn, moving: false, scale: town.figure }); beast(a, kind); if (typeof pack === 'string') { a.decked = pack; part(a, 'foliage', 'leaf', 0, .24, .1, .075, .05, .075).body = true; } else if (pack) for (const s of [-1, 1]) part(a, 'box', 'linen', s * .09, .27, 0, .05, .07, .18); },
     flock(kind, n, x, z, spread) { for (let i = 0; i < Math.ceil(n * share); i++) { const p = stood(x + (r(i + 400) - .5) * 2 * spread, z + (r(i + 420) - .5) * 2 * spread); if (p) beast(actor(kind, p[0], p[1], about), kind); } },
     smoke(x, z, y, puffs = 4) { const [u, v] = at(x, z), a = actor('smoke', u, v, { base: y * M }); for (let i = 0; i < puffs; i++) part(a, 'sphere', 'smoke', 0, i * .13, 0, .05, .045, .05); },
+    /** A fire on the ground: `y` where its flames begin, `heat` how high they go. */
+    fire(x, z, y = .2, heat = 1) { const [u, v] = at(x, z); for (let i = 0; i < 3 + heat; i++) { const a = actor('flame', u + (r(i + 640) - .5) * .06, v + (r(i + 660) - .5) * .06, { base: y * M, heat, scale: .3 }); part(a, 'cone', 'flame', 0, .2, 0, .11, .42, .11); part(a, 'cone', 'ember', 0, .12, 0, .06, .22, .06); } },
     swarm(x, z, n) { const [u, v] = at(x, z); for (let f = 0; f < n; f++) { const a = actor('bird', u, v, { cx: u + r(f + 500) * .8 - .4, cz: v + r(f + 520) * .8 - .4, r: .3 + r(f + 540) * .9, h: .12 + r(f + 560) * .45, speed: (.5 + r(f + 580) * .6) * (f % 2 ? 1 : -1) }); for (let i = 0; i < 14; i++) part(a, 'foliage', i % 3 ? 'leather' : 'crop', r(f * 14 + i + 600) - .5, (r(f * 14 + i + 730) - .5) * .45, r(f * 14 + i + 860) - .5, .02, .009, .028); } },
     pool(x, z, wide) { const [u, v] = at(x, z), t = tile(u, v); if (t) town.put('pool', {}, 1 + Math.floor(r(x + z) * 3), u, ground(u, v) + .012, v, r(x) * 6, life(1, 1), wide); },
     afloat(x, z) { const [u, v] = at(x, z); return [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => tile(u + a, v + b)?.terrain === 'water'); },

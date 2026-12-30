@@ -2,7 +2,7 @@
 // (surety.js), a message that passes by leaves them out, and the translator knows every text without them as well (localization.js).
 const WORKS = ['Livy', 'Polybius', 'Cicero', 'Cato', 'Varro', 'Pliny', 'Plutarch', 'Strabo', 'Appian', 'Ovid', 'Diodorus', 'Dionysius', 'Cassius Dio', 'Velleius', 'Caesar', 'Pausanias', 'Suetonius', 'Gellius', 'Sallust', 'Vitruvius', 'Valerius Maximus',
   'Festus', 'Columella', 'Digest', 'Macrobius', 'Horace', 'Tacitus', 'Vergil', 'Hesiod', 'Seneca', 'Asconius', 'Frontinus', 'Orosius', 'Justin', 'Athenaeus', 'Demosthenes', 'Josephus', 'Diogenes', 'Tertullian', 'Quintilian', 'Pollux', 'Eupolis',
-  'Rutilius', 'Pomponius', 'Verrines', 'On Agriculture', 'Natural History', 'Civil Wars?', 'Roman Questions', 'Periochae', 'Law of', '[Ll]ex', 'Tabula', 'Charter of', 'CIL', 'ILS', 'ILLRP', 'IG', 'AE'];
+  'Rutilius', 'Pomponius', 'Plautus', 'Verrines', 'On Agriculture', 'Natural History', 'Civil Wars?', 'Roman Questions', 'Periochae', 'Law of', '[Ll]ex', 'Tabula', 'Charter of', 'CIL', 'ILS', 'ILLRP', 'IG', 'AE'];
 const PASSAGE = new RegExp(`\\s*\\(((?:cf\\. |see )?[^()]*\\b(?:${WORKS.join('|')})\\b[^()]*\\d[^()]*)\\)`, 'g');
 /** A text without the passages that it names, and the passages. */
 export function bare(text) {

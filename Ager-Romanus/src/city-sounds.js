@@ -5,6 +5,7 @@ import {TOWN_RECORDINGS} from './town-recordings.js';
 import {STREET_MEDIA} from './street-media.js';
 import {FIELD_RECORDINGS} from './field-recordings.js';
 import {SITUATION_CLIPS} from './sound-routing.js';
+import {CALL_CLIPS,fieldCalls} from './street-calls.js';
 const recording=key=>TOWN_RECORDINGS[key]??CITY_MEDIA[key];
 const CITY_SCORE={
  'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
@@ -25,7 +26,7 @@ const crowd=()=>CITY_MEDIA['assembly-recorded'];
 export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));
 export const CLIPS=Object.freeze({
  'street-cart':()=>STREET_MEDIA.cart,'street-doves':()=>STREET_MEDIA.doves,'street-clay':()=>STREET_MEDIA.ceramic,
- ...field,...imported,...SITUATION_CLIPS,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
+ ...field,...imported,...SITUATION_CLIPS,...CALL_CLIPS,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
  'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded']
 });
 /** What is heard when something happens: [clip, level, seconds before it may sound again]. */
@@ -87,8 +88,9 @@ export function ruralSounds(view){
  for(const field of model.estates){
   offer(field,air,.89);
   if(field.grazing?.some(h=>h.species==='sheep'&&h.count>0))offer(field,'flock',.77);
+  for(const [clip,strength] of fieldCalls(field,model.region?.season))offer(field,clip,strength);
   if(field.labor>0)offer(field,'footfall',.54);
  }
- for(const yard of model.hamlets)offer(yard,'hearth',.54);
+ for(const yard of model.hamlets){offer(yard,'hearth',.54);offer(yard,'hens',.46);}
  return [...heard.values()].sort((a,b)=>b.near-a.near);
 }

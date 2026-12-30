@@ -22,7 +22,7 @@ ORIGIN = 'https://gitea.wildfiregames.com/0ad/0ad/media/commit/{commit}/binaries
 # The first eight are inside the single-file game; the others lie beside it (tools/lean-media.mjs).
 PIECES = {**dict.fromkeys(['The_Governor', 'Roman_Ingenuity', 'Harvest_Festival', 'Juno_Protect_You', 'Helen_Leaves_Sparta', 'Celtica', 'The_Hellespont', 'Peaks_of_Atlas'], 60),
           **dict.fromkeys(['Honor_Bound', 'Mediterranean_Waves', 'Elysian_Fields', "Water's_Edge", 'Sunrise', 'Cisalpine_Gaul', 'The_Pillars_of_Hercules', 'Harsh_Lands_Rugged_People',
-                           'Forging_a_City-State', 'An_old_Warhorse_goes_to_Pasture', 'From_Every_Corner', 'Harvest_Moon', 'Expedition', 'Northern_Frontier'], 48)}
+                           'Forging_a_City-State', 'An_old_Warhorse_goes_to_Pasture', 'From_Every_Corner', 'Harvest_Moon', 'Expedition', 'Northern_Frontier', 'Dried_Tears'], 48)}
 
 
 def loudness(path):

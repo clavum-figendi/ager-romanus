@@ -89,6 +89,28 @@ export function dogShape(cell = .055) {
     limb([0, 1.18, -.7], [0, 1.24, -1.14], .055, .025, 15, coat, { k: .04 })
   ], cell);
 }
+/** A pig of the old kind, long in the snout and bristled along the back, on the horse's bones like the others. */
+export function pigShape(cell = .055) {
+  const hide = ['#ffffff', 1], bristle = ['#ffffff', 2], hoof = ['#2e2620', 0], snout = ['#b98a78', 0], coarse = ripple(.01, [[0, 7, 52], [31, 0, 9]]);
+  return sculpt([
+    mass([0, .92, .02], [.34, .37, .66], 0, hide, { k: .1, fold: coarse }), mass([0, .95, .46], [.31, .35, .3], 0, hide, { k: .12, fold: coarse }), mass([0, .94, -.48], [.33, .35, .3], 0, hide, { k: .12, fold: coarse }), limb([0, 1.26, .5], [0, 1.24, -.5], .06, .05, 0, bristle, { k: .05 }),
+    limb([0, 1.0, .6], [0, 1.08, .9], .29, .22, 1, hide, { k: .12, fold: coarse }), mass([0, 1.1, 1.02], [.2, .21, .22], 2, hide, { k: .08 }), limb([0, 1.05, 1.14], [0, .92, 1.48], .13, .085, 2, hide, { k: .06 }), limb([0, .915, 1.48], [0, .905, 1.53], .09, .092, 2, snout, { k: .02 }),
+    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .18; return [limb([s * .13, 1.25, .98], [s * .24, 1.12, 1.18], .07, .03, 2, hide, { k: .03, flat: .45 }), mass([s * .11, 1.13, 1.2], [.018, .02, .02], 2, ['#0e0a08', 0], { k: .008 }), limb([x, .72, .44], [x, .42, .48], .11, .07, f, hide, { k: .07 }), limb([x, .42, .48], [x, .1, .5], .058, .048, f + 1, hide), limb([x, .1, .5], [x, .03, .53], .05, .055, f + 2, hoof, { k: .015, hem: .005 }), limb([x, .74, -.5], [x, .42, -.57], .14, .075, h, hide, { k: .07 }), limb([x, .42, -.57], [x, .1, -.57], .058, .048, h + 1, hide), limb([x, .1, -.57], [x, .03, -.54], .05, .055, h + 2, hoof, { k: .015, hem: .005 })]; }),
+    limb([0, 1.08, -.76], [.05, .98, -.86], .026, .02, 15, hide, { k: .03 }), limb([.05, .98, -.86], [-.03, .92, -.9], .02, .014, 15, hide, { k: .02 })
+  ], cell);
+}
+/** A hen or a goose, standing on the fore legs of the same bones: `neck` is how long it is, and the colours of bill and feet go with it. */
+const fowl = (cell, { neck, bill, foot, comb }) => {
+  const down = ['#ffffff', 1], wing = ['#ffffff', 2], throat = ['#ffffff', 3], horn = [bill, 0], shank = [foot, 0], barbs = ripple(.012, [[0, 12, 44], [38, 0, 8]]), top = 1.2 + neck, face = .97;
+  return sculpt([
+    mass([0, 1.06, .34], [.29, .3, .46], 0, down, { k: .1, fold: barbs }), mass([0, 1.02, .62], [.23, .26, .22], 0, down, { k: .1, fold: barbs }), limb([0, 1.16, .0], [0, comb ? 1.52 : 1.2, comb ? -.32 : -.36], .15, .07, 15, wing, { k: .1, flat: .55, fold: barbs }),
+    limb([0, 1.18, .66], [0, top, face - .04], comb ? .17 : .13, .085, 1, throat, { k: .1, fold: barbs }), mass([0, top + .05, face], [.09, .1, .12], 2, throat, { k: .04 }), limb([0, top + .03, face + .08], [0, top - .01, face + (comb ? .22 : .28)], .04, comb ? .012 : .03, 2, horn, { k: .015, flat: comb ? 1 : 1.6 }),
+    ...(comb ? [limb([0, top + .15, face - .05], [0, top + .13, face + .1], .035, .024, 2, ['#b3261f', 0], { k: .02, flat: .5 }), mass([0, top - .06, face + .1], [.02, .045, .03], 2, ['#b3261f', 0], { k: .015 })] : []),
+    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, x = s * .13; return [mass([s * .24, 1.08, .26], [.075, .21, .36], 0, wing, { k: .04, fold: barbs }), mass([s * .07, top + .07, face + .05], [.014, .016, .016], 2, ['#0e0a08', 0], { k: .006 }), limb([x, .86, .42], [x, .56, .44], .1, .045, f, down, { k: .06 }), limb([x, .56, .44], [x, .1, .47], .03, .026, f + 1, shank), ...[-.09, 0, .09].map(t => limb([x, .05, .47], [x + t, .03, .63 - Math.abs(t) * .4], .026, .016, f + 2, shank, { k: .012 })), limb([x, .05, .47], [x, .03, .36], .022, .014, f + 2, shank, { k: .012 })]; })
+  ], cell);
+};
+export const henShape = (cell = .04) => fowl(cell, { neck: .44, bill: '#c9963c', foot: '#c79a45', comb: true });
+export const gooseShape = (cell = .04) => fowl(cell, { neck: .86, bill: '#d9853a', foot: '#cf7a33', comb: false });
 /** A stride of the gallop: hind, hind, fore, fore, and all four off the ground. `reach` grows with the pace; at 0 the horse stands. */
 export function gallop(p, reach, lean = 0, shy = 0) {
   const hind = [0, .13], fore = [.42, .56], pose = { move: [0, .055 * reach * wave(p, .3), 0] };

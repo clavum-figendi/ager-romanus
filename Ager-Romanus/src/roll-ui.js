@@ -1,7 +1,8 @@
 import { tally } from './number-words.js';
 import {advance} from './sim.js';
 import {trialWorld} from './trial-world.js';
-import {identity,recalls} from './residents.js';
+import {hers} from './onomastics.js';
+import {familyIn,identity,recalls} from './residents.js';
 import {escapeHTML as e,dayLabel,dateLabel} from './view.js';
 import {ico} from './icons.js';
 import {supplyPanel} from './town-supply-ui.js';
@@ -57,7 +58,7 @@ export function rollPanel(w){
   return `<details><summary>${e(g.name)} · ${g.count}</summary>${list.map(h=>{
    const people=h.people.map(p=>identity(w,p));
    const link=h.tile!==null&&w.map.tiles[h.tile]?.building?.type==='housing'?`<button class="secondary" data-tile="${h.tile}">Show the house</button>`:'Unhoused';
-   return `<p tabindex="-1" data-record="${h.id}"><strong>House ${h.id}</strong> · ${meal(r.market.find(m=>m.id===h.id))}<br>${people.map(p=>e(p.name)+(p.since?(p.born?' (born ':' (here since ')+since(w,p.since)+')':'')).join(', ')} ${link}</p>`;
+   return `<p tabindex="-1" data-record="${h.id}"><strong>House ${h.id}</strong>${familyIn(w,h)?` · gens ${e(hers(familyIn(w,h)))}`:''} · ${meal(r.market.find(m=>m.id===h.id))}<br>${people.map(p=>e(p.name)+(p.since?(p.born?' (born ':' (here since ')+since(w,p.since)+')':'')).join(', ')} ${link}</p>`;
   }).join('')}</details>`;
  }).join('');
  const family=r.vital.filter(v=>w.day-v.day<720).reverse().map(v=>`<p>${since(w,v.day)} · House ${v.home} · ${e(v.name)} ${v.born?'was born':'died'}</p>`).join('');
