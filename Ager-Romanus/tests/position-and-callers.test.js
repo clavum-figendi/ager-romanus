@@ -79,7 +79,7 @@ test('F9: at Carthage a freed man may be aedile and prefect, and not duovir', ()
 test('nothing is said twice within two years in a run of five, and no long silence falls outside the winter', () => {
   const plain = (w, t) => w.people.reduce((s, p) => s.replaceAll(p.name, '@'), t).replace(/[\d,.]+/g, '#');
   for (const town of STANDARD_TOWNS) for (const policy of ['follows the steward', 'no decisions']) {
-    const w = start(town, 7), seen = new Set(), last = new Map(), twice = [], silent = []; let quiet = 0;
+    const w = start(town, 7), seen = new Set(), last = new Map(), twice = [], silent = []; let quiet = w.day;
     for (let d = 0; d < 1800; d++) { if (d % 5 === 0) POLICIES[policy](w); advance(w, 1); if (w.fate.town || w.fate.house) break;
       for (const c of w.desk.cases) { const id = `${c.id}:${c.step}`, v = seen.has(id) ? null : view(w, c); if (!v) continue; seen.add(id); if (isYours(w, c)) { const from = (quiet % 360), winter = from >= 200 && from < 350; if (w.day - quiet > (winter ? 90 : 60)) silent.push(`${quiet} to ${w.day}`); quiet = w.day; } const key = plain(w, `${v.title}|${v.text}`); if (last.has(key) && w.day - last.get(key) < 720) twice.push(key.slice(0, 90)); last.set(key, w.day); } }
     assert.deepEqual(twice, [], `${town}, ${policy}`); assert.deepEqual(silent, [], `${town}, ${policy}: silence`);
@@ -105,7 +105,7 @@ test('a story that comes back begins in other words, a campaign may begin with a
 });
 
 test('every other town has matters of its own, each with its source, and an imagined one says that it is invented', () => {
-  const PREFIX = { fregellae: 'freg', alba: 'alba', paestum: 'paes', brundisium: 'brun', placentia: 'plac', aquileia: 'aqui', carteia: 'cart', puteoli: 'pute', narbo: 'narb', carthage: 'karth', corinth: 'cori', sinope: 'sino', lugdunum: 'lugd', palma: 'palm', agyrium: 'agyr', luna: 'luna', copia: 'copi', turris: 'turr', buthrotum: 'buth', aleria: 'aler', generated: 'made' };
+  const PREFIX = { fregellae: 'freg', alba: 'alba', paestum: 'paes', brundisium: 'brun', placentia: 'plac', aquileia: 'aqui', carteia: 'cart', puteoli: 'pute', narbo: 'narb', carthage: 'karth', corinth: 'cori', sinope: 'sino', lugdunum: 'lugd', palma: 'palm', agyrium: 'agyr', luna: 'luna', copia: 'copi', turris: 'turr', buthrotum: 'buth', aleria: 'aler', equestris: 'equi', muranum: 'mura', generated: 'made' };
   const elsewhere = [...OPENINGS, ...IMAGINED].filter(o => !/^(cosa|tarraco|ostia)-/.test(o.id)); for (const o of elsewhere) {
     const w = open(o, 2), prefix = PREFIX[o.id.split('-')[0]], own = Object.entries(TOWN_MATTERS).filter(([k]) => k.startsWith(`${prefix}-`)); assert.ok(own.length >= (prefix === 'made' ? 16 : 5), o.id);
     for (const [k, m] of own) assert.match(m.source, prefix === 'made' ? /^Invented/ : /\d|excavated|found|recorded|invented|Invented/, k);
@@ -143,7 +143,7 @@ test('what another settles neither thanks nor blames you', () => {
 
 // Every phase of all of them is entered by `npm run validate`; here each begins, and three are followed to their end.
 test('all openings and the imagined towns explain what is on their pages, and the buttons do what they say', () => {
-  assert.equal(OPENINGS.length + IMAGINED.length, 46); const whole = new Set(['cosa-197', 'tarraco-218', 'ostia-240']);
+  assert.equal(OPENINGS.length + IMAGINED.length, 48); const whole = new Set(['cosa-197', 'tarraco-218', 'ostia-240']);
   let states = 0; for (const o of [...OPENINGS, ...IMAGINED]) for (const w of whole.has(o.id) ? phases(o) : [open(o)]) for (const [who, v] of whole.has(o.id) ? people(w) : [['as it opens', w]]) { states++; assert.deepEqual(faults(v), [], `${v.constitution.id}, ${v.constitution.phase}, ${who}`); }
   assert.ok(states >= 49); assert.deepEqual(gaps(open(OPENINGS[0])), []); const w = start('cosa-218@197', 1); assert.equal(entry(w, 'office:nobody'), null); assert.equal(entry(w, 'bar:nothing'), null); assert.equal(entry(w, 'refusal:NEW_ONE'), null); assert.equal(refusalKnown('NEW_ONE'), false);
 });

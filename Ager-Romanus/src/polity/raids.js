@@ -11,12 +11,11 @@ import { PURPOSES } from './purposes.js';
 import { vote } from './decrees.js';
 import { deed, fades } from './absence.js';
 import { turn } from './tales.js';
+import { THREAT_NAMES, foeOf, mannerOf } from '../settlement-world.js';
 
 const gov = w => w.constitution, band = w => w.settlement.world.threats[0] ?? null;
 /** What an empty stomach or a full one is worth in a line, and how many men somebody can bring of his own. */
 const FED = 3, OWN = 8, CLERKS = 6, NAMED = 6;
-const FOE = Object.freeze({ pirates: 'pirates', brigands: 'brigands', foragers: 'enemy foragers', raiders: 'hill men' });
-export const foeName = kind => FOE[kind];
 
 // ── Whose part is whose ──
 const carriers = w => affairs(w).alarm.carryOut.filter(id => isOffice(w, id));
@@ -90,14 +89,15 @@ const SEEN = Object.freeze({
   pirates: [['Sails behind the headland', 'A fisherman has left his nets out there.'], ['A boat that shows no light', 'The watch on the hill counted oars, and then counted again.'], ['Nobody sells fish today', 'All the boats came home before noon.']],
   brigands: [['Fires in the hills', 'A shepherd saw them, and did not wait to be seen.'], ['The road is empty', 'A carter is two days late, and his mule has come without him.'], ['Dogs, and then no dogs', 'It began at the farthest farm.']],
   foragers: [['Horsemen on the road', 'They asked a boy where the barns are. He pointed the wrong way.'], ['Wagons without a load', 'They are empty, and they are coming here.'], ['Dust beyond the fields', 'Those who were out there have come in with the tools in their hands.']],
+  soldiers: [['Tents beyond the river', 'There is a ditch round them, dug very straight.'], ['A letter from their officer', 'It is polite, and it knows how many barns we have.'], ['Men who march in step', 'A carter noticed that first, and then the swords.']],
   raiders: [['A spear in the boundary stone', 'Nobody has pulled it out.'], ['Smoke on the far side', 'Their women and cattle have been sent up the valley.'], ['The market people have not come', 'They know something, and nobody told us.']],
 });
 const ARRIVED = Object.freeze([['They are here', ''], ['Before the walls', 'One can hear them.'], ['Tomorrow', 'Few will sleep.']]);
 /** The two moments in which everybody has a part. They are matters like any other, on nobody’s desk but yours. */
 export const RAID_MATTERS = {
   raid: { affair: 'house', opens: () => false, days: 20, grave: true, place: 'The gate', source: PART.quaestor.source, title: (w, c) => turn(w, 'raid', SEEN[c.data.foe])[0],
-    text: (w, c) => { const r = gov(w).raid; return r ? `${turn(w, 'raid', SEEN[c.data.foe])[1]} About ${r.strength} ${FOE[r.kind]}, making for ${whither(w, r)}, and here ${days(w, r.arrives)}. ${ordered(w)} ${PART[c.data.role].does}` : 'It is over.'; }, fallback: 'You were asked, and had no answer.', options: optionsFor },
-  'raid-gate': { affair: 'house', opens: () => false, days: 1, grave: true, place: 'The gate', source: PART.quaestor.source, title: w => turn(w, 'raid-gate', ARRIVED)[0], text: (w, c) => { const r = gov(w).raid, [, how] = turn(w, 'raid-gate', ARRIVED); return r ? `${how && `${how} `}${r.strength} ${FOE[r.kind]}, by tomorrow morning. ${ordered(w)} ${c.data.pay ? 'The bag is on your table.' : PART[c.data.role].does}` : 'It is over.'; }, fallback: 'You are seen where you always are at this hour.', options: optionsFor },
+    text: (w, c) => { const r = gov(w).raid; return r ? `${turn(w, 'raid', SEEN[c.data.foe])[1]} About ${r.strength} ${foeOf(w, r)}, making for ${whither(w, r)}, and here ${days(w, r.arrives)}. ${ordered(w)} ${PART[c.data.role].does}` : 'It is over.'; }, fallback: 'You were asked, and had no answer.', options: optionsFor },
+  'raid-gate': { affair: 'house', opens: () => false, days: 1, grave: true, place: 'The gate', source: PART.quaestor.source, title: w => turn(w, 'raid-gate', ARRIVED)[0], text: (w, c) => { const r = gov(w).raid, [, how] = turn(w, 'raid-gate', ARRIVED); return r ? `${how && `${how} `}${r.strength} ${foeOf(w, r)}, by tomorrow morning. ${ordered(w)} ${c.data.pay ? 'The bag is on your table.' : PART[c.data.role].does}` : 'It is over.'; }, fallback: 'You are seen where you always are at this hour.', options: optionsFor },
 };
 /** Under what evidence somebody’s part in a raid stands. */
 export const partSource = c => ['raid', 'raid-gate'].includes(c.kind) ? PART[c.data.role].source : null;
@@ -113,7 +113,7 @@ export function raidsDay(w, ctx) {
     if (inTown(w, you(w))) put(w, 'raid', Math.max(w.day + 2, t.arrives - 2), ctx);
   } else if (g.raid.arrives - w.day === 1 && inTown(w, you(w))) { closeParts(w); g.raid.role = partOf(w); put(w, 'raid-gate', g.raid.arrives, ctx); }
 }
-function put(w, kind, due, ctx) { const r = gov(w).raid, role = r.role, pay = kind === 'raid-gate' && bought(w); if (pay && role !== 'quaestor' || !listFor(role, kind === 'raid' ? 0 : 1).length) return; const c = ctx.open(kind, { role, foe: r.kind, man: leaderMan(w), pay }); if (c) c.due = due; }
+function put(w, kind, due, ctx) { const r = gov(w).raid, role = r.role, pay = kind === 'raid-gate' && bought(w); if (pay && role !== 'quaestor' || !listFor(role, kind === 'raid' ? 0 : 1).length) return; const c = ctx.open(kind, { role, foe: mannerOf(w, r), man: leaderMan(w), pay }); if (c) c.due = due; }
 const leaderMan = w => { const id = leaderOf(w); return id && id !== you(w) && personOf(w, id) ? id : null; };
 /** What was not answered in time is over with the raid: that you did not answer is said on the page of the raid. */
 function closeParts(w) { for (const c of w.desk.cases) if (['raid', 'raid-gate'].includes(c.kind) && c.state !== 'settled') { c.state = 'settled'; c.outcome = { decidedBy: c.owner, option: 'absent', day: w.day }; } }
@@ -140,10 +140,12 @@ export const chestLoss = (w, t, r, field) => { const x = gov(w)?.raid; return !x
 
 // ── Afterwards ──
 const PAID = 'paid', FOUGHT = 'fought';
+/** What is said of somebody after a raid, said to him: “was brave” as “You were brave”, “held them, and has slept” as “You held them, and have slept”. */
+export const toYou = why => `You ${why.replace(/^was |(?<=, and )was /g, 'were ').replace(', and has ', ', and have ').replace(/^answers /, 'answer ').replace(' of his own ', ' of your own ')}`;
 /** Writes down how it ended, who is praised for it and who is blamed. Called once by the fight, with what was really lost. */
 export function raidOver(w, t, { r = null, lost, how = FOUGHT }) {
   const x = gov(w)?.raid; if (!x || x.id !== t.id || x.over) return; const me = you(w), lead = leaderOf(w), mine = lead === me, won = how === PAID ? true : r.won, dead = r?.dead ?? 0;
-  const farm = how === FOUGHT && !won && x.kind !== 'pirates' && !x.home ? 20 + roll(w, 'raid-farm', x.id, 25) : 0; x.owed = farm;
+  const farm = how === FOUGHT && !won && x.from !== 'sea' && !x.home ? 20 + roll(w, 'raid-farm', x.id, 25) : 0; x.owed = farm;
   const said = [], say = (who, good, why, n) => { said.push({ who, good, why }); const p = personOf(w, who); if (p && n > 0) p.standing = fit(p.standing + n, 0, 100); else if (p && n) fades(p, -n); };
   because(w, won ? 'the raid was beaten off' : 'the raid', () => {
     if (how === PAID) say(lead ?? 'council', false, 'paid them to go by. It was cheap, and it will not be the last time.', -2);
@@ -157,7 +159,7 @@ export function raidOver(w, t, { r = null, lost, how = FOUGHT }) {
       if (x.shelter) say(me, true, 'had forty people sleeping in the hall.', 2); if (x.away && !x.line) say(me, false, 'was not seen.', -4); else if (!x.did.length && x.role !== 'chief' && inTown(w, me)) say(me, false, 'was asked twice what was to be done, and had no answer.', -3);
     }
   });
-  for (const s of said) if (s.who === me) deed(w, `The raid of the ${FOE[x.kind]}: you ${s.why.replace(/^was /, 'were ')}`, s.good, 8);
+  for (const s of said) if (s.who === me) deed(w, `The raid of the ${foeOf(w, x)}. ${toYou(s.why)}`, s.good, 8);
   if (x.line) for (const p of w.people) if (['veterans', 'soldiers'].includes(p.interest)) changeTie(p, HOUSE, 4);
   x.over = { day: w.day, how, won, foe: r?.foeDead ?? 0, town: dead, fallen: Array.from({ length: Math.min(dead, NAMED) }, (_, i) => localName(w, recordOf(w).status === 'provincial-city' ? 'greek' : 'latin', `fallen-${x.id}-${i}`)), lost: { ...lost, farm }, said: said.slice(0, 8) }; closeParts(w);
 }
@@ -167,6 +169,6 @@ export const raidStage = w => { const r = gov(w)?.raid; return !r ? '' : `${r.id
 
 export function validateRaid(w, must, record, int) {
   const r = gov(w).raid; if (r === null) return; const flag = v => typeof v === 'boolean'; record(r, 'id kind from strength target site sighted arrives role fed men hidden water stores stalls gate line home away shelter told did owed over');
-  must(int(r.id, 0, 1e9) && Object.hasOwn(FOE, r.kind) && int(r.strength, 0, 500) && int(r.sighted, 0, w.day) && int(r.arrives, 0, 1e9) && Object.hasOwn(PART, r.role) && int(r.fed, -1, 2) && int(r.men, -60, 120) && [r.hidden, r.water, r.stores, r.stalls, r.line, r.home, r.away, r.shelter].every(flag) && [null, 'shut', 'late'].includes(r.gate) && (r.told === null || typeof r.told === 'string') && Array.isArray(r.did) && r.did.length <= 8 && int(r.owed, 0, 1000), 'raid');
+  must(int(r.id, 0, 1e9) && Object.hasOwn(THREAT_NAMES, r.kind) && int(r.strength, 0, 500) && int(r.sighted, 0, w.day) && int(r.arrives, 0, 1e9) && Object.hasOwn(PART, r.role) && int(r.fed, -1, 2) && int(r.men, -60, 120) && [r.hidden, r.water, r.stores, r.stalls, r.line, r.home, r.away, r.shelter].every(flag) && [null, 'shut', 'late'].includes(r.gate) && (r.told === null || typeof r.told === 'string') && Array.isArray(r.did) && r.did.length <= 8 && int(r.owed, 0, 1000), 'raid');
   if (r.over) { const v = r.over; record(v, 'day how won foe town fallen lost said'); record(v.lost, 'coins chest grain cattle captives burnt gates farm'); must(int(v.day, 0, w.day) && ['fought', 'paid', 'gone'].includes(v.how) && flag(v.won) && int(v.foe, 0, 500) && int(v.town, 0, 1000) && v.fallen.length <= NAMED && Object.values(v.lost).every(n => int(n, 0, 1e6)) && v.said.length <= 8, 'end of a raid'); for (const s of v.said) { record(s, 'who good why'); must(typeof s.who === 'string' && flag(s.good) && typeof s.why === 'string' && s.why.length <= 200, 'word on a raid'); } }
 }

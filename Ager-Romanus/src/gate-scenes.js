@@ -5,7 +5,8 @@ import { callers } from './callers.js';
 import { armiesHere, stateOf } from './peers.js';
 import { named } from './wars.js';
 import { peopleDef } from './realm.js';
-import { THREAT_NAMES, HOME } from './settlement-world.js';
+import { daysPlayed } from './towns.js';
+import { HOME, threatName } from './settlement-world.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 
 const COLUMN_EVERY = 45, COLUMN_DAYS = 4;
@@ -28,14 +29,14 @@ export function gateScenes(w) {
   }
   const camp = w.peers.refugees;
   if (camp) add('refuge', 'country', camp.until - (camp.fed ? 60 : 25), camp.until, `Families from ${w.neighbors[camp.from].name}`, `${camp.heads} people are camped outside the walls. ${camp.fed ? 'Bread is carried out to them every morning.' : 'They have eaten what they brought.'}`, { size: Math.min(3, camp.heads / 18), weight: 4, petition: w.decisions.find(d => d.kind === 'peer-refugees')?.id });
-  // In a year when an enemy stands within reach, Roman columns pass every few weeks.
+  // While an enemy stands within reach, Roman columns pass every few weeks.
   const near = armiesHere(w), since = w.day % COLUMN_EVERY;
-  if (near.length && w.day > 20 && since < COLUMN_DAYS) add('column', 'country', w.day - since, w.day - since + COLUMN_DAYS, 'A column on the road', `Two maniples and their baggage, marching against ${named(near[0].label)}, ${near[0].miles} miles off. They will not stop for more than water.`, { weight: 4 });
+  if (near.length && daysPlayed(w) > 20 && since < COLUMN_DAYS) add('column', 'country', w.day - since, w.day - since + COLUMN_DAYS, 'A column on the road', `Two maniples and their baggage, marching against ${named(near[0].label)}, ${near[0].miles} miles off. They will not stop for more than water.`, { weight: 4 });
   const t = w.settlement.world.threats[0], left = t ? t.arrives - w.day : 0;
-  if (t && left > 8 && t.from !== 'sea') add('watchers', 'country', w.day, t.arrives - 8, 'Strangers on the rise', `Two riders have sat there since morning, counting the gates. ${THREAT_NAMES[t.kind]}: ${left} days off, by the scouts.`, { weight: 4, foe: true });
+  if (t && left > 8 && t.from !== 'sea') add('watchers', 'country', w.day, t.arrives - 8, 'Strangers on the rise', `Two riders have sat there since morning, counting the gates. ${threatName(t)}: ${left} days off, by the scouts.`, { weight: 4, foe: true });
   else {
     const hostile = w.settlement.realm.peoples.find(p => p.stance === 'hostile');
-    if (hostile && w.day % 30 < 4) add('watchers', 'country', w.day - w.day % 30, w.day - w.day % 30 + 4, `Men of the ${peopleDef(w, hostile.id).name}`, 'They water their mules at your stream, armed, and look at the walls. Nobody has sent them, they say.', { weight: 2 });
+    if (hostile && w.day % 30 < 4) add('watchers', 'country', w.day - w.day % 30, w.day - w.day % 30 + 4, `Some of the ${peopleDef(w, hostile.id).name}`, 'They water their mules at your stream, armed, and look at the walls. Nobody has sent them, they say.', { weight: 2 });
   }
   const smoke = w.neighbors.flatMap((n, i) => { const s = stateOf(w, i); return s === 'siege' || s === 'taken' ? [{ way: wayTo(w, i), why: `${n.name} is ${s === 'siege' ? 'under siege' : 'in enemy hands'}.` }] : w.peers.quarrel && [w.peers.quarrel.a, w.peers.quarrel.b].includes(i) && w.day % 30 < 6 ? [{ way: wayTo(w, i), why: `Barns are burning in the country of ${n.name}.` }] : []; });
   if (t && Number.isInteger(t.from) && left > 0 && left <= 20) smoke.push({ way: wayTo(w, t.from), why: 'Farms are burning along the road they are taking.' });

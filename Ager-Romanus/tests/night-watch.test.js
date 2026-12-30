@@ -39,7 +39,7 @@ test('all surveyed starts support local briefings and dry stations, read-only ev
   }
   assert.equal(stateHash(w),hash);
  }
- assert.equal(seen.size,23);
+ assert.equal(seen.size,25);
 });
 test('a bridge opens the beat, a climb costs an extra step and the path never wraps rows',()=>{
  const tiles=Array.from({length:18},(_,id)=>({id,x:id%9,y:Math.floor(id/9),terrain:id%9===4?'water':'grass',elevation:0,road:id<9&&id!==4}));
@@ -86,7 +86,7 @@ test('guarded banks avoid a storm hit and care reduces seasonal health losses',(
  for(const game of [w,next])groundMonth(game,{},()=>{},[],()=>{});
  assert.equal(t.building.condition-next.map.tiles[t.id].building.condition,6);
  const home=w.map.tiles.find(t=>t.building?.type==='housing');
- home.elevation=1;w.day=240;
+ home.elevation=1;w.day=180;
  const loss=feverReview(w,[home],w.day).loss;
  assert.ok(command(w,order(home.id,'fever')).ok);
  assert.ok(feverReview(w,[home],w.day).loss<loss);

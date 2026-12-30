@@ -7,6 +7,7 @@ import { agreement, groupsOf, link, wishes } from './about.js';
 import { GROUPS } from './signs.js';
 import { feeling } from './polity/people.js';
 import { PURPOSES } from './polity/purposes.js';
+import { notables } from './polity/state.js';
 
 /** Where the groups stand: in a ring on a wide page, in two columns on a narrow one, with the size of each picture; and from which agreement on a line is drawn. */
 const RING = { name: 'wide', w: 640, h: 400, at: (i, all) => { const a = i / all * Math.PI * 2 - Math.PI / 2; return [320 + 262 * Math.cos(a), 200 + 150 * Math.sin(a)]; } }, CLOSE = 25;
@@ -27,7 +28,7 @@ const row = (words, list) => list.length ? `<p><span>${words}</span> ${list.join
 /** One group in words: how it feels, how many of the council and of those who sway votes belong to it, whom it listens to and what it wants. */
 const card = (w, g) => `<li class="group-card"><header>${link(`group:${g.id}`, `${ico(GROUPS[g.id].icon, 34)}<strong>${GROUPS[g.id].short}</strong>`, 'bare')}<small>${feeling(g.feeling)}</small></header>
   <div class="about-scale" aria-hidden="true"><i style="--at:${Math.round((g.feeling + 60) * 100 / 120)}%" class="${g.feeling >= 20 ? 'good' : g.feeling <= -20 ? 'bad' : ''}"></i></div>
-  <p>${tally(g.council, 'councillors')} · ${tally(g.brokers, 'people')} who bring others to the vote</p>${row('They listen to', g.speak.slice(0, 2).map(p => link(`person:${p.id}`, `<span translate="no">${e(p.name)}</span>`, 'bare')))}${row('They would like', wishes(g.id, 1, 3).map(wish))}${row('They are against', wishes(g.id, -1, 3).map(wish))}</li>`;
+  <p>${tally(g.council, notables(w)[1])} · ${tally(g.brokers, 'people')} who bring others to the vote</p>${row('They listen to', g.speak.slice(0, 2).map(p => link(`person:${p.id}`, `<span translate="no">${e(p.name)}</span>`, 'bare')))}${row('They would like', wishes(g.id, 1, 3).map(wish))}${row('They are against', wishes(g.id, -1, 3).map(wish))}</li>`;
 export function groupsPanel(w) {
   const list = groupsOf(w), round = [...list].sort((a, b) => Object.keys(GROUPS).indexOf(a.id) - Object.keys(GROUPS).indexOf(b.id));
   return `<div class="pl pl-groups">${ring(round)}<ul class="group-cards">${list.map(g => card(w, g)).join('')}</ul></div>`;

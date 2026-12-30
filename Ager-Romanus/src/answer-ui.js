@@ -3,13 +3,13 @@
 import { escapeHTML as e } from './view.js';
 import { faceHTML } from './face-picture.js';
 import { INTERESTS } from './polity/people.js';
-import { HOUSE, officesOf, personOf, titleIn } from './polity/state.js';
+import { HOUSE, inCouncil, officesOf, personOf, titleIn } from './polity/state.js';
 import { jobOf } from './polity/familia.js';
 
 /** Who somebody is, in three words under his name. */
 export function standing(w, id) {
   const p = personOf(w, id); if (!p) return ''; const office = officesOf(w, id)[0];
-  return office ? titleIn(w, office).replace(/^(the|an?) /, '') : p.household === HOUSE ? p.roles.includes('household') ? jobOf(p) || 'of your household' : 'of your family' : p.roles.includes('council') ? 'in the council' : `of ${INTERESTS[p.interest]}`;
+  return office ? titleIn(w, office).replace(/^(the|an?) /, '') : p.household === HOUSE ? p.roles.includes('household') ? jobOf(p) || 'of your household' : 'of your family' : p.roles.includes('council') ? inCouncil(w) ? 'in the council' : 'one of the leading men' : `of ${INTERESTS[p.interest]}`;
 }
 const speech = (w, id, name, text, note = '', mark = '') => `<div class="said ${mark}">${faceHTML(id, name)}<div><b>${personOf(w, id) ? `<button type="button" class="pl-name" data-face="${e(id)}">${e(name)}</button>` : e(name)}</b><small>${e([standing(w, id), note].filter(Boolean).join(', '))}</small><p>${e(text)}</p></div></div>`;
 /** One answer. A vote gives the count and a voice from each side. */

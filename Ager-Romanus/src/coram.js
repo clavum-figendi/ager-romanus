@@ -1,7 +1,7 @@
 // Face to face. A matter on your desk becomes a scene: where it is played, who stands before you, who listens, and how what is
 // known of it is told, sentence by sentence. Read from the world and never written to it; an answer goes through the same
 // order as from the page. The words are the matter's own.
-import { HOUSE, officesOf, ownerName, personOf, titleIn, you } from './polity/state.js';
+import { HOUSE, inCouncil, notables, officesOf, ownerName, personOf, titleIn, you } from './polity/state.js';
 import { ageOf, feeling, tie } from './polity/people.js';
 import { atHome, isYours, openCases, seenByYou, view, worthGoing } from './polity/desk.js';
 import { jobOf } from './polity/familia.js';
@@ -29,7 +29,7 @@ export const setFor = place => PLACES.find(([re]) => re.test(place))?.[1] ?? 'fi
  */
 export function placeOf(w, c) {
   const v = view(w, c), place = v?.place ?? c.place ?? ''; if (v?.where) return VENUES[v.where] ?? 'atrium';
-  if (c.kind === 'petition') return c.seen ? PETITIONS[c.data.kind] ?? 'curia' : 'curia';
+  if (c.kind === 'petition') { const hall = inCouncil(w) ? 'curia' : 'forum'; return c.seen ? PETITIONS[c.data.kind] ?? hall : hall; }
   return c.seen ? setFor(place) : ['curia', 'temple'].includes(setFor(place)) ? setFor(place) : 'atrium';
 }
 
@@ -59,11 +59,11 @@ export function beatsOf(text) {
 }
 
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-const RANKS = [['council', 'councillor'], ['candidate', 'candidate'], ['priest', 'priest'], ['priestess', 'priestess'], ['boatman', 'boatman'], ['broker', 'known to everybody'], ['steward', 'steward']];
+const RANKS = [['candidate', 'candidate'], ['priest', 'priest'], ['priestess', 'priestess'], ['boatman', 'boatman'], ['broker', 'known to everybody'], ['steward', 'steward']];
 /** Who he is, in the fewest words: his office, or his place, or his trade; and how he stands with you. */
 export function plate(w, p) {
   const office = officesOf(w, p.id)[0], house = p.household === HOUSE;
-  const role = house ? jobOf(p) || 'of your house' : office ? titleIn(w, office) : RANKS.find(([r]) => p.roles.includes(r))?.[1] ?? { landed: 'landowner', old: 'old settler', smallholders: 'smallholder', tenants: 'tenant', labourers: 'day labourer', traders: 'trader', freed: 'freed', new: 'new settler', veterans: 'veteran', soldiers: 'soldier', foreigners: 'foreigner', women: 'of the town', earlier: 'of the older people' }[p.interest] ?? 'of the town';
+  const role = house ? jobOf(p) || 'of your house' : office ? titleIn(w, office) : p.roles.includes('council') ? notables(w)[0] : RANKS.find(([r]) => p.roles.includes(r))?.[1] ?? { landed: 'landowner', old: 'old settler', smallholders: 'smallholder', tenants: 'tenant', labourers: 'day labourer', traders: 'trader', freed: 'freed', new: 'new settler', veterans: 'veteran', soldiers: 'soldier', foreigners: 'foreigner', women: 'of the town', earlier: 'of the older people' }[p.interest] ?? 'of the town';
   return { name: p.name, role, age: ageOf(w, p), feeling: house ? '' : feeling(tie(p, HOUSE)), tie: house ? 0 : tie(p, HOUSE) };
 }
 const standsBy = (w, p) => p && p.where === 'town' && p.id !== you(w);

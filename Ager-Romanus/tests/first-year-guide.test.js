@@ -9,7 +9,7 @@ import { readProgress } from '../src/lessons-ui.js';
 import { campaignNames, startCampaign } from '../src/new-campaign.js';
 import { startCampaign as freeTown } from './helpers/free-town.mjs';
 import { pages } from './helpers/pages.mjs';
-import { TOWNS } from '../src/towns.js';
+import { TOWNS, daysPlayed, openingDay } from '../src/towns.js';
 import { LESSONS } from '../src/lessons.js';
 import { lessonWorld } from '../src/lesson-worlds.js';
 import { PURPOSES } from '../src/polity/purposes.js';
@@ -56,8 +56,8 @@ function play(w) {
 test('the first year can be learnt to its end in every opening, whatever the player is there', () => {
   for (const scenario of campaignNames()) for (let era = 0; era <= (TOWNS[scenario]?.eras?.length ?? 0); era++) {
     const w = startCampaign(scenario, { era }), { log } = play(w); validateWorld(w);
-    assert.ok(w.day <= 420, `${scenario}:${era} ends by day ${w.day}`); assert.ok(log.length >= 12, `${scenario}:${era} asks for ${log.length} things`);
-    assert.ok(log.find(x => x.key.startsWith('beyond/')).day <= 60, `${scenario}:${era} shows the whole of the page in two months: ${log.find(x => x.key.startsWith('beyond/')).day}`);
+    assert.ok(daysPlayed(w) <= 420, `${scenario}:${era} ends after ${daysPlayed(w)} days`); assert.ok(log.length >= 12, `${scenario}:${era} asks for ${log.length} things`);
+    const whole = log.find(x => x.key.startsWith('beyond/')).day - openingDay(w); assert.ok(whole <= 60, `${scenario}:${era} shows the whole of the page in two months: ${whole}`);
   }
 });
 

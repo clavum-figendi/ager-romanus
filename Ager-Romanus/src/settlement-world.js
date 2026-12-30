@@ -11,7 +11,7 @@ import { bump, working } from './settlement-story.js';
 import { resolveLivingDecision, livingDecisionIssue } from './living.js';
 import { publishHealth } from './settlement.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
-import { TOWNS } from './towns.js';
+import { TOWNS, daysPlayed } from './towns.js';
 import { publishSociety, reconcileSociety } from './society.js';
 import { harbourOf } from './seaways.js';
 import { realmDefence, peopleDef } from './realm.js';
@@ -47,14 +47,29 @@ export function validateWorldOptions(o, level) {
 // ── Petitions ─────────────────────────────────────────────────────────────
 const c = (id, label, description, o = {}) => ({ id, label, description, ...o });
 export const THREAT_NAMES = { brigands: 'Brigands in the hills', pirates: 'Pirate ships off the coast', foragers: 'Enemy foragers on the roads', raiders: 'War bands on the border' };
+/** A threat as the watch calls it. A people's raid may come over the sea. */
+export const threatName = t => t.kind === 'raiders' && t.from === 'sea' ? 'Enemy ships off the coast' : THREAT_NAMES[t.kind];
+/** The people whose raid this is, or was, in the record of the realm: of those who come that way, the one that set out last. */
+export function raidersIn(w, t) {
+  const from = t.kind === 'raiders' ? (w.settlement.realm?.peoples ?? []).filter(p => peopleDef(w, p.id).from === t.from) : [];
+  return from.length ? from.reduce((a, b) => b.raided > a.raided || b.raided === a.raided && b.stance === 'hostile' && a.stance !== 'hostile' ? b : a) : null;
+}
+/** The same people as the town's list describes it. */
+export const raiderOf = (w, t) => { const p = raidersIn(w, t); return p && peopleDef(w, p.id); };
+const FOES = Object.freeze({ pirates: 'pirates', brigands: 'brigands', foragers: 'enemy foragers', raiders: 'hill men' });
+/** The men of a threat, as they are named after “the” or a number. */
+export const foeOf = (w, t) => raiderOf(w, t)?.name ?? FOES[t.kind];
+/** As what a threat is told: whoever comes in ships as pirates are, and an army's men as soldiers. */
+export const mannerOf = (w, t) => t.from === 'sea' ? 'pirates' : raiderOf(w, t)?.party ? 'soldiers' : t.kind;
+/** What scouts and carters say that they have seen. */
+export const sightingOf = (w, t) => t.kind === 'raiders' ? `${{ pirates: 'ships', soldiers: 'a company', raiders: 'a war band' }[mannerOf(w, t)]} of the ${foeOf(w, t)}` : { pirates: 'pirate ships', brigands: 'an armed band', foragers: 'enemy foragers' }[t.kind];
 const tributeOf = t => 100 + t.strength * 3;
-const raidersOf = (w, t) => peopleDef(w, w.settlement.realm?.peoples.find(p => peopleDef(w, p.id).from === t.from)?.id ?? 0)?.name ?? 'hill peoples';
 const threat = w => w.settlement.world.threats[0];
 export const WORLD_PETITIONS = Object.freeze({
-  threat: { title: w => THREAT_NAMES[threat(w).kind], text: w => { const t = threat(w); return `Scouts report ${t.kind === 'pirates' ? 'pirate ships' : t.kind === 'brigands' ? 'an armed band' : t.kind === 'raiders' ? `a war band of the ${raidersOf(w, t)}` : 'enemy foragers'} ${t.from === 'sea' ? 'at sea' : `near ${w.neighbors[t.from].name}`}, perhaps ${t.strength} strong, making for ${targetOf(w, t)}. They may strike within ${t.arrives - w.day} days.`; }, choices: [
+  threat: { title: w => threatName(threat(w)), text: w => { const t = threat(w); return `Scouts report ${sightingOf(w, t)} ${t.from === 'sea' ? 'at sea' : `near ${w.neighbors[t.from].name}`}, perhaps ${t.strength} strong, making for ${targetOf(w, t)}. They may strike within ${t.arrives - w.day} days.`; }, choices: [
     c('muster', 'Muster the militia · 60 grain', 'Citizens stand guard where the band strikes; at the town towers and barracks stand with them.', { cost: { grain: 60, ledger: 'rations' }, effect: w => { threat(w).prepared = 'muster'; } }),
     c('shelter', 'Bring the country inside', 'Families, herds and seed corn crowd into the town until the danger passes. If the enemy comes, a quarter as much is lost. The owners resent the idle fields.', { support: [0, -3, 0],
-      issue: w => threat(w).from === 'sea' ? { ok: false, code: 'SEA', message: 'Pirates come for ships and captives. Muster or pay.' } : null, effect: w => { threat(w).prepared = 'shelter'; } }),
+      issue: w => threat(w).from === 'sea' ? { ok: false, code: 'SEA', message: threat(w).kind === 'pirates' ? 'Pirates come for ships and captives. Muster or pay.' : 'They come for ships and captives. Muster or pay.' } : null, effect: w => { threat(w).prepared = 'shelter'; } }),
     c('allies', 'Send to a friendly town for men', 'A neighbouring town that trusts yours (60 or more) sends a company to stand beside your own: defence +20. You will owe them the same when they ask.', {
       issue: w => friend(w) ? null : { ok: false, code: 'FRIENDS', message: 'No neighbouring town trusts yours enough (60) to send men.' }, effect: w => { const r = friend(w); threat(w).prepared = 'allies'; r.dependence = clamp(r.dependence + 10, 0, 100); } }),
     c('tribute', 'Buy them off', 'Pay to be left alone. Cheap safety now; it marks the town as easy prey.', { tribute: true, effect: w => { const t = threat(w); w.treasury -= tributeOf(t); t.prepared = 'tribute'; } })] },
@@ -144,21 +159,23 @@ export function initializeWorld(w) {
   };
 }
 
+/** From the first of June to the first of October, in days counted from 1 March. */
+const SUMMER_PASTURE = Object.freeze({ from: 90, to: 210 });
 const MAX_THREAT = 80, REPUTE_START = 30, MAX_SALLY = 200;
 /**
- * Where a band means to strike: pirates the coast; others an outlying estate (half the time), a village of the
+ * Where a band means to strike: those who come by sea the coast; others an outlying estate (half the time), a village of the
  * town's subject people (one time in five, if it has one) or the town itself. `site` is the estate's id or the people's
  * index.
  */
-function aim(w, kind) {
-  if (kind === 'pirates') return { target: 'coast', site: 0 };
+function aim(w, from) {
+  if (from === 'sea') return { target: 'coast', site: 0 };
   const r = roll(w, 'world-threat-aim', w.day, 10), realm = w.settlement.realm;
   const villages = (realm?.peoples ?? []).filter(p => peopleDef(w, p.id).subject && p.stance !== 'hostile').map(p => p.id);
   if (!w.peers && r < 2 && villages.length) return { target: 'village', site: villages[roll(w, 'world-threat-village', w.day, villages.length)] };
   if (r < 7 && w.estates.length) return { target: 'estate', site: roll(w, 'world-threat-estate', w.day, w.estates.length) };
   return { target: 'town', site: 0 };
 }
-const newThreat = (w, kind, from, strength, arrives) => { const s = w.settlement.world; s.threats.push({ id: s.nextThreat++, kind, from, strength, arrives, prepared: 'none', ...aim(w, kind), sally: 0 }); };
+const newThreat = (w, kind, from, strength, arrives) => { const s = w.settlement.world; s.threats.push({ id: s.nextThreat++, kind, from, strength, arrives, prepared: 'none', ...aim(w, from), sally: 0 }); };
 /** What a band can see of the town's strength from the hills: towers, barracks, walls and the garrison. */
 export const visibleDefence = w => clamp(10 + working(w, ['tower']) * 8 + working(w, ['barracks']) * 6 + working(w, ['wall']) * 6 + Math.floor((w.settlement.realm?.garrison ?? 0) / 5), 0, 90);
 /** Men the magistrate can send out against a band: the garrison and a quarter of the town's working hands. */
@@ -194,7 +211,7 @@ export const friend = w => w.settlement.world.relations.reduce((best, r) => r.tr
 export function raiseRaid(w, kind, from, strength, ctx) {
   if (watched(w, AT_WAR)) return;
   newThreat(w, kind, from, strength, w.day + 30);
-  if (!addPetition(w, 'threat', ctx)) ctx.report?.('region', THREAT_NAMES[kind], 'Scouts report raiders, but the council is too busy to answer.', 'significant');
+  if (!addPetition(w, 'threat', ctx)) ctx.report?.('region', threatName({ kind, from }), 'Scouts report raiders, but the council is too busy to answer.', 'significant');
 }
 const shift = (s, n) => { s.repute = clamp(s.repute + n, 0, 100); };
 /**
@@ -212,7 +229,7 @@ function strike(w,t,ctx){
   if (t.prepared === 'tribute') { shift(s, -12); ctx.report?.('region', 'The raiders take their price', `Paid off, the ${t.kind} leave ${where} alone this time. Word gets round that the town pays.`, 'info'); }
   else if (!d) {
     s.repelled++; shift(s, field ? 10 : 8); if (w.settlement.story) w.settlement.story.career.points++;
-    for (const p of w.settlement.realm?.peoples ?? []) if (p.stance === 'hostile' && t.kind === 'raiders' && peopleDef(w, p.id).from === t.from) p.strength = Math.max(5, p.strength - 10);
+    const p = raidersIn(w, t); if (p?.stance === 'hostile') p.strength = Math.max(5, p.strength - 10);
     for (const r of s.relations) r.fear = clamp(r.fear + 5, 0, 100);
     if (field) ctx.report?.('region', 'The band is caught in the fields', `The town’s men meet the ${t.kind} at ${targetOf(w, t)} and drive them off.${lost} Neighbours take note.`, 'significant');
     else ctx.report?.('region', 'Raiders driven off', `The ${t.kind} find the town ready and turn away.${lost} Neighbours take note.`, 'significant');
@@ -231,17 +248,17 @@ function strike(w,t,ctx){
     shift(s, -8);
     // With the country brought inside, a quarter as much can be carried off.
     const spared = t.prepared === 'shelter', k = spared ? 4 : 1;
-    if (t.kind === 'brigands' || t.kind === 'raiders') {
+    if (t.from !== 'sea' && t.kind !== 'foragers') {
       w.cohorts[1].wealth -= Math.floor(w.cohorts[1].wealth * d / (400 * k));
       for (const h of w.herds) h.count -= Math.floor(h.count * d / (400 * k));
       w.routes[t.from].closedUntil = Math.max(w.routes[t.from].closedUntil, w.day + 20 + Math.floor(d / 2));
       bump(w, [0, -Math.ceil(d / 10), 0]);
       ctx.report?.('region', t.kind === 'raiders' ? 'War bands burn the farms' : 'Brigands raid the farms', (spared ? `Empty farmsteads near ${where} are burned. Families and herds were inside the walls and little is taken. The road is unsafe for a while.` : `Farmsteads near ${where} are plundered and animals driven off. The road is unsafe for a while.`) + lost, 'urgent');
-    } else if (t.kind === 'pirates') {
+    } else if (t.from === 'sea') {
       for (const r of w.routes) if (r.type === 'sea' || r.type === 'river') r.closedUntil = Math.max(r.closedUntil, w.day + 30 + d);
       w.treasury -= Math.min(w.treasury, d * 5);
       bump(w, [-Math.ceil(d / 10), 0, 0]);
-      ctx.report?.('region', 'Pirates strike', `Ships are taken and citizens seized for ransom: ${d * 5} coins. No ship sails for ${30 + d} days.${lost}`, 'urgent');
+      ctx.report?.('region', t.kind === 'pirates' ? 'Pirates strike' : 'Enemy ships strike the coast', `Ships are taken and citizens seized for ransom: ${d * 5} coins. No ship sails for ${30 + d} days.${lost}`, 'urgent');
     } else {
       const taken = Math.min(w.grain, Math.floor(w.grain * d / (300 * k))); w.grain -= taken; w.stats.losses += taken; w.stats.grainLedger.losses += taken;
       w.cohorts[1].wealth -= Math.floor(w.cohorts[1].wealth * d / (300 * k));
@@ -285,15 +302,15 @@ function livestock(w, ctx) {
     for (const h of w.herds) h.count -= Math.floor(h.count / 10);
     ctx.report?.('agriculture', 'The murrain spreads', 'Another tenth of the cattle and sheep die.', 'significant');
   }
-  // Transhumance: the sheep spend summer on the mountain pastures along the drove roads.
+  // Transhumance: the sheep are on the mountain pastures along the drove roads from June to September.
   if (s.transhumance && w.logistics.grazing[1]) {
-    const away = doy >= 150 && doy < 270, g = w.logistics.grazing[1], sheep = w.herds[1];
-    if (doy === 150) ctx.report?.('agriculture', 'The flocks go up to the mountains', 'Shepherds drive the sheep along the drove roads to summer pastures. The home pasture rests.', 'info');
+    const away = doy >= SUMMER_PASTURE.from && doy < SUMMER_PASTURE.to, g = w.logistics.grazing[1], sheep = w.herds[1];
+    if (doy === SUMMER_PASTURE.from) ctx.report?.('agriculture', 'The flocks go up to the mountains', 'Shepherds drive the sheep along the drove roads to summer pastures. The home pasture rests.', 'info');
     if (away) {
       g.grass = sheep.pasture = Math.min(100, g.grass + 5);
       if (roll(w, 'world-drove', w.day, 12) === 0) { const lost = Math.floor(sheep.count / 20); sheep.count -= lost; ctx.report?.('agriculture', 'Rustlers on the drove road', `${lost} sheep are lost on the way to the summer pastures.`, 'info'); }
     }
-    if (doy === 270) { sheep.count += Math.floor(sheep.count * 8 / 100); ctx.report?.('agriculture', 'The flocks come home', 'Fattened on mountain grass, the sheep return with lambs.', 'info'); }
+    if (doy === SUMMER_PASTURE.to) { sheep.count += Math.floor(sheep.count * 8 / 100); ctx.report?.('agriculture', 'The flocks come home', 'Fattened on mountain grass, the sheep return with lambs.', 'info'); }
   }
 }
 
@@ -335,7 +352,7 @@ export function monthlyWorld(w, ctx) {
   const s = w.settlement.world, odds = difficultyOf(w), year = yearOf(w), doy = w.day % YEAR, italy = ITALY.includes(w.options.scenario) && !abroad(w);
   // Repute settles towards what can be seen of the town's strength, a step a month.
   shift(s, Math.sign(visibleDefence(w) - s.repute));
-  if (!s.threats.length && w.day >= 60 && roll(w, 'world-threat', w.day, odds.threats) === 0) raiseThreat(w, ctx);
+  if (!s.threats.length && daysPlayed(w) >= 60 && roll(w, 'world-threat', w.day, odds.threats) === 0) raiseThreat(w, ctx);
   relations(w, ctx);
   // Epidemics: the recorded years in Italy, or crowding and poor health anywhere.
   const dated = italy && doy === 120 ? PESTILENCES.find(p => p.yearBCE === year) : null;
@@ -401,17 +418,17 @@ export function executeWorldCommand(w, c, ctx) {
 export const muleLoad = w => 40 + (w.settlement.world?.mules ?? 0) * 10;
 
 // ── The strategic map ─────────────────────────────────────────────────────
-// Armies and fleets by year, as the sources place them. Strict information shows last year's reports.
+// Armies and fleets by the day, as the sources place them. Strict information shows last year's reports.
 const THREAT_OFFSET = { sea: [-0.25, -0.15] };
-/** Markers for the region and world maps: armies and fleets of the year, and threats to the town. */
+/** Markers for the region and world maps: armies and fleets in the field, and threats to the town. */
 export function strategicMarkers(w) {
   if (!w?.settlement?.world) return [];
   const strict = strictInformation(w), year = yearOf(w) + (strict ? 1 : 0), out = [];
-  for (const a of armiesOf(year)) out.push(strict ? { ...a, label: `${a.label} (last reported)` } : a);
+  for (const a of armiesOf(year, w.day % YEAR)) out.push(strict ? { ...a, label: `${a.label} (last reported)` } : a);
   const home = PLACE_COORDINATES[HOME[w.options.scenario]];
   for (const t of w.settlement.world.threats) {
     const at = t.from === 'sea' ? home && [home[0] + THREAT_OFFSET.sea[0], home[1] + THREAT_OFFSET.sea[1]] : PLACE_COORDINATES[w.neighbors[t.from].name] ?? home;
-    if (at) out.push({ label: THREAT_NAMES[t.kind], kind: 'threat', lon: at[0], lat: at[1] });
+    if (at) out.push({ label: threatName(t), kind: 'threat', lon: at[0], lat: at[1] });
   }
   return out;
 }
@@ -420,7 +437,7 @@ export function validateWorldState(w, requireState, int) {
   const s = w.settlement.world, keys = o => Object.keys(o ?? {}).sort().join();
   requireState(keys(s) === 'arrears,enslaved,epidemic,livestock,mules,murrain,nextThreat,owed,relations,repelled,repute,threats,transhumance,war' && int(s.repute, 0, 100), 'world record');
   requireState(keys(s.owed) === 'captives,contingent,veterans' && int(s.owed.captives + 1, 0, w.day / YEAR + 1) && int(s.owed.contingent + 1, 0, w.day / YEAR + 1) && typeof s.owed.veterans === 'boolean', 'world obligations');
-  requireState(Array.isArray(s.threats) && s.threats.length <= 1 && int(s.nextThreat) && int(s.repelled) && s.threats.every(t => keys(t) === 'arrives,from,id,kind,prepared,sally,site,strength,target' && Object.hasOwn(THREAT_NAMES, t.kind) && int(t.sally, 0, MAX_SALLY) && (t.target === 'estate' ? int(t.site, 0, w.estates.length - 1) : t.target === 'village' ? int(t.site, 0, (w.settlement.realm?.peoples.length ?? 0) - 1) : ['town', 'coast'].includes(t.target) && t.site === 0) && (t.target === 'coast') === (t.kind === 'pirates') && int(t.id, 0, s.nextThreat - 1) && (t.from === 'sea' ? t.kind === 'pirates' : int(t.from, 0, w.neighbors.length - 1)) && int(t.strength, 1, MAX_THREAT) && int(t.arrives, 0, w.day + 60) && ['none', 'muster', 'tribute', 'shelter', 'allies'].includes(t.prepared)), 'world threats');
+  requireState(Array.isArray(s.threats) && s.threats.length <= 1 && int(s.nextThreat) && int(s.repelled) && s.threats.every(t => keys(t) === 'arrives,from,id,kind,prepared,sally,site,strength,target' && Object.hasOwn(THREAT_NAMES, t.kind) && int(t.sally, 0, MAX_SALLY) && (t.target === 'estate' ? int(t.site, 0, w.estates.length - 1) : t.target === 'village' ? int(t.site, 0, (w.settlement.realm?.peoples.length ?? 0) - 1) : ['town', 'coast'].includes(t.target) && t.site === 0) && (t.target === 'coast') === (t.from === 'sea') && int(t.id, 0, s.nextThreat - 1) && (t.from === 'sea' ? ['pirates', 'raiders'].includes(t.kind) : t.kind !== 'pirates' && int(t.from, 0, w.neighbors.length - 1)) && int(t.strength, 1, MAX_THREAT) && int(t.arrives, 0, w.day + 60) && ['none', 'muster', 'tribute', 'shelter', 'allies'].includes(t.prepared)), 'world threats');
   requireState(Array.isArray(s.relations) && s.relations.length === w.neighbors.length && s.relations.every((r, i) => keys(r) === 'dependence,fear,neighbor,resentment,seen,trust' && r.neighbor === i && ['fear', 'dependence', 'resentment'].every(k => int(r[k], 0, 100)) && int(r.seen, 0, w.day + 1) && int(r.trust, 0, 100)), 'world relations');
   requireState(s.epidemic === null || (keys(s.epidemic) === 'severity,source,until' && int(s.epidemic.severity, 1, 9) && int(s.epidemic.until, 0, w.day + 90) && (s.epidemic.source === null || PESTILENCES.some(p => p.source === s.epidemic.source))), 'world epidemic');
   requireState(keys(s.livestock) === 'goats,pigs,poultry' && Object.entries(s.livestock).every(([k, v]) => int(v, 0, LIVESTOCK_CAPS[k])) && int(s.mules, 0, MAX_MULES) && typeof s.transhumance === 'boolean' && typeof s.murrain === 'boolean', 'world livestock');

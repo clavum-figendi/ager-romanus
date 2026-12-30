@@ -260,7 +260,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    if(a.culture==='gaul'){shield(.062,.115,a.seed%2?'red':'ochre');blade(.17);part(a,'box','sage',0,.085,0,.062,.12,.046);}
    else if(a.culture==='iberian'){shield(.048,.048,'wood');blade(.11);part(a,'box','red',0,.165,0,.078,.014,.055);}
    else if(a.culture==='pirate'){blade(.12);part(a,'sphere','red',0,.36,-.004,.031,.018,.032);}
-   else if(a.culture==='brigand')part(a,'cylinder','trunk',.068,.24,0,.012,.2,.012);
+   else if(a.culture==='libyan'){shield(.05,.05,'wood');spear();}
+   else if(a.culture==='brigand'||a.culture==='rustic')part(a,'cylinder','trunk',.068,.24,0,.012,.2,.012);
    else{shield(.055,.1,'wood');spear();part(a,'sphere','bronze',0,.357,0,.032,.025,.033);part(a,'box','red',0,.386,0,.007,.026,.042);}
    return v;
   }
@@ -463,7 +464,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  let picture=military;const soldiers=[],anchorOf=a=>a.side==='town'?picture.band?.meet??picture.aftermath?.meet:a.shore?picture.band?.to:picture.band?bandAt(picture.band):picture.aftermath?.to;
  const bandAt=b=>({x:b.from.x+(b.to.x-b.from.x)*b.progress,z:b.from.z+(b.to.z-b.from.z)*b.progress});
  const rank=(i,n,dir,sign)=>{const wide=Math.ceil(n/2),back=sign*(Math.floor(i/wide)*.26+.02+noise(i,570+n)*.08),col=i%wide-(wide-1)/2+(noise(i,580+n)-.5)*.3;return {ox:-dir.z*col*.27+dir.x*back,oz:dir.x*col*.27+dir.z*back};};
- const DRESS={gaul:['skin','skin','sage','skin'],iberian:['linen','linen','wool','linen'],pirate:['sage','ochre','leather','red'],brigand:['leather','wool','leather','ochre'],italic:['leather','ochre','sage','wool']},foe=()=>picture.band?.culture??picture.aftermath?.culture??'italic';
+ const DRESS={gaul:['skin','skin','sage','skin'],iberian:['linen','linen','wool','linen'],pirate:['sage','ochre','leather','red'],brigand:['leather','wool','leather','ochre'],rustic:['leather','wool','leather','ochre'],libyan:['linen','linen','wool','ochre'],roman:['linen','wool','linen','wool'],italic:['leather','ochre','sage','wool']},foe=()=>picture.band?.culture??picture.aftermath?.culture??'italic';
  const fighter=(kind,side,i,n,dir,role,extra={})=>{const sign=side==='town'?-1:1,culture=role==='warrior'?foe():undefined,a=actor(kind,0,0,{military:true,scale:1.35,unitIndex:i,side,dir,culture,face:Math.atan2(-dir.x*sign,-dir.z*sign),...rank(i,n,dir,sign),...extra});person(a,role==='warrior'?DRESS[culture][i%4]:'red',role);soldiers.push(a);return a;};
  const prop=(x,z,build,extra={})=>{const a=actor('prop',x,z,extra);build(a);return a;};
  const blaze=(tile,heat)=>{const t=map.tiles[tile];for(let i=0;i<5;i++){const a=actor('flame',t.x+.2+noise(tile,i+500)*.6,t.y+.2+noise(tile,i+520)*.6,{base:.3+noise(tile,i+540)*.2,heat});part(a,'cone','flame',0,.2,0,.11,.42,.11);part(a,'cone','ember',0,.12,0,.06,.22,.06);}const plume=actor('plume',t.x+.5,t.y+.5,{base:.7,heat});for(let i=0;i<8;i++)part(plume,'sphere','soot',0,i*.12,0,.1,.09,.1);};
@@ -565,7 +566,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     // Working down the row: a step, a stoop to the ground, and up again.
     const row=Math.sin(time*.06+a.seed)*.3;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.06+a.seed)<0?Math.PI:0);a.tilt=.3+Math.sin(time*2.4+a.seed)*.28;a.moving=false;y=ground(x,z);
    }
-   else if(a.kind==='ploughteam'){const row=Math.sin(time*.05+a.seed)*.42;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.05+a.seed)<0?Math.PI:0);a.moving=true;y=ground(x,z);if(a.leaps)y+=Math.max(0,Math.sin((k*3-.25)*2*Math.PI))*.05;}
+   else if(a.kind==='ploughteam'){const row=Math.sin(time*.05+a.seed)*.42;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.05+a.seed)<0?Math.PI:0);a.moving=true;y=ground(x,z);}
    else if(a.kind==='builder'){
     // Out along the street grid to the site and back: east–west first, then north–south.
     const f=((time*.022+a.slot*.31+a.seed*.07)%2+2)%2,k=f<=1?f:2-f,dx=a.to.x-a.from.x,dz=a.to.y-a.from.y,total=Math.abs(dx)+Math.abs(dz)||1,d=k*total,onX=d<Math.abs(dx);
@@ -597,7 +598,9 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     bob=travel*Math.abs(Math.sin(time*7))*.005;y=ground(x,z)+.022;
    }
    else if(a.kind==='shopper'){x+=Math.sin(time*.3+a.seed)*.06;z+=Math.cos(time*.27+a.seed)*.06;heading=a.heading+Math.sin(time*.5+a.seed)*.5;y=ground(x,z);}
-   else if(a.kind==='guard'||a.kind==='porter'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z)+(a.lift??0)*.1;}
+   else if(a.kind==='guard'||a.kind==='porter'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z)+(a.lift??0)*.1;
+    // Over three fires or hides, the middle one half-way along (scene-feasts.js).
+    if(a.leaps&&Math.abs(k-.49)<.3)y+=Math.max(0,Math.cos((k-.49)/.225*2*Math.PI))*.05;}
    else if(a.kind==='bystander'){heading=a.face+Math.sin(time*.35+a.seed)*.1;y=ground(x,z)+(a.lift??0)*.1;}
    else if(a.kind==='racer'){const t=time*a.pace+a.start;[x,z]=a.lane(t);heading=a.bend(t);a.moving=true;y=ground(x,z)+.01;}
    else if(a.kind==='drill'){const k=Math.sin(time*.5);x+=k*.3;heading=Math.cos(time*.5)>0?Math.PI/2:-Math.PI/2;a.moving=true;bob=Math.abs(Math.sin(time*7))*.006;y=ground(x,z);}

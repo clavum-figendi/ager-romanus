@@ -12,12 +12,12 @@ const HAIR = { italic: ['#2a1c14', '#1c1512', '#3d281a', '#4a3020', '#5a3c24'], 
 const SKINS = { italic: [[1.06, 1.05, 1.04], [1, 1, 1], [.92, .88, .84], [.86, .80, .74]], gallic: [[1.14, 1.16, 1.16], [1.08, 1.08, 1.06], [1, 1, 1]], punic: [[.96, .93, .9], [.86, .8, .74], [.74, .65, .58], [.52, .42, .36]] };
 const MEN = { italic: { tunica: 5, rusticus: 2, paenula: 1 }, hellenic: { himation: 4, tunica: 4, rusticus: 2 }, punic: { punicus: 5, tunica: 4 }, iberian: { sagatus: 5, tunica: 3 }, gallic: { bracatus: 5, tunica: 3, paenula: 1 } };
 const WOMEN = { italic: { palla: 4, chiton: 2 }, hellenic: { chiton: 4, palla: 3 }, punic: { palla: 3, chiton: 3 }, iberian: { palla: 3, chiton: 2 }, gallic: { palla: 3, chiton: 3 } };
-const FOES = { gaul: 'bellator', iberian: 'iberus', pirate: 'pirata', brigand: 'rusticus', italic: 'italicus' };
+const FOES = { gaul: 'bellator', iberian: 'iberus', libyan: 'libycus', pirate: 'pirata', brigand: 'rusticus', rustic: 'rusticus', italic: 'italicus' };
 /** Cattle, by coat and size: great white Umbrian oxen, small dun Gauls, red Spaniards, the narrow beasts of Africa (Columella 6.1; Varro 2.5). */
 const HERDS = { italic: { size: 1.06, coats: [['#d8d2c4', '#b8b0a0'], ['#cfc4ae', '#a89a84'], ['#b8aa94', '#8f826e'], ['#a5714a', '#7d5236']] }, gallic: { size: .86, coats: [['#8a5f3f', '#5d3f2a'], ['#5f4433', '#33251c'], ['#b39372', '#8b6d50'], ['#2f2620', '#1e1814']] }, iberian: { size: .95, coats: [['#7d3f26', '#5a2c1b'], ['#2f2620', '#1e1814'], ['#9c5a34', '#6f3f25']] }, punic: { size: .82, coats: [['#a8784c', '#6f4a30'], ['#8a6a4c', '#4f3a2a'], ['#c2a37c', '#8d7050']] }, hellenic: { size: .92, coats: [['#9c6a42', '#6a4529'], ['#c9bca6', '#9c8d76'], ['#3a2d24', '#241b15'], ['#b08a5e', '#7d5f40']] } };
 /** Fleeces: white in Apulia and at Mutina, black at Pollentia, red-brown in Baetica (Pliny 8.190–191). */
 const FLEECES = { brundisium: ['#e6dec8', '#ddd2b8'], placentia: ['#e2dac6', '#cfc2a2', '#3b332c'], carteia: ['#a4744a', '#8f6240', '#b98a5e'], tarraco: ['#c9b48e', '#6f5a46'], default: ['#ddd2b8', '#cfc2a2', '#a8967a', '#5d4f42'] };
-const GOATS = { corinth: .6, carthage: .5, palma: .55, agyrium: .5, sinope: .3, carteia: .4, tarraco: .4, narbo: .35, cosa: .3, 'alba-fucens': .3, lugdunum: .15, placentia: .1, aquileia: .1, luna: .3, copia: .35, turris: .6, buthrotum: .45, aleria: .55 };
+const GOATS = { corinth: .6, carthage: .5, palma: .55, agyrium: .5, sinope: .3, carteia: .4, tarraco: .4, narbo: .35, cosa: .3, 'alba-fucens': .3, lugdunum: .15, placentia: .1, aquileia: .1, luna: .3, copia: .35, turris: .6, buthrotum: .45, aleria: .55, equestris: .15, muranum: .45 };
 /** Carts: the solid wheel of the plaustrum in Italy and Spain, spokes and wicker in Gaul, whose words for carts Rome borrowed. */
 const LOADS = ['sacks', 'jars', 'timber', 'hay', 'none', 'stone', 'hides'], CARTS = { italic: [{ solid: true, sides: 'boards' }, { solid: true, sides: 'stakes' }, { solid: false, sides: 'boards' }], gallic: [{ solid: false, sides: 'wicker' }, { solid: false, sides: 'boards', four: true }, { solid: false, sides: 'stakes' }], iberian: [{ solid: true, sides: 'wicker' }, { solid: true, sides: 'stakes' }], punic: [{ solid: false, sides: 'boards' }, { solid: true, sides: 'stakes' }], hellenic: [{ solid: false, sides: 'boards' }, { solid: true, sides: 'wicker' }, { solid: false, sides: 'stakes' }] };
 /** Boats: horse-headed prows among the Phoenicians of Gades and Carthage (Strabo 2.3.4), towed barges on the Tiber, square-ended ones on the Saône. */
@@ -45,7 +45,7 @@ const ownOf = (m, seed) => m.native || noise(seed, 612) < .55 ? m.culture : 'ita
 /** Which body stands for a figure. */
 export function bodyFor(m, v, seed, foe) {
   const r = noise(seed, 611), home = ownOf(m, seed);
-  if (v === 'soldier') return m.year <= 107 ? 'legionary' : r < .3 ? 'miles' : r < .82 ? 'hastatus' : 'veles';
+  if (v === 'soldier' || v === 'warrior' && foe === 'roman') return m.year <= 107 ? 'legionary' : r < .3 ? 'miles' : r < .82 ? 'hastatus' : 'veles';
   if (v === 'warrior') return foe === 'italic' && ['punic'].includes(m.culture) ? 'libycus' : FOES[foe] ?? 'italicus';
   if (v === 'child') return 'tunica'; if (v === 'citizen') return m.culture === 'hellenic' && home === 'hellenic' ? 'himation' : 'toga';
   return deal((v === 'woman' ? WOMEN : MEN)[home], r);
@@ -91,9 +91,9 @@ export function vehicleFor(m, a) {
   const s = a.seed, d = n => noise(s, n), sails = SAILS[m.culture], [sheet, stripe] = pick(sails, d(631)), phoenician = m.culture === 'punic' && d(632) < .7;
   if (a.kind === 'boat' || a.kind === 'raidship') {
     if (a.kind === 'raidship') return { name: 'galley', size: .62, style: {}, crew: [[-.4, 1.2, -5, 'haul'], [.5, 1.2, -1, 'march'], [-.4, 1.2, 3, 'guard']] };
-    const river = a.facts?.vessel === 'River barge' || a.traffic === 'moored' && ['ostia', 'lugdunum', 'placentia', 'fregellae'].includes(m.place) && d(633) < .7, band = pick(['red', 'ochre', 'oak', 'blue', 'green'], d(634)), prow = phoenician ? 'horse' : m.culture === 'hellenic' || d(635) < .3 ? 'eyes' : 'plain', load = pick(LOADS.slice(0, 4), d(636));
+    const river = a.facts?.vessel === 'River barge' || a.traffic === 'moored' && ['ostia', 'lugdunum', 'placentia', 'fregellae', 'equestris'].includes(m.place) && d(633) < .7, band = pick(['red', 'ochre', 'oak', 'blue', 'green'], d(634)), prow = phoenician ? 'horse' : m.culture === 'hellenic' || d(635) < .3 ? 'eyes' : 'plain', load = pick(LOADS.slice(0, 4), d(636));
     if (a.traffic === 'fishing') return { name: 'smack', size: 1, style: { prow, band, sheet: d(637) < .35 ? sheet : null }, crew: [[0, .3, -1.4, 'haul'], [.1, .3, 1, 'stand']] };
-    if (river) return { name: 'barge', size: .82, style: { towed: !['lugdunum', 'placentia', 'aquileia'].includes(m.place), load }, crew: [[0, .5, -4.4, 'haul']] };
+    if (river) return { name: 'barge', size: .82, style: { towed: !['lugdunum', 'placentia', 'aquileia', 'equestris'].includes(m.place), load }, crew: [[0, .5, -4.4, 'haul']] };
     return { name: 'coaster', size: .86, style: { furled: a.traffic === 'moored', sheet, stripe, band, prow, load }, crew: [[.3, .9, -4, 'haul'], [-.8, .9, 2.6, 'stand']] };
   }
   const make = pick(CARTS[noise(s, 638) < .6 ? m.culture : 'italic'], d(639)); return { name: 'cart', size: 1, style: { ...make, load: a.loaded ? pick(['sacks', 'jars', 'timber', 'hay', 'hides'], d(640)) : 'none' }, team: make.solid ? [['ox', -.5], ['ox', .5]] : make.four ? [['mule', -.45], ['mule', .45]] : [[['agyrium', 'corinth', 'carthage', 'palma'].includes(m.place) ? 'ass' : 'mule', 0]] };

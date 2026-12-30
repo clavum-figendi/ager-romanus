@@ -1,5 +1,6 @@
 // The small tools that every matter is written with: an option, a person picked by lot, a day of the year, a purse opened.
 import { roll } from '../kernel.js';
+import { daysPlayed } from '../towns.js';
 import { HOUSE, YEAR, fit, nameOf, recordOf, yearNow } from './state.js';
 
 export const o = (id, label, text, more = {}) => Object.freeze({ id, label, text, leans: {}, fair: 0, ...more });
@@ -8,7 +9,7 @@ export const pick = (w, key, test) => { const list = w.people.filter(p => !p.rol
 export const town = w => recordOf(w).id, any = () => true, year = w => Math.floor(w.day / YEAR), doy = w => w.day % YEAR;
 export const on = (ids, day) => w => ids.includes(town(w)) && w.day === day;
 export const inYear = (ids, bce, day) => w => ids.includes(town(w)) && yearNow(w) === bce && doy(w) === day;
-export const often = (key, odds, test = any) => w => w.day > 60 && w.day % 30 === 15 && test(w) && roll(w, `matter-${key}`, w.day, odds) === 0;
+export const often = (key, odds, test = any) => w => daysPlayed(w) > 60 && w.day % 30 === 15 && test(w) && roll(w, `matter-${key}`, w.day, odds) === 0;
 /** Whether a matter of this kind came up within so many days. */
 export const recent = (w, kind, days) => w.desk.cases.some(c => c.kind === kind && w.day - c.opened < days);
 /** Like `often`, but never twice within `gap` days. */

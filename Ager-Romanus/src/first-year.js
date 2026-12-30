@@ -10,13 +10,15 @@ import { functioning } from './built.js';
 import { siteCheck, firstSite } from './works-impact.js';
 import { enceinte } from './town-circuit.js';
 import { RADIUS } from './settlement-catalog.js';
+import { daysPlayed } from './towns.js';
 import { harvestDay } from './polity/fields.js';
 import { openDecrees } from './polity/decrees.js';
 import { eligible, nextPoll, runners } from './polity/government.js';
 import { suggested } from './polity/position.js';
 import { PURPOSES } from './polity/purposes.js';
 import { isYours, openCases, view } from './polity/desk.js';
-import { HOUSE, affairs, nameOf, personOf, rights, titleIn, you } from './polity/state.js';
+import { upper } from './kernel.js';
+import { HOUSE, affairs, assembled, nameOf, personOf, rights, titleIn, you } from './polity/state.js';
 
 const orders = (w, type, test = () => true) => w.journal.filter(j => j.command?.type === type && test(j.command)).length;
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
@@ -147,7 +149,7 @@ export const CHAPTERS = Object.freeze([
     more: 'Whoever carries out a decree for works chooses the site and calls for bids. Go and look at the last wall of a builder before you choose him, and at this one before you pay.',
     source: 'The wall contract of Puteoli, 105 BCE (CIL X 1781): sureties, half in advance, half on approval by twenty former magistrates on oath.',
     steps: [
-      { id: 'work', kind: 'order', panel: 'government', types: ['polity.propose', 'polity.ask'], label: 'See what is needed', target: w => [`#modal[data-panel="government"] .pl-choices [data-order*='"purpose":"${workWanted(w)?.command.purpose}"']`], skip: w => !maySpeakUp(w) || !workWanted(w) || rights(w, you(w), 'works').carry && !!openDecrees(w, 'works', 'water').length, text: w => { const by = workWanted(w)?.command.person; return setDown(w, 'polity.propose', 'polity.ask') ? 'Today is full. It is brought tomorrow.' : by ? `You do not let works yourself. Ask ${nameOf(w, by)} for what the town needs.` : 'The council must first vote the money. Bring the work that the town needs.'; }, done: w => done(w, 'polity.propose', isWork) || done(w, 'polity.ask', isWork) },
+      { id: 'work', kind: 'order', panel: 'government', types: ['polity.propose', 'polity.ask'], label: 'See what is needed', target: w => [`#modal[data-panel="government"] .pl-choices [data-order*='"purpose":"${workWanted(w)?.command.purpose}"']`], skip: w => !maySpeakUp(w) || !workWanted(w) || rights(w, you(w), 'works').carry && !!openDecrees(w, 'works', 'water').length, text: w => { const by = workWanted(w)?.command.person; return setDown(w, 'polity.propose', 'polity.ask') ? 'Today is full. It is brought tomorrow.' : by ? `You do not let works yourself. Ask ${nameOf(w, by)} for what the town needs.` : `${upper(assembled(w))} must first vote the money. Bring the work that the town needs.`; }, done: w => done(w, 'polity.propose', isWork) || done(w, 'polity.ask', isWork) },
       { id: 'work-vote', kind: 'time', follows: true, text: () => 'They vote on the next day fit for business. Let the days pass.', done: w => !motionOf(w, isWork) && !setDown(w, 'polity.propose', 'polity.ask') },
       { id: 'site', kind: 'order', tool: 'well', site: wellSite, label: 'Show me where', skip: w => !rights(w, you(w), 'works').carry || !openDecrees(w, 'works', 'water').length, text: (w, site) => site ? `Water has been voted. On the marked ground a well would serve ${plural(site.homes, 'house')} that none reaches today.` : 'Water has been voted. Choose public ground near houses for a well.', done: w => orders(w, 'build') > 0 || w.constitution.contracts.some(x => x.by === you(w)) },
       { id: 'bids', kind: 'order', act: 'coram', label: 'See the bids', skip: w => !w.constitution.contracts.some(x => x.by === you(w)) && !bids(w), text: w => bids(w) ? 'The bids are in. Compare the prices and the builders, and choose one.' : 'A crier calls for bids. They are opened on a market day.', idle: w => !bids(w), done: w => w.constitution.contracts.some(x => x.man) },
@@ -180,7 +182,7 @@ export const CHAPTERS = Object.freeze([
       page('goals', 'See what your life here may come to.', 'Aim at one or two of these. The others come and go.', 'See your aims', ['.aims']),
       { id: 'stand', kind: 'order', panel: 'government', types: ['polity.stand'], label: 'Stand for office', target: ['#modal[data-panel="government"] .pl-stand'], skip: w => !votes(w) || !Object.keys(w.constitution.offices).some(o => eligible(w, personOf(w, you(w)), o)) && !mine(w), text: w => `The next vote is for ${titleIn(w, nextPoll(w).office)}, in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Say who of your house is to stand.`, done: w => orders(w, 'polity.stand') > 0 },
       { id: 'canvass', kind: 'order', panel: 'faces', types: ['polity.canvass'], label: 'Ask for votes', skip: w => !votes(w) || !mine(w) || nextPoll(w).day - w.day > 60, text: () => 'The names are known. Call on somebody who brings others to the vote.', done: w => done(w, 'polity.canvass') },
-      { id: 'close', kind: 'time', text: w => votes(w) ? `The town votes in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Until then the year is yours.` : 'Nobody votes here. Your year is judged by whoever gave you the post.', done: w => w.constitution.polls.length > 0 || w.day >= 360 },
+      { id: 'close', kind: 'time', text: w => votes(w) ? `The town votes in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Until then the year is yours.` : 'Nobody votes here. Your year is judged by whoever gave you the post.', done: w => w.constitution.polls.length > 0 || daysPlayed(w) >= 360 },
     ],
   },
 ]);

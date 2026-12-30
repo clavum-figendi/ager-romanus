@@ -6,9 +6,9 @@ import { ATLAS_PLACES, COAST_DATA, ATLAS_NEIGHBOR_LINKS, OSTIA_CITY_MAP, visible
 function points(coordinates){return typeof coordinates[0]==='number'?[coordinates]:coordinates.flatMap(points);}
 function insideRing([x,y],ring){let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;}return inside;}
 function landAt(point){return COAST_DATA.world.land.features.some(f=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;return polys.some(poly=>insideRing(point,poly[0])&&!poly.slice(1).some(h=>insideRing(point,h)));});}
-test('62 stable named historical sites with explicit coordinates, period and sources',()=>{
- assert.equal(ATLAS_PLACES.length,62);assert.equal(new Set(ATLAS_PLACES.map(p=>p.id)).size,62);
- for(const p of ATLAS_PLACES){assert.match(p.sourceId,/^pleiades:\d+$/);assert.ok(p.lon>=-8&&p.lon<=37&&p.lat>=29&&p.lat<=46);assert.equal(p.coordinateSystem,'EPSG:4326');assert.ok(p.period.fromBCE>=p.period.toBCE);assert.match(p.sourceUrl,/^https:\/\/pleiades.stoa.org\/places\/\d+$/);assert.ok(p.nameSourceUrl&&p.modernName&&p.rights&&p.notes);}
+test('64 stable named historical sites with explicit coordinates, period and sources',()=>{
+ assert.equal(ATLAS_PLACES.length,64);assert.equal(new Set(ATLAS_PLACES.map(p=>p.id)).size,64);
+ for(const p of ATLAS_PLACES){assert.match(p.sourceId,/^pleiades:\d+$/);assert.ok(p.lon>=-8&&p.lon<=37&&p.lat>=29&&p.lat<=47);assert.equal(p.coordinateSystem,'EPSG:4326');assert.ok(p.period.fromBCE>=p.period.toBCE);assert.match(p.sourceUrl,/^https:\/\/pleiades.stoa.org\/places\/\d+$/);assert.ok(p.nameSourceUrl&&p.modernName&&p.rights&&p.notes);}
  assert.equal(atlasPlace('capua').modernName,'Santa Maria Capua Vetere');assert.equal(atlasPlace('neapolis-africa').name,'Neapolis');
  assert.equal(ATLAS_PLACES.some(p=>/Valle del Sole|Constantinopolis|Col\. Augusta|Neptunia/.test(p.name)),false);
 });

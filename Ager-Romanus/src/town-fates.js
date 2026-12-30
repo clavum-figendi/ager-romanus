@@ -56,7 +56,7 @@ export const FATES = Object.freeze({
   paestum: {
     town: 'Paestum',
     text: [
-      'After the disaster at Cannae in 216 BCE envoys from Paestum brought golden bowls to Rome; the senate thanked them and would not take the gold. The colony sent ships in 210 and stood among the eighteen loyal colonies in 209. As a mark of favour it kept the right to strike its own bronze coins until the reign of Tiberius, long after every other town in Italy had lost it.',
+      'In the spring of 216 BCE, before the disaster at Cannae, envoys from Paestum brought golden bowls to Rome; the senate thanked them and would not take the gold. The colony sent ships in 210 and stood among the eighteen loyal colonies in 209. As a mark of favour it kept the right to strike its own bronze coins until the reign of Tiberius, long after every other town in Italy had lost it.',
       'The river silted, the plain turned to marsh and fever, and in late antiquity the people withdrew to the hills. The three Greek temples stood alone in the scrub until travellers found them again in the eighteenth century.'
     ],
     sources: 'Livy 22.36.9, 26.39.5, 27.10; Strabo 5.4.13 on the unhealthy marsh; the town’s coinage.'
@@ -196,6 +196,22 @@ export const FATES = Object.freeze({
       'Seneca was sent to Corsica in 41 CE and stayed eight years. He found the rocks bare and the climate bad, and counted the two colonies among the proofs that nobody stays where he was born. The town shrank in the fifth century, and the fever kept the plain empty until the marshes were sprayed in 1944. In March 1736 a baron from Westphalia, Theodor von Neuhoff, came ashore here, and a month later he was king of Corsica. The digs began in 1955; the finds are in the Genoese fort on the hill.'
     ],
     sources: 'Pliny, Natural History 3.80; Appian, Civil Wars 5.67, 5.72, 5.78–80; Seneca, To Helvia 6–7; Princeton Encyclopedia of Classical Sites, “Aleria”; the excavations of J. and L. Jehasse.'
+  },
+  equestris: {
+    town: 'Equestris',
+    text: [
+      'Under Augustus the forum was laid out in stone, and in the next century a great hall was added to it, with a court over a vaulted cellar. Water came in a channel from the springs at Divonne. Milestones along the lake counted their miles from here, and one of the town’s officers had the task of keeping robbers off the roads. An amphitheatre was dug into the edge of the terrace.',
+      'About 300 CE the town was taken to pieces. Its forum went to Geneva and became a town wall there, in which the blocks still come to light with the names of its magistrates on them. A list of the cities of Gaul drawn up about a century later calls it the city of the Equestrians, that is Noviodunum, and from that comes Nyon. In 563 a mountain fell into the Rhône above the lake, and the wave destroyed old villages with their people on both shores and broke the bridge at Geneva. Three columns of the Roman town were set up again over the lake in 1958. The hall was found in 1974 and is now the museum, and the amphitheatre came to light in 1996.'
+    ],
+    sources: 'Pliny, Natural History 4.106; Notitia Galliarum 9; Marius of Avenches, Chronicle, under 563; Gregory of Tours, Histories 4.31; Historical Dictionary of Switzerland, “Nyon”; the Roman Museum of Nyon.'
+  },
+  muranum: {
+    town: 'Muranum',
+    text: [
+      'It never became a town, and no ancient writer mentions it. A road book of the empire has a stop called Summuranum, “below Muranum”, fourteen or sixteen miles on from Nerulum. Coins and floors in the valley, near the chapel of the Madonna del Piano, are taken for what is left of it. The Normans built their castle on the top of the rock, on walls of the Roman age, and the houses came down the cone after it, one roof below the other.',
+      'The stone that counts the miles still stands beside the road at Polla. It says what its author did, and his name is missing. The village has kept its own name for more than two thousand years. It is Morano, and Calabro was added in the nineteenth century, to tell it from another one on the Po. The motorway to Reggio goes over the same pass.'
+    ],
+    sources: 'The stone of Polla (CIL I² 638); Antonine Itinerary 105 and 110; surveys of the upper valley of the Coscile.'
   }
 });
 const OSTIA_SCENARIOS = new Set(['colony', 'harbor', 'wartime-218']);

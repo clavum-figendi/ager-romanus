@@ -32,7 +32,9 @@ const FAMILIES = Object.freeze({
   carthage: [words('Sempronius Rubrius Fulvius Marcius Annius'), CAMPANIAN], palma: [words('Caecilius Cornelius Aemilius Manlius Baebius Clodius'), CAMPANIAN], lugdunum: [words('Munatius Cornelius Iulius Licinius Antonius'), CAMPANIAN],
   // Who comes out from Rome on public business: houses that had sat in the senate, few of them great.
   roma: [words('Aelius Atilius Aurelius Calpurnius Cassius Domitius Fannius Hostilius Iuventius Laelius Licinius Lutatius Maenius Mummius Octavius Otacilius Plautius Pomponius Porcius Quinctius Scribonius Sempronius Sicinius Terentius Tuccius Villius'), []],
-  luna: [words('Aemilius Titinius Folius Claudius'), PRAENESTINE], copia: [words('Statilius Stallius Octavius Vibius'), CAMPANIAN], turris: [words('Iulius Cornelius Domitius Antonius'), CAMPANIAN], sinope: [words('Iulius Licinius Claudius Rutilius'), CAMPANIAN], aleria: [words('Cornelius Iulius Marius'), CAMPANIAN]
+  luna: [words('Aemilius Titinius Folius Claudius'), PRAENESTINE], copia: [words('Statilius Stallius Octavius Vibius'), CAMPANIAN], turris: [words('Iulius Cornelius Domitius Antonius'), CAMPANIAN], sinope: [words('Iulius Licinius Claudius Rutilius'), CAMPANIAN], aleria: [words('Cornelius Iulius Marius'), CAMPANIAN],
+  // Magistrates of the colony on its stones, among them the prefect against brigands C. Lucconius Tetricus (CIL XIII 5010). Of Muranum no family is known.
+  equestris: [words('Iulius Lucconius Plinius Severius'), CAMPANIAN], muranum: [[], CAMPANIAN]
 });
 export const COGNOMINA = words('Rufus Niger Flaccus Bassus Varus Paetus Balbus Strabo Naso Capito Silo Macer Longus Crispus Celer Gallus Sura Pansa Barba Blaesus Bucco Calvus Dento Fronto Florus Tappo Scaeva Labeo Scapula Pilus Rebilus Cerco');
 /** Second names of women, most of them the order of birth or a colour. */
@@ -54,7 +56,9 @@ const TONGUES = Object.freeze({
   gallic: [words('Togirix Litugenos Segomaros Bituitos Andecamulos Cingetorix Dannotalos Lugurix Matugenos Vindillos Ducarios Dorulatus Boiorix Corolamus Magalus Koisis Akisios Tanotalos'), words('Litugena Banona Vlatucia Adiega Divogena Suadugena Camma Chiomara')],
   punic: [words('Hanno Bodmelqart Himilco Abdeshmun Gisco Mago Bomilcar Azrubaal Abdmelqart Bostar Adherbal Carthalo Maharbal Muttines Baalshillek Baalyaton Yatonbaal Bodashtart Gersakkun Arish'), words('Arishat Batbaal Shafat Muttunbaal Saphanbaal Elishat Arishatbaal Hannat')],
   venetic: [words('Voltiomnos Kants Enno Lessa Vants Moldo Fougon Ostios Voltigenes Lemetor Egestos Fremaistos Katus Akutos Iants Hostihavos'), words('Frema Fougonta Nerka Fremaistna Vhugia Ebfa Hostiala')],
-  messapic: [words('Dazos Dazimas Blatthos Plator Artas Morkos Taotor Theotor'), words('Etthis Theotorida Damatria')]
+  messapic: [words('Dazos Dazimas Blatthos Plator Artas Morkos Taotor Theotor'), words('Etthis Theotorida Damatria')],
+  // The two envoys of Genua in the boundary dispute of 117 (CIL V 7749): no other Ligurians are known by both their names.
+  ligurian: [[words('Moco Plaucus'), words('Meticanio Pelianio')], []]
 });
 /** The names of one Greek city twice, and beside them those that were common everywhere. */
 const city = (men, women) => [[men, men, TONGUES.greek[0]], [women, women, TONGUES.greek[1]]].map(lists => Object.freeze(lists.flat()));
@@ -77,12 +81,14 @@ const PORTS = Object.freeze({
 });
 
 /** Whose names the earlier inhabitants of each place bear. */
-export const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'messapic', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek', luna: 'etruscan', copia: 'greek', turris: 'punic', buthrotum: 'greek', aleria: 'etruscan' });
+export const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'messapic', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek', luna: 'etruscan', copia: 'greek', turris: 'punic', buthrotum: 'greek', aleria: 'etruscan', equestris: 'gallic', muranum: 'oscan' });
 
 /** What is spoken at the towns round about. A place without an entry is Latin or Roman. */
-const SPOKEN = Object.freeze({ greek: ['Massalia', 'Emporiae', 'Velia', 'Neapolis', 'Cumae', 'Tarentum', 'Apollonia', 'Sicyon', 'Argos', 'Athens', 'Patrae', 'Amisus', 'Amastris', 'Heraclea Pontica', 'Amaseia', 'Herbita', 'Henna', 'Catina', 'Syracuse'], etruscan: ['Rusellae', 'Vulci', 'Graviscae', 'Telamon'], oscan: ['Aquinum', 'Fabrateria Vetus', 'Frusino', 'Marruvium', 'Amiternum', 'Volcei', 'Nuceria', 'Capua'], messapic: ['Uria', 'Lupiae'], gallic: ['Clastidium', 'Mutina', 'Tolosa', 'Baeterrae', 'Ruscino', 'Vienna', 'Matisco', 'Genava', 'Bibracte'], venetic: ['Patavium', 'Ateste', 'Tergeste', 'Altinum'], iberian: ['Ilerda', 'Hibera', 'Pollentia', 'Bocchoris', 'Corduba', 'Tarraco'], punic: ['Gades', 'Malaca', 'Tingis', 'Ebusus', 'Utica', 'Tunes', 'Hippo Diarrhytus', 'Clupea'] });
+const SPOKEN = Object.freeze({ greek: ['Massalia', 'Emporiae', 'Velia', 'Neapolis', 'Tarentum', 'Apollonia', 'Sicyon', 'Argos', 'Athens', 'Patrae', 'Amisus', 'Amastris', 'Heraclea Pontica', 'Amaseia', 'Herbita', 'Henna', 'Catina', 'Syracuse', 'Heraclea', 'Phoenice', 'Corcyra', 'Ambracia'], etruscan: ['Rusellae', 'Vulci', 'Graviscae', 'Tarquinii', 'Telamon', 'Populonium', 'Pisae'], oscan: ['Carsioli', 'Cumae', 'Aquinum', 'Fabrateria', 'Fabrateria Vetus', 'Frusino', 'Marruvium', 'Amiternum', 'Volcei', 'Nuceria', 'Capua', 'Consentia', 'Petelia', 'Nerulum', 'Grumentum'], messapic: ['Uria', 'Lupiae'], ligurian: ['Genua'], gallic: ['Clastidium', 'Mutina', 'Tolosa', 'Baeterrae', 'Ruscino', 'Vienna', 'Matisco', 'Genava', 'Bibracte', 'Eburodunum', 'Vesontio', 'Octodurus'], venetic: ['Patavium', 'Opitergium', 'Ateste', 'Tergeste', 'Altinum'], iberian: ['Ilerda', 'Hibera', 'Bocchoris', 'Corduba', 'Tarraco'], punic: ['Gades', 'Malaca', 'Tingis', 'Ebusus', 'Utica', 'Tunes', 'Hippo Diarrhytus', 'Clupea', 'Carales', 'Olbia', 'Bosa'] });
 const TONGUE = new Map(Object.entries(SPOKEN).flatMap(([tongue, towns]) => towns.map(town => [town, tongue])));
-export const tongueOf = town => TONGUE.get(town) ?? null;
+/** The year from which a town is Latin: Carsioli and Mutina as colonies (Livy 10.13, 39.55), Cumae when it had leave to do its public business in Latin (Livy 40.42). */
+const LATIN_SINCE = Object.freeze({ Carsioli: 298, Mutina: 183, Cumae: 180 });
+export const tongueOf = (town, year) => year <= LATIN_SINCE[town] ? null : TONGUE.get(town) ?? null;
 
 const pools = new Map();
 /** The families of a place: its own thrice, then the wider lists. */

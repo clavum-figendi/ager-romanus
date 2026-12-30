@@ -11,11 +11,13 @@ import { clamp, roll } from './kernel.js';
 import {touchHousing, functioning } from './built.js';
 import { getBuildings } from './content.js';
 import { changePublic, consumeCommodity, produceCommodity, publicStock } from './logistics.js';
-import { townOf, eraOf } from './towns.js';
+import { daysPlayed, openingDay, peoplesOf, townOf } from './towns.js';
 import { EMPORIA } from './emporia.js';
 import { harbourOf, mishap, sailing } from './seaways.js';
 import { isNeighbour } from './neighbourhood.js';
 import { nameOf, bump, working } from './settlement-story.js';
+import { chronicleEntry, chronicleTiming } from './living.js';
+import { foeOf } from './settlement-world.js';
 import { splitTenantFamily, termOf } from './society.js';
 import { createTownHouses, validateTownHouses, housesOf } from './town-houses.js';
 import { validateInscriptions } from './inscriptions.js';
@@ -99,7 +101,7 @@ export const godOf = (w, id) => (greekCity(w) ? GREEK_GODS : GODS)[id];
 export const TENANT_FAMILIES = Object.freeze({
   default: ['Aelia’s family', 'The household of Dama', 'Lucius’ household'], agyrium: ['Thaleia’s household', 'The family of Damon', 'Myrto’s family'],
   aquileia: ['Vesna’s family', 'The household of Attius', 'Tertia’s household'], paestum: ['The family of Nika', 'The household of Statius', 'Mara’s family'],
-  tarraco: ['The household of Bilos', 'Tertia’s family', 'The family of Edekon'], carteia: ['The household of Hanno', 'Tertia’s family', 'The family of Attenes'], narbo: ['The family of Bitu', 'The household of Marcus', 'Litavia’s family'], carthage: ['The household of Bodmelqart', 'Arishat’s family', 'The family of Lucius'], palma: ['The household of Caecilius', 'Paulla’s family', 'The family of Bilistages'], lugdunum: ['The family of Togirix', 'The household of Sextus', 'Litugena’s family'], sinope: ['The household of Pharnakes', 'Kleopatra’s family', 'The family of Diogenes'], corinth: ['The household of Philinos', 'Eutychia’s family', 'The family of Babbius'], luna: ['The family of Moco', 'The household of Larth', 'Secunda’s family'], copia: ['The family of Pakis', 'Philinna’s family', 'The household of Gaius'], turris: ['The family of Torbenius', 'The household of Epaphra', 'Secunda’s family'], buthrotum: ['The household of Boiskos', 'Phila’s family', 'The family of Lucius'], aleria: ['The family of Arnth', 'The household of Philo', 'Tertulla’s family'], placentia: ['The family of Banna', 'The household of Gaius', 'Secunda’s family'],
+  tarraco: ['The household of Bilos', 'Tertia’s family', 'The family of Edekon'], carteia: ['The household of Hanno', 'Tertia’s family', 'The family of Attenes'], narbo: ['The family of Bitu', 'The household of Marcus', 'Litavia’s family'], carthage: ['The household of Bodmelqart', 'Arishat’s family', 'The family of Lucius'], palma: ['The household of Caecilius', 'Paulla’s family', 'The family of Bilistages'], lugdunum: ['The family of Togirix', 'The household of Sextus', 'Litugena’s family'], sinope: ['The household of Pharnakes', 'Kleopatra’s family', 'The family of Diogenes'], corinth: ['The household of Philinos', 'Eutychia’s family', 'The family of Babbius'], luna: ['The family of Moco', 'The household of Larth', 'Secunda’s family'], copia: ['The family of Pakis', 'Philinna’s family', 'The household of Gaius'], turris: ['The family of Torbenius', 'The household of Epaphra', 'Secunda’s family'], buthrotum: ['The household of Boiskos', 'Phila’s family', 'The family of Lucius'], aleria: ['The family of Arnth', 'The household of Philo', 'Tertulla’s family'], equestris: ['The family of Nammeius', 'The household of Sextus', 'Banna’s family'], muranum: ['The family of Statis', 'Ovia’s family', 'The household of Gaius'], placentia: ['The family of Banna', 'The household of Gaius', 'Secunda’s family'],
 });
 export const GOD_IDS = Object.freeze(Object.keys(GODS));
 export const ROMANS = Object.freeze(['Marcus Claudius', 'Lucius Aemilius', 'Publius Sempronius', 'Gnaeus Fulvius', 'Titus Quinctius', 'Gaius Valerius', 'Aulus Postumius', 'Quintus Caecilius']);
@@ -119,6 +121,8 @@ export const REQUESTS = Object.freeze({
 export const PEOPLE_ACTS = Object.freeze(['gifts', 'parley', 'raid', 'demand', 'trade', 'enlist', 'alliance', 'war', 'peace', 'dues-light', 'dues-custom', 'dues-heavy', 'hear', 'works', 'settle', 'hospitium']);
 /** Acts open only towards the villages that lie within the town's own territory. */
 export const HAMLET_ACTS = Object.freeze(PEOPLE_ACTS.slice(9));
+/** What can be done about an army or a band. */
+const PARTY_ACTS = Object.freeze(['gifts', 'parley', 'raid', 'war', 'peace']);
 /** Grain a subject village of strength 10 brings in each month at light, customary and heavy dues, and what each does to its temper. */
 export const DUES = Object.freeze([{ grain: 5, temper: 2 }, { grain: 10, temper: 0 }, { grain: 20, temper: -3 }]);
 export const HOSPITIUM = 150, SETTLERS = 10, SETTLE_COST = 40, QUARTERED_DEFENCE = 40;
@@ -134,7 +138,7 @@ const DAMAGE = 40;
 
 // ── State ─────────────────────────────────────────────────────────────────
 export function initializeRealm(w) {
-  const town = townOf(w.options.scenario), patron = nameOf(w, 'patron'), year = w.startYearBCE, governed = Object.hasOwn(w.options, 'constitutionRevision');
+  const patron = nameOf(w, 'patron'), year = w.startYearBCE, governed = Object.hasOwn(w.options, 'constitutionRevision');
   // Your patron is your first friend at Rome, unless he is with the army or the colony he leads.
   const friends = [{ name: governed && AFIELD[w.options.scenario]?.(year) ? strangers(w, year)[2] : patron, favour: 40 }], pool = governed ? strangers(w, year) : ROMANS;
   for (let i = 0, k = governed ? 0 : roll(w, 'realm-friend', 0, pool.length); friends.length < 3; i++) { const name = pool[(k + i * (governed ? 1 : 3)) % pool.length]; if (!friends.some(f => f.name === name)) friends.push({ name, favour: friends.length === 1 ? 20 : 10 }); }
@@ -142,7 +146,7 @@ export function initializeRealm(w) {
     fleet: { fishing: landing(w) ? 2 : 0, barge: 0, merchant: 0, warship: 0 },
     yard: [], voyages: [], nextVoyage: 0, routes: [], glut: Array(w.neighbors.length + EMPORIA.length).fill(0),
     garrison: 0, auxilia: 0, auxiliaUntil: 0, tumultusUntil: 0, tumultusLast: -YEAR, reliefUntil: 0, sanctionUntil: 0, lent: { men: 0, until: 0 }, quartered: 0, enrolled: 0, municipium: false, sacra: 'customary',
-    peoples: (town?.peoples ?? []).map((p, i) => { const [stance, strength] = eraOf(w.options)?.peoples?.[i] ?? [p.stance, p.strength]; return { id: i, stance, strength, truceUntil: stance === 'truce' ? YEAR : 0, raided: -YEAR, trade: false, dues: 1, temper: 50, heard: -YEAR, worked: -YEAR, client: false }; }),
+    peoples: peoplesOf(w.options).map(({ stance, strength }, i) => ({ id: i, stance, strength, truceUntil: stance === 'truce' ? w.day + YEAR : 0, raided: -YEAR, trade: false, dues: 1, temper: 50, heard: -YEAR, worked: -YEAR, client: false })),
     rome: { influence: 20, friends, envoy: -YEAR },
     houses: createTownHouses(w),
     inscriptions: [],
@@ -154,7 +158,9 @@ export function initializeRealm(w) {
   // From here the town counts by the civil calendar: the first term runs to the same civil date next year.
   for (const o of w.society.offices) o.nextElection = o.termStart + termOf(w, o, o.termStart);
 }
-export const peopleDef = (w, i) => townOf(w.options.scenario)?.peoples?.[i] ?? null;
+export const peopleDef = (w, i) => peoplesOf(w.options)[i] ?? null;
+/** The peoples who are there now: not those who have yet to come, or are gone. */
+export const peoplesHere = w => w.settlement.realm.peoples.filter(p => p.strength > 0);
 /** Days a mounted party needs to a neighbouring town and back: some thirty Roman miles a day on hired mules, and a day of talk. */
 export const ridingDays = (w, neighbor) => Math.ceil(w.neighbors[neighbor].distance / 15) + 1;
 /** Days before business done at a distance takes effect: the round trip, or the notice a festival needs. */
@@ -306,7 +312,7 @@ export function realmIssue(w, c) {
       if (c.act === 'envoy') return w.day < r.rome.envoy + 180 ? fail('RECENT', 'An embassy went within the half-year.') : w.treasury < 60 ? fail('FUNDS', 'An embassy costs 60 coins.') : null;
       if (r.rome.friends[c.friend].favour < 30) return fail('FAVOUR', `${r.rome.friends[c.friend].name} will not speak for you (favour 30 needed).`);
       if (c.act === 'sanction' && townOf(w.options.scenario)?.treaty) return fail('AUTHORITY', 'Your commission already empowers you to treat.');
-      if (c.act === 'sanction' && !r.peoples.length) return fail('PEOPLES', 'No independent peoples border this town.');
+      if (c.act === 'sanction' && !peoplesHere(w).length) return fail('PEOPLES', 'No independent peoples border this town.');
       return r.rome.influence < q.cost ? fail('INFLUENCE', `This needs ${q.cost} influence (you have ${r.rome.influence}).`) : null;
     }
     case 'realm.house': return houseIssue(w, c);
@@ -321,6 +327,8 @@ function peopleIssue(w, c) {
     if (!d.subject) return fail('SUBJECT', `The ${d.name} are a people of their own, outside your territory.`);
     if (p.stance === 'hostile') return fail('STANCE', `The ${d.name} have taken to the hills against you.`);
   }
+  if (!p.strength) return fail('GONE', `There are no ${d.name} here now.`);
+  if (d.party && !PARTY_ACTS.includes(c.act)) return fail('PARTY', `The ${d.name} are a band under arms. They have nothing to sell, and pay tribute to nobody.`);
   switch (c.act) {
     case 'dues-light': case 'dues-custom': case 'dues-heavy': return !a.tax ? fail('AUTHORITY', 'Only the sitting magistrate sets what the villages owe.') : p.dues === HAMLET_ACTS.indexOf(c.act) ? fail('SET', 'That is what they pay now.') : null;
     case 'hear': return !a.tax ? fail('AUTHORITY', 'Only the sitting magistrate gives judgment.') : w.day - p.heard < YEAR / 2 ? fail('RECENT', 'You sat in judgment there within the half-year.') : null;
@@ -397,10 +405,10 @@ export function takeIn(w, n, means = 30) {
 function executePeople(w, c, ctx) {
   const r = w.settlement.realm, p = r.peoples[c.people], d = peopleDef(w, c.people), report = (...a) => ctx.report?.(...a);
   switch (c.act) {
-    case 'gifts': w.treasury -= 100 + p.strength * 3; p.stance = 'truce'; p.truceUntil = w.day + 2 * YEAR; report('region', `Truce with the ${d.name}`, 'Gifts and hostages buy two years of peace.', 'significant'); break;
+    case 'gifts': w.treasury -= 100 + p.strength * 3; p.stance = 'truce'; p.truceUntil = w.day + 2 * YEAR; report('region', `Truce with the ${d.name}`, d.party ? 'They take the money, and promise to leave the town alone for two years.' : 'Gifts and hostages buy two years of peace.', 'significant'); break;
     case 'parley': {
       const defence = 10 + realmDefence(w);
-      if (defence >= p.strength) { p.stance = 'truce'; p.truceUntil = w.day + YEAR; report('region', `The ${d.name} agree a truce`, 'Seeing the town armed, their elders accept a year’s truce.', 'significant'); }
+      if (defence >= p.strength) { p.stance = 'truce'; p.truceUntil = w.day + YEAR; report('region', `The ${d.name} agree a truce`, `Seeing the town armed, their ${d.party ? 'officers' : 'elders'} accept a year’s truce.`, 'significant'); }
       else { p.strength = Math.min(90, p.strength + 5); report('region', `The ${d.name} send the envoys back`, `They judge the town weak (defence ${defence} against their ${p.strength}).`, 'significant'); }
       break;
     }
@@ -409,8 +417,8 @@ function executePeople(w, c, ctx) {
       r.tally.raids++;
       if (force > p.strength) {
         const plunder = p.strength * 4; w.treasury += plunder; p.strength = Math.max(5, p.strength - 15); bump(w, [3, 2, 0]);
-        report('region', `Raid on the ${d.name}`, `The column burns their villages and drives off cattle: ${plunder} coins of plunder. Their strength falls to ${p.strength}.`, 'significant');
-      } else { r.garrison -= Math.floor(r.garrison / 4); p.strength = Math.min(90, p.strength + 5); bump(w, [-3, -1, 0]); ctx.refresh?.(); report('region', `The raid on the ${d.name} fails`, 'Ambushed in the hills, the column comes home with dead and wounded.', 'urgent'); }
+        report('region', `Raid on the ${d.name}`, d.party ? `The column surprises one of their camps and brings back arms and mules: ${plunder} coins of plunder. Their strength falls to ${p.strength}.` : `The column burns their villages and drives off cattle: ${plunder} coins of plunder. Their strength falls to ${p.strength}.`, 'significant');
+      } else { r.garrison -= Math.floor(r.garrison / 4); p.strength = Math.min(90, p.strength + 5); bump(w, [-3, -1, 0]); ctx.refresh?.(); report('region', `The raid on the ${d.name} fails`, d.party ? 'They have been expecting it. The column comes home with dead and wounded.' : 'Ambushed in the hills, the column comes home with dead and wounded.', 'urgent'); }
       break;
     }
     case 'demand': p.stance = 'tributary'; report('region', `The ${d.name} submit`, `They will pay ${60 + p.strength * 3} coins a year.`, 'significant'); break;
@@ -626,7 +634,7 @@ export const REALM_PETITIONS = Object.freeze({
   'open-cosa': { town: 'cosa-218', day: 30, title: 'Hannibal is over the Alps', text: 'News comes up the coast road that Hannibal has crossed into Italy. The colony stands on its rock above the lagoon with half a harvest in store.', choices: [
     ch('watch', 'Post 30 men on the walls for a month', 'The town sleeps better.', { men: 30, support: [1, 2, 1] }),
     ch('vow', 'Vow a sacrifice for Rome’s safety · 50 coins', 'The priests are satisfied.', { coins: 50, support: [0, 0, 4] }),
-    ch('work', 'Bring the harvest in first', 'Practical; the fearful are not calmed.', { support: [1, 0, -2] })] },
+    ch('work', 'Finish the sowing first', 'Practical; the fearful are not calmed.', { support: [1, 0, -2] })] },
   'open-fregellae': { town: 'fregellae-209', day: 30, title: 'Twelve colonies refuse', text: 'Twelve Latin colonies have told the consuls they have no more men or money to give. The other eighteen look to Fregellae, and to M. Sextilius, to answer for them (Livy 27.9–10).', choices: [
     ch('pledge', 'Promise men beyond the quota · 40 men for a month', 'The senate thanks the colony by name: influence +8.', { men: 40, influence: 8, support: [-2, 1, 1] }),
     ch('quota', 'Promise the quota and no more', 'Loyal, and prudent: influence +3.', { influence: 3 }),
@@ -695,6 +703,14 @@ export const REALM_PETITIONS = Object.freeze({
     ch('graze', 'Let them stay until the grass is done', 'In May they are gone, and the ground is dunged.', { strength: -6, support: [0, -1, 1] }),
     ch('wax', 'Let them stay, and ask for wax · +60 coins', 'He sends down eleven cakes. He seems to have expected to.', { coins: -60, strength: -1, support: [0, 1, -1] }),
     ch('drive', 'Have your men drive them off', 'It takes two days, and the sheep know the way back.', { strength: 6, support: [2, 0, -1] })] },
+  'open-equestris': { town: 'equestris-45', day: 30, people: 0, title: 'Built twice', text: 'An old man’s farm stands in the middle of a veteran’s lot. He says that he burnt it down himself thirteen years ago, when all the Helvetii burnt theirs, and that Caesar sent him home to build it again. He has done as he was told both times, and asks what it is to be now.', choices: [
+    ch('share', 'Let him stay for a share of the harvest', 'The veteran has a tenant who knows where the water stands in spring.', { strength: -6, support: [0, -1, 1] }),
+    ch('pay', 'Pay him for the house · 60 coins', 'He counts the money on the doorstep, and then takes the door.', { coins: 60, strength: -1, support: [1, 0, 0] }),
+    ch('out', 'Have him put out', 'He has taken down his roof beams before, and is quick about it.', { strength: 6, support: [2, 1, -2] })] },
+  'open-muranum': { town: 'muranum-132', day: 30, people: 0, title: 'The stone and the sheep', text: 'Nine hundred sheep have come up from the plain of Thurii, as they do every spring. The way to the summer grass runs through what has been a bean field since the autumn. The consul’s stone says that shepherds give way to ploughmen. The herdsman has had it read to him. He says that the sheep will gladly give way, if somebody will show them where.', choices: [
+    ch('drove', 'Mark a way round the fields · 60 coins', 'The surveyor’s boy walks in front with a pole, and the flock walks behind him as if it had never done anything else.', { coins: 60, strength: -5, support: [1, 1, 0] }),
+    ch('through', 'Let them through, once', 'The beans stand up again after a week. The farmer does not forget it so soon.', { strength: -2, support: [-2, 2, 0] }),
+    ch('back', 'Hold them to the stone', 'The herdsman looks at the mountain, and then at the lambs.', { strength: 6, support: [2, -2, 0] })] },
   'open-corinth': { town: 'corinth-44', day: 30, title: 'The founder is dead', text: 'Caesar planned the colony and was killed before its walls were up. The settlers, freedmen for the most part, ask who at Rome will answer for them now.', choices: [
     ch('antony', 'Send envoys to Antony · 80 coins', 'He confirms Caesar’s acts: influence +6.', { coins: 80, influence: 6 }),
     ch('games', 'Hold funeral games for Caesar · 60 coins', 'The settlers were his men.', { coins: 60, support: [4, 0, 2] }),
@@ -763,7 +779,7 @@ export function dailyRealm(w, ctx) {
     r.yard = r.yard.filter(y => y.ready > w.day);
   }
   if (!r.voyages.some(v => w.day >= v.returns)) return;
-  const pirates = w.settlement.world?.threats.some(t => t.kind === 'pirates');
+  const afloat = w.settlement.world?.threats.find(t => t.from === 'sea');
   for (const v of r.voyages.filter(v => w.day >= v.returns)) {
     const name = marketOf(w, v.market).name, own = v.carrier === 'merchant';
     if (w.constitution && v.mode === 'sea' && v.market >= w.neighbors.length && !w.constitution.hulls.includes(v.id)) {
@@ -776,9 +792,9 @@ export function dailyRealm(w, ctx) {
         report('economy', 'Word of a ship', `The venture to ${name} met ${by} off ${e.where}. ${e.kind === 'part' ? 'Half the cargo is gone. ' : ''}She is expected in ${e.days} days.`, 'significant'); continue;
       }
     }
-    if (!w.constitution && v.mode === 'sea' && pirates && !r.fleet.warship && roll(w, 'realm-voyage-loss', v.id, 3) === 0) {
+    if (!w.constitution && v.mode === 'sea' && afloat && !r.fleet.warship && roll(w, 'realm-voyage-loss', v.id, 3) === 0) {
       if (own && r.fleet.merchant) r.fleet.merchant--;
-      report('economy', 'A ship lost to pirates', `The venture to ${name} never comes home${own ? ', and the town’s ship with it' : ''}.`, 'urgent'); continue;
+      report('economy', afloat.kind === 'pirates' ? 'A ship lost to pirates' : `A ship lost to the ${foeOf(w, afloat)}`, `The venture to ${name} never comes home${own ? ', and the town’s ship with it' : ''}.`, 'urgent'); continue;
     }
     w.treasury += v.value; r.tally[v.mode === 'road' ? 'caravans' : 'voyages']++;
     if (v.back) { changePublic(w, v.back, v.backQuantity); produceCommodity(w, v.back, v.backQuantity); }
@@ -787,15 +803,19 @@ export function dailyRealm(w, ctx) {
   }
   r.voyages = r.voyages.filter(v => w.day < v.returns);
 }
+/** The day on which a turn in a people's affairs falls: that on which the town hears of an entry of the chronicle, or its own. */
+const turnDay = (w, t) => { if (!t.on) return (w.startYearBCE - t.year) * YEAR + t.at; const { scheduledDay, jitter } = chronicleTiming(w, chronicleEntry(t.on)); return scheduledDay + jitter; };
+/** The last turn that a people has taken since the campaign opened. Where history goes its own way there are none. */
+const lastTurn = (w, d) => w.historyMode === 'counterfactual' ? undefined : d.turns?.findLast(t => { const day = turnDay(w, t); return day >= openingDay(w) && day <= w.day; });
 export function monthlyRealm(w, ctx) {
-  const r = w.settlement.realm, doy = w.day % YEAR, month = Math.floor(doy / 30), report = (...a) => ctx.report?.(...a), pirates = w.settlement.world?.threats.some(t => t.kind === 'pirates');
+  const r = w.settlement.realm, doy = w.day % YEAR, month = Math.floor(doy / 30), report = (...a) => ctx.report?.(...a);
   // A petition that lapsed: a disaster takes its course whether or not the council met.
   if (r.event && !w.decisions.some(d => d.kind === r.event.kind)) { const lapsed = REALM_PETITIONS[r.event.kind].unanswered; if (lapsed) resolveRealmDecision(w, r.event, lapsed, ctx); r.event = null; }
   r.glut = r.glut.map(g => Math.max(0, g - 4));
-  // Fishing: a smaller catch in the winter months, half when pirates are about.
+  // Fishing: a smaller catch in the winter months, half when armed ships are about.
   if (r.fleet.fishing && landing(w)) {
     let fish = r.fleet.fishing * ((month >= 9 ? 6 : 14) + (favoured(w, 'neptune') ? 4 : 0));
-    if (pirates) fish = Math.floor(fish / 2);
+    if (w.settlement.world?.threats.some(t => t.from === 'sea')) fish = Math.floor(fish / 2);
     changePublic(w, 'fish', fish); produceCommodity(w, 'fish', fish); r.tally.catch += fish;
   }
   // Households buy fish from the public stalls; a full table is a healthier one.
@@ -832,15 +852,20 @@ export function monthlyRealm(w, ctx) {
   }
   // Rome: friends in favour keep the town's name before the senate; a curia keeps its records.
   r.rome.influence = Math.min(100, r.rome.influence + (r.rome.friends.some(f => f.favour >= 50) ? 1 : 0) + working(w, ['curia']));
-  // The peoples: truces lapse, tribute is paid, strength returns, the hostile raid.
+  // The peoples: history has its way with them, truces lapse, tribute is paid, strength returns, the hostile raid.
   for (const p of r.peoples) {
-    const d = peopleDef(w, p.id);
+    const d = peopleDef(w, p.id), t = lastTurn(w, d);
+    if (t && turnDay(w, t) > w.day - 30) {
+      [p.stance, p.strength] = t.to; p.truceUntil = p.stance === 'truce' ? w.day + YEAR : 0; if (p.stance === 'hostile' || !p.strength) p.trade = false;
+      if (t.title) report('region', t.title, t.text, 'significant');
+    }
+    if (!p.strength) continue;
     if (p.stance === 'truce' && w.day >= p.truceUntil) {
       if (d.subject) { p.stance = 'tributary'; p.temper = 40; p.dues = Math.min(p.dues, 1); report('region', `The ${d.name} come down from the hills`, 'The truce has held. They take up their land again and its dues, and watch how the town uses them.', 'significant'); }
-      else { p.stance = 'hostile'; report('region', `The truce with the ${d.name} ends`, 'Their young men may raid again.', 'significant'); }
+      else { p.stance = 'hostile'; report('region', `The truce with the ${d.name} ends`, d.party ? 'Nobody can say any more what they will do.' : 'Their young men may raid again.', 'significant'); }
     }
     if (p.stance === 'tributary' && !d.subject && doy === 0 && w.day) w.treasury += 60 + p.strength * 3;
-    if (p.strength < d.strength) p.strength++;
+    if (p.strength < (t ? t.to[1] : d.strength)) p.strength++;
     if (!d.subject || p.stance === 'hostile') continue;
     // A village of the territory: its dues in kind, and how it bears them.
     const due = Math.floor(p.strength * DUES[p.dues].grain / 10); w.grain += due; w.stats.grainLedger.imports += due;
@@ -849,24 +874,25 @@ export function monthlyRealm(w, ctx) {
     if (p.temper < 20) { p.stance = 'hostile'; p.trade = false; p.raided = w.day; report('region', `The ${d.name} rise`, 'Pressed past bearing, their young men drive the herds into the hills and stop the road. Gifts or a parley may bring them back; so may the sword.', 'urgent'); }
   }
   if (doy === 0 && w.day) houseYear(w, ctx);
-  const s = w.settlement.world, hostile = r.peoples.filter(p => p.stance === 'hostile');
-  if (s && !s.threats.length && hostile.length && w.day >= 60 && roll(w, 'realm-people-raid', w.day, 8) === 0) {
-    const p = hostile[roll(w, 'realm-raider', w.day, hostile.length)], d = peopleDef(w, p.id), sea = d.from === 'sea';
-    p.raided = w.day; ctx.raid?.(sea ? 'pirates' : 'raiders', sea ? 'sea' : d.from, Math.min(80, p.strength + roll(w, 'realm-raid-strength', w.day, 16)));
+  // An army sends no elders to the forum to ask for money.
+  const s = w.settlement.world, hostile = r.peoples.filter(p => p.stance === 'hostile'), envoys = hostile.find(p => !peopleDef(w, p.id).party);
+  if (s && !s.threats.length && hostile.length && daysPlayed(w) >= 60 && roll(w, 'realm-people-raid', w.day, 8) === 0) {
+    const p = hostile[roll(w, 'realm-raider', w.day, hostile.length)], d = peopleDef(w, p.id);
+    p.raided = w.day; ctx.raid?.('raiders', d.from, Math.min(80, p.strength + roll(w, 'realm-raid-strength', w.day, 16)));
   }
   // Scripted petitions come first: a town's opening dilemma, and Rome's decrees in the month they fall, or as soon after as the council is free.
   if (!r.event) {
-    const due = Object.keys(REALM_PETITIONS).find(k => { const p = REALM_PETITIONS[k], day = w.constitution && Object.hasOwn(IN_SEASON, k) ? IN_SEASON[k] === null ? Infinity : (p.town ? 0 : (w.startYearBCE - p.yearBCE) * YEAR) + IN_SEASON[k] : p.town ? p.day : (w.startYearBCE - p.yearBCE) * YEAR + p.at; return (p.town ? p.town === w.options.scenario && !w.options.era : !!p.yearBCE && (!p.places || p.places.includes(w.options.scenario))) && w.day >= day && w.day < day + SCRIPTED_WINDOW && !Object.hasOwn(w.petitionHistory, k); });
+    const due = Object.keys(REALM_PETITIONS).find(k => { const p = REALM_PETITIONS[k], day = w.constitution && Object.hasOwn(IN_SEASON, k) ? IN_SEASON[k] === null ? Infinity : (p.town ? 0 : (w.startYearBCE - p.yearBCE) * YEAR) + IN_SEASON[k] : p.town ? openingDay(w) + p.day : (w.startYearBCE - p.yearBCE) * YEAR + p.at; return (p.town ? p.town === w.options.scenario && !w.options.era : !!p.yearBCE && (!p.places || p.places.includes(w.options.scenario))) && w.day >= day && w.day < day + SCRIPTED_WINDOW && !Object.hasOwn(w.petitionHistory, k); });
     if (due) offer(w, due, { people: REALM_PETITIONS[due].people ?? null }, ctx);
   }
   // Neighbours and strangers: one realm petition at a time.
-  if (!r.event && w.day >= 90 && w.decisions.length < 3 && roll(w, 'realm-event', w.day, 4) === 0) {
+  if (!r.event && daysPlayed(w) >= 90 && w.decisions.length < 3 && roll(w, 'realm-event', w.day, 4) === 0) {
     const hazards = townOf(w.options.scenario)?.hazards ?? [];
-    const open = p => !p.town && !p.yearBCE && !(w.constitution && (p === REALM_PETITIONS['neighbour-famine'] || p === REALM_PETITIONS.censors && !['latin-colony', 'roman-colony', 'municipium'].includes(recordOf(w).status))) && (!p.hazard || hazards.includes(p.hazard)) && (!p.needs || (p.needs === 'road' ? markets(w) && w.routes.some(x => x.type === 'road') : p.needs === 'landing' ? landing(w) && w.routes.some(x => x.type === 'sea' || x.type === 'river') : p.needs === 'war' ? !!w.living?.war && !r.quartered : hostile.length > 0));
+    const open = p => !p.town && !p.yearBCE && !(w.constitution && (p === REALM_PETITIONS['neighbour-famine'] || p === REALM_PETITIONS.censors && !['latin-colony', 'roman-colony', 'municipium'].includes(recordOf(w).status))) && (!p.hazard || hazards.includes(p.hazard)) && (!p.needs || (p.needs === 'road' ? markets(w) && w.routes.some(x => x.type === 'road') : p.needs === 'landing' ? landing(w) && w.routes.some(x => x.type === 'sea' || x.type === 'river') : p.needs === 'war' ? !!w.living?.war && !r.quartered : !!envoys));
     const kinds = Object.keys(REALM_PETITIONS).filter(k => open(REALM_PETITIONS[k]) && (!w.constitution || rested(w, k)));
     if (!kinds.length) return; const kind = kinds[roll(w, 'realm-event-kind', w.day, kinds.length)], p = REALM_PETITIONS[kind], neighbor = roll(w, 'realm-event-neighbor', w.day, w.neighbors.length);
     const good = ['wine', 'oil', 'salt', 'cloth', 'garum', 'leather'][roll(w, 'realm-event-good', w.day, 6)];
-    if (kind !== 'neighbour-famine' || w.neighbors[neighbor].grain < w.neighbors[neighbor].population * 2) offer(w, kind, { neighbor: p.neighbour ? neighbor : null, people: p.needs === 'hostile' ? hostile[0].id : null, good: p.good ? good : null }, ctx);
+    if (kind !== 'neighbour-famine' || w.neighbors[neighbor].grain < w.neighbors[neighbor].population * 2) offer(w, kind, { neighbor: p.neighbour ? neighbor : null, people: p.needs === 'hostile' ? envoys.id : null, good: p.good ? good : null }, ctx);
   }
 }
 
@@ -917,7 +943,8 @@ export function validateRealm(w, requireState, int) {
   requireState(Array.isArray(r.routes) && r.routes.every((n, i) => int(n, 0, w.neighbors.length - 1) && (!i || n > r.routes[i - 1])), 'realm routes');
   requireState(int(r.garrison, 0, MAX_GARRISON) && int(r.auxilia, 0, 30) && ['auxiliaUntil', 'tumultusUntil', 'reliefUntil', 'sanctionUntil'].every(k => int(r[k])) && Number.isSafeInteger(r.tumultusLast), 'realm forces');
   requireState(keys(r.lent) === 'men,until' && int(r.lent.men, 0, 100) && int(r.lent.until), 'realm loan');
-  requireState(r.peoples.length === (townOf(w.options.scenario)?.peoples?.length ?? 0) && r.peoples.every((p, i) => keys(p) === 'client,dues,heard,id,raided,stance,strength,temper,trade,truceUntil,worked' && p.id === i && STANCES.includes(p.stance) && int(p.strength, 0, 90) && int(p.truceUntil) && Number.isSafeInteger(p.raided) && typeof p.trade === 'boolean'
+  // A campaign from before a people was added to the list goes on without it.
+  requireState(r.peoples.length <= peoplesOf(w.options).length && r.peoples.every((p, i) => keys(p) === 'client,dues,heard,id,raided,stance,strength,temper,trade,truceUntil,worked' && p.id === i && STANCES.includes(p.stance) && int(p.strength, 0, 90) && int(p.truceUntil) && Number.isSafeInteger(p.raided) && typeof p.trade === 'boolean'
     && int(p.dues, 0, 2) && int(p.temper, 0, 100) && Number.isSafeInteger(p.heard) && Number.isSafeInteger(p.worked) && typeof p.client === 'boolean'), 'realm peoples');
   requireState(keys(r.rome) === 'envoy,friends,influence' && int(r.rome.influence, 0, 100) && Number.isSafeInteger(r.rome.envoy) && r.rome.friends.length === 3 && r.rome.friends.every(f => keys(f) === 'favour,name' && typeof f.name === 'string' && int(f.favour, 0, 100)), 'realm Rome');
   requireState(r.dedications.every((d, i) => keys(d) === 'god,tile' && GOD_IDS.includes(d.god) && int(d.tile, 0, w.map.tiles.length - 1) && (!i || d.tile > r.dedications[i - 1].tile)) && new Set(r.dedications.map(d => d.god)).size === r.dedications.length, 'realm dedications');

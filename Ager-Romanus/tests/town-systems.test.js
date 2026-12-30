@@ -83,13 +83,13 @@ test('an army in every house costs the poor more than a camp outside, and leaves
   assert.ok(run('houses') > run('camp'));
 });
 test('anger climbs a step at a time, and an answer brings it down; a broken promise costs two steps', () => {
-  const w = cosa(), stages = [], ctx = quiet({ open() {} }); w.constitution.unrest = seedUnrest(); for (const g of w.society.groups) if (g.cohort < 2) { g.food = 20; g.debt = g.count * 30; } w.factions[0].support = 10;
+  const w = cosa(), stages = [], ctx = quiet({ open() {} }); w.constitution.unrest = seedUnrest(w); for (const g of w.society.groups) if (g.cohort < 2) { g.food = 20; g.debt = g.count * 30; } w.factions[0].support = 10;
   for (let i = 0; i < 4; i++) { w.day += 30; unrestMonth(w, ctx); stages.push(w.constitution.unrest.stage); } assert.deepEqual(stages, [1, 2, 3, 4]);
   answers.promise(w); assert.equal(w.constitution.unrest.stage, 3); w.day += 30; unrestMonth(w, ctx); assert.equal(w.constitution.unrest.stage, 3, 'a promise buys time'); w.day += 120; unrestMonth(w, ctx); assert.equal(w.constitution.unrest.stage, 5);
   answers.grant(w); assert.equal(w.constitution.unrest.stage, 2); assert.equal(w.fate.town, null);
 });
 test('a rising needs three to end a town, each after a warning', () => {
-  const w = cosa(), ctx = quiet(); for (const g of w.society.groups) if (g.cohort < 2) { g.food = 5; g.debt = g.count * 40; } w.factions[0].support = 0; w.constitution.unrest = { ...seedUnrest(), stage: 5 }; let risings = 0;
+  const w = cosa(), ctx = quiet(); for (const g of w.society.groups) if (g.cohort < 2) { g.food = 5; g.debt = g.count * 40; } w.factions[0].support = 0; w.constitution.unrest = { ...seedUnrest(w), stage: 5 }; let risings = 0;
   while (!w.fate.town && w.day < 3000) { w.day += 30; unrestMonth(w, ctx); if (w.constitution.unrest.risings > risings) { risings++; if (risings < 3) assert.equal(w.fate.town, null); } } assert.equal(w.fate.town?.kind, 'rising'); assert.ok(w.fate.town.causes.length >= 3);
 });
 test('the senate hears nobody without letters and a friend, and may send him on or say nothing', () => {
@@ -114,5 +114,6 @@ test('bread is reached by the streets: cut them, and houses that lie near go wit
 test('one roster, one calendar of feasts and one book of annals', () => {
   const w = cosa(); advance(w, 260); const r = posts(w); assert.ok(r.total > 0 && r.night.some(p => p.id === 'gates')); assert.equal(r.total, r.wall.reduce((n, p) => n + p.men, 0));
   const f = feasts(w); assert.ok(f.ahead.length >= 10); assert.deepEqual(f.ahead.map(x => x.day), f.ahead.map(x => x.day).sort((a, b) => a - b)); assert.equal(feasts(startCampaign('sicily-agyrium')).ahead.length, 0, 'a Greek city keeps its own');
+  const { person } = f.office; assert.ok(person); w.people = w.people.filter(p => p.id !== person); assert.equal(feasts(w).office.person, null, 'the dead see to no rites'); assert.ok(feasts(w).ahead.every(x => x.president !== person)); assert.doesNotMatch(polityPanel(w, 'feasts'), /a man who is dead/);
   const a = annals(w); assert.ok(a.length && a.every((x, i) => !i || a[i - 1].day >= x.day)); for (const key of ['posts', 'feasts', 'annals']) assert.ok(polityPanel(w, key).length > 200);
 });

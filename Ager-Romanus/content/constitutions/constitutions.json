@@ -418,6 +418,78 @@
    "cite": "Roman Provincial Coinage I, Buthrotum",
    "url": "https://rpc.ashmus.ox.ac.uk/",
    "read": "extract"
+  },
+  "pliny-equestris": {
+   "cite": "Pliny, Natural History 4.106",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=Plin.+Nat.+4.106",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
+  },
+  "caesar-helvetii": {
+   "cite": "Caesar, Gallic War 1.5–8, 1.28–29",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=Caes.+Gal.+1.28",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
+  },
+  "suetonius-nero": {
+   "cite": "Suetonius, Tiberius 4.1",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=Suet.+Tib.+4",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
+  },
+  "cicero-gaul": {
+   "cite": "Cicero, Letters to Atticus 14.9.3; Letters to Friends 10.9, 10.11",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Att.+14.9",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
+  },
+  "hls-nyon": {
+   "cite": "Historical Dictionary of Switzerland, “Nyon (commune)” and “Colonia Iulia Equestris”",
+   "url": "https://hls-dhs-dss.ch/",
+   "read": "extract"
+  },
+  "polla": {
+   "cite": "The stone of Polla (CIL I² 638 = CIL X 6950 = ILLRP 454)",
+   "url": "https://it.wikipedia.org/wiki/Muranum",
+   "read": "extract"
+  },
+  "appian-land": {
+   "cite": "Appian, Civil Wars 1.7–11, 1.18–19",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=App.+BC+1.3.18",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
+  },
+  "festus-vici": {
+   "cite": "Festus, On the Meaning of Words, under “vici” (pp. 502 and 508 Lindsay)",
+   "url": "https://latin.packhum.org/",
+   "read": "extract"
+  },
+  "pagus-herculaneus": {
+   "cite": "Decree of a country district near Capua, 94 BCE (CIL X 3772 = ILLRP 719)",
+   "url": "http://www.edr-edr.it/",
+   "read": "extract"
+  },
+  "furfo": {
+   "cite": "Rules of the temple at the village of Furfo, 58 BCE (CIL I² 756 = CIL IX 3513)",
+   "url": "http://www.edr-edr.it/",
+   "read": "extract"
+  },
+  "agrarian-law-111": {
+   "cite": "The agrarian law of 111 BCE (CIL I² 585), lines 11–13",
+   "url": "https://droitromain.univ-grenoble-alpes.fr/",
+   "read": "extract"
+  },
+  "dionysius-districts": {
+   "cite": "Dionysius of Halicarnassus, Roman Antiquities 4.14–15",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=Dion.+Hal.+Ant.+Rom.+4.15",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
+  },
+  "cicero-tullius": {
+   "cite": "Cicero, For Tullius 7–22",
+   "url": "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Tul.",
+   "read": "opened",
+   "edition": "Perseus Digital Library, English translation and text"
   }
  },
  "constitutions": [
@@ -15759,7 +15831,7 @@
    "scenario": "paestum-273",
    "startBCE": 216,
    "status": "latin-colony",
-   "summary": "After Cannae the town offers Rome its golden bowls.",
+   "summary": "In the year of Cannae the town offers Rome its golden bowls.",
    "offices": {
     "chief-magistrate": {
      "title": {
@@ -40907,7 +40979,7 @@
    "scenario": "copia-193",
    "startBCE": 72,
    "status": "municipium",
-   "summary": "The army of the enslaved is coming south, and the town must decide what it will do before it arrives.",
+   "summary": "The army of the enslaved has wintered in your country. It is marching north now, and will be back.",
    "offices": {
     "board-of-four": {
      "title": {
@@ -44551,6 +44623,1852 @@
       ],
       "attests": "More than thirty thousand people lived on the whole island.",
       "note": "How many of them lived near Aleria is a guess."
+     }
+    }
+   ]
+  },
+  {
+   "id": "equestris-45",
+   "scenario": "equestris-45",
+   "startBCE": 45,
+   "status": "roman-colony",
+   "summary": "Caesar’s old horsemen, on land that the Helvetii burnt and were made to build again.",
+   "offices": {
+    "duovir": {
+     "title": {
+      "text": "Duovir",
+      "generic": "Duovir",
+      "candidates": []
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "assembly"
+     ],
+     "requires": [
+      "aedile"
+     ],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "aedile": {
+     "title": {
+      "text": "Aedile",
+      "generic": "Aedile",
+      "candidates": []
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "assembly"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "prefect": {
+     "title": {
+      "text": "Prefect",
+      "generic": "Prefect",
+      "candidates": []
+     },
+     "seats": 1,
+     "term": {
+      "kind": "task",
+      "maxYears": 1
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "duovir"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      },
+      "note": "A duovir who leaves town names a prefect to judge in his place."
+     }
+    },
+    "priest": {
+     "title": {
+      "text": null,
+      "generic": "Public priest",
+      "candidates": [
+       "pontifex",
+       "augur"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "life"
+     },
+     "filledBy": "co-option",
+     "chosenBy": [
+      "decurions"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "clerk": {
+     "title": {
+      "text": "Clerk",
+      "generic": "Clerk",
+      "candidates": []
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "hire",
+     "chosenBy": [
+      "duovir",
+      "aedile"
+     ],
+     "requires": [],
+     "playable": false,
+     "decides": false,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      },
+      "note": "Urso gives a duovir eleven attendants and an aedile eight."
+     }
+    },
+    "founders": {
+     "title": {
+      "text": "Founder for the dictator",
+      "generic": "Founder of the colony",
+      "candidates": []
+     },
+     "seats": 1,
+     "term": {
+      "kind": "task",
+      "maxYears": 2
+     },
+     "filledBy": "founder",
+     "chosenBy": [
+      "roman-senate"
+     ],
+     "requires": [],
+     "playable": false,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "pliny-equestris",
+       "suetonius-nero",
+       "hls-nyon"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Narbo",
+       "status": "roman-colony",
+       "yearBCE": 45,
+       "why": "Tiberius Claudius Nero was leading colonies into Gaul for Caesar. Suetonius names Narbo and Arelate among them."
+      },
+      "note": "Nobody says who led this one. The name Iulia points to Caesar; other views put the founding in 50 or as late as 44.",
+      "disputed": true
+     }
+    }
+   },
+   "bodies": {
+    "decurions": {
+     "name": "The decurions",
+     "kind": "council",
+     "size": 40,
+     "filledBy": "magistrates",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      },
+      "note": "The number is invented."
+     }
+    },
+    "assembly": {
+     "name": "The assembly of colonists",
+     "kind": "assembly",
+     "size": null,
+     "filledBy": "citizens",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "governor": {
+     "name": "The governor of Gaul",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "cicero-gaul"
+      ],
+      "attests": "Aurelius commanded here for Hirtius in the spring of 44, and Plancus after him.",
+      "note": "Who governed in 45 is not certain."
+     }
+    },
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "suetonius-nero"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Rome",
+       "status": "rome",
+       "yearBCE": 45,
+       "why": "The senate still sits, but Caesar decides who gets land."
+      }
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "works": {
+     "propose": [
+      "duovir",
+      "aedile"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [
+      "duovir"
+     ],
+     "limit": "Five days’ labour a year from each man and three from each yoke.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "lease": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "limit": "Leases run five years at most. Public land is not sold.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "market": {
+     "propose": [
+      "aedile"
+     ],
+     "decide": [
+      "aedile"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [
+      "duovir"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "tax": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions",
+      "assembly"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "coin": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "levy": {
+     "propose": [
+      "governor"
+     ],
+     "decide": [
+      "governor"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "limit": "By decree of the decurions, for the defence of the colony’s land.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "foreign": {
+     "propose": [
+      "decurions"
+     ],
+     "decide": [
+      "governor"
+     ],
+     "carryOut": [],
+     "block": [],
+     "limit": "Envoys and patrons need a decree.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "justice": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "duovir"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [
+      "duovir"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "capital": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "governor"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "elections": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "assembly"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "limit": "Whoever feasts voters pays five thousand sesterces.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "census": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "duovir"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "admission": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    },
+    "rites": {
+     "propose": [
+      "duovir",
+      "priest"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "priest",
+      "aedile"
+     ],
+     "block": [],
+     "limit": "The magistrates lay the year’s feasts before the decurions within ten days.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    }
+   },
+   "phases": {
+    "founding": {
+     "name": "The founding",
+     "offices": [
+      "founders"
+     ],
+     "bodies": [
+      "decurions",
+      "governor",
+      "roman-senate"
+     ],
+     "affairs": {
+      "spend": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "works": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "Ditch, stakes and streets first.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "lease": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "Plots are drawn by lot.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "market": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "tax": {
+       "propose": [],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Settlers without a harvest are not taxed."
+       }
+      },
+      "coin": {
+       "propose": [],
+       "decide": [],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Nobody strikes coin in a colony being founded."
+       }
+      },
+      "levy": {
+       "propose": [
+        "roman-senate"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "alarm": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "foreign": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "justice": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "Boundary quarrels above all.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "capital": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "elections": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "The founders name the first magistrates.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "census": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "They draw up the first roll and the first council.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "admission": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      },
+      "rites": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "The furrow, the auspices and the first sacrifices.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "urso"
+        ],
+        "from": {
+         "basis": "sister",
+         "town": "Urso",
+         "status": "roman-colony",
+         "yearBCE": 44
+        }
+       }
+      }
+     },
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "pliny-equestris",
+       "suetonius-nero",
+       "hls-nyon"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Narbo",
+       "status": "roman-colony",
+       "yearBCE": 45,
+       "why": "Tiberius Claudius Nero was leading colonies into Gaul for Caesar. Suetonius names Narbo and Arelate among them."
+      },
+      "note": "Nobody says who led this one. The name Iulia points to Caesar; other views put the founding in 50 or as late as 44.",
+      "disputed": true
+     }
+    },
+    "settled": {
+     "name": "The colony",
+     "offices": [
+      "duovir",
+      "aedile",
+      "prefect",
+      "priest",
+      "clerk"
+     ],
+     "bodies": [
+      "decurions",
+      "assembly",
+      "governor",
+      "roman-senate"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    }
+   },
+   "firstPhase": "founding",
+   "transitions": [
+    {
+     "from": "founding",
+     "to": "settled",
+     "when": [
+      {
+       "kind": "elapsed",
+       "years": 1
+      }
+     ],
+     "keepsHolders": false,
+     "recordedAroundBCE": null,
+     "evidence": {
+      "label": "invented",
+      "note": "When the first duoviri took office is not recorded."
+     }
+    }
+   ],
+   "duties": [
+    {
+     "name": "What the governor asks",
+     "owedTo": "governor",
+     "terms": "Lodging, carts and men when he passes with an army.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "sister",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44
+      }
+     }
+    }
+   ],
+   "player": {
+    "office": null,
+    "role": "A horseman’s son among the settlers",
+    "evidence": {
+     "label": "invented",
+     "note": "The house of Aelius is invented, and so is its place among the settlers."
+    }
+   },
+   "people": [
+    {
+     "name": "Settlers in town",
+     "count": 300,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "No figure survives."
+     }
+    },
+    {
+     "name": "Boatmen and traders in town",
+     "count": 110,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "No figure survives."
+     }
+    },
+    {
+     "name": "Settlers on the land",
+     "count": 1000,
+     "lives": "country",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "No figure survives."
+     }
+    },
+    {
+     "name": "Helvetian farms",
+     "count": 1600,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "caesar-helvetii"
+      ],
+      "attests": "A hundred and ten thousand people went home in 58 and were told to build their villages again.",
+      "note": "How many of them lived near the colony is a guess."
+     }
+    }
+   ]
+  },
+  {
+   "id": "muranum-132",
+   "scenario": "muranum-132",
+   "startBCE": 132,
+   "status": "road-village",
+   "summary": "A village on a consul’s new road, with two masters for the year and no charter.",
+   "offices": {
+    "village-master": {
+     "title": {
+      "text": null,
+      "generic": "Master of the village",
+      "candidates": [
+       "magister vici",
+       "magister pagi"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "meeting",
+     "chosenBy": [
+      "village-meeting"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "That Muranum had them is a guess, and so is the number."
+     }
+    }
+   },
+   "bodies": {
+    "village-meeting": {
+     "name": "The meeting of the village",
+     "kind": "meeting",
+     "size": null,
+     "filledBy": "citizens",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "furfo",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Furfo",
+       "status": "road-village",
+       "yearBCE": 58,
+       "why": "At Furfo the greater part of the village may acquit or condemn a man whom its aedile has fined."
+      }
+     }
+    },
+    "land-board": {
+     "name": "The board of three for the land",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "appian-land"
+      ]
+     }
+    },
+    "consul": {
+     "name": "A Roman consul",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "polla",
+       "appian-land"
+      ],
+      "attests": "A consul built the road, and in 129 a consul was given the judging of public land."
+     }
+    },
+    "praetor": {
+     "name": "The praetor at Rome",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-tullius"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the country of Thurii",
+       "status": "municipium",
+       "yearBCE": 71,
+       "why": "A quarrel between two landowners of the country below is judged at Rome, under a praetor’s edict."
+      }
+     }
+    },
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "livy-27"
+      ]
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Nothing is known of how Muranum itself was governed."
+     }
+    },
+    "works": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Nothing is known of how Muranum itself was governed."
+     }
+    },
+    "lease": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "land-board"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "appian-land"
+      ],
+      "attests": "The board of three had the giving and the judging of public land.",
+      "note": "That the village had public land to let is a guess."
+     }
+    },
+    "market": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-master"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Festus speaks of markets held in villages that have nothing else."
+     }
+    },
+    "tax": {
+     "propose": [],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "A village without a chest of its own cannot tax."
+     }
+    },
+    "coin": {
+     "propose": [],
+     "decide": [],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "No village is known to have struck coin."
+     }
+    },
+    "levy": {
+     "propose": [
+      "consul"
+     ],
+     "decide": [
+      "consul"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "dionysius-districts",
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the country districts of Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "The officers of each district knew every farmer by name, and brought the men together when there was a call to arms."
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-master"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "dionysius-districts"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the country districts of Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "People from the fields fled to a strong place in the hills when an enemy came. The place had officers of its own."
+      }
+     }
+    },
+    "foreign": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-29",
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the Italian allies",
+       "status": "allied-town",
+       "yearBCE": 200,
+       "why": "The senate settles the disputes and duties of the allies."
+      }
+     }
+    },
+    "justice": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [
+      "praetor"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "The masters settle small quarrels, if both sides will have it. Whatever needs a judge goes to Rome."
+     }
+    },
+    "capital": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Italy",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "Murder, poisoning, plots and treason anywhere in Italy are the senate’s to look into."
+      }
+     }
+    },
+    "elections": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Nothing is known of how Muranum itself was governed."
+     }
+    },
+    "census": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-master"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "dionysius-districts"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the country districts of Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "The officers of each district knew every farmer by name, and what he owned."
+      }
+     }
+    },
+    "admission": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus-vici",
+       "pagus-herculaneus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the villages of Italy",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "Festus says that villages choose masters every year, and that many have markets but no court of their own. A district near Capua votes on what its masters may spend."
+      },
+      "note": "Nothing is known of how Muranum itself was governed."
+     }
+    },
+    "rites": {
+     "propose": [
+      "village-master"
+     ],
+     "decide": [
+      "village-meeting"
+     ],
+     "carryOut": [
+      "village-master"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "pagus-herculaneus",
+       "dionysius-districts"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the pagus Herculaneus",
+       "status": "road-village",
+       "yearBCE": 94,
+       "why": "The masters of a country district keep its cult and give its games. The crossroads feast fell a few days after the Saturnalia."
+      }
+     }
+    }
+   },
+   "phases": {
+    "board": {
+     "name": "The years of the land board",
+     "offices": [
+      "village-master"
+     ],
+     "bodies": [
+      "roman-senate",
+      "consul",
+      "praetor",
+      "land-board",
+      "village-meeting"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polla",
+       "appian-land"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the public land of Italy",
+       "status": "rome",
+       "yearBCE": 131,
+       "why": "The board gave out public land all over Italy. The stone of Polla puts ploughmen in the place of shepherds on this road."
+      },
+      "note": "That the board came as far as Muranum is a modern view, which rests on traces of survey lines nearby.",
+      "disputed": true
+     }
+    },
+    "village": {
+     "name": "The village",
+     "offices": [
+      "village-master"
+     ],
+     "bodies": [
+      "roman-senate",
+      "consul",
+      "praetor",
+      "village-meeting"
+     ],
+     "affairs": {
+      "lease": {
+       "propose": [
+        "village-master"
+       ],
+       "decide": [
+        "consul"
+       ],
+       "carryOut": [
+        "village-master"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "attested",
+        "sources": [
+         "appian-land"
+        ],
+        "attests": "In 129 the judging of public land passed from the board of three to a consul, who left for a war.",
+        "note": "That the village had public land to let is a guess."
+       }
+      }
+     },
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "appian-land"
+      ],
+      "attests": "The consul Tuditanus was given the judging and left for Illyria, and nobody brought cases to the board any more."
+     }
+    }
+   },
+   "firstPhase": "board",
+   "transitions": [
+    {
+     "from": "board",
+     "to": "village",
+     "when": [
+      {
+       "kind": "year",
+       "yearBCE": 129
+      }
+     ],
+     "keepsHolders": true,
+     "recordedAroundBCE": 129,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "appian-land"
+      ]
+     }
+    }
+   ],
+   "duties": [
+    {
+     "name": "The road in repair",
+     "owedTo": "roman-senate",
+     "terms": "The village clears and mends its stretch of the road, and finds beds and fodder for those who travel on Rome’s business.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "agrarian-law-111"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the roadside villagers of Italy",
+       "status": "road-village",
+       "yearBCE": 111,
+       "why": "The law protects villagers by the roads whom the board had given public land."
+      },
+      "note": "That they looked after the road in return is read from their name.",
+      "disputed": true
+     }
+    },
+    {
+     "name": "Soldiers for the legions",
+     "owedTo": "consul",
+     "terms": "Citizens answer the levy at Rome or before the magistrate sent to hold it.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "The common duty of citizens."
+      }
+     }
+    }
+   ],
+   "player": {
+    "office": "village-master",
+    "role": "One of the two masters of the village",
+    "evidence": {
+     "label": "invented",
+     "note": "The house of Aelius is invented. The office is inferred."
+    }
+   },
+   "people": [
+    {
+     "name": "Villagers",
+     "count": 330,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "No figure survives."
+     }
+    },
+    {
+     "name": "Enslaved people in the village",
+     "count": 70,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "No figure survives."
+     }
+    },
+    {
+     "name": "Settlers on the new lots",
+     "count": 420,
+     "lives": "country",
+     "votes": true,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "polla"
+      ],
+      "attests": "Ploughmen have taken the place of shepherds on public land.",
+      "note": "That some of them lived here, and how many, is a guess."
+     }
+    },
+    {
+     "name": "Lucanian farms",
+     "count": 700,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "No figure survives."
+     }
+    },
+    {
+     "name": "Enslaved herdsmen",
+     "count": 380,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "polla"
+      ],
+      "attests": "Shepherds have to give way to ploughmen on public land.",
+      "note": "How many there were is a guess."
      }
     }
    ]

@@ -3,7 +3,7 @@ import {FASTI} from './fasti.js';
 import {keyedRandom} from './kernel.js';
 import {daysToRome} from './neighbourhood.js';
 import {CENSUS_CLASSES,censusClass,romanCitizens} from './census.js';
-import {TOWNS,townOf} from './towns.js';
+import {TOWNS,openingDay,townOf} from './towns.js';
 import {charterOf,sicilian} from './founding.js';
 export const GOVERNANCE_REVISION='republican-governance-v1';
 export const republicanGovernance=w=>w?.options?.governanceRevision===GOVERNANCE_REVISION;
@@ -68,9 +68,9 @@ export const consularEntry=(w,year)=>year>222?(w.startYearBCE-year)*360+(w.optio
 /** The consular year whose consuls enter on `day`, if any. */
 function consularYearOn(w,day){const g=w.startYearBCE-Math.floor(day/360);return [g,g-1].find(y=>consularEntry(w,y)===day)??null;}
 /** The consular year in office on `day` (the latest entry on or before it), or null before the first entry of the campaign. */
-function consularYearAt(w,day){let y=w.startYearBCE+1;while(consularEntry(w,y-1)<=day)y--;return consularEntry(w,y)<=day&&consularEntry(w,y)>0?y:null;}
+function consularYearAt(w,day){let y=w.startYearBCE+1;while(consularEntry(w,y-1)<=day)y--;return consularEntry(w,y)<=day&&consularEntry(w,y)>openingDay(w)?y:null;}
 /** How many consular entries the campaign has seen by `day` (at most the forty kept). */
-function consularNews(w,day){const now=consularYearAt(w,day);if(now===null)return 0;let first=w.startYearBCE+1;while(consularEntry(w,first)<1)first--;return Math.min(40,first-now+1);}
+function consularNews(w,day){const now=consularYearAt(w,day);if(now===null)return 0;let first=w.startYearBCE+1;while(consularEntry(w,first)<=openingDay(w))first--;return Math.min(40,first-now+1);}
 export function comitiaCalendar(w,day){
  const travel=romeTravelDays(w);let year=w.startYearBCE;while(consularEntry(w,year)<=day+travel+COMITIA_NOTICE)year--;
  const election=consularEntry(w,year);

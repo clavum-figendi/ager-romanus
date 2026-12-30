@@ -4,6 +4,7 @@
 // stays away from the houses, as the charter of Urso wanted of the large ones (76). Many a keeper is a freedman or a slave
 // with somebody else's money (Digest 14.3). Who opens what, and every figure, is a game value.
 import { roll } from '../kernel.js';
+import { openingDay } from '../towns.js';
 import { tally } from '../number-words.js';
 import { builtTiles, functioning, touchBuilt } from '../built.js';
 import { getBuildings } from '../content.js';
@@ -171,7 +172,7 @@ export function shopsMonth(w, ctx) {
     ctx.report('economy', `${s.name} shuts ${SHOPS[s.type].a}`, `${LACKS[s.lacks] ?? LACKS.buyers} It has brought nothing for more than a year, and the plot is the town’s again.`, 'significant');
     t.building = null; t.owner = 'public'; touchBuilt(w); g.shops = g.shops.filter(x => x !== s); g.tried[`shop-${s.type}`] = w.day;
   }
-  if (w.day < (g.tried.shop ?? 0) + pause(w)) return;
+  if (w.day < (g.tried.shop ?? openingDay(w)) + pause(w)) return;
   const ready = openings(w).filter(x => x.state === 'ready' && w.day >= (g.tried[`shop-${x.type}`] ?? -YEAR) + YEAR), x = ready[0]; if (!x) return;
   const { stands } = backer(w, x.coins, x.tile), wish = { type: x.type, stands, ...keeperFor(w, stands, x.tile) };
   if (yours(w) && w.day >= (g.tried['shop-asked'] ?? -YEAR) + ASKED_EVERY && !w.desk.cases.some(c => c.kind === 'plot-wanted' && c.state !== 'settled')) { g.tried['shop-asked'] = w.day; ctx.open('plot-wanted', { man: wish.person ?? '', name: wish.name, type: wish.type, stands, houses: x.houses }); return; }

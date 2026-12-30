@@ -211,9 +211,9 @@ test('an army that winters must be lodged: on the householders or in a camp at t
 test('the Julian law makes a Latin colony a municipium of Roman citizens, and its magistrates still its own', () => {
   assert.equal(TOWNS['alba-fucens-303'].eras[2].start, 91);
   const w = town('alba-fucens-303', 3, { era: 3 }); assert.equal(w.startYearBCE, 91);
-  assert.equal(w.settlement.realm.peoples.find((p, i) => TOWNS['alba-fucens-303'].peoples[i].name === 'Marsi').stance, 'hostile');
+  const marsi = w.settlement.realm.peoples.find((p, i) => TOWNS['alba-fucens-303'].peoples[i].name === 'Marsi'); assert.equal(marsi.stance, 'friendly', 'the allies take up arms in the autumn');
   let d; for (let m = 0; m < 30 && !d; m++) { sim.advance(w, 30); d = w.decisions.find(x => x.kind === 'citizenship-90'); }
-  assert.ok(d, 'the law reaches the colony in 90'); ok(w, { type: 'decide', id: d.id, choice: 'accept' });
+  assert.ok(d, 'the law reaches the colony in 90'); assert.notEqual(marsi.stance, 'friendly'); ok(w, { type: 'decide', id: d.id, choice: 'accept' });
   assert.equal(w.settlement.realm.municipium, true); assert.equal(w.settlement.realm.house.citizenship, 'roman'); assert.equal(civicStatus(w), 'roman');
   assert.ok(w.society.groups.every(g => g.citizenship !== 'latin'));
   assert.ok(w.society.groups.filter(g => g.citizenship === 'roman' && g.legalCondition === 'freeborn').every(g => populationRights(w, g).ballot && populationRights(w, g).office));

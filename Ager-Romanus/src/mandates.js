@@ -15,7 +15,7 @@ const platforms = {
   'puteoli-194':['civic','owners'], 'carteia-171':['tenants','owners'], 'narbo-118':['civic','owners'],
   'corinth-44':['civic','owners'], 'carthage-122':['tenants','owners'], 'palma-123':['civic','owners'],
   'sinope-45':['owners','tenants'], 'lugdunum-43':['tenants','owners'],
-  'luna-177':['owners','tenants'], 'copia-193':['owners','tenants'], 'turris-41':['civic','owners'], 'buthrotum-43':['civic','tenants'], 'aleria-81':['owners','tenants'],
+  'luna-177':['owners','tenants'], 'copia-193':['owners','tenants'], 'turris-41':['civic','owners'], 'buthrotum-43':['civic','tenants'], 'aleria-81':['owners','tenants'], 'equestris-45':['owners','tenants'], 'muranum-132':['tenants','owners'],
 };
 const appeal = {
   owners:'Defend property · Council +12, households −10, priests −3',

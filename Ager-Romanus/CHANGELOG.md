@@ -1,5 +1,40 @@
 # Ager Romanus · Changelog
 
+## 6.4.0 · Nyon, Muranum, and every town checked again
+
+Two places are new. For all the others I went back to the sources: who lived round them, which towns were their neighbours, and how their roads got over the water. What each point rests on, and what is only inferred, stands in [PERIOD-AUDIT.md](PERIOD-AUDIT.md).
+
+**Two places**
+
+* **Equestris** (Nyon on Lake Geneva), 45 BCE: Caesar’s old horsemen between the Jura and the lake, with the Helvetii and Sequani as neighbours, Genava down the shore and Raetian raiders beyond.
+* **Muranum** (Morano Calabro), 132 BCE: no colony but a village on a rock beside a consul’s new road. The stone of Polla gives its name and its distance. That it was the village of two yearly masters is inferred, and the game says so.
+* Both have their own country, bridges, first cases, chronicle, music and picture.
+
+**Every town again**
+
+* **Pirates are no longer a people.** They come to every coast in the years when there were many of them, as before. In their place stand those who were there: Samnites, Lusitani, islanders of the Balearics, and the armies and bands of the civil wars, such as the old soldiers of Marius at Mariana or the men of Sextus Pompeius, each for as long as they were in the country.
+* Twenty-eight peoples stand in their own country and no longer beyond the wrong town. Three neighbours that were not there yet, or not next to the town, have made way for those that were.
+* **Bridges** where one is attested or likely in that year; elsewhere the road stops at a ford or a ferry. Roads on the maps keep out of the sea and the lakes, boats follow their rivers.
+* **Armies stand on the map on their day.** Hannibal is no longer beside Placentia nine months before he came.
+* **Four towns open when they were founded:** Placentia on 31 May 218, Lugdunum on 1 June 43, Tarraco and Palma in October. A town founded in summer finds a crop standing, one founded in autumn has the harvest in the barn.
+* Fevers, shearing and the summer pastures came two months late and now have their season.
+* Luna, Copia, Turris, Buthrotum and Aleria have measured heights and a country out to the horizon.
+
+**Six languages, whole**
+
+* Every message is there in German, French, Spanish, Italian, Latin and Greek. Latin and Greek had lacked some 1,200. The hearings, bargains and rounds are written anew in Spanish and Italian. The five colonies that came with 6.0 speak all six.
+* What is put together from pieces, places above all, now makes sentences in each of them.
+
+**Put right**
+
+* Whoever dies or goes home keeps his name in the annals, in promises and in the books; he used to become “a man who is dead”. Heirs take over loans, shops and debts. A promise of support ends with whoever gave it.
+* A shop on your money could stop the game when it burned down or its keeper had died. Now it is wound up, and you get back what is left.
+* A decision taken by others says what it was about.
+* In the six other languages every sentence with a date in it had stood in English since the Roman dates came.
+* At the Parilia people jump over the fires again, and no longer stand before them.
+* Many small numbers: “1 family has come in”, “There is 1 day left”.
+* Saves of 6.0 and 6.1 open as they were.
+
 ## 6.3.0 · A picture for every beginning
 
 * **Every opening has a painting of its own.** Eighteen of them began under a small plate or under the picture of another opening: Alba Fucens in 303, Cosa in 218, Carthage in 44. Now they show their first days, with stakes, palisades, tents and ruins. So does each of the seven kinds of imagined towns: four had shared one picture, and the others borrowed a drill ground, a theatre and a market.

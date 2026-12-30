@@ -4,7 +4,7 @@
 import { tally } from '../number-words.js';
 import { charterOf } from '../founding.js';
 import { roll, upper } from '../kernel.js';
-import { YEAR, fit, inTown, personOf, you } from './state.js';
+import { YEAR, fit, inTown, personOf, yearNow, you } from './state.js';
 import { latinName, tongueName, tongueOf } from '../onomastics.js';
 import { TRAITS } from './people.js';
 import { seen } from './renown.js';
@@ -18,12 +18,12 @@ export const NEEDS = Object.freeze({
 });
 /** Two neighbours never have the same man, and nobody is his own rival (`not`). */
 function name(w, i, salt, not = []) {
-  const town = w.neighbors[i].name, tongue = tongueOf(town) ?? charterOf(w.options)?.tongue, year = w.startYearBCE - Math.floor(w.day / YEAR);
+  const town = w.neighbors[i].name, year = yearNow(w), tongue = tongueOf(town, year) ?? charterOf(w.options)?.tongue;
   for (let t = 0; ; t++) { const draw = (k, n) => roll(w, `leader-${town}-${k}-${salt}-${t}`, i, n), called = tongue ? tongueName(tongue, '', draw) : latinName('', year, draw); if (!not.includes(called) || t > 40) return called; }
 }
 export function seedNeighbours(w) {
   const taken = [], fresh = (i, salt) => { taken.push(name(w, i, salt, taken)); return taken.at(-1); };
-  return w.neighbors.map((n, i) => ({ leader: fresh(i, 0), rival: fresh(i, 'b0'), nature: TRAITS[roll(w, 'leader-nature', i, TRAITS.length)], hold: 45 + roll(w, 'leader-hold', i, 40), friend: roll(w, 'leader-friend', i, 2) === 0, need: Object.keys(NEEDS)[roll(w, 'leader-need', i, 5)], since: 0, known: -YEAR, owed: null, kept: 0, broken: 0 }));
+  return w.neighbors.map((n, i) => ({ leader: fresh(i, 0), rival: fresh(i, 'b0'), nature: TRAITS[roll(w, 'leader-nature', i, TRAITS.length)], hold: 45 + roll(w, 'leader-hold', i, 40), friend: roll(w, 'leader-friend', i, 2) === 0, need: Object.keys(NEEDS)[roll(w, 'leader-need', i, 5)], since: w.day, known: -YEAR, owed: null, kept: 0, broken: 0 }));
 }
 const trustOf = (w, i) => w.neighbors[i].trust;
 export function warmTo(w, i, n) { const a = w.neighbors[i], b = w.settlement.world.relations[i]; a.trust = fit(a.trust + n, 0, 100); if (b) b.trust = fit(b.trust + n, 0, 100); }

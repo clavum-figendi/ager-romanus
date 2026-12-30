@@ -96,7 +96,7 @@
       "acquisitionDate": "2026-12-26",
       "originalLocation": "assets/situations; per-file titles and SHA-256 in assets/situations/intake.json",
       "generator": "tools/build-situation-sounds.mjs and OpenAI Sound (five new town beds, 2026-12-28)",
-      "modifications": "64 Ogg Vorbis recordings, embedded byte for byte: 24 town beds with a baked-in three-second loop overlap, 12 situation cues, 16 close-ups of work, 12 tactile selections. Edited, filtered and levelled before delivery. The town bed of Corinth is a mix of other recordings of the same pack. The lean build re-encodes them as Ogg Vorbis q1. GitHub Pages also serves the 64 matching MP3 encodes on demand. Levels, times and triggers: src/sound-routing.js.",
+      "modifications": "66 Ogg Vorbis recordings, embedded byte for byte: 26 town beds with a baked-in three-second loop overlap, 12 situation cues, 16 close-ups of work, 12 tactile selections. Edited, filtered and levelled before delivery. The town beds of Corinth, Equestris and Muranum are mixes of other recordings of the same pack. The lean build re-encodes them as Ogg Vorbis q1. GitHub Pages also serves the 66 matching MP3 encodes on demand. Levels, times and triggers: src/sound-routing.js.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "aiMetadata": {
@@ -160,6 +160,20 @@
       "modifications": "Cropped and resampled; relief reduced to light and shade; land colour carried over the modern shore. Embedded in content/geography/world-relief.js.",
       "redistributionPermission": true,
       "attributionRequired": false
+    },
+    {
+      "id": "data.geonames-heights",
+      "source": "https://www.geonames.org/",
+      "author": "GeoNames contributors",
+      "generator": "tools/gazetteer-relief.py",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseFile": "docs/licenses/regional-geography.txt",
+      "acquisitionDate": "2026-12-30",
+      "originalLocation": "GeoNames dump of 2 October 2014, column 17 (dem)",
+      "modifications": "The measured heights of the entries round Luna, Copia, Turris Libisonis, Aleria, Buthrotum, Equestris and Muranum, with the ground between them interpolated onto grids of 161 × 121 and 321 × 257 samples in content/geography/colony-relief.js.",
+      "redistributionPermission": true,
+      "attributionRequired": true
     },
     {
       "id": "data.itiner-e",
@@ -457,6 +471,20 @@
       "acquisitionDate": "2026-12-07",
       "originalLocation": "src/plates.js; assets/plates/*.webp; assets/city/art/card-*.webp, scene-*.webp, seal-*.webp, inscription-stone.webp; assets/city/art/portrait-*.webp",
       "modifications": "Cut from larger sheets and paintings, cropped, scaled (plates 288x288, town views 627x627, wide scenes 720x400, seals 96x96) and encoded as WebP. Illegible lettering under one relief was painted over. Country portraits are role illustrations. Added Republican town views and wide scenes, sized to 627 × 627 and 720 × 400. Added 192 × 192 character portraits. Added plates and opening scenes for Luna, Copia (193 and 72 BCE), Turris Libisonis, Aleria and Buthrotum. On 2026-12-30 OpenAI Image Generation supplied 48 wide paintings of campaigns, embassies, charters and civic life plus four regional envoy portraits. Cropped and encoded as WebP.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    },
+    {
+      "id": "art.town-views",
+      "source": "Town plates and opening scenes captured from the game’s own 3D view",
+      "author": "Ager Romanus contributors, with models and ground by Wildfire Games and the 0 A.D. contributors",
+      "generator": "src/scene-renderer.js; OpenCV; tools/build-plates.mjs; tools/build-city-media.mjs",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "licenseFile": "docs/licenses/0ad-art.txt",
+      "acquisitionDate": "2026-12-29",
+      "originalLocation": "assets/plates/equestris.webp; assets/city/art/scene-equestris-45.webp; assets/plates/muranum.webp; assets/city/art/scene-muranum-132.webp",
+      "modifications": "Captured at twice the size in the spring of the opening year, worked over with OpenCV (oil painting, detail, a lighter and warmer palette), scaled to 627 × 627 and 720 × 400 and encoded as WebP. Camera as column, row, span, pitch and yaw: Equestris, plate 49, 45, 64, .235, −2.52, scene 52, 46, 54, .16, 1.05; Muranum, plate 46, 48, 38, .27, −2.3, scene 46, 48, 54, .22, .2.",
       "redistributionPermission": true,
       "attributionRequired": true
     },

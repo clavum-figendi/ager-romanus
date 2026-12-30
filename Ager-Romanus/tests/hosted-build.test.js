@@ -27,7 +27,7 @@ test('the hosted game is a small page, its script, scenes fetched when they are 
       street.add(file);
     }
     const fallback = [...files].filter(f => f.endsWith('.mp3') && !street.has(f) && script.includes('play/' + f));
-    assert.equal(fallback.length, 64, 'each situational recording has a separate MP3 alternative');
+    assert.equal(fallback.length, 66, 'each situational recording has a separate MP3 alternative');
     const named = [...(page + script).matchAll(/play\/([0-9a-f]{16}\.\w+)/g)].map(m => m[1]); assert.ok(named.length > 300); for (const f of named) assert.ok(files.has(f), f);
     // Everything a part imports is there; what it imports outright is asked for by the page; the scenes and the dictionaries are not.
     const outright = new Set([app]), from = (text, how) => [...text.matchAll(how)].map(m => m[1]); for (const f of outright) for (const g of from(parts.get(f), /(?:from|import)"\.\/(chunk-\w+\.js|[\w-]+\.js)"/g)) outright.add(g); outright.delete(app); assert.deepEqual([...outright].sort(), ahead.sort());
@@ -39,7 +39,7 @@ test('the hosted game is a small page, its script, scenes fetched when they are 
     assert.deepEqual(icons.map(i => [i.sizes, i.purpose]), [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]); for (const { src, sizes } of icons) { const png = await readFile(join(into, src)); assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src); }
     // What a device keeps: the list has every file with its bytes, and says which are for one language or one format of sound.
     const list = page.match(/data-files="play\/([0-9a-f]{16}\.json)"/)[1], parcel = JSON.parse(await readFile(join(into, 'play', list), 'utf8')); assert.deepEqual([...parcel.map(([file]) => file), list, 'version.json', 'CREDITS.md'].sort(), [...files].sort());
-    for (const [file, bytes] of parcel) assert.equal((await stat(join(into, 'play', file))).size, bytes, file); assert.deepEqual(parcel.map(p => p[2]).filter(mark => mark && mark !== 'mp3').sort(), ['de', 'el', 'es', 'fr', 'it', 'la']); assert.equal(parcel.filter(p => p[2] === 'mp3').length, 64);
+    for (const [file, bytes] of parcel) assert.equal((await stat(join(into, 'play', file))).size, bytes, file); assert.deepEqual(parcel.map(p => p[2]).filter(mark => mark && mark !== 'mp3').sort(), ['de', 'el', 'es', 'fr', 'it', 'la']); assert.equal(parcel.filter(p => p[2] === 'mp3').length, fallback.length);
     const weight = parcel.reduce((sum, [, bytes, mark]) => mark ? sum : sum + bytes, 0) / 1e6; assert.ok(page.includes(`data-weight="${Math.round(weight)}"`) && weight < 120, `${weight} MB`); assert.match(await readFile(join(into, 'sw.js'), 'utf8'), /addEventListener\("fetch"/);
   } finally { await rm(into, { recursive: true, force: true }); }
 });

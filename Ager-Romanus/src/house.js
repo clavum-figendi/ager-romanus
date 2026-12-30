@@ -27,7 +27,7 @@ import { institutionalProfile } from './republican-governance.js';
 import { yearOf } from './realm.js';
 import { bump } from './settlement-story.js';
 import { SONS, familyName, hers, singleNames } from './onomastics.js';
-import { changeTie, marriedInto, marryOut } from './polity/people.js';
+import { changeTie, depart, marriedInto, marryOut } from './polity/people.js';
 import { HOUSE, personOf } from './polity/state.js';
 
 const YEAR = 360;
@@ -214,7 +214,7 @@ export function executeHouse(w, c, ctx) {
 export function divorce(w, actor, ctx) {
   const h = houseOf(w), rival = houseOfActor(w, actor); h.alliances = h.alliances.filter(x => x.actor !== actor); if (!rival) return;
   const back = marriedInto(w, rival), son = h.members.find(m => m.wed === actor);
-  if (back) { w.people = w.people.filter(p => p !== back); const m = join(w, h, 'daughter', 'f', 0, false, back.name); m.born = back.born; pay(w, -DOWRY); }
+  if (back) { depart(w, back); const m = join(w, h, 'daughter', 'f', 0, false, back.name); m.born = back.born; pay(w, -DOWRY); }
   else if (son) { son.wed = ''; pay(w, Math.min(purse(w).wealth, DOWRY / 2)); }
   ctx.report('politics', `The marriage with the house of ${rival.name} is over`, `${back ? `${back.name} is home, with ${DOWRY} coins and her loom.` : son ? `Her people have fetched her, and her ${DOWRY / 2} coins.` : 'The gifts have been sent back.'} Their man is free to stand against yours again.`, 'significant');
 }

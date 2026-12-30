@@ -44,9 +44,9 @@ test('leaving the stage during decoding cancels playback', async () => {
 test('an envoy has the face of his people, not of the town he comes to', () => {
   setRealmTab('peoples');
   for (const [town, faces] of Object.entries({
-    'luna-177': ['-ligurian', '-ligurian', '-italic'], 'turris-41': ['-sardinian', '-corsican', ''], 'aleria-81': ['-corsican', '-corsican', '-corsican', ''],
-    'cosa-218': ['-ligurian', '-italic'], 'palma-123': ['-iberian', '-iberian', '-sardinian'], 'puteoli-194': ['-hellenic'],
-    'brundisium-244': ['-italic', '', '-italic'], 'aquileia-181': ['', '', '-italic', '']
+    'luna-177': ['-ligurian', '-ligurian', '-italic'], 'turris-41': ['-sardinian', '-corsican'], 'aleria-81': ['-corsican', '-corsican', '-corsican'],
+    'cosa-218': ['-italic'], 'tarraco-218': ['-iberian', '-iberian', '-iberian', '-hellenic', '-punic'], 'palma-123': ['-iberian', '-punic', '-iberian'], 'puteoli-194': ['-hellenic', '-italic'], 'copia-193': ['-italic', '-italic', '-hellenic'],
+    'brundisium-244': ['-italic', '', '-italic'], 'aquileia-181': ['', '', '-italic', ''], 'equestris-45': ['-gallic', '-gallic', '-gallic', '-gallic', '']
   })) {
     const shown = [...realmPanel(startCampaign(town)).matchAll(/class="person-portrait" src="([^"]+)"/g)].map(m => m[1]);
     assert.ok(shown.length === faces.length && shown.every((src, i) => src === CITY_MEDIA['portrait-envoy' + faces[i]]), town);

@@ -4,7 +4,7 @@
 // season (149), the yield of a flock (150), and the working of oil (64-67). Quantities and prices are game values.
 import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
-import { HOUSE, YEAR, fit, personOf, placeIn, yearNow, you } from './state.js';
+import { HOUSE, YEAR, fit, nameOf, personOf, placeIn, yearNow, you } from './state.js';
 import { changeTie, feeling, owe, tie } from './people.js';
 import { SHOPS, chance, openShop, rentFor, shopAt } from './shops.js';
 import { TRADERS } from '../private-trade.js';
@@ -37,7 +37,7 @@ export const newEstate = () => ({ uses: { grain: 'sell', vines: 'sell', olives: 
 const book = (w, text, coins) => { const b = w.constitution.estate.book; b.push({ day: w.day, text, coins }); if (b.length > 14) b.shift(); };
 const own = (w, tree) => w.country.flatMap(d => d.fields).filter(f => f.tenure === 'yours' && (tree ? f.planted !== null && f.plan === tree && w.day - f.planted >= BEARS[tree] * YEAR : f.planted === null));
 const crop = (list, at) => list.reduce((n, f) => n + Math.floor((f.last?.yield ?? Math.min(100, f.soil)) * at / 100), 0);
-const receive = (w, ctx, coins, title, text) => { if (coins) ctx.pay(w, -coins); book(w, title, coins); ctx.report('agriculture', title, text); };
+const receive = (w, ctx, coins, title, text, kind = 'agriculture') => { if (coins) ctx.pay(w, -coins); book(w, title, coins); ctx.report(kind, title, text); };
 const dependants = (w, n) => { for (const p of w.people) if (p.household !== HOUSE && ['tenants', 'labourers', 'smallholders'].includes(p.interest)) changeTie(p, HOUSE, n); };
 
 /** Your own corn, on the day it is reaped. */
@@ -61,23 +61,26 @@ export function estateDay(w, ctx) {
     receive(w, ctx, coins, 'Your barn is opened', `${q} measures sold for ${tally(coins, 'coins')}.${hungry ? ' People have watched that door all winter, and the price is what it is.' : ''}`);
   }
   for (const l of [...e.loans]) if (w.day >= l.due) callIn(w, l, ctx);
-  if (w.day % 30 === 0) shopsMonth(w);
+  if (w.day % 30 === 0) shopsMonth(w, ctx);
 }
 /** Your freed people pay in what they agreed: a third of what the shop makes. A capable one makes more, and grows rich on the rest. */
-function shopsMonth(w) {
-  const e = w.constitution.estate; e.shops = e.shops.filter(s => personOf(w, s.person) && (s.tile === null || shopAt(w, s.tile)));
+function shopsMonth(w, ctx) {
+  const e = w.constitution.estate;
+  // What a freedman without heirs leaves goes to his patron (Gaius 3.40), and what a slave has is his master’s.
+  for (const s of e.shops.filter(s => !personOf(w, s.person))) { const coins = s.due + Math.floor(s.worth / 2); receive(w, ctx, coins, 'A shop of yours is given up', `${nameOf(w, s.person)} is gone, and nobody carries it on. The stock is sold, and ${tally(coins, 'coins')} come back to you.`, 'economy'); }
+  e.shops = e.shops.filter(s => personOf(w, s.person) && (s.tile === null || shopAt(w, s.tile)));
   for (const s of e.shops) {
     const p = personOf(w, s.person), ability = Math.floor((p.skills.trade + tie(p, HOUSE) / 2) / 12), shop = s.tile === null ? null : shopAt(w, s.tile);
-    // A shop on its own plot brings what is really bought there; the front room of a house, what such rooms bring.
-    const made = !shop ? 6 + ability : shop.net > 0 && w.map.tiles[s.tile].building.progress === 100 ? shop.net + Math.floor(ability / 2) : 0; if (!made) continue; s.worth = Math.min(5000, s.worth + made); s.due += Math.floor(made / 3) + 1;
+    // A shop on its own plot brings what is really bought there, and nothing once it has burned down; the front room of a house, what such rooms bring.
+    const made = !shop ? 6 + ability : shop.net > 0 && w.map.tiles[s.tile].building?.progress === 100 ? shop.net + Math.floor(ability / 2) : 0; if (!made) continue; s.worth = Math.min(5000, s.worth + made); s.due += Math.floor(made / 3) + 1;
   }
 }
 /** The lender wants his money: it is paid, or what was pledged goes to him. */
 function callIn(w, l, ctx) {
-  const e = w.constitution.estate, sum = l.coins + Math.ceil(l.coins * INTEREST * Math.max(1, Math.floor((l.due - l.from) / YEAR)) / 100), who = personOf(w, l.person)?.name ?? 'the lender’s heirs'; e.loans = e.loans.filter(x => x !== l);
-  if (ctx.purse(w).wealth >= sum) { ctx.pay(w, sum); book(w, 'A loan repaid', -sum); ctx.report('economy', 'The loan is repaid', `${tally(sum, 'coins')} to ${who}, counted before witnesses. The stones come off your boundary.`); return; }
+  const e = w.constitution.estate, sum = l.coins + Math.ceil(l.coins * INTEREST * Math.max(1, Math.floor((l.due - l.from) / YEAR)) / 100), who = personOf(w, l.person)?.name; e.loans = e.loans.filter(x => x !== l);
+  if (ctx.purse(w).wealth >= sum) { ctx.pay(w, sum); book(w, 'A loan repaid', -sum); ctx.report('economy', 'The loan is repaid', `${tally(sum, 'coins')} to ${who ?? 'the lender’s heirs'}, counted before witnesses. The stones come off your boundary.`); return; }
   const f = w.country[l.district]?.fields[l.field]; if (f?.tenure === 'yours') { f.tenure = 'estate'; f.planted = null; f.plan = 'careful'; f.kept = true; }
-  book(w, 'A pledged field lost', 0); personOf(w, you(w)).standing = fit(personOf(w, you(w)).standing - 6, 0, 100); ctx.report('economy', 'The pledged field is taken', `The day has come and the purse has not ${tally(sum, 'coins')}. ${who} walks the boundary with two witnesses. People talk about it.`, 'urgent');
+  book(w, 'A pledged field lost', 0); personOf(w, you(w)).standing = fit(personOf(w, you(w)).standing - 6, 0, 100); ctx.report('economy', 'The pledged field is taken', `The day has come and the purse has not ${tally(sum, 'coins')}. ${who ? `${who} walks` : 'The lender’s heirs walk'} the boundary with two witnesses. People talk about it.`, 'urgent');
 }
 export const lenders = w => w.people.filter(p => p.household !== HOUSE && !p.roles.includes('roman') && ['landed', 'traders', 'old', 'freed'].includes(p.interest) && p.standing >= 35 && tie(p, HOUSE) > -30).sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id)).slice(0, 6);
 const pledged = (w, d, i) => w.constitution.estate.loans.some(l => l.district === d && l.field === i);
@@ -97,7 +100,7 @@ export const ESTATE_ORDER = {
       case 'ewes': return e.ewes ? no('BLOCKED', 'You have a flock.') : purse.wealth < FLOCK ? no('OVER_BUDGET', `${EWES} ewes and two dogs cost ${tally(FLOCK, 'coins')}.`) : null;
       case 'borrow': return !lenders(w).some(p => p.id === c.person) ? no('NOT_ASKED', 'He will not lend to you.') : !LOANS.includes(+c.what) ? no('MALFORMED', 'Nobody lends that sum.') : !freeField(w) ? no('BLOCKED', 'You have no field left to pledge.') : null;
       case 'shop': return !keepers(w).some(p => p.id === c.person) ? no('NOT_ASKED', 'That person cannot take a shop for you.') : c.what.startsWith(PLOT) && !plot ? no('BLOCKED', 'There is no plot for it, or nobody goes without it.') : !plot && !Object.hasOwn(TRADES, c.what) ? no('MALFORMED', 'There is no such trade.') : e.shops.length > 3 ? no('BLOCKED', 'Four shops are as many as you can watch.') : purse.wealth < (plot?.coins ?? SHOP) ? no('OVER_BUDGET', plot ? `The building and the stock cost ${tally(plot.coins, 'coins')}.` : `The stock costs ${tally(SHOP, 'coins')}.`) : null;
-      default: return e.shops.some(s => s.person === c.person && s.due > 0) ? null : no('BLOCKED', 'Nothing is due.');
+      default: return personOf(w, c.person) && e.shops.some(s => s.person === c.person && s.due > 0) ? null : no('BLOCKED', 'Nothing is due.');
     }
   },
   run(w, c, ctx) {

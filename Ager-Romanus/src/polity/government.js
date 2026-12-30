@@ -5,11 +5,12 @@ import { civicEngine, rulesOf } from '../civic-engine.js';
 // way to another. Everybody is chosen by the same rules, you among them.
 import { tally } from '../number-words.js';
 import { counted, lower, roll } from '../kernel.js';
+import { daysPlayed } from '../towns.js';
 import { graphPass } from '../logistics.js';
 import { civilYearDays, dayText } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
 import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, titleIn, titleOf, voters, yearNow, you } from './state.js';
-import { ageOf, changeTie, divided, makePerson, tie, joined } from './people.js';
+import { ageOf, changeTie, depart, divided, makePerson, tie, joined } from './people.js';
 import { PURPOSES, purposesOf, sumHouseholds, worksOf } from './purposes.js';
 import { harvestDay } from './fields.js';
 import { spareOf } from './country.js';
@@ -65,7 +66,7 @@ export function eligible(w, p, office) {
   const def = officeDef(w, office), done = r => p.past.includes(r) || holds(w, p.id, r);
   if (p.sex !== 'm' || p.condition === 'enslaved' || p.roles.includes('roman') || ageOf(w, p) < 25 || holdersOf(w, office).some(h => h.holder === p.id && h.until === null)) return false;
   // Whoever has just been chosen for one yearly office is not asked again for another on the same day.
-  if (yearly(w, office) && officesOf(w, p.id).some(o => o !== office && yearly(w, o) && holdersOf(w, o).some(h => h.holder === p.id && w.day - h.from < 60 && w.day > 60))) return false;
+  if (yearly(w, office) && officesOf(w, p.id).some(o => o !== office && yearly(w, o) && holdersOf(w, o).some(h => h.holder === p.id && w.day - h.from < 60 && daysPlayed(w) > 60))) return false;
   // Whoever leads the contingent is with the army, and nobody leads it while he has an office at home.
   if (officesOf(w, p.id).some(o => o !== office && (afield(w, office) ? o !== 'priest' : yearly(w, office) && afield(w, o)))) return false;
   if (p.condition === 'freed' && !(FREED[recordOf(w).id]?.(office))) return false;
@@ -226,10 +227,10 @@ export function seedOffices(w) {
   for (const id of present) { g.offices[id] = []; g.opened[id] ??= -YEAR; }
   const order = [...present].sort((a, b) => (rec.offices[b].chosenBy.some(x => rec.bodies[x]?.kind === 'outside')) - (rec.offices[a].chosenBy.some(x => rec.bodies[x]?.kind === 'outside')) || rec.offices[b].requires.length - rec.offices[a].requires.length);
   // The player's place comes first; a seeded holder has the past his office asks for.
-  if (rec.player.office) { const p = personOf(w, you(w)); p.past.push(...rec.offices[rec.player.office].requires.filter(r => !p.past.includes(r))); install(w, rec.player.office, p.id, 0); }
+  if (rec.player.office) { const p = personOf(w, you(w)); p.past.push(...rec.offices[rec.player.office].requires.filter(r => !p.past.includes(r))); install(w, rec.player.office, p.id); }
   for (const id of order) {
     const def = rec.offices[id]; if (def.term.kind === 'every') continue;   // censors come with the next count
-    namedHolders(rec.id, g.phase, id, yearNow(w)).slice(0, def.seats - g.offices[id].length).forEach(name => { if (def.playable) { const p = w.people.find(x => x.name === name) ?? makePerson(w, { name, roles: ['council'], interest: 'landed', standing: 58 }); p.past.push(...def.requires); install(w, id, p.id, 0); } });
+    namedHolders(rec.id, g.phase, id, yearNow(w)).slice(0, def.seats - g.offices[id].length).forEach(name => { if (def.playable) { const p = w.people.find(x => x.name === name) ?? makePerson(w, { name, roles: ['council'], interest: 'landed', standing: 58 }); p.past.push(...def.requires); install(w, id, p.id); } });
     for (const p of w.people) if (def.requires.length && p.roles.includes('council') && p.id !== you(w) && !p.id.startsWith('h') && roll(w, `past-${id}`, p.id, 3) === 0) p.past.push(...def.requires.filter(r => !p.past.includes(r)));
     // Whoever the record leaves without an office begins without one, and may stand at the first vote.
     choose(w, id, null, p => rec.player.office !== null || p.id !== you(w));
@@ -318,7 +319,7 @@ export function change(w, t, ctx) {
   for (const id of phaseOf(w).offices) { g.offices[id] = kept[id] ?? []; if (!before.offices.includes(id)) g.opened[id] = w.day; }
   g.motions = g.motions.filter(m => affairs(w)[m.affair].decide.length); for (const d of g.decrees) if (!affairs(w)[d.affair].carryOut.length) d.closed = true;
   // Those who came from Rome go home, unless the new order keeps them.
-  w.people = w.people.filter(p => !p.roles.includes('roman') || Object.values(g.offices).some(list => list.some(h => h.holder === p.id)));
+  for (const p of w.people.filter(p => p.roles.includes('roman') && !Object.values(g.offices).some(list => list.some(h => h.holder === p.id)))) depart(w, p);
   // The founders name the first holders, and a settler of good name is among them.
   const first = phaseOf(w).offices.filter(id => !g.offices[id].length && officeDef(w, id).playable && officeDef(w, id).filledBy === 'election' && officeDef(w, id).term.kind !== 'every').sort((a, b) => officeDef(w, a).requires.length - officeDef(w, b).requires.length)[0];
   if (first && rec.player.office === null && personOf(w, you(w))?.standing >= 45 && eligible(w, personOf(w, you(w)), first)) install(w, first, you(w), w.day, ctx);
@@ -448,7 +449,7 @@ export function enrol(w, person, ctx) {
   const out = councillors(w).filter(p => !/^[hr]/.test(p.id) && !officesOf(w, p.id).length).sort((a, b) => tie(a, c.household) + a.standing - tie(b, c.household) - b.standing || a.id.localeCompare(b.id)).slice(0, 3);
   for (const p of out) p.roles = p.roles.filter(r => r !== 'council').concat('struck');
   for (let i = 0; i < out.length; i++) makePerson(w, { roles: ['council'], interest: divided(w) ? ['old', 'landed'].includes(c.interest) && i !== 1 ? 'old' : 'new' : c.interest, ties: { [c.household]: 25, [HOUSE]: c.household === HOUSE ? 40 : Math.trunc(tie(c, HOUSE) / 3) } });
-  w.people = w.people.filter(p => !p.roles.includes('struck') || w.obligations.some(o => o.settled === null && (o.debtor === p.id || o.creditor === p.id)));
+  for (const p of w.people.filter(p => p.roles.includes('struck') && !w.obligations.some(o => o.settled === null && (o.debtor === p.id || o.creditor === p.id)))) depart(w, p);
   countRead(w, person, ctx); gov(w).counted = w.day; ctx.report('politics', 'The council is enrolled', `${c.name} reads out the list. ${out.length} names are missing, and ${out.length} are new.`, 'significant');
 }
 export { rights, decreeFor, changeTie, voters };

@@ -83,3 +83,19 @@ tools/build-landforms.mjs samples the 1.71 windows and the coasts onto two
 town, multiplies heights by 1.75 and shifts each sheet by up to nine parcels so
 that its sea lies over the sea of the game's own map. Stored in
 content/geography/landforms.js. Not a map to measure on.
+
+3. Heights between the points of a gazetteer — GeoNames, Creative Commons Attribution 4.0
+
+GeoNames geographical database, https://www.geonames.org/ , dump of 2 October 2014
+License: https://creativecommons.org/licenses/by/4.0/
+Column 17 of the dump (dem) is the mean height of ninety metres square round each
+entry, from the Shuttle Radar Topography Mission (NASA, USGS; public domain).
+
+Seven towns came into the game after the 1.71 windows were measured: Luna, Copia,
+Turris Libisonis, Aleria, Buthrotum, Equestris and Muranum. For these
+tools/gazetteer-relief.py draws the ground between the heights of the entries, on
+the sheet of the world map (world-relief.txt) and the 1.71 windows of neighbouring
+towns; the coasts are Natural Earth's and those of ancient-coast.js. A lake and four
+hills too small for the points are put in by hand and named in the tool. Drawn again
+in this way, the 1.71 windows differ from the measured ones by 40 to 135 metres (root
+mean square), by up to 195 in the Pyrenees: enough for a map, not to measure on.

@@ -8,7 +8,7 @@ import { functioning } from './built.js';
 import { EMPORIA, SPECIALTIES, passage } from './realm.js';
 import { changePublic, produceCommodity } from './logistics.js';
 import { warm, stateOf } from './peers.js';
-import { notYours } from './polity/state.js';
+import { notYours, yearNow } from './polity/state.js';
 
 export const DEAL_ORDER = 'caller.deal', AUDIENCE_ORDER = 'envoy.receive', MARKET_DAYS = 8, TRIES = 3;
 const STAY = 5;
@@ -19,11 +19,11 @@ const NAMES = { italic: ['Vibius', 'Trebius', 'Novius', 'Statius', 'Salvius', 'O
 /** What a dealer is called. Towns without a constitution keep the short lists they were released with. */
 function calledBy(w, t, k, home, speech) {
   if (!w.constitution) return NAMES[speech][(dice(w, 'caller-name', t, 8) + k * 3) % 8];
-  const draw = (key, n) => dice(w, `caller-${key}`, t * 8 + k, n); const tongue = tongueOf(home) ?? (speech === 'italic' ? null : speech);
-  return tongue ? strangerFrom(home, tongue, draw) : latinName('', w.startYearBCE - Math.floor(w.day / 360), draw);
+  const draw = (key, n) => dice(w, `caller-${key}`, t * 8 + k, n); const tongue = tongueOf(home, yearNow(w)) ?? (speech === 'italic' ? null : speech);
+  return tongue ? strangerFrom(home, tongue, draw) : latinName('', yearNow(w), draw);
 }
 /** How a neighbour’s dealer greets and dresses: as a Greek, a Carthaginian or a Venetian where his town is one, and else like the rest of Italy. */
-const manner = (w, town) => { const tongue = w.constitution && tongueOf(town); return Object.hasOwn(NAMES, tongue ?? '') ? tongue : 'italic'; };
+const manner = (w, town) => { const tongue = w.constitution && tongueOf(town, yearNow(w)); return Object.hasOwn(NAMES, tongue ?? '') ? tongue : 'italic'; };
 const TEMPERS = ['patient', 'quick', 'merry', 'close-fisted'];
 let last = null;
 /**

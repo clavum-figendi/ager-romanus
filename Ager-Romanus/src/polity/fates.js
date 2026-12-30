@@ -4,7 +4,7 @@ import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { builtTiles, touchBuilt } from '../built.js';
 import { YEAR, fit, nameOf, personOf, recordOf, yearNow, you } from './state.js';
-import { changeTie } from './people.js';
+import { changeTie, depart } from './people.js';
 import { HOUSE } from './state.js';
 import { sumHouseholds } from './purposes.js';
 import { newEstate } from './estate.js';
@@ -43,7 +43,7 @@ export function goOn(w, ctx) {
 /** Everything goes with the estate: fields, press, shops, and the people who had no say in any of it. */
 function seize(w) {
   for (const d of w.country) for (const f of d.fields) if (f.tenure === 'yours') Object.assign(f, { tenure: 'estate', planted: null, plan: 'careful', kept: true });
-  const held = new Set(w.familia.members.map(m => m.person)); w.people = w.people.filter(p => !held.has(p.id)); w.familia.members = []; w.familia.deputy = null;
+  const held = new Set(w.familia.members.map(m => m.person)); for (const p of w.people.filter(p => held.has(p.id))) depart(w, p); w.familia.members = []; w.familia.deputy = null;
   w.constitution.estate = newEstate(); const g = w.society.groups.find(x => x.id === w.society.actors.find(a => a.id === w.society.player).group); w.cohorts[g.cohort].debt -= g.debt; w.society.aggregate[g.cohort].debt -= g.debt; g.debt = 0;
 }
 export function end(w) { w.fate.over = true; }
@@ -63,7 +63,7 @@ export function sack(w, ctx, standing) {
   for (const c of w.cohorts) { const n = Math.floor(c.count * 2 / (3 * lost)); c.count -= n; c.wealth = Math.floor(c.wealth / 3); c.inventory = Math.floor(c.inventory / 4); }
   for (const d of w.country) { for (const k of Object.keys(d.households)) d.households[k] -= Math.floor(d.households[k] / (2 * lost)); d.grain = Math.floor(d.grain / 5); d.mood = 15; }
   w.stats.grainLedger.losses += w.grain - Math.floor(w.grain / 5); w.stats.losses += w.grain - Math.floor(w.grain / 5); w.grain = Math.floor(w.grain / 5); w.treasury = Math.floor(w.treasury / 5);
-  const dead = w.people.filter(p => !/^[hr]/.test(p.id) && !p.roles.includes('roman') && roll(w, 'sack-person', p.id, 3 * lost) === 0); w.people = w.people.filter(p => !dead.includes(p));
+  for (const p of w.people.filter(p => !/^[hr]/.test(p.id) && !p.roles.includes('roman') && roll(w, 'sack-person', p.id, 3 * lost) === 0)) depart(w, p);
   w.constitution.arrivals.town += Math.floor(before / 24); w.constitution.arrivals.country += Math.floor(before / 12);   // Livy 31.21: about two thousand freeborn captives were brought back
   ctx.refresh();
   w.fate.warnings.push({ kind: 'sacked', day: w.day, text: `The town was taken with ${have} to set against ${need}`, person: null });
