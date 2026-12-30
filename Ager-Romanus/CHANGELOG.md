@@ -6,11 +6,12 @@
 
 * Whatever fills a gap in a sentence now stands in the right case and joins the word before it: “vom Rat” and “mit den Siedlern”, “του ταμία” and “η Valeria”, “ex Marruvio” and “cum Gaio Valerio”, “d’Herennius”. Only names, quotations and what follows the noun stay as they are.
 * Some ninety short texts had still been put together from pieces: labels on the maps, lakes and farms, pay by the mule or the stone, the rules of the board game, offices held for a dictator or a governor.
-* A sentence keeps its capital where another word comes first.
+* A sentence keeps its capital where another word comes first, and in a row of names only the first has one.
+* Before a raid the pages count “men under arms” in every language. They had been “men led by weapons”, and Greek had a question mark after them.
 
 **Put right**
 
-* Names on the map of the trade roads stay in one piece on a phone. “Grumentum” and “Eburodunum” had been cut in two.
+* Long names such as “Hippo Diarrhytus” no longer hang over the edge of the map of the trade roads on a phone.
 * The note on Lugdunum names the last day of May, as the calendar of the game does.
 * “The magistrates have decided”, no longer “has”. A bill says before whom it is now. The first report names a man once if he settles both money and lawsuits.
 

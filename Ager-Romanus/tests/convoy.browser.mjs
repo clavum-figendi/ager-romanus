@@ -41,14 +41,14 @@ try {
   await click('[data-stop="2"]');
   await page.screenshot({path:'artifacts/convoy-phone.png'});
   assert.ok(await page.locator('.itinerary').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-  // Each name stays whole on its button, and each button on the map: “Grumentum” and “Eburodunum” had lost their last letter to a second line.
+  // Each name stays whole on its button, and each button on the map: “Grumentum” had lost its last letter to a second line, and “Hippo Diarrhytus” hung over the edge.
   const spoilt = await page.evaluate(names => {
     const chart = document.querySelector('.it-chart'), box = chart.getBoundingClientRect(), out = [];
     for (const button of chart.querySelectorAll('[data-stop]')) {
       const text = button.firstChild, own = text.data;
       for (const name of names) {
         text.data = name; const at = button.getBoundingClientRect(); if (at.left < box.left - 1 || at.right > box.right + 1) out.push(`${name} leaves the map`);
-        for (const word of name.matchAll(/\S+/g)) { const range = document.createRange(); range.setStart(text, word.index); range.setEnd(text, word.index + word[0].length); if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) out.push(`${name} is broken`); }
+        for (const word of name.matchAll(/\S+/g)) { const range = document.createRange(); range.setStart(text, word.index); range.setEnd(text, word.index + word[0].length); const own = range.getBoundingClientRect(); if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) out.push(`${name} is broken`); if (own.left < at.left || own.right > at.right) out.push(`${name} sticks out of its button`); }
       }
       text.data = own;
     }
