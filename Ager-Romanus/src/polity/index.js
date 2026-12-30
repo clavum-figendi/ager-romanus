@@ -138,7 +138,8 @@ export function beginPolity(w, options, base) {
   if (rec.player.office) w.constitution.auditDue = holdersOf(w, rec.player.office).find(h => h.holder === you(w))?.until ?? null; if (w.constitution.auditDue) w.constitution.auditDue -= 6;
   publish(w); base.refresh(); w.constitution.peak = w.population; seedRegard(w); w.constitution.place = newPlace(w); welcome(w, context(w, base));
   // The older engine has opened its own campaign in words that fit no office here.
-  w.events = []; base.report('politics', `${imagined(w.options)?.title ?? getContent(w).scenarios[w.options.scenario].name.split(/ · |,/)[0]}, ${w.startYearBCE} BCE`, `${rec.summary} ${rec.player.office ? `You are ${withArticle(titleIn(w, rec.player.office))}` : `You are ${rec.player.role.replace(/^./, x => x.toLowerCase())}${/without office/.test(rec.player.role) ? '' : ', and hold no office'}`}. On public money ${settles(w, 'spend')}, on lawsuits ${settles(w, 'justice')}, and on soldiers for Rome ${settles(w, 'levy')}.`, 'significant');
+  const [money, lawsuits, soldiers] = ['spend', 'justice', 'levy'].map(affair => settles(w, affair));
+  w.events = []; base.report('politics', `${imagined(w.options)?.title ?? getContent(w).scenarios[w.options.scenario].name.split(/ · |,/)[0]}, ${w.startYearBCE} BCE`, `${rec.summary} ${rec.player.office ? `You are ${withArticle(titleIn(w, rec.player.office))}` : `You are ${rec.player.role.replace(/^./, x => x.toLowerCase())}${/without office/.test(rec.player.role) ? '' : ', and hold no office'}`}. On public money ${money === lawsuits ? 'and' : `${money},`} on lawsuits ${lawsuits}, and on soldiers for Rome ${soldiers}.`, 'significant');
 }
 /** Somebody is already at the door when the campaign opens: whoever has the best reason to be. */
 const welcome = (w, ctx) => { const kind = 'caller-boy', scene = MATTERS[kind].ready(w, kind); if (scene) open(w, kind, {}, ctx, scene); };

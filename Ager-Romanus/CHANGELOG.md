@@ -1,5 +1,20 @@
 # Ager Romanus · Changelog
 
+## 6.5.2 · Sentences that hold together
+
+**In the six other languages**
+
+* Whatever fills a gap in a sentence now stands in the right case and joins the word before it: “vom Rat” and “mit den Siedlern”, “του ταμία” and “η Valeria”, “ex Marruvio” and “cum Gaio Valerio”, “d’Herennius”. Only names, quotations and what follows the noun stay as they are.
+* Some ninety short texts had still been put together from pieces: labels on the maps, lakes and farms, pay by the mule or the stone, the rules of the board game, offices held for a dictator or a governor.
+* A sentence keeps its capital where another word comes first, and in a row of names only the first has one.
+* Before a raid the pages count “men under arms” in every language. They had been “men led by weapons”, and Greek had a question mark after them.
+
+**Put right**
+
+* Long names such as “Hippo Diarrhytus” no longer hang over the edge of the map of the trade roads on a phone.
+* The note on Lugdunum names the last day of May, as the calendar of the game does.
+* “The magistrates have decided”, no longer “has”. A bill says before whom it is now. The first report names a man once if he settles both money and lawsuits.
+
 ## 6.5.1 · Room for long words
 
 * On a phone the links under a goal lay on one another where a language needs two lines for them. Each has its own room now, large enough for a thumb.
@@ -127,7 +142,7 @@ Two places are new. For all the others I went back to the sources: who lived rou
 * Twenty-eight peoples stand in their own country and no longer beyond the wrong town. Three neighbours that were not there yet, or not next to the town, have made way for those that were.
 * **Bridges** where one is attested or likely in that year; elsewhere the road stops at a ford or a ferry. Roads on the maps keep out of the sea and the lakes, boats follow their rivers.
 * **Armies stand on the map on their day.** Hannibal is no longer beside Placentia nine months before he came.
-* **Four towns open when they were founded:** Placentia on 31 May 218, Lugdunum on 1 June 43, Tarraco and Palma in October. A town founded in summer finds a crop standing, one founded in autumn has the harvest in the barn.
+* **Four towns open when they were founded:** Placentia on 31 May 218, Lugdunum on 31 May 43, Tarraco and Palma in October. A town founded in summer finds a crop standing, one founded in autumn has the harvest in the barn.
 * Fevers, shearing and the summer pastures came two months late and now have their season.
 * Luna, Copia, Turris, Buthrotum and Aleria have measured heights and a country out to the horizon.
 
