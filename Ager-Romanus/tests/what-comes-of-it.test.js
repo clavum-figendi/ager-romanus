@@ -44,7 +44,7 @@ test('an answer moves what its card says, and asking about it changes nothing', 
   let certain = 0, witnesses = 0, chance = 0;
   for (const town of TOWNS) {
     const w = start(town);
-    for (const days of [0, 45, 90]) {
+    for (const days of [24, 30, 30, 30, 30]) {
       advance(w, days); const before = stateHash(w);
       for (const c of answers(w)) {
         const o = outcome(w, c); assert.equal(outcome(w, c), o, 'told once for one state of the town');
@@ -148,7 +148,7 @@ test('every name, word and figure on every page opens a card, and so does every 
 test('what you have done stands in one list, the newest first, each at its place', () => {
   const w = start(TOWNS[0]); assert.deepEqual(traces(w), []); assert.match(tracesHTML(w), /Nothing yet/);
   const give = c => { assert.ok(validateCommand(w, c).ok, JSON.stringify(validateCommand(w, c))); assert.ok(command(w, c).ok); };
-  const c = answers(w).find(c => outcome(w, c).ok); give(c); assert.equal(traces(w)[0].kind, 'matter'); assert.equal(traces(w)[0].id, c.case);
+  let c; while (!(c = answers(w).find(c => outcome(w, c).ok))) advance(w, 1); give(c); assert.equal(traces(w)[0].kind, 'matter'); assert.equal(traces(w)[0].id, c.case);
   advance(w, 1); give({ type: 'polity.inspect', district: w.country[0].id }); advance(w, 2); const list = traces(w), ride = list.find(t => t.kind === 'ride'); assert.equal(ride.at.district, w.country[0].id);
   assert.deepEqual(list.map(t => t.day), list.map(t => t.day).toSorted((a, b) => b - a)); assert.equal(new Set(list.map(t => t.id)).size, list.length);
   for (const t of list) { const at = traceSpot(w, getBuildings(w), t); assert.ok(at === null || typeof at === 'object'); assert.match(about(w, `trace:${t.id}`), /<header>/); assert.ok(tracesHTML(w).includes(`trace:${t.id}`)); }

@@ -10,7 +10,9 @@ import { HOUSE, personOf, purse, you } from '../src/polity/state.js';
 import { sealView, sealPhase } from '../src/polity/seal.js';
 import { GOODS, OPENINGS } from '../src/polity/seal-lots.js';
 
-const town = seed => startCampaign('cosa-218', { era: 1, seed });
+/** The market of a campaign whose own bargain is there in the first week, as it was before 6.1. */
+const ownFirst = w => { w.constitution.ownWeek = 0; return w; };
+const town = seed => ownFirst(startCampaign('cosa-218', { era: 1, seed }));
 const order = (act, id = 0) => ({ type: 'polity.seal', id, act });
 function choose(w, act) {
   const view = sealView(w), option = [...view.clues, ...view.choices].find(x => x.order.act === act);
@@ -28,7 +30,7 @@ test('each opening and every founding year has a local voice, trade and named pa
       ? Object.keys(CHARTERS).flatMap(charter => yearsOf(charter).map(year => ({ charter, year })))
       : Array.from({ length: 1 + (TOWNS[scenario]?.eras?.length ?? 0) }, (_, era) => ({ era }));
     for (const version of versions) {
-      const w = startCampaign(scenario, version), v = sealView(w), key = w.constitution.id + (version.year ? '-' + version.year : '');
+      const w = ownFirst(startCampaign(scenario, version)), v = sealView(w), key = w.constitution.id + (version.year ? '-' + version.year : '');
       assert.ok(Object.hasOwn(OPENINGS, key), key);
       seen.add(key); stories.add(v.story); titles.add(v.title);
       assert.equal(v.phase, 'offer');
@@ -134,7 +136,8 @@ test('malformed, repeat, out of time, stale, away and over-budget orders cannot 
 });
 
 test('save, reload and replay agree, even on the last day of a market', () => {
-  const w = town(1), run = days => advance(w, days), give = c => assert.ok(command(w, c).ok);
+  // A campaign whose own bargain comes first by itself, as its replay will have it.
+  const w = town(8), run = days => advance(w, days), give = c => assert.ok(command(w, c).ok);
   run(7);
   give(order('ask'));
   assert.deepEqual(sealView(saved(w)), sealView(w));
@@ -146,7 +149,7 @@ test('save, reload and replay agree, even on the last day of a market', () => {
   assert.deepEqual(sealPhase(w), { id: 1, phase: 'offer', due: 15 });
   assert.equal(result.record[0].id, 0);
   assert.equal(result.record[0].day, 8);
-  assert.equal(result.record[0].net, 10);
+  assert.equal(result.record[0].net, 8);
   give(order('test', 1));
   assert.deepEqual(sealView(w).record, result.record);
   run(1);
@@ -237,7 +240,7 @@ test('the broker offers changing, attainable challenges requiring at least two w
 });
 
 test('retry costs nothing, the correct weighing sticks and its fee settles exactly once', () => {
-  const w = town(240), offer = sealView(w), hash = stateHash(w), solution = 'L-R-';
+  const w = town(203), offer = sealView(w), hash = stateHash(w), solution = 'L-R-';
   assert.equal(offer.scale.target, 5);
   assert.deepEqual(offer.scale.weights, [1, 3, 6, 12]);
   assert.equal(offer.scale.issue, null);
@@ -253,8 +256,8 @@ test('retry costs nothing, the correct weighing sticks and its fee settles exact
   assert.equal(v.scale.pans, solution);
   assert.equal(v.purse, offer.purse);
   assert.equal(v.stake, offer.stake);
-  assert.match(v.choices[0].hint, /Gain 12 coins/);
-  assert.match(v.choices[1].hint, /Gain 8 coins/);
+  assert.match(v.choices[0].hint, /Gain 16 coins/);
+  assert.match(v.choices[1].hint, /Gain 10 coins/);
   choose(loaded, 'inspect');
   assert.equal(sealView(loaded).scale.pans, solution);
   choose(loaded, 'trust');
@@ -263,8 +266,8 @@ test('retry costs nothing, the correct weighing sticks and its fee settles exact
   const { record, purse: total } = sealView(loaded);
   assert.equal(record[0].solved, true);
   assert.equal(record[0].bonus, 4);
-  assert.equal(record[0].net, 12);
-  assert.equal(total, offer.purse + 12);
+  assert.equal(record[0].net, 16);
+  assert.equal(total, offer.purse + 16);
   assert.equal(stateHash(playReplay(exportReplay(loaded))), stateHash(loaded));
   advance(loaded);
   assert.equal(sealView(loaded).purse, total);

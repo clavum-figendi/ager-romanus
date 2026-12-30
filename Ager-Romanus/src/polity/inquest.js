@@ -64,6 +64,15 @@ function obstruction(w) {
 const points = (file, cmd, clues) => verdictPoints(file, cmd.index, cmd.amount, clues.size);
 const change = score => score || -2;
 
+/** The findings of the last `days` about missing sacks, for whatever grows out of them later (aftermath.js): what you found, what it was, and whom it concerned. */
+export function found(w, days) {
+  const out = []; for (let i = w.journal.length - 1; i >= 0 && w.day - w.journal[i].day <= days; i--) {
+    const { day, command: c } = w.journal[i]; if (c?.type !== type || c.act !== 'judge') continue;
+    const file = consignment(w, c.file), who = parties(w, c.file); out.push({ id: `sale-${c.file}`, day, finding: c.index, cause: file.cause, holds: c.index === file.cause, ruling: c.ruling ?? null, coins: priceOf(file), ...who, wronged: who[wronged[c.index]] });
+  }
+  return out;
+}
+
 /** Recover all progress from successful orders, including the last signed file
  * after a save. A requested file may be reviewed but never sealed twice. */
 export function inquestView(w, requested) {

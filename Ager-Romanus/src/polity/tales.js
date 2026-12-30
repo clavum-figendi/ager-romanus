@@ -5,6 +5,7 @@ import { roll } from '../kernel.js';
 import { YEAR, inTown, personOf, you } from './state.js';
 import { economy } from '../economy-engine.js';
 import { pick } from './kit.js';
+import { knows } from './played-as.js';
 
 /** Within how many days nothing is told twice. */
 export const FRESH = 2 * YEAR + 60;
@@ -13,7 +14,11 @@ const SPREAD = 26;
 /** When somebody last came to this house before the campaign began: whoever takes office need not wait a month for the first caller. */
 const BEFORE = -12;
 /** Notes that something of a kind has been told. `stage` is the scene, `was` the answer to it, `who` the person it was about. */
-export function note(w, kind, stage = 0) { const t = w.constitution.told[kind]; w.constitution.told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, stage, was: null, who: null }; }
+export function note(w, kind, stage = 0) {
+  const { told } = w.constitution, t = told[kind]; told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, stage, was: null, who: null };
+  // Single disputes, wares and rulings (“kind/which”) may come round again after a time: the note of them goes with it.
+  for (const key of Object.keys(told)) if (key.includes('/') && !stale(w, key)) delete told[key];
+}
 export const toldOf = (w, kind) => w.constitution.told[kind] ?? null;
 /** How often a kind of thing had come up before this time: chooses among several ways of putting it. */
 export const turn = (w, kind, list) => list[Math.max(0, (toldOf(w, kind)?.n ?? 1) - 1) % list.length];
@@ -27,12 +32,13 @@ export const words = (w, id) => ({ ...PRONOUNS[personOf(w, id)?.sex ?? 'm'], nam
 const say = (v, w, c) => typeof v === 'function' ? v(w, c, words(w, c.data.man)) : v;
 /**
  * A matter in one scene or several. `who` picks the person, `when` says where and in what season it can happen; a later
- * scene has `after`, which looks at the last answer, and `wait`, the days before it. `once` belongs to one year of history.
+ * scene has `after`, which looks at the last answer, and `wait`, the days before it. `once` belongs to one year of history. The
+ * next scene of a `chain` does not wait for a quiet moment.
  */
-export function tale({ scenes, who = null, when = () => true, affair = 'house', place = 'Your door', where, source = 'Invented.', once = false, dated = false, days = 12, home = place === 'Your door' }) {
+export function tale({ scenes, who = null, when = () => true, affair = 'house', place = 'Your door', where, source = 'Invented.', once = false, dated = false, chain = false, days = 12, home = place === 'Your door' }) {
   const now = c => scenes[c.data.stage];
   return Object.freeze({
-    affair, place, where, source, home, dated, days, tale: true, once: true, opens: () => false,
+    affair, place, where, source, home, dated, chain, days, tale: true, once: true, opens: () => false,
     /** The scene that could be told today, with its person, or null. */
     ready(w, kind) {
       const t = toldOf(w, kind), next = t ? scenes[t.stage + 1] : null;
@@ -50,16 +56,16 @@ export function tale({ scenes, who = null, when = () => true, affair = 'house', 
 /** Opens a scene when the town has been quiet long enough: what comes back first, then what belongs to this year, then anything else. */
 export function tell(w, matters, open, busy, datedOnly = matters) {
   if (!inTown(w, you(w))) return;
-  const since=w.constitution.lastCall||BEFORE;
+  const since=w.constitution.lastCall||(knows(w,6.1)?BEFORE:0);
   const due=economy.tale_due(w.day,since,roll(w,'quiet',since,SPREAD),busy);
   // Most days have no eligible scene. Allocate a list only when one is ready.
   let dated,back,town,callers;
   for(const [kind,m] of due ? matters : datedOnly){
-    if(!m.dated&&!due)continue;
+    if(!m.dated&&!due&&!m.chain)continue;
     const s=m.ready(w,kind);
-    if(!s)continue;
-    if(s.stage)(back??=[]).push([kind,s]);
-    else if(m.dated)dated??=[kind,s];
+    if(!s||!due&&!m.dated&&!s.stage)continue;
+    if(m.dated&&!s.stage||m.chain&&s.stage)dated??=[kind,s];
+    else if(s.stage)(back??=[]).push([kind,s]);
     else if(m.home)(callers??=[]).push([kind,s]);
     else (town??=[]).push([kind,s]);
   }

@@ -27,8 +27,10 @@ import { callToArms, partSource } from './raids.js';
 import { deed, fades, suffers, thanked } from './absence.js';
 import { PURPOSES } from './purposes.js';
 import { TOWN_MATTERS } from './matters-town.js';
+import { STORY_MATTERS } from './matters-stories.js';
 import { FIRST_DAYS_MATTERS, firstDays, firstDaysStill } from './first-days.js';
 import { PRIVATE_MATTERS, privateDay } from './private-matters.js';
+import { AFTERMATHS } from './aftermath.js';
 
 const gov = w => w.constitution;
 // ── The day ── four parts: dawn, morning, afternoon, evening. Costs are whole parts, taken when something begins.
@@ -64,12 +66,12 @@ const ONCE = new Set(['build', 'field', 'furrow']);
 export function hoursOf(w, c) { const n = c.type === 'battle.fight' && w.constitution.raid?.line ? 0 : HOURS[c.type] ?? 0; return n && ONCE.has(c.type) && w.agenda.some(a => a.person === you(w) && a.day === w.day && a.act === c.type) ? 0 : n; }
 
 // ── Matters ──
-const TALES = Object.entries({ ...CALLERS, ...TOWN_MATTERS });
-// Tales are scheduled by tell(), and their opens() always returns false.
-const DATED = TALES.filter(([, m]) => m.dated);
+const TALES = Object.entries({ ...CALLERS, ...TOWN_MATTERS, ...STORY_MATTERS });
+// Tales are scheduled by tell(), and their opens() always returns false. These may come on any day.
+const DATED = TALES.filter(([, m]) => m.dated || m.chain);
 const DAILY = Object.entries(MATTERS).filter(([, m]) => !m.tale);
 /** A matter by its kind, out of the catalogue of the town or of what people bring for themselves; undefined where there is none. */
-export const matterOf = kind => [MATTERS, PRIVATE_MATTERS, FIRST_DAYS_MATTERS].find(m => Object.hasOwn(m, kind))?.[kind];
+export const matterOf = kind => [MATTERS, PRIVATE_MATTERS, AFTERMATHS, FIRST_DAYS_MATTERS].find(m => Object.hasOwn(m, kind))?.[kind];
 export const matter = c => c.kind === 'petition' ? null : matterOf(c.kind);
 const stepOf = c => matter(c)?.steps?.[c.step] ?? matter(c);
 const petitionOf = (w, c) => c.kind === 'petition' ? w.decisions.find(d => d.id === c.data.decision) ?? null : null;
@@ -104,19 +106,19 @@ export function chosen(w, c) {
   return bid ? `${nameOf(w, bid.person)}, for ${tally(bid.price.toLocaleString('en'), 'coins')}` : c.data.answer ?? view(w, c)?.options.find(o => o.id === id)?.label ?? id.replaceAll('-', ' ');
 }
 /** Whose door it lies at: whoever decides the affair, or your own when it is your house’s. */
-function ownerOf(w, affair, avoid = null) {
+function ownerOf(w, affair, avoid = null, keep = null) {
   if (affair === 'house' || affair === 'social') return you(w);
   const a = affairs(w)[affair], step = a.decide[0] ?? a.carryOut[0]; if (!step) return you(w);
   if (!isOffice(w, step)) {
     // A body meets when it is called: small things are left to those who carry its decrees out.
-    const hands = a.carryOut.filter(x => isOffice(w, x)); return bodyDef(w, step).kind === 'council' && hands.length ? holder(w, hands, avoid) ?? step : step;
+    const hands = a.carryOut.filter(x => isOffice(w, x)); return bodyDef(w, step).kind === 'council' && hands.length ? holder(w, hands, avoid, keep) ?? step : step;
   }
-  return holder(w, [step], avoid) ?? step;
+  return holder(w, [step], avoid, keep) ?? step;
 }
-/** Of two holders with the same right, the one with less on his table; in the first days you. */
-function holder(w, ids, avoid) {
+/** Of two holders with the same right, whoever has it in hand already (`keep`), or the one with less on his table; in the first days you. */
+function holder(w, ids, avoid, keep) {
   const list = ids.flatMap(id => holdersOf(w, id)).map(h => h.holder).filter(p => p !== avoid && inTown(w, p)), load = p => w.desk.cases.filter(c => c.state !== 'settled' && c.owner === p).length;
-  if (firstDaysStill(w) && list.includes(you(w))) return you(w);
+  if (list.includes(keep)) return keep; if (firstDaysStill(w) && list.includes(you(w))) return you(w);
   return list.sort((a, b) => load(a) - load(b) || (roll(w, 'door', w.day, 2) ? 1 : -1) * a.localeCompare(b))[0] ?? null;
 }
 /** What there is to be seen in a matter as it stands, and nobody tells: the facts of its own, or the one in sights.js. */
@@ -143,7 +145,7 @@ export function open(w, kind, data, ctx, scene = null) {
   place(w, c); trim(w); w.desk.cases.push(c); announce(w, c, ctx); return c;
 }
 // Whoever is charged answers for himself, whoever may judge him.
-function place(w, c) { const s = stepOf(c); c.owner = c.kind === 'charge' ? you(w) : ownerOf(w, affairNow(w, c)); c.fallback = ending(w, c, s) ?? c.fallback; const facts = s?.facts?.(w, c) ?? []; for (const [i, f] of facts.entries()) if (!f.seen) c.facts.push({ id: `${c.step}.${i}`, claim: f.claim, heardFrom: f.from ? c.data[f.from] ?? null : null, seenBy: null, day: w.day }); }
+function place(w, c) { const s = stepOf(c), hand = matter(c).chain ? w.desk.cases.findLast(x => x !== c && x.kind === c.kind)?.owner : null; c.owner = c.kind === 'charge' ? you(w) : ownerOf(w, affairNow(w, c), null, hand); c.fallback = ending(w, c, s) ?? c.fallback; const facts = s?.facts?.(w, c) ?? []; for (const [i, f] of facts.entries()) if (!f.seen) c.facts.push({ id: `${c.step}.${i}`, claim: f.claim, heardFrom: f.from ? c.data[f.from] ?? null : null, seenBy: null, day: w.day }); }
 function announce(w, c, ctx) { if (isYours(w, c)) { w.constitution.lastCall = w.day; const v = view(w, c); ctx.report('politics', v.title, v.text, v.grave ? 'urgent' : 'significant'); } }
 const trim = w => { while (w.desk.cases.length > 63) { const i = w.desk.cases.findIndex(c => c.state === 'settled'); w.desk.cases.splice(i < 0 ? 0 : i, 1); } };
 /** A petition of the older modules becomes a matter with an owner. */

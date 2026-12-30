@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { advance, command, exportReplay, loadWorld, playReplay, saveWorld, stateHash, validateWorld } from '../src/sim.js';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { LESSONS } from '../src/lessons.js';
-import { PRIVATE_MATTERS, sceneAfter, withoutCallers } from '../src/polity/private-matters.js';
+import { PRIVATE_MATTERS, sceneAfter } from '../src/polity/private-matters.js';
+import { playedAs } from '../src/polity/played-as.js';
 import { freeParts, isYours, openCases, view } from '../src/polity/desk.js';
 import { hearingList } from '../src/polity/local-testimony.js';
 import { hearingView } from '../src/polity/hearing.js';
@@ -33,10 +34,10 @@ test('in every campaign people bring their own business to the door, spread over
     }
     assert.deepEqual(new Set(came.map(c => c.kind)), new Set(Object.keys(PRIVATE_MATTERS)), scenario);
     assert.ok(came.length >= 12 && came.length <= 26, `${scenario}: ${came.length} in two years`);
-    // What belongs to the opening comes first: its own bargain in the first market week, then its own dispute.
-    assert.ok(came[0].kind === 'sealed-lot' && came[0].lot === 0 && came[0].day < 8, scenario);
-    assert.equal(came.find(c => c.kind === 'two-stories').story, hearingList(w)[0]); assert.ok(came.find(c => c.kind === 'two-stories').day < 30);
-    for (const [i, c] of came.entries()) if (i) assert.ok(c.day - came[i - 1].day >= 7, scenario);
+    // Nobody knocks in the first days. The first dispute belongs to the opening, and comes in its first season.
+    assert.ok(came[0].day >= 5 && came[0].day <= 24, `${scenario}: ${came[0].day}`);
+    assert.equal(came.find(c => c.kind === 'two-stories').story, hearingList(w)[0]); assert.ok(came.find(c => c.kind === 'two-stories').day < 120, scenario);
+    for (const [i, c] of came.entries()) if (i) assert.ok(c.day - came[i - 1].day >= 18, scenario);
     const stories = came.filter(c => c.kind === 'two-stories'); assert.equal(new Set(stories.map(c => c.story)).size, stories.length, 'nobody comes twice within two years');
     // Each after the first in its own season: no lamb is born at midsummer, no cistern falls in the winter rains, no coaster sails in January.
     const day = c => c.day % 360; for (const c of stories.slice(1)) { if (c.story === 'flock') assert.ok(day(c) < 45 || day(c) >= 215); if (c.story === 'water') assert.ok(day(c) >= 85 && day(c) < 215); if (c.story === 'cargo') assert.ok(day(c) < 265); if (c.story === 'tiles') assert.ok(day(c) >= 35 && day(c) < 245); }
@@ -89,7 +90,7 @@ test('they want you: nobody who looks after your house answers for you, and whoe
 
 test('the journal of an earlier release, which knew nothing of them, is played on without them', () => {
   const w = startCampaign('cosa-218', { seed: 240 }), knocked = () => w.desk.cases.filter(isPrivate).length;
-  withoutCallers(w, () => { for (let d = 0; d < 40; d++) { clear(w); advance(w, 1); } }); assert.equal(knocked(), 0);
+  playedAs(w, '5.2.0', () => { for (let d = 0; d < 40; d++) { clear(w); advance(w, 1); } }); assert.equal(knocked(), 0);
   for (let d = 0; d < 40 && !knocked(); d++) { clear(w); advance(w, 1); } assert.equal(knocked(), 1, 'afterwards they come');
-  assert.throws(() => withoutCallers(w, () => { throw new Error('a journal can end badly'); }), /badly/); for (let d = 0; d < 90 && knocked() < 2; d++) { clear(w); advance(w, 1); } assert.equal(knocked(), 2);
+  assert.throws(() => playedAs(w, '5.2.0', () => { throw new Error('a journal can end badly'); }), /badly/); for (let d = 0; d < 90 && knocked() < 2; d++) { clear(w); advance(w, 1); } assert.equal(knocked(), 2);
 });

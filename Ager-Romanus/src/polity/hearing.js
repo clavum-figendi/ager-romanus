@@ -186,6 +186,12 @@ export function settledHearings(w) {
   });
 }
 
+/** What was ruled between two households and what came of it, for whatever grows out of it later (aftermath.js): nothing that is still open. */
+export const ruled = w => (w.constitution?.hearings ?? []).flatMap((c, i) => {
+  if (!c.reply) return []; const s = HEARINGS[c.kind], at = truth(w, c);
+  return [{ id: `hearing-${i}`, day: c.closed, title: s.title, right: c.parties[at].id, wrong: c.parties[1 - at].id, verdict: verdict(w, c), accord: c.plea === 'accord', repaid: c.reply === 'repay', cost: s.cost }];
+});
+
 /** Plain text for both the desk and the scene. The eventual answer is never exposed before the return. */
 export function hearingView(w) {
   const c = begun(w);

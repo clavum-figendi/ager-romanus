@@ -20,7 +20,7 @@ import { reckon, validateGap } from './foresight.js';
 import { firstDays } from './first-days.js';
 import { isFirstDays } from '../lesson-seeds.js';
 import { goneAlone } from './private-matters.js';
-import { SEAL_ORDER, sealDay, validateSeals } from './seal.js';
+import { SEAL_ORDER, sealDay, validateSeals, drawOwnWeek } from './seal.js';
 import { FIELD_ORDER, harvestDay, sowing, validateFields } from './fields.js';
 import { mendCost, mendDays } from './plans.js';
 import { contractable, contractsDay, tender, validateContracts } from './contracts.js';
@@ -46,7 +46,7 @@ import { rivalsDay } from './rivals.js';
 import { adoptShops, lendSites, shopsMonth, validateShops } from './shops.js';
 import { raidsDay, validateRaid } from './raids.js';
 import { PATRON_ORDER, outside, tableMonth } from './petitions.js';
-import { BID_ORDER, IN_HAND, contractInHand } from './jobs.js';
+import { BID_ORDER, contractInHand } from './jobs.js';
 import { supplyDay, validateSupply } from './supplies.js';
 import { ALONE_ORDER, validateAlone } from './alone.js';
 import { HEARING_ORDER, hearingDay, validateHearings } from './hearing.js';
@@ -132,7 +132,7 @@ export function beginPolity(w, options, base) {
   // One of the estates of the landed is yours, with its crop.
   const farm = w.society.tenures.find(t => t.owner === landed.id && !t.tenant); if (farm) farm.owner = mine.id; publishSociety(w);
   if (['command-post', 'provincial-city'].includes(rec.status)) nameFarms(w);
-  seedPeople(w); seedCountry(w); seedOffices(w); seedFamilia(w); seedMerchants(w);
+  seedPeople(w); seedCountry(w); seedOffices(w); seedFamilia(w); seedMerchants(w); drawOwnWeek(w);
   if (affairs(w).spend.decide.length) openingDecrees(w);
   if (rec.player.office) w.constitution.auditDue = holdersOf(w, rec.player.office).find(h => h.holder === you(w))?.until ?? null; if (w.constitution.auditDue) w.constitution.auditDue -= 6;
   publish(w); base.refresh(); w.constitution.peak = w.population; seedRegard(w); w.constitution.place = newPlace(w); welcome(w, context(w, base));
@@ -183,7 +183,7 @@ function dayOf(w, base) {
   if (g.auditDue !== null && w.day > g.auditDue) g.auditDue = null;
   sealDay(w, ctx);
   patronDies(w, ctx, 1); raidsDay(w, ctx); boldDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
-  if (w.day === IN_HAND) contractInHand(w, ctx); contractsDay(w, ctx); supplyDay(w, ctx); venturesDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
+  contractInHand(w, ctx); contractsDay(w, ctx); supplyDay(w, ctx); venturesDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
   if (g.hearings) hearingDay(w, ctx);
   shipsDay(w, ctx); if (tasks & 4) { marketDay(w); dealersDay(w); }
   if (tasks & 8) countryHarvest(w, ctx);

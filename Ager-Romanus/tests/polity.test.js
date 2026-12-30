@@ -65,7 +65,7 @@ test('a year left alone at Cosa holds elections, and the first decisions of the 
   assert.equal(w.taxRate, 0);
 });
 test('while you are away the business goes to whoever holds the other seat', () => {
-  const w = town('cosa-218', { era: 1 }); advance(w, 2); const c = openCases(w).find(x => x.owner === you(w)); assert.ok(c);
+  const w = town('cosa-218', { era: 1 }); let c; for (let d = 0; d < 60 && !c; d++) { advance(w, 1); c = openCases(w).find(x => x.owner === you(w)); } assert.ok(c, 'somebody has come by the second month');
   order(w, { type: 'visit.go', to: 90 }); assert.equal(inTown(w, you(w)), false);
   assert.equal(code(w, { type: 'release', quantity: 10 }), 'NOT_PRESENT');
   advance(w, 30); assert.ok(openCases(w).every(x => x.id !== c.id) || c.step > 0, 'the matter did not wait');

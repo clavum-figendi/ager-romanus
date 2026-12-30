@@ -10,6 +10,8 @@ import { beginHearing, summons, untoldStories } from './hearing.js';
 import { nextSale, saleOf } from './inquest.js';
 import { broughtLot, declineLot, lotOf, sealSource } from './seal.js';
 import { storyEnd } from './first-days.js';
+import { AFTERMATHS, aftermaths } from './aftermath.js';
+import { knows } from './played-as.js';
 import { note, stale, toldOf, words } from './tales.js';
 
 /** Days of the year from the first of March on, from one to another. */
@@ -81,19 +83,29 @@ const FIND = Object.freeze({
 const APART = Object.freeze({ 'two-stories': 0, 'sealed-lot': 75, 'missing-sack': 120 }), KINDS = Object.keys(FIND);
 /** The quiet before one of them: from the start of a campaign, between the first few, and later on, each with what may be added to it. */
 const WAITS = Object.freeze([[5, 16], [18, 16], [22, 24], [26, 34]]), WINTER = between([265, 350]), IN_WINTER = 14;
-/** Towns in which the journal of an earlier release is played on, which knew nothing of these callers: its orders name the matters by number. */
-const older = new WeakSet();
-/** Plays on in a town without them, as long as `run` lasts. */
-export function withoutCallers(w, run) { older.add(w); try { return run(); } finally { older.delete(w); } }
+/** In 6.0, whose journals may still have to be played on, they came sooner. */
+const WAITS_6_0 = Object.freeze([[2, 3], [7, 9], [12, 14], [26, 34]]);
+/** The quiet before somebody comes about what became of an earlier one, and between two of those if nobody has come with anything new. */
+const AFTER = Object.freeze([12, 12]), AFTER_ANOTHER = 60;
+const waiting = (w, kinds) => w.desk.cases.some(c => c.state !== 'settled' && kinds[c.kind]);
+/** Opens what has come of an earlier ruling, bargain or finding, if anything has. */
+function comeOfIt(w, open) {
+  const list = aftermaths(w), it = list[roll(w, 'aftermath', w.day, list.length || 1)], c = it && open(it.kind, it.data);
+  if (c) for (const kind of ['aftermath', it.about]) note(w, kind);
+  return !!c;
+}
 /**
  * Lets one of them come when the house has been quiet for a while; `busy` is how much waits for you already. Never two at once, and
- * never one kind twice running while there is another. `open(kind, data)` puts it on the desk.
+ * never one kind twice running while there is another. Between two of them somebody may come about what became of an earlier one.
+ * `open(kind, data)` puts it on the desk.
  */
 export function privateDay(w, busy, open) {
-  if (busy > 1 || w.day - w.constitution.lastCall < 2 || older.has(w) || isLesson(w) || w.fate.over || w.fate.town || w.fate.house || !inTown(w, you(w))) return;
-  if (w.desk.cases.some(c => c.state !== 'settled' && PRIVATE_MATTERS[c.kind])) return;
+  if (busy > 1 || w.day - w.constitution.lastCall < 2 || !knows(w, 6) || isLesson(w) || w.fate.over || w.fate.town || w.fate.house || !inTown(w, you(w))) return;
+  if (waiting(w, PRIVATE_MATTERS) || waiting(w, AFTERMATHS)) return;
   const told = KINDS.map(kind => ({ kind, day: toldOf(w, kind)?.day ?? -1, n: toldOf(w, kind)?.n ?? 0 })), last = told.reduce((a, b) => b.day > a.day ? b : a), n = told.reduce((sum, t) => sum + t.n, 0);
-  const [least, more] = WAITS[Math.min(n, WAITS.length - 1)], from = Math.max(storyEnd(w), last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= WAITS.length && WINTER(w) ? IN_WINTER : 0)) return;
+  const after = toldOf(w, 'aftermath')?.day ?? -1, latest = Math.max(last.day, after); if (after > last.day && w.day - after < AFTER[0]) return;
+  if (knows(w, 6.1) && latest >= 0 && w.day - latest >= (after > last.day ? AFTER_ANOTHER : AFTER[0] + roll(w, 'after-quiet', latest, AFTER[1])) && comeOfIt(w, open)) return;
+  const waits = knows(w, 6.1) ? WAITS : WAITS_6_0, [least, more] = waits[Math.min(n, waits.length - 1)], from = Math.max(storyEnd(w), last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= waits.length && WINTER(w) ? IN_WINTER : 0)) return;
   const ready = told.flatMap(({ kind, day }) => { const found = day >= 0 && w.day - day < APART[kind] ? null : FIND[kind](w); return found ? [{ kind, ...found }] : []; }); if (!ready.length) return;
   const other = ready.filter(r => r.kind !== last.kind || last.day < 0), list = other.length ? other : ready;
   const { kind, about, data, due } = list.find(r => r.own) ?? list[roll(w, 'private-kind', w.day, list.length)], c = open(kind, data); if (!c) return;

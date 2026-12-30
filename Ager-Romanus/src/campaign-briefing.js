@@ -38,19 +38,17 @@ export function campaignBriefing(w){
  const goals=goalsFor(w,w.options.scenario,s);
  const own=imagined(w.options);return {title:own?`${own.title}, ${w.startYearBCE} BCE`:nameIn(era,town,s)||'Your administration begins',town:own?own.place:sicily?'Agyrium':s?.name?.split(' · ')[0]||'the town',office:(db.offices[s?.office]?.name||'Local administration').replace(/\s*\([^)]*\)/,''),illustration:sicily?sicilyPanorama():art,plate,goals,cards:goals.map(g=>g.text)};
 }
-/** The page before the first day. With `onGuide` the guided year is the main way in and plain entry the second. */
-export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,onTour,paint}={}){
+/** The page before the first day. */
+export function showCampaignBriefing(w,{stakes=[],onEnter,story,onStory,onTour,paint}={}){
  installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing arrival';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
  const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title.replace(/,? *\d+ BCE$/, '');
  // SVG comes only from project-authored geometry, never content-pack HTML.
  const figure=document.createElement('div');figure.className='briefing-art'+(!brief.plate&&w.geography?.placeId==='ostia'?' harbour':'');if(brief.plate){const img=document.createElement('img');img.src=brief.plate;img.alt='';figure.append(img);}else figure.innerHTML=brief.illustration;
  const office=document.createElement('p');office.className='briefing-office';office.textContent=w.constitution?roleOf(w):brief.office;
  const cards=document.createElement('div');cards.className='briefing-cards';for(const g of brief.goals){const card=document.createElement('div');card.className='briefing-goal';const icon=document.createElement('span');icon.innerHTML=ico(g.icon,30);const t=document.createElement('strong');t.textContent=g.title;const p=document.createElement('p');p.textContent=g.text;if(g.points){const b=document.createElement('b');b.className='briefing-points';b.textContent='●'.repeat(g.points)+' dignitas';card.append(icon,t,p,b);}else card.append(icon,t,p);cards.append(card);}
- const button=document.createElement('button');button.innerHTML=ico('laurel',24);button.append(`Enter ${brief.town}`);button.className=onGuide?'cta plain':'cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.
+ const button=document.createElement('button');button.innerHTML=ico('laurel',24);button.append(`Enter ${brief.town}`);button.className='cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.
  const leave=()=>{if(dialog.open)dialog.close();if(dialog.isConnected){dialog.remove();document.querySelector('#world')?.focus({preventScroll:true});}};
  button.addEventListener('click',()=>{leave();onEnter?.();});
- const guide=onGuide&&document.createElement('button');
- if(guide){guide.className='cta';guide.innerHTML=ico('laurel',24);guide.append('Begin your guided first year');guide.addEventListener('click',()=>{leave();onGuide();});}
  const risk=document.createElement('div');risk.className='briefing-stakes';const [first,...rest]=[...stakes,w.constitution?'':districtNote(w)].filter(Boolean),told=(line,to)=>{const p=document.createElement('p');p.textContent=line;to.append(p);};if(first)told(first,risk);
  if(rest.length){const more=document.createElement('details'),summary=document.createElement('summary');summary.textContent='What is yours to decide';more.append(summary);for(const line of rest)told(line,more);risk.append(more);}
  // Cycle only at the visible endpoints; closed source disclosures stay out of the tab order.
@@ -99,5 +97,5 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
   tale.append('Play story · '+story);
   tale.onclick=()=>{leave();onStory();};
  }
- const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,tale,button].filter(Boolean));entry.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);paint?.(dialog);dialog.showModal();entry.querySelector('button').focus({preventScroll:true});dialog.scrollTop=0;
+ const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[tale,button].filter(Boolean));entry.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);paint?.(dialog);dialog.showModal();entry.querySelector('button').focus({preventScroll:true});dialog.scrollTop=0;
 }

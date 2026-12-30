@@ -8,6 +8,7 @@ import { dayText } from '../civil-calendar.js';
 import { YEAR, fit, inTown, personOf, phaseOf, recordOf, you } from './state.js';
 import { because } from './reasons.js';
 import { o, seldom } from './kit.js';
+import { toldOf } from './tales.js';
 
 const GOODS = Object.freeze({
   grain: { name: 'grain for the army', title: 'Wheat for Spain', ask: 'Six hundred measures of wheat, dry and of this year, on the beach at Emporiae.', cost: w => Math.ceil(600 * Math.min(180, w.price) / 100) },
@@ -37,7 +38,7 @@ const cost = (w, pct) => { const s = open(w); return s ? share(s, Math.ceil(s.co
 const FIRST = 8;
 const SOURCE = 'Livy 23.48–49 has the companies that supplied the army in Spain on credit in 215. Contracts of 218, their terms and their goods are invented.';
 export const SUPPLY_MATTERS = {
-  supply: { affair: 'house', afterwards: true, opens: w => supplier(w) && !open(w) && (w.day === FIRST || seldom('supply', 2, 170, v => !!v.living.war && !winter(v))(w)), yearly: true, days: 9, place: 'The quay', source: SOURCE, data: w => ({ good: roll(w, 'supply-good', w.day, 2) || w.day === FIRST ? 'grain' : 'cloaks' }), title: (w, c) => GOODS[c.data.good].title,
+  supply: { affair: 'house', afterwards: true, opens: w => supplier(w) && !open(w) && (w.day === FIRST && !toldOf(w, 'supply') || seldom('supply', 2, 170, v => !!v.living.war && !winter(v))(w)), yearly: true, days: 9, place: 'The quay', source: SOURCE, data: w => ({ good: roll(w, 'supply-good', w.day, 2) || w.day === FIRST ? 'grain' : 'cloaks' }), title: (w, c) => GOODS[c.data.good].title,
     text: (w, c) => `${GOODS[c.data.good].ask} A clerk from the praetor has read it out on the quay, and is now being bought wine. It would cost about ${GOODS[c.data.good].cost(w)} coins to find it all.`, fallback: 'Two men from Puteoli take it between them.', options: (w, c) => [
       o('price', `Take it for what he offers · ${Math.ceil(GOODS[c.data.good].cost(w) * 150 / 100)} coins to come in`, 'He writes it down at once, a little too fast.', { leans: { labourers: -4, traders: -2 }, effect: take(150, 3) }), o('more', 'Ask for a fifth more', 'He lets you wait until he has finished the jug.', { leans: { labourers: -4 }, effect: take(180, 3, 50) }), o('partners', 'Take it with two partners, a third each', 'You shake hands on it all three, crosswise, which is not easy.', { leans: { traders: 8, labourers: -4 }, effect: take(150, 1) }), o('not', 'Let others feed the army', 'He nods, and looks past you to the next man.', { leans: { labourers: 3 } })] },
   'supply-goods': { affair: 'house', afterwards: true, opens: () => false, days: 7, place: 'Your warehouse', source: SOURCE, title: () => 'What goes into the sacks', text: w => `${open(w)?.good === 'cloaks' ? 'The weavers have shown you two kinds. One of them can be seen through against the light.' : 'The dealer has two heaps. One of them smells of last winter.'} Nobody in Spain will know whose sack it was. It says so on the sack, though.`, fallback: 'Your foreman buys from the nearer heap.', close: (w, c, ctx) => { if (!c.outcome) { pay(w, open(w), cost(w, LOAD.mixed), ctx); open(w).spent -= cost(w, LOAD.mixed); load('mixed')(w, c, ctx); } },

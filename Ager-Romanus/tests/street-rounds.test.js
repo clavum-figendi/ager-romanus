@@ -18,6 +18,9 @@ import { ownHouse } from '../src/interior-plan.js';
 import { createWalk } from '../src/scene-walk.js';
 import { createRounds } from '../src/rounds-ui.js';
 
+/** The first stop of this kind on your round: nobody waits for you on the morning on which a campaign begins. */
+function until(w, fits) { for (let d = 0; d < 400; d++) { const s = roundStops(w).find(fits); if (s) return s; advance(w, 1); } assert.fail('nobody came'); }
+const atDoor = s => s.id.startsWith('case-') && s.where === 'own' && s.choices[0].command.way === 'go', inStore = s => s.id.startsWith('case-') && s.where === 'granary';
 /** Two households have brought their dispute, and you have begun to hear it. */
 const beginHearing = w => assert.equal(command(w, { type: 'polity.hearing', kind: hearingList(w)[0], act: 'brief', revision: 2 }).ok, true);
 
@@ -83,7 +86,7 @@ test('every opening can be walked, step by step, with no change to the record', 
 
 test('only the right house, public venue or current stop counts as being present', () => {
   const w = startCampaign('cosa-218', { era: 1 }), defs = getBuildings(w); beginHearing(w);
-  const caller = roundStops(w)[0], home = ownHouse(w, defs), store = venueTile(w, defs, 'granary');
+  const caller = until(w, atDoor), home = ownHouse(w, defs), store = venueTile(w, defs, 'granary');
   assert.ok(home != null && store != null);
   const inside = (id, tile, type) => atVenue(w, defs, id, { indoors: { tile, type } });
   const rounds = createRounds({ world: () => w, definitions: () => defs });
@@ -97,14 +100,13 @@ test('only the right house, public venue or current stop counts as being present
   assert.ok(!atVenue(w, defs, hearing.id, { x: 9, z: 6 }, last));
   assert.ok(!atVenue(w, defs, hearing.id, last.target, { ...last, step: 'different' }));
   assert.ok(!atVenue(w, defs, hearing.id, { ...last.target, raised: true }, last));
-  advance(w, 1);
-  const chest = roundStops(w).find(s => s.where === 'granary' && s.id.startsWith('case-'));
-  assert.ok(inside(chest.id, store, 'horreum'));
-  assert.ok(!inside(chest.id, store + 1, 'horreum'));
+  const other = startCampaign('cosa-218', { era: 1 }), chest = until(other, inStore), within = tile => atVenue(other, defs, chest.id, { indoors: { tile, type: 'horreum' } });
+  assert.ok(within(store));
+  assert.ok(!within(store + 1));
 });
 
 test('a change of day leaves the waiting party in the same doorway', () => {
-  const w = startCampaign('cosa-218', { era: 1 }), defs = getBuildings(w), s = roundStops(w)[0];
+  const w = startCampaign('cosa-218', { era: 1 }), defs = getBuildings(w), s = until(w, atDoor);
   const party = () => {
     const { x, z, turn, tile } = happenings(w, defs).find(a => a.scene === 'meeting');
     return { x, z, turn, tile };
@@ -119,18 +121,21 @@ test('a change of day leaves the waiting party in the same doorway', () => {
 });
 
 test('one visit reveals testimony and permits an answer in person even after a reload', () => {
-  const w = startCampaign('cosa-218', { era: 1 });
-  const first = roundStops(w)[0];
+  // In the sixth campaign it is the boy with the bucket who comes.
+  const w = startCampaign('cosa-218', { era: 1, seed: 6 }), kind = s => w.desk.cases.find(c => c.id === s.id)?.kind, own = s => roundStops(w).find(x => x.id === s.id);
+  const first = until(w, s => kind(s) === 'caller-boy'), free = freeParts(w);
   assert.equal(first.choices[0].command.way, 'go');
   assert.equal(gathering(w, getBuildings(w), first).people[1], 'child');
   assert.equal(command(w, first.choices[0].command).ok, true);
-  assert.equal(freeParts(w), 3);
-  assert.ok(roundStops(w)[0].notes.length);
-  assert.equal(command(w, roundStops(w)[0].choices[0].command).ok, true);
-  assert.ok(!roundStops(w).some(s => s.id === first.id));
-  assert.equal(freeParts(w), 3);
-  advance(w, 1);
-  const chest = roundStops(w).find(s => s.where === 'granary');
+  assert.equal(freeParts(w), free - 1);
+  assert.ok(own(first).notes.length);
+  assert.equal(command(w, own(first).choices[0].command).ok, true);
+  assert.ok(!own(first));
+  assert.equal(freeParts(w), free - 1);
+});
+
+test('what was read in the store can be told there, and in no other place', () => {
+  const w = startCampaign('cosa-218', { era: 1 }), chest = until(w, inStore);
   assert.deepEqual(chest.notes, []);
   assert.equal(command(w, chest.choices[0].command).ok, true);
   const back = loadWorld(saveWorld(w)), seen = roundStops(back).find(s => s.id === chest.id);
@@ -158,7 +163,7 @@ test('a magistrate can bring a proposal, then a different member can be persuade
 });
 
 test('a later appointment removes the invitation until its scheduled visit', () => {
-  const w = startCampaign('cosa-218', { era: 1 }), first = roundStops(w)[0];
+  const w = startCampaign('cosa-218', { era: 1 }), first = until(w, atDoor);
   book(w, you(w), w.day, 4, 'polity.inspect');
   assert.equal(command(w, first.choices[0].command).ok, true);
   assert.ok(!roundStops(w).some(s => s.id === first.id));

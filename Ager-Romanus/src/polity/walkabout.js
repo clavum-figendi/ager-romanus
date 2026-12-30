@@ -6,6 +6,9 @@ import { HOUSE, inTown, personOf, titleIn, officeDef, phaseOf, you } from './sta
 import { changeTie, tie } from './people.js';
 import { nextPoll } from './government.js';
 import { listed } from '../kernel.js';
+import { ruled } from './hearing.js';
+import { bargained } from './seal.js';
+import { found } from './inquest.js';
 
 /** What lies on the mind of each part of the town: how you would ask after it, and what he says when it was the right thing. */
 export const CONCERNS = Object.freeze({
@@ -23,8 +26,28 @@ export const CONCERNS = Object.freeze({
   new: ['whether the roof is on yet', 'Half of it. We sleep under that half.'],
   old: ['how the first winter was', 'There were wolves, and no wall. You would not have liked it.']
 });
-const OTHER = ['after the family', 'We are well. You have the wrong man, I think, but we are well.'], MOST = 6;
-export const concernOf = p => CONCERNS[p.interest] ?? OTHER;
+/** What you have had to do with each other goes before all that: a quarrel that you settled, a bargain, a sale that you looked into. The answer goes by how it ended. */
+export const SHARED = Object.freeze({
+  quarrel: ['how it goes with the other household', { accord: 'They bring us eggs. We bring the basket back.', won: 'They greet us. One can see what it costs them.', lost: 'They take one side of the street, and we take the other. It goes.', split: 'Each of us has half. Now and then we count it.' }],
+  bargain: ['what became of the bargain', { gain: 'There is still some of it left. At home they know how much.', loss: 'Nothing. But you have asked, and the seller never did.', missed: 'Somebody else has it. He tells everybody.', spared: 'Nothing good. You did well to keep your hands in your sleeves.', help: 'I could go home that evening. That is what became of it.' }],
+  sale: ['whether the count is right now', { seller: 'Sixteen to the modius. I fill it myself.', buyer: 'I count the sacks aloud now. The whole street knows what I have.', clerk: 'I write everything down once. Then I look at it for a long time.' }]
+});
+const OTHER = ['after the family', 'We are well. You have the wrong man, I think, but we are well.'], MOST = 6, LATELY = 360;
+/** Of each person what you last had to do with each other, within a year: which of the three, and how it ended. Whoever was wronged by you is not asked after it. */
+function dealings(w) {
+  const all = [
+    ...ruled(w).flatMap(r => [r.verdict >= 0 && [r.day, r.right, 'quarrel', r.accord ? 'accord' : r.verdict ? 'won' : 'split'], [r.day, r.wrong, 'quarrel', r.accord ? 'accord' : r.verdict > 0 ? 'lost' : r.verdict ? 'won' : 'split']]),
+    ...bargained(w).map(r => [r.day, r.man, 'bargain', r.act === 'help' ? 'help' : r.act === 'pass' ? r.bad ? 'spared' : 'missed' : r.net > 0 ? 'gain' : 'loss']),
+    ...found(w, LATELY).filter(r => r.holds).flatMap(r => ['seller', 'buyer', 'clerk'].map(part => [r.day, r[part], 'sale', part]))
+  ];
+  return new Map(all.filter(x => x && w.day - x[0] <= LATELY).sort((a, b) => a[0] - b[0]).map(([, id, kind, how]) => [id, { kind, how }]));
+}
+const interestOf = p => Object.hasOwn(CONCERNS, p.interest) ? p.interest : 'landed';
+/** What lies on somebody’s mind today: `key` for the order, how you would ask after it, and what is said when it was the right thing. */
+export function mindOf(w, p) {
+  const own = dealings(w).get(p.id); if (own) { const [ask, said] = SHARED[own.kind]; return { key: own.kind, ask, said: said[own.how] }; }
+  const [ask, said] = CONCERNS[p.interest] ?? OTHER; return { key: interestOf(p), ask, said };
+}
 /** Chance that is the same for everybody who asks on the same day. */
 const draw = (w, ...keys) => { let h = Math.imul((w.seed | 0) ^ 0x51ed27, 16777619) ^ w.day; for (const k of keys) for (const c of String(k)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const abroad = (w, p) => p.household !== HOUSE && p.where === 'town' && p.id !== you(w) && !p.roles.includes('roman') && p.condition !== 'enslaved';
@@ -36,12 +59,12 @@ export function passersBy(w) {
 /** What you may say to one of them: four names, of which one is his, and three things to ask after. The order is the day's. */
 export function choicesFor(w, p) {
   const shuffled = (list, key) => list.map(x => [x, draw(w, key, p.id, typeof x === 'string' ? x : x.id)]).sort((a, b) => a[1] - b[1]).map(([x]) => x);
-  const others = [...new Map(shuffled(w.people.filter(o => o.id !== you(w) && o.id !== p.id && o.sex === p.sex && o.name !== p.name), 'name').sort((a, b) => (a.household === HOUSE) - (b.household === HOUSE)).map(o => [o.name, o])).values()].slice(0, 3), own = Object.hasOwn(CONCERNS, p.interest) ? p.interest : 'landed';
-  return { names: shuffled([p, ...others], 'place'), words: shuffled([own, ...shuffled(Object.keys(CONCERNS).filter(k => k !== own && CONCERNS[k] !== CONCERNS[own]), 'word').slice(0, 2)], 'order') };
+  const others = [...new Map(shuffled(w.people.filter(o => o.id !== you(w) && o.id !== p.id && o.sex === p.sex && o.name !== p.name), 'name').sort((a, b) => (a.household === HOUSE) - (b.household === HOUSE)).map(o => [o.name, o])).values()].slice(0, 3), own = interestOf(p);
+  return { names: shuffled([p, ...others], 'place'), words: shuffled([mindOf(w, p).key, ...shuffled(Object.keys(CONCERNS).filter(k => k !== own), 'word').slice(0, 2)], 'order') };
 }
 /** How one meeting goes: `named` is the id you called him by, `word` what you asked after, `whispered` that others saw your slave lean over. */
 export function meeting(w, p, { named, word, whispered = false }) {
-  const right = named === p.id, own = Object.hasOwn(CONCERNS, p.interest) ? p.interest : 'landed', minded = word === own, tact = Math.trunc((personOf(w, you(w))?.skills.speech ?? 0) / 25);
+  const right = named === p.id, minded = [interestOf(p), mindOf(w, p).key].includes(word), tact = Math.trunc((personOf(w, you(w))?.skills.speech ?? 0) / 25);
   const gain = right ? (whispered ? 2 : 5) + (minded ? 4 + tact : 0) : -6 + (minded ? 2 : 0);
   return { right, minded, gain, wins: right && minded && !w.constitution.agreements[p.id] && tie(p, HOUSE) + gain >= 40 };
 }

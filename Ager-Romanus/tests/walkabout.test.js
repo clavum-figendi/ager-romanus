@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { advance, command, validateWorld } from '../src/sim.js';
-import { CONCERNS, choicesFor, meeting, passersBy } from '../src/polity/walkabout.js';
+import { CONCERNS, SHARED, choicesFor, meeting, mindOf, passersBy } from '../src/polity/walkabout.js';
 import { nextPoll } from '../src/polity/government.js';
 import { INTERESTS, tie } from '../src/polity/people.js';
 import { HOUSE, personOf } from '../src/polity/state.js';
+import { inquestView } from '../src/polity/inquest.js';
+import { rulings } from '../src/grain-case.js';
 
 const before = () => { const w = startCampaign('cosa-218', { seed: 240, era: 1 }); while (nextPoll(w).day - w.day > 120) advance(w); return w; };
 const round = (w, say) => ({ type: 'polity.walk', office: nextPoll(w).office, met: passersBy(w).map(p => ({ person: p.id, whispered: false, ...say(p) })) });
@@ -27,4 +29,14 @@ test('it takes a part of the day, once a day, near a vote, and only those who ar
   const w = before(), c = round(w, p => ({ named: p.id, word: own(p) })), early = startCampaign('cosa-218', { seed: 240, era: 1 });
   assert.equal(command(early, round(early, p => ({ named: p.id, word: own(p) }))).ok, false, 'too early'); assert.equal(command(w, { ...c, met: [{ ...c.met[0], person: 'p999' }] }).ok, false); assert.equal(command(w, { ...c, met: [c.met[0], c.met[0]] }).ok, false);
   const free = w.agenda.length; assert.ok(command(w, c).ok); assert.equal(w.agenda.length, free + 1); assert.equal(command(w, c).ok, false, 'once a day'); advance(w); validateWorld(w);
+});
+test('whoever had something to do with you wants to be asked about that, and the old question still pleases', () => {
+  const w = before(), p = passersBy(w)[0];
+  assert.equal(mindOf(w, p).key, own(p));
+  // A sale that you looked into, and rightly: whoever wrote it down remembers it.
+  const { file, parties } = inquestView(w), c = { type: 'polity.inquest', file: 0, act: 'judge', index: file.cause, amount: file.size * 16, ruling: Object.keys(rulings[file.cause])[0] };
+  w.journal.push({ day: w.day - 3, command: c }); const clerk = personOf(w, parties.clerk), mind = mindOf(w, clerk); assert.equal(mind.key, 'sale'); assert.equal(mind.ask, SHARED.sale[0]); assert.equal(mind.said, SHARED.sale[1].clerk);
+  const { words } = choicesFor(w, clerk); assert.ok(words.includes('sale') && !words.includes(own(clerk)) && new Set(words).size === 3);
+  for (const word of ['sale', own(clerk)]) assert.ok(meeting(w, clerk, { named: clerk.id, word }).minded, word); assert.ok(!meeting(w, clerk, { named: clerk.id, word: 'quarrel' }).minded);
+  w.journal.at(-1).day = w.day - 400; assert.equal(mindOf(w, clerk).key, own(clerk), 'after a year it is forgotten');
 });

@@ -22,7 +22,7 @@ export function* pages(w) {
   for (const name of POLITY_PANELS) if (name !== 'raid' || w.constitution.raid) yield draw(name, () => polityPanel(w, name, state()));
   yield draw('face', () => polityPanel(w, 'faces', { ...state(), face: w.people.find(p => p.id !== you(w)).id }));
   yield draw('tenants', () => tenantsPanel(w)); yield draw('society', () => societyPanel(w)); yield draw('world', () => worldPanel(w)); yield draw('animals', () => animalsPanel(w)); yield draw('health', () => healthPanel(w));
-  yield draw('story', () => storyPanel(w)); yield draw('goals', () => goalsPanel(w, {}, { lessons: {}, campaigns: {}, guides: {} })); yield draw('supply', () => supplyPanel(w)); yield draw('watch', () => watchPanel(w));
+  yield draw('story', () => storyPanel(w)); yield draw('goals', () => goalsPanel(w, {}, { lessons: {}, campaigns: {}, learnt: [] })); yield draw('supply', () => supplyPanel(w)); yield draw('watch', () => watchPanel(w));
   yield draw('timeline', () => chapterHTML(w) + timelineHTML(w) + inscriptionsHTML(w, getBuildings(w)) + JSON.stringify(verdict(w)));
   yield draw('news', () => w.events.map(x => `${x.title}. ${x.text}`).join('\n')); 
 }

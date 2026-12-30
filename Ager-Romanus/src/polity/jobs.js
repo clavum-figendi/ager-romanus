@@ -57,7 +57,8 @@ export const BID_ORDER = Object.freeze({
 /** The contractor of the river mouth has a contract in his hand before the first week is out (the record of the opening says so). */
 export const IN_HAND = 6;
 export function contractInHand(w, ctx) {
-  if (!recordOf(w).duties.some(d => /contract/i.test(d.name)) || !letFromRome(w, 'works')) return;
+  // A campaign begun before 6.1 had it on the first day.
+  if (w.day !== IN_HAND || w.constitution.contracts.length || !recordOf(w).duties.some(d => /contract/i.test(d.name)) || !letFromRome(w, 'works')) return;
   const purpose = 'trade', { budget, days } = PURPOSES[purpose], works = ['landing', 'harbor', 'warehouse'], decree = { id: w.constitution.nextDecree++, caseId: null, affair: 'works', proposer: you(w), decidedBy: [...affairs(w).works.decide], terms: { purpose, place: null, limit: 0, used: 0 }, budget: budget * 2, spent: 0, until: days, closed: false, fund: 'public', rebate: 1 };
   w.constitution.decrees.push(decree); const site = siteFor(w, you(w), works, budget, ctx, null, OUTSIDE); if (!site) { decree.closed = true; return; } tender(w, affairs(w).works.carryOut[0], site, decree, ctx);
   const x = w.constitution.contracts.at(-1); x.bids = [{ person: you(w), price: Math.ceil(worth(w, x) * 115 / 100), days: estimate(w, x).days, surety: sureties(w)[0]?.id ?? null, flaw: false }]; award(w, x, 0, ctx);

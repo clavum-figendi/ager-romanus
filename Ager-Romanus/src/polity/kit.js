@@ -1,6 +1,7 @@
 // The small tools that every matter is written with: an option, a person picked by lot, a day of the year, a purse opened.
 import { roll } from '../kernel.js';
 import { HOUSE, YEAR, fit, nameOf, recordOf, yearNow } from './state.js';
+import { knows } from './played-as.js';
 
 export const o = (id, label, text, more = {}) => Object.freeze({ id, label, text, leans: {}, fair: 0, ...more });
 export const who = (w, c, role) => c.data[role] ? nameOf(w, c.data[role]) || 'a neighbour' : 'a neighbour';
@@ -8,7 +9,12 @@ export const pick = (w, key, test) => { const list = w.people.filter(p => !p.rol
 export const town = w => recordOf(w).id, any = () => true, year = w => Math.floor(w.day / YEAR), doy = w => w.day % YEAR;
 export const on = (ids, day) => w => ids.includes(town(w)) && w.day === day;
 export const inYear = (ids, bce, day) => w => ids.includes(town(w)) && yearNow(w) === bce && doy(w) === day;
-export const often = (key, odds, test = any) => w => w.day > 60 && w.day % 30 === 15 && test(w) && roll(w, `matter-${key}`, w.day, odds) === 0;
+const MONTH = 30, MIDDLE = 15;
+/** Comes up in one of so many months, each kind on a day of its own, by lot: in 6.0 it was always the middle of the month. */
+export const often = (key, odds, test = any) => w => {
+  const middle = w.day - w.day % MONTH + MIDDLE, day = knows(w, 6.1) ? middle - MIDDLE + roll(w, `day-${key}`, middle, MONTH) : middle;
+  return w.day === day && w.day > 60 && roll(w, `matter-${key}`, middle, odds) === 0 && test(w);
+};
 /** Whether a matter of this kind came up within so many days. */
 export const recent = (w, kind, days) => w.desk.cases.some(c => c.kind === kind && w.day - c.opened < days);
 /** Like `often`, but never twice within `gap` days. */

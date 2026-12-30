@@ -57,11 +57,11 @@ test('your house bids, builds and is looked at; whoever lets a work or pays for 
   const cosa = startCampaign('cosa-218', { era: 1, seed: 2 }); until(cosa, () => cosa.constitution.contracts.some(x => x.state === 'called'), 200); const x = cosa.constitution.contracts.find(x => x.state === 'called'); assert.ok(holdersOf(cosa, 'quaestor').some(h => h.holder === you(cosa))); assert.match(mayBid(cosa, x), /paying yourself/); assert.equal(validateCommand(cosa, { type: 'polity.bid', contract: x.id, price: 45, days: 60, person: you(cosa), surety: '' }).code, 'SUBJECT');
 });
 test('the two contractors have something in hand in their first month', () => {
-  const harbour = startCampaign('harbor', { seed: 5 }); advance(harbour, 2); const x = harbour.constitution.contracts.find(x => x.job); assert.ok(x, 'a contract in hand'); assert.ok(until(harbour, () => x.state === 'done', 200)); validateWorld(harbour);
+  const harbour = startCampaign('harbor', { seed: 5 }); assert.ok(!harbour.constitution.contracts.some(x => x.job), 'not on the first morning'); advance(harbour, 6); const x = harbour.constitution.contracts.find(x => x.job); assert.ok(x, 'a contract in hand'); assert.ok(until(harbour, () => x.state === 'done', 200)); validateWorld(harbour);
   const army = startCampaign('wartime-218', { seed: 5 }); assert.ok(until(army, () => army.constitution.supply !== null, 30)); assert.ok(until(army, () => army.constitution.supply === null, 140)); assert.ok(army.events.some(e => /^(The receipt is here|She has not arrived|Refused on the beach)/.test(e.title))); validateWorld(army);
 });
 test('a surety who has to pay remembers it', () => {
-  const w = startCampaign('harbor', { seed: 6 }); advance(w, 2); const x = w.constitution.contracts.find(x => x.job), s = personOf(w, x.job.surety), was = tie(s, HOUSE); x.job.stone = 'near'; x.job.gang = null; for (const c of openCases(w)) if (c.kind === 'job') c.state = 'settled';
+  const w = startCampaign('harbor', { seed: 6 }); advance(w, 7); const x = w.constitution.contracts.find(x => x.job), s = personOf(w, x.job.surety), was = tie(s, HOUSE); x.job.stone = 'near'; x.job.gang = null; for (const c of openCases(w)) if (c.kind === 'job') c.state = 'settled';
   x.due = w.day - 90; advance(w, 2); assert.equal(x.state, 'void'); assert.ok(tie(s, HOUSE) <= was - 30); changeTie(s, HOUSE, 5); validateWorld(w);
 });
 test('the map builds for whoever builds, and asks for everybody else', () => {

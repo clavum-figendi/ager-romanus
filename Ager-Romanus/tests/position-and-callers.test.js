@@ -10,7 +10,7 @@ import { commodityBalance } from '../src/logistics.js';
 import { polityPanel } from '../src/polity-ui.js';
 import { WARN, foresight } from '../src/polity/foresight.js';
 import { whyHungry } from '../src/polity/bread.js';
-import { atHome, isYours, openCases, settleCase, view } from '../src/polity/desk.js';
+import { atHome, isYours, matter, openCases, settleCase, view, worthGoing } from '../src/polity/desk.js';
 import { eligible, runners, yourCandidate } from '../src/polity/government.js';
 import { CALLERS } from '../src/polity/callers.js';
 import { TOWN_MATTERS } from '../src/polity/matters-town.js';
@@ -26,6 +26,9 @@ const give = (w, c) => { const r = command(w, c); assert.ok(r.ok, r.message); re
 const poorest = w => Math.min(...w.society.groups.filter(g => g.cohort < 2 && g.count).map(g => g.food));
 /** Plays with one policy and calls `look` every month. */
 function play(w, policy, days, look) { for (let d = 0; d < days; d++) { if (d % 5 === 0) POLICIES[policy](w); advance(w, 1); if (w.day % 30 === 0) look(w); } return w; }
+
+/** The first matter of this kind that waits for you: nobody stands at the door on the morning on which a campaign begins. */
+function first(w, fits, within = 400) { for (let d = 0; d <= within; d++) { const c = openCases(w).find(c => isYours(w, c) && fits(c)); if (c) return c; advance(w, 1); } assert.fail(`nobody within ${within} days`); }
 
 test('F1: the comparison of policies always looks at Cosa in 197, Tarraco in 218 and Ostia in 240', () => {
   assert.deepEqual(STANDARD_TOWNS.map(t => { const w = start(t, 1); return `${w.constitution.id}/${w.startYearBCE}`; }), ['cosa-197/197', 'tarraco-218/218', 'ostia-240/240']);
@@ -49,8 +52,8 @@ test('F3: a colleague pays Rome’s soldiers while the chest can bear it, and sa
 });
 
 test('F4 and F5: twenty callers and more, each with the right word for a man or a woman, and a word with one takes one part of the day', () => {
-  assert.ok(Object.keys(CALLERS).length >= 20); const w = start('cosa-218@197', 3), c = openCases(w).find(x => atHome(x) && isYours(w, x)); assert.ok(c, 'somebody is at the door on the first day');
-  give(w, { type: 'polity.case', case: c.id, way: 'go', option: '', person: '' }); assert.equal(w.agenda.at(-1).parts, 1); assert.match(polityPanel(start('cosa-218@197', 3), 'desk', {}), /Have a word/);
+  assert.ok(Object.keys(CALLERS).length >= 20); const w = start('cosa-218@197', 3); assert.deepEqual(openCases(w), [], 'nobody is at the door on the first morning'); const c = first(w, x => atHome(x) && worthGoing(w, x)); assert.match(polityPanel(w, 'desk', {}), /Have a word/);
+  give(w, { type: 'polity.case', case: c.id, way: 'go', option: '', person: '' }); assert.equal(w.agenda.at(-1).parts, 1);
   const wrong = []; for (const seed of [1, 2]) for (const town of STANDARD_TOWNS) { const v = start(town, seed), told = new Set(); for (let d = 0; d < 1080; d++) { advance(v, 1); for (const x of openCases(v)) if (CALLERS[x.kind] && x.data.man && !told.has(x.id)) { told.add(x.id); const p = personOf(v, x.data.man), said = view(v, x).text; if (p?.sex === 'f' && /^He\b/.test(said)) wrong.push(`${x.kind}: ${said.slice(0, 60)}`); } } }
   assert.deepEqual(wrong, []);
 });
@@ -116,8 +119,8 @@ test('a campaign is the same whatever has been played before it', () => {
 });
 
 test('what another settles neither thanks nor blames you', () => {
-  const w = start('colony@240', 2), c = { ...openCases(w)[0] }; assert.ok(c); const before = personOf(w, you(w)).standing, ties = JSON.stringify(w.people.map(p => p.ties['house:you']));
-  const other = w.people.find(p => p.roles.includes('council') && p.id !== you(w)), v = view(w, openCases(w)[0]); settleCase(w, openCases(w)[0], v.options[0].id, other.id, { report() {}, pay() {}, purse: () => ({ wealth: 0 }), account: () => ({ wealth: 0, debt: 0 }), delegated: false, open: () => null });
+  const w = start('colony@240', 2), c = first(w, x => matter(x)?.tale), before = personOf(w, you(w)).standing, ties = JSON.stringify(w.people.map(p => p.ties['house:you']));
+  const other = w.people.find(p => p.roles.includes('council') && p.id !== you(w)), v = view(w, c); settleCase(w, c, v.options[0].id, other.id, { report() {}, pay() {}, purse: () => ({ wealth: 0 }), account: () => ({ wealth: 0, debt: 0 }), delegated: false, open: () => null });
   assert.equal(personOf(w, you(w)).standing, before); assert.equal(JSON.stringify(w.people.map(p => p.ties['house:you'])), ties);
 });
 
@@ -140,7 +143,7 @@ test('the three next steps differ for a new quaestor, somebody without office an
 });
 
 test('the page knows why people think otherwise of you, and what a change of office gave and took', () => {
-  const w = start('cosa-218@197', 3); advance(w, 2); const c = openCases(w).find(x => isYours(w, x) && !atHome(x)), o = view(w, c).options.find(x => !x.present && validateCommand(w, { type: 'polity.case', case: c.id, way: 'decide', option: x.id, person: '' }).ok); give(w, { type: 'polity.case', case: c.id, way: 'decide', option: o.id, person: '' });
+  const w = start('cosa-218@197', 3), c = first(w, x => !atHome(x)), o = view(w, c).options.find(x => !x.present && validateCommand(w, { type: 'polity.case', case: c.id, way: 'decide', option: x.id, person: '' }).ok); give(w, { type: 'polity.case', case: c.id, way: 'decide', option: o.id, person: '' });
   const moved = w.people.map(p => [p, reasonsFor(w, p.id)[0]]).filter(([, r]) => r); assert.ok(moved.length || reasonsFor(w, 'name').length, 'somebody thinks otherwise'); assert.ok([...moved.map(([, r]) => r), ...reasonsFor(w, 'name')].some(r => r.why.includes(view(w, c).title)));
   w.constitution.offices.quaestor = holdersOf(w, 'quaestor').filter(h => h.holder !== you(w)); advance(w, 1); const t = changed(w); assert.deepEqual(t.lost, ['Quaestor']); assert.ok(t.cannot.length && !t.can.length && t.first); assert.match(polityPanel(w, 'position', {}), /You are no longer quaestor/);
   assert.equal(saveWorld(loadWorld(saveWorld(w))), saveWorld(w));

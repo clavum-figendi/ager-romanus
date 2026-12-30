@@ -59,8 +59,9 @@ function balanced(w, id, pans) {
     weights.reduce((sum, q, i) => sum + (pans[i] === 'R' ? q : pans[i] === 'L' ? -q : 0), 0) === target;
 }
 
-/** The week in which the bargain that belongs to the opening is at the market: one of the first few, by lot. */
-const ownWeek = w => draw(w, 0, 'own-week', 5);
+/** The week in which the bargain that belongs to the opening is at the market: one of the first few, by lot, written down when the campaign begins. In one begun before 6.1 it was the first. */
+const WEEKS = 5, ownWeek = w => w.constitution.ownWeek ?? 0;
+export const drawOwnWeek = w => { w.constitution.ownWeek = draw(w, 0, 'own-week', WEEKS); };
 function kind(w, id) {
   // The opening’s own trade leads the round. In the first round it changes places with the ware of its week.
   const own = ownWeek(w), local = opening(w)[0], at = (id === own ? 0 : id === 0 ? own : id) % goods.length;
@@ -158,6 +159,8 @@ export function broughtLot(w) {
   const phase = sealPhase(w), p = phase?.phase === 'offer' && !current(w) ? neighbour(w, phase.id) : null, l = p && lot(w, phase.id);
   return l && purse(w).wealth >= l.stake ? { id: phase.id, due: phase.due, good: l.good, own: l.own, man: p.id } : null;
 }
+/** The bargains of the last months and what became of each, for whatever grows out of them later (aftermath.js). */
+export const bargained = w => (book(w) ?? []).filter(x => x.act && !waiting(w, x)).map(x => { const l = lot(w, x.id); return { id: `lot-${x.id}`, day: x.day, title: l.title, man: x.person, act: x.act, net: outcome(w, x, l).net, bad: l.flaw || l.pledged, stake: l.stake }; });
 export const lotOf = (w, id) => { const { title, story } = lot(w, id); return { title, story }; };
 /** To say no at the door is to say it at the market. */
 export function declineLot(w, id, ctx) { const c = { type: 'polity.seal', id, act: 'pass' }; if (!issue(w, c)) SEAL_ORDER.run(w, c, ctx); }
@@ -278,6 +281,7 @@ export function sealView(w) {
 }
 
 export function validateSeals(w, must, record, int) {
+  must(int(ownWeek(w), 0, WEEKS - 1), 'week of the opening’s bargain');
   if (!Object.hasOwn(w.constitution, 'seals')) return;
   const rows = book(w);
   must(Array.isArray(rows) && rows.length <= KEEP, 'market book');
