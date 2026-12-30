@@ -20,6 +20,22 @@ test('scores are said in words, amounts stay amounts, and citations go to the ma
   assert.deepEqual(sources('The senate thanked them (Livy 27.10).'), ['The senate thanked them.', 'Livy 27.10']);
 });
 
+test('what is asked and reported again is put in other words, and no two campaigns begin with the same', async () => {
+  const N = 'Arpinum', PLAIN = 'debt harvest murrain levy portent festival grain-dealers peer-refugees grain-fleet schoolmaster wreck wolves tempest flood earthquake rival-feast rival-suit players'.split(' ');
+  const ABOUT = { 'peer-hunger': [`Hunger at ${N}`, `Three men of ${N} have come on foot. The harvest failed them, the old are dying first, and they have brought their silver cups to pawn.`], 'neighbour-festival': [`A festival at ${N}`, `${N} invites your magistrates to its festival.`], 'games-abroad': [`Games at ${N}`, `${N} holds games for its founder’s day and invites the colony’s young men to run and wrestle.`], marriage: [`A match with ${N}`, `A leading family of ${N} proposes a marriage with one of the colony’s houses and looks to the town for a gift worthy of it.`], 'boundary-stones': ['Boundary stones moved', `Farmers from ${N} have moved the boundary stones of the colony’s fields.`], 'foreign-ship': ['A foreign ship in port', 'A merchant from overseas offers 60 salt at a good price.'], 'caravan-arrives': [`A caravan from ${N}`, `Traders from ${N} arrive at the market with 50 oil.`], 'neighbour-help': [`${N} asks for help`, `Raiders threaten ${N}; its magistrates ask for men.`], washout: [`The road to ${N} is cut`, `Winter rain has washed out a stretch of the road to ${N}. Carts are turning back.`] };
+  const { translator } = await import('../src/localization.js'), t = translator('fr', (await import('../src/locales/fr.js')).default), firsts = {};
+  for (const [id, seeds] of [['cosa-218', 9], ['sicily-agyrium', 2]]) for (let seed = 1; seed <= seeds; seed++) for (const [kind, said] of [...PLAIN.map(k => [k, ['A petition', 'The town is asked.']]), ...Object.entries(ABOUT)]) {
+    const w = startCampaign(id, { seed }), list = Array.from({ length: 6 }, () => asked(w, kind, ...said, [])[1]), n = new Set(list).size;
+    assert.ok(n > 1 && new Set(list.slice(0, n)).size === n, `${kind} comes back in the same words`); (firsts[kind] ??= new Set()).add(list[0]);
+    for (const text of new Set(list)) { assert.doesNotMatch(text, /undefined|NaN/); if (said[1].includes(N)) assert.ok(text.includes(N), text); if (/ (salt|oil)\b/.test(said[1])) assert.match(text, /salt|oil/); if (text !== 'The town is asked.') assert.notEqual(t(text), text, text); }
+  }
+  for (const [kind, set] of Object.entries(firsts)) assert.ok(set.size > 1, `${kind} always begins alike`);
+  const w = startCampaign('cosa-218', { seed: 5 });
+  for (const [title, text, least] of [['Fire!', 'Flames.', 4], ['The fire spreads', 'Flames leap to 1 more building.', 3], ['The fire spreads', 'Flames leap to 3 more buildings.', 3], ['Fire out', 'The flames are out.', 3], ['A building burned down', 'Only charred beams remain.', 5], ['No burial ground', 'Families.', 4], ['Fever among households', 'Fever.', 3], ['Fever and funerals', '3 people have died this month. Cypress stands at the doors of the houses that lost them.', 3], ['Families from Arpinum pass the gate', '40 people with carts.', 3], ['A bad harvest at Arpinum', 'Rust.', 3]]) {
+    const seen = new Set(); for (let i = 0; i < 80; i++) { w.nextEvent++; const said = told(w, title, text); assert.equal(said[0], title === 'Fever among households' ? 'Fever in some houses' : title); assert.doesNotMatch(said[1], /undefined|NaN/); seen.add(said[1]); } assert.equal(seen.size, least, title);
+  }
+});
+
 test('two years of reports and petitions in four towns speak of people, not of scores', () => {
   for (const [id, era] of [['cosa-218', 0], ['sicily-agyrium', 0], ['tarraco-218', 0], ['puteoli-194', 1]]) {
     const w = startCampaign(id, { seed: 404, era }), seen = new Set();

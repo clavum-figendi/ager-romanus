@@ -1,4 +1,4 @@
-# Ager Romanus · 6.0.0
+# Ager Romanus · 6.2.0
 
 **A small town of the Roman Republic, and your life in it.** These are the sources. Pictures, controls and the aims of the game are on [its page](https://github.com/clavum-figendi/ager-romanus#readme); you can [play it in the browser](https://clavum-figendi.github.io/ager-romanus/).
 
@@ -23,7 +23,7 @@ npm run stage -- x.y.z    # a release: numbers, credits, every build, checked by
 npm run package           # source, server and web archives in dist/
 ```
 
-* [docs/DEVELOPING.md](docs/DEVELOPING.md): where things are, the rules for changes, checks, releases
+* [docs/DEVELOPING.md](docs/DEVELOPING.md): where things are, the rules for changes, what still makes towns alike, checks, releases
 * [docs/RUST.md](docs/RUST.md): the engines · [docs/RENDERING.md](docs/RENDERING.md): how the town is drawn
 * [docs/CONTENT-PACKS.md](docs/CONTENT-PACKS.md) and [docs/EXTENSIONS.md](docs/EXTENSIONS.md): `.rmod` packs, `.rpanel` lenses and the map editor, under Settings → Advanced
 * [docs/NETWORK.md](docs/NETWORK.md): several towns sharing one region on a trusted network. The server has no accounts and no encryption: keep it off the public Internet

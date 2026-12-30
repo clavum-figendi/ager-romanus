@@ -13,7 +13,7 @@ import {value} from './landform.js';
 import {localTrees,lookFor,treeFor} from './place-look.js';
 import {stances,townMask,townWalls,wallPieces} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
-import {scaffoldStage,houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,templeOrder,masonryOf,reliefTower} from './scene-model.js';
+import {scaffoldStage,houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,templeOrder,masonryOf,reliefTower,WILD} from './scene-model.js';
 import {coastGrid,addTuscanTemple,furnishYard} from './city-art.js';
 import {TREE} from './city-sprites.js';
 import {Batches,agedMaterial} from './scene-materials.js';
@@ -927,9 +927,9 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   }else if(forumTile&&Math.hypot(t.x-forumTile.x,t.y-forumTile.y)<5&&t.estateId===undefined&&kept(t)){
    garden(t,x,y,z,lots.get(t.id).front*Math.PI/2);
   }else if(t.terrain==='grass'){
-   if(inside?.[t.id]&&r>.74&&r<=.9)tree(x,z,.58+.23*noise(t.id,15),treeFor(look,noise(t.id,16),extraTrees));
-   if(r>.955){const kind=treeFor(look,noise(t.id,12),extraTrees);kind==='pine'?pine(x+(noise(t.id,8)-.5)*.3,z+(noise(t.id,9)-.5)*.3,.75+noise(t.id,10)*.35):tree(x,z,.7,kind);}
-   else if(r>.9&&(look.scrubOlive||look.trees.olive>0))olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.55+noise(t.id,7)*.35);
+   if(inside?.[t.id]&&r>WILD.town&&r<=WILD.country)tree(x,z,.58+.23*noise(t.id,15),treeFor(look,noise(t.id,16),extraTrees));
+   if(r>WILD.tall){const kind=treeFor(look,noise(t.id,12),extraTrees);kind==='pine'?pine(x+(noise(t.id,8)-.5)*.3,z+(noise(t.id,9)-.5)*.3,.75+noise(t.id,10)*.35):tree(x,z,.7,kind);}
+   else if(r>WILD.country&&(look.scrubOlive||look.trees.olive>0))olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.55+noise(t.id,7)*.35);
    if(quality!=='low')meadow(t);
    // Private kitchen gardens behind houses: beds of greens inside a wattle fence.
    if(quality!=='low'&&!economy&&t.owner==='private'&&r<.6&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>visualFor(map.tiles[(t.y+dz)*map.width+t.x+dx]?.building?.type,definitions)==='housing'&&Math.abs(dx)+Math.abs(dz)===1&&t.x+dx>=0&&t.x+dx<map.width)){

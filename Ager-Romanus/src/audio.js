@@ -7,8 +7,11 @@ import {CLIPS,CUES,BEDS} from './city-sounds.js';
 import {DETAIL,IN_TOWN_BED,KEPT,SELECT,TOWN,CloseLook,detailKey,selectKey,townKey} from './sound-routing.js';
 import {SituationScore} from './situation-score.js';
 import {TownBed} from './town-bed.js';
+import {CALLS,callKey} from './street-calls.js';
 const alternatives=typeof AGER_AUDIO_ALTERNATIVES==='undefined'?{}:AGER_AUDIO_ALTERNATIVES;
 
+/** Whether this browser says outright that it cannot play what most sounds are kept in. */
+export const lacksVorbis=()=>globalThis.document?.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"')==='';
 // The Pages build serves individual files. Keep the offline data URI path independent of fetch.
 export async function loadClip(ctx,primary,mp3){
  let url;
@@ -20,7 +23,7 @@ export async function loadClip(ctx,primary,mp3){
    return await ctx.decodeAudioData(bytes.buffer);
   }catch{return null;}
  }
- const preferMp3=mp3&&globalThis.document?.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"')==='';
+ const preferMp3=mp3&&lacksVorbis();
  for(const path of preferMp3?[mp3,url]:[url,mp3]){
   if(!path)continue;
   try{
@@ -53,7 +56,7 @@ export class Soundscape {
   this.mix={master:.7,music:.48,effects:.55,ambience:.35};this.view='city';this.menuEffects=true;
   this.sampleEpoch=0;this.samples=new Set();this.secondTake=new Set();
   this.preview=null;this.ambienceEpoch=0;this.ambientVoices=new Map();
-  this.clips=new Map();this.lastCue=new Map();this.paused=true;this.weather='fair';this.district=[];this.lastStreet=null;this.nextStreet=0;this.nextThunder=0;this.rain=null;this.random=Math.random;
+  this.clips=new Map();this.lastCue=new Map();this.lastTake=new Map();this.paused=true;this.weather='fair';this.district=[];this.lastStreet=null;this.nextStreet=0;this.nextThunder=0;this.rain=null;this.random=Math.random;
   this.voices=new Set();this.beds=new Set();this.place=null;this.buffers=new Map();this.beat=0;this.nextBeat=0;this.destroyed=false;this.score=null;
   const bank={load:key=>this.clip(key),drop:key=>this.clips.delete(key)};
   this.town=new TownBed({...bank,random:()=>this.random()});this.situations=new SituationScore(bank);
@@ -205,7 +208,7 @@ export class Soundscape {
   return ok;
  }
  /** Plays a clip once on a bus ('effects' or 'ambience'); returns whether it was started. */
- async sample(key,{bus='effects',level=1,pan=0,near=1,tactile=false,preview=null,detail=null}={}){
+ async sample(key,{bus='effects',level=1,pan=0,near=1,tactile=false,preview=null,detail=null,delay=0}={}){
   const bed=!preview&&BEDS.has(key);
   const allowed=()=>preview ? this.preview===preview&&this.ready()&&this.canAudition(bus) : this.ready()&&(!bed||!this.beds.size)&&(!detail||this.detail===detail)&&
    (bus==='effects'?this.effectsEnabled:bus==='ambience'&&this.mix.ambience>0&&!this.paused&&this.view!=='title');
@@ -220,7 +223,7 @@ export class Soundscape {
   const filter=(bus==='ambience'||tactile)&&c.createBiquadFilter?c.createBiquadFilter():null;
   if(filter){
    filter.type='lowpass';filter.frequency.value=tactile?5400:900+Math.max(0,Math.min(1,near))**2*7100;filter.Q.value=.5;
-   const start=c.currentTime,end=start+duration/(source.playbackRate?.value||1),fade=Math.min(BEDS.has(key)?1.5:tactile?.005:.12,(end-start)/4),gain=g.gain.value;
+   const start=c.currentTime+delay,end=start+duration/(source.playbackRate?.value||1),fade=Math.min(BEDS.has(key)?1.5:tactile?.005:.12,(end-start)/4),gain=g.gain.value;
    g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(gain,start+fade);g.gain.setValueAtTime(gain,end-fade);g.gain.linearRampToValueAtTime(0,end);
    source.connect(filter);filter.connect(g);
   }else source.connect(g);
@@ -235,9 +238,21 @@ export class Soundscape {
    if(detail&&this.detail===detail)this.detail=null;
    if(this.samples.delete(source)&&bed)this.beds.delete(key);
   };
-  if(preview)source.start(0,0,duration);else source.start();
+  if(preview)source.start(0,0,duration);else if(delay)source.start(c.currentTime+delay);else source.start();
   return true;
  }
+ /** A clip once, or a family of single sounds in its own time: the strokes of a saw, a ewe and another that answers. No take follows itself. */
+ strokes(name,options){
+  const family=CALLS[name];if(!family)return this.sample(name,options);
+  const [least,most]=family.run??[1,1],[gap,wide]=family.gap??[0,0],strokes=least+Math.floor(this.random()*(most-least+1)),begun=[];
+  for(let i=0,at=0;i<strokes;i++,at+=gap+this.random()*(wide-gap)){
+   const last=this.lastTake.get(name)??-1,take=family.takes===1?0:(last+1+Math.floor(this.random()*(family.takes-1)))%family.takes;this.lastTake.set(name,take);
+   begun.push(this.sample(callKey(name,take),{...options,level:options.level*family.trim*(.82+.18*this.random()),delay:at}));
+  }
+  return begun[0];
+ }
+ /** What a passer-by says when he is stopped: `voice` is a family of CALLS (greeting in street-calls.js), or null. */
+ greet(voice,pan=0,level=.5){return voice&&this.ready()&&this.effectsEnabled?this.strokes(voice,{level,pan}):Promise.resolve(false);}
  // Many tiny, irregular impacts on wood. A larger scoop runs for longer.
  pour(sextarii){
   if(!this.ready() || !this.effectsEnabled)return;
@@ -302,7 +317,7 @@ export class Soundscape {
   if(paused&&!this.paused)this.stopAmbience();
   // The hour of the town's light, when it turns: {night 0..1, dawn, warm}. Null under the fixed afternoon.
   this.hour=hour&&Number.isFinite(hour.night)?{night:hour.night,dawn:!!hour.dawn,warm:!!hour.warm}:null;
-  this.paused=!!paused;this.weather=typeof weather==='string'?weather:'fair';this.district=Array.isArray(district)?district.filter(d=>d&&Object.hasOwn(CLIPS,d.clip)&&Number.isFinite(d.pan)&&Number.isFinite(d.near)).slice(0,8):[];
+  this.paused=!!paused;this.weather=typeof weather==='string'?weather:'fair';this.district=Array.isArray(district)?district.filter(d=>d&&(Object.hasOwn(CLIPS,d.clip)||Object.hasOwn(CALLS,d.clip))&&Number.isFinite(d.pan)&&Number.isFinite(d.near)).slice(0,8):[];
   // `inTown`: the town governed is before the player, not a neighbour's. A fight is heard though the calendar stands.
   this.inTown=!!inTown;this.fighting=!!fighting;this.roofed=!!roofed;
   this.nearby=camera?.afoot&&!this.paused&&!this.night&&!roofed&&!fighting&&this.weather!=='storm'?nearby:[];
@@ -363,11 +378,11 @@ export class Soundscape {
   const eligible=d=>d.near>.21&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-28;
   const at=this.nearby.find(d=>d.clip==='street-cart'&&eligible(d))??this.nearby.find(eligible);
   if(!at)return false;
-  const detail=this.detail={street:at,source:null}, near=at.near;
+  const single=Object.hasOwn(CALLS,at.clip),detail=single?null:this.detail={street:at,source:null}, near=at.near;
   this.lastStreetTurn=now;this.lastStreet=at.clip;this.lastCue.set('street:'+at.clip,now);
   this.nextStreet=now+9+this.random()*7;
   const level=(.1+.32*near*near)*(this.weather==='rain'?.52:1);
-  this.sample(at.clip,{bus:'ambience',level,near,pan:at.pan,detail}).then(ok=>{if(!ok&&this.detail===detail)this.detail=null;});
+  this.strokes(at.clip,{bus:'ambience',level,near,pan:at.pan,detail}).then(ok=>{if(!ok&&detail&&this.detail===detail)this.detail=null;});
   return true;
  }
  street(now){
@@ -395,7 +410,7 @@ export class Soundscape {
   this.lastStreet=chosen.clip;this.lastCue.set('street:'+chosen.clip,now);
   const near=Math.min(1,chosen.near);
   const level=((this.view==='hinterland'?.24:.32)*near*near)*(this.weather==='rain'?.48:1)*(.86+.14*this.random());
-  this.sample(chosen.clip,{bus:'ambience',level,near,pan:chosen.pan*.7});
+  this.strokes(chosen.clip,{bus:'ambience',level,near,pan:chosen.pan*.7});
  }
  tick(){
   if(!this.ready())return;const now=this.ctx.currentTime,score=SCORES[this.view];

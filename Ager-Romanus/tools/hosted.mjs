@@ -1,6 +1,7 @@
 // The game for a web address: a small page, its script, and the pictures, the sounds and the code of the 3D scenes as files that
 // are fetched when they are first needed. The single offline file (build.mjs) stays as it was. Files are named by their contents, so a browser
-// keeps what has not changed from one release to the next.
+// keeps what has not changed from one release to the next. Beside the page lie what makes an app of it (manifest.webmanifest)
+// and the worker of a game that is kept on a device (sw.js, from src/service-worker.js).
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -12,7 +13,7 @@ import { sharedJson } from './shared-json.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), LEAST = 6000;
 const BAR = '\n#newer-version{position:fixed;inset:auto 0 0;z-index:9999;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:#1f1813;color:#e9dcc3;text-align:center;border-top:1px solid #a5793f}#newer-version button{min-height:44px;margin-left:.5rem;padding:0 1rem}\n';
-const EXTENSION = Object.freeze({ 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'font/woff2': 'woff2' });
+const EXTENSION = Object.freeze({ 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'font/woff2': 'woff2', 'application/json': 'json' });
 const name = (bytes, mime) => `${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}.${EXTENSION[mime] ?? 'bin'}`;
 /** Every embedded file of a source text, found in one pass and handed to `put`, which answers with an address. */
 export function lift(text, put) {
@@ -25,16 +26,17 @@ export function lift(text, put) {
   }
   return parts.join('') + text.slice(last);
 }
-/** Writes `index.html` into `into` and everything else into `into/play`. Returns the bytes of page, script and media. */
+/** Writes `index.html`, `manifest.webmanifest` and `sw.js` into `into` and everything else into `into/play`. Returns the bytes of page, script and media. */
 export async function buildHosted(into = resolve(ROOT, '..')) {
-  const play = resolve(into, 'play'), files = new Map(), put = (mime, base64) => { const bytes = Buffer.from(base64, 'base64'), file = name(bytes, mime); files.set(file, bytes); return `play/${file}`; };
+  // `only`: whom a file is for, if not for everybody: a language, or browsers that do not play Vorbis.
+  const play = resolve(into, 'play'), files = new Map(), only = new Map(), put = (mime, base64) => { const bytes = Buffer.from(base64, 'base64'), file = name(bytes, mime); files.set(file, bytes); return `play/${file}`; };
   // The hosted game loads only one encoding per clip on browsers without Vorbis.
   const { clips } = JSON.parse(await readFile(resolve(ROOT, 'assets/situations/intake.json'), 'utf8'));
   const alternatives = {};
   for (const [key, { file }] of Object.entries(clips)) {
     const bytes = await readFile(resolve(ROOT, 'assets/situations/mp3', file.replace(/\.ogg$/, '.mp3')));
     const mp3 = name(bytes, 'audio/mpeg');
-    files.set(mp3, bytes);
+    files.set(mp3, bytes); only.set(mp3, 'mp3');
     alternatives[key] = 'play/' + mp3;
   }
   const lean = leanMedia({ root: ROOT.replace(/\/$/, ''), external: m => put(m.mime, m.base64) });
@@ -45,7 +47,7 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
       const { default: words } = await import(pathToFileURL(resolve(resolveDir, path)));
       const bytes = Buffer.from(`export default JSON.parse(${JSON.stringify(JSON.stringify(words))})`);
       const file = name(bytes, 'js').replace(/bin$/, 'js');
-      files.set(file, bytes);
+      files.set(file, bytes); only.set(file, basename(path, '.js'));
       return { path: './' + file, external: true };
     });
   } };
@@ -60,10 +62,17 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
   const shapes = await backgroundScript(ROOT, 'stage/shape-worker'), sculpt = name(shapes, 'js').replace(/bin$/, 'js'); files.set(sculpt, shapes);
   let css = sheet; for (const [, path] of sheet.matchAll(/url\(["']?(assets\/[\w./-]+)["']?\)/g)) { const bytes = await readFile(resolve(ROOT, path)), file = name(bytes, path.endsWith('.woff2') ? 'font/woff2' : `image/${path.split('.').at(-1)}`); files.set(file, bytes); css = css.replaceAll(path, `play/${file}`); }
   const head = (await transform(newest.replace('BUILD', app.slice(0, 16)), { minify: true, target: 'es2022' })).code.trim(); files.set('version.json', Buffer.from(JSON.stringify({ version, build: app.slice(0, 16) }) + '\n'));
-  const page = assembleHTML(html.replace(/<html/, `<html data-background="play/${background}" data-sculpt="play/${sculpt}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), await leanStyles(css + BAR), '', '').replace(/<script><\/script>/, () => `${[...first].map(part => `<link rel="modulepreload" href="play/${part}">`).join('')}<script type="module" src="play/${app}"></script>`);
+  const icons = await Promise.all(['icon-192', 'icon-512', 'icon-maskable-512'].map(async icon => { const side = icon.split('-').at(-1); return { src: put('image/png', await readFile(resolve(ROOT, `assets/app/${icon}.png`), 'base64')), sizes: `${side}x${side}`, type: 'image/png', purpose: icon.includes('maskable') ? 'maskable' : 'any' }; }));
+  const said = key => html.match(new RegExp(`="${key}" content="([^"]+)"`))[1];
+  const manifest = { name: 'Ager Romanus', short_name: 'Ager Romanus', description: said('og:description'), lang: 'en', categories: ['games'], start_url: './', scope: './', display: 'standalone', background_color: said('theme-color'), theme_color: said('theme-color'), icons };
+  // What a game kept on a device is made of (src/kept-game.js): each file, its bytes and whom it is for, if not for everybody.
+  const parcel = [...files].filter(([file]) => file !== 'version.json').map(([file, { length }]) => only.has(file) ? [file, length, only.get(file)] : [file, length]), weight = Math.round(parcel.reduce((sum, [, bytes, mark]) => mark ? sum : sum + bytes, 0) / 1e6);
+  const list = put('application/json', Buffer.from(JSON.stringify(parcel)).toString('base64'));
+  const page = assembleHTML(html.replace(/<html/, `<html data-background="play/${background}" data-sculpt="play/${sculpt}" data-files="${list}" data-weight="${weight}"`).replace('</title>', () => `</title>\n<link rel="manifest" href="manifest.webmanifest">\n<script>${head}</script>`), await leanStyles(css + BAR), '', '').replace(/<script><\/script>/, () => `${[...first].map(part => `<link rel="modulepreload" href="play/${part}">`).join('')}<script type="module" src="play/${app}"></script>`);
   await mkdir(play, { recursive: true });
   await Promise.all((await readdir(play)).filter(f => !files.has(f) && f !== 'CREDITS.md').map(f => rm(resolve(play, f), { recursive: true })));
   await Promise.all([...files].map(([f, bytes]) => writeFile(resolve(play, f), bytes))); await writeFile(resolve(into, 'index.html'), page);
+  await writeFile(resolve(into, 'manifest.webmanifest'), JSON.stringify(manifest)); await writeFile(resolve(into, 'sw.js'), await backgroundScript(ROOT, 'service-worker'));
   await copyFile(resolve(ROOT, 'CREDITS.md'), resolve(play, 'CREDITS.md'));
   const media = [...files].reduce((n, [f, b]) => n + b.length, 0) - size;
   console.log(`Hosted game built: ${into}/index.html (${Buffer.byteLength(page)} bytes), script ${size} bytes, ${files.size - 1 - first.size} files of ${media} bytes fetched when needed`);

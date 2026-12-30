@@ -18,6 +18,7 @@
 import {roll} from './kernel.js';
 import {leadingHouses} from './towns.js';
 import {FASTI} from './fasti.js';
+import {SONS, familyName, slaveName} from './onomastics.js';
 
 const YEAR = 360;
 export const TRADES = Object.freeze(['grain', 'wine', 'oil', 'wool', 'cloth', 'amphorae', 'fish', 'salt', 'iron']);
@@ -113,6 +114,9 @@ function coopt(w, office, ctx) {
   chosen.priest = office;
   ctx.report?.('religion', `${chosen.name} is co-opted ${office === 'augur' ? 'augur' : 'pontifex'}`, chosen === you ? 'The college chooses the head of your house to fill the vacant place. He will sit with the priests for life.' : 'The college fills the vacant place from another house.', chosen === you ? 'significant' : 'info');
 }
+/** The family of a new man: one that the council has not got. The short list is that of towns without a constitution. */
+const listed = (w, key, taken) => { const k = roll(w, 'house-nomen', key, NOMINA.length); return NOMINA[[...NOMINA.keys()].map(i => (k + i) % NOMINA.length).find(i => !taken.has(NOMINA[i])) ?? k]; };
+function risen(w, key, taken) { for (let t = 0; ; t++) { const name = familyName(w.geography?.placeId, (k, n) => roll(w, `house-nomen-${t}`, key, n)); if (!taken.has(name) || t > 40) return name; } }
 /** Once a year, with your own house: deaths, heirs, adoptions, lines that end and new men who rise, and the year's trade. */
 export function townHousesYear(w, ctx) {
   const list = housesOf(w), s = w.society, report = (...a) => ctx.report?.(...a), you = houseOfActor(w, s.player), key = h => w.day * 8 + h.id;
@@ -123,7 +127,7 @@ export function townHousesYear(w, ctx) {
     h.land = Math.min(4000, h.land + (good ? 6 : 2)); h.clients = Math.min(400, h.clients + (good ? 1 : 0));
     if (h.heir < 0 && ageOf(w, h.born) >= 22 && ageOf(w, h.born) <= 55 && roll(w, 'house-son', key(h), 100) < 10) h.heir = w.day;
     if (roll(w, 'house-head', key(h), 1000) >= death(ageOf(w, h.born))) continue;
-    const old = h.name, priest = h.priest, praenomen = PRAENOMINA[roll(w, 'house-praenomen', key(h), PRAENOMINA.length)];
+    const old = h.name, priest = h.priest, wide = w.options.constitutionRevision, first = wide ? SONS : PRAENOMINA, praenomen = first[roll(w, 'house-praenomen', key(h), first.length)];
     if (h.heir >= 0) {
       h.name = `${praenomen} ${old.split(' ').slice(1).join(' ')}`; h.born = h.heir; h.heir = -1; h.priest = '';
       report('politics', `${old} has died`, `${h.name}, his son, heads the house${ageOf(w, h.born) < 17 ? ', with guardians until he comes of age' : ''}.`);
@@ -134,9 +138,8 @@ export function townHousesYear(w, ctx) {
     } else {
       const buyer = list.filter(x => x !== h).sort((a, b) => b.land - a.land || a.id - b.id)[0], seat = h.actor;
       buyer.land = Math.min(4000, buyer.land + Math.floor(h.land / 2));
-      const freed = roll(w, 'house-new', key(h), 10) < (SEAPORTS.includes(w.options.scenario) ? 6 : 2), taken = new Set(list.map(x => nomen(x.name))), k = roll(w, 'house-nomen', key(h), NOMINA.length);
-      const fresh = NOMINA[[...NOMINA.keys()].map(i => (k + i) % NOMINA.length).find(i => !taken.has(NOMINA[i])) ?? k];
-      const name = freed ? `${old.split(' ')[0]} ${nomen(old)} ${GREEK[roll(w, 'house-greek', key(h), GREEK.length)]}` : `${praenomen} ${fresh}`;
+      const freed = roll(w, 'house-new', key(h), 10) < (SEAPORTS.includes(w.options.scenario) ? 6 : 2), taken = new Set(list.map(x => nomen(x.name)));
+      const name = freed ? `${old.split(' ')[0]} ${nomen(old)} ${wide ? slaveName(0, (k, n) => roll(w, `house-${k}`, key(h), n)) : GREEK[roll(w, 'house-greek', key(h), GREEK.length)]}` : `${praenomen} ${wide ? risen(w, key(h), taken) : listed(w, key(h), taken)}`;
       const rise = house(w, Math.max(...list.map(x => x.id)) + 1, name, freed ? ['wine', 'oil', 'cloth', 'amphorae'][roll(w, 'house-trade', key(h), 4)] : h.trade, freed ? 'freedman' : 'colonist', w.day - (35 + roll(w, 'house-new-age', key(h), 16)) * YEAR);
       list.splice(list.indexOf(h), 1, rise);
       report('politics', `The house of ${old} dies out`, `${old} leaves no heir. ${buyer.name} buys half the land. ${name}${freed ? ', freed by the old house and grown rich in trade,' : ', a new man,'} takes its place in the council.`, 'significant');

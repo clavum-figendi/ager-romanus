@@ -35,7 +35,7 @@ test('the land register leaves out streets and lists like parcels in one place o
 });
 test('how to play gives a harvest date only for a town in play', () => {
   const w = createWorld(240);
-  assert.match(panelContent(w, 'howto', { started: true }), /first harvest comes in on \d+ /);
+  assert.match(panelContent(w, 'howto', { started: true }), /first harvest comes in on [a-zA-Z.]+\s.+ \(\d+ \w+\)\./);
   assert.doesNotMatch(panelContent(w, 'howto'), /first harvest comes in/);
 });
 test('orders share one colour, and blue is left to water', () => {

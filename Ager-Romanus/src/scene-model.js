@@ -8,6 +8,8 @@ import {localCulture} from './place-look.js';
 import { TOWNS } from './towns.js';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const renderBudget=(quality,software)=>quality==='ultra'?'high':quality==='low'||software?'economy':'high';
+/** How much of the open grass carries a wild tree: `noise(id,71)` above these. In the town more of it than outside, and a tall one above `tall`. */
+export const WILD=Object.freeze({town:.74,country:.9,tall:.955});
 export function noise(a,b=0){let n=Math.imul(a|0,374761393)^Math.imul(b|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;}
 /** Legacy sky for earlier campaigns. The rules know one outlook for the whole year (world.weather: fair, dry,
  * rain or storm); the wet days within that year are drawn here from the seed, in spells of three days, and summers are

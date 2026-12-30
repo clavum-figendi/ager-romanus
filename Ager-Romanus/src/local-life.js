@@ -40,13 +40,26 @@ export function mannersFrom(m, speech) {
   return { ...m, culture, native: true, tunics: TUNICS[culture], cloaks: CLOAKS[culture], hair: HAIR[base], skins: SKINS[base] };
 }
 const deal = (shares, draw) => { let left = draw * Object.values(shares).reduce((n, w) => n + w, 0); for (const [k, w] of Object.entries(shares)) if ((left -= w) < 0) return k; return Object.keys(shares)[0]; };
-/** Which body stands for a figure. Colonists keep to Italian dress among the people of the place, about half and half. */
+/** Whose dress somebody keeps to. Colonists stay with Italian dress among the people of the place, about half and half. */
+const ownOf = (m, seed) => m.native || noise(seed, 612) < .55 ? m.culture : 'italic';
+/** Which body stands for a figure. */
 export function bodyFor(m, v, seed, foe) {
-  const r = noise(seed, 611), home = m.native || noise(seed, 612) < .55 ? m.culture : 'italic';
+  const r = noise(seed, 611), home = ownOf(m, seed);
   if (v === 'soldier') return m.year <= 107 ? 'legionary' : r < .3 ? 'miles' : r < .82 ? 'hastatus' : 'veles';
   if (v === 'warrior') return foe === 'italic' && ['punic'].includes(m.culture) ? 'libycus' : FOES[foe] ?? 'italicus';
   if (v === 'child') return 'tunica'; if (v === 'citizen') return m.culture === 'hellenic' && home === 'hellenic' ? 'himation' : 'toga';
   return deal((v === 'woman' ? WOMEN : MEN)[home], r);
+}
+/**
+ * What is pulled over the rest in rain and cold: the hooded paenula in Italy and Gaul (Plautus, Mostellaria 991; Cato has hoods and
+ * cloaks mended on wet days, On Agriculture 2.3), the black cloak in Spain (Strabo 3.3.7), the mantle among Greeks. Women draw theirs over the head.
+ */
+const WRAPS = { italic: 'paenula', hellenic: 'himation', punic: 'paenula', iberian: 'sagatus', gallic: 'paenula' }, LIGHT = new Set(['tunica', 'rusticus', 'paenula', 'punicus', 'sagatus', 'bracatus', 'himation', 'chiton']);
+/** The body a grown man or woman has in the weather outside: `sky` is 'rain', 'cold', 'hot' or null. In the heat the cloaks stay at home and the straw hats come out. */
+export function weathered(m, kind, v, seed, sky) {
+  if (!sky || v === 'child' || !LIGHT.has(kind)) return kind;
+  const r = noise(seed, 616); if (sky === 'hot') return kind === 'paenula' || kind === 'tunica' && r < .3 && ownOf(m, seed) !== 'punic' ? r < .5 ? 'rusticus' : 'tunica' : kind;
+  return r > (sky === 'rain' ? .7 : .4) ? kind : v === 'woman' ? 'palla' : WRAPS[ownOf(m, seed)];
 }
 /** One walker in four carries something, and some are old. `null` for the rest. The load decides how he walks (street-company.js). */
 export function burdenFor(v, seed) {
@@ -71,7 +84,7 @@ export function dressFor(m, kind, seed, k = 0) {
   const d = n => noise(seed * 7 + k, n), grey = greyOf(kind, seed, k), hair = grey ? pick(['#8d8378', '#b5ada2', '#6f665d'], d(622)) : pick(m.hair, d(622)), skin = pick(m.skins, d(623));
   if (['miles', 'hastatus', 'veles', 'legionary'].includes(kind)) return [kind === 'legionary' ? pick(['#8f3a2c', '#86493a', '#cbbfa6'], d(624)) : pick(['#cbbfa6', '#a58662', '#8f3a2c', '#bfae8c', '#86493a'], d(624)), pick(['#8e2f24', '#b58a3a', '#8a4a2c', '#3f5a4a', '#a33d2a', '#c9b98e', '#5a3a2a', '#d6cdb8'], d(625)), hair, skin];
   if (kind === 'bellator') return [pick(TUNICS.gallic, d(624)), pick(CLOAKS.gallic, d(625)), pick(HAIR.gallic, d(622)), pick(SKINS.gallic, d(623))]; if (kind === 'iberus') return ['#ece6d6', pick(['#7a4a30', '#3a2d24', '#a33d2a'], d(625)), hair, skin];
-  const own = m.native || noise(seed, 612) < .55 ? m.culture : 'italic'; return [pick(TUNICS[own], d(624)), kind === 'toga' ? pick(['#cbbfa6', '#c2b495', '#d2c7b0', '#b9a987', '#e0d8c6'], d(625)) : pick(CLOAKS[own], d(625)), hair, skin];
+  const own = ownOf(m, seed); return [pick(TUNICS[own], d(624)), kind === 'toga' ? pick(['#cbbfa6', '#c2b495', '#d2c7b0', '#b9a987', '#e0d8c6'], d(625)) : pick(CLOAKS[own], d(625)), hair, skin];
 }
 /** What a boat or a cart is: the work that draws it, its style, its crew in metres and the beasts before it. */
 export function vehicleFor(m, a) {
@@ -89,6 +102,10 @@ export function vehicleFor(m, a) {
 export function beastFor(m, kind, seed) {
   const d = n => noise(seed, n); if (kind === 'sheep') return d(641) < m.goats ? { kind: 'goat', dress: pick([['#2f2822', '#1c1613'], ['#8a6a48', '#4a3626'], ['#d8cdb8', '#8f8474'], ['#a5896a', '#2e2620'], ['#6a4a34', '#d0c4ae']], d(642)), size: .92 + .2 * d(643) } : { kind, dress: [pick(m.fleeces, d(642)), pick(['#4a3d33', '#8a7a66', '#3f342b', '#cfc2a2'], d(644))], size: .84 + .26 * d(643) };
   if (kind === 'cattle' || kind === 'ox') return { kind, dress: pick(m.herd.coats, d(642)), size: m.herd.size * (kind === 'ox' ? 1 : .8 + .28 * d(643)) };
+  // Bristled and dark, or reddish; hens of no breed; geese white, or grey as the wild ones (Varro, On Agriculture 2.4, 3.9, 3.10).
+  if (kind === 'pig') return { kind, dress: pick([['#4a3a30', '#2a201a'], ['#6e4a35', '#3f2a1e'], ['#8b6f60', '#5a4438'], ['#38302b', '#1d1815']], d(642)), size: .82 + .3 * d(643) };
+  if (kind === 'hen') return { kind, dress: pick([['#9a5a2c', '#6b3a1c', '#b87a3c'], ['#3a302a', '#241d1a', '#6b4a2c'], ['#d9cdb4', '#b9a98a', '#e6dcc6'], ['#7a5a3c', '#4a3524', '#a8845a']], d(642)), size: .85 + .25 * d(643) };
+  if (kind === 'goose') return { kind, dress: pick([['#e9e4d8', '#d8d0c0', '#f0ece2'], ['#e9e4d8', '#8d8578', '#efe9dc'], ['#9a9082', '#6b6257', '#a89e90']], d(642)), size: .88 + .2 * d(643) };
   if (kind === 'wolf') return { kind, dress: ['#6f655a', '#4a4038', '#8d8378'], size: .95 + .15 * d(643) };
   return { kind, dress: pick(kind === 'ass' ? [['#8f867a', '#5a5048', '#cfc6b8'], ['#6f655a', '#3f3731', '#b8ae9e'], ['#4a4038', '#2a231e', '#a89c8a']] : [['#6b5140', '#2a201a', '#3a2c24'], ['#54443a', '#1e1714', '#2a211c'], ['#8a7a68', '#4a4038', '#5a4e44'], ['#a08a6c', '#3a2f26', '#6a5a48']], d(642)), size: .92 + .14 * d(643) };
 }
