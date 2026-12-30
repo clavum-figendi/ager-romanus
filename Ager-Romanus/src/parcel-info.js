@@ -12,6 +12,8 @@ import { publicStock } from './logistics.js';
 import { functioning } from './built.js';
 
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+/** “24 clay + 4 timber”: wares and how much of each, by their names. */
+const amount = (key, n) => `${n} ${goodName(key).toLowerCase()}`, amounts = items => Object.entries(items ?? {}).map(([key, n]) => amount(key, n)).join(' + ');
 
 /** What each kind of work is for, in a sentence the player can act on. */
 const GUIDE = {
@@ -65,9 +67,7 @@ export function placementBenefit(world, type, id) {
   const def = getBuildings(world)[type], at = world.map.tiles[id];
   if (def.production) {
     const { inputs, outputs, labor } = def.production;
-    const goods = items => Object.entries(items).map(([key, n]) => `${n} ${key}`).join(' + ');
-    const needs = [goods(inputs), plural(labor, 'worker')].filter(Boolean).join(' and ');
-    return `Up to ${goods(outputs)}/month · needs ${needs}`;
+    return `Up to ${amounts(outputs)}/month · needs ${[amounts(inputs), plural(labor, 'worker')].filter(Boolean).join(' and ')}`;
   }
   const resource = RESOURCE[def.role];
   if (at && resource && world.logistics) {
@@ -115,10 +115,10 @@ export function parcelFacts(world, id) {
         add('people', `${world.settlement ? '' : `Room for ${tally(capacity, 'residents')}. `}The town has ${tally(world.population.toLocaleString('en'), 'people')} and room for ${world.housing.toLocaleString('en')}.`, world.population > world.housing ? 'warn' : '');
       }
       if (d?.production) {
-        const p = d.production, inputs = Object.entries(p.inputs ?? {}), outputs = Object.entries(p.outputs ?? {}), sum = (q, k) => `${q} ${goodName(k).toLowerCase()}`;
-        add('tools', `Each month: ${inputs.length ? inputs.map(([k, q]) => sum(q, k)).join(' + ') + ' → ' : ''}${outputs.map(([k, q]) => sum(q, k)).join(' + ')}, with ${plural(p.labor ?? 0, 'worker')}.`);
+        const p = d.production, inputs = Object.entries(p.inputs ?? {});
+        add('tools', `Each month: ${inputs.length ? `${amounts(p.inputs)} → ` : ''}${amounts(p.outputs)}, with ${plural(p.labor ?? 0, 'worker')}.`);
         const short = inputs.filter(([k, q]) => publicStock(world, k) < q);
-        if (inputs.length) add('resources', short.length ? `Short of ${short.map(([k, q]) => `${goodName(k).toLowerCase()} (${publicStock(world, k)} of ${q})`).join(', ')}.` : `Inputs in store: ${inputs.map(([k]) => sum(publicStock(world, k), k)).join(', ')}.`, short.length ? 'bad' : 'ok');
+        if (inputs.length) add('resources', short.length ? `Short of ${short.map(([k, q]) => `${goodName(k).toLowerCase()} (${publicStock(world, k)} of ${q})`).join(', ')}.` : `Inputs in store: ${inputs.map(([k]) => amount(k, publicStock(world, k))).join(', ')}.`, short.length ? 'bad' : 'ok');
       }
       if (RESOURCE[role] && world.logistics) {
         const k = RESOURCE[role], left = depositStock(world, t, k);

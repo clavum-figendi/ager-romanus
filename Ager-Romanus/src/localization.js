@@ -194,7 +194,7 @@ export function translator(code, dictionary, useLatin = false) {
     const exact = known(s);
     if (exact !== undefined) return exact;
     // “Sit down. You take the light ones.”: what somebody says is one message, in the quotation marks of the language.
-    const speech = /^“([^“”]+)”$/.exec(s), spoken = speech ? known(speech[1]) : undefined;
+    const speech = /^“([^“”]+)”$/.exec(s), spoken = speech ? known(speech[1]) ?? sure(() => inner(speech[1])) : undefined;
     if (spoken !== undefined) return QUOTES[code].replace('…', () => spoken);
     // The days before the Kalends, Nones and Ides are written in Latin everywhere.
     if (/^(?:a\.d\.|pr(?:id)?\.) ?(?:[IVXL]+ |$)/.test(s)) return s;

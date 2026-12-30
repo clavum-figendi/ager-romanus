@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { pickCampaign } from './helpers/welcome.mjs';
+import { firstCaller, pickCampaign } from './helpers/welcome.mjs';
 
 const browser = await chromium.launch();
 try {
@@ -12,6 +12,7 @@ try {
   await pickCampaign(page, 'cosa-218');
   await page.locator('[data-action="new"]').first().click();
   await page.getByRole('button', { name: /^Enter / }).click();
+  await page.locator('dialog.arrival, dialog.campaign-briefing').waitFor({ state: 'detached' }); await firstCaller(page);
   if (await page.evaluate(() => __AGER__.graphics()?.mode !== 'webgl')) {
     console.log('Street rounds SKIP: no WebGL in this browser.');
   } else {
