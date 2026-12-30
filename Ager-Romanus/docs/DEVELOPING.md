@@ -20,6 +20,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 | `src/coram.js`, `src/stage/` | Scenes face to face: sets, people, bodies, light |
 | `src/scene-*.js`, `src/land*.js` | The town and its country |
 | `src/*-ui.js`, `src/main.js` | Pages, map cards, input |
+| `src/kept-game.js`, `src/service-worker.js` | The whole hosted game kept on a device: fetching it, handing it out without a network |
 | `rust/src/` | The engines |
 | `content/constitutions/` | One record for each town: offices, bodies, who may do what, and when that changed. The schema is compiled by `tools/build-schema.mjs` |
 | `src/locales/` | Six dictionaries ([how texts are said](TRANSLATIONS.md)) |
@@ -44,6 +45,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 * A step of the course points at something real (`target`) and is done when the town shows it (`done`), never by a press alone. A target in a folded part is unfolded by the course.
 * A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`).
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
+* What can be opened can be closed with Escape, and with the Back button of a phone (`back-button.js`). Both ask `stepBack` in `main.js`; a scene that fills the window answers through its key `escape` (`stage/layer.js`), a `<dialog>` is closed by the browser, and what may lie above one, like the cards that explain a word (`about-ui.js`), asks for itself with `onBack`.
 * Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`). An office, a group or a list of names is found in either case and with its holder’s name behind it, so that “the quaestor” needs one message.
 * Nothing disappears without a word. What somebody may not do stays in its place, shut, with the reason; a slider or a list goes together with its button. `tests/nothing-vanishes.test.js` compares the pages with `tests/fixtures/controls.json`: write that list anew when something is added or taken away on purpose, and read the diff.
 
@@ -93,6 +95,7 @@ npm run test:browser:report   # every page and scene, to the end, failures liste
 * What a date and a road tell when they are pointed at or tapped stands in `src/date-lines.js` and `src/roman-roads.js`; `tests/under-the-pointer.browser.mjs` asks both maps and a report with a mouse and with a finger.
 * `tests/every-opening.browser.mjs` begins all openings and compares each with the rules, `tests/every-town-drawn.browser.mjs` draws them all, from above, on foot and within doors. Both must pass before a release.
 * `AGER_BROWSER_JOBS=2` runs independent browser checks together. `AGER_OFFLINE_FIXTURE=1` lets Playwright hand over the packaged page where a browser may not open files from disk.
+* `tests/kept-game.browser.mjs` keeps the hosted game on a device, plays it without a network and brings it up to a newer release; `tests/back-button.browser.mjs` presses Back.
 * `node tools/check-constitutions.mjs` goes through the towns rule by rule, `node tools/first-year-audit.mjs` plays years without a player, and `--manage`, `--answers`, `--term normal` make it play better or longer.
 
 ## A release
@@ -105,4 +108,4 @@ npm run package                       # source, server and web archives in dist/
 
 The hosted page is made of modules: what the sources load with `import()` is a file of its own and is fetched when it is needed. What the page needs at once counts towards the 7 MB in `tests/speed.test.js`.
 
-`stage` writes the hosted page to the repository’s root (`index.html`, `play/`), which GitHub Pages serves: a push to `main` publishes it. Built files are never merged by hand; build them again. `docs/old-builds.sha256` has the hashes of the 1.x downloads in the root.
+`stage` writes the hosted page to the repository’s root (`index.html`, `manifest.webmanifest`, `sw.js`, `play/`), which GitHub Pages serves: a push to `main` publishes it. A list of all files in `play/` is written with it: a device that keeps the game fetches by it what is new in a release and lets go what is no longer used. Built files are never merged by hand; build them again. `docs/old-builds.sha256` has the hashes of the 1.x downloads in the root.

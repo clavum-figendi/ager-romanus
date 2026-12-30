@@ -1,5 +1,12 @@
 # Ager Romanus · Changelog
 
+## 6.2.0 · An app on your phone
+
+* **The web game can be installed.** Where the browser allows it, **Install** stands at the foot of the title page and in Settings, and puts the game among the apps, with a picture of its own and without the browser’s bars.
+* **It plays without a network.** An installed game fetches the rest of itself once, about 110 MB, unless the device spares data. In a tab, “Play without a network” in Settings does the same, says how far it has got and lets it all go again. After a new release only what has changed is fetched. Saves are not touched by any of this.
+* **The Back button of a phone closes what is open**: a page, a dialog, a card, a scene, the streets. From the country and the region it leads back to the town. With nothing left to close it says so, and the next press leaves the game.
+* Escape now also folds the setup on the title page and the sheets at the foot of a phone.
+
 ## 6.1.0 · No two towns alike
 
 What was seen, heard and said in one town had come to be much the same in the next. This release goes through the game for that.

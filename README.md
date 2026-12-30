@@ -1,4 +1,4 @@
-# Ager Romanus · 6.1.0
+# Ager Romanus · 6.2.0
 
 **A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
 
@@ -40,6 +40,8 @@ On a phone it is the same game, upright or on its side.
 1. Choose a town and press **Begin**. **Begin your guided first year** leads you through it in eleven short chapters, in your own town, and lights what to press next.
 2. Open **The day** each morning. A day has four parts, and going somewhere uses them up.
 3. Then let the days pass. Time stops when somebody needs you. What you have done is found again on the map, in the street and in the annals.
+
+**On a phone,** press **Install** at the foot of the title page, or take *Add to Home screen* from the browser’s menu. The installed game fetches the rest of itself once, about 110 MB, and from then on it opens and plays without a network. In a tab, **Settings → Play without a network** does the same. The Back button closes what is open, one thing at a time.
 
 | Key | |
 |---|---|
