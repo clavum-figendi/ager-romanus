@@ -4,14 +4,14 @@
 
 I went through every opening for who lives around the town, which places are its neighbours, and how its roads get over the water. The ancient passages below were read in translation or in the original. Where only a web page was read, the page is linked. Strengths, moods and prices are the game’s throughout.
 
-**The opening day.** A campaign opens on 1 March of its year. Most colonies were led out later in it, on a day that nobody records. For four of them March is too early, and these open on the first of another month. The game counts its days by the sun, so the civil date may stand a day off.
+**The opening day.** A campaign opens on 1 March of its year. Most colonies were led out later in it, on a day that nobody records. For four of them March is too early, and these open in another month. The game counts its days by the sun, so the civil date may stand a day off.
 
 | Town | Opens | What it rests on | Attested, inferred or invented |
 |---|---|---|---|
 | Placentia | 31 May 218 | The annalists of the war gave the day (Asconius on Cicero, Against Piso, p. 3 Clark). The manuscripts have “prid. Kal. Ian.”, the last of December. Madvig’s “Iun.” is [what the events require](https://journals.ub.uni-koeln.de/index.php/rhm/article/download/10302/10520/21627): the Boii shut the commissioners up in Mutina the same summer (Polybius 3.40). | Attested, by a corrected letter |
 | Tarraco | 2 October 218 | Gnaeus Scipio left the Rhône at the end of the summer, after Hannibal had crossed it (Polybius 3.49, 3.76), and wintered here (Livy 21.60–61). | The season is attested. The month is inferred. |
 | Palma | 2 October 123 | Metellus was consul from January 123, and first had to take the island (Florus 1.43; Strabo 3.5.1). | Inferred. The founding may as well fall in 122. |
-| Lugdunum | 1 June 43 | The senate gave the order after Mutina, for fear that Lepidus and Plancus would join Antony (Cassius Dio 46.50). Lepidus had joined him by 29 May (Cicero, Letters to Friends 10.23). When Plancus led the colony out is not recorded. | The order is attested for May. |
+| Lugdunum | 31 May 43 | The senate gave the order after Mutina, for fear that Lepidus and Plancus would join Antony (Cassius Dio 46.50). Lepidus had joined him by 29 May (Cicero, Letters to Friends 10.23). When Plancus led the colony out is not recorded. | The order is attested for May. |
 
 A town founded in summer takes over a standing crop, sown by whoever had the land before (compare Virgil, Eclogue 1.70–71). One founded in autumn has the year’s harvest in its barns, and sows for the first time that autumn. A campaign that opens in the middle of a war now knows that it is on.
 

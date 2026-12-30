@@ -95,7 +95,7 @@ import { Soundscape, lacksVorbis } from './audio.js';
 import { StreetVoices } from './street-voices.js';
 import { saying } from './street-talk.js';
 import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
-import { languages, languageOptions } from './languages.js';
+import { languages, languageOptions, speakerOf } from './languages.js';
 import { ahead, yearLabel } from './civil-calendar.js';
 import { dateLinesOf, dateUnder } from './date-lines.js';
 import { dateLabel as calendarDate, fullDate, season, number as n, escapeHTML as e, shown as readable, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
@@ -241,9 +241,9 @@ let languageRequest = 0;
 async function switchLanguage(code, save = false) {
   const request = ++languageRequest;
   if (!Object.hasOwn(languages, code)) code = 'en';
-  let messages;
+  let speaker;
   try {
-    messages = (await languages[code][1]()).default;
+    speaker = await speakerOf(code);
   } catch {
     if (request !== languageRequest) return;
     const select = $('#language-setting');
@@ -253,12 +253,12 @@ async function switchLanguage(code, save = false) {
   }
   if (request !== languageRequest) return;
   settings.language = code;
-  setLanguage(code, messages, settings.latin); if (save) keepWhole(); // with the dictionary of this language
+  setLanguage(code, speaker, settings.latin); if (save) keepWhole(); // with the dictionary of this language
   $('#latin-names').checked = latinNames();
   $('#latin-names').disabled = code === 'la';
   if (save) persistSettings();
   updateHUD(true);
-  if (started) updateInspector();
+  if (started) { updateInspector(); nameRail(); }
   atlas.dirty = true;
   rural.draw?.();
   if (panel === 'settings') {
@@ -1388,6 +1388,10 @@ const lastTab = {};
 const mattersWaiting = () => ruled() ? officeLine(world).waiting : world.decisions.length;
 /** The words of the rail as the page was written, in English. */
 const RAIL_WORDS = $$('.rail button[data-label]').map(b => [b, b.dataset.label]);
+/** Under the icons of a phone there is room for one short word: each language has its own (“Settings · phone”). */
+function nameRail() {
+  for (const [b, name] of RAIL_WORDS) { const word = (ruled() && b.dataset.hub ? TOWN_HUBS[b.dataset.hub][0].split(' &')[0] : name).replace(/^The (.)/, (_, x) => x.toUpperCase()); b.dataset.short = translate(`${word} · phone`).replace(/ · phone$/, ''); }
+}
 /** Shows only what the current lesson teaches; real campaigns show everything. */
 function applyLessonGates() {
   const lesson = started ? lessonOf(world) : null;
@@ -1398,8 +1402,7 @@ function applyLessonGates() {
   for (const b of $$('.rail [data-panel]:not([data-hub])')) keep(b, panels(b.dataset.panel));
   // A hub shows while any of its tabs is open to the player, and names the first of them.
   for (const b of $$('.rail [data-hub]')) { const first = started ? hubTabs(b.dataset.hub)[0]?.[0] : hubs()[b.dataset.hub][1][0][0]; b.hidden = !first; if (first) b.dataset.panel = first; if (ruled()) { b.dataset.label = TOWN_HUBS[b.dataset.hub][0].split(' &')[0]; b.dataset.tip = RAIL_TIPS[b.dataset.hub]; b.setAttribute('aria-label', TOWN_HUBS[b.dataset.hub][0]); } }
-  // Under the icons of a phone there is room for one short word: each language has its own (“Settings · phone”).
-  for (const [b, name] of RAIL_WORDS) { const word = (ruled() && b.dataset.hub ? TOWN_HUBS[b.dataset.hub][0].split(' &')[0] : name).replace(/^The (.)/, (_, x) => x.toUpperCase()); b.dataset.short = translate(`${word} · phone`).replace(/ · phone$/, ''); }
+  nameRail();
   for (const b of $$('.scales [data-view-level]')) keep(b, views(b.dataset.viewLevel));
   keep($('.scales [data-action="scale-world"]'), views('world'));
   keep($('.scales [data-action="walk"]'), !lesson);
@@ -2671,7 +2674,7 @@ function renderOfficeNote() {
   if(appointed(world)){
     note.innerHTML=`<div class="office-copy"><strong>Recalled</strong><span>${e(holder)} holds command. Review in ${tally(days, 'days')}.</span></div><button class="office-cta" data-panel="society">Accounts</button>`;return;
   }
-  note.innerHTML = `<span class="office-seal">${ico('laurel', 30)}</span><div class="office-copy"><strong>Out of office</strong><span>${e(holder)}${colleague ? ` and ${e(colleague)}` : ''} hold the magistracy. The town votes again on ${e(calendarDate(seat.nextElection, world.startYearBCE))}, in ${tally(days, 'days')}.</span><details${open}><summary>What your house keeps</summary><p>Your seat in the council, your estates and clients, your vote on petitions that cost the town nothing, and the right to build for the town from your own purse. Any man of your house may stand at the vote (People, then Your house); coming first or second puts him in office.</p></details></div><button class="office-cta" data-panel="society" aria-label="Campaign">${ico('council', 20)}<span>Campaign</span></button>`;
+  note.innerHTML = `<span class="office-seal">${ico('laurel', 30)}</span><div class="office-copy"><strong>Out of office</strong><span>${e(holder)}${colleague ? ` and ${e(colleague)} hold` : ' holds'} the magistracy. The town votes again on ${e(calendarDate(seat.nextElection, world.startYearBCE))}, in ${tally(days, 'days')}.</span><details${open}><summary>What your house keeps</summary><p>Your seat in the council, your estates and clients, your vote on petitions that cost the town nothing, and the right to build for the town from your own purse. Any man of your house may stand at the vote (People, then Your house); coming first or second puts him in office.</p></details></div><button class="office-cta" data-panel="society" aria-label="Campaign">${ico('council', 20)}<span>Campaign</span></button>`;
 }
 function renderPanelBody() {
   sourceHints.hide();

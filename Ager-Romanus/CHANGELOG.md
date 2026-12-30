@@ -19,7 +19,7 @@
 **In seven languages**
 
 * **Everything new is told in all of them,** the first days press by press.
-* **Endings agree.** A word that stands before something that changes joins with it as the language wants: *près d’un grenier*, *nel granaio*, *in 30 Tagen*, *bei einem öffentlichen Speicher*. Counts of goods, directions, places and offices no longer come out half declined.
+* Wares are counted in their measures, and one of them is one: *1 mesure de blé*, *32 piezas de tela*, *4 capi bovini*. Spans of time, directions, births and deaths on the roll no longer come out half declined or in English.
 * In French no line begins with a colon, a question mark or a closing quotation mark.
 
 **Put right**
@@ -33,6 +33,32 @@
 * A farm let to a tenant showed a number in place of his name, and a kiln made “tiles” where roof tiles were meant.
 * A campaign of an earlier release lost the days since its last snapshot when it was opened in a later one: those of 6.0 since 6.1, those of 5.0 since 5.1. They are taken up again to the last day. A campaign at Lugdunum or Palma that was begun in one of them keeps its own dates: it had come to miss the war at Mutina and to hear of its founding twice.
 * At Tarraco and Palma somebody congratulated you on your election on the second day, before there had been one, and the town’s own bargain never came to a market that opens in summer or autumn.
+
+## 6.5.3 · Room for “Optionen”
+
+* The bar at the foot of a phone gives a long word the room it needs. In German, French, Latin and Greek the last one had lost a letter at the edge.
+* Its words change at once with the language, and no longer only when the next campaign begins.
+
+## 6.5.2 · Sentences that hold together
+
+**In the six other languages**
+
+* Whatever fills a gap in a sentence now stands in the right case and joins the word before it: “vom Rat” and “mit den Siedlern”, “του ταμία” and “η Valeria”, “ex Marruvio” and “cum Gaio Valerio”, “d’Herennius”. Only names, quotations and what follows the noun stay as they are.
+* Some ninety short texts had still been put together from pieces: labels on the maps, lakes and farms, pay by the mule or the stone, the rules of the board game, offices held for a dictator or a governor.
+* A sentence keeps its capital where another word comes first, and in a row of names only the first has one.
+* Before a raid the pages count “men under arms” in every language. They had been “men led by weapons”, and Greek had a question mark after them.
+
+**Put right**
+
+* Long names such as “Hippo Diarrhytus” no longer hang over the edge of the map of the trade roads on a phone.
+* The note on Lugdunum names the last day of May, as the calendar of the game does.
+* “The magistrates have decided”, no longer “has”. A bill says before whom it is now. The first report names a man once if he settles both money and lawsuits.
+
+## 6.5.1 · Room for long words
+
+* On a phone the links under a goal lay on one another where a language needs two lines for them. Each has its own room now, large enough for a thumb.
+* The line under the figures tells the harvest and the settlers to the end in Greek and Spanish, too. On a narrow phone it broke off.
+* “How you stand” had the name of its page in German and Greek, a page that of its group in Italian and Greek, and in Latin the country was called like the land. Each has a name of its own.
 
 ## 6.5.0 · One name, one sign
 
@@ -155,7 +181,7 @@ Two places are new. For all the others I went back to the sources: who lived rou
 * Twenty-eight peoples stand in their own country and no longer beyond the wrong town. Three neighbours that were not there yet, or not next to the town, have made way for those that were.
 * **Bridges** where one is attested or likely in that year; elsewhere the road stops at a ford or a ferry. Roads on the maps keep out of the sea and the lakes, boats follow their rivers.
 * **Armies stand on the map on their day.** Hannibal is no longer beside Placentia nine months before he came.
-* **Four towns open when they were founded:** Placentia on 31 May 218, Lugdunum on 1 June 43, Tarraco and Palma in October. A town founded in summer finds a crop standing, one founded in autumn has the harvest in the barn.
+* **Four towns open when they were founded:** Placentia on 31 May 218, Lugdunum on 31 May 43, Tarraco and Palma in October. A town founded in summer finds a crop standing, one founded in autumn has the harvest in the barn.
 * Fevers, shearing and the summer pastures came two months late and now have their season.
 * Luna, Copia, Turris, Buthrotum and Aleria have measured heights and a country out to the horizon.
 
