@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { languages, languageOptions } from '../src/languages.js';
-import { CHAPTERS } from '../src/first-year.js';
+import { CHAPTERS } from '../src/hints.js';
+import { STATIONS, tapsOf } from '../src/first-days.js';
+import { firstDaysWorld } from '../src/lesson-worlds.js';
 import { BUILDINGS as base } from '../src/content.js';
 import { BUILDINGS, BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6 } from '../src/settlement-catalog.js';
 import { LATIN_NAMES } from '../src/latin-names.js';
@@ -9,8 +11,11 @@ import { translator } from '../src/localization.js';
 import { DAY_SHARE, hourNote, romanHour } from '../src/roman-day.js';
 import { HISTORICAL_CLAIMS, SOURCE_RECORDS } from '../src/knowledge.js';
 import { windNames } from '../src/local-weather.js';
-import { openCases, view } from '../src/polity/desk.js';
-import { advance } from '../src/sim.js';
+import { open, openCases, view } from '../src/polity/desk.js';
+import { AFTERMATHS } from '../src/polity/aftermath.js';
+import { HOUSE, you } from '../src/polity/state.js';
+import { owe } from '../src/polity/people.js';
+import { advance, command } from '../src/sim.js';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import sicily from '../content/sicily-coverage-v1.json' with { type: 'json' };
 import constitutions from '../content/constitutions/constitutions.json' with { type: 'json' };
@@ -42,10 +47,7 @@ for (const [code, [name, load]] of Object.entries(languages)) {
         for (const key of [name, description, history]) assert.ok(messages[key], key);
       }
     }
-    for (const { lesson, source } of CHAPTERS) {
-      assert.ok(messages[lesson], lesson);
-      assert.ok(messages[source], source);
-    }
+    for (const { title, lesson, more, source, flow } of CHAPTERS) for (const key of [title, lesson, more, source, ...flow.map(([, words]) => words)]) if (key) assert.ok(messages[key], key);
     const t = translator(code, messages);
     // Use distinct numbers for every slot so reordering is visible and
     // quantity-only patterns can be exercised alongside ordinary ones.
@@ -133,9 +135,32 @@ test('the catalogs support the same source messages; Greek and Latin may still l
   }
 });
 
-test('what four towns report and ask in a season has words in every living language', async () => {
-  const texts = new Set(), prose = /\b(?:the|and|of|is|was|are|were|has|his|her|you|they|with)\b/;
-  for (const town of ['wartime-218', 'sicily-agyrium', 'corinth-44', 'narbo-118']) {
+const PROSE = /\b(?:the|and|of|is|was|are|were|has|his|her|you|they|with)\b/, sentences = text => text.split(/(?<=[.!?][”’)]?) (?=[A-Z“])/);
+/** The sentences of these texts that a language leaves as they were. */
+const leftIn = async (code, texts) => { const say = translator(code, (await languages[code][1]()).default); return [...new Set([...texts].flatMap(text => { const said = say(text); return sentences(text).filter(s => s.length > 15 && PROSE.test(s) && said.includes(s)); }))]; };
+
+test('the first days are told in every language, press by press', async () => {
+  const w = firstDaysWorld(), texts = new Set(), now = { speaker: { name: 'Sosia' }, walks: true, tab: () => 'The desk', page: () => 'The desk', rail: () => 'The desk', hub: () => '' };
+  const hear = x => { for (const s of STATIONS) { texts.add(s.title).add(s.wish); for (const paused of [true, false]) for (const tap of tapsOf(x, s, { ...now, paused })) for (const words of [tap.press, tap.why]) if (words) texts.add(words); } for (const c of openCases(x)) { const v = view(x, c); for (const words of [v.title, v.text, v.fallback, v.source, ...v.options.flatMap(o => [o.label, o.text])]) if (words) texts.add(words); } };
+  hear(w); for (let day = 0; day < 3; day++) { advance(w, 1); hear(w); }
+  assert.ok(texts.size > 50, `${texts.size}`); for (const code of Object.keys(languages)) if (code !== 'en') assert.deepEqual(await leftIn(code, texts), [], code);
+});
+
+test('whoever comes about what became of an old matter is understood, man or woman, however it falls out', async () => {
+  const texts = new Set(), base = startCampaign('cosa-218', { era: 1, seed: 5 }); advance(base, 30); const near = sex => base.people.filter(p => p.household !== HOUSE && p.where === 'town' && p.sex === sex && p.roles.includes('broker')).map(p => p.id), [first, other] = near('m'), [woman] = near('f');
+  for (const man of [first, woman ?? base.people.find(p => p.household !== HOUSE && p.sex === 'f').id]) { owe(base, man, you(base), 'support'); const debt = base.obligations.at(-1).id;
+    // The buyer of what you had let go by is always a man of the market.
+    for (const kind of Object.keys(AFTERMATHS)) if (man === first || kind !== 'after-spared') for (const turn of [0, 1, 2, 3]) for (const lot of [1, 2, 3, 4]) {
+      const w = structuredClone(base); w.constitution.nextCase += lot; w.desk.cases.length = 0; open(w, kind, { man, other, about: 'Half a roof', turn, coins: 24, debt }, { report() {} }); const [c] = openCases(w), v = view(w, c); texts.add(v.title).add(v.text);
+      for (const o of v.options) { texts.add(o.label); const after = structuredClone(w); if (command(after, { type: 'polity.case', case: c.id, way: 'decide', option: o.id, person: '' }).ok) texts.add(view(after, after.desk.cases.find(x => x.id === c.id)).options.find(x => x.id === o.id).after); else texts.add(o.text); }
+    }
+  }
+  assert.ok(texts.size > 120, `${texts.size}`); for (const code of Object.keys(languages)) if (code !== 'en') assert.deepEqual(await leftIn(code, texts), [], code);
+});
+
+test('what nine towns report and ask in a season has words in every living language', async () => {
+  const texts = new Set();
+  for (const town of ['wartime-218', 'sicily-agyrium', 'corinth-44', 'narbo-118', 'luna-177', 'copia-193', 'turris-41', 'buthrotum-43', 'aleria-81']) {
     const w = startCampaign(town, { seed: 7 }); let last = 0;
     for (let day = 0; day < 90; day++) {
       advance(w, 1);
@@ -145,11 +170,7 @@ test('what four towns report and ask in a season has words in every living langu
     }
   }
   assert.ok(texts.size > 300, `${texts.size}`);
-  for (const code of ['fr', 'es', 'it', 'de']) {
-    const say = translator(code, (await languages[code][1]()).default);
-    const left = [...texts].flatMap(text => { const said = say(text); return text.split(/(?<=[.!?][”’)]?) (?=[A-Z“])/).filter(s => s.length > 15 && prose.test(s) && said.includes(s)); });
-    assert.deepEqual([...new Set(left)], [], code);
-  }
+  for (const code of ['fr', 'es', 'it', 'de']) assert.deepEqual(await leftIn(code, texts), [], code);
 });
 
 test('historical citations translate the title without rounding section numbers', async () => {
