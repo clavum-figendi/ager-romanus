@@ -9,6 +9,7 @@ import { upper } from './kernel.js';
 import { atMarket } from './border-trade.js';
 import { standingWord } from './border-villages.js';
 import { clamp } from './scene-model.js';
+import { currentLanguage, translate } from './localization.js';
 import { footed, overlaps, within } from './map-chrome.js';
 
 /** Peaks and seas of places without a region of their own. */
@@ -60,20 +61,23 @@ export function peopleNames(world, land, seats) {
 /** A hamlet is its farms and not one point: where something stands already, its name goes a little to the side, in its own widths and heights. */
 const HERE = [[0, 0]], ABOUT = [...HERE, [0, -1.1], [0, 1.1], [.6, -1.1], [-.6, -1.1], [.6, 1.1], [-.6, 1.1], [1.05, 0], [-1.05, 0], [0, -2.2], [0, 2.2], [.6, -2.2], [-.6, -2.2], [.6, 2.2], [-.6, 2.2]];
 
+/** How far a name at the edge may slide along it, in its own widths or heights. */
+const SLIDES = [0, -1.1, 1.1, -2.2, 2.2, -3.3, 3.3];
+
 export class LandNames {
   /** `layer` is the element the names are written into; `onPick` hears of a name that was pressed, and whether it stood at the edge of the picture to point beyond it. */
   constructor(layer, renderer, onPick) {
     this.layer = layer; this.renderer = renderer; this.items = []; this.key = null; this.seen = ''; this.taken = []; layer.addEventListener('click', e => { const b = e.target.closest('[data-name]'), item = b && this.items.find(i => i.key === b.dataset.name); if (item) onPick(item, item.element.classList.contains('aside')); });
   }
   setWorld(world) {
-    const land = this.renderer.land, folk = land && world?.map ? peopleNames(world, land, this.renderer.villages?.seats ?? []) : [], key = land && world?.map ? `${folk.map(f => f.key + f.stance + f.note)}/${world.geography?.placeId}/${world.startYearBCE - Math.floor(world.day / 360)}/${world.estates?.length}/${land.scale}/${world.country?.map(farmsIn)}` : null; if (key === this.key && land === this.land) return;
+    const land = this.renderer.land, folk = land && world?.map ? peopleNames(world, land, this.renderer.villages?.seats ?? []) : [], key = land && world?.map ? `${currentLanguage()}/${folk.map(f => f.key + f.stance + f.note)}/${world.geography?.placeId}/${world.startYearBCE - Math.floor(world.day / 360)}/${world.estates?.length}/${land.scale}/${world.country?.map(farmsIn)}` : null; if (key === this.key && land === this.land) return;
     this.key = key; this.land = land; this.seen = ''; this.layer.replaceChildren(); this.items = key ? [...folk, ...namesOf(world, land)].sort((a, b) => a.rank - b.rank) : [];
     for (const i of this.items) { const b = document.createElement(i.kind === 'sea' || i.kind === 'stream' ? 'span' : 'button'); if (b.type) b.type = 'button'; b.className = `land-name ${i.kind}${i.stance ? ` ${i.stance}` : ''}`; b.dataset.name = i.key; b.tabIndex = -1; b.append(i.name); if (i.note) { const s = document.createElement('small'); s.append(i.note); b.append(s); } b.hidden = true; i.element = b; this.layer.append(b); }
   }
-  /** A place for a name at the edge of the picture that points to what lies beyond it, on the way there from the middle of the view and as far out as there is room: its box, and the way as an angle on the screen. */
+  /** A place for a name at the edge of the picture that points to what lies beyond it, on the way there from the middle of the view, or a little to the side of it, and as far out as there is room: its box, and the way as an angle on the screen. */
   aside(i, wide, tall, placed) {
-    const { width, height, rig } = this.renderer, { x, z, yaw, pitch } = rig.state, u = i.x - x, v = i.z - z, c = Math.cos(yaw), s = Math.sin(yaw), dx = u * c - v * s, dy = (u * s + v * c) * Math.sin(pitch), reach = Math.min((width / 2 - wide / 2 - 5) / Math.abs(dx || 1e-6), (height / 2 - tall / 2 - 5) / Math.abs(dy || 1e-6));
-    for (let k = 1; k > .2; k -= .04) { const box = footed(width / 2 + dx * reach * k, height / 2 + dy * reach * k + tall / 2, wide, tall); if (!placed.some(q => overlaps(q, box))) return { box, way: Math.atan2(dy, dx) }; }
+    const { width, height, rig } = this.renderer, { x, z, yaw, pitch } = rig.state, u = i.x - x, v = i.z - z, c = Math.cos(yaw), s = Math.sin(yaw), dx = u * c - v * s, dy = (u * s + v * c) * Math.sin(pitch), across = (width / 2 - wide / 2 - 5) / Math.abs(dx || 1e-6), down = (height / 2 - tall / 2 - 5) / Math.abs(dy || 1e-6), reach = Math.min(across, down);
+    for (let k = 1; k > .2; k -= .05) for (const slide of SLIDES) { const box = footed(width / 2 + dx * reach * k + (across < down ? 0 : slide * wide), height / 2 + dy * reach * k + tall / 2 + (across < down ? slide * tall : 0), wide, tall); if (within(box, width, height) && !placed.some(q => overlaps(q, box))) return { box, way: Math.atan2(dy, dx) }; }
     return null;
   }
   /** Whether a hill stands between the eye and a point. */
@@ -87,7 +91,7 @@ export class LandNames {
     for (const i of this.items) {
       const b = i.element, people = i.kind === 'people', loose = people || i.kind === 'hamlet'; let on = span >= i.near && span <= i.far;
       if (on) {
-        const p = r.screenFor(i.x, i.y, i.z), wide = i.wide ??= people ? 34 + Math.max(i.name.length * 8, i.note.length * 6.2) : 9 + i.name.length * (i.kind === 'sea' ? 13 : 8), tall = loose ? 40 : i.note ? 30 : 18; let box = null, beyond = null;
+        const p = r.screenFor(i.x, i.y, i.z), wide = i.wide ??= people ? 42 + Math.max(translate(i.name).length * 8, translate(i.note).length * 6) : 9 + translate(i.name).length * (i.kind === 'sea' ? 13 : 8), tall = loose ? 40 : i.note ? 30 : 18; let box = null, beyond = null;
         if (p.z < 1) for (const [u, v] of loose ? ABOUT : HERE) {
           const at = footed(p.x + u * wide, p.y + v * tall, wide, tall); if (!within(at, r.width, r.height) || placed.some(q => overlaps(q, at))) continue;
           box = at; break;

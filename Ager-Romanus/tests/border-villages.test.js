@@ -62,4 +62,6 @@ test('names say how each people stands to the town, and at a narrow picture’s 
   const renderer = { width: 390, height: 844, rig: { state: { x: land.centre.x, z: land.centre.z, yaw: 0, pitch: .6 } } }, aside = (dx, dz, placed = []) => LandNames.prototype.aside.call({ renderer }, { x: land.centre.x + dx, z: land.centre.z + dz }, 120, 40, placed);
   const east = aside(90, 0), north = aside(0, -90), south = aside(0, 90); assert.ok(east.box[2] > 380 && Math.abs(east.way) < .01); assert.ok(north.box[1] < 12 && Math.abs(north.way + Math.PI / 2) < .01); assert.ok(south.box[3] > 830 && Math.abs(south.way - Math.PI / 2) < .01);
   const bar = [0, 0, 390, 230], clear = aside(0, -90, [bar]); assert.ok(!overlaps(bar, clear.box) && clear.box[1] < 260);
+  // A face or a mark that stands there already is stepped round, along the edge.
+  const face = [280, 380, 390, 440], round = aside(90, 0, [face]); assert.ok(!overlaps(face, round.box) && round.box[2] > 380);
 });
