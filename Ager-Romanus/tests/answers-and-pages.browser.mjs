@@ -1,5 +1,5 @@
-// The first morning at Cosa as a player meets it: the briefing says what a quaestor may do, the pages open on today, the
-// guide speaks at the head of the page, a visit is a scene that adds something, and every answer has a face and a voice.
+// The first mornings at Cosa as a player meets them: the briefing says what a quaestor may do, the pages open on today, a visit adds
+// something, and every answer has a face and a voice. On the drawn map, where nobody can walk: there whoever goes to see is told on the spot.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
@@ -11,7 +11,7 @@ const TODAY = phone => phone ? 1.6 : 1.2, PAGES = ['day', 'position', 'desk', 'g
 try {
   for (const [width, height] of [[390, 844], [1366, 800]]) {
     const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone }), faults = []; page.on('pageerror', e => faults.push(e.message));
-    await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, coram: false, graphicsQuality: 'low' })));
+    await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, coram: false, graphicsQuality: 'canvas' })));
     const click = s => page.evaluate(q => { const el = document.querySelector(q); if (!el) throw Error('missing ' + q); el.click(); }, s), text = s => page.evaluate(q => document.querySelector(q)?.innerText ?? '', s), shot = n => shots ? page.screenshot({ path: `${shots}/${width}-${n}.png` }) : null;
     const open = async key => { await page.evaluate(k => { const b = document.createElement('button'); b.dataset.panel = k; document.body.append(b); b.click(); b.remove(); }, key); await page.waitForTimeout(350); };
     await openOffline(page, new URL('../dist/Ager Romanus.html', import.meta.url).href); await page.waitForSelector('#welcome:not([hidden])', { timeout: 120000 }); await page.waitForTimeout(3000);
@@ -24,7 +24,7 @@ try {
       await open(key); const seen = await page.evaluate(() => { const m = document.querySelector('#modal-body'), f = m.querySelector('.pl-fold'); return { today: (f ? f.getBoundingClientRect().top - m.getBoundingClientRect().top : m.scrollHeight) / innerHeight, wide: m.scrollWidth > m.clientWidth + 1, text: m.innerText }; });
       assert.ok(seen.today <= TODAY(phone), `${key} at ${width}: ${seen.today.toFixed(2)} screens before the first fold`); assert.ok(!seen.wide, `${key} at ${width} is too wide`); assert.doesNotMatch(seen.text, /\bin 1 days\b/);
     }
-    // The guide uses the report path. Unguided trips from the desk are checked in street-rounds.browser.mjs.
+    // Trips on foot are checked in street-rounds.browser.mjs.
     await waitFor(page, null, 120, 'go'); await click('#modal-body [data-order*=\'"way":"go"\']:not([aria-disabled])'); await page.waitForSelector('#visit-card'); await page.waitForTimeout(1600); await shot('visit');
     assert.ok(await page.evaluate(() => document.querySelector('#modal-backdrop').hidden), 'the page is closed');
     assert.equal(await page.evaluate(() => __AGER__.walk()), null, 'the report keeps the map view');
