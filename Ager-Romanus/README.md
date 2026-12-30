@@ -1,4 +1,4 @@
-# Ager Romanus · 6.2.1
+# Ager Romanus · 6.3.0
 
 **A small town of the Roman Republic, and your life in it.** These are the sources. Pictures, controls and the aims of the game are on [its page](https://github.com/clavum-figendi/ager-romanus#readme); you can [play it in the browser](https://clavum-figendi.github.io/ager-romanus/).
 
