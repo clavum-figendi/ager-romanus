@@ -68,8 +68,9 @@ function indexTemplates(messages) {
 
     if (!index.has(anchor)) index.set(anchor, []);
     // Which texts a figure and its unit can stand for: never “Wood” for “{0}d”.
-    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^(?:[+±−-]?[\d.,]+|[IVXLC]+) /;
-    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length, light: isLight(parts), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
+    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || source === '{0} to {1} BCE' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|times|hands|men|years|votes|fires|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^(?:[+±−-]?[\d.,]+|[IVXLC]+) /;
+    // “Go into {0}” may become “{0} betreten”: then what fills the slot opens the sentence.
+    index.get(anchor).push({ parts, target, numeric, opens: parts[0] !== '' && target.startsWith('{'), weight: parts.join('').length, light: isLight(parts), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
   }
   return index;
 }
@@ -161,6 +162,8 @@ export function translator(code, dictionary, useLatin = false) {
       const args = argumentsOf(s, entry.parts, messages);
       // Of “24 clay + 4 timber” the timber is only four: nothing before a plus belongs to the thing at the end.
       if (args && entry.parts[0] === '' && args[0].includes(' + ')) continue;
+      // “An inscription: Marcus Aelius, by decree of the council …”: the label is a message of its own.
+      if (args && entry.parts[0] === '') { const at = args[0].indexOf(': '); if (at > 0 && known(args[0].slice(0, at)) !== undefined) continue; }
       // “{0} days” counts something, and so does “{0} of {1}” inside a longer message.
       if (args && (entry.numeric && args.length === 1 && !FIGURE.test(args[0]) || entry.ratio > 0 && !/\d|^[IVXLC]+$/.test(args[entry.ratio - 1]))) continue;
       // A general prefix such as “Ask {0}” must not consume the first sentence of a longer note. At a sentence boundary
@@ -246,7 +249,7 @@ export function translator(code, dictionary, useLatin = false) {
     // everything open” before “Enter {0}”. The first whose arguments can all be said here is the one.
     // “You answered {0} with {1}” at the head of a sentence, “you answered …” inside one: `other` holds the templates of the other case.
     const found = fitting(s), other = /^\p{Lu}\p{Ll}/u.test(s) ? fitting(turned(s)).filter(f => f.entry.parts[0]) : [];
-    const fill = ({ entry, args }) => interpolate(entry.target, args, inner), either = f => cased(fill(f), s, code);
+    const fill = ({ entry, args }) => { const said = interpolate(entry.target, args, inner); return entry.opens && /^\p{Lu}/u.test(s) ? said[0].toUpperCase() + said.slice(1) : said; }, either = f => cased(fill(f), s, code);
     /** The first of these templates that says the text whole. */
     const first = (list, say, light) => { for (const f of list) if (f.entry.light === light) { const said = sure(() => say(f)); if (said !== undefined) return said; } return undefined; };
     // A report of many sentences is told sentence by sentence: a template that ends in a slot would swallow the rest of it.
