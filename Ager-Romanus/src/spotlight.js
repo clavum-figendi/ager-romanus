@@ -17,6 +17,12 @@ function seen(el) {
   const p = page.getBoundingClientRect(); return size({ left: Math.max(left, p.left), top: Math.max(top, p.top), right: Math.min(right, p.right), bottom: Math.min(bottom, p.bottom) });
 }
 const shared = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+/** What is to be read, with a margin round it that ends where the light on what is to be pressed begins. */
+function beside(r, lit) {
+  const b = size({ left: r.left - ROOM, top: r.top - ROOM, right: r.right + ROOM, bottom: r.bottom + ROOM }); if (!shared(b, lit)) return b;
+  const [from, to] = Math.min(b.right, lit.right) - Math.max(b.left, lit.left) < Math.min(b.bottom, lit.bottom) - Math.max(b.top, lit.top) ? ['left', 'right'] : ['top', 'bottom'];
+  if (r[from] < lit[from]) b[to] = lit[from]; else b[from] = lit[to]; return size(b);
+}
 
 export class Spotlight {
   /**
@@ -78,7 +84,7 @@ export class Spotlight {
     const place = this.place(lit, press, clear, w, h), card = size({ left: place.x, top: place.y, right: place.x + w, bottom: place.y + h }); this.card.style.translate = `${place.x}px ${place.y}px`;
     if (press) this.point(lit, card);
     // What is to be read stays as bright as what is to be pressed.
-    if (!this.veil.hidden) this.veil.style.clipPath = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z${[lit, ...clear.filter(r => !shared(r, lit))].map(hole).join('')}")`;
+    if (!this.veil.hidden) this.veil.style.clipPath = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z${[lit, ...clear.map(r => beside(r, lit)).filter(r => r.width > 0 && r.height > 0)].map(hole).join('')}")`;
   }
   /** The hand stands at the edge that the voice leaves free, and never beyond the screen. */
   point(lit, card) {

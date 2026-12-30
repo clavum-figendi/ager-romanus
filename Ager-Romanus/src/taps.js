@@ -40,7 +40,7 @@ export const persuading = (why, him) => [
 export const passing = (now, why, meanwhile) => now.paused ? [tap('#modal [data-clock="next"]', 'Let the day pass.', why), tap('#pause', 'Let the days pass.', why)] : [tap('#pause', '', meanwhile)];
 
 /** What stands in the way: what somebody has just said, `end` being what the voice adds to it. */
-export const said = (end = '') => [tap('.coram-next [data-end]', 'Back to the town.', end), tap('#answer-card .cta', 'Read what they say, and go on.')];
+export const said = (end = '') => [tap('.coram-next [data-end]', 'Back to the town.', end, WORDS), tap('#answer-card .cta', 'Read what they say, and go on.', '', { clear: ['#answer-card article'] })];
 /** The way back to the town from a page, a view or a tool that is not needed now. */
 export const back = [
   tap('#modal .modal-close', 'Close the page.'), tap('.walk-leave', 'Go back to the map.'), tap('.scales [data-view-level="city"]:not([aria-pressed="true"])', 'Go back to the town.'),

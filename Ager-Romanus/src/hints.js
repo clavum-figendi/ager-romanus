@@ -23,8 +23,8 @@ const maystand = w => !!nextPoll(w) && !mine(w) && Object.keys(w.constitution.of
 const waterVoted = w => rights(w, you(w), 'works').carry && openDecrees(w, 'works', 'water').length > 0 && !w.constitution.contracts.some(x => x.by === you(w));
 const DISPUTES = new Set(['two-stories', 'missing-sack']), SOWING = 255, CALLED = 3;
 
-/** A page to be opened and read: `why` leads there, `here` says on the page what is to be seen on it. */
-const page = (panel, why, here, at) => ({ id: panel, done: (w, seen) => seen.has(`step:${panel}`), taps: (w, now) => [tap(on(panel, at), '', here, { go: 'Go on' }), ...way(now, panel, why)] });
+/** A page to be opened and read: `why` leads there, `here` says on the page what is to be seen on it, `keys` is what explains it. */
+const page = (panel, why, here, at, keys) => ({ id: panel, done: (w, seen) => seen.has(`step:${panel}`), taps: (w, now) => [tap(on(panel, at), '', here, { go: 'Go on', clear: keys ? [on(panel, keys)] : [] }), ...way(now, panel, why)] });
 const LET = Object.freeze({ door: 'Have them read out.', why: 'The bids are in.', press: 'Choose a builder.', how: 'He gets half the money now, and half when the work is approved. A low price from a man of bad name is a high one.' });
 
 // `when`: the time has come; `steps`: what is shown. A step is passed over where `skip` says so: a vote at Tarraco, a proposal by a man without a seat.
@@ -53,7 +53,7 @@ export const CHAPTERS = Object.freeze([
     more: 'About sixty people in and around the town are known to you by name. What they think of your house, what they want and who owes whom decides votes, bids and testimony. Some of the people under your own roof are held as slaves. You decide how they live and whether they go free, and nothing else about them is a business here.',
     source: 'Cato, On Agriculture 5, on the duties of the steward.',
     when: w => !w.desk.mandates.length && agents(w).length > 0 && (daysPlayed(w) >= 45 || openCases(w).filter(c => isYours(w, c)).length >= CALLED),
-    steps: [{ id: 'charge', done: w => w.desk.mandates.length > 0 || orders(w, 'polity.mandate'), taps: (w, now) => [tap(['#charge-estate form', '#charge-estate'], 'Choose whoever does it best, and give him the charge.', 'Who runs your land while you see to the town?'), ...way(now, 'estate', 'Who runs your land while you see to the town?')] }]
+    steps: [{ id: 'charge', done: w => w.desk.mandates.length > 0 || orders(w, 'polity.mandate'), taps: (w, now) => [tap('#charge-estate .duty-whom[open] form', 'Choose whoever does it best, and give him the charge.', 'Who runs your land while you see to the town?'), tap('#charge-estate .duty-whom > summary', 'Press “Choose somebody”.', 'Who runs your land while you see to the town?'), ...way(now, 'estate', 'Who runs your land while you see to the town?')] }]
   },
   {
     id: 'decide', practice: 'lesson-2', refs: ['affair:spend', 'body:council', 'refusal:NO_OFFICE'], title: 'Who decides', icon: 'uti', flow: [['petition', 'Somebody brings it'], ['clasp', 'You win voices'], ['uti', 'They vote'], ['coin', 'It is paid']],
@@ -118,7 +118,7 @@ export const CHAPTERS = Object.freeze([
     lesson: 'Raiders do not wait for a decree. Who stands at the wall is settled beforehand.',
     source: 'Charter of Urso, chapter 103, on arming the colonists and those who live with them in defence of the town.',
     when: w => !!w.constitution.raid && !w.constitution.raid.over && w.constitution.raid.arrives - w.day > 1,
-    steps: [page('realm:arms', 'See who would stand at the wall if a band came today.', 'These are the men whom a fight counts: those on guard, and those who come when they are called.', '.rl-defence')]
+    steps: [page('realm:arms', 'See who would stand at the wall if a band came today.', 'These are the men whom a fight counts: those on guard, and those who come when they are called.', '.rl-defence', '.rl-legend')]
   },
   {
     id: 'year', practice: 'lesson-6', refs: ['bar:name', 'order:polity.stand', 'order:polity.canvass'], title: 'The vote', icon: 'laurel', flow: [['ring', 'A name'], ['clasp', 'Friends'], ['uti', 'The vote'], ['laurel', 'An office']],
