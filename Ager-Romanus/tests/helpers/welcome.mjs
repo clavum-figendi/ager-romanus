@@ -24,7 +24,7 @@ export async function enter(page) {
 }
 /**
  * Lets days pass on the page of the desk, giving whoever else comes the last answer that is open, until somebody with a matter of this
- * kind has come, or with any at all; with `way`, one about whom this can be done (“go”: there is something to see). He is left waiting on
+ * kind has come, or with any at all; with `way`, one about whom you can do this (“go”: there is something to see), and not in a fold. He is left waiting on
  * that page; what is told is the day.
  */
 export async function waitFor(page, kind = null, days = 120, way = null) {
@@ -34,7 +34,7 @@ export async function waitFor(page, kind = null, days = 120, way = null) {
       const w = __AGER__.snapshot(), here = w.desk.cases.find(c => (!kind || c.kind === kind) && c.state !== 'settled'), card = document.querySelector('#answer-card .cta'); if (card) { card.click(); return null; }
       for (const d of document.querySelectorAll('dialog[open]')) d.close();
       if (document.querySelector('#modal')?.dataset.panel !== 'desk' || !document.querySelector('#modal-body .pl')) { __AGER__.open('desk'); return null; }
-      if (here && (!way || document.querySelector(`#modal-body [data-order*='"way":"${way}"']:not([aria-disabled])`))) return w.day;
+      if (here && (!way || [...document.querySelectorAll(`#modal-body [data-order*='"way":"${way}"']:not([aria-disabled])`)].some(b => b.checkVisibility()))) return w.day;
       const answer = [...document.querySelectorAll('#modal-body [data-order]:not([aria-disabled])')].filter(b => JSON.parse(b.dataset.order).way === 'decide').at(-1);
       (answer ?? document.querySelector('#modal [data-clock=next]')).click(); return null;
     }, { kind, way });

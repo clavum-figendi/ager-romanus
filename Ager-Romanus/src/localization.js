@@ -17,7 +17,7 @@ const QUOTES = { fr: '«\u00a0…\u00a0»', es: '«…»', it: '«…»', de: '�
 const word = /[a-zA-Z]+/g;
 /** Where one sentence ends and the next begins; before a figure only after a word that is no abbreviation. */
 const FIGURE_NEXT = '(?<=\\p{Ll}{2}[.!?])(?<!\\b(?:vol|fig|chap|cap|sect|no|pp|ca|cf|ch|nr|bk|ff|ed|col)\\.) (?=\\d)';
-const sentenceEnd = new RegExp(`[.!?] [A-Z“(]|${FIGURE_NEXT}`, 'u'), between = new RegExp(`(?<=[.!?][”’)]?) (?=[A-Z“(])|${FIGURE_NEXT}|(?<=\\d\\.) (?=\\d+ \\p{Ll}{4})`, 'u');
+const sentenceEnd = new RegExp(`[.!?] [A-Z“(\\uE000-\\uF8FF]|${FIGURE_NEXT}`, 'u'), between = new RegExp(`(?<=[.!?][”’)]?) (?=[A-Z“(\\uE000-\\uF8FF])|${FIGURE_NEXT}|(?<=\\d\\.) (?=\\d+ \\p{Ll}{4})`, 'u');
 /** A template of a few letters, or of words that only join, says little by itself: “{0}, and {1}.”, “{0} behind {1}”. “Ask {0}: {1}” says more. */
 const JOINING = new Set('a an and at behind between by from in into is of on or the to under with'.split(' '));
 const FIGURE = /^[±+−-]?[\d.,]+%?$/;
@@ -30,8 +30,9 @@ function isLight(parts) {
 const names = new Set(Object.values(LATIN_NAMES));
 /** Names in a row: words with a capital each, commas between them and a conjunction. */
 const NAMES = /^\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*(?:(?:, | and )\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*)+$/u;
-/** A Roman date, with or without the year of the city and the Gregorian date in brackets. */
-const ROMAN = new RegExp(`^(${ROMAN_DAY})( \\d+ AUC)?(?: \\((.+)\\))?$`);
+/** Every Roman date of a text, with or without the year of the city and the Gregorian date beside it. Its stops end no sentence: while the rest is said, one sign stands for it. */
+const ROMAN = new RegExp(`(${ROMAN_DAY})(?: (\\d+ AUC))?(?: \\(([^()]+)\\)| · (\\d{1,2} \\p{Lu}\\p{Ll}+ \\d+ (?:BCE|CE)))?`, 'gu');
+const SIGN = 0xE000, SIGNS = /([\uE000-\uF8FF])(\.?)/g, DATED = /^[\uE000-\uF8FF]$/;
 // “The council” opens a sentence and “the council” stands inside one. German nouns keep their capital, articles do not.
 const turned = s => (/^\p{Lu}/u.test(s) ? s[0].toLowerCase() : s[0].toUpperCase()) + s.slice(1);
 const GERMAN_SMALL = /^(?:Der|Die|Das|Den|Dem|Des|Eine?|Eine[mnrs]|Kein|Keine) /;
@@ -117,12 +118,12 @@ export function translator(code, dictionary, useLatin = false) {
   }
   /** “the honorific statue”, “an aedile”: a thing known by its name alone goes without its article. */
   function bare(s) { const thing = s.replace(/^(?:the|an?) /i, ''), name = known(thing) ?? (NAME.test(thing) ? thing : undefined); return name === undefined || /^[a-z]/.test(s) ? name : name[0].toUpperCase() + name.slice(1); }
-  /** “The traders, the veterans and the freed people”, “the duovir or Marcus Allius”: things that each have a name here, or need none; with `figures`, sums of them too. “When there is a market place, and when …”: conditions one after another. */
+  /** “The traders, the veterans and the freed people”, “the duovir or Marcus Allius”: things that each have a name here, or need none; with `figures`, sums of them too. “When there is a market place, and when …”: conditions one after another. “Grain (day 120)”: a thing and its day. */
   function list(s, inner, figures) {
     // “Streets and bridges, wells and cisterns”: at the commas first, since a thing may have an “and” in its name.
     for (const cut of [/(, (?:and |or )?)/, /(, (?:and |or )?| and | or )/]) {
       const parts = s.split(cut); if (parts.length < 3 || parts.length > 19) continue;
-      if (parts.every((x, i) => i % 2 || NAME.test(x) || known(x) !== undefined || figures && counted(x) !== undefined || titled(x, inner) !== undefined || x.startsWith('when ') && sure(() => inner(x)) !== undefined))
+      if (parts.every((x, i) => i % 2 || NAME.test(x) || DATED.test(x) || known(x) !== undefined || figures && counted(x) !== undefined || titled(x, inner) !== undefined || (x.startsWith('when ') || known(x.replace(/ \(day \d+\)$/, '')) !== undefined) && sure(() => inner(x)) !== undefined))
         return parts.map((x, i) => i % 2 ? x.replace(/and|or/, word => lookup(word) ?? word) : inner(x)).join('');
     }
     return undefined;
@@ -132,9 +133,9 @@ export function translator(code, dictionary, useLatin = false) {
     const m = /^[+−-]?(\d[\d,.]*)(%? .+)$/.exec(s); if (m) return lookup(`{0}${m[2]}`) ?? known(m[2].replace(/^%? /, ''));
     const after = /^(.+) [+−-]?\d[\d,.]*%?$/.exec(s); return after && !JOINING.has(after[1].toLowerCase()) ? known(after[1]) : undefined;
   }
-  /** “the praetor Lucius Canuleius”: an office that has a name here, and whoever holds it. “Statius of Telamon”: a man and his town. */
+  /** “the praetor Lucius Canuleius”: an office that has a name here, and whoever holds it. “Avle Camna of Vulci”: a man and his town. */
   function titled(s, inner) {
-    const native = /^(\p{Lu}[\p{L}’'-]+) of (\p{Lu}.+)$/u.exec(s);
+    const native = /^(\p{Lu}[\p{L}’'-]+(?: \p{Lu}[\p{L}’'-]+){0,2}) of (\p{Lu}.+)$/u.exec(s);
     if (native && (NAME.test(native[2]) || known(native[2]) !== undefined)) return interpolate(lookup('{0} of the town {1}') ?? '{0} of {1}', native.slice(1), inner);
     if (!/^(?:the|a|an) /i.test(s)) return undefined;
     for (const { index } of s.matchAll(/ (?=\p{Lu})/gu)) if (NAME.test(s.slice(index + 1)) && known(s.slice(0, index)) !== undefined) return `${inner(s.slice(0, index))} ${s.slice(index + 1)}`;
@@ -201,9 +202,6 @@ export function translator(code, dictionary, useLatin = false) {
     // “Sit down. You take the light ones.”: what somebody says is one message, in the quotation marks of the language.
     const speech = /^“([^“”]+)”$/.exec(s), spoken = speech ? known(speech[1]) ?? sure(() => inner(speech[1])) : undefined;
     if (spoken !== undefined) return QUOTES[code].replace('…', () => spoken);
-    // A Roman date stays as the Romans wrote it; the Gregorian one beside it is told in the reader’s language.
-    const roman = s.match(ROMAN);
-    if (roman) return roman[1] + (roman[2] ? ' ' + inner(roman[2].slice(1)) : '') + (roman[3] ? ` (${inner(roman[3])})` : '');
     // The days before the Kalends, Nones and Ides are written in Latin everywhere.
     if (/^(?:a\.d\.|pr(?:id)?\.) ?(?:[IVXL]+ |$)/.test(s)) return s;
     // A reference alone is a title and section number. Never localize the
@@ -299,7 +297,7 @@ export function translator(code, dictionary, useLatin = false) {
       return s.split(/(?<=\)), /).map(inner).join(', ');
     const attribution = s.match(/^(.+?) (\(they listen to .+\))$/);
     if (attribution && !attribution[1].includes(' (they listen to ') && !attribution[2].includes('),')) return inner(attribution[1]) + ' ' + inner(attribution[2]);
-    const aside = s.match(/^(.+?) (\([\d/]+\))$/);
+    const aside = s.match(/^(.+?) (\([+−-]?[\d/]+\))$/);
     if (aside) return inner(aside[1]) + ' ' + aside[2];
     // Break ledger fields before an initial number can swallow the unit of
     // its quantity. Numbers with grouping commas are still one field.
@@ -334,7 +332,13 @@ export function translator(code, dictionary, useLatin = false) {
     }
     return blocks;
   }
-  return source => !source || typeof source !== 'string' ? source : source.replace(/\S[\s\S]*\S|\S/, s => { lost = 0; const said = phrase(s, 0); return lost ? s : said; });
+  /** A Roman date stays as the Romans wrote it; the Gregorian one beside it is told in the reader’s language. */
+  const dated = ([, day, city, short, long]) => day + (city ? ` ${phrase(city, 1)}` : '') + (short ? ` (${phrase(short, 1)})` : long ? ` · ${phrase(long, 1)}` : '');
+  return source => !source || typeof source !== 'string' ? source : source.replace(/\S[\s\S]*\S|\S/, s => {
+    const dates = [], text = s.replace(ROMAN, (...found) => String.fromCharCode(SIGN + dates.push(found) - 1)); lost = 0;
+    const said = phrase(text, 0); if (lost) return s;
+    return dates.length ? said.replace(SIGNS, (_, sign, stop) => ended(dated(dates[sign.charCodeAt() - SIGN]), stop)) : said;
+  });
 }
 
 let language = 'en', catalog = {}, latin = false, observer, revision = 0;

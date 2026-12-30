@@ -14,7 +14,7 @@ test('mobile HUD install hook is present and wires a phone navigation surface', 
   try {
     const page = await browser.newPage({offline:true,hasTouch:true,viewport: {width: 390, height: 844}});
     page.on('pageerror', e => errors.push(e.message));
-    const external=[];page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r,PAGE))external.push(r.url())});
+    const external=[];page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r))external.push(r.url())});
     page.setDefaultTimeout(45000);
     await page.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({graphicsQuality:'canvas',audio:false,guide:true})));
     await openOffline(page,PAGE);

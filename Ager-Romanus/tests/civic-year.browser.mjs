@@ -13,7 +13,7 @@ try{
  page.setDefaultTimeout(45000);
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
  const fixtureURL=pathToFileURL(resolve(process.env.AR_GAME||'dist/Ager Romanus.html')).href;
-  page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r,fixtureURL))requests.push(r.url());});
+  page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r))requests.push(r.url());});
  await page.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({guide:false,audio:false,graphicsQuality:'canvas'})));
  const shot=async label=>{if(process.env.AR_SHOTS)await page.screenshot({path:resolve(process.env.AR_SHOTS,label+'.png')});};
  const enter=async (id,layout)=>{

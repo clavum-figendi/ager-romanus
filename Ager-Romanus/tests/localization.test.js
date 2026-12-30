@@ -11,6 +11,7 @@ import { translator } from '../src/localization.js';
 import { DAY_SHARE, hourNote, romanHour } from '../src/roman-day.js';
 import { HISTORICAL_CLAIMS, SOURCE_RECORDS } from '../src/knowledge.js';
 import { windNames } from '../src/local-weather.js';
+import { dateHeading, dateText } from '../src/civil-calendar.js';
 import { open, openCases, view } from '../src/polity/desk.js';
 import { AFTERMATHS } from '../src/polity/aftermath.js';
 import { PLAIN, SAID, TOLD } from '../src/polity/said.js';
@@ -127,6 +128,13 @@ test('dates inside a sentence, sums of wares, Roman numerals, arrows, an abbrevi
   assert.equal(t('“Sit down. You take the light ones.”'), '«\u00a0Asseyez-vous. Vous prenez les clairs.\u00a0»');
   assert.equal(t('A yard full of jars · The Pontic shore · settled in 7 days'), 'Une cour pleine de jarres · La côte du Pont · se règle dans 7 jours');
   assert.equal(t('when 200 families have settled (there are 303), and when there is a market place, and when the chest holds 500 coins (it holds 2548).').includes('when'), false);
+});
+
+test('a Roman date stays as it was written wherever it stands, and all that is said round it is said in every language', async () => {
+  const [near, far, page] = [dateText(90, 218), dateText(400, 218, true), dateHeading(90, 218)], roman = x => x.split(/ \(| \d+ AUC/)[0];
+  const texts = [[`Welcome back. It is ${far}.`, far], [`Saved locally at ${far}.`, far], [`Harvest: ${near} to ${dateText(150, 218)}`, near], [`${near} – ${dateText(98, 218)}`, near], [`The honorific statue, for 192 coins, by ${near}. 96 are paid over today.`, near], [`You are quaestor until ${far}.`, far],
+    [`Up to 300 coins, until ${far}. It is for the quaestor to carry out. 30 for, 0 against.`, far], [`Common households · ${page} (-1)`, page], [`${far}, in 349 days`, far], [page, page], [near, near]];
+  for (const code of OTHERS) { const say = translator(code, (await languages[code][1]()).default); for (const [text, date] of texts) { const said = say(text); assert.ok(said.includes(roman(date)), `${code}: ${said}`); assert.doesNotMatch(said, /BCE|\b(?:May|July|March|Welcome|Saved|Harvest|until|coins|days|[Hh]ouseholds)\b|[\uE000-\uF8FF]|\.\.|undefined/, `${code}: ${said}`); } }
 });
 
 test('all twelve hours and four night watches use their own ordinal forms', async () => {

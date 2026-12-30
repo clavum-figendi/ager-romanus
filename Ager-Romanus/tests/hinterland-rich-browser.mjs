@@ -31,7 +31,7 @@ try{
  for(const scenario of ['colony','sicily-agyrium']){
   const context=await browser.newContext({viewport:{width:1440,height:980},offline:true}),page=await context.newPage(),errors=[],network=[];
   page.on('pageerror',e=>errors.push(e.message));const fixtureURL=pathToFileURL(dest).href;
-  page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r,fixtureURL))network.push(r.url())});
+  page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r))network.push(r.url())});
   await openOffline(page,fixtureURL);await page.waitForFunction(()=>window.proof);await page.evaluate(s=>proof.start(s),scenario);const initiallyBlocked=await page.evaluate(()=>proof.actions().filter(a=>a.picture==='crop').every(a=>!a.enabled));assert.equal(initiallyBlocked,true);await page.evaluate(()=>proof.step(211));await page.waitForFunction(()=>Object.values(proof.v.images).every(i=>i.complete&&i.naturalWidth));
   await page.screenshot({path:path.join(out,scenario+'-desktop-overview.png')});
   // Real canvas hit testing followed by UI controls; no renderer state writes.

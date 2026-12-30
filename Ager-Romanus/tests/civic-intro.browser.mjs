@@ -15,7 +15,7 @@ try{
  for(const scenario of Object.keys(frontierContent(bundledContent()).scenarios)){
   const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],network=[];
   page.on('pageerror',e=>errors.push(e.message));const fixtureURL=pathToFileURL(resolve(process.env.OFFLINE_CANDIDATE||'dist/Ager Romanus.html')).href;
-  page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r,fixtureURL))network.push(r.url());});
+  page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r))network.push(r.url());});
   await openOffline(page,fixtureURL,{waitUntil:'domcontentloaded',timeout:90000});
   await pickCampaign(page,scenario);await ungoverned(page);await page.locator('[data-action="new"]').click();
   const intro=page.locator('dialog.campaign-briefing');await intro.waitFor();assert.ok((await intro.locator('h1').textContent()).length>5);
