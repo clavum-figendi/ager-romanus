@@ -1,7 +1,7 @@
 import { economy } from './economy-engine.js';
 import { agree } from './number-words.js';
 import {appointed,appraisal} from './civic-year.js';
-import { dateHeading, dateText, LATIN_MONTHS } from './civil-calendar.js';
+import { civil, dateHeading, dateText, LATIN_MONTHS } from './civil-calendar.js';
 import { latinNames } from './localization.js';
 import { townOf } from './towns.js';
 import { electionForecast, projection } from './society.js';
@@ -25,6 +25,8 @@ export function civilMonths(w, first = w.day - w.day % 360) {
 }
 /** The short name of a month of the calendar, put-in months too. */
 export const civilShort = month => monthShort()[month] ?? 'Int.';
+/** The short name of the month in which a day falls. */
+export const monthOf = (w, day) => civilShort(civil(day, w.startYearBCE, !w.options.constitutionRevision).month);
 const monthShort = () => monthNames().map(m => m.slice(0, /^(Quin|Sext)/.test(m) ? 4 : 3));
 const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 /** The forum parcel of a map, from which a place is reckoned. */

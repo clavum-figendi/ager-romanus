@@ -5060,6 +5060,7 @@ export default {
   "Feasts": "Feste",
   "Feasts & vows": "Feste und Gelübde",
   "Feasts and old rites": "Feste und alte Riten",
+  "Feasts kept at home": "Feste, die man zu Hause feiert",
   "Feasts, vows and temples.": "Feste, Gelübde und Tempel.",
   "Feb": "Feb",
   "February": "Februar",

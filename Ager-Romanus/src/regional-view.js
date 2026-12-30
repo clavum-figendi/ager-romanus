@@ -180,7 +180,6 @@ export class RegionalView extends AtlasView{
   if(world)this.politics(c);
   c.restore();
   if(profile)this.peakNames(c);
-  this.landNames=this.taken.slice(this.towns.boxes.length);
   c.save();c.lineJoin='round';c.strokeStyle='#efe2b4aa';c.lineWidth=2.4;c.stroke(coast);c.strokeStyle='#3d3a26';c.lineWidth=world?.8:1.1;c.stroke(coast);c.restore();
   const rivers=world?[...this.data.rivers.features,...WORLD_RIVERS.map(([,course])=>({geometry:{type:'LineString',coordinates:course}}))]:this.data.rivers.features;
   c.lineCap='round';c.lineJoin='round';
@@ -189,6 +188,7 @@ export class RegionalView extends AtlasView{
    for(const {lines} of this.roads()){c.beginPath();this.paths(c,{type:'MultiLineString',coordinates:lines});c.strokeStyle='#f3e4c0bb';c.lineWidth=4.6;c.stroke();c.strokeStyle='#7a5638';c.lineWidth=1.8;c.setLineDash([7,3]);c.stroke();c.setLineDash([]);}
    this.roadNames(c,'#5a3e26');
   }
+  this.landNames=this.taken.slice(this.towns.boxes.length);
   agePaper(c,this.width,this.height);
  }
  /** The window's measured relief, sampled once for each place. */
@@ -262,7 +262,7 @@ export class RegionalView extends AtlasView{
  // a closed route is drawn red. Only for frontier windows, whose neighbours the atlas does not list.
  neighbourRoutes(c,atlasNames){
   const w=this.world,home=placeForWorld(w);if(!home||!w?.routes)return;
-  const from=this.project(home.lon,home.lat),drawn=new Set(),lakes=this.profile.lakes??[];
+  const from=this.project(home.lon,home.lat),drawn=new Set(),lakes=this.profile.lakes??[],times=[];
   for(const r of w.routes){
    // A neighbour reached by ship is drawn with its sea lane only: the schematic road would run across open water.
    const n=w.neighbors[r.from],at=n&&PLACE_COORDINATES[n.name];if(!at||drawn.has(r.from+r.type)||(r.type==='road'&&w.routes.some(o=>o.from===r.from&&o.type==='sea')))continue;drawn.add(r.from+r.type);
@@ -271,13 +271,12 @@ export class RegionalView extends AtlasView{
    const mx=(from.x+to.x)/2,my=(from.y+to.y)/2,dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy)||1,bow=(sea?.22:river?.08:.05)*len*(r.from%2?1:-1),cx=mx-dy/len*bow,cy=my+dx/len*bow;
    c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(from.x,from.y);
    const key=`${home.id}/${r.from}/${r.type}`,course=river?null:(this.courses2??=new Map()).get(key)??this.courses2.set(key,gridCourse([home.lon,home.lat],at,{land:this.land(),lakes,sea,bounds:this.profile.bounds,relief:measuredRelief(home.id,true)})).get(key);
-   let mid=null;
    const routeKey=r.from+'/'+r.type;
    if(course)this.routesDrawn.set(routeKey,course.map(([lon,lat])=>this.project(lon,lat)));
    else if(sea)this.routesDrawn.set(routeKey,Array.from({length:25},(_,i)=>{
     const f=i/24,k=1-f;return {x:from.x*k*k+cx*2*k*f+to.x*f*f,y:from.y*k*k+cy*2*k*f+to.y*f*f};
    }));
-   if(course){const p=course.map(([lon,lat])=>this.project(lon,lat));mid=p[Math.floor(p.length/2)];for(let i=1;i<p.length-1;i++)c.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);c.lineTo(to.x,to.y);}
+   if(course){const p=this.routesDrawn.get(routeKey);for(let i=1;i<p.length-1;i++)c.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);c.lineTo(to.x,to.y);}
    else if(sea)c.quadraticCurveTo(cx,cy,to.x,to.y);
    else{const gx=at[0]-home.lon,gy=at[1]-home.lat,g=(river?.08:.05)*(r.from%2?1:-1),span=Math.hypot(gx,gy),curve=Array.from({length:9},(_,i)=>{const t=i/8,k=2*t*(1-t)*g;return [home.lon+gx*t+gy*k,home.lat+gy*t-gx*k];});
     const bends=meander(curve,span/(river?16:10),span/(river?30:45)).map(([lon,lat])=>this.project(lon,lat));
@@ -285,9 +284,10 @@ export class RegionalView extends AtlasView{
     for(let i=1;i<bends.length-1;i++)c.quadraticCurveTo(bends[i].x,bends[i].y,(bends[i].x+bends[i+1].x)/2,(bends[i].y+bends[i+1].y)/2);c.lineTo(to.x,to.y);}
    c.strokeStyle=sea?'#e9f0ef99':'#f3e4c0bb';c.lineWidth=sea?2.4:4.4;c.setLineDash(sea?[2,6]:[]);c.stroke();
    c.strokeStyle=closed?'#a3362a':sea?'#2d5866':river?'#3f7486':'#7a5638';c.lineWidth=sea?1.4:1.8;c.setLineDash(sea?[2,6]:river?[10,4]:[7,3]);c.stroke();c.setLineDash([]);
-   const lx=mid?.x??(mx+cx)/2,ly=mid?.y??(my+cy)/2,label=translate(`${closed?'✕ ':''}${r.travelDays} d`);c.font='bold 11px Ager Serif, Palatino, Georgia';const tw=c.measureText(label).width+10;
-   this.routeLabels.push([lx-tw/2,ly-8,lx+tw/2,ly+8]);
-   c.fillStyle=closed?'#a3362a':'#efe4c4';c.strokeStyle='#5d4b2f';c.lineWidth=1;c.beginPath();c.roundRect?.(lx-tw/2,ly-8,tw,16,8);c.fill();c.stroke();c.fillStyle=closed?'#fff6e6':'#3a2a1d';c.textAlign='center';c.textBaseline='middle';c.fillText(label,lx,ly+.5);c.restore();
+   const label=translate(`${closed?'✕ ':''}${r.travelDays} d`);c.font='bold 11px Ager Serif, Palatino, Georgia';const tw=c.measureText(label).width+10;
+   // The travel time stands half way, or as near to it as leaves every name readable.
+   const way=this.routesDrawn.get(routeKey),taken=[...this.landNames??[],...this.towns.boxes,...this.routeLabels],box=({x,y})=>[x-tw/2,y-8,x+tw/2,y+8];
+   const spots=[.5,.42,.58,.34,.66,.26,.74].map(f=>travelPoint(way,f)),spot=spots.find(s=>!taken.some(b=>overlaps(b,box(s))))??spots[0];this.routeLabels.push(box(spot));times.push([label,closed,spot.x,spot.y,tw]);c.restore();
    if(to.x>-40&&to.x<this.width+40&&to.y>-40&&to.y<this.height+40&&!atlasNames.has(n.name)){
     c.save();c.fillStyle='#40503a33';c.beginPath();c.ellipse(to.x,to.y+6,16,7,0,0,Math.PI*2);c.fill();
     if(this.painter)drawMiniature(c,miniature('city1',this.cultureAt(n.name)),to.x,to.y+4,46/62);
@@ -295,6 +295,10 @@ export class RegionalView extends AtlasView{
     c.restore();this.townNames.push(n.name);
    }
   }
+  // Over all the lines, so that no road runs through a figure.
+  c.save();c.font='bold 11px Ager Serif, Palatino, Georgia';c.textAlign='center';c.textBaseline='middle';c.lineWidth=1;
+  for(const [label,closed,x,y,tw] of times){c.fillStyle=closed?'#a3362a':'#efe4c4';c.strokeStyle='#5d4b2f';c.beginPath();c.roundRect?.(x-tw/2,y-8,tw,16,8);c.fill();c.stroke();c.fillStyle=closed?'#fff6e6':'#3a2a1d';c.fillText(label,x,y+.5);}
+  c.restore();
  }
  // Woods on moderate ground, in clusters from a stable, world-anchored noise field.
  woods(c,elevation){

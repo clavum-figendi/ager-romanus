@@ -4816,6 +4816,7 @@ export default {
   "Feasts": "Feriae",
   "Feasts & vows": "Feriae et vota",
   "Feasts and old rites": "Epulae et prisca sacra",
+  "Feasts kept at home": "Feriae domi servatae",
   "Feasts, vows and temples.": "Feriae, vota, templa.",
   "Feb": "Feb",
   "February": "Februarius",

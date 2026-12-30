@@ -3,9 +3,8 @@ import { foresight } from './polity/foresight.js';
 import { untilHarvest } from './polity/fields.js';
 import { harbourOf } from './seaways.js';
 import { ico } from './icons.js';
-import { date } from './polity-ui-kit.js';
 import { tally } from './number-words.js';
-import { escapeHTML as e, number as n } from './view.js';
+import { escapeHTML as e, monthOf, number as n } from './view.js';
 
 const MONTH = 30, YEAR = 360, SHOWN = 13, FED = 75;
 /** Where the grain of the country lies, by who holds it. */
@@ -27,6 +26,6 @@ export function breadHTML(w, hunger) {
   return `<div class="bread">${eaters(w, hunger)}
     <p>${country + dealers + short ? `Last market day the near farms sold ${n(country)} measures and dealers ${n(dealers)}${short ? `; ${n(short)} more were wanted` : ''}. ` : ''}${from ? `Dealers can reach ${e(from.name)} in ${tally(from.days, 'days')}; ${w.price >= 125 ? 'at this price they come' : 'at this price they stay away'}.` : harbourOf(w) ? 'No ship can reach a grain port now.' : 'Everything comes by road, in small lots.'}</p>
     <div class="bread-held"><div class="bread-bar">${Object.keys(HELD).map(k => f.held[k] ? `<i class="${k}" style="flex-grow:${f.held[k]}"></i>` : '').join('')}</div><ul>${Object.entries(HELD).map(([k, name]) => `<li class="${k}"><span>${name}</span><b>${n(f.held[k])}</b></li>`).join('')}</ul></div>
-    <ol class="bread-months" aria-label="The months ahead">${months.map(at => `<li class="${lacks(at) ? 'lacks' : 'has'}${cut(at) ? ' reaped' : ''}"><i>${cut(at) ? ico('sickle', 22) : ''}</i><small>${date(w, at, true).replace(/^\d+ /, '').replace(/^(Quin|Sext|...).*/, '$1')}</small></li>`).join('')}</ol>
+    <ol class="bread-months" aria-label="The months ahead">${months.map(at => `<li class="${lacks(at) ? 'lacks' : 'has'}${cut(at) ? ' reaped' : ''}"><i>${cut(at) ? ico('sickle', 22) : ''}</i><small>${monthOf(w, at)}</small></li>`).join('')}</ol>
     <p class="bread-key"><span class="has"><i></i>Bread for all</span><span class="lacks"><i></i>Too little</span><span>${ico('sickle', 20)}Harvest</span></p></div>`;
 }

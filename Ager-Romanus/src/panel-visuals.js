@@ -4,7 +4,7 @@
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
 import { SIGNS } from './signs.js';
-import { escapeHTML as e, number as n, foodSummary, civilMonths, civilShort, dayLabel, monthNames } from './view.js';
+import { escapeHTML as e, number as n, foodSummary, civilMonths, civilShort, dayLabel, monthNames, monthOf } from './view.js';
 import { advisorNotes } from './advisor-notes.js';
 import { publicStock } from './logistics.js';
 import { HONOURS, dignitas, CHRONICLE, harvestDayOf, deedsFor, deedProgress, honourOf } from './living.js';
@@ -16,7 +16,7 @@ import { calendarDisclosure } from './evidence-ui.js';
 import { moonOf, moonIcon } from './moon.js';
 import { starSigns, campaignYear } from './night-sky.js';
 import { latitudeOf } from './scene-scale.js';
-import { civil, yearLabel } from './civil-calendar.js';
+import { yearLabel } from './civil-calendar.js';
 import { dateLinesOf } from './date-lines.js';
 import { titleMapCrop, placeOf } from './title-map.js';
 import { hinterlandModel } from './hinterland-model.js';
@@ -144,9 +144,10 @@ function skyCard(w) {
    <p class="vnote">The moon’s phase is the real one for this season of ${e(yearLabel((w.startYearBCE ?? 240) - Math.floor(w.day / 360)))}. The star signs are worked out for this town’s latitude, with the stars where the precession of the equinoxes had them then; the farm calendars give rounder dates, taken from Greek and Egyptian observers. See both from the street: <b>Street</b> in the map switch, after dark.</p></figure>`;
 }
 
-/** The day in full: as the town writes it, whose consulship it is at Rome, who is archon at Athens, and the Gregorian date. */
-export function dayCard(w, icon) {
-  const { roman, auc } = almanacDate(w.day, w.startYearBCE ?? 240); return `<div class="valm-now">${ico(icon, 56)}<span><strong>${e(roman)} ${auc} AUC</strong>${dateLinesOf(w).map(line => `<small>${e(line)}</small>`).join('')}</span></div>`;
+/** The day in full: as the town writes it, the Gregorian date, whose consulship it is at Rome and who is archon at Athens. The last two are folded away where the page is about something else. */
+export function dayCard(w, icon, folded = false) {
+  const { roman, auc } = almanacDate(w.day, w.startYearBCE ?? 240), [city, ...lines] = dateLinesOf(w), small = line => `<small>${e(line)}</small>`, head = `<strong data-tip="${e(city)}">${e(roman)} ${auc}\u00a0AUC</strong>${small(lines.pop())}`, more = lines.map(small).join('');
+  return folded && more ? `<details class="valm-now"><summary>${ico(icon, 34)}<span>${head}</span></summary>${more}</details>` : `<div class="valm-now">${ico(icon, 56)}<span>${head}${more}</span></div>`;
 }
 function almanac(w) {
   const seasonal = almanacForWorld(w), now = seasonal.date, evidenced = seasonal.calendar.profile === 'mediterranean-v1';
@@ -154,7 +155,7 @@ function almanac(w) {
   // Feasts fall on their civil dates; the work of the fields follows the sun. Each month of the farmer's year shows the feasts that land in it this year.
   const first = w.day - w.day % 360, feasts = MONTHS.map(() => []);
   for (let d = first; d < first + 360; d++) { const f = feria(w, d); if (f) feasts[Math.floor((d - first) / 30)].push(f[2].replace(/^the /, '')); }
-  const soon = feriaeAhead(w, 30), spans = MONTHS.map((_, i) => [...new Set([0, 29].map(d => civilShort(civil(first + i * 30 + d, w.startYearBCE, !w.options.constitutionRevision).month)))].join('–'));
+  const soon = feriaeAhead(w, 30), spans = MONTHS.map((_, i) => [...new Set([0, 29].map(d => monthOf(w, first + i * 30 + d)))].join('–'));
   const c = now.civil, feast = i => feasts[i].length ? feasts[i].join(', ') : 'No public feast';
   return `${dayCard(w, seasonal.month.icon)}
   <p class="intro">${e(seasonal.month.work)}</p><p class="vfeast">${ico('festival', 18)}In the next 30 days: ${e(soon.length ? soon.map(([day, name]) => `${name.replace(/^the /, '')}, ${dayLabel(w, day)}`).join('; ') : 'no public feast')}.</p>

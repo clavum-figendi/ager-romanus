@@ -4826,6 +4826,7 @@ export default {
   "Feasts": "Γιορτές",
   "Feasts & vows": "Γιορτές και τάματα",
   "Feasts and old rites": "Γιορτές και παλιές τελετές",
+  "Feasts kept at home": "Γιορτές που τηρούνται στο σπίτι",
   "Feasts, vows and temples.": "Γιορτές, τάματα και ναοί.",
   "Feb": "Φεβ",
   "February": "Φεβρουάριος",

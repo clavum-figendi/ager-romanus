@@ -310,8 +310,8 @@ document.body.append(tip);
 let tipFor = null, tipTouch = false, tipTimer = 0, mouseX = -1, mouseY = -1;
 function showTip(el) {
   if (!el?.dataset.tip || document.body.classList.contains('photo')) return;
-  // A finger has no hover to end: the label shows for a moment, without the key it cannot press.
-  clearTimeout(tipTimer); if (tipTouch) tipTimer = setTimeout(hideTip, 1600);
+  // A finger has no hover to end: the label shows for as long as it takes to read, without the key it cannot press.
+  clearTimeout(tipTimer); if (tipTouch) tipTimer = setTimeout(hideTip, Math.max(1600, el.dataset.tip.length * 55));
   const binding = keyBindings[el.dataset.shortcut];
   const shortcut = binding ? keyLabel(binding) : el.dataset.action === 'palette' ? '/' : '';
   const label = tipTouch ? el.dataset.tip.replace(/ · (Ctrl\+Z|drag)$/, '') : el.dataset.tip;
@@ -918,9 +918,9 @@ function festivalCard(title,text,scene,opens) {
   if(settings.feastCards===false || !diary.admit(title,performance.now())) return;
   const card=document.createElement('div'), picture=sceneArtURL(scene);
   card.id='feast-card';card.className='toast';card.dataset.ui='';
-  card.innerHTML=`<button class="feast-open" data-panel="${e(opens)}">${picture?`<img alt="" src="${picture}">`:''}<span><strong>${e(title)}</strong><small>${e(bare(text).text)}</small></span></button><button aria-label="Dismiss festival" class="feast-close">×</button>`;
+  card.innerHTML=`<button class="feast-open" data-panel="${e(opens)}">${picture?`<img alt="" src="${picture}">`:''}<span><strong>${e(title)}</strong><small>${e(bare(text).text)}</small></span></button><button aria-label="Dismiss festival" class="feast-close">${ico('close',22)}</button>`;
   card.addEventListener('click',ev=>{card.remove();if(ev.target.closest('.feast-close'))ev.stopPropagation();});
-  $('#toasts').prepend(card);setTimeout(()=>card.remove(),5000);
+  $('#toasts').prepend(card);setTimeout(()=>card.remove(),3000+45*text.length); // long enough to read
 }
 function showScene(event, plate, scene, opens = 'chronicle') {
   if(plate==='festival-procession' && event.severity!=='urgent' && opens!=='council') {
@@ -1006,7 +1006,7 @@ function drawn(show) {
     console.error(err); const key = String(err?.message ?? err); if (drawingFaults.has(key)) return undefined;
     drawingFaults.add(key); recovery.error('drawing', err);
     const note = $('#fault-note') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fault-note' })); note.setAttribute('role', 'alert'); note.dataset.ui = '';
-    note.innerHTML = '<span><strong>Something here could not be drawn.</strong> The town goes on, and nothing of it is lost.</span><button data-action="download-save">Download the campaign</button><button data-action="fault-close" aria-label="Close this note">×</button>';
+    note.innerHTML = `<span><strong>Something here could not be drawn.</strong> The town goes on, and nothing of it is lost.</span><button data-action="download-save">Download the campaign</button><button data-action="fault-close" aria-label="Close this note">${ico('close', 20)}</button>`;
     return undefined;
   }
 }
@@ -1028,7 +1028,7 @@ function updateBusinessClock() {
   for (const el of $$('[data-business-clock]')) {
     if (el.dataset.businessClock === key) continue;
     const focus = el.contains(document.activeElement) && document.activeElement.dataset.clock;
-    el.innerHTML = clockHTML(dateLabel(world.day), part, !paused, !quiet, 'beside' in el.dataset);
+    el.innerHTML = clockHTML(dayLabel(world, world.day), part, !paused, !quiet, 'beside' in el.dataset);
     el.dataset.businessClock = key;
     if (focus) el.querySelector('[data-clock="' + focus + '"]')?.focus({preventScroll:true});
   }
@@ -3153,7 +3153,7 @@ function toggleWalk(on = !walking()) {
   $('.scales [data-action="walk"]').setAttribute('aria-pressed', String(on)); markScale();
   letGo(); if (!on) updateInspector();
   hideTip(); hideHoverCard(); updateLandmarks(); walkShown = ''; updateWalk();
-  if (on) { renderer.canvas.focus(); notify(`On foot — ${keyLabel(keyBindings.walk)} or Esc returns to the map`, false, 'walk'); }
+  if (on) renderer.canvas.focus();
 }
 // Within doors (interior-plan.js, scene-interior.js): from the street, Enter goes in at the door one stands before and
 // comes out again.

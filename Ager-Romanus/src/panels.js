@@ -10,6 +10,7 @@ import { courseHTML, settlersHTML } from './first-year-ui.js';
 import { signsKey } from './signs-ui.js';
 import { link } from './about.js';
 import { entry, index } from './polity/entries.js';
+import {dayText} from './civil-calendar.js';
 import {escapeHTML as e,number as n,dateLabel as calendarDate,dayLabel,CATEGORY_LABELS,prose,whereabouts} from './view.js';
 import {regionPanel,resourcePanel,stockAudit} from './logistics-ui.js';
 import {getContent} from './content.js';
@@ -90,7 +91,7 @@ function resources(w){
 // The page opens on the latest reports; the rest of the year's stay folded under them.
 const CHRONICLE_FIRST=20;
 function chronicle(w,context){
- const dateLabel=day=>calendarDate(day,w.startYearBCE??240);
+ const dates=day=>calendarDate(day,w.startYearBCE??240).split(' · ').map(e);
  const categories=[...new Set(w.events.map(x=>x.category))].sort();
  const filter=context.logFilter||'all',shown=w.events.filter(x=>filter==='all'||x.category===filter),seen=new Map(),events=[];
  // Each painting illustrates the latest report it belongs to, and is not repeated further down.
@@ -98,7 +99,7 @@ function chronicle(w,context){
  for(const x of shown.map(headline)){const k=x.provenance?null:x.title+'\n'+x.text,prior=k&&seen.get(k);if(prior){prior.ids.push(x.id);prior.repeats++;prior.first=x.day;}else{const y={...x,ids:[x.id],repeats:1,first:x.day};events.push(y);if(k)seen.set(k,y);}}
  // A petition is answered where it lies, and what has a place in the town is shown there.
  const answers=x=>{const d=priority(w,x)==='decision'&&w.decisions.find(d=>d.title===x.title&&d.text===x.text),tile=x.ids.map(id=>context.anchors?.get(id)).find(Number.isInteger);return d?`<button class="text-button" ${petitionWay(w,d.id)}>${petitionsToYou(w).includes(d)?'Answer':'Have your say'}</button>`:tile===undefined?'':`<button class="text-button" data-tile="${tile}">Show on the map</button>`;};
- return `<label class="small">Show <select id="log-filter"><option value="all">All reports</option>${categories.map(k=>`<option value="${e(k)}" ${filter===k?'selected':''}>${e(CATEGORY_LABELS[k]||k)}</option>`).join('')}</select></label>${events.map((x,i)=>`${i===CHRONICLE_FIRST?`<details class="log-older"><summary>Older reports · ${events.length-CHRONICLE_FIRST}</summary>`:''}<article data-reports="${e(x.ids.join(' '))}" class="log-entry ${e(x.severity)}"><time>${ico(CATEGORY_ICONS[x.category]??'chronicle',26)}<span>${e(dateLabel(x.day))}</span><span>${e(CATEGORY_LABELS[x.category]||x.category)}</span></time><div>${painting(x)}${priority(w,x)==='routine'?'':`<span class="notice-label" data-priority="${priority(w,x)}">${priorityLabels[priority(w,x)]}</span>`}<h4>${e(x.title)}${x.repeats>1?` <span class="tag">${x.repeats}× since ${e(dateLabel(x.first))}</span>`:''} ${chronicleDisclosure(x)}</h4><p>${e(prose(x.text))}</p>${answers(x)}</div></article>`).join('')||'<p class="empty">No reports in this category yet.</p>'}${events.length>CHRONICLE_FIRST?'</details>':''}${w.events.length<150?'':'<p class="fine-print">The 150 most recent reports.</p>'}`;
+ return `<label class="small">Show <select id="log-filter"><option value="all">All reports</option>${categories.map(k=>`<option value="${e(k)}" ${filter===k?'selected':''}>${e(CATEGORY_LABELS[k]||k)}</option>`).join('')}</select></label>${events.map((x,i)=>`${i===CHRONICLE_FIRST?`<details class="log-older"><summary>Older reports · ${events.length-CHRONICLE_FIRST}</summary>`:''}<article data-reports="${e(x.ids.join(' '))}" class="log-entry ${e(x.severity)}"><time>${ico(CATEGORY_ICONS[x.category]??'chronicle',26)}<span>${dates(x.day).join('</span><span>')} · ${e(CATEGORY_LABELS[x.category]||x.category)}</span></time><div>${painting(x)}${priority(w,x)==='routine'?'':`<span class="notice-label" data-priority="${priority(w,x)}">${priorityLabels[priority(w,x)]}</span>`}<h4>${e(x.title)}${x.repeats>1?` <span class="tag">${x.repeats}× since ${e(dayText(w,x.first))}</span>`:''} ${chronicleDisclosure(x)}</h4><p>${e(prose(x.text))}</p>${answers(x)}</div></article>`).join('')||'<p class="empty">No reports in this category yet.</p>'}${events.length>CHRONICLE_FIRST?'</details>':''}${w.events.length<150?'':'<p class="fine-print">The 150 most recent reports.</p>'}`;
 }
 function diagnostics(w,c){
  return `<p class="fine-print">Version ${e(w.version)} · seed ${w.seed} · day ${w.day}<br>State hash ${e(c.hash||'')} · pending events ${w.queue.length}<br>Accepted commands ${w.journal.length}. Simulation stays independent of rendering speed.</p>${w.logistics?stockAudit(w):''}<button class="secondary" data-action="step">Advance one day</button>`;

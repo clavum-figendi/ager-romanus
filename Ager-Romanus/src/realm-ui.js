@@ -1,4 +1,4 @@
-import { FERIA_RITES } from './feasts.js';
+import { FERIA_RITES, VOTED, feastOn } from './feasts.js';
 import { tally } from './number-words.js';
 import { lower, upper } from './kernel.js';
 import {alarm} from './signals.js';
@@ -27,7 +27,7 @@ import { HOUSE, nameOf, officeDef, personOf, phaseOf, recordOf, settles, titleIn
 import { askInstead, beside, purposeFor } from './ask-instead.js';
 import { eligible, nextPoll, yourCandidate } from './polity/government.js';
 import { entry } from './polity/entries.js';
-import { person, vowOwed } from './polity-ui-kit.js';
+import { fold, person, vowOwed } from './polity-ui-kit.js';
 import { faceHTML } from './face-picture.js';
 import { feeling, standingWord, tie } from './polity/people.js';
 import { institutionalProfile } from './republican-governance.js';
@@ -267,16 +267,20 @@ function rome(w, r) {
 }
 
 // ── The festal year ───────────────────────────────────────────────────────
-/** What is done on each feast of the town's calendar, from the writers who describe it. */
 /** Who sees to the rites, and when the town last gave games. */
 function rites(w) {
   const { office, last } = feasts(w);
   return `<p class="rl-note">${office.person ? `${person(w, office.person)}, ${esc(lower(office.office))}, sees to the rites.` : 'Nobody has charge of the rites.'}${last ? ` ${esc(last.name)} ${last.play ? 'was' : 'were last'} given on ${dayLabel(w, last.day)}.` : ''} <button type="button" class="pl-link" data-panel="stage">Forum &amp; games</button></p>`;
 }
-/** The feasts to come, in order: whether each is kept at public cost, and who pays and presides where it is not the sacred budget and the priest. */
+/** The feasts to come, in order: those at public cost, with who pays and presides where it is not the sacred budget and the priest, and under them what is kept at home. */
 function feastsAhead(w, level = 0) {
-  const list = w.constitution ? feasts(w).ahead.map(x => ({ ...x, kept: !!x.payer })) : feriaeAhead(w).map(([day, name, lv]) => ({ day, name: name.replace(/^the /, 'The '), kept: lv <= level }));
-  return list.length ? `<ol class="rl-feasts">${list.map(x => `<li class="${x.kept ? 'kept' : w.constitution ? 'home' : 'lapsed'}" data-tip="${esc(FERIA_RITES[x.name.replace(/^The /, 'the ')] ?? '')}"><time>${esc(dayLabel(w, x.day))}</time><span>${esc(x.name)}${x.payer && x.payer !== SACRED ? `<small>${esc(x.scale)}. Paid by ${esc(x.payer.replace(/^The /, 'the '))}${x.president ? `. ${esc(nameOf(w, x.president))} presides` : ''}.</small>` : ''}</span><small>${!x.kept ? w.constitution ? 'at home' : 'not kept' : x.day === w.day ? 'today' : `in ${tally(x.day - w.day, 'days')}`}</small></li>`).join('')}</ol>` : '';
+  if (!w.constitution) return feastList(w, feriaeAhead(w).map(([day, name, lv]) => ({ day, name: name.replace(/^the /, 'The '), lapsed: lv > level })));
+  const quiet = Array.from({ length: 360 }, (_, i) => feastOn(w, w.day + i)).filter(f => f && !VOTED.has(f.name)).map(f => ({ day: f.day, name: f.title }));
+  const { paid = [], home = [] } = Object.groupBy([...feasts(w).ahead, ...quiet].sort((a, b) => a.day - b.day), x => x.payer ? 'paid' : 'home');
+  return feastList(w, paid) + (home.length ? fold('Feasts kept at home', feastList(w, home), '', home[0].day === w.day) : '');
+}
+function feastList(w, list) {
+  return list.length ? `<ol class="rl-feasts">${list.map(x => `<li class="${x.lapsed ? 'lapsed' : ''}" data-tip="${esc(FERIA_RITES[x.name.replace(/^The /, 'the ')] ?? '')}"><time>${esc(dayLabel(w, x.day))}</time><span>${esc(x.name)}${x.payer && x.payer !== SACRED ? `<small>${esc(x.scale)}. Paid by ${esc(x.payer.replace(/^The /, 'the '))}${x.president ? `. ${esc(nameOf(w, x.president))} presides` : ''}.</small>` : ''}</span><small>${x.lapsed ? 'not kept' : x.day === w.day ? 'today' : `in ${tally(x.day - w.day, 'days')}`}</small></li>`).join('')}</ol>` : '';
 }
 function sacra(w, r) {
   const level = SACRA.indexOf(r.sacra), open = SACRA_DAYS - (w.day - termStart(w)), c = civil(w.day, w.startYearBCE);
