@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
+import { firstCaller } from './helpers/welcome.mjs';
 
 const file = pathToFileURL(resolve(process.env.OFFLINE_CANDIDATE || 'dist/Ager Romanus.html')).href;
 const PAGES = ['day', 'position', 'desk', 'government', 'stage', 'posts', 'feasts', 'quarter', 'signals', 'realm:gods', 'realm:arms', 'realm:rome', 'realm:house', 'realm:trade', 'realm:peoples', 'faces', 'groups', 'charges', 'familia', 'people', 'society', 'estate', 'weather', 'almanac', 'tenants', 'land', 'region', 'business', 'fair', 'journeys', 'books', 'country', 'resources', 'annals', 'chronicle', 'timeline', 'howto', 'water', 'goals', 'credits', 'advanced'];
@@ -100,7 +101,7 @@ try {
   await page.evaluate(() => window.__AGER__.open('day'));
   assert.equal(await page.locator('#modal-title').textContent(), 'Der Tag');
   // Whoever stands before you says whole sentences in the player’s language, not a word of it here and there.
-  await page.keyboard.press('Escape');
+  await firstCaller(page);
   await page.locator('#knock:not([hidden]), #matter-marks [data-matter]:not([hidden])').first().evaluate(b => b.click());
   await page.waitForFunction(() => ['tell', 'choose'].includes(window.__AGER_CORAM__?.stage));
   const told = await page.locator('.coram-beat').innerText();

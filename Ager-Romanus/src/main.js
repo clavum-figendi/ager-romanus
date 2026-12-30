@@ -2218,7 +2218,8 @@ function closeAnswer() {
   $('#answer-card')?.remove(); matters.check();
   if (matters.talking) return;
   if (visit.at) { const c = world.desk.cases.find(x => x.id === visit.at); if (!c || c.state === 'settled') visit.leave(); else visit.show(); }
-  else if (panel) $('#modal').focus({ preventScroll: true });
+  // On foot the days go on where they were stopped, also for whoever plays with the keys.
+  else (panel ? $('#modal') : $('#rounds [data-clock="next"]') ?? $('#rounds button'))?.focus({ preventScroll: true });
 }
 const visit = createVisit({
   world: () => world, paint: el => { paintPeople(el); updateBusinessClock(); },

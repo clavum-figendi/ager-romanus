@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { firstCaller, pickCampaign } from './helpers/welcome.mjs';
+import { firstCaller, pickCampaign, waitFor } from './helpers/welcome.mjs';
 
 const browser = await chromium.launch();
 try {
@@ -76,7 +76,7 @@ try {
     for (const control of ['toggle', 'toggle', 'next']) {
       const selector = '#rounds [data-clock="' + control + '"]';
       await click(selector);
-      if (control === 'next') await page.waitForFunction(d => __AGER__.snapshot().day > d, day);
+      if (control === 'next') { await page.waitForFunction(d => __AGER__.snapshot().day > d, day); const told = page.locator('#answer-card [data-action="answer-close"]'); await page.waitForTimeout(300); if (await told.count()) await told.click(); } // how the vote went
       await page.waitForFunction(s => document.activeElement.matches(s), selector);
       assert.deepEqual(await position(), voter, 'the clock leaves the player at the last stop');
     }
@@ -95,7 +95,7 @@ try {
     await click('dialog.hearing [data-leave]');
     await click('#rounds [data-round="close"]');
     await page.keyboard.press('Escape');
-    await page.evaluate(() => __AGER__.open('desk'));
+    await waitFor(page, null, 120, 'go');
     const inspection = await page.evaluate(() => {
       const order = [...document.querySelectorAll('#modal-body [data-order]:not([aria-disabled])')]
         .find(b => JSON.parse(b.dataset.order).way === 'go');

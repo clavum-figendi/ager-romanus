@@ -24,7 +24,7 @@ const glance = page => page.evaluate(() => {
 async function play(page, name) {
   const titles = [], pressed = []; let before = '', still = 0;
   while (!await page.locator('dialog.levels.ending').count()) {
-    const now = await glance(page), same = JSON.stringify(now); still = same === before ? still + 1 : 0; before = same;
+    const now = await glance(page), same = JSON.stringify([now, await page.evaluate(() => __AGER__.snapshot()?.day)]); still = same === before ? still + 1 : 0; before = same;
     if (process.env.TRACE && !still) console.log(name, same); assert.ok(still < 120, `${name}: stuck at ${same}; pressed: ${pressed.slice(-4).join(' · ')}`);
     if (now?.title && titles.at(-1) !== now.title) { titles.push(now.title); await page.screenshot({ path: `artifacts/first-days-${name}-${titles.length}.png` }); }
     // One press for each thing said. If nothing comes of it within some seconds, he presses again.
@@ -60,7 +60,7 @@ try {
   }
   if (!only || only === 'newcomer') {
     const page = await open('newcomer', { width: 1280, height: 800 }); await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false })); await page.reload(); await page.waitForFunction(() => !document.querySelector('#boot') && !!window.__AGER__, null, { timeout: 120000 });
-    await pickCampaign(page, 'aquileia-181'); await page.locator('[data-action="new"]').click(); const ask = page.locator('dialog.levels'); await ask.waitFor(); assert.match(await ask.locator('[data-level="none"]').innerText(), /^Go to Aquileia, 181 BCE at once$/);
+    await pickCampaign(page, 'aquileia-181'); await page.locator('[data-action="new"]').click(); const ask = page.locator('dialog.levels'); await ask.waitFor(); assert.match(await ask.locator('[data-level="none"]').innerText(), /^Go to Aquileia at once$/);
     await ask.locator('[data-level="none"]').click(); await page.locator('dialog.campaign-briefing .cta').click(); await page.waitForFunction(() => document.querySelector('#welcome').hidden, null, { timeout: 60000 }); await page.waitForTimeout(1500);
     assert.equal((await stored(page, 'settings')).hints, 'short'); assert.deepEqual(await page.evaluate(() => [__AGER__.snapshot().day, __AGER__.snapshot().desk.cases.length]), [0, 0], 'nobody at the door'); assert.equal(await glance(page), null, 'nothing is lit'); await page.close();
   }
