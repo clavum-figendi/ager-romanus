@@ -180,7 +180,8 @@ test('the first days are told in every language, press by press', async () => {
   const w = firstDaysWorld(), texts = new Set(), now = { speaker: { name: 'Sosia' }, walks: true, tab: () => 'The desk', page: () => 'The desk', rail: () => 'The desk', hub: () => '' };
   const hear = x => { for (const s of STATIONS) { texts.add(s.title).add(s.wish); for (const paused of [true, false]) for (const tap of tapsOf(x, s, { ...now, paused })) for (const words of [tap.press, tap.why]) if (words) texts.add(words); } for (const c of openCases(x)) { const v = view(x, c); for (const words of [v.title, v.text, v.fallback, v.source, ...v.options.flatMap(o => [o.label, o.text])]) if (words) texts.add(words); } };
   hear(w); for (let day = 0; day < 3; day++) { advance(w, 1); hear(w); }
-  assert.ok(texts.size > 50, `${texts.size}`); for (const code of Object.keys(languages)) if (code !== 'en') assert.deepEqual(await leftIn(code, texts), [], code);
+  // Titles too, which have no small word that would give them away: nothing comes out as it went in.
+  assert.ok(texts.size > 50, `${texts.size}`); for (const code of OTHERS) { const say = translator(code, (await languages[code][1]()).default); assert.deepEqual(await leftIn(code, texts), [], code); assert.deepEqual([...texts].filter(text => say(text) === text), [], code); }
 });
 
 test('whoever comes about what became of an old matter is understood, man or woman, however it falls out', async () => {
