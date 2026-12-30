@@ -1,5 +1,10 @@
 # Ager Romanus · Changelog
 
+## 6.5.3 · Room for “Optionen”
+
+* The bar at the foot of a phone gives a long word the room it needs. In German, French, Latin and Greek the last one had lost a letter at the edge.
+* Its words change at once with the language, and no longer only when the next campaign begins.
+
 ## 6.5.2 · Sentences that hold together
 
 **In the six other languages**
