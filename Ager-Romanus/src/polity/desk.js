@@ -20,7 +20,7 @@ import { vouches } from '../citations.js';
 import { REALM_PETITIONS } from '../realm.js';
 import { because } from './reasons.js';
 import { hearing, persuaded, reckoned, record, sentTo, wordTaken } from './answers.js';
-import { answered, note, stale, tell, words } from './tales.js';
+import { answered, note, opening, stale, tell, words } from './tales.js';
 import { CALLERS } from './callers.js';
 import { PETITION_SIGHTS, SIGHTS } from './sights.js';
 import { callToArms, partSource } from './raids.js';
@@ -91,7 +91,7 @@ const firmness = (kind, source) => { const p = REALM_PETITIONS[kind]; return p &
 const placeName = (w, c) => { const place = stepOf(c).place ?? matter(c).place; return typeof place === 'function' ? place(w, c) : place; };
 export function view(w, c) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: hall(w), source: source || null, sure: firmness(d.kind, source), fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
-  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: placeName(w, c), where: m.where?.(w, c), source: partSource(c) ?? (typeof m.source === 'function' ? m.source(w, c) : m.source), fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(x => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN.has(`${c.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
+  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: opening(w, c, s.text), place: placeName(w, c), where: m.where?.(w, c), source: partSource(c) ?? (typeof m.source === 'function' ? m.source(w, c) : m.source), fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(x => paid(m.tale || m.afterwards || Array.isArray(s.options) && !KNOWN.has(`${c.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
 }
 /** An answer that takes no part of the day by itself. */
 const light = (w, c, id) => c && c.kind !== 'petition' && optionsOf(w, c).some(o => o.id === id && o.light);

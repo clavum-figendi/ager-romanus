@@ -7,11 +7,12 @@ import {miniature,drawMiniature} from './map-studio.js';
 import {localCulture,lookFor} from './place-look.js';
 import {AtlasView} from './atlas-view.js';
 import {ATLAS_GEOGRAPHY,ATLAS_CREDITS,placeForWorld} from './atlas-data.js';
-import {REGIONAL_BOUNDS,terrainElevation,regionalRoads} from './regional-geography.js';
+import {REGIONAL_BOUNDS,terrainElevation} from './regional-geography.js';
+import {ROADS,roadNear,roadLines,romanRoads} from './roman-roads.js';
 import {meander,roughRing} from './landscape-edges.js';
 import {refineCoastRing,regionalCargoObservation,regionalProject,terrainColor,settlementLayout} from './regional-rendering.js';
 import {buildingPreview} from './building-previews.js';
-import {FRONTIER_REGIONS,CONSULAR_ROADS} from './frontier-region.js';
+import {FRONTIER_REGIONS} from './frontier-region.js';
 import {noise} from './scene-model.js';
 import {strategicMarkers} from './settlement-world.js';
 import {stateOf} from './peers.js';
@@ -165,7 +166,7 @@ export class RegionalView extends AtlasView{
  zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.camera.zoom=Math.max(.65,Math.min(8,this.camera.zoom*factor));this.hold();this.invalidate();}
  getViewContext(){
   return {level:this.level,camera:{...this.camera},bounds:[...this.data.bounds],placeId:this.selected,
-   provenance:{credits:this.credits,sourceDocuments:['docs/licenses/regional-geography.txt','docs/licenses/geography.txt','docs/licenses/0ad-art.txt'],terrain:'assets/geography/terrain-intake.json',roads:regionalRoads((this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360)).map(r=>({id:r.id,label:r.label,basis:r.periodBasis,source:r.periodSource})),settlements:'Cartographic building miniatures at Pleiades representative coordinates.',cargo:regionalCargoObservation(this.world)}};
+   provenance:{credits:this.credits,sourceDocuments:['docs/licenses/regional-geography.txt','docs/licenses/geography.txt','docs/licenses/0ad-art.txt'],terrain:'assets/geography/terrain-intake.json',roads:this.roads().map(r=>({id:r.id,label:r.name,surveyed:r.surveyed,evidence:ROADS[r.id][2]})),settlements:'Cartographic building miniatures at Pleiades representative coordinates.',cargo:regionalCargoObservation(this.world)}};
  }
  // Sampling is performed once, independent of pan, zoom, DPR and viewport size.
  buildTerrain(){
@@ -205,14 +206,8 @@ export class RegionalView extends AtlasView{
   c.lineCap='round';c.lineJoin='round';
   for(const f of rivers){c.beginPath();this.paths(c,f.geometry);c.strokeStyle='#e6dfb98f';c.lineWidth=world?2.6:5;c.stroke();c.strokeStyle='#3f7486';c.lineWidth=world?1.1:2.2;c.stroke();}
   if(!world){
-   const year=(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360);
-   for(const road of regionalRoads(year)){c.beginPath();this.paths(c,{type:'MultiLineString',coordinates:road.lines});c.strokeStyle='#f3e4c0bb';c.lineWidth=4.4;c.stroke();c.strokeStyle='#7a5638';c.lineWidth=1.7;c.setLineDash([7,3]);c.stroke();c.setLineDash([]);}
-   for(const [name,built,course] of CONSULAR_ROADS[placeForWorld(this.world)?.id]??[]){
-    if(year>built)continue;
-    const pts=course.map(([lon,lat])=>this.project(lon,lat));c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));
-    c.strokeStyle='#f3e4c0cc';c.lineWidth=5.2;c.stroke();c.strokeStyle='#7a5638';c.lineWidth=2;c.setLineDash([9,3]);c.stroke();c.setLineDash([]);
-    this.roadName(c,`${name} · ${built}`,pts,{color:'#5a3e26',alpha:.9});
-   }
+   for(const {lines} of this.roads()){c.beginPath();this.paths(c,{type:'MultiLineString',coordinates:lines});c.strokeStyle='#f3e4c0bb';c.lineWidth=4.6;c.stroke();c.strokeStyle='#7a5638';c.lineWidth=1.8;c.setLineDash([7,3]);c.stroke();c.setLineDash([]);}
+   this.roadNames(c,'#5a3e26');
   }
   agePaper(c,this.width,this.height);
  }
@@ -231,12 +226,11 @@ export class RegionalView extends AtlasView{
  }
  // The painted sheet: the shader lays land, water, wood and field; names, frontiers and roads go over it in ink.
  paintedLandscape(c){
-  const world=this.level==='world',profile=!world&&this.profile,home=placeForWorld(this.world),year=(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360),{bounds}=this.data,anchor=[(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2];
+  const world=this.level==='world',profile=!world&&this.profile,home=placeForWorld(this.world),{bounds}=this.data,anchor=[(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2];
   this.raised=null;const sheet=this.reliefSheet(),origin=this.flat(...anchor),step=this.flat(anchor[0]+1,anchor[1]+1),perDeg={x:step.x-origin.x,y:origin.y-step.y},season=Math.floor((((this.world?.day??0)%360)+360)%360/90),look=lookFor(world?null:this.world?.geography);
   // Hills stand up from the sheet by a few times their true height, the more the closer one looks.
   const lift=(world?8.5:22)*Math.min(3,Math.sqrt(perDeg.y/(world?46:760))),blend=(a,b)=>a.map((v,i)=>v*b[i]);
   const river=(m,line,width)=>{m.beginPath();this.paths(m,line);for(const [grow,ink] of [[2.1,'#003c00'],[1.25,'#00a000'],[.72,'#00ff00']]){m.strokeStyle=ink;m.lineWidth=width*grow;m.stroke();}};
-  const roads=world?[]:[...regionalRoads(year).map(r=>r.lines),...(CONSULAR_ROADS[home?.id]??[]).filter(([,built])=>year<=built).map(([,,course])=>[course])];
   this.painter.paint(c,{width:this.width,height:this.height,dpr:this.dpr,sheet,origin,anchor,perDeg,lift,world,season,look:{low:blend([.485,.545,.300],look.land),dry:blend([.640,.600,.375],look.land),rock:look.rock.map(v=>v*.82),sea:look.sea.map(v=>.75+.25*v)},draw:m=>{
    m.lineCap=m.lineJoin='round';m.beginPath();for(const f of LAND)this.paths(m,f.geometry);m.fillStyle='#a00000';m.fill('evenodd');
    m.globalCompositeOperation='lighter';
@@ -255,7 +249,7 @@ export class RegionalView extends AtlasView{
    const rivers=world?[...this.data.rivers.features,...WORLD_RIVERS.map(([,course])=>({geometry:{type:'LineString',coordinates:meander(course,.12,.03)}}))]:this.data.rivers.features;
    for(const f of rivers)river(m,f.geometry,(world?1.7:4.2)*zoom);
    // A road is laid on the land only, and passes over streams on its bridges.
-   for(const lines of roads){m.beginPath();this.paths(m,{type:'MultiLineString',coordinates:lines});m.globalCompositeOperation='multiply';m.strokeStyle='#ff00ff';m.lineWidth=3.2*zoom;m.stroke();m.globalCompositeOperation='lighten';m.strokeStyle='#ff0000';m.lineWidth=2.6*zoom;m.stroke();}
+   if(!world)for(const {lines} of this.roads()){m.beginPath();this.paths(m,{type:'MultiLineString',coordinates:lines});m.globalCompositeOperation='multiply';m.strokeStyle='#ff00ff';m.lineWidth=3.2*zoom;m.stroke();m.globalCompositeOperation='lighten';m.strokeStyle='#ff0000';m.lineWidth=2.6*zoom;m.stroke();}
    m.globalCompositeOperation='source-over';
   }});
   this.raised={at:sheet.at,lift};
@@ -264,9 +258,9 @@ export class RegionalView extends AtlasView{
   if(!world)for(const m of MARSHES){const b=m.ring.map(([lon,lat])=>this.flat(lon,lat)),x0=Math.min(...b.map(p=>p.x)),x1=Math.max(...b.map(p=>p.x));if(x1-x0>60)mapName(c,m.name,(x0+x1)/2,b.reduce((n,p)=>n+p.y/b.length,0),{size:11,spacing:1,color:'#1f3a30',alpha:.9});}
   if(profile){
    for(const [name,lon,lat,rx] of profile.lakes??[]){const p=this.project(lon,lat),span=Math.abs(this.flat(lon+rx,lat).x-this.flat(lon,lat).x);if(span>40)this.name(c,name,p.x,p.y,{size:Math.min(18,8+span/14),spacing:2,color:'#eef3ea',halo:'#2f5a63',alpha:.9},[[0,0]],true);}
-   for(const [name,built,course] of CONSULAR_ROADS[home?.id]??[]){if(year>built)continue;this.roadName(c,`${name} · ${built}`,course.map(([lon,lat])=>this.project(lon,lat)),{color:'#4a3220',alpha:.95});}
    this.peakNames(c);
   }
+  if(!world)this.roadNames(c,'#4a3220');
   this.landNames=this.taken.slice(this.towns.boxes.length);
  }
  // Waters of c. 200 BCE on today's land: the sea over the later Tiber delta, lagoons and marshes.
@@ -370,7 +364,7 @@ export class RegionalView extends AtlasView{
  // Writes a name at the first free spot around its anchor (on it, below, above, right, left) and claims the spot; a name
  // with nowhere to go is left out unless it must be written.
  name(c,text,x,y,options,shifts=[[0,0],[0,1],[0,-1],[1,0],[-1,0]],always=false){
-  c.save();c.font=`italic ${options.size}px Ager Serif, Palatino, Georgia, "Times New Roman", serif`;const half=(c.measureText(translate(text)).width+options.spacing*text.length)/2+4,tall=options.size*.7;c.restore();
+  c.save();c.font=`italic ${options.size}px Ager Serif, Palatino, Georgia, "Times New Roman", serif`;const long=(c.measureText(translate(text)).width+options.spacing*text.length)/2+4,high=options.size*.7,[cos,sin]=[Math.abs(Math.cos(options.angle??0)),Math.abs(Math.sin(options.angle??0))],half=long*cos+high*sin,tall=long*sin+high*cos;c.restore();
   const spots=shifts.map(([sx,sy])=>[x+sx*(half+12),y+sy*tall*2.2]),box=([px,py])=>[px-half,py-tall,px+half,py+tall];
   const spot=spots.find(s=>!this.taken.some(b=>overlaps(b,box(s))))??(always?spots[0]:null);if(!spot)return;
   this.taken.push(box(spot));mapName(c,text,...spot,options);
@@ -398,6 +392,26 @@ export class RegionalView extends AtlasView{
    c.strokeStyle='#4a443088';c.lineWidth=.8;for(let i=1;i<6;i++){const t=i/6;c.beginPath();c.moveTo(p.x+k*.06,p.y-k*1.15*(1-t*.2));c.lineTo(p.x+k*(.2+t*.9),p.y-k*.1*(1-t));c.stroke();}
   }
  }
+ /** The named roads of the sheet's year that cross it. */
+ roads(){
+  const year=(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360),[w,s,e,n]=this.data.bounds;
+  return romanRoads(year).filter(r=>r.lines.some(line=>line.some(([lon,lat],i)=>{const [u,v]=line[i-1]??[lon,lat];return Math.max(lon,u)>=w&&Math.min(lon,u)<=e&&Math.max(lat,v)>=s&&Math.min(lat,v)<=n;})));
+ }
+ /** Writes a name along the longest straight of each road that shows, where the sheet has room, and keeps the lines for the pointer (roadAt). */
+ roadNames(c,color){
+  this.roadsDrawn=this.roads().map(road=>({road,runs:road.lines.map(line=>line.map(([lon,lat])=>{const p=this.project(lon,lat);return [p.x,p.y];}))}));
+  const seen=(x,y)=>x>60&&x<this.width-60&&y>90&&y<this.height-60,named=new Map();
+  for(const {road,runs} of this.roadsDrawn)for(const run of runs)for(let i=0;i<run.length-1;i++){
+   // A surveyed line is many short steps: take the chord of about a name's length.
+   let j=i+1;while(j<run.length-1&&Math.hypot(run[j][0]-run[i][0],run[j][1]-run[i][1])<110)j++;
+   const [[ax,ay],[bx,by]]=[run[i],run[j]],long=Math.min(260,Math.hypot(bx-ax,by-ay)),x=(ax+bx)/2,y=(ay+by)/2;
+   if(long<74||!seen(x,y)||long<=(named.get(road.name)?.long??0))continue;
+   const angle=Math.atan2(by-ay,bx-ax);named.set(road.name,{long,x,y,angle:Math.abs(angle)>Math.PI/2?angle+Math.PI:angle});
+  }
+  for(const [text,{x,y,angle}] of [...named].sort((a,b)=>b[1].long-a[1].long))this.name(c,text,x+Math.sin(angle)*10,y-Math.cos(angle)*10,{size:12,spacing:1.2,angle,color,alpha:.95},[[0,0]]);
+ }
+ /** What is known of the named road under a point of the canvas, a line each, or null. */
+ roadAt(x,y,reach=9){const road=this.level==='region'&&!this.hit({x,y})?roadNear(this.roadsDrawn??[],x,y,reach):null;return road&&roadLines(road);}
  // Their names, written over land and sea alike; a peak that carries a town leaves the name to the town.
  peakNames(c){
   for(const [name,lon,lat] of this.profile.peaks){const p=this.project(lon,lat);if(!this.towns.at.has(name))this.name(c,name,p.x,p.y+14,{size:12,spacing:1,color:'#433b26',alpha:.9});}

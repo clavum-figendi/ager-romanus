@@ -114,7 +114,7 @@ export function completePolity(w) {
   for (const s of g.stakes) s.share ??= false; for (const s of g.estate.shops) s.tile ??= null; for (const x of g.contracts) { x.offer ??= null; x.job ??= null; }
   if (w.desk) { w.desk.rules ??= []; w.desk.cases = w.desk.cases.filter(c => c.kind === 'petition' || matterOf(c.kind)); }
   if (w.familia) { w.familia.deputy ??= null; for (const m of w.familia.members) m.willed ??= false; }
-  // Before 6.1 a promise outlived whoever had given it.
+  // Before 6.3 a promise outlived whoever had given it.
   for (const o of w.obligations ?? []) if (o.settled === null && [o.debtor, o.creditor].some(id => /^[phr]\d+$/.test(id) && !personOf(w, id))) o.settled = w.day;
 }
 export function beginPolity(w, options, base) {
@@ -132,7 +132,7 @@ export function beginPolity(w, options, base) {
   const mine = w.society.groups.find(g => g.id === `g${before}`), share = Math.floor((landed.wealth + mine.wealth) / PURSE_SHARE); landed.wealth += mine.wealth - share; mine.wealth = share; player(w).group = mine.id; mine.tenure = 'owner';
   // One of the estates of the landed is yours, with its crop.
   const farm = w.society.tenures.find(t => t.owner === landed.id && !t.tenant); if (farm) farm.owner = mine.id; publishSociety(w);
-  if (['command-post', 'provincial-city'].includes(rec.status)) nameFarms(w);
+  nameFarms(w);
   seedPeople(w); seedCountry(w); seedOffices(w); seedFamilia(w); seedMerchants(w);
   if (affairs(w).spend.decide.length) openingDecrees(w);
   if (rec.player.office) w.constitution.auditDue = holdersOf(w, rec.player.office).find(h => h.holder === you(w))?.until ?? null; if (w.constitution.auditDue) w.constitution.auditDue -= 6;

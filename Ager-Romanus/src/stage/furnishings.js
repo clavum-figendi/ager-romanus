@@ -116,6 +116,12 @@ export const album = b => { for (const x of [-1.1, 1.1]) b.box(x, 0, 0, .1, 2.2,
  * The front of a stage that was put up for the days of a play and taken down again: painted boards, three doors, thin
  * columns; an altar before the middle door (Plautus, Curculio 71; the wall paintings of such fronts are a little later).
  */
+/** What the mimes played before: no painted house, only a curtain on two posts and a rope (Festus 458 L; Cicero, On the Consular Provinces 14). */
+export const siparium = (up, hues) => b => {
+  const z = -4.1, tall = 3.1, wide = 7.2;
+  for (const e of [-1, 0, 1]) { b.box(e * wide / 2, up, z, .13, tall + .25, .13, 'wood', 'oak'); b.box(e * wide / 2, up, z, .5, .1, .5, 'wood', 'deep'); }
+  b.box(0, up + tall, z, wide + .5, .1, .1, 'wood', 'deep', { grain: 1, under: true }); for (const e of [-1, 1]) hanging(b, e < 0 ? -wide / 2 + .1 : .12, up + tall - .02, z + .1, wide / 2 - .22, tall - .12, hues);
+};
 export const front = (up, hues) => b => {
   const z = -4.35, q = { grain: 1 }; b.within(-4.3, up, z + .05, 0, w => w.wall(8.6, 3.7, { paint: 'ochre', dado: 'red', foot: .75, gaps: [[1, .02, 1.05, 2.3, 'plank'], [3.65, .02, 1.3, 2.65, 'door'], [6.55, .02, 1.05, 2.3, 'plank']] })); b.box(0, 0, z - .15, 8.6, up + 3.7, .12, 'wood', 'oak');
   for (const [x, w] of [[-2.05, .8], [2.05, .8]]) { b.box(x, up + .85, z + .07, w, 2.1, .03, 'plaster', 'oxblood'); b.box(x, up + .95, z + .09, w - .2, 1.9, .02, 'plaster', 'blue'); b.turned(x, up + 1, z + .12, [[.05, 0], [.1, .08], [.05, .2], [.16, .5], [.14, .75], [.08, .8]], 'clay', 'ochre', 9); }

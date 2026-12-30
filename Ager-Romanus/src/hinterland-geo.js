@@ -7,7 +7,8 @@ import {measuredRelief} from './colony-relief.js';
 // The grid and the allotments are illustrative: they show how the ager was organised, not the
 // surveyed limits of any recorded estate.
 import { placeForWorld } from './atlas-data.js';
-import { REGIONAL_BOUNDS, terrainElevation, regionalRoads } from './regional-geography.js';
+import { REGIONAL_BOUNDS, terrainElevation } from './regional-geography.js';
+import { romanRoads } from './roman-roads.js';
 import { FRONTIER_REGIONS } from './frontier-region.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 import { profileElevation } from './cartography.js';
@@ -101,8 +102,8 @@ function* placePlots(w) {
   const place = placeForWorld(w);
   if (!place || w.options?.scenario === 'generated-colony' || !Number.isFinite(place.lon)) return null;
   const year=(w.startYearBCE??240)-Math.floor((w.day??0)/360);
-  const corridors=regionalRoads(year);
-  const key=JSON.stringify([place.id,w.options.scenario,w.estates?.length??20,corridors.map(r=>r.name),w.neighbors?.map(n=>n.name)]);
+  const corridors=romanRoads(year);
+  const key=JSON.stringify([place.id,w.options.scenario,w.estates?.length??20,corridors.map(r=>[r.id,r.lines.length]),w.neighbors?.map(n=>n.name)]);
   if (cache.has(key)) return cache.get(key);
   if(cache.size>=64)cache.delete(cache.keys().next().value);
   const cos = Math.cos(place.lat * Math.PI / 180), latSpan = RURAL_HEIGHT * METRES_PER_PX / 111320, lonSpan = RURAL_WIDTH * METRES_PER_PX / (111320 * cos);
@@ -194,8 +195,8 @@ function* placePlots(w) {
       for (let k = i ? 1 : 0; k <= steps; k++) { const t = i ? k / steps : 0, p = i ? [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t] : line[0], [lon, lat] = unproject(...p);
         if (onLand(lon, lat)) run.push(p); else { if (run.length > 1) runs.push(run); run = []; } } }
     if (run.length > 1) runs.push(run); return runs; };
-  // Roads: surveyed Roman roads where the Latium data has them, otherwise tracks towards the neighbours.
-  const roads = latium ? corridors.flatMap(r => r.lines).map(line => line.map(([lon, lat]) => project(lon, lat))).flatMap(segments).flatMap(landRuns) : [];
+  // The named Roman roads that cross the window (roman-roads.js), and tracks towards the neighbours.
+  const named = corridors.map(road => ({ road, runs: road.lines.map(line => line.map(([lon, lat]) => project(lon, lat))).flatMap(segments).flatMap(landRuns) })).filter(r => r.runs.length), roads = named.flatMap(r => r.runs);
   const tracks = (w.neighbors ?? []).map(n => PLACE_COORDINATES[n.name]).filter(Boolean).map(([lon, lat]) => {
     const [x, y] = project(lon, lat), a = Math.atan2(y - town.y, x - town.x), r = Math.hypot(RURAL_WIDTH, RURAL_HEIGHT);
     return [[town.x, town.y], [town.x + Math.cos(a) * r * .25 + Math.sin(a) * 24, town.y + Math.sin(a) * r * .25 - Math.cos(a) * 24], [town.x + Math.cos(a) * r, town.y + Math.sin(a) * r]];
@@ -204,7 +205,7 @@ function* placePlots(w) {
   const sanctuary = [1.5, 2.2, 3].flatMap(r => Array.from({ length: 12 }, (_, k) => ({ x: town.x + Math.cos(k * Math.PI / 6 + .3) * r * cell, y: town.y + Math.sin(k * Math.PI / 6 + .3) * r * cell }))).find(p => ok(p.x, p.y) && !cells.some(c => Math.hypot(c.x - p.x, c.y - p.y) < cell * .6)) ?? { x: town.x, y: town.y + cell * 1.2 };
   // The compass bearing from the town towards each neighbour, for anything that comes or goes by that road.
   const bearings = (w.neighbors ?? []).map((n, i) => { const at = PLACE_COORDINATES[n.name]; if (!at) return i * Math.PI / 2 + Math.PI / 4; const [x, y] = project(...at); return Math.atan2(y - town.y, x - town.x); });
-  const geo = { place, bounds, cos, project, unproject, elevation, onLand, town, cell, gridShift, anchors:groups.map(g=>g.anchor), irregular, cells, roads, tracks, bearings, rivers, sanctuary, inDem:!!sheet||latium, contourStep, profile };
+  const geo = { place, bounds, cos, project, unproject, elevation, onLand, town, cell, gridShift, anchors:groups.map(g=>g.anchor), irregular, cells, roads, named, tracks, bearings, rivers, sanctuary, inDem:!!sheet||latium, contourStep, profile };
   cache.set(key, geo);
   return geo;
 }

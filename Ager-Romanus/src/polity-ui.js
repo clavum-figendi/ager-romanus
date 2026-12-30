@@ -361,7 +361,7 @@ function postsPanel(w) {
 const SOON = 5;
 function feastsPanel(w) {
   const f = feasts(w);
-  return `<div class="pl"><p class="pl-lead">${f.office.person ? `${person(w, f.office.person)}, ${e(lower(f.office.office))}, sees to the rites.` : 'Nobody has charge of the rites.'}${f.last ? ` ${e(f.last.name)} were last given on ${date(w, f.last.day)}.` : ''}</p>
+  return `<div class="pl"><p class="pl-lead">${f.office.person ? `${person(w, f.office.person)}, ${e(lower(f.office.office))}, sees to the rites.` : 'Nobody has charge of the rites.'}${f.last ? ` ${e(f.last.name)} ${f.last.play ? 'was' : 'were last'} given on ${date(w, f.last.day)}.` : ''}</p>
     ${f.ahead.length ? (list => `<ul class="pl-list">${list.slice(0, SOON).join('')}</ul>${list.length > SOON ? fold('Later in the year', `<ul class="pl-list">${list.slice(SOON).join('')}</ul>`) : ''}`)(f.ahead.map(x => `<li><strong>${e(x.name)}</strong> <small>${date(w, x.day)}</small><br>${e(x.scale)}${x.payer ? `. Paid by ${e(x.payer.replace(/^The /, 'the '))}` : ''}${x.president ? `. ${e(nameOf(w, x.president))} presides` : ''}.</li>`)) : `<p>The feasts of this town are its own. ${basis('Not recorded: the sources do not list them.')}</p>`}
     <div class="pl-row"><button type="button" class="secondary" data-panel="realm:gods">Settle the festal year, or make a vow</button><button type="button" class="secondary" data-panel="stage">Give games</button></div></div>`;
 }

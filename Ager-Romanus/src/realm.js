@@ -6,6 +6,7 @@
 // Historical frame: a colony's magistrates could levy and garrison, buy, sell and send envoys, but war
 // and treaties belonged to the senate. A prefect in the field (Tarraco) could treat with the peoples
 // round him; elsewhere a punitive raid answers only a recent raid unless Rome has sanctioned war.
+import { NATIVE, familyName, hers, latinName, tongueName } from './onomastics.js';
 import { clamp, roll } from './kernel.js';
 import {touchHousing, functioning } from './built.js';
 import { getBuildings } from './content.js';
@@ -896,12 +897,15 @@ export function monthlyRealm(w, ctx) {
 }
 
 // ── Tenant households ─────────────────────────────────────────────────────
+/** Who holds the three leases of a governed town: a widow of the settlers, a settler, and one of the earlier inhabitants; Greeks in a Greek city. */
+function leaseholders(w) {
+  const place = w.geography?.placeId ?? w.geography?.like ?? '', tongue = NATIVE[place] ?? 'oscan', greek = greekCity(w), draw = i => (key, n) => roll(w, `${place}-tenant-${key}`, i, n);
+  return [`${greek ? tongueName('greek', place, draw(0), 'f') : hers(familyName(place, draw(0)))}’s family`, `The household of ${greek ? tongueName('greek', place, draw(1)) : latinName(place, w.startYearBCE, draw(1))}`, `The family of ${tongueName(tongue, place, draw(2))}`];
+}
 /** Three named households take five-year leases when the campaign opens, split from the tenant farmers. */
 function initializeTenants(w) {
   if (!w.society) return;
-  for (const [i, listed] of (TENANT_FAMILIES[w.geography?.placeId ?? w.geography?.like] ?? TENANT_FAMILIES.default).entries()) {
-    // Vesna is a goddess of later Slavs. Frema is a Venetic name.
-    const name = w.options.constitutionRevision ? listed.replace('Vesna', 'Frema') : listed;
+  for (const [i, name] of (w.options.constitutionRevision ? leaseholders(w) : TENANT_FAMILIES[w.geography?.placeId ?? w.geography?.like] ?? TENANT_FAMILIES.default).entries()) {
     const lease = w.society.tenures.find(t => t.estate === 3 + i), parent = w.society.groups.find(g => g.id === 'g1');
     if (!lease || !parent || parent.count < 8) continue;
     const family = splitTenantFamily(w, 'g1', name, 4 + i);

@@ -7,6 +7,7 @@ import { LESSONS } from '../src/lessons.js';
 import { hearingDue, hearingParts, hearingVenue, hearingView, settledHearings, summons, untoldStories, HEARING_INTERVAL } from '../src/polity/hearing.js';
 import { hearingList, ORIGINAL_HEARINGS } from '../src/polity/local-testimony.js';
 import { HEARINGS } from '../src/polity/hearing-stories.js';
+import { hearingHTML, hearingLink } from '../src/hearing-ui.js';
 import { HOUSE, personOf, purse, you } from '../src/polity/state.js';
 import { tie } from '../src/polity/people.js';
 import { book, freeParts, open as onDesk, openCases, view } from '../src/polity/desk.js';
@@ -80,7 +81,7 @@ test('each case can be heard once, whatever the order in which they come, and a 
     assert.ok(tie(witness, HOUSE) > before);
     const h = hearingView(w);
     assert.equal(h.kind, story);
-    assert.equal(h.number, n);
+    assert.equal(h.number, n); for (const html of [hearingLink(w, h), hearingHTML(w, h)]) assert.match(html, /Private hearing · [IVX]+ (\/|of) [IVX]+</, 'numbered to the last');
     act(w, 'inspect');
     assert.equal(freeParts(w), parts - 2);
     assert.equal(hearingView(w).clues.length, 2);
@@ -98,7 +99,7 @@ test('each case can be heard once, whatever the order in which they come, and a 
     assert.equal(settledHearings(w).length, n);
     assert.equal(settledHearings(w).at(-1).title, h.title);
     assert.equal(hearingDue(w), null);
-    assert.equal(hearingView(w).stage, 'end');
+    assert.equal(hearingView(w).stage, 'end'); assert.doesNotMatch(hearingHTML(w, hearingView(w)), /undefined/);
   }
   advance(w, HEARING_INTERVAL);
   assert.equal(hearingView(w), null, 'what is over goes from the desk after a month');
@@ -247,4 +248,22 @@ test('orders of older versions keep their calendar and their order, and an old s
   assert.equal(w.constitution.hearings.at(-1).revision, 3);
   assert.ok(validateWorld(w));
   assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
+});
+
+test('two campaigns of one town hear its disputes in different orders; the newer ones come after the rest in an old journal', () => {
+  const orders = new Set();
+  for (let seed = 240; seed < 244; seed++) {
+    const w = start('cosa-218', seed), told = [];
+    for (let n = 0; n < 5; n++) { told.push(next(w, 1200).data.story); assert.equal(answer(w, 'away').ok, true); }
+    assert.equal(told[0], hearingList(w)[0], 'the first belongs to the place'); assert.equal(new Set(told).size, told.length); orders.add(told.join());
+  }
+  assert.equal(orders.size, 4);
+  assert.deepEqual(hearingList(start('cosa-218')).slice(-5), ['rain', 'oxen', 'lantern', 'letters', 'snakes'], 'no trunk comes ashore in a town without a port');
+});
+test('a matter reaches you in one of two ways, and each has an end of its own', () => {
+  const told = new Set(), ends = Object.values(HEARINGS).flatMap(s => s.after);
+  for (let seed = 240; seed < 260; seed++) { const w = start('cosa-218', seed); told.add(summons(w, hearingList(w)[0]).text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+( [A-Z][a-z]+)?\b/g, 'N')); }
+  assert.equal(told.size, 2); assert.equal(new Set(ends).size, ends.length); assert.equal(ends.length, 3 * Object.keys(HEARINGS).length);
+  for (const [kind, s] of Object.entries(HEARINGS)) for (const list of [s.terms, s.result, s.after]) assert.equal(list.length, 3, kind);
+  assert.ok(!hearingList(start('alba-303')).includes('letters'), 'no school asked for a fee yet'); assert.ok(hearingList(start('cosa-218')).includes('trunk') === hearingList(start('cosa-218')).includes('cargo'));
 });

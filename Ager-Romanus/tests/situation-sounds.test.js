@@ -74,6 +74,8 @@ test('each situation of the town itself is read from the record, and reading it 
   assert.deepEqual(names(ship), []); assert.deepEqual(names(ship, { view: 'world' }), ['voyage'], 'a ship followed on the map');
   const visit = v => ({ peers: { visit: { to: 6, left: 98, arrive: 110, home: null, ...v } } });
   assert.equal(atSea({ ...base, ...visit() }), 10); assert.equal(atSea({ ...base, ...visit({ arrive: 100 }) }), null, 'ashore'); assert.equal(atSea({ ...base, ...visit({ arrive: 90, home: 104 }) }), 4);
+  const minerva = { ...w, day: 18 }, heard = more => Object.keys(situationsOf({ ...minerva, ...more }, { rate: .2 }));
+  assert.deepEqual(heard({}), ['festival'], 'the five days of Minerva'); assert.deepEqual(heard(visit({ left: 16, arrive: 30 })), ['voyage'], 'which nobody hears at sea');
   assert.deepEqual(situationsOf({ ...base, festivalUntil: 103 }, { rate: 40 }).festival, { seconds: 3 / 40, waits: true });
   situationsOf(w, { rate: 1, night: 30 }); assert.equal(stateHash(w), hash);
 });
@@ -150,7 +152,7 @@ test('an emergency cuts in and never plays over another piece; what it displaced
   assert.equal(s.of('score').length, 3, 'neither the feast nor the fire begins again, and a pestilence an hour old is not queued'); leave();
 });
 test('the order of precedence is the one the pack proposes, and each lower one gives way', async () => {
-  assert.deepEqual([...SCORE.order], ['raid', 'fire', 'race', 'festival', 'senate', 'haggle', 'canvass', 'election', 'voyage', 'plague', 'harvest', 'night']); assert.deepEqual(Object.keys(SCORE.scenes).sort(), [...SCORE.order].sort());
+  assert.deepEqual([...SCORE.order], ['raid', 'fire', 'race', 'comedy', 'tragedy', 'mourning', 'vintage', 'festival', 'senate', 'haggle', 'canvass', 'election', 'voyage', 'plague', 'harvest', 'night']); assert.deepEqual(Object.keys(SCORE.scenes).sort(), [...SCORE.order].sort());
   const s = stage(), leave = [...SCORE.order].reverse().map(name => s.sound.enterScene(name)); await s.run(.2); assert.equal(s.sound.situations.playing, 'raid'); await s.run(30); assert.equal(s.of('score').length, 1); for (const f of leave) f();
 });
 test('the quieter situations wait for a running clock, and one that would flash past at speed is let go', async () => {

@@ -21,6 +21,7 @@ import {townExtent,townMask,townWalls,wallPieces} from './town-circuit.js';
 import {estateScene,hamletSummary,ruralCulture} from './hinterland-detail.js';
 import {drawRuralBuilding} from './rural-architecture.js';
 import {drawRuralWorkers,drawRuralCart,upright,FORESHORTENED} from './rural-life.js';
+import {roadLines,roadNear} from './roman-roads.js';
 import {ruralTravellers,ruralFreight,ruralRoadRoute,ruralRoutePoint} from './rural-journeys.js';
 // The ground is drawn foreshortened. What stands on it, and every name, is drawn upright at its own foot.
 const lettering=(c,method,text,x,y)=>upright(c,x,y,()=>c[method](translate(text),0,0));
@@ -55,6 +56,8 @@ export class HinterlandView{
   if(this.presentationDay!==old)this.draw(true);
  }
  get presentationDay(){return (this.world?.day??0)+(this.reducedMotion?0:this.dayFraction??0);}
+ /** What is known of the named road under a point of the canvas, a line each, or null. */
+ roadAt(x,y){const p=this.unproject(x,y),road=roadNear(this.model?.geo?.named??[],p.x,p.y,11/this.scale,.72);return road&&roadLines(road);}
  hitEntity(p){const h=this.model?.hamlets.find(h=>Math.hypot(p.x-h.x,(p.y-h.y)*.72)<36/this.scale);if(h)return {kind:'hamlet',id:h.id};const e=this.model?.estates.find(e=>inside(p.x,p.y,e.polygon));return e?{kind:'estate',id:e.id}:null;}
  resize(width=this.canvas.clientWidth||1100,height=this.canvas.clientHeight||760){if(this.destroyed)return;this.width=Math.max(1,width);this.height=Math.max(1,height);const dpr=pixelDensity(this.width,this.height,globalThis.devicePixelRatio,this.density?.()??'map');this.dpr=dpr;this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);this.draw();}
  get originY(){return this.width<600?this.height*.38:this.height/2+65;}

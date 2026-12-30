@@ -3,6 +3,7 @@
 // Everyone else in the town is a number in a household group, and everyone in the country a number in a district.
 import { charterOf, sicilian as greek } from '../founding.js';
 import { roll } from '../kernel.js';
+import { COGNOMINA, NATIVE, farmName, latinName, singleNames, slaveName, tongueName } from '../onomastics.js';
 import { houseOfActor, housesOf } from '../town-houses.js';
 import { because } from './reasons.js';
 import { YEAR, HOUSE, bodyDef, fit, recordOf, you, personOf } from './state.js';
@@ -15,48 +16,38 @@ export const INTERESTS = Object.freeze({ landed: 'the large landowners', smallho
 const DIVIDED = Object.freeze(['cosa-197', 'placentia-190', 'aquileia-169', 'narbo-45', 'carthage-44', 'fregellae-177']);
 export const divided = w => DIVIDED.includes(w.constitution?.id);
 
-const LATIN = { first: ['Marcus', 'Lucius', 'Gaius', 'Quintus', 'Publius', 'Titus', 'Gnaeus', 'Aulus', 'Sextus', 'Decimus', 'Manius', 'Spurius'], family: ['Vibius', 'Herennius', 'Seius', 'Lollius', 'Mamilius', 'Trebius', 'Veturius', 'Allius', 'Numisius', 'Orbius', 'Tillius', 'Rubellius', 'Naevius', 'Oppius', 'Critonius', 'Satrius', 'Maecius', 'Turpilius', 'Carvilius', 'Duronius', 'Fadius', 'Hirrius', 'Ligustius', 'Nautius'] };
-const SINGLE = {
-  greek: [['Dion', 'Philinos', 'Nikon', 'Sosias', 'Archias', 'Damon', 'Herakleides', 'Apollonios', 'Menon', 'Zopyros'], ['Myrto', 'Nikarete', 'Eutychis', 'Timarete', 'Kleio']],
-  etruscan: [['Larth Vipina', 'Arnth Velcha', 'Vel Tite', 'Avle Seianti', 'Laris Ane'], ['Thana Vipinei', 'Ramtha Velchai', 'Larthi Seianti']],
-  iberian: [['Bilosti', 'Edekon', 'Baisebilos', 'Adimels', 'Sosimilos'], ['Unibelos’ wife', 'Galduriaunin']],
-  gallic: [['Togirix', 'Litugenos', 'Segomaros', 'Bitutos', 'Andecamulos'], ['Litugena', 'Banona', 'Epona’s priestess Suadugena']],
-  punic: [['Hanno', 'Bodmelqart', 'Himilco', 'Abdeshmun', 'Gisco'], ['Arishat', 'Batbaal', 'Shafat']],
-  venetic: [['Voltiomnos', 'Kants', 'Ostiala', 'Enno', 'Lessa'], ['Frema', 'Fougonta', 'Nerka']],
-  oscan: [['Pakis', 'Statis', 'Trebis', 'Numis', 'Maras'], ['Vibia', 'Statia', 'Ovia']],
-  // The men’s names are on Messapian stones. Dasius of Brundisium and Blattius of Salapia are in Livy (21.48, 26.38), and the women’s are made from theirs.
-  messapic: [['Dazimas', 'Blatthes', 'Platoras', 'Artas', 'Thaotor', 'Molonas'], ['Dasia', 'Blattia']],
-};
-/** Whose names the earlier inhabitants of each place bear. */
-const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'messapic', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek', luna: 'etruscan', copia: 'greek', turris: 'punic', buthrotum: 'greek', aleria: 'etruscan', equestris: 'gallic', muranum: 'oscan' });
-/** A name such as people of that tongue bear: used for those who are named once and never met. */
-export function localName(w, tongue, key) {
-  const r = (k, n) => roll(w, `${key}-${k}`, 0, n); if (tongue === 'latin') return `${LATIN.first[r('first', LATIN.first.length)]} ${LATIN.family[r('family', LATIN.family.length)]}`;
-  const list = SINGLE[tongue][0]; return list[r('name', list.length)];
-}
+const placeOf = w => w.geography?.placeId ?? '', yearOf = w => w.startYearBCE - Math.floor(w.day / YEAR);
+/** The tongue of the earlier inhabitants. */
+export const nativeTongue = w => NATIVE[placeOf(w)] ?? charterOf(w.options)?.tongue ?? 'oscan';
+const dice = (w, key) => (k, n) => roll(w, `${placeOf(w)}-${key}-${k}`, 0, n);
+/** A name such as people of that tongue bear there: used for those who are named once and never met. */
+export const localName = (w, tongue, key) => tongue === 'latin' ? latinName(placeOf(w), yearOf(w), dice(w, key)) : tongueName(tongue, placeOf(w), dice(w, key));
 /** The name over a shop door: a free man of the place or of the settlers, a freedman with his master’s names before his own, or a slave with one. */
 export function strangerName(w, key, stands) {
-  const local = greek(w) || recordOf(w).status === 'command-post' || roll(w, `${key}-local`, 0, 4) === 0, one = () => FREED[roll(w, `${key}-one`, 0, FREED.length)];
-  return stands === 'slave' ? one() : local ? localName(w, greek(w) ? 'greek' : NATIVE[w.geography?.placeId] ?? 'oscan', key) : `${localName(w, 'latin', key)}${stands === 'freed' ? ` ${one()}` : ''}`;
+  const local = greek(w) || recordOf(w).status === 'command-post' || roll(w, `${key}-local`, 0, 4) === 0;
+  return stands === 'slave' ? slaveName(yearOf(w), dice(w, key)) : local ? localName(w, greek(w) ? 'greek' : nativeTongue(w), key) : latinName(placeOf(w), yearOf(w), dice(w, key), { freed: stands === 'freed' });
 }
-/** Farms where no Roman has marked out land are called after those who work them. Twenty different names from any list of five or more. */
+/** Twenty farms: after the families that had them first or, where no Roman has marked out land, after those who work them. */
 const LIE = ['by the stream', 'on the terrace', 'at the ford', 'under the oaks'];
-export function nameFarms(w) { const list = nativePool(w)[0]; w.estates.forEach((e, i) => { e.name = `${list[i % list.length]}’s farm ${LIE[Math.floor(i / list.length)]}`; }); }
-const FREED = ['Hilarus', 'Eros', 'Philargyrus', 'Antiochus', 'Nicepor', 'Diphilus', 'Stephanus', 'Pamphilus'];
-const nativePool = w => SINGLE[NATIVE[w.geography?.placeId] ?? charterOf(w.options)?.tongue ?? 'oscan'];
+export function nameFarms(w) {
+  if (!['command-post', 'provincial-city'].includes(recordOf(w).status)) {
+    const taken = new Set(); w.estates.forEach((e, i) => { let t = 0; do e.name = farmName(placeOf(w), (k, n) => roll(w, `${placeOf(w)}-farm-${k}-${t}`, i, n)); while (taken.has(e.name) && ++t < 40); taken.add(e.name); }); return;
+  }
+  const list = singleNames(nativeTongue(w), placeOf(w)), at = roll(w, 'farms', 0, list.length); w.estates.forEach((e, i) => { e.name = `${list[(at + i) % list.length]}’s farm ${LIE[(Math.floor(i / list.length) + i) % LIE.length]}`; });
+}
 
 /** A new known person. `p` overrides whatever is drawn. */
 export function makePerson(w, p) {
-  const n = w.constitution.nextPerson++, r = (key, k) => roll(w, `person-${key}`, n, k), sex = p.sex ?? 'm', local = greek(w) ? 'greek' : p.native;
-  let name;
-  if (local) { const pool = local === 'greek' && greek(w) ? SINGLE.greek : nativePool(w), list = pool[sex === 'm' ? 0 : 1]; name = list[r('name', list.length)]; }
-  else { const family = LATIN.family[r('family', LATIN.family.length)]; name = sex === 'f' ? family.replace(/us$/, 'a') : `${LATIN.first[r('first', LATIN.first.length)]} ${family}${p.condition === 'freed' ? ` ${FREED[r('cognomen', FREED.length)]}` : ''}`; }
+  const n = w.constitution.nextPerson++, r = (key, k) => roll(w, `person-${key}`, n, k), sex = p.sex ?? 'm', local = greek(w) ? 'greek' : p.native && nativeTongue(w);
+  const known = name => w.people.some(x => x.name === name), draws = (key, k) => roll(w, `${placeOf(w)}-person-${key}`, n, k), call = draw => local ? tongueName(local, placeOf(w), draw, sex) : latinName(p.roles?.includes('roman') ? 'roma' : placeOf(w), yearOf(w), draw, { sex, freed: p.condition === 'freed' });
+  let name = p.name ?? call(draws); for (let t = 1; !p.name && t < 40 && known(name); t++) name = call((key, k) => draws(`${key}-${t}`, k));
   const roman = recordOf(w).status === 'latin-colony' ? 'latin' : recordOf(w).status === 'provincial-city' ? 'local' : 'roman';
   const person = { id: `p${n}`, household: `house:p${n}`, name, sex, born: w.day - (28 + r('age', 34)) * YEAR - r('day', YEAR), condition: 'freeborn', citizenship: local && !greek(w) ? 'local' : roman, roles: [],
     skills: Object.fromEntries(SKILLS.map(k => [k, 25 + roll(w, `skill-${k}`, n, 46)])), traits: [TRAITS[r('trait', TRAITS.length)]], where: 'town', since: w.day,
     interest: 'smallholders', standing: 35 + r('standing', 21), ties: { [HOUSE]: r('tie', 41) - 20 }, unit: r('unit', 10), past: [] };
   const { native: _native, ...given } = p; Object.assign(person, structuredClone(given)); // his own list: BROKERS serves every campaign of a session
-  while (w.people.some(x => x.name === person.name)) person.name += ['', ' Rufus', ' Niger', ' Varus', ' Paetus', ' Silo', ' Cotta', ' Longus'][1 + w.people.filter(x => x.name.startsWith(person.name)).length % 7];
+  // Whoever was given a name that is taken goes by a third one, as a Roman would.
+  for (let t = 0; known(person.name); t++) person.name = `${name} ${COGNOMINA[(n + t) % COGNOMINA.length]}`;
   w.people.push(person); return person;
 }
 export const tie = (p, household) => p.household === household ? 90 : p.ties[household] ?? 0;

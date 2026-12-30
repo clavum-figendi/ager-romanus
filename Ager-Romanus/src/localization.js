@@ -1,3 +1,4 @@
+import { ROMAN_DAY } from './civil-calendar.js';
 import { LATIN_NAMES, latinize } from './latin-names.js';
 import { bare as unbracketed } from './citations.js';
 
@@ -19,7 +20,7 @@ const QUOTES = { fr: '«\u00a0…\u00a0»', es: '«…»', it: '«…»', de: '�
 const word = /[a-zA-Z]+/g;
 /** Where one sentence ends and the next begins; before a figure only after a word that is no abbreviation. */
 const FIGURE_NEXT = '(?<=\\p{Ll}{2}[.!?])(?<!\\b(?:vol|fig|chap|cap|sect|no|pp|ca|cf|ch|nr|bk|ff|ed|col)\\.) (?=\\d)';
-const sentenceEnd = new RegExp(`[.!?] [A-Z“(]|${FIGURE_NEXT}`, 'u'), between = new RegExp(`(?<=[.!?][”’)]?) (?=[A-Z“(])|${FIGURE_NEXT}|(?<=\\d\\.) (?=\\d+ \\p{Ll}{4})`, 'u');
+const sentenceEnd = new RegExp(`[.!?] [A-Z“(\uE000]|${FIGURE_NEXT}`, 'u'), between = new RegExp(`(?<=[.!?][”’)]?) (?=[A-Z“(\uE000])|${FIGURE_NEXT}|(?<=\\d\\.) (?=\\d+ \\p{Ll}{4})`, 'u');
 /** A template of a few letters, or of words that only join, says little by itself: “{0}, and {1}.”, “{0} behind {1}”. “Ask {0}: {1}” says more. */
 const JOINING = new Set('a an and at behind between by from in into is of on or the to under with'.split(' '));
 const FIGURE = /^[±+−-]?[\d.,]+%?$/;
@@ -30,6 +31,10 @@ function isLight(parts) {
 const names = new Set(Object.values(LATIN_NAMES));
 /** A text and the stop after it; “v. Chr.” has its own. */
 const stopped = (said, stop) => stop === '.' && said.endsWith('.') ? said : said + stop;
+/** Names in a row: words with a capital each, commas between them and a conjunction. */
+const NAMES = /^\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*(?:(?:, | and )\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*)+$/u;
+/** A Roman date, with or without the year of the city and the Gregorian date in brackets. While a text is said each stands as one word, since its stops end no sentence. */
+const DATES = new RegExp(`(${ROMAN_DAY})(\\s\\d+\\sAUC)?(?:\\s\\(([^()]+)\\))?`, 'g'), DATE = /\uE000(\d+)zz(\.?)/g;
 // “The council” opens a sentence and “the council” stands inside one. German nouns keep their capital, articles do not.
 const turned = s => (/^\p{Lu}/u.test(s) ? s[0].toLowerCase() : s[0].toUpperCase()) + s.slice(1);
 const GERMAN_SMALL = /^(?:Der|Die|Das|Den|Dem|Des|Eine?|Eine[mnrs]|Kein|Keine) /;
@@ -199,6 +204,7 @@ export function translator(code, dictionary, useLatin = false) {
     if (/^\s|\s$/.test(s)) return s.replace(/\S[\s\S]*\S|\S/, part => phrase(part, depth));
     if (useLatin && Object.hasOwn(LATIN_NAMES, s)) return LATIN_NAMES[s];
     if (useLatin && names.has(s)) return s;
+    const inner = x => phrase(x, depth + 1);
     const exact = known(s);
     if (exact !== undefined) return exact;
     // The days before the Kalends, Nones and Ides are written in Latin everywhere.
@@ -215,13 +221,14 @@ export function translator(code, dictionary, useLatin = false) {
       const section = /^[\d., –—;-]+$/.test(passage) ? passage : phrase(passage, depth + 1);
       return prefix + phrase(title, depth + 1) + ' · ' + section;
     }
+    // Each line of a tooltip stands alone.
+    if (s.includes('\n')) return s.split('\n').map(line => phrase(line, depth + 1)).join('\n');
     // The dot separates independent fields of a ledger, date or tooltip.
     if (s.includes(' · ')) return s.split(' · ').map(part => whole(part, depth + 1)).join(' · ');
     if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+\.\d+$/.test(s))
       return number.format(Number(s.replaceAll(',', '')));
     // “2,981 → 2,927” has no words, and its figures are written as the language writes them.
     if (!/[a-zA-Z]/.test(s)) return s.includes(' → ') ? s.split(' → ').map(x => phrase(x, depth + 1)).join(' → ') : s;
-    const inner = x => phrase(x, depth + 1);
     // In a full date, the day and month form one phrase. The year takes
     // the era suffix. Let each use the same forms as the calendar.
     const date = s.match(/^(\d{1,2} [A-Z][a-z]+) (\d+(?: (?:BCE|CE))?)$/);
@@ -246,6 +253,8 @@ export function translator(code, dictionary, useLatin = false) {
     // A matter with its answer, or a head with what it is about: “A wreck on the shore: Shelter the crew”.
     const pair = /^(.+?)(: | — )(.+)$/.exec(s), both = () => inner(pair[1]) + (code === 'fr' && pair[2] === ': ' ? '\u00a0' : '') + pair[2] + inner(pair[3]);
     if (pair && known(pair[1]) !== undefined && known(pair[3].replace(/[.!?]$/, '')) !== undefined) return both();
+    // An answer of several sentences, and what is said of it: “The lagoon stinks: It is a lagoon. They smell. It is what you asked for.”
+    if (pair && known(pair[1]) !== undefined) for (const { index } of pair[3].matchAll(/[.!?] /g)) if (sentenceEnd.test(pair[3].slice(0, index)) && known(pair[3].slice(0, index)) !== undefined) return inner(`${pair[1]}${pair[2]}${pair[3].slice(0, index)}`) + inner(pair[3].slice(index));
     // A stop at the end that the last slot took with it goes back there, where the language says something else after that slot.
     const fill = ({ entry: { parts, target }, args }) => {
       const stop = parts.at(-1) === '' && !target.endsWith(`{${args.length - 1}}`) && /[^.][.!?]$/.test(args.at(-1)) ? s.at(-1) : '';
@@ -286,7 +295,7 @@ export function translator(code, dictionary, useLatin = false) {
     if (tail && !/[(“]/.test(s)) return inner(s.slice(0, tail.index)) + tail[0];
     // Election tallies use a final conjunction between names or voting groups.
     const last = s.lastIndexOf(' and ');
-    if (last > 0 && (s.includes('(they listen to ') || /^[A-Z][a-z]+ [A-Z][a-z]+(?:, | and )/.test(s))) {
+    if (last > 0 && (s.includes('(they listen to ') || NAMES.test(s))) {
       return inner(s.slice(0, last)) + ' ' + (lookup('and') || 'and') + ' ' + inner(s.slice(last + 5));
     }
     if (s.includes(' (they listen to ') && s.includes('), '))
@@ -328,7 +337,10 @@ export function translator(code, dictionary, useLatin = false) {
     }
     return blocks;
   }
-  return source => !source || typeof source !== 'string' ? source : source.replace(/\S[\s\S]*\S|\S/, s => { lost = 0; const said = phrase(s, 0); return lost ? s : said; });
+  /** The dates of the text that is being said: the Roman one stays as the Romans wrote it, the Gregorian one beside it is told in the reader’s language. */
+  let dates = [];
+  const dated = text => text.replace(DATES, (_, day, city = '', ours) => `\uE000${dates.push(day + (city && ` ${phrase(city.trim(), 1)}`) + (ours ? ` (${phrase(ours, 1)})` : '')) - 1}zz`);
+  return source => !source || typeof source !== 'string' ? source : source.replace(/\S[\s\S]*\S|\S/, text => { dates = []; const s = dated(text); lost = 0; const said = phrase(s, 0); return lost ? text : said.replace(DATE, (_, i, stop) => stopped(dates[i], stop)); });
 }
 
 let language = 'en', catalog = {}, latin = false, observer, revision = 0;

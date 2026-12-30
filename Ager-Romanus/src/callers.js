@@ -2,12 +2,13 @@
 // them where a road is open and a neighbour well disposed, foreigners where there is a harbour and the sea is at peace. Who they are
 // follows from the seed and the state of the world; only a bargain struck with one of them, or an envoy received, is an order.
 import { clamp, dice } from './kernel.js';
+import { latinName, strangerFrom, tongueOf } from './onomastics.js';
 import { bump } from './settlement-story.js';
 import { functioning } from './built.js';
 import { EMPORIA, SPECIALTIES, passage } from './realm.js';
 import { changePublic, produceCommodity } from './logistics.js';
 import { warm, stateOf } from './peers.js';
-import { notYours } from './polity/state.js';
+import { notYours, yearNow } from './polity/state.js';
 
 export const DEAL_ORDER = 'caller.deal', AUDIENCE_ORDER = 'envoy.receive', MARKET_DAYS = 8, TRIES = 3;
 const STAY = 5;
@@ -15,6 +16,14 @@ const term = w => Math.floor((w.day - 1) / MARKET_DAYS);
 /** The language a man swears in, for his dress and his name. */
 const SPEECH = { Massalia: 'greek', Rhodes: 'greek', Syracuse: 'greek', Tarentum: 'greek', Athens: 'greek', Delos: 'greek', Ephesus: 'greek', Alexandria: 'greek', Carthage: 'punic', Gades: 'punic', Tyre: 'punic', 'Head of the Adriatic': 'venetic' };
 const NAMES = { italic: ['Vibius', 'Trebius', 'Novius', 'Statius', 'Salvius', 'Ovius', 'Pacius', 'Herius'], greek: ['Zenon', 'Philon', 'Apollonios', 'Nikias', 'Dromon', 'Herakleides', 'Sosos', 'Agathon'], punic: ['Hanno', 'Bostar', 'Himilco', 'Gisco', 'Mago', 'Abdeshmun', 'Baalyaton', 'Adherbal'], venetic: ['Voltiomnos', 'Kellos', 'Ostiakos', 'Fremaistos', 'Iantus', 'Egestos', 'Moldon', 'Enno'] };
+/** What a dealer is called. Towns without a constitution keep the short lists they were released with. */
+function calledBy(w, t, k, home, speech) {
+  if (!w.constitution) return NAMES[speech][(dice(w, 'caller-name', t, 8) + k * 3) % 8];
+  const draw = (key, n) => dice(w, `caller-${key}`, t * 8 + k, n); const tongue = tongueOf(home, yearNow(w)) ?? (speech === 'italic' ? null : speech);
+  return tongue ? strangerFrom(home, tongue, draw) : latinName('', yearNow(w), draw);
+}
+/** How a neighbour’s dealer greets and dresses: as a Greek, a Carthaginian or a Venetian where his town is one, and else like the rest of Italy. */
+const manner = (w, town) => { const tongue = w.constitution && tongueOf(town, yearNow(w)); return Object.hasOwn(NAMES, tongue ?? '') ? tongue : 'italic'; };
 const TEMPERS = ['patient', 'quick', 'merry', 'close-fisted'];
 let last = null;
 /**
@@ -28,14 +37,14 @@ export function callers(w) {
   const add = (from, home, speech, place, good, load, sells, dear) => {
     const k = list.length, id = t * 8 + k, start = dice(w, 'caller-day', id, MARKET_DAYS - STAY + 1); if (today < start || today >= start + STAY) { list.push(null); return; }
     const quantity = load + load / 5 * dice(w, 'caller-load', id, 5), each = good === 'grain' ? w.price / 100 : prices[good], ask = Math.max(12, Math.round(quantity * each * dear / 100));
-    list.push({ k, from, name: NAMES[speech][(dice(w, 'caller-name', t, 8) + k * 3) % 8], home, speech, temper: TEMPERS[dice(w, 'caller-temper', id, 4)], place, sells, good, quantity, ask, leaves: t * MARKET_DAYS + start + STAY + 1 });
+    list.push({ k, from, name: calledBy(w, t, k, home, speech), home, speech, temper: TEMPERS[dice(w, 'caller-temper', id, 4)], place, sells, good, quantity, ask, leaves: t * MARKET_DAYS + start + STAY + 1 });
   };
   for (const [i, n] of w.neighbors.entries()) {
     const state = stateOf(w, i), way = w.routes.find(r => r.from === i && r.open && r.closedUntil <= w.day), route = w.settlement.realm.routes.includes(i);
     const comes = way && state !== 'siege' && state !== 'taken' && (route || dice(w, 'caller', t * 16 + i, 100) < 12 + Math.floor(n.trust / 3));
     if (!comes) { list.push(null); continue; }
-    if (state === 'hungry') add(i, n.name, 'italic', 'gate', 'grain', 100, false, 128);
-    else add(i, n.name, 'italic', way.type === 'road' ? 'market' : 'quay', SPECIALTIES[i], 20, true, 118);
+    if (state === 'hungry') add(i, n.name, manner(w, n.name), 'gate', 'grain', 100, false, 128);
+    else add(i, n.name, manner(w, n.name), way.type === 'road' ? 'market' : 'quay', SPECIALTIES[i], 20, true, 118);
   }
   if (w.map.tiles.some(p => ['harbor', 'landing', 'shipyard'].includes(p.building?.type) && functioning(p))) for (let s = 0; s < 2; s++) {
     const m = dice(w, 'caller-port', t * 4 + s, EMPORIA.length), e = EMPORIA[m];

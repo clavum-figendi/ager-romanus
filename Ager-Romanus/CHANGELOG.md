@@ -1,5 +1,57 @@
 # Ager Romanus · Changelog
 
+## 6.3.0 · Nyon, Muranum, and every town checked again
+
+Two places are new. For all the others I went back to the sources: who lived round them, which towns were their neighbours, and how their roads got over the water. What each point rests on, and what is only inferred, stands in [PERIOD-AUDIT.md](PERIOD-AUDIT.md).
+
+**Two places**
+
+* **Equestris** (Nyon on Lake Geneva), 45 BCE: Caesar’s old horsemen between the Jura and the lake, with the Helvetii and Sequani as neighbours, Genava down the shore and Raetian raiders beyond.
+* **Muranum** (Morano Calabro), 132 BCE: no colony but a village on a rock beside a consul’s new road. The stone of Polla gives its name and its distance. That it was the village of two yearly masters is inferred, and the game says so.
+* Both have their own country, bridges, first cases, chronicle, music and picture.
+
+**Every town again**
+
+* **Pirates are no longer a people.** They come to every coast in the years when there were many of them, as before. In their place stand those who were there: Samnites, Lusitani, islanders of the Balearics, and the armies and bands of the civil wars, such as the old soldiers of Marius at Mariana or the men of Sextus Pompeius, each for as long as they were in the country.
+* Twenty-eight peoples stand in their own country and no longer beyond the wrong town. Three neighbours that were not there yet, or not next to the town, have made way for those that were.
+* **Bridges** where one is attested or likely in that year; elsewhere the road stops at a ford or a ferry. Roads on the maps keep out of the sea and the lakes, boats follow their rivers.
+* **Armies stand on the map on their day.** Hannibal is no longer beside Placentia nine months before he came.
+* **Four towns open when they were founded:** Placentia on 31 May 218, Lugdunum on 1 June 43, Tarraco and Palma in October. A town founded in summer finds a crop standing, one founded in autumn has the harvest in the barn.
+* Fevers, shearing and the summer pastures came two months late and now have their season.
+* Luna, Copia, Turris, Buthrotum and Aleria have measured heights and a country out to the horizon.
+
+**Six languages, whole**
+
+* Every message is there in German, French, Spanish, Italian, Latin and Greek. Latin and Greek had lacked some 1,200. The hearings, bargains and rounds are written anew in Spanish and Italian. The five colonies that came with 6.0 speak all six.
+* What is put together from pieces, places above all, now makes sentences in each of them.
+
+**Put right**
+
+* Whoever dies or goes home keeps his name in the annals, in promises and in the books; he used to become “a man who is dead”. Heirs take over loans, shops and debts. A promise of support ends with whoever gave it.
+* A shop on your money could stop the game when it burned down or its keeper had died. Now it is wound up, and you get back what is left.
+* A decision taken by others says what it was about.
+* Many small numbers: “1 family has come in”, “There is 1 day left”.
+* Saves of 6.0 and 6.1 open as they were.
+
+## 6.1.0 · No two towns alike
+
+What was seen, heard and said in one town had come to be much the same in the next. This release goes through the game for that.
+
+* **A new world every time.** Unless you pressed the dice, every campaign was drawn from the number 240: the same neighbours, the same weather, the same disputes in the same order. Now each new campaign draws a number of its own. Type one under “Seed and earlier rules” to have the same world again.
+* **Roman dates.** Every day is given as a Roman would have given it, with the year of the city, and the Gregorian date beside it: *a.d. VIII Kal. Iun. 557 AUC · 27 February 197 BCE*. Under the pointer, or at a tap, stand the consuls at Rome and the archon at Athens, with a word where the lists are in doubt.
+* **Roads have names.** On the maps of the region, the farms and the country the pointer tells which road it is, who made it, when, and who says so.
+* **Names by people, place and time.** Your own family is no longer Aelius Secundus in every town. About 770 names, each borne by somebody on a stone, a coin or in a book: families of Capua at Puteoli, Iberians of the bronze of Asculum at Tarraco, Cicero’s Sicilians at Agyrium, old slave names early and Greek ones late.
+* **Real plays.** Twenty-eight of them, from Livius Andronicus to Publilius the Syrian, and Menander and Euripides in Greek cities. You choose what the players give; each has lines of its own in Latin, Punic or Greek. The afternoon may go well, or there may be a rope-walker outside the gate. On the title page any of them can be seen for its own sake.
+* **People talk.** On foot, or with the view brought down to the street, you overhear what passes between two people who stand together. Stop somebody and he has a word for you, and another if you ask. They talk of the price of wheat, the rain, the vote, the last play, Hannibal, the ox that spoke at Rome in 192. Some of it is quoted: Plautus, Terence, Cato, Epicharmus among the Greeks, with the words and the place. It can be turned off in the settings.
+* **More to hear.** Builders saw, chisel and hammer where something goes up; cattle, hens, pigs, sheep and horses are heard where they stand; sickles in summer and fruit-picking in autumn. Comedy and tragedy have music for two pipes and a foot-clapper, in the rhythms of their verse, and the days of the dead a slow piece of their own.
+* **Twenty-five feasts, each with its own day.** Besides the twelve that a council votes money for there are now thirteen that people keep without asking anybody: the five days of Minerva, the pipers in women’s dress, huts of leaves by the water, small fish for Vulcan, crowned wells, nine days at the tombs, and in a Greek city the feasts that Diodorus of Agyrium describes. Each is to be seen in the street, with things made for it: honey cakes and ivy, asses hung with loaves, a greased hide to fall on, dolls of wool at the crossroads, the couch of the god at the Saturnalia. People dress for it, in white, in wreaths, in felt caps. Each has a picture of its own and is merry, quiet or solemn in its music. They cost nothing and change nothing.
+* **News has pictures of its own.** Players at the gate, settlers in their tents, soldiers looking for winter quarters, a wreck, wolves by the fold, a school under an awning: twenty-six kinds of report that came as a line of text, or with the one picture of a procession, now show the scene that stands in the street. The page of every report is illustrated too.
+* **More cases, and other ways into the old ones.** Six new disputes between neighbours, each after a question that was really put, by Cicero, Quintus Mucius, Alfenus or Plautus: rain turned on to a field, two oxen at a trough, a lamp and a black eye, a schoolmaster’s fee, a trunk in a net, a house full of snakes. They come in their seasons like the rest: snakes in the warm months, a lamp in the dark ones, the schoolmaster on the Ides. All eighteen can reach you in two ways and end in words of their own. Six more people come to your door, with a wager, a curse on lead, an ox lost at dice.
+* **Pigs root by the farms, geese keep to the water**, and the hens at the doors are now modelled like the other animals. A click says what Cato, Varro or Livy has to say of them.
+* **The same news in other words.** Fires, fevers, burials, harvests, dry springs, caravans, envoys, weddings, wolves, wrecks: some forty reports and petitions that came back year after year in one wording now have two to six, and each campaign begins with one of its own. The same goes for forty-five stories of those who come to your door or fall out in the forum: when they come back about somebody else, they begin in another way. In five years 30 of 100 reports used to be heard in words that the town had heard before; now 16 are. Of 100 stories it was 18, and is 4. `docs/DEVELOPING.md` says how that is measured and what still makes towns alike.
+* **People dress for the weather.** Hooded cloaks come out in the rain and in the winter months, black ones in Spain, mantles among Greeks; in summer they stay at home and the straw hats come out.
+* Scenes in the town are put up where there is no tree, bench or rampart in the way, sacrifices stand before the doors of the temple, and a crossroads feast at a crossroads. The people of a harbour stand on the boards of the landing and no longer under them.
+
 ## 6.0.0 · Seen before you press
 
 Under every answer now stands what it asks of you. Rest on it and a card tells everything that comes of it; every name, figure and underlined word explains itself in the same way; and one course leads through the first year.

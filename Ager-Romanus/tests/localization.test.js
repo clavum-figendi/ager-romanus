@@ -296,3 +296,26 @@ test('reports agree with the speakers and keep the sign of a penalty', async () 
     assert.equal(t(captives.replace('{0}', 7)), messages[captives].replace('{0}', 7));
   }
 });
+test('rows of names and of decrees are translated whole, whatever stands before them', async () => {
+  for (const code of ['fr', 'es', 'it', 'de']) {
+    const messages = (await import(`../src/locales/${code}.js`)).default, t = translator(code, messages), and = messages.and, small = s => code === 'de' ? s : s[0].toLowerCase() + s.slice(1);
+    for (const row of ['Lyson and Polemarchos', 'Aulus Titinius Labeo and Gaius Macolnius', 'Lucius Valgius, Aulus Manlius Torquatus and Gaius Sempronius Blaesus II']) assert.equal(t(row), row.replace(' and ', ` ${and} `));
+    assert.equal(t('Marcus Cluvius, duumvir: public yards and pits, gravel road.').split(/: | : |: /)[1], `${messages['public yards and pits']}, ${small(messages['Gravel road'])}.`);
+  }
+});
+test('a sentence put together from pieces is a sentence in every language', async () => {
+  const t = Object.fromEntries(await Promise.all(Object.entries(languages).filter(([code]) => code !== 'en').map(async ([code, [, load]]) => [code, translator(code, (await load()).default)]))), all = text => Object.values(t).map(say => say(text));
+  // An era that ends in a stop takes no second one, and a stop at the end stays there, wherever the last slot goes.
+  assert.match(t.de('Up to 90 coins, until 8 April 165 BCE.'), /165 v\. Chr\.$/); assert.equal(t.de('Your money is back from Massalia.'), 'Dein Geld aus Massalia ist wieder da.');
+  // Prepositions join the article that follows.
+  assert.match(t.it('Vulnerable if the men from the far hill farms stay at home.'), / dei poderi lontani in collina /); assert.match(t.fr('You go to the harvest at the hill farms'), / aux fermes des collines /);
+  // Two things of which one has an “and” of its own, and fields in their places.
+  assert.match(t.fr('Philo did otherwise with the middle field in the hill farms and the terraces in the shore farms: the oxen were lame, or the letter came late.'), /le champ du milieu \(les fermes des collines\) et les terrasses \(les fermes du littoral\)/);
+  // What is quoted may have several sentences, and an answer may be something said.
+  for (const text of ['It rose when you answered “The boundary” with “Let him go. Nobody is a prisoner here”.', 'Gnaeus Naevius has settled it: “The wet one”.', 'It fell when people spoke of “Half a roof”.', 'Who builds the watch house? Marcus Critonius · 99 coins in all. It is what you asked for.']) for (const said of all(text)) assert.doesNotMatch(said, /\b(?:when|with|settled|people|wet|coins|asked)\b/, said);
+});
+test('every stretch of country has its name in every language, with and without its article', async () => {
+  const { startCampaign, scenarios } = await import('../tools/start-campaign.mjs'), { placeIn } = await import('../src/polity/state.js'), places = new Set(scenarios.flatMap(id => (startCampaign(id, { seed: 1 }).country ?? []).flatMap(d => [d.name, placeIn(d.name)])));
+  assert.ok(places.size > 200, String(places.size));
+  for (const [code, [, load]] of Object.entries(languages)) if (code !== 'en') { const t = translator(code, (await load()).default); for (const place of places) if (place !== 'Val d’Oro') assert.doesNotMatch(t(place), /\b(?:the|far|farms?|farmsteads|fields|meadows|pastures|road|terraces|gardens|under)\b/i, `${code}: ${place}`); }
+});
