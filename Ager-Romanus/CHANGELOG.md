@@ -8,6 +8,10 @@
 * **Envoys have more faces:** Ligurians, Sardinians, Corsicans and the peoples of Italy each have one of their own, wherever you meet them. Pirates and other strangers keep the man with the letter.
 * **Recorded sounds instead of shaped noise:** hooves, wheels and wrecks at the races, shields in the arena, stones on the board, spectators who murmur and cheer. A vote, a market and a courtyard each have a sound of their own and no longer the same crowd.
 
+## 6.2.1 · The settings keep still
+
+* **A switch in the settings no longer carries the page away.** From the middle of the list down, pressing one drew the title of the page and its way out off the screen, on phones most of all.
+
 ## 6.2.0 · An app on your phone
 
 * **The web game can be installed.** Where the browser allows it, **Install** stands at the foot of the title page and in Settings, and puts the game among the apps, with a picture of its own and without the browser’s bars.
