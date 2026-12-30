@@ -3376,7 +3376,8 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-five dt { color: var(--muted); font-size: 13px; }
 .pl-five dd { margin: 0; }
 .pl-changed { padding-left: 10px; border-left: 3px solid var(--gold, #b58a2e); }
-.pl-outlook, .pl-leader { margin: 8px 0; padding: 10px 12px; background: #fff8e866; border-radius: 8px; }
+.pl-outlook, .pl-leader { margin: 8px 0; }
+.pl-outlook { padding: 10px 12px; background: #fff8e866; border-radius: 8px; }
 .pl-outlook p, .pl-leader p { margin: 0 0 6px; }
 .pl-use + .pl-use { margin-top: 12px; }
 .pl-use > strong { display: block; margin-bottom: 6px; }
