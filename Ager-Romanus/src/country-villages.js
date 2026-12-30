@@ -47,13 +47,13 @@ const BUILT = { gallic: ['hall', 'stakes'], ligurian: ['hall', 'stones'], iberia
 /** What a people builds with, and what it puts round it. */
 const manner = def => def.party ? ['tent', 'stakes'] : /^Numid|^Gaetuli/.test(def.name) ? ['keel', null] : BUILT[cultureOf(def)] ?? BUILT.italic;
 
-/** The way of a village to the town: over open ground to the nearest point of a road that can be reached dry-shod, and by that road to the walls. `track` is the part that needs a path of its own. */
-function wayOf(w, land, { x, y: z }, roads) {
+/** The way of a village to the town: over open ground to the nearest point of a road that can be reached dry-shod, and by that road to the walls (`inner`, the part of each road on the town's own map: a road that ends at a river without a bridge is taken only where there is no other). `track` is the part that needs a path of its own. */
+function wayOf(land, { x, y: z }, roads, inner) {
   const dry = (u, v) => land.at(u, v) > .035 && land.riverAt(u, v) > .5;
-  for (const { line, k } of roads.flatMap(line => line.map(([u, v], k) => ({ line, k, far: Math.hypot(u - x, v - z) }))).sort((a, b) => a.far - b.far).slice(0, 60)) {
+  for (const { line, n: road, k } of roads.flatMap((line, n) => line.map(([u, v], k) => ({ line, n, k, far: Math.hypot(u - x, v - z) + (inner[n].length > 1 ? 0 : 50) }))).sort((a, b) => a.far - b.far).slice(0, 90)) {
     const [u, v] = line[k], long = Math.hypot(u - x, v - z), n = Math.max(2, Math.ceil(long / 1.3)), bend = (noise(k, 71) - .5) * Math.min(5, long * .16), track = [];
     for (let i = 0; i <= n; i++) { const t = i / n, off = Math.sin(t * Math.PI) * bend; track.push([x + (u - x) * t - (v - z) / long * off, z + (v - z) * t + (u - x) / long * off]); }
-    if (track.every(p => dry(...p))) return { track, path: [...track, ...line.slice(0, k).reverse(), ...inward(w.map, line[0]).reverse().slice(1)] };
+    if (track.every(p => dry(...p))) return { track, path: [...track, ...line.slice(0, k).reverse(), ...inner[road].slice(1)] };
   }
   return null;
 }
@@ -74,8 +74,9 @@ function earth(ground, { x, y: z }, track, material) {
 export function countryVillages(world, land, look, roads, ground = land.at) {
   const group = new THREE.Group(), seats = villagesOn(world, land, roads), { x: cx, z: cz } = land.centre, lots = new Map(), soil = trodden(look.earth), solid = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tint = new THREE.Color(...(look.tints?.plaster ?? [1, 1, 1])); group.name = 'country/villages';
   const lot = (key, shape, item) => { if (!lots.has(key)) lots.set(key, { shape, items: [] }); lots.get(key).items.push(item); };
+  const inner = roads.map(line => inward(world.map, line[0]).reverse());
   for (const [v, seat] of seats.entries()) {
-    const { x, y: z, def } = seat, [house, fence] = manner(def), way = wayOf(world, land, seat, roads), [gx, gz] = way?.track.find(([u, w]) => Math.hypot(u - x, w - z) >= FENCE) ?? [cx, cz], home = Math.atan2(gx - x, gz - z); Object.assign(seat, { track: way?.track ?? [], path: way?.path ?? null, earth: earth(ground, seat, way?.track, soil) }); group.add(seat.earth);
+    const { x, y: z, def } = seat, [house, fence] = manner(def), way = wayOf(land, seat, roads, inner), [gx, gz] = way?.track.find(([u, w]) => Math.hypot(u - x, w - z) >= FENCE) ?? [cx, cz], home = Math.atan2(gx - x, gz - z); Object.assign(seat, { track: way?.track ?? [], path: way?.path ?? null, earth: earth(ground, seat, way?.track, soil) }); group.add(seat.earth);
     const stand = (u, w, turn, size, need) => ({ v, need, x: u, z: w, y: Math.min(ground(u, w), ground(u + .5, w), ground(u - .5, w), ground(u, w + .5), ground(u, w - .5)) - .02, turn, size, shade: .88 + .24 * noise(need + v * 31, 5) });
     for (let i = 0; i < HOUSES; i++) {
       // An army pitches its tents in rows.

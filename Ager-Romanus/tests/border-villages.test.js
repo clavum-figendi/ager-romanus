@@ -42,7 +42,7 @@ test('a village is seen while its people is there, larger for a larger people, w
   v.dispose();
 });
 test('a people that comes to market is on the road from its village that day, and on the way home the next', () => {
-  const { w, land, look, roads } = started('copia-193'), v = countryVillages(w, land, look, roads), life = countryLife(w, land, roads, { villages: v.seats }), guest = v.seats.find(s => s.path), mesh = life.group.children.at(-1), town = land.centre;
+  const { w, land, look, roads } = started('copia-193'), v = countryVillages(w, land, look, roads), life = countryLife(w, land, roads, { villages: v.seats }), guest = v.seats.reduce((a, b) => (b.path?.length ?? 0) > (a.path?.length ?? 0) ? b : a), mesh = life.group.children.at(-1), town = land.centre;
   const away = time => { life.update(time, w); const m = mesh.instanceMatrix.array, at = []; for (let i = 0; i < mesh.count; i++) if (m[i * 16 + 5] > 0) at.push(Math.hypot(m[i * 16 + 12] - town.x, m[i * 16 + 14] - town.z)); return at; };
   assert.equal(away(3).length, 0); w.day = 80; w.settlement.realm.guests = [{ people: guest.id, first: 80, day: 80, visits: 1, took: { good: 'salt', quantity: 5 }, brought: [{ good: 'wool', quantity: 5 }] }];
   const mean = list => list.reduce((n, v) => n + v, 0) / list.length, first = away(3), later = away(9); assert.equal(first.length, 9); assert.ok(mean(later) < mean(first)); w.day = 81; assert.ok(mean(away(9)) > mean(away(3))); w.day = 82; assert.equal(away(3).length, 0); assert.equal(life.counts().guests, 0); life.dispose(); v.dispose();
