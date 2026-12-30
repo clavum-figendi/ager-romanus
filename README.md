@@ -1,4 +1,4 @@
-# Ager Romanus · 5.2.0
+# Ager Romanus · 6.0.0
 
 **A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
 
@@ -10,7 +10,8 @@ You are one person in a town, not the town. You are quaestor at Cosa, an officer
 
 * **A real place.** The country round each town is measured, out to the horizon. One view leads from a doorstep to the whole province.
 * **People, not scores.** Whoever wants something comes to you with a face, a name and a reason, and answers when you have decided.
-* **Honest history.** Every rule and every story says whether it is attested, inferred or invented, and from where. What we do not know is not hidden.
+* **Seen before you press.** Under every answer stands what it asks of you. Rest on it, or press the mark beside it on a phone, and you see what it moves, whom it pleases and whom it angers. Names, figures and underlined words explain themselves in the same way.
+* **Honest history.** One small mark tells whether a thing is attested, inferred or invented, and its source is one press away. What we do not know is not hidden.
 * **Your own feet.** Walk the streets, sit in the atrium, stand on the wall, plead for yourself. Those who go and look see what nobody reports.
 * **Light.** The town stands before you in seconds, runs without a graphics card, and the offline file needs no network at all.
 
@@ -35,11 +36,11 @@ On a phone it is the same game, upright or on its side.
 
 **[In the browser](https://clavum-figendi.github.io/ager-romanus/),** or offline: open [`Ager-Romanus/Ager Romanus.html`](Ager-Romanus/Ager%20Romanus.html) in a current Chrome, Edge, Firefox or Safari, with `Ager Romanus sounds.js` beside it.
 
-1. Choose a town and press **Begin**. **Begin your guided first year** walks you through it in nine short chapters.
+1. Choose a town and press **Begin**. **Begin your guided first year** leads you through it in eleven short chapters, in your own town, and lights what to press next.
 2. Open **The day** each morning. A day has four parts, and going somewhere uses them up.
-3. Then let the days pass. Time stops when somebody needs you.
+3. Then let the days pass. Time stops when somebody needs you. What you have done is found again on the map, in the street and in the annals.
 
-**On a phone,** press **Install** at the foot of the title page, or take *Add to Home screen* from the browser’s menu. The installed game fetches the rest of itself once, about 80 MB, and from then on it opens and plays without a network. In a tab, **Settings → Play without a network** does the same. The Back button closes what is open, one thing at a time.
+**On a phone,** press **Install** at the foot of the title page, or take *Add to Home screen* from the browser’s menu. The installed game fetches the rest of itself once, about 100 MB, and from then on it opens and plays without a network. In a tab, **Settings → Play without a network** does the same. The Back button closes what is open, one thing at a time.
 
 | Key | |
 |---|---|

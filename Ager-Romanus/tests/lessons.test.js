@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/sim.js';
 import { LESSONS, lessonOf, nextLesson, goalStatus, CAMPAIGN_GOALS, standing } from '../src/lessons.js';
+import { LESSON_SEEDS } from '../src/lesson-seeds.js';
 import { lessonWorld } from '../src/lesson-worlds.js';
 import { readProgress, goalsFor, goalsPanel } from '../src/lessons-ui.js';
 import { sceneArtURL } from '../src/city-sprites.js';
@@ -68,6 +69,7 @@ const PLAY = {
   },
 };
 
+test('the seeds by which the rules know a prepared morning are those of the lessons', () => { assert.deepEqual(LESSONS.map(l => l.seed), [...LESSON_SEEDS]); });
 test('every lesson opens with nothing done and is finished by doing what it says', () => {
   for (const l of LESSONS) {
     const w = lessonWorld(l), ui = { seen: new Set(l.panels.map(k => `panel:${k}`)) };

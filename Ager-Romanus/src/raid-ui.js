@@ -11,6 +11,7 @@ import { date, inDays, person, section, why } from './polity-ui-kit.js';
 import { nameOf, personOf, you } from './polity/state.js';
 import { targetOf } from './settlement-world.js';
 import { openCases } from './polity/desk.js';
+import { basis } from './surety.js';
 
 const SEEN = Object.freeze({ pirates: 'sails', brigands: 'fires in the hills', foragers: 'horsemen', raiders: 'hill men' }), RAID_CASES = ['raid', 'raid-gate'];
 const lost = x => [x.chest && `${tally(n(x.chest), 'coins')} of the town’s own`, x.coins && `${tally(n(x.coins), 'coins')} from the stalls and houses`, x.grain && `${n(x.grain)} measures of grain`, x.cattle && `${n(x.cattle)} cattle`, x.captives && `${x.captives} ${x.captives === 1 ? 'person' : 'people'}, carried off alive`, x.burnt && `${x.burnt} ${x.burnt === 1 ? 'roof' : 'roofs'}, burnt`, x.gates && 'a gate, which lies on its face', x.farm && `${tally(n(x.farm), 'coins')}’ worth out of your own barn`].filter(Boolean);
@@ -32,6 +33,6 @@ export function raidPanel(w, card) {
   const t = w.settlement.world.threats[0], here = r.arrives - w.day <= 1, lead = leaderOf(w), against = menAgainst(w, t), part = PART[r.role], petition = openCases(w).find(c => c.data.kind === 'threat'), mine = openCases(w).filter(c => RAID_CASES.includes(c.kind) || c === petition && c.owner === you(w));
   return `<div class="pl raid"><p class="pl-lead"><strong>${here ? 'They are here.' : `${upper(SEEN[r.kind])} have been seen.`}</strong> About ${n(r.strength)} ${foeName(r.kind)}, making for ${e(targetOf(w, t))}, ${here ? byNight(w, t) ? 'tonight' : 'tomorrow morning' : inDays(w, r.arrives)}.</p>
     ${section('Who decides', `<p>${lead ? personOf(w, lead) ? lead === you(w) ? 'You do.' : `${person(w, lead)}.` : `${e(upper(nameOf(w, lead)))}.` : 'Nobody holds the office today.'} ${petition && petition.owner !== you(w) ? 'He has not yet said what is to be done.' : e(ordered(w))}</p><p>Against them today: ${against.map(([id, men]) => `${e((FROM[id] ?? id).toLowerCase())}, ${men}`).join('; ') || 'nobody'}.</p>`)}
-    ${section(`Your part ${why('thing:raid', 'a raid')}`, `<p>${e(part.does)}</p>${mine.map(c => card(w, c)).join('') || `<p>${r.did.length ? 'You have done what there was for you to do.' : 'Nothing is asked of you today.'}</p>`}<p class="fine-print">${e(part.source)}</p>`)}
+    ${section(`Your part ${why('thing:raid', 'a raid')} ${basis(part.source, part.label)}`, `<p>${e(part.does)}</p>${mine.map(c => card(w, c)).join('') || `<p>${r.did.length ? 'You have done what there was for you to do.' : 'Nothing is asked of you today.'}</p>`}`)}
     <p class="pl-row">${atTheWall(w) ? '<button type="button" class="cta" data-action="battle">Go to the men</button>' : fromTheLine(w) ? '<button type="button" class="cta" data-action="stand-line">Take your place in the line</button>' : ''}<button type="button" class="secondary" data-action="close">${here ? 'Wait for the morning' : 'Go on'}</button></p></div>`;
 }

@@ -5,6 +5,7 @@ import { tally } from './number-words.js';
 import { ico } from './icons.js';
 
 import { escapeHTML as esc, dayLabel, dateLabel, number as num } from './view.js';
+import { disc } from './surety.js';
 const meter = (v, max, cls) => `<span class="rl-bar ${cls}"><i style="width:${Math.max(0, Math.min(100, Math.round(v * 100 / Math.max(1, max))))}%"></i></span>`;
 
 export function tenantsPanel(w) {
@@ -37,6 +38,6 @@ export function tenantsPanel(w) {
      <p class="rl-note">${ico('info', 16)}Three of the town’s ${tally(tenantCount, 'tenants')}, followed by name, so you can see what rents, courts and bad seasons do to one household. The rest live by the same rules.</p>
      <div class="rl-cards">${families}</div><h3>${ico('estate', 22)}All holdings</h3>` : ''}
     <div class="table-scroll"><table class="rl-ledger"><thead><tr><th>Holding</th><th>Owner</th><th>Tenant</th><th>Soil</th><th>Granary</th><th>Rent</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="rl-meta">A tenant household keeps a quarter of the grain its holding yields. Rent in coin at short intervals is a game simplification. Cato and later writers show tenants (coloni) paying yearly in money or in a share of the crop; the evidence for the third century BCE is thin.</p>
+    <p class="rl-meta">A tenant household keeps a quarter of the grain its holding yields. ${disc('partly', '<p>Cato and later writers show tenants (coloni) paying yearly in money or in a share of the crop. The evidence for the third century BCE is thin. Rent in coin at short intervals is invented.</p>')}</p>
   </section>`;
 }

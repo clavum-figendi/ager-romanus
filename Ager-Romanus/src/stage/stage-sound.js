@@ -1,7 +1,9 @@
 // The noise of a crowd, of hooves and of wheels. Voices come from the recorded assembly, laid over itself; the roar under it and the
 // gallop are shaped noise. Everything ends with the scene.
 export class StageSound {
-  constructor(sound) { this.sound = sound; this.nodes = null; this.beat = 0; this.starting = false; }
+  /** `place`: the kind of place the scene is, for the music (music-plan.js). */
+  constructor(sound, place = null) { this.sound = sound; this.nodes = null; this.beat = 0; this.starting = false; this.leave = null; if (place) this.at(place); }
+  at(place) { this.leave?.(); this.leave = this.sound?.visit?.(place) ?? null; }
   async open() {
     const bus = this.sound.stage?.();
     if (!bus || this.nodes || this.starting) return;
@@ -63,7 +65,7 @@ export class StageSound {
   }
   crash() { if (this.nodes) for (let i = 0; i < 9; i++) setTimeout(() => this.nodes && this.thud(.5 - i * .045, 300 + Math.random() * 900, .14), i * 45 + Math.random() * 30); }
   close() {
-    this.closed = true;
+    this.closed = true; this.leave?.(); this.leave = null;
     const n = this.nodes; this.nodes = null;
     if (!n) return;
     n.all.gain.setTargetAtTime(0, n.ctx.currentTime, .15);

@@ -6,6 +6,7 @@ import {drawSignalMap} from './signal-map.js';
 import {loadCanvasArt} from './city-sprites.js';
 import {escapeHTML as e,number as num,whereabouts} from './view.js';
 import {targetOf} from './settlement-world.js';
+import {disc} from './surety.js';
 
 export function openSignals(body,w,state,issue,town){
  const top=body.scrollTop,net=network(w),m=w.map,full=net.posts.length>=3,rank=full?[]:rankedSites(w,net);
@@ -43,7 +44,7 @@ export function openSignals(body,w,state,issue,town){
  <button class="fo-job" data-light ${shut?'disabled':''}><b>Post lookouts</b><strong>180 days</strong><small>${e(shut||['72 coins · 6 timber',paidFrom(w,post)].filter(Boolean).join(' · '))}</small></button>${post?askInstead(w,post):''}`:''}
  ${signals(w).map(p=>{const t=m.tiles[p.data.tile];return `<div class="fo-orders"><button data-tile="${t.id}">Post ${whereabouts(m,t)}</button> ${net.live.includes(t)?'Linked':'Cut off'} · ${tally(p.day-w.day, 'days')} left</div>`;}).join('')}
  <p>A warning adds <b>12 strength</b> to a responding force before morale and formation. If an estate falls, workers hide half the exposed grain.</p>
- <details><summary>How to read the hills</summary><p>Post on vacant public land or a tower within 30 parcels of the forum or a linked fire. Ridges, trees and buildings can block the signal. Towers see higher. A broken relay cuts off stations beyond it.</p><p>Watch estates and landings within 18 parcels in sight. A linked fire at least six parcels from the forum warns the town. Off-map villages are beyond reach. Polybius describes fire signals in Histories 10.43–47. Ranges, posts and effects here are reconstructions.</p></details>
+ <details><summary>How to read the hills ${disc('partly', '<p>Polybius describes fire signals in <i>Histories</i> 10.43–47. Ranges, posts and effects are invented.</p>')}</summary><p>Post on vacant public land or a tower within 30 parcels of the forum or a linked fire. Ridges, trees and buildings can block the signal. Towers see higher. A broken relay cuts off stations beyond it.</p><p>Watch estates and landings within 18 parcels in sight. A linked fire at least six parcels from the forum warns the town. Off-map villages are beyond reach.</p></details>
  </div></div></section>`;
  const root=body.querySelector('.sf'),canvas=root.querySelector('canvas');
  const refresh=tile=>{state.tile=tile;openSignals(body,w,state,issue,town);};

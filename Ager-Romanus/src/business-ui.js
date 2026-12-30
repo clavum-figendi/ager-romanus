@@ -38,7 +38,7 @@ function supply(w) {
 }
 /** Your ship or your mules: where they are, or where they could go. */
 function carrier(w) {
-  const x = w.constitution.carrier, buy = kind => order(w, { type: 'polity.carrier', act: 'buy', what: kind, coins: 0 }, `Buy ${KINDS[kind].name}`, { hint: `${KINDS[kind].price} coins. One part of the day` });
+  const x = w.constitution.carrier, buy = kind => order(w, { type: 'polity.carrier', act: 'buy', what: kind, coins: 0 }, `Buy ${KINDS[kind].name}`);
   if (!x) return `<p>One of your people can run it in your name.${skippers(w).length ? '' : ' You have nobody for it just now.'}</p><div class="pl-choices">${Object.keys(KINDS).filter(k => canKeep(w, k)).map(buy).join('')}</div>`;
   const v = x.voyage, k = KINDS[x.kind], state = x.hull >= 80 ? 'sound' : x.hull >= 55 ? 'worn' : x.hull >= 40 ? 'patched in many places' : 'not fit to go';
   const tools = ['mend', 'sell'].map(act => order(w, { type: 'polity.carrier', act, what: '', coins: 0 }, act === 'mend' ? 'Have it put in order' : 'Sell it')).join(''), others = skippers(w).filter(p => p.id !== x.agent).slice(0, 3).map(p => order(w, { type: 'polity.carrier', act: 'agent', what: p.id, coins: 0 }, `Let ${e(p.name)} run it`)).join('');

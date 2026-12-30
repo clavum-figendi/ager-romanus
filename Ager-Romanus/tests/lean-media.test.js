@@ -56,6 +56,14 @@ test('the recordings of towns and occasions lie beside the page and are fetched 
   assert.deepEqual(asked,[],'nothing is fetched at the start');assert.equal(await R['ar-town-ostia'],'data:audio/ogg;base64,'+payload);await R['ar-town-ostia'];assert.deepEqual(asked,['Ager%20Romanus%20sounds.js'],'and once for all of them');
  }finally{delete globalThis.document;delete globalThis.agerSounds;await rm(root,{recursive:true,force:true});}
 });
+test('later music lies beside the page, and the pieces of the first score inside it',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'ager-later-')),entry=join(root,'audio-pack-data.js'),other=Buffer.alloc(2048,5).toString('base64');
+ try{
+  await writeFile(entry,`export const AUDIO_PACK={"juno":{"bus":"music","path":"music/Juno_Protect_You.ogg","url":"data:audio/ogg;base64,${payload}"},"pillars":{"bus":"music","path":"music/The_Pillars_of_Hercules.ogg","url":"data:audio/ogg;base64,${other}"}};`);
+  const lean=leanMedia({root,full:true});await build({entryPoints:[entry],bundle:true,format:'esm',write:false,plugins:[lean.plugin]});
+  assert.deepEqual([[...lean.media.values()],[...lean.apart.values()]].map(l=>l.map(m=>m.base64)),[[payload],[other]]);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
 test('data URL scanner finds only large base64 payloads with their keys',()=>{
  const text=`export const X={"big":"data:audio/ogg;base64,${payload}","small":"data:image/png;base64,AAAA"};`;
  const [f,...rest]=findDataUrls(text);

@@ -6,6 +6,7 @@ import {landscapes,suggestedLandscape} from './survey.js';
 import { ico } from './icons.js';
 import { upper } from './kernel.js';
 import { CHARTERS, RITES, auspicesFavourable, yearsOf } from './founding.js';
+import { disc } from './surety.js';
 
 /** What each kind of town is, what that means for you, and the town whose rules it follows. */
 const KINDS = {
@@ -30,7 +31,7 @@ export function foundingCeremony(seed, preset = null, regional = false) {
   const favourable = auspicesFavourable({ seed }), dialog = document.createElement('dialog'), ids = Object.keys(CHARTERS);
   dialog.className = 'campaign-briefing founding'; dialog.setAttribute('aria-labelledby', 'founding-title');
   dialog.innerHTML = `<p class="briefing-office">An imagined town</p><h1 id="founding-title">Which town, and when?</h1>
-   <p class="found-lead">The town and its land are invented. Its government follows the best known town of its kind. Nothing about it is attested.</p>
+   <p class="found-lead">Its government follows the best known town of its kind. ${disc('invented', '<p>The town, its land and its people are invented.</p>')}</p>
    <fieldset><legend>${ico('farm', 22)}To be founded</legend>${ids.filter(id => CHARTERS[id].founds).map(kind).join('')}</fieldset>
    <fieldset><legend>${ico('forum', 22)}Already standing</legend>${ids.filter(id => !CHARTERS[id].founds).map(id => kind(id, 1)).join('')}</fieldset>
    <fieldset class="found-years"><legend>${ico('clepsydra', 22)}The year</legend><div>${years(ids[0])}</div></fieldset>

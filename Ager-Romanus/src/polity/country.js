@@ -6,7 +6,7 @@ import { tally } from '../number-words.js';
 import { counted, roll } from '../kernel.js';
 import { cropOutlook } from '../climate.js';
 import { TOWNS } from '../towns.js';
-import { YEAR, affairs, fit, recordOf, yearNow, you } from './state.js';
+import { YEAR, affairs, afterWord, fit, placeIn, placeIs, recordOf, yearNow, you } from './state.js';
 import { sumHouseholds } from './purposes.js';
 import { divided } from './people.js';
 import { openDecrees } from './decrees.js';
@@ -25,7 +25,7 @@ const families = g => Math.floor(g.count / PER_HOUSEHOLD);
 const arriving = g => /^New settlers|^New families/.test(g.name);
 export function seedCountry(w) {
   const rec = recordOf(w), out = rec.people.filter(g => g.lives === 'country'), place = w.geography?.placeId, clusters = TOWNS[w.options.scenario]?.landscape?.clusters ?? ['River farms', 'Hill farms', 'Plain farms', 'Road farms'];
-  const names = NAMES[place] ?? clusters.flatMap((n, i) => [[n, i % 2], [`The far ${/^(Natiso|Trebia|Arar|Iberian)/.test(n) ? n : n.replace(/^./, x => x.toLowerCase())}`, 2]]).sort((a, b) => a[1] - b[1]);
+  const names = NAMES[place] ?? clusters.flatMap((n, i) => [[n, i % 2], [`The far ${afterWord(n)}`, 2]]).sort((a, b) => a[1] - b[1]);
   w.country = names.map(([name, days], id) => ({ id, name, daysFromTown: days, households: { voters: 0, settlers: 0, neighbours: 0, tenants: 0, estates: 0, waiting: 0 }, grain: 0, men: 0, debt: 0, mood: 55, lastSeen: 0 }));
   for (const g of out) {
     if (arriving(g)) { w.constitution.arrivals.country += families(g); continue; }
@@ -56,7 +56,7 @@ export function countryHarvest(w, ctx) {
     const h = d.households, luck = 90 + roll(w, 'district-harvest', w.day * 16 + d.id, 21), hands = Math.min(110, Math.max(30, 100 - Math.floor((away?.[d.id] ?? 0) * 100 / Math.max(1, d.men))) + help.all + (watched(d) ? 8 : 0)), ground = districtYield(w, d, hands);
     d.grain += Math.floor(worked(d) * outlook * luck * ground / 1000000);
     own += Math.floor(reap(w, d, hands) * (100 + help.own) / 100);
-    if (watched(d)) { d.mood = fit(d.mood + 5, 0, 100); ctx.report('agriculture', `The floor is swept at ${d.name}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${tally(breadMonths(d), 'months')}, and you have seen it with your own eyes.`, 'significant'); }
+    if (watched(d)) { d.mood = fit(d.mood + 5, 0, 100); ctx.report('agriculture', `The floor is swept at ${placeIn(d.name)}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${tally(breadMonths(d), 'months')}, and you have seen it with your own eyes.`, 'significant'); }
     // Ground that has been cleared and ploughed for two years bears like any other.
     if (w.day > 2 * YEAR && h.settlers) { const n = Math.ceil(h.settlers / 5); h.settlers -= n; h.voters += n; }
     if (d.debt && d.grain > sumHouseholds(d) * 30) { const q = Math.min(d.debt, Math.floor(d.grain / 8)); d.debt -= q; d.grain -= q; owed += q; }
@@ -135,7 +135,7 @@ function arrivals(w, ctx) {
 export const breadMonths = d => Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
 /** What you know of a district: as it was on the day you saw it, or as the bailiff tells it. */
 export function reportOn(w, d) {
-  const days = w.day - d.lastSeen, seen = d.lastSeen > 0 && days <= 45, bias = seen ? 0 : roll(w, 'bailiff', Math.floor(w.day / 30) * 16 + d.id, 31) - 8, months = breadMonths(d);
+  const days = Math.max(0, w.day - d.lastSeen), seen = d.lastSeen > 0 && days <= 45, bias = seen ? 0 : roll(w, 'bailiff', Math.floor(w.day / 30) * 16 + d.id, 31) - 8, months = breadMonths(d);
   return { seen, days, bread: seen ? months : Math.max(0, months + Math.trunc(bias / 8)), mood: fit(d.mood + bias, 0, 100), source: seen ? `Seen by you ${tally(days, 'days')} ago` : 'By the bailiff’s word' };
 }
 export const divide = (w, side, n, d) => { const h = w.country[d].households, from = side === 'old' ? 'settlers' : 'voters', to = side === 'old' ? 'voters' : 'settlers', q = Math.min(n, h[from]); h[from] -= q; h[to] += q; return q; };
@@ -144,6 +144,6 @@ export function countryRaid(w, strength, ctx) {
   const d = w.country[roll(w, 'district-raid', w.day, w.country.length)], taken = Math.floor(d.grain * Math.min(60, strength) / 150), fled = Math.min(d.households.settlers + d.households.voters, Math.floor(strength / 20));
   d.grain -= taken; d.mood = fit(d.mood - 10, 0, 100); d.debt += taken;
   if (fled) { const kind = d.households.settlers >= fled ? 'settlers' : 'voters', q = Math.min(fled, d.households[kind]); d.households[kind] -= q; d.households.waiting += q; }
-  ctx.report('region', `${d.name} is raided`, `${taken} grain and the beasts are gone.${fled ? ` ${tally(fled, 'families')} have come in with what they could carry.` : ''}`, 'significant');
+  ctx.report('region', `${placeIs(d.name)} raided`, `${taken} grain and the beasts are gone.${fled ? ` ${tally(fled, 'families')} have come in with what they could carry.` : ''}`, 'significant');
 }
 export { YEAR, divided, harvestDay, yearNow, you };

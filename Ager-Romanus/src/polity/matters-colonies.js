@@ -5,6 +5,8 @@ import { at, during, season } from './tale-kit.js';
 
 const luna = at('luna-177'), plain = at('copia-193'), war = at('copia-72');
 const gulf = at('turris-41'), ford = at('aleria-81'), lake = at('buthrotum-43');
+/** Does a road cross the water anywhere on the map of the town? */
+const bridged = w => w.map.tiles.some(t => t.road && t.terrain === 'water');
 const choice = (id, label, result, support, oppose) =>
   o(id, label, result, { leans: { [support]: 8, [oppose]: -5 } });
 function scene(when, place, source, title, text, options, dated = false) {
@@ -127,7 +129,11 @@ export const COLONIES = Object.freeze({
     'One party says Caesar promised. The other says he changed his mind. Both ask the clerk for the same missing letter.', [
       choice('wait', 'Hold the claims over', 'The clerk looks under the lid of the chest again.', 'old', 'new'),
       choice('survey', 'Let the survey proceed', 'A townsman follows the cord with a writing tablet.', 'new', 'old')]),
-  'buth-ferry': scene(season(lake, 40, 230), 'The channel', 'The crossing at Buthrotum.', 'One more crossing',
+  'buth-bridge': scene(w => season(lake, 40, 230)(w) && bridged(w), 'The bridge', 'The long bridge at Buthrotum.', 'Nobody pays the ferryman',
+    'Since the bridge was laid the ferryman has had one passenger, and that was his brother. He sits by the first span and tells every driver how a plank sounds before it goes.', [
+      choice('toll', 'Let him take the toll on the bridge', 'He knows every cart by its axle. None gets past him.', 'old', 'traders'),
+      choice('boat', 'Send the millstones by his boat', 'The planks last longer. He says so to everybody who crosses.', 'labourers', 'new')]),
+  'buth-ferry': scene(w => season(lake, 40, 230)(w) && !bridged(w), 'The channel', 'The crossing at Buthrotum.', 'One more crossing',
     'The fields are across the water. The ferryman arrives when the tide turns. The settlers say the wheat keeps different hours.', [
       choice('turn', 'Let him choose the hour', 'The cart reaches the far bank without a wet wheel.', 'old', 'new'),
       choice('pole', 'Send two settlers to help pole', 'Both are asleep by supper.', 'new', 'labourers')]),

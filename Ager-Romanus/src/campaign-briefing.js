@@ -1,7 +1,7 @@
-import {hearingLink} from './hearing-ui.js';
 import {planNote} from './period-notes.js';
 import {campaignGoals} from './lessons.js';
-import {invitation} from './seal-ui.js';
+import {faceHTML} from './face-picture.js';
+import {personOf,you} from './polity/state.js';
 import {yearLabel} from './civil-calendar.js';
 import {roleOf} from './polity-ui.js';
 import {district} from './market-day.js';
@@ -11,11 +11,13 @@ import {getContent} from './sim.js';
 import {frontierLandscape,frontierPanorama,sicilyPanorama,FRONTIER_ART_LICENSE} from './frontier-art.js';
 import {installBriefingStyles} from './campaign-briefing-styles.js';
 import {ico} from './icons.js';
+import {AIMS} from './signs.js';
 import {charterOf,imagined} from './founding.js';
 import {deedsFor} from './living.js';
 import {TOWNS,eraOf,townOf} from './towns.js';
 import {campaignPainting,settingPicture} from './campaign-art.js';
 import {escapeHTML as e} from './view.js';
+import {disc} from './surety.js';
 const art=`<svg viewBox="0 0 960 260" role="img" aria-label="The Tiber, fields and a Roman town"><defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#263f53"/><stop offset="1" stop-color="#e4bc7a"/></linearGradient></defs><path fill="url(#dawn)" d="M0 0h960v260H0z"/><circle cx="750" cy="62" r="34" fill="#efc66a"/><path fill="#77846a" d="M0 160Q180 15 350 150T670 125T960 110V260H0"/><path fill="#b5a167" d="M0 205Q260 95 510 192T960 164V260H0"/><path fill="#657b67" d="M0 240l370-83 50 22-320 81zm190 20l300-66 50 20-200 46"/><path fill="#597f89" d="M580 260q-110-65 60-102-84 56 96 102"/><g fill="#e7d3a6" stroke="#8c6650" stroke-width="3"><path d="M125 147h130v63H125zM300 162h72v49h-72zM710 139h110v71H710z"/><path fill="#a75e40" d="M112 147l78-34 78 34zm176 15l47-27 47 27zm410-23l66-35 68 35z"/><path d="M148 174h18v36h-18zm38 0h18v36h-18zm38 0h18v36h-18z"/></g><g stroke="#384d42" stroke-width="8" stroke-linecap="round"><path d="M70 184v-35m795 45v-36m34 25v-35"/></g><g fill="#3f5f48"><ellipse cx="70" cy="143" rx="23" ry="17"/><ellipse cx="868" cy="154" rx="22" ry="18"/><ellipse cx="900" cy="144" rx="18" ry="17"/></g></svg>`;
 // Three goals per campaign: an icon, a two-word headline and one plain sentence.
 const GOALS={
@@ -26,7 +28,7 @@ const GOALS={
  harbor:[['landing','Keep the port open','Keep Ostia’s landings working between inland estates and sea merchants.'],['water','Read the river','River levels and closures can turn a cheap journey into a costly detour.'],['granary','Fill the stores','Balance public reserves against private trade.']],
  'wartime-218':[['military','War with Carthage','Carthage is at war with Rome; the routes that feed Ostia are under strain.'],['granary','Stock up','Build reserves before demands arrive: levies take workers at harvest time.'],['council','Govern within the law','Spend, negotiate and adapt within the powers of your office.']],
 };
-const goalsFor=(w,key,s)=>{if(w.constitution)return campaignGoals(w).goals.map(g=>({icon:{bread:'bread',name:'laurel',friends:'people',chosen:'sella',service:'military',settlers:'estate',homes:'estate',charter:'council',walls:'shield',store:'granary',tithe:'grain',trade:'amphora'}[g.id]??'target',title:{bread:'Bread',name:'A good name',friends:'Friends',chosen:'Office',service:'Trust',settlers:'Land for the new families',homes:'Land for the settlers',charter:'A charter',walls:'Walls',store:'The store',tithe:'The tithe',trade:'Trade'}[g.id],text:g.text+'.'}));const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Carts, carriers and watchmen follow the streets that lead to your forum.']]).map(([icon,title,text])=>({icon,title,text}));};
+const goalsFor=(w,key,s)=>{if(w.constitution)return campaignGoals(w).goals.map(g=>({icon:AIMS[g.id]?.icon??'target',title:AIMS[g.id]?.title,text:g.text+'.'}));const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Carts, carriers and watchmen follow the streets that lead to your forum.']]).map(([icon,title,text])=>({icon,title,text}));};
 /** A later opening of a town has a name of its own: in 197 Tarraco is no longer the base of the Scipios. */
 const nameIn=(era,town,s)=>era?.name?`${town.town} · ${era.name}`:s?.name;
 export function campaignBriefing(w){
@@ -37,7 +39,7 @@ export function campaignBriefing(w){
  const own=imagined(w.options);return {title:own?`${own.title}, ${w.startYearBCE} BCE`:nameIn(era,town,s)||'Your administration begins',town:own?own.place:sicily?'Agyrium':s?.name?.split(' · ')[0]||'the town',office:(db.offices[s?.office]?.name||'Local administration').replace(/\s*\([^)]*\)/,''),illustration:sicily?sicilyPanorama():art,plate,goals,cards:goals.map(g=>g.text)};
 }
 /** The page before the first day. With `onGuide` the guided year is the main way in and plain entry the second. */
-export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,onTour,onHearing,onOffer,onRounds}={}){
+export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,onTour,paint}={}){
  installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing arrival';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
  const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title.replace(/,? *\d+ BCE$/, '');
  // SVG comes only from project-authored geometry, never content-pack HTML.
@@ -49,7 +51,8 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
  button.addEventListener('click',()=>{leave();onEnter?.();});
  const guide=onGuide&&document.createElement('button');
  if(guide){guide.className='cta';guide.innerHTML=ico('laurel',24);guide.append('Begin your guided first year');guide.addEventListener('click',()=>{leave();onGuide();});}
- const risk=document.createElement('div');risk.className='briefing-stakes';for(const line of [...stakes,w.constitution?'':districtNote(w)].filter(Boolean)){const p=document.createElement('p');p.textContent=line;risk.append(p);}
+ const risk=document.createElement('div');risk.className='briefing-stakes';const [first,...rest]=[...stakes,w.constitution?'':districtNote(w)].filter(Boolean),told=(line,to)=>{const p=document.createElement('p');p.textContent=line;to.append(p);};if(first)told(first,risk);
+ if(rest.length){const more=document.createElement('details'),summary=document.createElement('summary');summary.textContent='What is yours to decide';more.append(summary);for(const line of rest)told(line,more);risk.append(more);}
  // Cycle only at the visible endpoints; closed source disclosures stay out of the tab order.
  dialog.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
@@ -71,6 +74,7 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
  const title=document.createElement('div');title.className='arrival-title';
  const year=document.createElement('span');year.textContent=yearLabel(w.startYearBCE);
  title.append(year,heading,office);figure.append(title);
+ if(w.constitution){const me=personOf(w,you(w));if(me){office.textContent='';office.insertAdjacentHTML('beforeend',`${faceHTML(me.id,me.name)}<span><b translate="no">${e(me.name)}</b><small>${e(roleOf(w))}</small></span>`);office.classList.add('arrival-you');}}
  if(w.constitution){
   const sky=localDay(w),[good,,trade]=district(w);
   const icon=sky.snow||sky.frost?'winter':sky.sky==='dry'?'drought':sky.sky;
@@ -80,38 +84,14 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
  }
  const entry=document.createElement('div');entry.className='arrival-entry';
  dialog.append(figure,entry);
- // Leave the page before the document's delegated action opens the scene.
- const call=(html,selector,run)=>{
-  entry.insertAdjacentHTML('beforeend',html);
-  const link=entry.querySelector(selector);
-  if(link)link.onclick=event=>{event.stopPropagation();leave();run();};
- };
- if(onHearing)call(hearingLink(w),'.hearing-link',onHearing);
- if(onOffer)call(invitation(w,true),'[data-invite]',onOffer);
- if(onRounds)call(`<button type="button" class="arrival-rounds">${ico('walk',24)}Make the rounds${ico('forward',18)}</button>`,'.arrival-rounds',onRounds);
  const report=document.createElement('div');report.className='arrival-report';report.append(risk);
  const goals=document.createElement('details');goals.className='arrival-goals';
- goals.open=matchMedia('(min-width:761px) and (min-height:820px)').matches;
+ goals.open=matchMedia('(min-width:761px) and (min-height:700px)').matches;
  const summary=document.createElement('summary');summary.textContent='Campaign goals';goals.append(summary,cards);
  report.append(goals);dialog.append(report);
- if(brief.source){
-  const caption=document.createElement('p');caption.className='briefing-caption';caption.textContent=brief.caption;
-  const details=document.createElement('details');details.className='briefing-provenance';
-  const summary=document.createElement('summary');summary.textContent=brief.plate?'Landscape evidence':'Landscape evidence & original art';
-  const note=document.createElement('p');note.textContent=brief.plate?'The painting is an illustration of the setting. The source below describes the ancient landscape.':`${brief.provenance.license} · ${brief.provenance.creator}. ${brief.provenance.provenance} Source links are optional reading; all artwork works offline.`;
-  const link=document.createElement('a');link.href=brief.source.url;link.textContent=brief.source.title;link.target='_blank';link.rel='noopener noreferrer';details.append(summary,note,link);details.append(caption);report.append(details);
- }
- const reconstruction=planNote(w);
- if(reconstruction){
-  let details=dialog.querySelector('.briefing-provenance');
-  if(!details){
-   details=document.createElement('details');details.className='briefing-provenance';
-   const summary=document.createElement('summary');summary.textContent='About this reconstruction';
-   details.append(summary);report.append(details);
-  }
-  const text=document.createElement('p');text.textContent=reconstruction;
-  details.querySelector('summary').after(text);
- }
+ // What the place and its plan rest on, behind one mark beside the year.
+ const plan=planNote(w),rests=[plan&&`<p>${e(plan)}</p>`,brief.source&&`<p>${brief.plate?'The painting is an illustration of the setting.':`${e(brief.provenance.license)} · ${e(brief.provenance.creator)}. ${e(brief.provenance.provenance)}`}</p><p class="briefing-caption">${e(brief.caption)}</p><p><a href="${e(brief.source.url)}" target="_blank" rel="noopener noreferrer">${e(brief.source.title)}</a></p>`].filter(Boolean).join('');
+ if(rests)year.insertAdjacentHTML('beforeend',disc(imagined(w.options)?'invented':'partly',rests));
  const tale=story&&onStory&&document.createElement('button');
  if(tale){
   tale.className='cta tale';
@@ -119,5 +99,5 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
   tale.append('Play story · '+story);
   tale.onclick=()=>{leave();onStory();};
  }
- const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,tale,button].filter(Boolean));entry.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);dialog.showModal();entry.querySelector('button').focus({preventScroll:true});dialog.scrollTop=0;
+ const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,tale,button].filter(Boolean));entry.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);paint?.(dialog);dialog.showModal();entry.querySelector('button').focus({preventScroll:true});dialog.scrollTop=0;
 }

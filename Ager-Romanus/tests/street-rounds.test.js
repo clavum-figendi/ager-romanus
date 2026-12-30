@@ -11,11 +11,15 @@ import { mannersOf } from '../src/local-life.js';
 import { figureStyle } from '../src/interior-figures.js';
 import { guiseOf } from '../src/guise.js';
 import { you } from '../src/polity/state.js';
+import { hearingList } from '../src/polity/local-testimony.js';
 import { happenings, meetAt, venueTile } from '../src/happenings.js';
 import { roundStops, gathering, arrangeMeeting, parcelApproach, atVenue } from '../src/street-rounds.js';
 import { ownHouse } from '../src/interior-plan.js';
 import { createWalk } from '../src/scene-walk.js';
 import { createRounds } from '../src/rounds-ui.js';
+
+/** Two households have brought their dispute, and you have begun to hear it. */
+const beginHearing = w => assert.equal(command(w, { type: 'polity.hearing', kind: hearingList(w)[0], act: 'brief', revision: 2 }).ok, true);
 
 test('every opening can be walked, step by step, with no change to the record', t => {
   let time = 0;
@@ -24,7 +28,7 @@ test('every opening can be walked, step by step, with no change to the record', 
     const versions = id === 'generated-colony' ? Object.keys(CHARTERS).map(charter => ({ charter })) :
       [{}, ...(TOWNS[id]?.eras ?? []).map((_, i) => ({ era: i + 1 }))];
     for (const opts of versions) {
-      const w = startCampaign(id, opts), defs = getBuildings(w), before = stateHash(w);
+      const w = startCampaign(id, opts), defs = getBuildings(w); beginHearing(w); const before = stateHash(w);
       const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0, 1, 100);
       const walker = createWalk({ world: w, definitions: defs, scene, materialSet: { time: { value: 0 } },
         width: 1280, height: 800, materials: {}, ground: () => 0 });
@@ -78,7 +82,7 @@ test('every opening can be walked, step by step, with no change to the record', 
 });
 
 test('only the right house, public venue or current stop counts as being present', () => {
-  const w = startCampaign('cosa-218', { era: 1 }), defs = getBuildings(w);
+  const w = startCampaign('cosa-218', { era: 1 }), defs = getBuildings(w); beginHearing(w);
   const caller = roundStops(w)[0], home = ownHouse(w, defs), store = venueTile(w, defs, 'granary');
   assert.ok(home != null && store != null);
   const inside = (id, tile, type) => atVenue(w, defs, id, { indoors: { tile, type } });

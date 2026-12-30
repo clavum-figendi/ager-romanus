@@ -4,7 +4,7 @@ import {appointed,appraisal} from './civic-year.js';
 import { civil, civilYear, yearLabel, romanDay, CIVIL_MONTHS, LATIN_MONTHS } from './civil-calendar.js';
 import { latinNames } from './localization.js';
 import { townOf } from './towns.js';
-import { electionForecast } from './society.js';
+import { electionForecast, projection } from './society.js';
 import { sitsIn } from './house.js';
 /** The months of the farmer's year, by the sun: tables of sowing and harvest use these, not the civil date. */
 // Quinctilis and Sextilis, as in every date the game gives: they became July and August under Caesar and Augustus.
@@ -36,8 +36,12 @@ export function whereabouts(map, tile, forum = forumOf(map)) {
   const dx = tile.x - forum.x, dy = tile.y - forum.y, d = Math.max(Math.abs(dx), Math.abs(dy));
   return d <= 1 ? 'by the forum' : `${d} lots ${WINDS[(Math.round(Math.atan2(dx, -dy) / (Math.PI / 4)) + 8) % 8]} of the forum`;
 }
-/** The player's own household group: its coin is the family purse, apart from the town's treasury. */
-export const familyOf=w=>w.society?.groups.find(g=>g.id===w.society.actors.find(a=>a.id===w.society.player)?.group)??null;
+/** The player's own household group, for reading: its coin is the family purse, apart from the town's treasury. What the day has cost or brought every house is counted already, or it would seem to come of the next answer. */
+export function familyOf(w) {
+  if (!w.society) return null;
+  const { actors, groups, player } = projection(w).society, me = actors.find(a => a.id === player);
+  return groups.find(g => g.id === me?.group) ?? null;
+}
 /** Messengers on the road, soonest first: { command, sent, due }. */
 export const errandsOf=w=>w.queue.filter(e=>e.type==='errand').map(e=>({command:e.data.command,sent:e.data.sent,due:e.day})).sort((a,b)=>a.due-b.due);
 const ERRAND_NAMES={'realm.people':(w,c)=>`Envoys to the ${townPeoples(w)[c.people]?.name??'border'}`,'realm.rome':()=>'Legate to Rome','society.negotiate':(w,c)=>`Delegation to ${w.neighbors[c.neighbor].name}`,diplomacy:(w,c)=>`Delegation to ${w.neighbors[c.neighbor].name}`,festival:()=>'Festival being made ready'};
@@ -70,7 +74,8 @@ export const reportLine = o => `${o.subject === 'price' ? (o.estimate / 100).toF
 // One spelling on screen. The rules' own texts (and content packs) keep whatever spelling they were written in, because
 // they are part of saved state; prose is respelled where it is shown. Identifiers (one lower-case word), citations, command lines and code are left alone.
 const BRITISH = { labor: 'labour', laborer: 'labourer', laborers: 'labourers', laboring: 'labouring', harbor: 'harbour', harbors: 'harbours', defense: 'defence', defenses: 'defences', neighbor: 'neighbour', neighbors: 'neighbours', neighboring: 'neighbouring', favor: 'favour', favors: 'favours', favorable: 'favourable', honor: 'honour', honors: 'honours', honoring: 'honouring', honored: 'honoured', favored: 'favoured', favoring: 'favouring', neighborhood: 'neighbourhood', plow: 'plough', plowing: 'ploughing', traveler: 'traveller', travelers: 'travellers', theater: 'theatre' };
-const AMERICAN = new RegExp(`\\b(${Object.keys(BRITISH).join('|')})\\b`, 'gi');
+// The title of a piece of music keeps the spelling its composer gave it.
+const AMERICAN = new RegExp(`\\b(${Object.keys(BRITISH).join('|')})\\b(?! Bound\\b)`, 'gi');
 const respell = text => (/ /.test(text) || /^[A-Z]/.test(text)) && !/et al\.|\b(1[89]|20)\d\d\b|--|[{}=]|;(?! )|\.m?js\b/.test(text) ? text.replace(AMERICAN, w => { const r = BRITISH[w.toLowerCase()]; return w === w.toLowerCase() ? r : w === w.toUpperCase() ? w : r[0].toUpperCase() + r.slice(1); }) : text;
 // Two sentences the rules write (and saved campaigns keep) are put right where they are shown: an office is taken, not
 // "held" like a thing ("holds Prefect of the garrison"), and a lapsed petition's title is set off from the sentence about it.
@@ -90,7 +95,7 @@ export const prose = text => shown(text).replace(/^[a-z]/, c => c.toUpperCase())
 const REAL_PEOPLE = new Set(['Gaius Lutatius', 'Lucius Manlius', 'Gnaeus Cornelius Scipio', 'Quintus Minucius Thermus', 'Lucius Canuleius', 'Lucius Licinius Crassus', 'Gaius Julius Caesar', 'Claudius Marcellus', 'Apollodorus Pyragrus']);
 const bare = name => String(name ?? '').replace(/ \((?:composite|inferred|schematic)\)/g, '');
 /** Whether the sources name this person (as opposed to a typical figure the game invents). */
-const isRealPerson = name => REAL_PEOPLE.has(bare(name));
+export const isRealPerson = name => REAL_PEOPLE.has(bare(name));
 /**
  * A person's name for the screen. A real person is underlined and opens a reference search in a new tab, so their
  * history can be checked; an invented one is plain text. `real` forces the link (every consul in the Fasti is real);

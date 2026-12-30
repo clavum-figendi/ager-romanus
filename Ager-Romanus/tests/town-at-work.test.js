@@ -8,7 +8,7 @@ import { advance, command, loadWorld, saveWorld, stateHash, validateCommand } fr
 import { asked, plain, sources, told } from '../src/polity/voice.js';
 import { CHRONICLE, chronicleTiming } from '../src/living.js';
 import { harvestDay } from '../src/polity/fields.js';
-import { holdersOf, you, yourOffices } from '../src/polity/state.js';
+import { holdersOf, you, yourOffices, placeIn } from '../src/polity/state.js';
 import { byNight, defenders, fightOf } from '../src/battle.js';
 import { MATTERS } from '../src/polity/matters.js';
 
@@ -58,7 +58,7 @@ test('a harvest takes two whole days and brings more in where you stand by', () 
   assert.equal(stateHash(loadWorld(saveWorld(w))), stateHash(w));
   const [other, e] = at(false); advance(w, 6); advance(other, 6);
   assert.ok(d.grain > e.grain, 'one threshing floor, and nobody quarrelled about the turns');
-  assert.ok(w.events.some(x => x.title === `The floor is swept at ${d.name}`)); assert.ok(d.mood > e.mood);
+  assert.ok(w.events.some(x => x.title === `The floor is swept at ${placeIn(d.name)}`)); assert.ok(d.mood > e.mood);
 });
 
 test('an officer does not leave his post for Rome without orders', () => {

@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { pickCampaign } from './helpers/welcome.mjs';
+import { playlist } from '../src/music-plan.js';
 const browser = await chromium.launch({args:[process.env.AGER_BLOCK_AUDIO?'--autoplay-policy=user-gesture-required':'--autoplay-policy=no-user-gesture-required']});
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
@@ -18,7 +19,7 @@ try {
     }
   }
   await page.waitForFunction(()=>window.__AGER__?.audio().status==='playing');
-  assert.equal(await page.evaluate(()=>__AGER__.audio().track),'salt-road');
+  assert.ok(playlist('title','cosa').includes(await page.evaluate(()=>__AGER__.audio().track)),'a piece of Cosa');
   await page.locator('#title-score').click();
   await page.waitForFunction(()=>!__AGER__.audio().enabled);
   await page.locator('#title-score').click();

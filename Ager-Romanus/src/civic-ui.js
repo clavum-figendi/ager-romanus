@@ -11,12 +11,12 @@ import {escapeHTML as e,dayLabel,dateLabel,whereabouts} from './view.js';
 export function commissionPanel(w){
  const {rows,average}=appraisal(w),o=w.society.offices[0],last=w.civic.review;
  const name=w.society.actors.find(a=>a.id===o.holder).name;
- return `<section class="petition command-review"><h3>${ico('laurel',24)} Command review · ${tally(o.nextElection-w.day, 'days')}</h3>
+ return `<section class="petition command-review"><h3>${ico('laurel',24)} Command review · ${tally(o.nextElection-w.day, 'days')} ${basis('The Roman base is historical. The annual review, single commission, replacement and points are invented.','partly')}</h3>
  <div class="row"><strong>${e(name)} · ${o.holder===w.society.player?'In command':'Replacement'}</strong><b>Term ${average}/100</b></div>
  <p>The commander reviews the daily average. At 60 or above your house keeps or regains the prefecture. Below 60 another household takes charge.</p>
  ${last?`<p>Last review · ${dateLabel(last.day,w.startYearBCE)} · ${last.score}/100</p>`:''}
  <h4>Today’s account</h4>${rows.map(([label,score,max,explain])=>`<div class="row"><span>${label} <small>· ${explain}</small></span><b>${score}/${max}</b></div>`).join('')}
- <p class="fine-print">The Roman base is historical. The annual review, single commission, replacement and points are game rules.</p></section>`;
+</section>`;
 }
 export function hearingPanel(w){
  const h=hearing(w),end=epilogue(w);
@@ -26,7 +26,7 @@ export function hearingPanel(w){
  <div class="pledges">${h.choices.map((k,i)=>{
   const reason=objection(w,{stage:h.stage,choice:i+1});
   return `<article><button class="secondary" data-hearing="${h.stage}" data-choice="${i+1}" ${reason?`disabled title="${e(reason)}"`:''}>${e(k.name)}</button><p>${effectText(k)}</p>${reason?`<small>${reason}</small>`:''}</article>`;
- }).join('')}</div><small>Reconstructed local dispute · not a recorded event.</small></section>`;
+ }).join('')}</div>${disc('invented')}</section>`;
 }
 export function watchPanel(w){
  const g=w.civic?.watch;if(!g)return '';
@@ -44,11 +44,12 @@ export function watchPanel(w){
 const DISPUTE_ART={channel:'dyeworks',lane:'housing',scales:'market',herds:'pasture',debtor:'smithy',porters:'warehouse',freedman:'pottery',ruts:'road',pyre:'necropolis',gleaners:'tenant-harvest',granary:'granary',camp:'generated-colony',survey:'lesson-4'};
 import {sceneArtURL} from './city-sprites.js';
 import {streetCase,caseIssue,streetOrder,gateIssue,patrol,walkers} from './street-business.js';
+import {basis,disc} from './surety.js';
 export function docketPanel(w){
  const h=streetCase(w);
  if(!h)return '';
  return `<section class="petition civic-case dispute"><img src="${sceneArtURL(DISPUTE_ART[h.site])}" alt=""><h3>${e(h.title)} · ${h.stage}/2</h3>
- <small>Reconstructed local dispute · ${tally((h.wait?'Returns in '+h.wait:'Closes in '+(h.due-w.day)), 'days')}</small>
+ <small>${tally((h.wait?'Returns in '+h.wait:'Closes in '+(h.due-w.day)), 'days')} ${disc('invented')}</small>
  ${h.wait?'':`<p>${e(testimony(w,{kind:h.kind??'street-'+h.site}))}</p><p>${e(h.text)}</p><div class="pledges">${h.options.map((option,i)=>{
   const reason=caseIssue(w,{site:h.site,stage:h.stage,choice:i+1});
   return `<article><button class="secondary" data-action="case-order" data-site="${h.site}" data-stage="${h.stage}" data-choice="${i+1}" ${reason?`disabled title="${e(reason)}"`:''}>${e(option.name)}</button><p>${effectText(option)}</p><small>${reason}</small></article>`;

@@ -33,6 +33,8 @@ export function installMobileHUD(){
  });
  document.addEventListener('click',ev=>{
   if(!phone.matches||!body.dataset.sheet||tray.contains(ev.target))return;
+  // A press inside a page, a scene or a card says nothing about the sheet beneath: the guide is still there when it closes.
+  if(ev.target.closest('.stage,dialog,#modal-backdrop,#answer-card,.about-card'))return;
   if(ev.target.closest('[data-category],#build-flyout :not(button),[data-action="close-catalogue"]')&&!ev.target.closest('[data-tool]'))return;
   if(ev.target.closest('.guide')&&!ev.target.closest('button'))return;
   show();

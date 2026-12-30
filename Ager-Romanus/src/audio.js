@@ -49,8 +49,8 @@ export function hourly(district,hour,view='city'){
  return district;
 }
 export class Soundscape {
- constructor({onScoreStatus}={}){
-  this.onScoreStatus=onScoreStatus;
+ constructor({onScoreStatus,heard=[],onHeard}={}){
+  this.onScoreStatus=onScoreStatus;this.heard=heard;this.onHeard=onHeard;this.whereabouts=['title',null];this.visits=new Map();
   this.ctx=null;this.enabled=false;this.timer=null;this.master=null;this.music=null;this.effects=null;this.ambience=null;this.generation=0;
   this.mix={master:.7,music:.48,effects:.55,ambience:.35};this.view='city';this.menuEffects=true;
   this.sampleEpoch=0;this.samples=new Set();this.secondTake=new Set();
@@ -99,21 +99,29 @@ export class Soundscape {
   this.ambientVoices.clear();this.beds.clear();this.detail=null;
  }
  get effectsEnabled(){return this.mix.effects>0&&(this.view!=='title'||this.menuEffects);}
- /** The town governed, or null on the title screen: decides which country's music is in the rotation. */
+ /** The town governed, or null on the title screen: decides which town's own bed of sounds lies under the rest. */
  setPlace(place){
   place=place||null;
   if(place!==this.place){this.situations.forget();this.closeLook.clear();}
-  this.place=place;this.score?.setPlace(place);this.syncTown();
+  this.place=place;this.syncTown();
  }
+ /** Where the player is, for the music: a kind of place (music-plan.js SCENES) and the town it belongs to. */
+ setMusic(scene,town=null){this.whereabouts=[scene,town];this.moveMusic();}
+ /** A scene that fills the screen is a place of its own while it lasts. Returns what ends it. */
+ visit(scene){
+  const token=Symbol(scene);this.visits.set(token,scene);this.moveMusic();
+  return()=>{if(this.visits.delete(token))this.moveMusic();};
+ }
+ moveMusic(){const [scene,town]=this.whereabouts;this.score?.enter([...this.visits.values()].at(-1)??scene,town);}
  syncScore(){return this.score?.setActive(this.enabled&&this.mix.music>0&&!globalThis.document?.hidden&&this.ctx?.state==='running'&&!this.destroyed);}
- /** The view on screen chooses the piece: title, city, hinterland or world. */
+ /** The view on screen: title, city, hinterland or world. It decides which beds and clips are heard. */
  setScene(view){
   if(!Object.hasOwn(SCORES,view)||view===this.view)return;
   if(view==='title'||this.view==='title'){this.stopSamples();this.stopRain();}
   else {this.stopAudition();this.stopAmbience();}
   this.district=[];this.nearby=[];this.nextStreet=0;this.view=view;this.closeLook.clear();
   if(view==='title')this.situations.forget();
-  if(this.ctx){this.beat=0;this.nextBeat=this.ctx.currentTime+.2;this.score?.select(view);}
+  if(this.ctx){this.beat=0;this.nextBeat=this.ctx.currentTime+.2;}
  }
  initialize(){
   if(this.destroyed)return false;
@@ -126,7 +134,7 @@ export class Soundscape {
   reverb.buffer=impulse;const wet=c.createGain();wet.gain.value=.16;this.music.connect(reverb);reverb.connect(wet);wet.connect(this.master);
   // The same stone room for the town's sounds, drier than for the score.
   const room=c.createGain();room.gain.value=.26;this.effects.connect(room);this.ambience.connect(room);room.connect(reverb);
-  this.score=new RecordedScore(c,this.music,{onStatus:this.onScoreStatus});this.score.select(this.view);this.score.setPlace(this.place);this.visibilityHandler=()=>this.syncScore();globalThis.document?.addEventListener('visibilitychange',this.visibilityHandler);c.addEventListener('statechange',this.visibilityHandler);
+  this.score=new RecordedScore(c,this.music,{onStatus:this.onScoreStatus,heard:this.heard,onHeard:this.onHeard});this.moveMusic();this.visibilityHandler=()=>this.syncScore();globalThis.document?.addEventListener('visibilitychange',this.visibilityHandler);c.addEventListener('statechange',this.visibilityHandler);
   this.applyMix();return true;
  }
  async setEnabled(value){
@@ -274,7 +282,7 @@ export class Soundscape {
  enterScene(name){return this.situations.enter(name);}
  /** The other situations the town is in (situations.js). */
  setSituations(found){this.situations.setWorld(found);}
- /** The player's own choice of music ends what a situation is playing. */
+ /** The player's own choice of music ends what a situation is playing; no choice lets the music follow the place again. */
  chooseScore(key){if(!this.score)return;this.situations.stop(this.ctx);this.score.choose(key);this.score.release();}
  /**
   * One footfall of the player on foot: a short soft thud shaped for the ground under it (earth, stone, boards).

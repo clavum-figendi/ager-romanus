@@ -1,4 +1,4 @@
-# Ager Romanus 5.2.0 · Credits and licences
+# Ager Romanus 6.0.0 · Credits and licences
 
 ## The game
 
@@ -18,16 +18,18 @@
 ## Music and sound
 
 - **Passing cart, courtyard doves and handling pottery.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original AI-generated sound effects made with OpenAI Sound.
-- **“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building.** [Wildfire Games, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). © 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate for the single-file game; the source archive keeps the original recordings.
+- **“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building.** [Wildfire Games, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). © 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate.
+- **“Honor Bound”, “Mediterranean Waves”, “Elysian Fields”, “Water’s Edge”, “Sunrise”, “Cisalpine Gaul”, “The Pillars of Hercules”, “Harsh Lands, Rugged People”, “Forging a City-State”, “An Old Warhorse Goes to Pasture”, “From Every Corner”, “Harvest Moon”, “Expedition” and “Northern Frontier”.** [Wildfire Games, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). © 2009 Wildfire Games. Re-encoded at a lower bitrate.
 - **“Alba Longa Burns”, “Mountain Idyll”, rain, outdoor crowd and town alarm.** [Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Resampled and re-encoded for the game.
 - **Epitaph of Seikilos, sung.** [Marcus Harvey (User:Byz)](https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg) · [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). Re-encoded as Ogg Vorbis.
 - **Epitaph of Seikilos, MIDI.** [Chinasaur](https://commons.wikimedia.org/wiki/File:Seikilos.mid) · Public domain. Rendered with a synthesized plucked instrument.
 - **First Delphic Hymn, MIDI.** [Rnabet, revised by Codell](https://commons.wikimedia.org/wiki/File:1st_delphic_hymn.mid) · Public domain. Rendered with synthesized plucked instruments.
 - **Carnyx.** [Kabuto 7](https://commons.wikimedia.org/wiki/File:Carnyx.ogg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Re-encoded as Ogg Vorbis.
 - **“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original compositions for paired strings, pipe and frame drum. Rendered with tools/render-town.py.
+- **“The Open Court”, “Stepping Stones”, “The Speaker’s Step”, “Incense”, “Dice and Must”, “Furrow and Fallow” and “The Coasting Ship”.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original compositions for house, street, forum, temple, tavern, country and sea: lyre, double pipe, frame drum, bronze and horn, synthesised in code.
+- **Paean in Fives, Three Pipes, Two Horns, Mist on the Macra and Pelodes at Dusk.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original instrumental music generated with OpenAI Sound. The Sardinian triple-pipe figure and Polybius 12.4 inspired the instrumentation. All melodies are invented.
 - **“Song of Seikilos”.** The melody cut on the Seikilos stele (Tralles, first or second century CE) · [MIT](https://opensource.org/license/mit). The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.
 - **Twenty-four town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”).** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.
-- **Paean in Fives, Three Pipes, Two Horns, Mist on the Macra and Pelodes at Dusk.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original instrumental music generated with OpenAI Sound. The Sardinian triple-pipe figure and Polybius 12.4 inspired the instrumentation. All melodies are invented.
 
 ## Field recordings and Foley
 

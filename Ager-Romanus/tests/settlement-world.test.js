@@ -5,7 +5,7 @@ import { expandedContent } from '../src/expansion.js';
 import { frontierContent } from '../src/frontier-cities.js';
 import { bundledContent } from '../src/bundled-content.js';
 import { SETTLEMENT_REVISION } from '../src/settlement.js';
-import { WORLD_PETITION_CHOICES, defenceOf, strategicMarkers, muleLoad, DIFFICULTIES } from '../src/settlement-world.js';
+import { WORLD_PETITION_CHOICES, contingent, defenceOf, strategicMarkers, muleLoad, DIFFICULTIES } from '../src/settlement-world.js';
 import { worldPanel, healthPanel, animalsPanel } from '../src/settlement-world-ui.js';
 
 const content = expandedContent(frontierContent(bundledContent()));
@@ -86,8 +86,9 @@ test('Latin contingents: supplying satisfies Rome, pleading hardship doubles the
   assert.ok(answer(w, 'contingent', 'defer').ok);
   assert.equal(w.settlement.world.arrears, 1);
   assert.ok(until(w, x => decision(x, 'contingent'), 400));
-  const text = decision(w, 'contingent').text, grain = w.grain, need = Math.ceil(w.population / 4) * 2;
-  assert.match(text, /doubled/);
+  const text = decision(w, 'contingent').text, grain = w.grain, need = contingent(w).grain;
+  assert.match(text, /doubled/); assert.equal(need, Math.ceil(w.living.tally.startPopulation / 4) * 2, 'by the lists of the new year, not by who has come since');
+  assert.match(text, new RegExp(`Rome asks for ${need} grain`), 'what was asked is what is paid');
   assert.ok(answer(w, 'contingent', 'supply').ok);
   assert.equal(w.grain, grain - need);
   assert.equal(w.settlement.world.arrears, 0);

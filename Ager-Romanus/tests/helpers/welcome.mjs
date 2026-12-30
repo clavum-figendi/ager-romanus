@@ -17,3 +17,29 @@ export async function openCompat(page) {
   await page.evaluate(() => { for (const d of document.querySelectorAll('.welcome-options, .welcome-options details.compat')) d.open = true; });
   return page;
 }
+/** From the opening page into the town. */
+export async function enter(page) {
+  await page.getByRole('button', { name: /^Enter / }).first().click();
+  await page.locator('dialog.arrival').waitFor({ state: 'detached' });
+}
+/**
+ * Lets days pass on the page of the desk, giving whoever else comes the last answer that is open, until somebody with a matter of this
+ * kind has come. He is left waiting on that page; what is told is the day.
+ */
+export async function waitFor(page, kind, days = 120) {
+  await page.evaluate(() => __AGER__.open('desk'));
+  for (let i = 0; i < days * 4; i++) {
+    const at = await page.evaluate(kind => {
+      const w = __AGER__.snapshot(), here = w.desk.cases.find(c => c.kind === kind && c.state !== 'settled'), card = document.querySelector('#answer-card .cta'); if (card) { card.click(); return null; }
+      for (const d of document.querySelectorAll('dialog[open]')) d.close();
+      if (document.querySelector('#modal')?.dataset.panel !== 'desk' || !document.querySelector('#modal-body .pl')) { __AGER__.open('desk'); return null; }
+      if (here) return w.day;
+      const answer = [...document.querySelectorAll('#modal-body [data-order]:not([aria-disabled])')].filter(b => JSON.parse(b.dataset.order).way === 'decide').at(-1);
+      (answer ?? document.querySelector('#modal [data-clock=next]')).click(); return null;
+    }, kind);
+    if (at !== null) return at; await page.waitForTimeout(40);
+  }
+  throw new Error(`nobody came with ${kind} within ${days} days`);
+}
+/** The answer of this name to a matter of the desk. */
+export const answerTo = (page, option) => page.locator(`#modal-body [data-order*='"way":"decide"'][data-order*='"option":"${option}"']`).first();

@@ -4,7 +4,7 @@
 import { FRONTIER_REGIONS } from './frontier-region.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 import { placeForWorld, visiblePlaces } from './atlas-data.js';
-import { hinterlandModel } from './hinterland-model.js';
+import { hamletSpot, hinterlandModel } from './hinterland-model.js';
 import { clamp } from './scene-model.js';
 import { footed, overlaps, within } from './map-chrome.js';
 
@@ -15,6 +15,7 @@ const winds = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west
 const bearing = (land, x, z) => winds[(Math.round(Math.atan2(x - land.centre.x, land.centre.z - z) / (Math.PI / 4)) + 8) % 8];
 const away = (place, to, land, x, z) => { const n = Math.round(miles(place, to)); return `${n < 1 ? 'less than a mile' : n === 1 ? 'a mile' : `${n} miles`} to the ${bearing(land, x, z)}`; };
 
+const farmsIn = d => Object.values(d.households).reduce((a, b) => a + b, 0);
 /**
  * Every name of a world's country, each `{ key, kind, name, note, x, y, z, near, far, rank }`: `near` and `far` are the
  * heights of view (parcels from top to bottom) between which it is written, `rank` says who gives way.
@@ -38,10 +39,8 @@ export function namesOf(world, land) {
     }
   }
   const m = hinterlandModel(world), { width } = world.map, spot = id => [id % width + .5, Math.floor(id / width) + .5];
-  for (const h of m.hamlets) {
-    const own = m.estates.filter(e => e.hamlet === h.id && Number.isInteger(e.tile)).map(e => spot(e.tile)); if (!own.length) continue;
-    add('hamlet', h.name, own.reduce((s, p) => s + p[0], 0) / own.length, own.reduce((s, p) => s + p[1], 0) / own.length, 1.2, 62, 200, 1, `${own.length} farms`, { select: { kind: 'hamlet', id: h.id } });
-  }
+  // A few farms are drawn for all of them; the number is that of the books, where the town keeps any.
+  for (const h of m.hamlets) { const at = hamletSpot(world, m, h), kept = world.country?.[h.district]; if (at) add('hamlet', h.name, at.x, at.z, 1.2, 62, 200, 1, `${kept ? farmsIn(kept) : at.farms} farms`, { select: { kind: 'hamlet', id: h.id } }); }
   for (const e of m.estates) if (Number.isInteger(e.tile)) { const [x, z] = spot(e.tile); add('farm', e.name, x, z, .9, 9, 62, 4, '', { select: { kind: 'estate', id: e.id } }); }
   return out;
 }
@@ -55,7 +54,7 @@ export class LandNames {
     this.layer = layer; this.renderer = renderer; this.items = []; this.key = null; this.seen = ''; this.taken = []; layer.addEventListener('click', e => { const b = e.target.closest('[data-name]'), item = b && this.items.find(i => i.key === b.dataset.name); if (item) onPick(item); });
   }
   setWorld(world) {
-    const land = this.renderer.land, key = land && world?.map ? `${world.geography?.placeId}/${world.startYearBCE - Math.floor(world.day / 360)}/${world.estates?.length}/${land.scale}` : null; if (key === this.key && land === this.land) return;
+    const land = this.renderer.land, key = land && world?.map ? `${world.geography?.placeId}/${world.startYearBCE - Math.floor(world.day / 360)}/${world.estates?.length}/${land.scale}/${world.country?.map(farmsIn)}` : null; if (key === this.key && land === this.land) return;
     this.key = key; this.land = land; this.seen = ''; this.layer.replaceChildren(); this.items = key ? namesOf(world, land).sort((a, b) => a.rank - b.rank) : [];
     for (const i of this.items) { const b = document.createElement(i.kind === 'sea' || i.kind === 'stream' ? 'span' : 'button'); if (b.type) b.type = 'button'; b.className = `land-name ${i.kind}`; b.dataset.name = i.key; b.tabIndex = -1; b.append(i.name); if (i.note) { const s = document.createElement('small'); s.append(i.note); b.append(s); } b.hidden = true; i.element = b; this.layer.append(b); }
   }

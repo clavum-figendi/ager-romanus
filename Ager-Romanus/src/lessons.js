@@ -4,8 +4,10 @@
 // opening is prepared is in lesson-worlds.js.
 import { aimsFor } from './polity/aims.js';
 import { personOf, you } from './polity/state.js';
+import { standingWord } from './polity/people.js';
 import { poorFood } from './polity/purposes.js';
 import { deepFreeze, getBuildings } from './content.js';
+import { upper } from './kernel.js';
 import { foodSummary } from './food-summary.js';
 import { TOWNS } from './towns.js';
 
@@ -31,7 +33,7 @@ export const LESSONS = deepFreeze([
       look('day', 'day', 'Open the day', 'The first button on the rail: The day.'),
       { id: 'go', text: 'Go to the treasury and look at the tablets yourself', hint: 'The desk, then “Go and see” under the matter.', done: w => orders(w, 'polity.case', c => c.way === 'go') > 0 },
       { id: 'settle', text: 'Settle the matter of the chest', hint: 'The desk: choose one of the answers. One of them is open only because you went.', done: w => w.desk.cases.some(c => c.state === 'settled' && c.outcome?.option && c.outcome.decidedBy === you(w)) },
-      { id: 'pass', text: 'Let the first week go by', hint: 'The day, then “Let the days pass”, or ▶ at the top. Time stops by itself when somebody needs you.', done: w => w.day >= 9 },
+      { id: 'pass', text: 'Let the first week go by', hint: 'The day, then “Let the days pass”, or ▶ at the bottom. Time stops by itself when somebody needs you.', done: w => w.day >= 9 },
     ],
     success: 'That is the whole rhythm: look at the day, go where it matters, and let the rest be settled by those whose business it is.',
   },
@@ -63,7 +65,7 @@ export const LESSONS = deepFreeze([
       { id: 'site', text: 'Choose a place for a well', hint: 'Water in the building tray, then the well, then open public ground near houses.', done: w => w.constitution.contracts.some(x => x.building === 'well') },
       { id: 'let', text: 'Choose the man who is to dig it', hint: 'Bids are taken on a market day. Then the matter lies on your desk. Go and see before you choose.', done: w => w.constitution.contracts.some(x => x.man) },
       { id: 'paid', text: 'Have the finished well approved', hint: 'He shows you the work when it is done. It pays to look into it.', done: w => w.constitution.contracts.some(x => x.building === 'well' && x.state === 'done') },
-      { id: 'street', text: 'Lay five parcels of new street', hint: 'Streets in the tray, then the gravel road: drag it over public ground.', done: w => orders(w, 'build', c => c.building === 'road') >= 5 },
+      { id: 'street', text: 'Lay five parcels of new street', hint: 'Roads in the tray, then the gravel road: drag it over public ground.', done: w => orders(w, 'build', c => c.building === 'road') >= 5 },
     ],
     success: 'The terms are those of a contract we can still read, cut in stone at Puteoli in 105. A cheap bid, a friend’s bid and a sound one are seldom the same.',
   },
@@ -94,7 +96,7 @@ export const LESSONS = deepFreeze([
     goals: [
       { id: 'write', text: 'Write an instruction for one of your fields', hint: 'People, then Your estate: open “Instructions” under a field.', done: w => orders(w, 'polity.field') > 0 },
       { id: 'use', text: 'Decide what is to be done with the crop', hint: 'Your estate: “What is done with the crop”. Think of the winter.', done: w => orders(w, 'polity.estate', c => c.act === 'use') > 0 },
-      { id: 'leave', text: 'Leave your land to somebody', hint: 'The desk, then “People who act for you”: choose Your land.', done: w => w.desk.mandates.some(m => m.scope.includes('estate')) },
+      { id: 'leave', text: 'Leave your land to somebody', hint: 'Your estate: open “Choose somebody” under Your land.', done: w => w.desk.mandates.some(m => m.scope.includes('estate')) },
       { id: 'reap', text: 'See your own corn reaped', hint: 'Cosa reaps at midsummer. Go by the fields and not by the date: in these years the priests’ calendar runs three months ahead of the sun.', done: w => w.constitution.estate.book.some(b => b.day >= 110) },
     ],
     success: 'Fields remember what was done to them. So do stewards, and so do the people who ate your bread in the winter.',
@@ -175,13 +177,12 @@ export const CAMPAIGN_GOALS = deepFreeze({
 });
 export const campaignGoals = w => w?.constitution ? aimsFor(w) : CAMPAIGN_GOALS[w?.options?.scenario] ?? null;
 
-const NAMES_FOR = [[70, 'Highly thought of'], [55, 'Respected'], [40, 'Of ordinary name'], [25, 'Talked about'], [0, 'In bad odour']];
 const RANKS = [[90, 'Celebrated'], [80, 'Esteemed'], [65, 'Respected'], [45, 'Tolerated'], [0, 'Disgraced']];
 const share = v => Math.max(0, Math.min(1, v));
 /** Standing out of 100 from food, a year's growth, health, upkeep covered, condition of works and faction support. */
 export function standing(w) {
   // Under a constitution standing is not worked out from the town’s accounts: it is what people think of you.
-  if (w.constitution) { const score = personOf(w, you(w))?.standing ?? 0; return { score, rank: NAMES_FOR.find(([min]) => score >= min)[1], parts: [] }; }
+  if (w.constitution) { const score = personOf(w, you(w))?.standing ?? 0; return { score, rank: upper(standingWord(score)), parts: [] }; }
   const defs = getBuildings(w), works = w.map.tiles.filter(t => t.owner !== 'private' && t.building?.progress === 100 && !['road', 'forum', 'annex', 'farm'].includes(defs[t.building.type]?.role));
   const upkeep = 8 + works.length * 3 + Math.floor(roads(w) / 8), yearAgo = w.stats.populationHistory.find(h => h.day >= w.day - 360)?.count ?? w.population;
   const parts = [

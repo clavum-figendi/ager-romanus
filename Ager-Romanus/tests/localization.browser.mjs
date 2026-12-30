@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
 
 const file = pathToFileURL(resolve(process.env.OFFLINE_CANDIDATE || 'dist/Ager Romanus.html')).href;
+const PAGES = ['day', 'position', 'desk', 'government', 'stage', 'posts', 'feasts', 'quarter', 'signals', 'realm:gods', 'realm:arms', 'realm:rome', 'realm:house', 'realm:trade', 'realm:peoples', 'faces', 'groups', 'charges', 'familia', 'people', 'society', 'estate', 'weather', 'almanac', 'tenants', 'land', 'region', 'business', 'fair', 'journeys', 'books', 'country', 'resources', 'annals', 'chronicle', 'timeline', 'howto', 'water', 'goals', 'credits', 'advanced'];
 const browser = await chromium.launch();
 const labels = {
   fr: ['Paramètres', 'Commencer'], es: ['Ajustes', 'Empezar'], it: ['Impostazioni', 'Inizia'],
@@ -77,13 +78,37 @@ try {
     await change(code);
     assert.equal(await hash(), before);
   }
+  // What fits a phone in English has to fit it in every language, with every fold of the page open.
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const code of Object.keys(labels)) {
+    await change(code);
+    const wide = await page.evaluate(async pages => {
+      const body = document.querySelector('#modal-body'), out = [], frame = () => new Promise(requestAnimationFrame);
+      for (const key of pages) {
+        window.__AGER__.open(key); await frame(); for (const fold of body.querySelectorAll('details')) fold.open = true; await frame();
+        if (body.scrollWidth > body.clientWidth + 1) out.push(`${key} by ${body.scrollWidth - body.clientWidth}`);
+      }
+      window.__AGER__.open('settings'); return out;
+    }, PAGES);
+    assert.deepEqual(wide, [], `pages wider than a phone in “${code}”`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   await change('de');
   await page.locator('#latin-setting').evaluate(el => el.click());
   assert.equal(await select.inputValue(), 'de');
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.__AGER__.open('day'));
   assert.equal(await page.locator('#modal-title').textContent(), 'Der Tag');
+  // Whoever stands before you says whole sentences in the player’s language, not a word of it here and there.
+  await page.keyboard.press('Escape');
+  await page.locator('#knock:not([hidden]), #matter-marks [data-matter]:not([hidden])').first().evaluate(b => b.click());
+  await page.waitForFunction(() => ['tell', 'choose'].includes(window.__AGER_CORAM__?.stage));
+  const told = await page.locator('.coram-beat').innerText();
+  assert.ok(told.length > 30, told);
+  assert.doesNotMatch(told, /\b(?:the|and|he|she|his|her|with|has|is|are|you)\b/i);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.__AGER_CORAM__);
   assert.equal(await hash(), before);
   assert.deepEqual(errors, []);
-  console.log('PASS language changes, accessible labels, persistence, mobile settings and campaign hash');
+  console.log('PASS language changes, accessible labels, persistence, mobile settings, every page on a phone, a scene and the campaign hash');
 } finally { await browser.close(); }
