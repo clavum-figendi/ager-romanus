@@ -71,7 +71,6 @@ export function bindGallery(choosePlace) {
     if (target.closest('[data-lesson]')) fold();
   });
   welcome.addEventListener('keydown', ev => {
-    if (ev.key === 'Escape' && !atlas.open) fold();
     if (ev.target.closest('[data-place]') && ['Enter',' '].includes(ev.key)) atlas.close();
   });
   atlas.addEventListener('change', ev => { if (ev.target.id === 'place-select') atlas.close(); });

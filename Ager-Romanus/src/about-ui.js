@@ -2,6 +2,7 @@
 // its card beside it, and a card may hold others, which open in turn. A press keeps a card open; on a small screen it comes
 // up from the lower edge. No page is left for it, and what lies beneath stays as it was.
 import { about } from './about.js';
+import { onBack } from './back-button.js';
 import { ico } from './icons.js';
 import { outcomeCard } from './outcome-ui.js';
 
@@ -35,9 +36,11 @@ export function createCards({ world, paint, heard }) {
   const mark = (el, on) => { el.classList.toggle('explained', on); if (el.ariaExpanded !== null) el.ariaExpanded = String(on); };
   const levelOf = node => stack.findIndex(c => c.box.contains(node));
   function drop(level = 0, focus = false) {
-    clearTimeout(opening); for (const c of stack.splice(level)) { c.box.remove(); mark(c.el, false); if (focus && c.el.isConnected) c.el.focus({ preventScroll: true }); }
+    clearTimeout(opening); for (const c of stack.splice(level)) { c.box.remove(); c.back?.destroy(); mark(c.el, false); if (focus && c.el.isConnected) c.el.focus({ preventScroll: true }); }
     const top = stack.at(-1); if (top) top.box.classList.remove('under');
   }
+  /** The card on top goes, and what it is about has the focus again: with Escape, and with the Back button of a phone. */
+  const lastAway = () => drop(stack.length - 1, true);
   /**
    * Where a card stands: below what it is about if there is room, else above it, else beside it, and always within the window. Where the
    * next answer lies right beneath the one that is pointed at, beside it first: the way down to the others stays free. In a visit the
@@ -61,7 +64,7 @@ export function createCards({ world, paint, heard }) {
     if (el.matches('.trace-mark')) box.querySelector('[data-trace]')?.remove(); // it is on the map already
     // Beneath a native dialog the rest of the page is shut: the card belongs to the dialog then.
     (el.closest('dialog[open]') ?? el.closest('.stage') ?? document.body).append(box); if (sheet.matches) stack.at(-1)?.box.classList.add('under');
-    box.setAttribute('aria-label', box.querySelector('strong')?.textContent ?? ''); box.showPopover?.(); paint(box); const card = { box, el, pinned }; stack.push(card); mark(el, true); place(card); heard?.(refOf(el)); return true;
+    box.setAttribute('aria-label', box.querySelector('strong')?.textContent ?? ''); box.showPopover?.(); paint(box); const card = { box, el, pinned, back: onBack(lastAway) }; stack.push(card); mark(el, true); place(card); heard?.(refOf(el)); return true;
   }
   // The page may move beneath a mouse that lies still: nobody is pointing at anything then.
   let x = -1, y = -1; document.addEventListener('pointermove', ev => { x = ev.clientX; y = ev.clientY; }, { capture: true, passive: true });
@@ -84,7 +87,7 @@ export function createCards({ world, paint, heard }) {
     if (own >= 0 && !stack[own].pinned) { stack[own].pinned = true; stack[own].box.classList.add('pinned'); } else if (own >= 0) drop(own); else if (open(b, true) && !touched) stack.at(-1).box.focus({ preventScroll: true });
   }, true);
   window.addEventListener('keydown', ev => {
-    if (!stack.length) return; if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); drop(stack.length - 1, true); return; }
+    if (!stack.length) return; if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); lastAway(); return; }
     // A card in front keeps the arrows and the space bar to itself.
     if (levelOf(document.activeElement) >= 0 && !['Tab', 'Enter', ' '].includes(ev.key)) ev.stopImmediatePropagation();
   }, true);

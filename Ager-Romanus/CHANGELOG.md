@@ -1,6 +1,6 @@
 # Ager Romanus · Changelog
 
-## 6.2.0 · One name, one sign
+## 6.3.0 · One name, one sign
 
 Every page, card, plan and scene was opened in nine towns, on a desk, a tablet and a phone, by day and at night, and set beside the others. This release puts right what did not agree. Everything that could be done before can still be done.
 
@@ -26,7 +26,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * A link to another page says which. An arrow to the right stays in the game, a slanting one leads out of it.
 * A vow that the town still owes stands on “Feasts & vows” until it is paid.
 * Folded parts of a page follow one another without gaps, and lists begin at one line.
-* **What 6.0.0 and 6.1.0 brought follows the same rules.** The link at the foot of a card bears the name of its page, a price stands once under its answer, and a mark of certainty stays beside the words that it speaks of.
+* **What 6.0.0, 6.1.0 and 6.2.0 brought follows the same rules.** The link at the foot of a card bears the name of its page, a price stands once under its answer, and a mark of certainty stays beside the words that it speaks of.
 * A play is chosen from one list of its kind, with what is known of it under its name, and the page scrolls as a whole.
 * The feasts that are kept at home stand on “Feasts & vows” too, under those that the town pays for.
 * **The town chest, the town store and your purse have one name each**, over the map, on cards, in accounts and in charts. They had three.
@@ -79,6 +79,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 
 * A tenant called Aelia was taken for your daughter, wherever her name stood.
 * The card of an answer went out after a blink when you moved to it straight from the one above.
+* Escape, and the Back button of a phone, close the card of a person on the map as well. It had stayed.
 * When the judge of a matter died in the night, it was “for the p44” until morning.
 * In a sealed bargain your purse held another sum than over the map.
 * The envoys at the forum were received for “trust +6”. What it does is said in words, as everywhere.
@@ -104,6 +105,17 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * One card said that men carry the grain of a farm without a road, another that mules do. Mules do.
 * Multiplayer said that a campaign cannot be shared, and now also says what to do instead.
 * The last page of a lesson did not come if another page was open at that moment.
+
+## 6.2.1 · The settings keep still
+
+* **A switch in the settings no longer carries the page away.** From the middle of the list down, pressing one drew the title of the page and its way out off the screen, on phones most of all.
+
+## 6.2.0 · An app on your phone
+
+* **The web game can be installed.** Where the browser allows it, **Install** stands at the foot of the title page and in Settings, and puts the game among the apps, with a picture of its own and without the browser’s bars.
+* **It plays without a network.** An installed game fetches the rest of itself once, about 110 MB, unless the device spares data. In a tab, “Play without a network” in Settings does the same, says how far it has got and lets it all go again. After a new release only what has changed is fetched. Saves are not touched by any of this.
+* **The Back button of a phone closes what is open**: a page, a dialog, a card, a scene, the streets. From the country and the region it leads back to the town. With nothing left to close it says so, and the next press leaves the game.
+* Escape now also folds the setup on the title page and the sheets at the foot of a phone.
 
 ## 6.1.0 · No two towns alike
 

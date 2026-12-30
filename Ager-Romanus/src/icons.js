@@ -25,6 +25,9 @@ const wreath = [-1, 1].map(side => [20, 48, 76, 104, 132, 158].map(turn => {
   return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.3" ry="6" transform="rotate(${side * (turn - 118)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
 }).join('')).join('');
 
+// Three places that hear of one another.
+const NETWORK = `<circle cx="24" cy="10" r="5" fill="${P.blueL}"/><circle cx="10" cy="36" r="5" fill="${P.goldL}"/><circle cx="38" cy="36" r="5" fill="${P.redL}"/><path d="M21 14l-8 18M27 14l8 18M15 36h18" stroke-width="2"/>`;
+
 const SHAPES = {
   // ── Public accounts ───────────────────────────────────────────────
   coin: g(`<ellipse cx="24" cy="31" rx="15" ry="7" fill="${P.goldD}"/><path d="M9 26v5c0 4 7 7 15 7s15-3 15-7v-5" fill="${P.gold}"/><ellipse cx="24" cy="26" rx="15" ry="7" fill="${P.goldL}"/><ellipse cx="24" cy="26" rx="10" ry="4.4" fill="${P.gold}" stroke-width="1.2"/><path d="M20.5 24.6c1.4-1.8 5.6-1.8 7 0M21 27.6h6" stroke-width="1.2"/><circle cx="33" cy="14" r="9" fill="${P.goldL}"/><circle cx="33" cy="14" r="6" fill="${P.gold}" stroke-width="1.1"/><path d="M30.6 14.6c.4-2.6 3.2-3.8 4.8-1.6" stroke-width="1.1"/>`),
@@ -192,7 +195,9 @@ const SHAPES = {
   fullscreen: g(`<path d="M8 18V8h10M30 8h10v10M40 30v10H30M18 40H8V30" stroke-width="3.4"/><path d="M16 16h16v16H16z" fill="${P.cream}"/>`),
   tabula: g(`<rect x="7" y="9" width="34" height="31" rx="2.5" fill="${P.wood}"/><path d="M11 13h26v23H11z" fill="${P.woodL}"/><path d="M17.5 13v23M24 13v23M30.5 13v23M11 18.8h26M11 24.5h26M11 30.2h26"/><circle cx="20.7" cy="21.6" r="4" fill="${P.cream}"/><circle cx="27.2" cy="27.4" r="4" fill="${P.blueD}"/><circle cx="33.7" cy="15.9" r="4" fill="${P.blueD}"/>`),
   dice: g(`<rect x="8" y="8" width="32" height="32" rx="6" fill="${P.cream}"/><circle cx="16" cy="16" r="2.4" fill="${K}"/><circle cx="32" cy="16" r="2.4" fill="${K}"/><circle cx="24" cy="24" r="2.4" fill="${K}"/><circle cx="16" cy="32" r="2.4" fill="${K}"/><circle cx="32" cy="32" r="2.4" fill="${K}"/>`),
-  network: g(`<circle cx="24" cy="10" r="5" fill="${P.blueL}"/><circle cx="10" cy="36" r="5" fill="${P.goldL}"/><circle cx="38" cy="36" r="5" fill="${P.redL}"/><path d="M21 14l-8 18M27 14l8 18M15 36h18" stroke-width="2"/>`),
+  network: g(NETWORK),
+  offline: g(`${NETWORK}<path d="M8 7l32 34" stroke="${P.cream}" stroke-width="6"/><path d="M8 7l32 34" stroke="${P.red}" stroke-width="3.2"/>`),
+  install: g(`<rect x="12" y="3" width="24" height="42" rx="4.5" fill="${P.iron}"/><path d="M15.5 9h17v28h-17z" fill="${P.blueL}"/><path d="M16.5 20.5L24 14l7.5 6.5z" fill="${P.red}"/><path d="M18.5 21v9.5M22.2 21v9.5M25.8 21v9.5M29.5 21v9.5" stroke="${P.cream}" stroke-width="2.4"/><path d="M16.5 31h15v3h-15z" fill="${P.stoneL}" stroke-width="1.2"/><path d="M22 41h4" stroke="${P.cream}" stroke-width="1.8"/>`),
   puzzle: g(`<path d="M8 14h10a4 4 0 1 1 8 0h10v10a4 4 0 1 0 0 8v10H26a4 4 0 1 0-8 0H8V32a4 4 0 1 1 0-8z" fill="${P.greenL}"/>`),
   brush: g(`<path d="M30 6l12 12-16 16-6-6z" fill="${P.woodL}"/><path d="M20 28l-6 6c-4 0-8 3-8 8 5 0 8-4 8-8" fill="${P.blue}"/><path d="M20 28l6 6" stroke-width="2"/>`),
   // The groma, the surveyor's cross that set out every Roman street: drawing a road by hand.

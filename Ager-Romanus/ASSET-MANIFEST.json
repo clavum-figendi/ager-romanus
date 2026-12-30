@@ -273,6 +273,18 @@
       }
     },
     {
+      "id": "art.app-icons",
+      "source": "The emblem of the title page (index.html)",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "tools/build-app-icons.mjs",
+      "license": "MIT",
+      "acquisitionDate": "2026-12-29",
+      "originalLocation": "assets/app/icon-512.png",
+      "modifications": "Drawn on a dark ground at 192 and 512 pixels, once with a margin for the shapes of Android.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
       "id": "art.ui-icons",
       "source": "original inline SVG paths and system text glyphs",
       "author": "Ager Romanus contributors, AI-assisted",

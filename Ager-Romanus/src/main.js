@@ -15,6 +15,9 @@ import {runContio,contioLink,contioCard} from './contio-ui.js';
 import {removableWork} from './sim.js';
 import {housingLens} from './settlement-ui.js';
 import {bindWalkStick} from './walk-stick.js';
+import { guardBack } from './back-button.js';
+import { canKeep, dropGame, keepGame } from './kept-game.js';
+import { leaveScene } from './stage/layer.js';
 import {electionForecast} from './society.js';
 import {townCoordinates} from './country-relief.js';
 import {householdPanel,rollPanel,forecast as grainForecast} from './roll-ui.js';
@@ -89,7 +92,7 @@ import { earshot, streetSources } from './sound-routing.js';
 import { situationsOf } from './situations.js';
 import { nextPoll } from './polity/government.js';
 import { skyOf, pavedStreets } from './scene-model.js';
-import { Soundscape } from './audio.js';
+import { Soundscape, lacksVorbis } from './audio.js';
 import { StreetVoices } from './street-voices.js';
 import { saying } from './street-talk.js';
 import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
@@ -247,7 +250,7 @@ async function switchLanguage(code, save = false) {
   }
   if (request !== languageRequest) return;
   settings.language = code;
-  setLanguage(code, messages, settings.latin);
+  setLanguage(code, messages, settings.latin); if (save) keepWhole(); // with the dictionary of this language
   $('#latin-names').checked = latinNames();
   $('#latin-names').disabled = code === 'la';
   if (save) persistSettings();
@@ -263,6 +266,33 @@ async function switchLanguage(code, save = false) {
 setLatinNames(settings.latin);
 $('#latin-names').checked = !!settings.latin;
 function persistSettings() { try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch { /* storage unavailable */ } }
+
+// ── The game as an app, and the whole of it on this device ──────────────────
+// The browser offers to install the hosted page when it sees fit; its offer waits here for the button that takes it up.
+let installOffer = null;
+function offerInstall(offer) { installOffer = offer; $('#install-app').hidden = !offer; if (panel === 'settings') renderPanel(); }
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); offerInstall(ev); });
+addEventListener('appinstalled', () => offerInstall(null));
+// An installed game keeps itself whole (kept-game.js), unless the device spares data. In a tab it is for the player to say.
+const asApp = matchMedia('(display-mode: standalone)').matches, UNKEPT = `about ${document.documentElement.dataset.weight} MB`;
+const keeps = () => canKeep() && (settings.keep ?? (asApp && !navigator.connection?.saveData));
+let keptShare = UNKEPT, keepHalted = false;
+function showKept(text) { keptShare = text; const out = $('#keep-state'); if (out) out.textContent = text; }
+async function keepWhole() {
+  if (!keeps()) return;
+  const megabytes = bytes => Math.round(bytes / 1e6); keepHalted = false;
+  try {
+    const first = await keepGame([currentLanguage(), lacksVorbis() && 'mp3'], (here, all) => showKept(`${megabytes(here)} of ${megabytes(all)} MB`));
+    showKept('Ready'); if (first) notify('The whole game is on this device now. It opens and plays without a network.', false, 'offline');
+  } catch (err) {
+    if (err.name === 'AbortError') return; // the player, or a newer call, put an end to it
+    keepHalted = true; const full = err.name === 'QuotaExceededError';
+    if (full) { settings.keep = false; persistSettings(); await dropGame(); showKept(UNKEPT); if (panel === 'settings') renderPanel(); }
+    if (full || panel === 'settings') notify(full ? 'There is no room on this device for the whole game.' : 'The network does not answer. The rest is fetched when it does.', true);
+  }
+}
+// What was cut short goes on when there is a network again, or when somebody looks at the page again.
+for (const [target, type] of [[window, 'online'], [document, 'visibilitychange']]) target.addEventListener(type, () => { if (keepHalted && !document.hidden) keepWhole(); });
 
 // Shortcuts are presentation preferences, never campaign or replay state.
 const KEY_COMMANDS = {
@@ -2481,7 +2511,7 @@ function setHeader(icon, title, kicker = '') {
   $('#modal-title').textContent = readable(title);
   $('#modal-kicker').textContent = readable(kicker);
 }
-const toggle = (id, label, icon, checked, tipText = '', disabled = false) => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><i class="switch"></i></label>`;
+const toggle = (id, label, icon, checked, tipText = '', disabled = false, state = '') => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span>${state}<input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><i class="switch"></i></label>`;
 
 /** A large button with its picture: what is done with the campaign, and the ways to the back office. `does` is the attribute that says what it does. */
 const tile = (icon, label, does, hint = '') => `<button class="tile-btn" ${does}${hint ? ` data-tip="${hint}"` : ''}>${ico(icon, 40)}<span>${label}</span></button>`;
@@ -2528,9 +2558,10 @@ function simpleSettings() {
    ${toggle('sources-setting', 'Marks of certainty', 'history', settings.sources !== false, 'The small discs that tell whether something is attested, inferred or invented')}
    ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods and crops in Latin', currentLanguage() === 'la')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
+   ${canKeep() ? toggle('keep-setting', 'Play without a network', 'offline', keeps(), 'Keeps the whole game on this device. An installed game does so by itself', false, `<small id="keep-state">${keptShare}</small>`) : ''}
   </div>
   ${renderer.software ? `<p class="slow-hint">${ico('info', 22)}<span>${UNAIDED}</span></p>` : ''}
-  <div class="tiles">${tile('keyboard', 'Keys', 'data-action="keys"', 'Keyboard controls')}${tile('key', 'Advanced', 'data-panel="advanced"', 'Replays, content packs, multiplayer, authoring, diagnostics')}${tile('laurel', 'Credits', 'data-panel="credits"', 'Credits and licences')}</div>`;
+  <div class="tiles">${tile('keyboard', 'Keys', 'data-action="keys"', 'Keyboard controls')}${tile('key', 'Advanced', 'data-panel="advanced"', 'Replays, content packs, multiplayer, authoring, diagnostics')}${tile('laurel', 'Credits', 'data-panel="credits"', 'Credits and licences')}${installOffer ? tile('install', 'Install', 'data-action="install-app"', 'Put the game among the apps of this device') : ''}</div>`;
 }
 function advancedSettings() {
   return `${inspectionControls()}
@@ -3708,6 +3739,7 @@ async function action(name, el = null) {
       break;
     }
     case 'fullscreen': (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => notify('This browser would not go full screen.', true)); break;
+    case 'install-app': { const offer = installOffer; offerInstall(null); await offer?.prompt(); break; } // an offer can be taken up once
     case 'keys': toggleKeys(); break;
     case 'reset-keys': keyBindings = defaultBindings(); settings.keyBindings = {...keyBindings}; persistSettings(); rebinding = null; toggleKeys(true); $('#keys [data-action="reset-keys"]').focus(); $('#key-status').textContent = 'Keyboard defaults restored.'; break;
     case 'under-seal': openSeal(); break;
@@ -4217,6 +4249,7 @@ document.addEventListener('change', ev => {
   else if (el.id === 'voices-setting') { settings.streetVoices = el.checked; persistSettings(); voices.hush(1); }
   else if (el.id === 'hover-setting') { settings.hoverCards = el.checked; persistSettings(); hideHoverCard(); }
   else if (el.id === 'text-setting') { settings.fontSize = Number(el.value); document.documentElement.style.setProperty('--font', `${settings.fontSize}px`); document.documentElement.style.setProperty('--ts', settings.fontSize === 17 ? String(17 / 15) : '1'); persistSettings(); }
+  else if (el.id === 'keep-setting') { settings.keep = el.checked; persistSettings(); if (el.checked) keepWhole(); else dropGame().then(() => showKept(UNKEPT)); }
   else if (el.id === 'log-filter') { logFilter = el.value; renderPanel(); }
 });
 
@@ -4279,6 +4312,37 @@ $('#placement').addEventListener('pointerdown', ev => { if (ev.button === 2) cle
 $('#placement').addEventListener('contextmenu', ev => ev.preventDefault());
 $('#modal-backdrop').addEventListener('click', ev => { if (ev.target === $('#modal-backdrop')) closePanel(); });
 
+/** Takes away what lies on top and says whether there was anything: for Escape, and for the Back button of a phone. */
+function stepBack() {
+  const fold = started ? null : $$('#welcome details[open]').at(-1), sheet = $('[data-mobile-tray] [aria-expanded="true"]');
+  if (!$('#keys').hidden) toggleKeys(false);
+  else if (!$('#palette').hidden) togglePalette(false);
+  else if ($('#answer-card')) closeAnswer();
+  else if (visit.at) visit.leave();
+  else if (walkabout.active) walkabout.close();
+  else if (matters.talking) matters.close();
+  else if (flowOpen) closeFlow();
+  else if (document.body.classList.contains('photo')) togglePhoto(false);
+  else if (panel) closePanel();
+  else if (fold) fold.open = false;
+  else if (rounds.active) rounds.close();
+  else if (indoors()) toggleIndoors();
+  else if (walking()) toggleWalk(false);
+  else if ($('#feast-card')) $('#feast-card').remove();
+  else if (keyboardTile !== null) { keyboardTile = null; renderer.canvas.focus(); }
+  else if (tool) { clearTool(); $('#construction-categories button')?.focus(); }
+  else if (category) { category = null; renderBuildTray(); }
+  else if (!$('#lens-list').hidden) action('lenses');
+  else if (sheet) sheet.click();
+  else if (ruralSelection) action('close-rural');
+  else if (viewLevel === 'world' && !$('#atlas-inspector').hidden) action('close-atlas-place');
+  else if (viewLevel === 'city' && !$('#inspector').hidden) action('deselect');
+  else return false;
+  return true;
+}
+// From the wider maps Back leads to the town.
+guardBack(() => leaveScene() || stepBack() || started && scaleNow() !== 'city' && (goScale('city'), true), () => notify('Press Back once more to leave the game.', false, 'door'));
+
 document.addEventListener('keydown', ev => {
   if (ev.code === 'Space' && !ev.repeat && ev.target.closest?.('[data-business-clock],dialog,#modal,#rounds,#visit-card,#answer-card') &&
       !ev.target.closest('button,input,textarea,select,summary,[contenteditable]') && reading()) {
@@ -4319,36 +4383,14 @@ document.addEventListener('keydown', ev => {
     const button = $(`#keys [data-rebind="${rebinding}"]`); button.textContent = keyLabel(key);
     $('#key-status').textContent = `${KEY_COMMANDS[rebinding][0]} bound to ${keyLabel(key)}.`; rebinding = null; button.focus(); return;
   }
+  if (ev.key === 'Escape') { stepBack(); ev.preventDefault(); ev.stopImmediatePropagation(); return; }
   if (!$('#palette').hidden) {
     const on = $('#palette-list .on'), i = Number(on?.dataset.palette ?? 0);
-    if (ev.key === 'Escape') { ev.preventDefault(); togglePalette(false); }
-    else if (ev.key === 'Enter') { ev.preventDefault(); runPalette(i); }
+    if (ev.key === 'Enter') { ev.preventDefault(); runPalette(i); }
     else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const n = (i + (ev.key === 'ArrowDown' ? 1 : paletteHits.length - 1)) % Math.max(1, paletteHits.length); selectResult(n); }
     return;
   }
   if (started && !picture && !keysOpen && ev.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); togglePalette(true); return; }
-  if (ev.key === 'Escape') {
-    if (keysOpen) toggleKeys(false);
-    else if ($('#answer-card')) closeAnswer();
-    else if (visit.at) visit.leave();
-    else if (walkabout.active) walkabout.close();
-    else if (matters.talking) matters.close();
-    else if (flowOpen) closeFlow();
-    else if (document.body.classList.contains('photo')) togglePhoto(false);
-    else if (panel) closePanel();
-    else if (rounds.active) rounds.close();
-    else if (indoors()) toggleIndoors();
-    else if (walking()) toggleWalk(false);
-    else if ($('#feast-card')) $('#feast-card').remove();
-    else if (keyboardTile !== null) { keyboardTile = null; renderer.canvas.focus(); }
-    else if (tool) { clearTool(); $('#construction-categories button')?.focus(); }
-    else if (category) { category = null; renderBuildTray(); }
-    else if (!$('#lens-list').hidden) action('lenses');
-    else if (ruralSelection) action('close-rural');
-    else if (viewLevel === 'world') $('#atlas-inspector').hidden = true;
-    else { letGo(); updateInspector(); }
-    ev.preventDefault(); ev.stopImmediatePropagation(); return;
-  }
   // Capture before map listeners: an underlying focused canvas must not move
   // while either dialog is visible. Native controls keep Enter/Space/arrows.
   if (dialog === $('#modal') && ev.target.matches('#hub-tabs button') && ['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)) {
@@ -4597,7 +4639,7 @@ if (settings.language && settings.language !== 'en') switchLanguage(settings.lan
 else revealTitle();
 // The town is made ready while the title page is idle and its own pictures are in. “Begin” finds it done, or waits for the rest.
 {
-  const idle = globalThis.requestIdleCallback ?? (run => setTimeout(run, 200)), ahead = () => idle(() => { if (!started) furnished(null, 'low').catch(() => {}); }, { timeout: 3000 });
+  const idle = globalThis.requestIdleCallback ?? (run => setTimeout(run, 200)), ahead = () => idle(async () => { if (!started) await furnished(null, 'low').catch(() => {}); keepWhole(); }, { timeout: 3000 });
   if (document.readyState === 'complete') ahead(); else addEventListener('load', ahead, { once: true });
 }
 // A bar that scrolls sideways says so: its cut edge fades while more lies beyond it.
