@@ -532,6 +532,7 @@ kbd { font: 600 calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans); paddin
 .opt input:focus-visible + .switch { outline: 3px solid var(--focus); outline-offset: 2px; }
 .opt.slider input[type=range] { width: 92px; accent-color: #8a5f1c; }
 .opt output { width: 30px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+#keep-state { color: var(--muted); font-variant-numeric: tabular-nums; }
 .opt select { padding: 5px 8px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 6px 0 12px; }
 .tiles.big .tile-btn { padding: 18px 10px; font-size: calc(16px * var(--ts, 1)); }
@@ -3011,7 +3012,7 @@ body:not(.playing) .toasts { z-index: 1200; top: 24px; }
 #towns button[aria-pressed=true] span { color:#ffde9d; }
 #towns button[aria-pressed=true]::after { content:""; position:absolute; inset:8px; border:1px solid #ffdd8787; clip-path:polygon(0 0,100% 0,100% 15px,0 15px); }
 #towns button:is(:hover,:focus-visible) { border-color:var(--gold); outline-offset:-5px; filter:brightness(1.2); }
-#welcome footer.welcome-minor { padding:5px 0; gap:18px; }
+#welcome footer.welcome-minor { padding:5px 0; gap:0 18px; flex-wrap:wrap; }
 #welcome footer.welcome-minor button, #welcome-version { font:400 calc(13px * var(--ts,1)) var(--sans); color:#c9bda4; margin:0; padding:0; }
 #welcome-version { display:block; margin-left:auto; }
 #welcome footer.welcome-minor svg { width:18px; }

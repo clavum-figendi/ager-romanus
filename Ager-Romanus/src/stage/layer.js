@@ -10,13 +10,17 @@ export function stageQuality({ graphicsQuality: setting, graphicsLevel } = {}, t
   if (matchMedia('(pointer: coarse)').matches) return setting === 'ultra' ? 1 : touch;
   return setting === 'ultra' ? 2 : 1;
 }
+/** The keys of the scenes that are open; the scene opened last lies on top. */
+const open = new Set();
+/** Does what Escape does in the scene on top, for a Back button that sends no key; false when no scene is open. */
+export function leaveScene() { const top = [...open].at(-1); top?.get('escape')?.(); return !!top; }
 export function openLayer(kind, label) {
   const root = document.createElement('section'), before = document.activeElement;
   root.className = 'stage ' + kind; root.setAttribute('aria-label', label); root.tabIndex = -1;
   root.innerHTML = '<canvas aria-hidden="true"></canvas><div class="stage-shade" aria-hidden="true"></div><div class="stage-ui"></div>';
   document.body.append(root); document.body.classList.add('staged'); root.focus({ preventScroll: true });
   const canvas = root.firstChild, ui = root.lastChild, held = new Set(), taps = new Map(), stop = [];
-  let raf = 0, last = 0, tick = null, size = null, slow = null, frames = 0, spent = 0;
+  let raf = 0, last = 0, tick = null, size = null, slow = null, frames = 0, spent = 0; open.add(taps);
   const listen = (target, type, fn, options) => { target.addEventListener(type, fn, options); stop.push(() => target.removeEventListener(type, fn, options)); };
   const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now; // a picture may have been asked for before the clock was set
     if (document.hidden) return;
@@ -47,6 +51,6 @@ export function openLayer(kind, label) {
       listen(button, 'contextmenu', ev => ev.preventDefault());
     },
     run(fn) { tick = fn; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); },
-    close() { cancelAnimationFrame(raf); tick = null; for (const fn of stop) fn(); root.remove(); document.body.classList.remove('staged'); before?.focus?.({ preventScroll: true }); }
+    close() { cancelAnimationFrame(raf); tick = null; for (const fn of stop) fn(); open.delete(taps); root.remove(); document.body.classList.remove('staged'); before?.focus?.({ preventScroll: true }); }
   };
 }
