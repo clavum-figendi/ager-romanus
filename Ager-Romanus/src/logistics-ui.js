@@ -47,7 +47,7 @@ const nextHarvest=(w,crop)=>{const d=Math.floor((w.day-1)/360)*360+harvestDayOf(
 /** Whether the books of every good agree with what lies in the stores; for Settings, Diagnostics. */
 export function stockAudit(w){
  const off=Object.entries(commodityBalance(w)).filter(([,v])=>v.error);
- return off.length?`<table><thead><tr><th>Commodity</th><th class="num">Actual</th><th class="num">Expected</th></tr></thead><tbody>${off.map(([k,v])=>`<tr><td>${e(k)}</td><td class="num">${n(v.actual)}</td><td class="num">${n(v.expected)}</td></tr>`).join('')}</tbody></table>`:'<p>All stocks reconcile.</p>';
+ return off.length?`<div class="table-scroll"><table><thead><tr><th>Commodity</th><th class="num">Actual</th><th class="num">Expected</th></tr></thead><tbody>${off.map(([k,v])=>`<tr><td>${e(k)}</td><td class="num">${n(v.actual)}</td><td class="num">${n(v.expected)}</td></tr>`).join('')}</tbody></table></div>`:'<p>All stocks reconcile.</p>';
 }
 const goodName=(w,k)=>getContent(w).commodities[k].name;
 const inHand=goods=>Object.entries(goods).filter(([,q])=>q>0);

@@ -11,6 +11,7 @@ import {dayLabel,escapeHTML as e} from './view.js';
 import {ico} from './icons.js';
 import {tally} from './number-words.js';
 import {refusal,ways} from './ask-instead.js';
+import {disc} from './surety.js';
 
 export const skyName=d=>d.snow?'Snow':d.frost?'Frost':({fair:'Fair',dry:'Dry',rain:'Rain',storm:'Storm'})[d.sky];
 const wind=d=>['Light','Steady','Brisk','Strong'][d.breeze]+' '+windNames[d.wind];
@@ -58,7 +59,7 @@ export function openWeather(body,w,state,issue,town){
  ${ways(w,[q,drains[q.id]].map(a=>({command:{type:'furrow',estate:q.id,task:a.task,delay},does:`data-do="${a.task}"`,name:`${practices[a.task]} · +${a.benefit}`,price:tally(a.fee,'coins'),why:a.benefit?'':'No gain forecast',terms:a.task==='mulch'?'Cover dry ground to slow evaporation':'Carry excess water off the fields'})))}
  ${jobs.map(j=>`<p class="fo-active">${j.data.estate+1} · ${practices[j.data.task]} · ${term-j.data.elapsed} days left · ${j.data.score} points</p>`).join('')}
  <div class="fo-orders"><button data-overlay="wetness">Town wetness</button><button data-action="survey-fields" data-estate="${q.id}">Field survey</button></div>
- <details><summary>Reading the weather</summary><p>Wetness is an index. The map estimates ten days of moisture on each holding’s terrain band. Low ground dries slowly. This projection holds the annual outlook steady. A new farming year can change it.</p><p>Booked crews follow actual weather for eight days. Straw earns two points below 45 wetness, ditch work two above 58. Otherwise moderate ground from 35 to 65 earns one. Frost halts work. Each three points add one soil strength, up to 100. Stronger soil improves future yields.</p><p>Seasonal weights and winds are illustrative. The terrain survey uses modern relief and reconstructed coastlines. Estate boundaries are schematic.</p></details>
+ <details><summary>Reading the weather ${disc('inferred', '<p>The survey uses modern relief and reconstructed coastlines. Seasonal weights and winds are illustrative, the boundaries of the estates schematic.</p>')}</summary><p>Wetness is an index. The map estimates ten days of moisture on each holding’s terrain band. Low ground dries slowly. This projection holds the annual outlook steady. A new farming year can change it.</p><p>Booked crews follow actual weather for eight days. Straw earns two points below 45 wetness, ditch work two above 58. Otherwise moderate ground from 35 to 65 earns one. Frost halts work. Each three points add one soil strength, up to 100. Stronger soil improves future yields.</p></details>
  </div></div></div></section>`;
  const root=body.querySelector('.wf'),canvas=root.querySelector('canvas');
  const slider=root.querySelector('input'),play=root.querySelector('[data-play]'),front=root.querySelector('.wf-front');

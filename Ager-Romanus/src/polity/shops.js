@@ -10,9 +10,10 @@ import { getBuildings } from '../content.js';
 import { consumeCommodity, publicStock } from '../logistics.js';
 import { TRADERS, buysFrom, isShop, profit } from '../private-trade.js';
 import { serviceSites } from '../settlement.js';
+import { changeGroupWealth } from '../society.js';
 import { CROPS, RADIUS, serviceGroup } from '../settlement-catalog.js';
 import { connectedRoads, hasRoadAccess } from '../transport-graph.js';
-import { HOUSE, YEAR, personOf, recordOf, rights, inTown, yearNow, you } from './state.js';
+import { HOUSE, YEAR, personOf, purse, recordOf, rights, inTown, yearNow, you } from './state.js';
 import { changeTie, strangerName } from './people.js';
 import { openContracts } from './contracts.js';
 
@@ -75,10 +76,13 @@ function groundOf(w) {
   const beside = (t, terrain) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const x = t.x + dx, y = t.y + dy; return x >= 0 && y >= 0 && x < width && y < height && tiles[y * width + x].terrain === terrain; });
   return { forum, plots, beside };
 }
+/** The landed families and what they have, your own left aside: nobody sets up a shop with your money unless you say so. */
+const LANDED = 3, houseWith = w => w.society.groups.filter(g => g.cohort === LANDED && g !== purse(w)).reduce((a, b) => b.wealth > a.wealth ? b : a, { wealth: 0 });
+const means = (w, cohort) => cohort === LANDED ? houseWith(w).wealth : w.cohorts[cohort].wealth;
 /** Whoever would put up the money: a trader for himself, or a landed family behind its freedman or its slave. */
 function backer(w, coins, tile) {
-  const own = w.cohorts[TRADERS].wealth >= coins * 2, landed = w.cohorts[3].wealth >= coins * 4;
-  return !own && !landed ? null : own && (!landed || roll(w, 'shop-backer', w.day + tile, 5) < 3) ? { cohort: TRADERS, stands: 'own' } : { cohort: 3, stands: roll(w, 'shop-keeper', w.day + tile, 3) ? 'freed' : 'slave' };
+  const own = means(w, TRADERS) >= coins * 2, landed = means(w, LANDED) >= coins * 4;
+  return !own && !landed ? null : own && (!landed || roll(w, 'shop-backer', w.day + tile, 5) < 3) ? { cohort: TRADERS, stands: 'own' } : { cohort: LANDED, stands: roll(w, 'shop-keeper', w.day + tile, 3) ? 'freed' : 'slave' };
 }
 /**
  * Every trade that townspeople might take up, and how it stands today: `ready` with a plot and a price, or what is in the
@@ -136,7 +140,7 @@ export function openShop(w, { type, tile, stands, person = null, name, rent }, p
   ctx.raise(w, tile, type);
   shopsOf(w).push({ tile, type, person, name, stands, since: w.day, rent, net: 0, houses: 0, lean: 0, lacks: '' });
 }
-const paidFrom = (w, cohort, coins) => () => { w.cohorts[cohort].wealth -= coins; };
+const paidFrom = (w, cohort, coins) => () => { if (cohort === LANDED) changeGroupWealth(w, houseWith(w).id, -coins); else w.cohorts[cohort].wealth -= coins; };
 const WHY = Object.freeze({
   tavern: x => `${tally(x.houses, 'houses')} had nowhere near to buy hot food or a cup of wine.`, bakery: x => `${tally(x.houses, 'houses')} still ground and baked for themselves.`, ludus: x => `${tally(x.houses, 'houses')} can pay somebody to teach their children letters.`,
   claypit: () => 'There is good clay on the bank, and nobody burns it yet.', pottery: () => 'Roofs want tiles and wine wants jars. The kiln stands away from the houses, because of the fire.', winepress: () => 'The grapes of the farms went to waste, or were pressed at home.', oilpress: () => 'The olives of the farms went to waste, or were pressed at home.', weaver: () => 'The wool of the farms left the town unspun.',
@@ -151,7 +155,7 @@ export const rentFor = (w, asked = PLOT_RENT) => ['command-post'].includes(recor
 /** A trade that was thought ready: looked at again on the day when somebody says yes to it. */
 export function letPlot(w, wish, rent, ctx, place = null) {
   const x = openings(w, [wish.type])[0]; if (x.state !== 'ready') return null;
-  const at = place ?? x, man = wish.person ? personOf(w, wish.person) : null, b = backer(w, x.coins, x.tile); if (!b) return null; const cohort = wish.stands === 'own' ? TRADERS : 3, from = w.cohorts[cohort].wealth >= x.coins ? cohort : b.cohort;
+  const at = place ?? x, man = wish.person ? personOf(w, wish.person) : null, b = backer(w, x.coins, x.tile); if (!b) return null; const cohort = wish.stands === 'own' ? TRADERS : LANDED, from = means(w, cohort) >= x.coins ? cohort : b.cohort;
   openShop(w, { type: x.type, tile: at.tile, stands: wish.stands, person: man?.id ?? null, name: man?.name ?? wish.name, rent }, paidFrom(w, from, x.coins), ctx); w.constitution.tried.shop = w.day;
   ctx.report('economy', `${man?.name ?? wish.name} opens ${SHOPS[x.type].a}`, `${WHY[x.type](at)} ${STANDS[wish.stands]} ${rentWords(rent)}`, 'significant'); return x;
 }

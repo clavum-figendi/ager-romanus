@@ -13,7 +13,7 @@ try {
   await click('[data-action="new"]'); await page.waitForSelector('dialog.campaign-briefing', { timeout: 120000 });
   assert.match(await page.locator('dialog.campaign-briefing').textContent(), /quaestor in his first year.*You may bring before the council: public money/s);
   await click('dialog.campaign-briefing .cta'); await page.waitForTimeout(1500);
-  await open('desk'); assert.match(await body(), /at your door/); await click('.pl-ways [data-order]');
+  await open('desk'); assert.match(await body(), /Your door/); await click('.pl-ways [data-order]');
   await open('government'); assert.match(await body(), /What you may bring/); await page.evaluate(() => document.querySelector('[data-order-form="polity.propose"]').requestSubmit()); await page.waitForTimeout(400);
   await open('day'); const parts = await page.locator('.pl-parts li.taken').count(); assert.ok(parts >= 2, `${parts} parts of the day are taken`);
   // The vote on what you brought stops the days first, with somebody who says how it went.

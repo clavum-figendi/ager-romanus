@@ -9,6 +9,7 @@ import { settingPicture } from './campaign-art.js';
 import { ico } from './icons.js';
 import { inDays } from './polity-ui-kit.js';
 import { escapeHTML as e } from './view.js';
+import { basis } from './surety.js';
 
 const stages = ['Witness', 'Inquiry', 'Terms', 'Return'];
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -20,8 +21,7 @@ function picture(w, page) {
 }
 
 const status = (w, page) => page.stage === 'wait' ? 'Return ' + inDays(w, page.due) :
-  page.stage === 'end' ? 'Read past judgements' : page.stage === 'return' ? 'They have returned' :
-  page.stage === 'witness' ? 'Hear the dispute' : 'Resume the hearing';
+  page.stage === 'end' ? 'Read past judgements' : page.stage === 'return' ? 'They have returned' : 'Resume the hearing';
 
 const count = page => `Private hearing · ${roman[page.number - 1]} / ${roman[page.total - 1]}`;
 
@@ -83,8 +83,7 @@ export function hearingHTML(w, page, { here, walk } = {}) {
     <p role="alert" hidden></p>
     ${wait ? `<button type="button" class="cta" data-wait>${ico('play', 20)} Play until they return · ${page.due - w.day} days</button>
     <p class="hearing-note">Life in town continues. Urgent news may interrupt you.</p>` : ''}
-    <footer><details><summary>Historical note</summary>
-      <p>${e(page.source)} The people and the dispute are invented.</p></details>
+    <footer>${basis(`${page.source} The people and the dispute are invented.`, 'partly')}
       <button type="button" data-leave>${ico('city', 22)} ${end || wait ? 'Back to the town' : 'Leave for now'}</button>
     </footer>
   </div>`;

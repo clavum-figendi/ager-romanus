@@ -79,6 +79,8 @@ try {
       await page.waitForFunction(s => document.activeElement.matches(s), selector);
       assert.deepEqual(await position(), voter, 'the clock leaves the player at the last stop');
     }
+    // Two households have been heard at the desk, and wait where the thing can be seen.
+    assert.ok(await page.evaluate(async () => { const { hearingList } = await import('/src/polity/local-testimony.js'); return __PLAY__.issue({ type: 'polity.hearing', kind: hearingList(__PLAY__.world)[0], act: 'brief', revision: 2 }).ok; }));
     await click('#rounds [data-stop="private-hearing"]');
     await page.locator('#rounds [data-round="pace"]').evaluateAll(buttons => buttons[0]?.click());
     await page.waitForSelector('dialog.hearing[open] .hearing-here', { timeout: 90000 });

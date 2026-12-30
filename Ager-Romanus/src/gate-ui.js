@@ -11,10 +11,11 @@ import { arrived, away, homeOf, placesToGo, go, LINGER } from './visit.js';
 import { caseOfDecision, petitionsToYou } from './polity/desk.js';
 import { nameOf } from './polity/state.js';
 import { petitionWay } from './petition-ui.js';
-import { standIn } from './polity/voice.js';
+import { plain, standIn } from './polity/voice.js';
 import { PLATES } from './plates.js';
 import { planHead, stagePlan } from './stage-plan.js';
 import { ico } from './icons.js';
+import { tuckPassages } from './surety.js';
 import { leadersBlock } from './estate-ui.js';
 import { escapeHTML as e, number as n, reportLine, supplyBar } from './view.js';
 
@@ -63,9 +64,9 @@ export function receive(w, id, { issue, onDone, council, clock }) {
   const paint = () => {
     const seen = received(w, p);
     d.innerHTML = head('letter', `Envoys of ${town.name}`, p.title) + `<img class="played-art" src="${PLATES.forum}" alt=""><p class="lead">${e(p.text)}</p><p class="fine">Their town trusts yours ${town.trust} in a hundred.${w.peers ? ` It is ${MOODS[w.peers.towns[from].mood]}, with bread for ${tally(breadOf(town), 'months')}.` : ''}</p>
-     ${decider && `<p class="fine">It is for ${e(decider)}.</p>`}${seen ? '<p class="fine">You have received them. They are waiting for the council’s answer.</p>' : `<fieldset><legend>How will you receive them?</legend><div class="manners">${MANNERS.map((m, i) => `<button data-manner="${i}"><b>${e(m.name)}</b><span>${e(m.text)}</span></button>`).join('')}</div></fieldset><p class="refusal" role="alert"></p>`}
+     ${decider && `<p class="fine">It is for ${e(decider)}.</p>`}${seen ? '<p class="fine">You have received them. They are waiting for the council’s answer.</p>' : `<fieldset><legend>How will you receive them?</legend><div class="manners">${MANNERS.map((m, i) => `<button data-manner="${i}"><b>${e(m.name)}</b><span>${e(w.constitution ? plain(m.text) : m.text)}</span></button>`).join('')}</div></fieldset><p class="refusal" role="alert"></p>`}
      <div class="stage-choices"><button class="cta" data-council>${ico('council', 22)} ${sayTo(w, p)}</button><button data-x>Later</button></div>`;
-    clock?.();
+    tuckPassages(d); clock?.();
   };
   d.addEventListener('civic-time', () => {
     if (!w.decisions.some(x => x.id === id)) d.close();
@@ -85,7 +86,7 @@ export function gateButtons(w, by) {
   const t = atTheWall(w); if (t) return `<button data-action="battle">${ico('military', 20)}${t.strength} ${t.kind} in sight: take command</button>`;
   if (by?.callers) return callers(w).filter(c => by.callers.includes(c.k) && !c.done).map(c => `<button data-caller="${c.k}">${ico('coin', 20)}Bargain with ${e(c.name)}</button>`).join(' ');
   // Envoys are received first and answered afterwards.
-  return d && envoyOf(w, d) !== null && !received(w, d) ? `<button data-envoy="${d.id}">${ico('route', 20)}Receive the envoys</button>` : answer;
+  return d && envoyOf(w, d) !== null && !received(w, d) ? `<button data-envoy="${d.id}">${ico('letter', 20)}Receive the envoys</button>` : answer;
 }
 const WORD = { siege: 'Under siege', taken: 'In enemy hands', hungry: 'Hungry', thriving: 'Building', well: 'At peace' };
 /** What the town may do for a neighbour at public cost. */

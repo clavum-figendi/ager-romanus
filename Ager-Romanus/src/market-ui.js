@@ -8,6 +8,7 @@ import {getBuildings} from './content.js';
 import {ico} from './icons.js';
 import {dayLabel,escapeHTML as e,number as num} from './view.js';
 import {loadCanvasArt} from './city-sprites.js';
+import {disc} from './surety.js';
 
 export function openFair(body,w,state,issue,town){
  const scroll=body.scrollTop;
@@ -29,14 +30,14 @@ export function openFair(body,w,state,issue,town){
  <div class="fo-detail">
  <small>${slot===0?'Local speciality':'Visiting traders'} · ${local?'Local workshop rate':'Outside supplier'}</small>
  <h3>${q.name} × ${q.qty}</h3>
- <div class="fo-facts"><span>In store <b>${publicStock(w,q.good)}</b></span><span>Treasury <b>${num(w.treasury)}</b></span></div>
+ <div class="fo-facts"><span>In store <b>${publicStock(w,q.good)}</b></span><span>Town chest <b>${num(w.treasury)}</b></span></div>
  ${pending?`<p class="fo-active"><b>Order sealed</b> · Paid in full. Your lot goes to public stores on ${e(dayLabel(w,pending.day))}.</p>`:`
  <p>${path.length?'Cart road · '+(path.length-1)+' steps':'No cart road · porters needed'} · ${q.freight} freight included.</p>
  <p>Pay now for one lot at the next market. Three offers change every eight days.</p>
  ${ways(w,[
   {command:order(false),does:'data-pay="cash"',name:'Seal order',price:tally(q.fee,'coins'),terms:'Supplier brings all materials'},
   {command:order(true),does:'data-pay="kind"',name:`Give ${q.units} ${q.input}`,price:tally(barter.fee,'coins'),terms:`Save ${q.credit} coins · ${publicStock(w,q.input)} in store`}])}`}
- <details><summary>About these markets</summary><p>The eight-day rhythm comes from the Roman calendar. We extend it across the campaigns. These trades are plausible reconstructions. Prices reflect today’s market, working premises and cart access.</p></details>
+ <p class="fo-basis">Prices reflect today’s market, working premises and cart access. ${disc('inferred', '<p>The market every eighth day belongs to the Roman calendar. The trades and their prices are worked out from it.</p>')}</p>
  </div></div></section>`;
  const root=body.querySelector('.fair'),canvas=root.querySelector('canvas');
  loadCanvasArt(()=>{

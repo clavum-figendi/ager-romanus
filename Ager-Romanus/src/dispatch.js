@@ -11,6 +11,7 @@ import {escapeHTML as e,number as n,dayLabel,reportLine} from './view.js';
 import {ico} from './icons.js';
 import {validateCommand} from './sim.js';
 import {askInstead,beside,othersToGive,refusal} from './ask-instead.js';
+import { disc } from './surety.js';
 
 const quarters=['north','north-east','east','south-east','south','south-west','west','north-west'];
 const mode={road:'Road',river:'River',sea:'Sea'};
@@ -179,7 +180,7 @@ export function mountDispatch(root,w,issue,initial=0){
    ${canLook?`<div class="it-switch"><button class="secondary" data-look aria-pressed="${view}">${view?'Show the roads':'View from the town'}</button><span>${facing}</span></div>`:''}
    ${view?`<div class="it-horizon"><canvas width="1000" height="500" aria-label="${facing}"></canvas>
    <div>${w.neighbors.map(n=>`<button data-face="${n.id}" aria-pressed="${active===n.id}">${e(n.name)}</button>`).join('')}</div></div>
-   <small>Elevated view from ${e(home.name)} · modern relief, reconstructed water and illustrative buildings. The compass points toward distant towns.</small>`:''}
+   <small>Elevated view from ${e(home.name)} ${disc('inferred', '<p>Modern relief. The water is reconstructed, the buildings are illustrations.</p>')}</small>`:''}
    <div ${view?'hidden':''}>${illustration(w,rows,active,cargo)}
    <div class="it-key"><span>━━ Road</span><span>━━ Water</span><span>┄ Closed or full</span> <span>Itinerary · by quarter of the sky, not to scale</span></div></div>
   </div><section class="it-tablet"><b>${e(w.neighbors[active].name)}</b>
@@ -198,7 +199,8 @@ export function mountDispatch(root,w,issue,initial=0){
   <div class="it-order"><output aria-live="polite"></output><button class="primary" data-hire>Hire carriers</button></div>
   ${barred?`<p class="pl-why">${e(beside(ask,barred))}</p>${ask}`:''}
   ${receipts(w,cargo)}
-  <details><summary>How the carriers travel</summary><p>Suggestions replace the manifest and fill up to the available space. Estimates use letters. The limit covers today’s purchase and freight. Later diversions may cost extra. The order succeeds or fails as a whole.</p><p>Heavy loads often went by water when a navigable river or harbour was close. Unloading, finding carts and changing carriers could erase the saving. Cato, <i>On Agriculture</i> 1.3, values access to a good road, navigable river or sea. In 135 he includes cartage in buying an olive mill. The painted towns, freight rates and transit times here illustrate the game’s network.</p></details>`;
+  <details><summary>How the carriers travel ${disc('partly', `<p>Heavy loads often went by water when a navigable river or harbour was close. Unloading, finding carts and changing carriers could erase the saving. Cato, <i>On Agriculture</i> 1.3, values access to a good road, navigable river or sea. In 135 he includes cartage in buying an olive mill. The painted towns, freight rates and transit times are invented.</p>`)}</summary><p>Suggestions replace the manifest and fill up to the available space. Estimates use letters. The limit covers today’s purchase and freight. Later diversions may cost extra. The order succeeds or fails as a whole.</p></details>
+  `;
   if(view)panorama(find('canvas'),w,active);
   refresh();
  }

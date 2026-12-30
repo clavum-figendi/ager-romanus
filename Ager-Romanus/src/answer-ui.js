@@ -1,5 +1,6 @@
 // What people said, as a card: a face, a name, a sentence or two, who else has heard, and the price in small print. It
 // lies over whatever page or street one is in, so that an answer is met where the question was.
+import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
 import { faceHTML } from './face-picture.js';
 import { INTERESTS } from './polity/people.js';
@@ -19,7 +20,7 @@ export function answerHTML(w, a, heading = 'h4') {
     ${a.said ? a.name ? speech(w, a.who, a.name, a.said, a.teller ? 'who was there' : '') : `<p>${e(a.said)}</p>` : ''}${v ? v.voices.map(x => speech(w, x.person, x.name, x.said, counted ? `spoke ${x.side > 0 ? 'for' : 'against'} it` : x.side > 0 ? 'is glad of it' : 'is not', x.side > 0 ? 'pro' : 'con')).join('') : ''}
     ${a.heard ? `<p class="said-heard">${e(a.heard)}</p>` : ''}${a.price ? `<p class="said-price">${e(a.price)}</p>` : ''}`;
 }
-/** Several answers on one card, the first on top. */
-export const answersHTML = (w, list) => `${list.map(a => `<article>${answerHTML(w, a)}</article>`).join('')}<button type="button" class="cta" data-action="answer-close">Go on</button>`;
+/** Several answers on one card, the first on top. `changed`: the words that open what the order has moved; `trace`: what it has left on the map. */
+export const answersHTML = (w, list, changed = '', trace = null) => `${list.map(a => `<article>${answerHTML(w, a)}</article>`).join('')}<div class="answer-ways">${changed}${trace ? `<button type="button" class="secondary" data-trace="${e(trace)}">${ico('region', 18)}Show on the map</button>` : ''}<button type="button" class="cta" data-action="answer-close">Go on</button></div>`;
 /** The other way round: what others settled while you looked elsewhere. */
 export const settledByOthers = (w, most = 5) => w.constitution.answers.filter(a => !a.mine).slice(-most).reverse();

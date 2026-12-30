@@ -4,6 +4,7 @@ import { sceneArtURL } from './city-sprites.js';
 import { ico } from './icons.js';
 import { givenName, spokesman } from './residents.js';
 import { dateLabel, escapeHTML as e, number as n } from './view.js';
+import { disc } from './surety.js';
 
 const numerals=['I','II','III','IV'];
 const signed=value=>value>0?'+'+value:'−'+Math.abs(value);
@@ -64,7 +65,7 @@ function pageHTML(w,page,canWalk) {
     ${supplies}${actions}
     ${w.map.tiles[house?.tile]?.building?.condition >= 25 ? `<button class="story-visit" data-visit="${house.tile}">${ico('housing',20)} ${canWalk ? 'Walk to house' : 'View on the town plan · House'} ${house.id}</button>` : ''}
     ${history(w,page)}
-    <details><summary>Historical evidence · ${e(story.source)}</summary><p>${e(story.evidence)}</p></details>
+    ${disc('partly', `<p>${e(story.evidence)}</p><p class="source">${e(story.source)}</p>`)}
   </div>`;
 }
 

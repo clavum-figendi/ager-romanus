@@ -33,7 +33,7 @@ const RULES = [
   [/ has lost a cargo$/, 'wreck', 'shore', 14, 14],
   [/^One berth, two ships|^Your money is back from/, 'porters', 'quay', 6, 5],
   [/^One dry week|^Your own fields/, 'harvest', 'field', 12, 12],
-  [/ is raided$/, 'flight', 'gate', 8, 8],
+  [/ (?:is|are) raided$/, 'flight', 'gate', 8, 8],
   [/^A party of settlers/, 'settlers', 'gate', 6, 10],
   [/^Hunger at|is under siege$|fall out$|asks to be bought free|^The men of/, 'envoys', 'forum', 6, 4],
   [/^Families from/, 'refuge', 'country', 20, 60],

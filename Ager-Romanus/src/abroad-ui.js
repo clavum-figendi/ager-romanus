@@ -10,12 +10,13 @@ import { showChallenge } from './board-ui.js';
 import { HOST, boardIssue } from './board-games.js';
 import { ico } from './icons.js';
 import { reword, sceneTool } from './stage-plan.js';
+import { tuckPassages } from './surety.js';
 import { escapeHTML as e } from './view.js';
 
 const COMING = { rome: 'The Sacred Way comes in under the Palatine', town: 'They have opened the gate for you', port: 'The ship is tied up. Go ashore' };
 export async function runAbroad(w, { issue, settings, sound, onDone }) {
   const v = arrived(w); if (!v) return;
-  const plan = abroadPlan(w, v.to), geography = landOf(w, v.to), layer = openLayer('abroad', plan.name), { ui, held } = layer, noise = new StageSound(sound), people = plan.great && PEOPLE[plan.name], acts = [...Object.entries(ACTS).filter(([, a]) => a.in === plan.kind).map(([id, a]) => [id, { ...a, ...actWords(w, id) }]), ['board', { at: plan.kind === 'port' ? 'market' : 'forum', name: 'Play a game with your host', text: 'He has a board, and nobody to sit down with.' }]];
+  const plan = abroadPlan(w, v.to), geography = landOf(w, v.to), layer = openLayer('abroad', plan.name), { ui, held } = layer, noise = new StageSound(sound, 'world'), people = plan.great && PEOPLE[plan.name], acts = [...Object.entries(ACTS).filter(([, a]) => a.in === plan.kind).map(([id, a]) => [id, { ...a, ...actWords(w, id) }]), ['board', { at: plan.kind === 'port' ? 'market' : 'forum', name: 'Play a game with your host', text: 'He has a board, and nobody to sit down with.' }]];
   ui.innerHTML = `<p class="stage-wait">${e(plan.name)}<small>${COMING[plan.kind]}</small></p>`; await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
   let scene = null, music = null; const leave = () => { music?.(); noise.close(); scene?.close(); delete window.__AGER_ABROAD__; layer.close(); onDone?.(); };
   const label = (id, a) => `${e(a.name)}<small>${id === 'cargo' ? cargoPrice(w, v.to) + ' coins' : a.coins ? a.coins + ' coins' : ''}</small>`;
@@ -42,7 +43,7 @@ export async function runAbroad(w, { issue, settings, sound, onDone }) {
   layer.listen(ui, 'click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.act === 'board') sit(() => { shown = ''; }); else if (b.dataset.act) { said = deed(b.dataset.act); sound?.cue?.('order'); shown = ''; } else if (b.dataset.do === 'height') { const up = !scene.me.high; scene.me.high = up ? 34 : 0; scene.me.pitch = up ? -.2 : .02; reword(b, up ? 'Down to the street' : 'See it from above'); b.setAttribute('aria-pressed', up); } else if (b.dataset.do === 'leave') leave(); else if (b.dataset.do === 'home') { issue({ type: 'visit.home' }); leave(); } });
   function show() {
     const here = sightAt(plan, scene.me.x, scene.me.z); if (music && ![here?.id].flat().includes('curia')) { music(); music = null; } const key = (here?.latin ?? '') + '/' + v.done.length + said; if (key === shown) return; if (here?.latin !== shown.split('/')[0]) said = shown ? '' : said; shown = (here?.latin ?? '') + '/' + v.done.length + said;
-    box.hidden = !here; if (here) box.innerHTML = `<h3>${e(here.name)}</h3><p class="latin" lang="la">${e(here.latin)}</p><p>${e(said || here.text)}</p>${here.id ? acts.filter(([, a]) => [here.id].flat().includes(a.at)).map(button).join('') : ''}`;
+    box.hidden = !here; if (here) { box.innerHTML = `<h3>${e(here.name)}</h3><p class="latin" lang="la">${e(here.latin)}</p><p>${e(said || here.text)}</p>${here.id ? acts.filter(([, a]) => [here.id].flat().includes(a.at)).map(button).join('') : ''}`; tuckPassages(box); }
     for (const li of ui.querySelectorAll('[data-aim]')) { const [id, a] = acts.find(([k]) => k === li.dataset.aim); li.classList.toggle('done', v.done.includes(id) || id === 'board' && !!boardIssue(w, HOST)); li.classList.toggle('near', [here?.id].flat().includes(a.at)); }
   }
   noise.open(); window.__AGER_ABROAD__ = { scene, plan, held, leave };

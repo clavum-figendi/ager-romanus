@@ -9,9 +9,9 @@ import { advance, command, getBuildings, loadWorld, saveWorld, stateHash, valida
 import { commodityBalance, publicStock } from '../src/logistics.js';
 import { TRADERS, isShop, onSale, traded } from '../src/private-trade.js';
 import { grows, houseOutlook, sell, serviceSites } from '../src/settlement.js';
-import { SHOPS, chance, openings, setUp, shopAt } from '../src/polity/shops.js';
+import { SHOPS, chance, openings, setUp, shopAt, shopsOf } from '../src/polity/shops.js';
 import { keepers, shopName, tradeName } from '../src/polity/estate.js';
-import { purse } from '../src/polity/index.js';
+import { purse, settleFor } from '../src/polity/index.js';
 import { income } from '../src/polity/revenue.js';
 import { reconcileSociety } from '../src/society.js';
 import { hasRoadAccess } from '../src/transport-graph.js';
@@ -82,6 +82,11 @@ test('one of your freed people keeps a real shop with your money, and a third of
   assert.equal(command(w, { type: 'polity.estate', act: 'shop', what: 'plot:bakery-of-gold', person: man.id }).ok, false); reconcileSociety(w); const before = purse(w).wealth, rich = before >= x.coins; if (!rich) return;
   assert.ok(command(w, { type: 'polity.estate', act: 'shop', what: `plot:${x.type}`, person: man.id }).ok); assert.equal(purse(w).wealth, before - setUp(w, x.type).coins); const mine = w.constitution.estate.shops.at(-1); assert.equal(mine.tile, x.tile); assert.equal(shopAt(w, x.tile).person, man.id); assert.equal(shopName(w, mine), SHOPS[x.type].a);
   assert.ok(estatePanel(w).includes(SHOPS[x.type].a.replace(/^a /, 'a '))); until(w, 660); validateWorld(w); const s = w.constitution.estate.shops.find(y => y.tile === x.tile); if (s) assert.ok(s.due >= 0);
+});
+test('a landed house that sets up a shop pays for it alone, and yours pays nothing', () => {
+  const w = until(startCampaign('cosa-218', { seed: 240 }), 90), c = w.desk.cases.find(c => c.kind === 'plot-wanted'); assert.ok(c && c.data.stands !== 'own'); reconcileSociety(w);
+  const landed = () => w.society.groups.filter(g => g.cohort === 3), before = new Map(landed().map(g => [g.id, g.wealth])), { coins } = setUp(w, c.data.type); settleFor(w, c.id, 'let');
+  assert.ok(shopsOf(w).some(s => s.name === c.data.name)); assert.deepEqual(landed().map(g => before.get(g.id) - g.wealth).filter(Boolean), [coins]); assert.equal(purse(w).wealth, before.get(purse(w).id));
 });
 test('a fine house needs a family of means, and the houses by the forum are rebuilt first', () => {
   const w = until(startCampaign('sinope-45', { seed: 240 }), 1080), s = serviceSites(w), fine = s.houses.filter(t => t.building.level === 4), forum = w.map.tiles.find(t => t.building?.type === 'forum'), mean = list => list.reduce((n, t) => n + away(t, forum), 0) / list.length;

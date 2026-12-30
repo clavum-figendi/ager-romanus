@@ -4,6 +4,7 @@
 import { escapeHTML as e, number as n, whereabouts } from './view.js';
 import { date, inDays, none, order, person, personRow, section, why } from './polity-ui-kit.js';
 import { getBuildings } from './content.js';
+import { tally } from './number-words.js';
 import { nameOf, personOf, you } from './polity/state.js';
 import { contractOf, room, thing } from './polity/contracts.js';
 import { estimate, fronts, mayBid, sureties } from './polity/jobs.js';
@@ -38,7 +39,7 @@ function supply(w) {
 }
 /** Your ship or your mules: where they are, or where they could go. */
 function carrier(w) {
-  const x = w.constitution.carrier, buy = kind => order(w, { type: 'polity.carrier', act: 'buy', what: kind, coins: 0 }, `Buy ${KINDS[kind].name}`, { hint: `${KINDS[kind].price} coins. One part of the day` });
+  const x = w.constitution.carrier, buy = kind => order(w, { type: 'polity.carrier', act: 'buy', what: kind, coins: 0 }, `Buy ${KINDS[kind].name}`);
   if (!x) return `<p>One of your people can run it in your name.${skippers(w).length ? '' : ' You have nobody for it just now.'}</p><div class="pl-choices">${Object.keys(KINDS).filter(k => canKeep(w, k)).map(buy).join('')}</div>`;
   const v = x.voyage, k = KINDS[x.kind], state = x.hull >= 80 ? 'sound' : x.hull >= 55 ? 'worn' : x.hull >= 40 ? 'patched in many places' : 'not fit to go';
   const tools = ['mend', 'sell'].map(act => order(w, { type: 'polity.carrier', act, what: '', coins: 0 }, act === 'mend' ? 'Have it put in order' : 'Sell it')).join(''), others = skippers(w).filter(p => p.id !== x.agent).slice(0, 3).map(p => order(w, { type: 'polity.carrier', act: 'agent', what: p.id, coins: 0 }, `Let ${e(p.name)} run it`)).join('');
@@ -49,7 +50,7 @@ function carrier(w) {
 /** Merchants whom you know, with a share for sale or your money at sea. */
 function shares(w) {
   const g = w.constitution; return `<ul class="pl-people">${g.merchants.map(m => { const p = personOf(w, m.person); if (!p) return ''; const at = atSea(w, p.id), mine = g.stakes.find(s => s.merchant === p.id), most = mostOf(m);
-    return personRow(w, p, `${m.ship ? 'has a ship' : 'has mules'} · ${word(m)}${at ? ` · away, back ${inDays(w, at.due)}` : ''}${mine ? ` · ${n(mine.coins)} coins of yours ${mine.share ? 'in the cargo' : 'on loan'}` : ''}`, mine || at ? '' : `<span class="pl-row">${[...new Set([Math.floor(most / 2), most])].filter(c => c >= 20).map(coins => order(w, { type: 'polity.share', merchant: p.id, coins }, `Go in with ${coins}`)).join('')}${order(w, { type: 'polity.stake', merchant: p.id, coins: 40 }, 'Lend 40')}</span>`); }).join('')}</ul>`;
+    return personRow(w, p, `${m.ship ? 'has a ship' : 'has mules'} · ${word(m)}${at ? ` · away, back ${inDays(w, at.due)}` : ''}${mine ? ` · ${n(mine.coins)} coins of yours ${mine.share ? 'in the cargo' : 'on loan'}` : ''}`, mine || at ? '' : `<span class="pl-row">${[...new Set([Math.floor(most / 2), most])].filter(c => c >= 20).map(coins => order(w, { type: 'polity.share', merchant: p.id, coins }, `Go in with ${tally(coins, 'coins')}`)).join('')}${order(w, { type: 'polity.stake', merchant: p.id, coins: 40 }, `Lend ${tally(40, 'coins')}`)}</span>`); }).join('')}</ul>`;
 }
 export function businessPanel(w) {
   const all = w.constitution.contracts, open = all.filter(x => x.state === 'called'), mine = all.filter(x => x.job && ['running', 'shown', 'mending'].includes(x.state)), past = all.filter(x => x.job && x.state === 'done').slice(-4).reverse(), sup = supply(w);

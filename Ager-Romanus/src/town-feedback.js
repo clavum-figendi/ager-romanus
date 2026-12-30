@@ -78,7 +78,9 @@ export function seasonalOutlook(w) {
   // Mirror living.migration before the random party size. These are conditions now,
   // not a forecast of population change or a promise that the gates stay open.
   if (w.living) {
-    outlook.population = `Migration in ${tally(daysToSettlers(w), 'days')} if conditions allow · ${settlerConditions(w).find(c => !c.met)?.reason ?? 'Conditions favour new settlers at the next quarter day'}`;
+    const when = tally(daysToSettlers(w), 'days'), lacking = settlerConditions(w).find(c => !c.met)?.reason;
+    outlook.population = `Migration in ${when} if conditions allow · ${lacking ?? 'Conditions favour new settlers at the next quarter day'}`;
+    outlook.settlers = lacking ? 'No settlers expected' : `Settlers in ${when}`;
   }
   return outlook;
 }

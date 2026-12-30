@@ -25,7 +25,7 @@ export const TALK = Object.freeze([
   { id: 'bread', name: 'Bread', weight: 3, purpose: 'store', value: w => fit(poorFood(w), 0, 100), text: w => `The poorer half eats ${Math.min(100, poorFood(w))}% of what it needs.` },
   { id: 'justice', name: 'Fair dealing', weight: 3, purpose: null, plain: 40, value: w => w.constitution.justice, text: w => w.constitution.justice >= 65 ? 'A poor man gets a hearing here.' : w.constitution.justice >= 40 ? 'Judgements are like those anywhere.' : 'It is said that everything here has a price.' },
   { id: 'water', name: 'Water', weight: 2, purpose: 'water', value: watered, text: w => waterText(waterOf(w)) },
-  { id: 'debt', name: 'Debts', weight: 2, purpose: 'relief', value: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return 100 - share(owed, owed + poor(w).reduce((n, c) => n + c.wealth, 0) || 1); }, text: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return owed ? `The poorer half owes ${tally(owed, 'coins')}.` : 'The poorer half owes nothing.'; } },
+  { id: 'debt', name: 'Debts', weight: 2, purpose: 'relief', value: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return 100 - share(owed, owed + poor(w).reduce((n, c) => n + c.wealth, 0) || 1); }, text: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return owed ? `The poorer half owes ${tally(owed.toLocaleString('en'), 'coins')}.` : 'The poorer half owes nothing.'; } },
   { id: 'quiet', name: 'Quiet streets', weight: 2, purpose: null, value: w => 100 - w.constitution.unrest.stage * 16, text: w => w.constitution.unrest.stage ? 'There is talk against those who govern.' : 'Nobody gathers at night.' },
   { id: 'safety', name: 'Safety', weight: 2, purpose: 'walls', value: w => { const held = fit(holdsAgainst(w, standing), 0, 100); return threatened(w) ? held : Math.max(70, held); }, text: w => threatened(w) ? 'There is war about, and people look at the walls.' : 'No enemy is near.' },
   { id: 'market', name: 'Market and stores', weight: 1, purpose: 'trade', value: w => 30 + (standing(w, ['market', 'macellum']) ? 40 : 0) + (standing(w, ['granary']) ? 30 : 0), text: w => `${standing(w, ['market', 'macellum']) ? 'There is a market place' : 'There is no market place'}, and ${standing(w, ['granary']) ? 'a public granary' : 'no public granary'}.` },
@@ -44,10 +44,12 @@ export function overseer(w, affair) {
   const list = affairs(w)[affair].carryOut.filter(id => isOffice(w, id)).flatMap(id => holdersOf(w, id)).map(h => h.holder), id = list.find(p => p !== you(w)) ?? list[0];
   return list.includes(you(w)) ? mandateHolder(w, affair) ?? personOf(w, you(w)) : personOf(w, id);
 }
-const SKILL = Object.freeze({ lease: 'law', market: 'trade', justice: 'law', works: 'building', spend: 'law' });
+export const SKILL = Object.freeze({ lease: 'law', market: 'trade', justice: 'law', works: 'building', spend: 'law' });
 /** How much of what is due comes in through somebody's hands, in the hundred. A greedy man loses more of it than a slow one. */
-export function yieldOf(w, affair) {
-  const p = overseer(w, affair); if (!p) return 70;
+export const yieldOf = (w, affair) => yieldBy(overseer(w, affair), affair);
+/** The same for whoever might see to it. */
+export function yieldBy(p, affair) {
+  if (!p) return 70;
   return fit(72 + Math.floor(p.skills[SKILL[affair]] * 2 / 5) + (p.traits.includes('greedy') ? -22 : p.traits.includes('idle') ? -14 : p.traits.includes('honest') || p.traits.includes('careful') ? 6 : 0), 40, 115);
 }
 /** A decision heard about. A fair one is expected and earns little, unless somebody took the trouble to go and look; an unfair one travels. */

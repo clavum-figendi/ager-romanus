@@ -7,6 +7,7 @@ import {canPost,crews,duties} from './quarter.js';
 import {fightIssue,BUCKET_CHAIN} from './fire.js';
 import {canvasArtReady,loadCanvasArt} from './city-sprites.js';
 import {dayLabel,escapeHTML as e,whereabouts,forumOf} from './view.js';
+import {disc} from './surety.js';
 
 export const localBrief=Object.freeze({
  ostia:'The fort stood south of the lower Tiber. Salt workings and shallow lagoons lay behind a shoreline much closer to the town than today.',
@@ -54,10 +55,9 @@ export function openWatch(body,w,state,issue,name){
  <p class="fo-note">${e(brief)}</p></div>
  <div class="fo-desk"><div class="fo-pick"><button data-next="-1" aria-label="Previous exposed building">‹</button><select aria-label="Watch station"></select><button data-next="1" aria-label="Next exposed building">›</button></div>
  <div class="fo-detail" aria-live="polite"></div></div></div>
- <details><summary>How the watch works · Historical notes</summary>
+ <details><summary>How the watch works ${disc('partly', '<p>Vitruvius, <i>On Architecture</i> 1.4, discusses siting towns near marshes. Livy 39.14 describes fire precautions in Rome in 186 BCE. The paid neighbourhood crews, care benefits and terms are invented. The plan follows your campaign parcels at a compressed scale.</p>')}</summary>
  <p>Click a street or building. Use ＋ to inspect the street and Whole town to see outlying roads. Named waters appear on matching surveyed plans. The outline shows eight steps of travel. A street costs one step, other ground two, and climbing costs one extra. The crew avoids marsh and crosses water only on a road. Reach changes with the streets. Two crews doing the same work never double the effect.</p>
- <p>Fire scores measure susceptibility to neighbouring flames. The chance of spread also depends on the blaze’s intensity. Bank work protects low buildings next to water. Fever affects low houses in marsh country or within three parcels of marsh during the late part of the growing season.</p>
- <p>Vitruvius, <i>On Architecture</i> 1.4, discusses siting towns near marshes. Livy 39.14 describes fire precautions in Rome in 186 BCE. The paid neighbourhood crews, care benefits and terms here are game rules. The plan follows your campaign parcels at a compressed scale. The map depicts a night inspection regardless of the hour.</p></details></section>`;
+ <p>Fire scores measure susceptibility to neighbouring flames. The chance of spread also depends on the blaze’s intensity. Bank work protects low buildings next to water. Fever affects low houses in marsh country or within three parcels of marsh during the late part of the growing season.</p></details></section>`;
  const root=body.querySelector('.nw'),find=s=>root.querySelector(s),canvas=find('canvas'),select=find('select');
  let model,hit;
  // The list names what is in danger; every other building and street is picked on the plan, and joins the list while it is chosen.

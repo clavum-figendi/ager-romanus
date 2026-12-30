@@ -9,7 +9,7 @@ import { guiseOf } from './guise.js';
 import { figureStyle } from './interior-figures.js';
 import { mannersOf } from './local-life.js';
 import { standing } from './answer-ui.js';
-import { order } from './polity-ui-kit.js';
+import { optionRow } from './polity-ui.js';
 import { personOf, you } from './polity/state.js';
 import { isYours, seenByYou, view } from './polity/desk.js';
 import { ageOf } from './polity/people.js';
@@ -28,7 +28,7 @@ export const people = (w, c) => [...new Set([c.data.man, c.petitioner, ...c.witn
 const guise = (w, p) => ageOf(w, p) < 14 ? 'child' : p.sex === 'f' ? 'woman' : p.roles.includes('council') ? 'citizen' : 'man';
 /** The figures on the spot: those whose matter it is, and somebody who has stopped to listen. */
 export const company = (w, named) => [...named.map(p => guise(w, p)), 'man', 'woman', 'man'].slice(0, Math.min(MOST, Math.max(3, named.length + 1)));
-export const meetingPlace = (c, v) => c.kind === 'petition' ? ABOUT[c.data.kind] ?? 'forum' : placeOf(v.place ?? c.place);
+export const meetingPlace = (c, v) => v?.where ?? (c.kind === 'petition' ? ABOUT[c.data.kind] ?? 'forum' : placeOf(v.place ?? c.place));
 
 /** Turns a view until no roof stands between the eye and the people in it: the first of the ways round that is open, else the one least shut. */
 function inSight(w, at, to) {
@@ -88,7 +88,7 @@ export function createVisit(tools) {
     box.innerHTML = `<header><small>${e(v.place ?? c.place)}</small><h3>${e(v.title)}</h3>${named.length ? `<div class="visit-people">${named.map(p => `<span>${faceHTML(p.id, p.name, 'small')}<b>${e(p.name)}</b><small>${e(standing(w, p.id))}</small></span>`).join('')}</div>` : ''}</header>
       <div data-business-clock></div>
       <p class="visit-saw"><b>You saw it:</b> ${e(saw.map(f => f.claim).join(' '))}</p>
-      <div class="pl-choices">${v.options.map(o => order(w, { type: 'polity.case', case: c.id, way: mine ? 'decide' : 'write', option: o.id, person: '' }, `${e(o.label)}${o.present ? ' <i class="only-here">only here</i>' : ''}`, { kind: mine ? 'cta plain' : 'secondary', hint: e(o.text) })).join('')}</div>
+      <div class="pl-choices">${v.options.map(o => optionRow(w, c, o, mine ? 'decide' : 'write', 'only here')).join('')}</div>
       <button type="button" class="secondary" data-action="visit-leave">Answer later</button>`;
     tools.paint(box);
     const button = !previous ? box.querySelector('[data-order]:not([aria-disabled])') :

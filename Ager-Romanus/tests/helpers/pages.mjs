@@ -19,7 +19,7 @@ const state = () => ({ open: null, all: true, find: '', kind: 'near', face: null
 export function* pages(w) {
   const draw = (name, run) => { const html = run(); return [name, typeof html === 'string' ? html : JSON.stringify(html ?? '')]; };
   for (const name of ['provisions', 'region', 'people', 'chronicle', 'economy', 'resources', 'land']) yield draw(name, () => panelContent(w, name, {}));
-  for (const tab of REALM_TABS) { setRealmTab(tab); yield draw(`realm ${tab}`, () => realmPanel(w)); }
+  for (const tab of REALM_TABS) { setRealmTab(tab); yield draw(`realm:${tab}`, () => realmPanel(w)); }
   for (const name of POLITY_PANELS) if (name !== 'raid' || w.constitution.raid) yield draw(name, () => polityPanel(w, name, state()));
   yield draw('face', () => polityPanel(w, 'faces', { ...state(), face: w.people.find(p => p.id !== you(w)).id }));
   yield draw('tenants', () => tenantsPanel(w)); yield draw('society', () => societyPanel(w)); yield draw('neighbours', () => neighboursPanel(w)); yield draw('news of the roads', () => defenceWatch(w)); yield draw('animals', () => animalsPanel(w)); yield draw('health', () => healthPanel(w));

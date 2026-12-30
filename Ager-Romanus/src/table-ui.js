@@ -8,10 +8,10 @@ import { POSTERS } from './stage-plates.js';
 import { PHONE } from './mobile-hud.js';
 import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
+import { basis } from './surety.js';
 
-const MARKED = { attested: 'Attested', inferred: 'Inferred', invented: 'Invented' };
 /** The rules, each with what it rests on. */
-const rulesHTML = lore => `<ol class="board-rules">${lore.how.map(r => `<li><p>${e(r.text)}</p><small><b class="${r.mark}">${MARKED[r.mark]}</b> ${e(r.from)}</small></li>`).join('')}</ol><details class="stage-source"><summary>What this rests on</summary><p>${e(lore.source)}</p></details>`;
+const rulesHTML = lore => `<ol class="board-rules">${lore.how.map(r => `<li><p>${e(r.text)} ${basis(r.from, r.mark)}</p></li>`).join('')}</ol>${basis(lore.source, 'partly')}`;
 export const pause = ms => new Promise(done => setTimeout(done, ms));
 export const pick = list => list[Math.floor(Math.random() * list.length)];
 /** Those who will always play, for a game that belongs to no campaign. */
@@ -28,7 +28,7 @@ export async function sitDown({ lore, rivals, faces = 0, w = null, settings = {}
   try {
     ui.innerHTML = `<p class="stage-wait">${e(lore.name)}<small>${e(wait)}</small></p>`; await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30))); scene = await build(canvas, stageQuality(settings), reduced);
   } catch (err) { console.warn(cannotStage, err); layer.close(); return null; }
-  const noise = new StageSound(sound); noise.open(); scene.onStrike = (what, strength) => strike(noise, what, strength);
+  const noise = new StageSound(sound, 'tavern'); noise.open(); scene.onStrike = (what, strength) => strike(noise, what, strength);
   ui.innerHTML = `<div class="seats">${rivals.map((r, i) => `<div class="board-side rival" data-seat="${i + 1}">${faceHTML(r.id, r.name)}<div><b>${e(r.name)}</b><small data-count="${i + 1}"></small></div><p class="board-talk" role="status"></p></div>`).join('')}</div>
    <div class="race-tools">${tools}${sceneTool('rules', 'howto', 'Rules')}${sceneTool('view', 'eye', 'Look up', 'aria-pressed="false"')}${sceneTool('pause', 'walk', 'Get up')}</div>
    <div class="board-foot"><div class="board-dice" aria-live="polite"></div><div class="board-line"><p class="board-ask" role="status" aria-live="polite"></p><small class="board-hint"></small></div><div class="board-do"></div><div class="board-side mine"><b>You</b><small data-count="0"></small></div></div>

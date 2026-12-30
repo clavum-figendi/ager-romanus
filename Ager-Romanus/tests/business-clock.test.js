@@ -8,6 +8,7 @@ import { freeParts, book, PARTS } from '../src/polity/desk.js';
 import { entry } from '../src/polity/entries.js';
 import { you } from '../src/polity/state.js';
 import { hearingView } from '../src/polity/hearing.js';
+import { hearingList } from '../src/polity/local-testimony.js';
 import { petitionOrder } from '../src/petition-ui.js';
 
 test('civic parts map monotonically into daylight and leave a night before tomorrow', () => {
@@ -27,8 +28,7 @@ test('civic parts map monotonically into daylight and leave a night before tomor
 
 test('the same day is spent once, even across a hearing, passive hours, orders, saving and replay', () => {
   const w = startCampaign('sinope-45');
-  const testimony = hearingView(w).choices.find(a=>a.id==='first');
-  assert.equal(command(w,testimony.command).ok, true);
+  assert.equal(command(w,{type:'polity.hearing',kind:hearingList(w)[0],act:'first',revision:2}).ok, true);
   assert.equal(booked(w), 1);
   assert.equal(elapsedOrder(w, phaseAt(1)), null);
   const passage = elapsedOrder(w, phaseAt(3));

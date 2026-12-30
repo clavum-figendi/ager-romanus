@@ -82,18 +82,20 @@ export function waterTitle(w, t) {
 }
 /** Parcel name from its ground (v2), or null to keep the terrain name. */
 export const groundTitle = (w, t) => t.building ? null : t.terrain === 'water' ? waterTitle(w, t) : settlementLevel(w) >= 2 ? GROUND[t.ground] ?? null : null;
-/** Inspector lines for elevation, flood and fever risk, and the drainage action on public marsh. */
-export function groundCard(w, id) {
+/** What the lie of the land brings a parcel, as lines for its card. */
+export function groundFacts(w, id) {
   const t = w.map.tiles[id];
-  if (settlementLevel(w) < 2 || t.terrain === 'water') return '';
+  if (settlementLevel(w) < 2 || t.terrain === 'water') return [];
   const m = w.map, near = r => m.tiles.some(o => o.ground === 'marsh' && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= r);
   const wet = [[0, -1], [-1, 0], [1, 0], [0, 1]].some(([dx, dy]) => m.tiles[(t.y + dy) * m.width + t.x + dx]?.terrain === 'water' && Math.abs(dx) + Math.abs(dy) === 1 && t.x + dx >= 0 && t.x + dx < m.width);
-  const notes = t.elevation >= 6 ? [`${ico('landscape', 16)}High ground`] : [];
-  if (t.elevation <= 1 && wet) notes.push(`${ico('rain', 16)}Floods in storms`);
-  if (t.elevation < 5 && near(3)) notes.push(`${ico('health', 16)}Summer fever from the marsh`);
-  const drain = t.ground === 'marsh' && t.owner === 'public' ? `<button class="act wide" data-action="drain-marsh">${ico('water', 26)}<span>Drain the marsh</span><span class="chips"><span class="chip">${ico('coin', 16)}${DRAINAGE.coins}</span><span class="chip">${ico('timber', 16)}${DRAINAGE.timber}</span></span></button>` : '';
-  return `${notes.length ? `<div class="ground-notes">${notes.map(n => `<span>${n}</span>`).join('')}</div>` : ''}${drain}`;
+  return [
+    ...(t.elevation >= 6 ? [{ icon: 'landscape', text: 'High ground.', tone: '' }] : []),
+    ...(t.elevation <= 1 && wet ? [{ icon: 'rain', text: 'Floods in storms.', tone: 'warn' }] : []),
+    ...(t.elevation < 5 && near(3) ? [{ icon: 'health', text: 'Summer fever from the marsh.', tone: 'warn' }] : []),
+  ];
 }
+/** The order to drain a public marsh, on its card. */
+export const drainButton = (w, { ground, owner }) => settlementLevel(w) >= 2 && ground === 'marsh' && owner === 'public' ? `<button class="act wide" data-action="drain-marsh">${ico('water', 26)}<span>Drain the marsh</span><span class="chips"><span class="chip">${ico('coin', 16)}${DRAINAGE.coins}</span><span class="chip">${ico('timber', 16)}${DRAINAGE.timber}</span></span></button>` : '';
 /** Elevation lens: low ground blue-green to high ground ochre; marsh in olive. */
 export function groundCells(w) {
   if (settlementLevel(w) < 2) return [];

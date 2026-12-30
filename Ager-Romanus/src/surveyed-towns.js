@@ -345,15 +345,18 @@ function turris(s, works) {
 // Buthrotum. A wooded hill at the end of a long peninsula, with Lake Pelodes behind it on the north and east and the
 // channel that drains the lake to the sea curling round its foot on the south. The channel is tidal and runs both ways.
 // The theatre, the healing sanctuary and the old market lie under the south side of the hill; the citadel is on top.
-// Across the water is the only wide ground the town has, a wet plain reached by ferry (the bridge is later), with
-// mountains behind it. Carts can reach the forum only from the shelf along the west side of the peninsula. Westward the bay opens on the strait, and Corcyra shuts the horizon.
+// Across the water is the only wide ground the town has, a wet plain with mountains behind it. A long bridge led over to it from
+// the gate below the forum: its piers lie in the channel, the coins of Augustus’ time seem to show it, and it is put in the first
+// decades of the colony (Leppard in Butrint 4, 2013; Hodges, Groma 2019). Here a bridge of timber stands from the first day. Beyond it
+// one road goes east along the foot of the hills and up the far side of the lake to Phoenice, and one south over the Pavllas, whose
+// ancient name is not known, to the Thyamis and Ambracia. Westward the bay opens on the strait, and Corcyra shuts the horizon.
 function buthrotum(s, works) {
   s.water((x, y) => x < 13 + s.n(x, y, 11, 1.6) + 9 * bump(y, 64, 6)).blob('hill', 0, 20, 4.5, 15, .3, [4])
     .blob('water', 58, 20, 18, 27, .1).river([[54, 44], [51, 52], [42, 57], [31, 60], [18, 64]], 3.4, .3).blob('hill', 70, 36, 5, 4.4, .2)
     .band('hill', [[29, 0], [30, 20], [31, 30]], 8, .3).band('hill', [[91, 0], [94, 44], [87, 95]], 13, .35).blob('hill', 28, 93, 13, 5, .4)
     .river([[95, 62], [76, 66], [58, 74], [38, 70], [20, 68]], 1.8).blob('hill', 39, 44, 10, 5.4, .12);
   const t = s.town({ x: 31, y: 42, cols: 4, rows: 3, forum: [1, 2], shape: (x, y) => ((x - 39) / 9.6) ** 2 + ((y - 47.5) / 7.2) ** 2 <= 1.1 });
-  s.road(t.gate('w', .3), [25, 40], [19, 30], [19, 0]).road([39, 53], [40, 55]).road([41, 61], [46, 72], [58, 84], [66, 95]).road([46, 72], [70, 72], [78, 60], [80, 40], [79, 0]);
+  s.road(t.gate('w', .3), [25, 40], [19, 30], [19, 0]).road([39, 53], [40, 55]).bridge([39, 54], [39, 61], [43, 65]).road([43, 65], [58, 67], [72, 62], [78, 56], [80, 40], [79, 0]).bridge([43, 65], [46, 75], [58, 84], [66, 95]);
   s.woods((x, y) => (x > 20 && x < 37 + s.n(x, y, 9, 4) && y < 40) || x > 82, .55).fields((x, y) => y > 60 && x > 22, { fallow: .24 }).fields((x, y) => x > 74 && x < 86, { fallow: .3 }).fields((x, y) => x > 15 && x < 25 && y < 40, { fallow: .3 }).woods(all, .12);
   s.allot(undefined, 46).hold([33, 47], [32, 48], [33, 48]).settle(works, { temple: [[34, 51]], theatre: [[32, 47]], landing: [[41, 55]], fishery: [[25, 61]], farm: [[20, 10], [18, 22], [23, 37]] });
 }

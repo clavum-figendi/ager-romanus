@@ -3,6 +3,7 @@
 // (panels.js, society-ui.js, logistics-ui.js) remain the authoritative views.
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
+import { SIGNS } from './signs.js';
 import { latinNames } from './localization.js';
 import { escapeHTML as e, number as n, foodSummary, civilMonths, civilShort, dayLabel, monthNames } from './view.js';
 import { advisorNotes } from './advisor-notes.js';
@@ -80,12 +81,12 @@ function advisors(w) {
 
 function economy(w) {
   // Every action of this page stands beside its figure further down; the strip is for reading. The outlook can pass 100%, so it is a figure, not a ring.
-  return `<div class="vstrip">${tile('coin', n(w.treasury), 'Treasury')}${tile('grain', n(w.grain), 'Public grain')}${tile('market', (w.price / 100).toFixed(2), 'Grain price')}${tile('farm', `${Math.round(w.harvestForecast)}%`, 'Harvest outlook')}${tile('economy', `${w.taxRate}%`, 'Tax rate')}</div>`;
+  return `<div class="vstrip">${tile('coin', n(w.treasury), SIGNS.chest.name)}${tile('grain', n(w.grain), SIGNS.store.name)}${tile('market', (w.price / 100).toFixed(2), 'Grain price')}${tile('farm', `${Math.round(w.harvestForecast)}%`, 'Harvest outlook')}${tile('economy', `${w.taxRate}%`, 'Tax rate')}</div>`;
 }
 
 function people(w) {
   const total = Math.max(1, w.cohorts.reduce((s, c) => s + c.count, 0));
-  return `${demography(w)}<div class="vstrip">${tile('people', n(w.population), 'Residents')}${tile('housing', n(w.housing), 'Housing')}${tile('tools', n(w.labor), 'Free hands')}${gauge(foodSummary(w), 'Can eat', 'bread')}</div>
+  return `${demography(w)}<div class="vstrip">${tile('people', n(w.population), SIGNS.people.name)}${tile('housing', n(w.housing), 'Housing')}${tile('tools', n(w.labor), 'Free hands')}${gauge(foodSummary(w), 'Can eat', 'bread')}</div>
   
   <div class="vcohorts">${w.cohorts.map(c => `<div class="vcohort" title="${e(c.name)}"><span class="vc-share" style="--share:${((c.count / total) * 100).toFixed(1)}%"></span><strong>${e(c.name)}</strong><span class="vc-n">${ico('people', 18)}${n(c.count)}</span><span class="vc-food">${ico('bread', 18)}${bar(c.food)}</span><span class="vc-w">${ico('coin', 18)}${n(c.wealth)}</span>${c.debt ? `<span class="vc-d">${ico('debt', 18)}${n(c.debt)}</span>` : ''}</div>`).join('')}</div>`;
 }
@@ -189,7 +190,7 @@ export function yearReport(w, y) {
   const three = w.constitution?.closed?.three ?? [], because = three.length ? `<section class="yr-three"><h3>Because of you, or because you were not there</h3><ul>${three.map(d => `<li class="${d.good ? 'pro' : 'con'}">${e(d.text)}</li>`).join('')}</ul></section>` : '';
   const verdict = !vote ? chosen : `<p class="yr-vote ${vote.winner === soc.player ? 'won' : 'lost'}">${ico('laurel', 22)}${vote.winner === soc.player ? `The town returned you as ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}, with ${tally(n(mine.votes), 'votes')}${best ? `; ${e(soc.actors.find(a => a.id === best.actor)?.name ?? 'your rival')} had ${n(best.votes)}` : ''}.` : `${e(soc.actors.find(a => a.id === vote.winner)?.name ?? 'Another household')} won the vote for ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}${mine ? `, ${n(vote.ballots[0].votes)} to your ${n(mine.votes)}` : ''}. Works, spending and taxes are theirs until the next vote.`}</p>`;
   return `<div class="yr-head">${ico('laurel', 54)}<div><small>Year ${y.year}${y.war ? ` · ${e(y.war)}` : ''}</small><strong>The year’s reckoning</strong></div></div>
-  <div class="vstrip">${tile('people', sign(dPop), 'Residents')}${tile('spring', n(y.births), 'Born')}${tile('urn', n(y.deaths), 'Died')}${tile('landing', n(y.arrivals), 'Settled')}${tile('road', n(y.departures || 0), 'Moved away')}${tile('grain', n(y.harvest), 'Harvest')}${tile('coin', sign(dCoin), 'Treasury')}${gauge(y.minFood, 'Leanest month', 'bread')}</div>
+  <div class="vstrip">${tile('people', sign(dPop), 'Residents')}${tile('spring', n(y.births), 'Born')}${tile('urn', n(y.deaths), 'Died')}${tile('landing', n(y.arrivals), 'Settled')}${tile('road', n(y.departures || 0), 'Moved away')}${tile('grain', n(y.harvest), 'Harvest')}${tile('coin', sign(dCoin), SIGNS.chest.name)}${gauge(y.minFood, 'Leanest month', 'bread')}</div>
   ${because}${verdict}
   ${honours.length ? `<div class="yr-hon">${honours.map(h => `<span>${ico('laurel', 26)}${e(h.title)}</span>`).join('')}</div>` : ''}`;
 }

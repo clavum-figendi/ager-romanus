@@ -3,7 +3,7 @@
 // their figures are invented. The same steps serve every magistrate.
 import { tally } from '../number-words.js';
 import { approve } from '../inscriptions.js';
-import { lower, roll } from '../kernel.js';
+import { lower, roll, upper } from '../kernel.js';
 import { dayText } from '../civil-calendar.js';
 import { getBuildings } from '../content.js';
 import {touchHousing, touchBuilt } from '../built.js';
@@ -66,7 +66,7 @@ const put = (d, coins) => { d.spent = Math.max(0, d.spent + coins); d.budget = M
 /** Who would be glad of it: his own kind, and a judge who thinks well of his house. */
 function liking(man, judge) { const kind = man?.interest ?? 'traders', out = { [kind]: 4 }; if (judge) out[judge.interest] = (out[judge.interest] ?? 0) + Math.trunc(tie(judge, man?.household) / 8); return out; }
 /** The bids that the decree can pay for, as choices. */
-export const bidOptions = (w, c) => { const x = contractOf(w, c.data.contract), judge = personOf(w, c.owner); return !x ? [] : x.bids.map((b, i) => ({ b, i })).filter(({ b }) => b.price <= room(w, x)).map(({ b, i }) => ({ id: `bid-${i}`, label: `${nameOf(w, b.person)} · ${tally(b.price, 'coins')}`, text: `Ready in ${tally(b.days, 'days')}${x.brings ? `, and he brings ${tally(x.brings, 'loads')} of timber and stone himself` : ''}. ${b.surety ? `${nameOf(w, b.surety)} stands surety.` : 'He pledges his own land.'}`, weight: b.price, leans: liking(personOf(w, b.person), judge), fair: 0, effect: (v, k, ctx) => award(v, x, i, ctx) })); };
+export const bidOptions = (w, c) => { const x = contractOf(w, c.data.contract), judge = personOf(w, c.owner); return !x ? [] : x.bids.map((b, i) => ({ b, i })).filter(({ b }) => b.price <= room(w, x)).map(({ b, i }) => ({ id: `bid-${i}`, label: `${nameOf(w, b.person)} · ${tally(b.price, 'coins')} in all`, text: `Ready in ${tally(b.days, 'days')}${x.brings ? `, and he brings ${tally(x.brings, 'loads')} of timber and stone himself` : ''}. ${b.surety ? `${upper(nameOf(w, b.surety))} stands surety.` : 'He pledges his own land.'}`, weight: b.price, leans: liking(personOf(w, b.person), judge), fair: 0, effect: (v, k, ctx) => award(v, x, i, ctx) })); };
 export function award(w, x, i, ctx) {
   const b = x.bids[i], d = decreeOf(w, x), man = personOf(w, b.person), site = w.map.tiles[x.tile], chest = w.treasury, spent = d?.spent ?? 0;
   const bring = lacking(w, x.building); for (const [good, q] of bring) changePublic(w, good, q);

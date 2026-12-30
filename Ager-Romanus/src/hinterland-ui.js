@@ -94,7 +94,8 @@ const COLUMNS = [['grain', 'Grain'], ['landscape', 'Soil'], ['people', 'Hands'],
 const holdingsTable = (w, members) => `<p class="hint">Choose a holding to see its owner and what can be done there.</p>
   <table class="ins-table"><thead><tr><th>Holding</th>${COLUMNS.map(([icon, name]) => `<th title="${name}">${ico(icon, 20, name)}</th>`).join('')}</tr></thead><tbody>${members.map(e => `<tr><th scope="row"><button type="button" data-rural-estate="${e.id}">${short(e)}<small>${cropOf(w, e)}</small></button></th><td>${number(e.grain)}</td><td>${e.soil}</td><td>${e.labor}</td><td>${e.production.daysUntil}</td><td>${e.connected ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table>`;
 
-export function inspectorHTML(w, selection) {
+/** What is shown of a farm or a hamlet. `district`: the account of the district that a hamlet is in the town’s books, by its number. */
+export function inspectorHTML(w, selection, district) {
   const m = hinterlandModel(w), hamlet = selection?.kind === 'hamlet', entity = (hamlet ? m.hamlets : m.estates).find(e => e.id === selection?.id); if (!entity) return '';
   const members = hamlet ? m.estates.filter(e => entity.members.includes(e.id)) : [entity], { source, caption } = m.region;
   const { open = [], shut = [] } = Object.groupBy(hinterlandActions(w, selection, m).filter(a => !hamlet || PUBLIC_WORKS.has(a.picture)), a => a.enabled ? 'open' : 'shut');
@@ -105,6 +106,7 @@ export function inspectorHTML(w, selection) {
    <div class="ins-head"><h3>${esc(entity.name)}</h3><span class="owner">${ico(hamlet ? 'hinterland' : 'coin', 20)}</span></div>
    <p class="sub">${hamlet ? `Hamlet · ${tally(members.length, 'holdings')}` : `Private holding · ${tally(entity.area, 'iugera')}`}</p>
    <div class="facts"><ul>${(hamlet ? hamletFacts(w, m, entity, members) : holdingFacts(w, entity, [...open, ...shut].some(a => a.picture === 'road'))).map(fact).join('')}</ul></div>
+   ${hamlet && district && entity.district !== null ? `<div class="rural-district">${district(entity.district)}</div>` : ''}
    ${hamlet ? holdingsTable(w, members) : ''}
    <div class="ins-actions">${open.map(button).join('')}${hamlet ? '' : `<div class="act-row"><button class="act" data-action="survey-fields">${ico('farm', 20)}<span>Field survey</span></button>${Number.isInteger(entity.tile) ? `<button class="act" data-tile="${entity.tile}">${ico('city', 20)}<span>Show on the map</span></button>` : ''}</div>`}</div>
    ${shut.length ? fold('clepsydra', `Not possible now (${shut.length})`, `<div class="ins-actions">${[...Map.groupBy(shut, a => a.reason)].map(shutBy).join('')}</div>`) : ''}

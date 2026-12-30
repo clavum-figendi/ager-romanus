@@ -175,8 +175,9 @@ function settled(w,granted=false){
   return old&&s.groups.some(g=>g.cohort===c.id)&&['count','wealth','debt','inventory','food','health'].every((k,j)=>c[k]===totals[i+j]&&old[k]===totals[i+j]);
  });
 }
-/** `granted` keeps the powers that stand in the world: a governed town has decided whose an order is before it is weighed here. */
-function projection(w,granted=false){
+/** The town as it stands once every group has its share of what the day has brought: the next order or the next day settles it for good.
+ * `granted` keeps the powers that stand in the world: a governed town has decided whose an order is before it is weighed here. */
+export function projection(w,granted=false){
  if(settled(w,granted))return w;
  const p={...w,authority:clone(w.authority),cohorts:clone(w.cohorts),society:clone(w.society)};reconcile(p);if(!granted)authority(p);return p;
 }

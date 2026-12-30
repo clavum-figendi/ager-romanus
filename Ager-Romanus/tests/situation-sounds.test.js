@@ -176,7 +176,7 @@ test('the regional score holds its place while it waits, through a mute, and goe
   class Audio { constructor() { this.paused = true; this.loads = 0; media.push(this); } pause() { this.paused = true; } load() { this.loads++; } async play() { this.paused = false; } }
   const score = new RecordedScore({ currentTime: 0, createGain: node, createMediaElementSource: node }, node(), { Audio });
   await score.setActive(true); const { key } = score; assert.equal(score.playing, true);
-  score.hold(); assert.equal(score.playing, false); assert.equal(media[0].paused, false, 'fading'); await new Promise(r => setTimeout(r, 1200)); assert.equal(media[0].paused, true);
+  score.hold(); assert.equal(score.playing, false); assert.equal(media[0].paused, false, 'fading'); await new Promise(r => setTimeout(r, 1700)); assert.equal(media[0].paused, true);
   score.setActive(false); assert.equal(await score.setActive(true), false, 'still waiting'); assert.equal(media[0].paused, true);
   score.release(); await score.pending; assert.equal(score.playing, true); assert.equal(score.key, key); assert.equal(media[0].loads, 1, 'taken up where it was'); score.dispose();
 });

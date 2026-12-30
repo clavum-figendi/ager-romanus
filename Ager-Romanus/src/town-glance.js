@@ -6,6 +6,7 @@ import {deadlineCost} from './civic-costs.js';
 import { stoneOf } from './stones.js';
 import {outOfOffice, foodSummary, escapeHTML as e, number as n, familyOf} from './view.js';
 import {ico} from './icons.js';
+import {SIGNS} from './signs.js';
 import {personPortrait} from './city-sprites.js';
 import {townOf} from './towns.js';
 import {standing} from './lessons.js';
@@ -36,7 +37,7 @@ export function sparkline(values, label, width = 120, height = 30) {
   const tone = v.at(-1) > v[0] ? 'up' : v.at(-1) < v[0] ? 'down' : 'flat';
   return `<svg class="spark-mini ${tone}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${e(label)}: ${tone === 'up' ? 'rising' : tone === 'down' ? 'falling' : 'steady'}, from ${n(v[0])} to ${n(v.at(-1))}"><polyline points="${v.map((q, i) => `${x(i).toFixed(1)},${y(q).toFixed(1)}`).join(' ')}"/><circle cx="${x(v.length - 1).toFixed(1)}" cy="${y(v.at(-1)).toFixed(1)}" r="2.6"/></svg>`;
 }
-export const TRENDS = [['treasury', 'Treasury', 'coin'], ['grain', 'Public grain', 'grain'], ['food', 'Households fed', 'bread'], ['support', 'Goodwill', 'laurel']];
+export const TRENDS = [['treasury', SIGNS.chest.name, 'coin'], ['grain', SIGNS.store.name, 'grain'], ['food', 'Households fed', 'bread'], ['support', 'Goodwill', 'laurel']];
 /** The four trend lines as a strip of tiles. */
 export const trendStrip = (series, governed) => `<div class="trend-strip">${TRENDS.map(([k, name, icon]) => { const label = k === 'support' && governed ? 'What is said of the town' : name, v = series.map(s => s[k]); return `<figure>${ico(icon, 18)}<figcaption>${label}<b>${Number.isFinite(v.at(-1)) ? n(v.at(-1)) + (k === 'food' ? '%' : '') : '—'}</b></figcaption>${sparkline(v, label)}</figure>`; }).join('')}</div>`;
 
@@ -87,7 +88,7 @@ export function verdict(w) {
   const start = w.living?.years?.[0]?.startPopulation ?? w.stats?.populationHistory?.[0]?.count ?? w.population, st = standing(w).score, repelled = w.settlement?.world?.repelled ?? 0;
   const colonyScore = Math.min(100, Math.round(st * .6 + Math.max(0, Math.min(25, (w.population - start) / Math.max(1, start) * 100)) + Math.min(15, repelled * 5)));
   return {
-    house: { score: houseScore, grade: grade(houseScore, w), lines: [w.constitution ? `${years} office${years === 1 ? '' : 's'} held by men of the family` : `${years} year${years === 1 ? '' : 's'} in the town’s magistracy`, `${served} ${served === 1 ? 'man' : 'men'} who served with the legions`, `${men} ${men === 1 ? 'man' : 'men'} of the name living`, `${tally(n(fam?.wealth ?? 0), 'coins')} in the family chest`] },
+    house: { score: houseScore, grade: grade(houseScore, w), lines: [w.constitution ? `${years} office${years === 1 ? '' : 's'} held by men of the family` : `${years} year${years === 1 ? '' : 's'} in the town’s magistracy`, `${served} ${served === 1 ? 'man' : 'men'} who served with the legions`, `${men} ${men === 1 ? 'man' : 'men'} of the name living`, `${tally(n(fam?.wealth ?? 0), 'coins')} in your purse`] },
     colony: { score: colonyScore, grade: grade(colonyScore, w), lines: [`${tally(n(w.population), 'residents')} (from ${n(start)})`, `Standing ${st} of 100`, `${repelled} raid${repelled === 1 ? '' : 's'} driven off`, `${foodSummary(w)}% of households fed`] },
   };
 }
@@ -120,7 +121,7 @@ export function timelineHTML(w) {
 export const moveSnapshot = w => ({ treasury: w.treasury, grain: w.grain, population: w.population, family: familyOf(w)?.wealth ?? null, ...Object.fromEntries(w.factions.map(f => [`f:${f.id}`, f.support])) });
 /** The changes between two snapshots as [label, signed amount, key], largest first. */
 export function moved(before, after, w) {
-  const names = { treasury: 'Treasury', grain: 'Grain', population: 'Residents', family: 'Family purse', ...Object.fromEntries(w.factions.map(f => [`f:${f.id}`, f.name])) };
+  const names = { treasury: SIGNS.chest.name, grain: SIGNS.store.name, population: SIGNS.people.name, family: SIGNS.purse.name, ...Object.fromEntries(w.factions.map(f => [`f:${f.id}`, f.name])) };
   return Object.keys(after).filter(k => before[k] !== null && after[k] !== before[k]).map(k => [names[k], after[k] - before[k], k]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
 }
 

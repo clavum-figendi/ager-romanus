@@ -9,7 +9,7 @@ const SIGNS = Object.freeze({
   'What you might aim at': 'target', 'Goals': 'target', 'Milestones': 'milestone', 'What there is to say of you': 'face', 'The history of the real town': 'history', 'Honours and deeds': 'laurel',
   'Deeds of': 'laurel', 'Recorded history still to come': 'fasti', 'Waiting for you': 'petition', 'Advisors’ notes': 'advisors', 'Needs attention': 'warning',
   // The desk, the council and the votes
-  'For you': 'petition', 'For others': 'people', 'People who act for you': 'face', 'What others have settled': 'check', 'Settled lately': 'check', 'Your rules': 'tabula', 'Decreed, and yours to carry out': 'tabula',
+  'For you': 'petition', 'For others': 'people', 'People who act for you': 'messenger', 'Your people at work': 'messenger', 'What others have settled': 'check', 'Settled lately': 'check', 'Your rules': 'tabula', 'Decreed, and yours to carry out': 'tabula',
   'Under discussion': 'council', 'What you may bring': 'rostra', 'Bring something else': 'plus', 'How the town is governed': 'curia', 'What is said of the town': 'laurel', 'In force': 'tabula',
   'Works let by contract': 'tools', 'Letters on the road': 'letter', 'Offices': 'sella', 'Standing for office': 'comitium', 'Before the vote for': 'comitium', 'How the votes went': 'album', 'The ten groups': 'people',
   'Who settles what': 'council', 'Who decides': 'council', 'Bodies': 'curia', 'Speak in the forum': 'rostra', 'The games': 'quadriga', 'Command review': 'military',
@@ -22,11 +22,11 @@ const SIGNS = Object.freeze({
   'What comes next': 'clepsydra', 'The family’s money': 'coin', 'Shops run by your freed people': 'market', 'In your hands': 'lease', 'Your ship, or your mules': 'ship', 'A share in somebody’s cargo': 'amphora',
   'Work to be had': 'tools', 'Closed': 'check', 'Vineyards and olive groves': 'grapes', 'Animals': 'pasture', 'Worksites, stores, crops & trade': 'mine', 'Herds & pasture': 'pasture',
   // The books
-  'Who eats': 'bread', 'The chest': 'coin', 'What it was spent on': 'economy', 'The public store': 'granary', 'Since the beginning': 'chronicle', 'Your family': 'domus', 'On the way': 'caravan', 'Merchants': 'emporium',
+  'Who eats': 'bread', 'What can be done about it': 'tools', 'What you have left behind': 'milestone', 'Town chest': 'coin', 'What it was spent on': 'economy', 'Town store': 'granary', 'Since the beginning': 'chronicle', 'Your family': 'domus', 'On the way': 'caravan', 'Merchants': 'emporium',
   'What grain has cost': 'market', 'Journeys and works': 'route', 'Reports': 'album', 'Cargoes remembered': 'album', 'Promised already': 'tabula', 'The coming harvest': 'grain', 'Keep food within reach': 'bread', 'Next month’s public works': 'tools', 'Accounts to date': 'economy',
   'Governing': 'curia', 'People': 'people', 'Land and bread': 'grain', 'The town': 'city', 'The world outside': 'world', 'About this game': 'dice', 'Claim register': 'album',
   // The game itself
-  'Sound & music': 'sound', 'Play & display': 'eye', 'The game': 'laurel', 'Illustrations': 'brush', 'Typefaces': 'chronicle', 'Music and sound': 'music', 'Field recordings and Foley': 'sound', 'Maps and geographic data': 'region',
+  'Learning the game': 'ludus', 'The signs': 'eye', 'Everything explained': 'howto', 'How it works': 'howto', 'The first months': 'spring', 'Bread and land': 'grain', 'Reading the page': 'search', 'Those who decide': 'curia', 'Affairs': 'council', 'What can be decreed': 'tabula', 'Figures': 'economy', 'What happens around you': 'city', 'When you are refused': 'cross', 'How it can end': 'urn', 'Marks': 'ring', 'Words': 'chronicle', 'Sound & music': 'sound', 'Play & display': 'eye', 'The game': 'laurel', 'Illustrations': 'brush', 'Typefaces': 'chronicle', 'Music and sound': 'music', 'Field recordings and Foley': 'sound', 'Maps and geographic data': 'region',
   'Ancient texts': 'history', 'Software': 'code', 'Installed packs': 'puzzle', 'Active content catalogue': 'history', 'What belongs to the community': 'people', 'Extension map lenses': 'layers',
 });
 /** The words of a heading that do not change from day to day: up to the first figure, colon or mark within it. */

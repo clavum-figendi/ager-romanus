@@ -10,6 +10,7 @@ import { standing } from './answer-ui.js';
 import { meetAt } from './happenings.js';
 import { roundStops, arrangeMeeting, parcelApproach, atVenue } from './street-rounds.js';
 import { installRoundsStyles } from './rounds-styles.js';
+import { basis, disc } from './surety.js';
 
 const action = (act, label, attrs = '') => `<button type="button" data-round="${act}" ${attrs}>${label}</button>`;
 const timing = (w, stop) => stop.due === undefined ? stop.kind : `${stop.kind} · due ${inDays(w, stop.due)}`;
@@ -48,7 +49,7 @@ function hearing(w, stop, against) {
     }).join('')}</div>
     ${stop.fallback ? `<p class="round-warning"><b>If you do nothing</b><br>${e(stop.fallback)}</p>` : ''}
     ${stop.warning ? `<p class="round-warning">${e(stop.warning)}</p>` : ''}
-    <details><summary>What is known</summary><p>${e(stop.source || 'The conversation is imagined.')} The meeting place and the speakers’ positions in the street are a reconstruction.</p></details>`;
+    <footer class="round-basis">${basis(stop.source, stop.sure) || disc('invented')}</footer>`;
 }
 
 const compass = `<svg width="48" height="48" viewBox="-25 -25 50 50" fill="none" stroke="currentColor" aria-hidden="true">
@@ -230,5 +231,11 @@ export function createRounds({ renderer, world, definitions, reduced, notify, cu
     if (showing === 'hearing' && (frameWidth !== innerWidth || frameHeight !== innerHeight)) faceGuests(at);
     if (showing === 'road') updateRoad(at);
   }
-  return { begin, close, track, here, meetingPlace, interiorLinks, get active() { return !!card; }, get hearing() { return showing === 'hearing' ? stop.id : null; } };
+  /** Those whom you have met go on to a private hearing: you stand where they are already. */
+  function passOn(from, scene, page) {
+    const last = places.get(world());
+    if (last?.id === from && scene === 'private-hearing' && page?.venue === last.where) places.set(world(), { ...last, id: scene, step: page.kind });
+    close();
+  }
+  return { begin, close, passOn, track, here, meetingPlace, interiorLinks, get active() { return !!card; }, get hearing() { return showing === 'hearing' ? stop.id : null; } };
 }

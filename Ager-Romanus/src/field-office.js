@@ -9,6 +9,7 @@ import {ruralCulture} from './hinterland-detail.js';
 import {dayLabel,escapeHTML as esc} from './view.js';
 import {newContracts} from './contracts.js';
 import {ways} from './ask-instead.js';
+import {disc} from './surety.js';
 
 const layers={crops:'Crops',soil:'Soil',work:'Labour',access:'Access'};
 const legends={
@@ -52,9 +53,7 @@ export function openFields(root,w,state,issue,visit){
   <div class="fo-sheet">${m.geo?.place.id==='ostia'?`<i class="fo-ship" style="background-image:url(${wayfarers})" aria-hidden="true"></i>`:''}<canvas aria-label="Estate map. Choose a numbered plot or use the estate list."></canvas></div><div class="fo-key"></div>
   </div><section class="fo-desk"><div class="fo-pick"><button aria-label="Previous holding" data-shift="-1">‹</button><select aria-label="Holding">${m.estates.map(e=>`<option value="${e.id}">${e.id+1} · ${esc(e.name)}${jobs.has(e.id)?' •':''}</option>`).join('')}</select><button aria-label="Next holding" data-shift="1">›</button></div><div class="fo-detail"></div></section></div>
   <div class="fo-orders">${[...jobs].map(([id,j])=>`<button data-job="${id}">${id+1} · ${esc(tasks[j.data.task])} · ${j.day-w.day} days left</button>`).join('')}</div>
-  <details><summary>Reading the survey · historical notes</summary>
-  <p>${m.geo?'North is up. This window spans 9 × 6.8 km. Distances are straight lines. '+(m.geo.inDem?m.geo.contourStep+' m contours use modern terrain. Ancient watercourses and marsh boundaries are approximate.':'Relief is illustrative.'):'This town uses a schematic district.'} The holdings and access tracks are reconstructed. ${m.geo?.irregular?'Agyrium keeps irregular plots.':m.geo?'The 710 m grid represents a centuria of 20 by 20 actus. A holding symbol does not imply ownership of a whole centuria.':''}</p>
-  <p>Cato, <i>On Agriculture</i> 36, describes spreading manure. Varro, <i>On Agriculture</i> 1.17, mentions hired labour at busy times. These texts postdate the earliest campaigns. Public contracts, their duration and soil scores are game rules.</p>
+  <details><summary>Reading the survey ${disc('partly', `<p>${m.geo?'North is up. This window spans 9 × 6.8 km. Distances are straight lines. '+(m.geo.inDem?m.geo.contourStep+' m contours use modern terrain. Ancient watercourses and marsh boundaries are approximate.':'Relief is illustrative.'):'This town uses a schematic district.'} The holdings and access tracks are reconstructed. ${m.geo?.irregular?'Agyrium keeps irregular plots.':m.geo?'The 710 m grid represents a centuria of 20 by 20 actus. A holding symbol does not imply ownership of a whole centuria.':''}</p><p>Cato, <i>On Agriculture</i> 36, describes spreading manure. Varro, <i>On Agriculture</i> 1.17, mentions hired labour at busy times. Public contracts, their duration and the soil scores are invented.</p>`)}</summary>
   <p>Three contractors are available. Four hired hands can make up missed work in the current phase. Manure raises soil by up to six points. Road access shortens delivery. Seed aid transfers public grain to the holding.</p>
   <p>Work forecasts use today’s available labour and seed through harvest. They estimate the share of potential grain yield supported by field work alone. Soil, weather, animals and tools still matter. The illustrated tracks are for orientation. Access uses the town’s working road network.</p></details></section>`;
  const find=s=>root.querySelector(s),canvas=find('canvas'),select=find('select');

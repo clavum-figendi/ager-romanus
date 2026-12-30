@@ -3,7 +3,7 @@ import { rulesOf } from '../civic-engine.js';
 // distance, the year's rain and what was done with them explain the crop. Some are yours: walk them, ask why one failed,
 // leave written instructions, and see next year whether they were followed. Figures are game values.
 import { roll } from '../kernel.js';
-import { HOUSE, YEAR, fit } from './state.js';
+import { HOUSE, YEAR, fit, placeIn } from './state.js';
 import { mandateHolder } from './mandate-holder.js';
 
 /** Plans that put trees or vines in the ground, and the years until they bear. */
@@ -55,19 +55,21 @@ export function reap(w, d, hands) {
   }
   return corn;
 }
+/** How far whoever runs your land does what is written, in the hundred: he knows farming, or is careful, or idle. With nobody in charge it is luck. */
+export const obeys = p => fit((p ? p.skills.farming + (p.traits.includes('careful') || p.traits.includes('honest') ? 25 : 0) - (p.traits.includes('idle') ? 30 : 0) : 10) + 25, 0, 100);
 /** In autumn the instructions are carried out, or not: a good man keeps them, a bad one has reasons, and with nobody in charge it is a matter of luck. */
 export function sowing(w, ctx) {
-  const steward = mandateHolder(w, 'estate') ?? w.people.find(p => p.household === HOUSE && p.roles.includes('steward')) ?? null, able = steward ? steward.skills.farming + (steward.traits.includes('careful') || steward.traits.includes('honest') ? 25 : 0) - (steward.traits.includes('idle') ? 30 : 0) : 10; const slack = [];
+  const steward = mandateHolder(w, 'estate') ?? w.people.find(p => p.household === HOUSE && p.roles.includes('steward')) ?? null, kept = obeys(steward), slack = [];
   for (const d of w.country) for (const f of d.fields) if (f.tenure === 'yours') {
-    f.kept = f.plan === 'careful' || roll(w, 'instruction', w.day + d.id * 4 + f.kind, 100) < able + 25;
-    if (!f.kept) slack.push(`${fieldName(f)} in ${d.name}`); else { if (PLANS[f.plan].coins) ctx.pay(w, PLANS[f.plan].coins); if (!PLANTED[f.plan]) f.planted = null; else if (f.planted === null) f.planted = w.day; }
+    f.kept = f.plan === 'careful' || roll(w, 'instruction', w.day + d.id * 4 + f.kind, 100) < kept;
+    if (!f.kept) slack.push(`${fieldName(f)} in ${placeIn(d.name)}`); else { if (PLANS[f.plan].coins) ctx.pay(w, PLANS[f.plan].coins); if (!PLANTED[f.plan]) f.planted = null; else if (f.planted === null) f.planted = w.day; }
   }
   if (slack.length) ctx.report('agriculture', 'Instructions not followed', `${steward ? steward.name : 'The hands'} did otherwise with ${slack.join(' and ')}: the oxen were lame, or the letter came late.`);
 }
 export const FIELD_ORDER = {
   syntax: (c, keys, int) => keys(c, 4) && int(c.district, 0, 15) && int(c.field, 0, 3) && Object.hasOwn(PLANS, c.plan), parts: () => 0,
   issue: (w, c, no) => { const f = w.country[c.district]?.fields[c.field]; return !f ? no('NOT_ASKED', 'There is no such field.') : f.tenure !== 'yours' ? no('NOT_ASKED', 'It belongs to somebody else.') : f.plan === c.plan ? no('BLOCKED', 'That is the instruction already.') : f.planted !== null && w.day - f.planted < 3 * YEAR ? no('BLOCKED', `The ${f.plan} are in the ground.`) : null; },
-  run(w, c, ctx) { const d = w.country[c.district], f = d.fields[c.field]; f.plan = c.plan; f.asked = w.day; ctx.known('farmer', 1); ctx.report('agriculture', `Written for ${fieldName(f)} in ${d.name}`, `${PLANS[c.plan].name}. You will see after the harvest whether it was done.`); },
+  run(w, c, ctx) { const d = w.country[c.district], f = d.fields[c.field]; f.plan = c.plan; f.asked = w.day; ctx.known('farmer', 1); ctx.report('agriculture', `Written for ${fieldName(f)} in ${placeIn(d.name)}`, `${PLANS[c.plan].name}. You will see after the harvest whether it was done.`); },
 };
 export function validateFields(w, must, record, int) {
   for (const d of w.country) { must(Array.isArray(d.fields) && d.fields.length === GROUND.length, 'fields'); for (const [i, f] of d.fields.entries()) { record(f, 'kind tenure soil drain slope far plan asked kept planted last'); must(f.kind === i && int(f.soil, 0, 200) && int(f.drain, 0, 100) && int(f.slope, 0, 100) && Object.hasOwn(PLANS, f.plan) && (f.planted === null || int(f.planted, 0, w.day)), 'field'); } }

@@ -46,7 +46,7 @@ import {moonOf,moonIcon} from './moon.js';
 import {workBefore} from './walk-path.js';
 import {doorBefore, interiorPlan, ownHouse, hourNumber} from './interior-plan.js';
 import { booked, clockHTML, completed, elapsedOrder, livePage, partName, phaseAt, readingRate, solarPhase } from './business-clock.js';
-import { firstFree, orders as deskOrders, petitionsToYou } from './polity/desk.js';
+import { firstFree, freeParts, orders as deskOrders, petitionsToYou } from './polity/desk.js';
 import { openingVista } from './opening-vista.js';
 import { makeOpening } from './opening-world.js';
 import { deepFreeze } from './content.js';
@@ -58,6 +58,7 @@ import {canonicalHash,lower,upper} from './kernel.js';
 import {hearOffer, marketLink} from './seal-ui.js';
 import {sealView, sealPhase} from './polity/seal.js';
 import { hearingDue, hearingView, HEARING_INTERVAL } from './polity/hearing.js';
+import { sceneAfter } from './polity/private-matters.js';
 import { hearingLink, showHearing } from './hearing-ui.js';
 import {showCampaignBriefing} from './campaign-briefing.js';
 import { prepareCountry } from './hinterland-geo.js';
@@ -81,6 +82,9 @@ import { buildingPreview } from './building-previews.js';
 import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
 import { SOUNDS, MUSIC, eventCue, districtClip, countryClip, ruralSounds } from './city-sounds.js';
+import { streetMusic } from './music-plan.js';
+import { basis, tuckPassages } from './surety.js';
+import { bare } from './citations.js';
 import { earshot, streetSources } from './sound-routing.js';
 import { situationsOf } from './situations.js';
 import { nextPoll } from './polity/government.js';
@@ -104,7 +108,8 @@ import { canUndoRoad, planRoad } from './construction-planner.js';
 import { RoadInput } from './road-input.js';
 import { thanks } from './plans-ui.js';
 import { worksImpact, isServiceWork, roadBenefit, siteCheck, siteSearch, WorksPlacement, WORKS_COLORS } from './works-impact.js';
-import { newGuide, currentStep, recordSteps, holds, markedGround, sight } from './first-year.js';
+import { PARTS_OF_PAGE, newGuide, currentStep, markedGround, opened, recordSteps, sight, targetsOf, tomorrow } from './first-year.js';
+import { Spotlight } from './spotlight.js';
 import { guideCard, guideStrip, yearPanel, yearVerdict, stakesLines } from './first-year-ui.js';
 import { pickTile as canvasPick } from './renderer.js';
 import { bindLogisticsForms, logisticsCommandFromFields } from './logistics-ui.js';
@@ -128,9 +133,16 @@ import { newsSince, headline, forecast, seasonalOutlook, priority, roomAdvice, o
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
 import { colleagueOf, feriaOn } from './house.js';
-import { entryCard } from './position-ui.js';
+import { createCards } from './about-ui.js';
+import { LOOSE_PAGES, REPLACED, TAB_GROUPS, TOWN_HUBS, hubsOf, titleOf } from './pages.js';
+import { changedHTML, fillTerms, stockHTML } from './outcome-ui.js';
+import { since, snapshot } from './outcome.js';
+import { linkWords } from './about-words.js';
+import { TraceMarks, traceSpot } from './traces-ui.js';
+import { traceIcon } from './about.js';
+import { traceOf, traces } from './traces.js';
 import * as asks from './polity/asking.js';
-import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, morning, steward, officeLine, phasePanel, pollPanel, pollSteps, polityPanel } from './polity-ui.js';
+import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, counsel, steward, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, districtHTML } from './polity-ui.js';
 import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } from './polity/index.js';
 import { placesToGo } from './visit.js';
 import { foundingCeremony } from './founding-ui.js';
@@ -140,7 +152,7 @@ import { lessonWorld } from './lesson-worlds.js';
 import { RELEASE } from './credits.js';
 import { closeTerm, PROGRESS_KEY, readProgress, campaignKey, ladderHTML, goalsFor, goalsCard, goalsPanel } from './lessons-ui.js';
 import { inspectorHTML, bindHinterlandInspector } from './hinterland-ui.js';
-import { hinterlandModel } from './hinterland-model.js';
+import { hamletSpot, hinterlandModel } from './hinterland-model.js';
 import { atlasBounds } from './atlas-view.js';
 import { RegionalView } from './regional-view.js';
 import { atlasPlace, placeForWorld } from './atlas-data.js';
@@ -158,10 +170,11 @@ import { PLATES, plateFor } from './plates.js';
 import { shopCard, shopsPanel } from './shops-ui.js';
 import { askInstead, refusal, shut } from './ask-instead.js';
 import { signHeadings } from './heading-signs.js';
+import { SIGNS } from './signs.js';
 import { parcelIcon, parcelName } from './parcel-name.js';
 import { openLand } from './land-ui.js';
 import { shopAt } from './polity/shops.js';
-import { comfortCells, COMFORT_LEGEND, houseComfort, eraNote, tradesPanel, groundCard, groundCells, GROUND_LEGEND } from './settlement-ui.js';
+import { comfortCells, COMFORT_LEGEND, houseComfort, eraNote, tradesPanel, groundFacts, drainButton, groundCells, GROUND_LEGEND } from './settlement-ui.js';
 import { panelHero, yearReport } from './panel-visuals.js';
 import { titleMapSVG, PLACES, PITCH, placeOf } from './title-map.js';
 import { TOWNS } from './towns.js';
@@ -212,7 +225,7 @@ Promise.all(['600 16px "Ager Serif"', 'italic 16px "Ager Serif"', '16px "Ager Sa
 }).catch(() => {});
 const settings = { audio: true, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, guide: true, fontSize: 15, hoverCards: true, ...readSettings() };
 document.body.classList.toggle('hud-folded', !!settings.hudFolded);
-document.body.classList.toggle('sources', !!settings.sources);
+document.body.classList.toggle('unmarked', settings.sources === false);
 document.documentElement.style.setProperty('--inscription-stone', `url("${CITY_MEDIA['inscription-stone']}")`);
 let languageRequest = 0;
 async function switchLanguage(code, save = false) {
@@ -339,7 +352,7 @@ let world = createWorld(240, { content: bundledContent() }), started = false, pa
 let BUILDINGS = getBuildings(world);
 const dateLabel = day => calendarDate(day, world.startYearBCE ?? 240);
 const contentUI = new ContentController({ notify, refreshPanel: () => { if (panel === 'content') renderPanel(); } });
-const sound = new Soundscape({onScoreStatus:titleState});
+const sound = new Soundscape({ onScoreStatus: titleState, heard: Array.isArray(settings.heard) ? settings.heard : [], onHeard(list) { settings.heard = list; persistSettings(); } });
 try { sound.setMix(settings.audioMix || {}); } catch { delete settings.audioMix; }
 const scoreButton=$('#title-score'), effectsButton=$('#title-effects');
 function setMenuEffects(enabled){
@@ -371,12 +384,13 @@ function titleState(){
   scoreButton.setAttribute('aria-pressed',String(!!active));
   if(tipFor===scoreButton&&tip.textContent!==scoreButton.dataset.tip)showTip(scoreButton);
   const menu=$('#score-choice');
-  if(menu){menu.disabled=!sound.enabled;if(sound.score)menu.value=sound.score.key;}
+  if(menu){menu.disabled=!sound.enabled;menu.value=sound.score?.asked?sound.score.key:'';menu.options[0].textContent=byPlace();}
 }
 titleState();
+/** The first piece belongs to the town shown: it waits until the towns are listed. */
 function startTitle(ev){
-  if(started || !settings.audio || ev?.target?.closest?.('.title-audio'))return;
-  sound.setScene('title');
+  if(started || !settings.audio || !$('#scenario').value || ev?.target?.closest?.('.title-audio'))return;
+  sound.setScene('title');tuneMusic();
   if(sound.ready() && sound.score?.status!=='failed'){titleState();return;}
   if(sound.score?.status==='failed')sound.score.play();
   sound.setEnabled(true).then(()=>sound.score?.pending).then(titleState).catch(titleState);
@@ -392,7 +406,6 @@ scoreButton.addEventListener('click',()=>{
 // A suspended autoplay attempt may be resumed only by a real gesture.
 document.addEventListener('pointerdown',startTitle);
 document.addEventListener('keydown',startTitle);
-startTitle();
 let viewLevel = 'city';
 // Lesson and goal progress is a client preference store, like settings; never campaign state.
 const storedProgress = () => readProgress((() => { try { return localStorage.getItem(PROGRESS_KEY); } catch { return null; } })());
@@ -466,7 +479,7 @@ const scaleNow = () => overCountry() ? 'hinterland' : viewLevel;
 /** The fields and hamlets of the plan at their places in the country, for the ear. */
 function countryHeard() {
  const { model } = rural, at = e => world.map.tiles[e.tile]; if (!model) return [];
- const estates = model.estates.filter(at).map(e => ({ ...e, x: at(e).x + .5, y: at(e).y + .5 })), hamlets = model.hamlets.map(h => { const own = estates.filter(e => e.hamlet === h.id); return own.length ? { x: own.reduce((n, e) => n + e.x, 0) / own.length, y: own.reduce((n, e) => n + e.y, 0) / own.length } : null; }).filter(Boolean);
+ const estates = model.estates.filter(at).map(e => ({ ...e, x: at(e).x + .5, y: at(e).y + .5 })), hamlets = model.hamlets.flatMap(h => { const s = hamletSpot(world, model, h); return s ? [{ x: s.x, y: s.z }] : []; });
  return ruralSounds({ model: { ...model, estates, hamlets }, width: renderer.width, height: renderer.height, project: (x, y) => renderer.screenForPoint(x, y) ?? { x: -1, y: -1 } });
 }
 const landNames = new LandNames($('#land-names'), renderer, item => {
@@ -483,7 +496,8 @@ function goScale(level) {
  const away = viewLevel !== 'city' || walking(), high = overCountry(); if (walking()) toggleWalk(false); if (viewLevel !== 'city') setViewLevel('city');
  const up = overCountry(); noteSight('view', level);
  if (level === 'hinterland' && (!high || away)) { if (!up) stoodAt = { ...renderer.rig.state }; renderer.fly(renderer.countryView(), away ? .01 : 1.7); }
- else if (level === 'city' && up) { ruralSelection = cameFrom = null; updateRuralInspector(); renderer.fly(stoodAt ?? renderer.civicView(), away ? .01 : 1.7); stoodAt = null; }
+ // Back from a farm or from the country one stands where one stood in the town before, or else at the forum.
+ else if (level === 'city' && (up || cameFrom)) { const back = [stoodAt, cameFrom].find(v => v?.span <= COUNTRY_SPAN) ?? renderer.civicView(); ruralSelection = cameFrom = stoodAt = null; updateRuralInspector(); renderer.fly(back, away ? .01 : 1.7); }
  markScale();
 }
 /** Where the player stood before going down to a farm: closing its card leads back there. */
@@ -493,8 +507,8 @@ function showRural(site) {
  if (!oneWorld() || viewLevel === 'hinterland') { setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); return; }
  if (walking()) toggleWalk(false); if (viewLevel !== 'city') setViewLevel('city');
  if (!ruralSelection) cameFrom = { ...renderer.rig.state };
- selectRural(site); markScale(); const m = hinterlandModel(world), tiles = (site.kind === 'hamlet' ? m.estates.filter(e => e.hamlet === site.id) : m.estates.filter(e => e.id === site.id)).map(e => world.map.tiles[e.tile]).filter(Boolean); if (!tiles.length) return;
- const mean = k => tiles.reduce((n, t) => n + t[k], 0) / tiles.length + .5; renderer.fly({ x: mean('x'), z: mean('y'), span: site.kind === 'hamlet' ? 26 : 13 }, 1.5);
+ selectRural(site); markScale(); const m = hinterlandModel(world), hamlet = site.kind === 'hamlet', tile = world.map.tiles[m.estates.find(e => !hamlet && e.id === site.id)?.tile], at = hamlet ? hamletSpot(world, m, m.hamlets.find(h => h.id === site.id)) : tile && { x: tile.x + .5, z: tile.y + .5 };
+ if (at) renderer.fly({ x: at.x, z: at.z, span: hamlet ? 26 : 13 }, 1.5);
 }
 renderer.crossScale=()=>{
  if(!started||viewLevel!=='city'||walking()||panel||!world?.geography)return false;
@@ -556,7 +570,7 @@ function updateRuralInspector() {
   box.hidden = !started || viewLevel === 'world' || walking() || !ruralSelection;
   if (box.hidden) return;
   const key = JSON.stringify(ruralSelection), same = box.dataset.selection === key, open = same ? openFolds(box) : [], focus = box.contains(document.activeElement) ? document.activeElement.dataset.ruralAction : null, scroll = same ? box.scrollTop : 0;
-  box.innerHTML = inspectorHTML(world, ruralSelection); paintIcons(box);
+  box.innerHTML = inspectorHTML(world, ruralSelection, id => districtHTML(world, world.country[id])); paintPeople(box);
   box.dataset.selection = key; reopenFolds(box, open);
   if (focus) box.querySelector(`[data-rural-action="${focus}"]`)?.focus({ preventScroll: true });
   box.scrollTop = scroll;
@@ -717,7 +731,7 @@ function worksNote(group) {
   return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(lower(PURPOSES[d.terms.purpose].name))}, ${tally(n(decrees.left(d).coins), 'coins')} left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(decrees.mustAgree(world, 'works'))}`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
 }
 function costChips(def, { compact = false, own = false } = {}) {
-  const parts = [[own ? 'domus' : 'coin', def.cost, own ? 'From the family purse' : 'From the treasury', own ? familyOf(world)?.wealth : world.treasury], ['timber', def.timber, 'Timber', world.timber], ['stone', def.stone, 'Stone', world.stone]];
+  const parts = [[own ? 'domus' : 'coin', def.cost, (own ? SIGNS.purse : SIGNS.chest).name, own ? familyOf(world)?.wealth : world.treasury], ['timber', def.timber, 'Timber', world.timber], ['stone', def.stone, 'Stone', world.stone]];
   for (const [k, q] of Object.entries(def.materials || {})) parts.push([k, q, getContent(world).commodities[k]?.name || k, world.inventory?.[k] ?? world[k] ?? 0]);
   if (!compact && def.days) parts.push(['clepsydra', `${def.days}d`, 'Days']);
   return `<span class="chips">${parts.filter(([, q]) => q).map(([i, q, label, have]) => { const short = typeof q === 'number' && have !== undefined && have < q; return `<span class="chip${short ? ' short' : ''}" title="${e(label || i)}${short ? ` · only ${n(have)} on hand` : ''}">${ico(i, 16)}${typeof q === 'number' ? n(q) : e(q)}</span>`; }).join('')}</span>`;
@@ -808,9 +822,9 @@ function cancelRoadPlan() {
 renderBuildTray();
 // Advice and messages stand below the goals card, however tall it is, and beside the rail, however long its words are.
 {
-  const goals = $('#goals-card'), knock = $('#knock'), rail = $('.rail'), root = document.documentElement.style;
-  const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); if (rail.offsetHeight > rail.offsetWidth) root.setProperty('--rail', `${rail.offsetWidth}px`); });
-  hang.observe(goals); hang.observe(knock); hang.observe(rail);
+  const goals = $('#goals-card'), knock = $('#knock'), rail = $('.rail'), guide = $('#guide'), root = document.documentElement.style;
+  const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--guide-h', `${guide.offsetHeight}px`); root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); if (rail.offsetHeight > rail.offsetWidth) root.setProperty('--rail', `${rail.offsetWidth}px`); });
+  for (const el of [goals, knock, rail, guide]) hang.observe(el);
 }
 const minimap = new CityMinimap($('#city-minimap'), { getWorld: () => world, focus: id => { if (!started) return; clearTool(); setViewLevel('city'); renderer.focusTile?.(id); selectTile(id); }, pan: id => { if (started) renderer.focusTile?.(id); } });
 roadInput = new RoadInput(renderer.canvas, {
@@ -872,7 +886,7 @@ function festivalCard(title,text,scene,opens) {
 }
 function showScene(event, plate, scene, opens = 'chronicle') {
   if(plate==='festival-procession' && event.severity!=='urgent' && opens!=='council') {
-    festivalCard(event.title,event.text,scene,opens);return;
+    festivalCard(event.title,bare(event.text).text,scene,opens);return;
   }
   const box = $('#toasts'), t = document.createElement('button'), wide = sceneArtURL(scene), picture = wide ?? PLATES[plate] ?? plateFor(plate, BUILDINGS[plate]);
   t.className = `toast scene${wide ? ' lavish' : ''}`; t.dataset.panel = opens; t.dataset.day = world.day; t.dataset.shown = performance.now();
@@ -880,7 +894,7 @@ function showScene(event, plate, scene, opens = 'chronicle') {
   const text = event.category === 'construction' && BUILDINGS[plate] ? BUILDINGS[plate].description : event.text;
   // A public work carries the names of the magistrates who saw it built, as the towns of Italy cut theirs.
   const cut = event.category === 'construction' && BUILDINGS[plate] ? dedication(world, plate) : null;
-  t.innerHTML = `${picture ? `<img src="${picture}" alt="">` : `<i class="scene-ico">${ico(eventIcon(event), 44)}</i>`}<span><strong>${e(event.title)}</strong><small>${e(prose(text))}</small>${cut ? `<span class="dedication" title="${e(cut.meaning)}">${cut.latin.map(l => `<i>${e(l)}</i>`).join('')}</span>` : ''}</span>`;
+  t.innerHTML = `${picture ? `<img src="${picture}" alt="">` : `<i class="scene-ico">${ico(eventIcon(event), 44)}</i>`}<span><strong>${e(event.title)}</strong><small>${e(prose(bare(text).text))}</small>${cut ? `<span class="dedication" title="${e(cut.meaning)}">${cut.latin.map(l => `<i>${e(l)}</i>`).join('')}</span>` : ''}</span>`;
   const site = news.anchors?.get(event.id);
   if (site !== undefined && opens === 'chronicle' && !remote.view) {
     delete t.dataset.panel;
@@ -961,7 +975,7 @@ function drawn(show) {
 // All views share the single calendar below. Slow it down to reading pace
 // while someone is speaking. A player pause survives entering and leaving.
 function livePanel() {
-  return started && !remote.view && !lessonOf(world) && !guided() && livePage(panel);
+  return started && !remote.view && !lessonOf(world) && livePage(panel);
 }
 const businessDialogs = 'dialog.hearing[open],dialog.civic-story[open],dialog.bargain[open],dialog.audience-plan[open],dialog.seal-scene[open],#inquest[open]';
 function reading() {
@@ -1003,7 +1017,7 @@ function refreshBusiness() {
   updateBusinessClock();
 }
 function markElapsed(refresh = true) {
-  if (!ruled() || remote.view || guided() || lessonOf(world)) return;
+  if (!ruled() || remote.view || lessonOf(world)) return;
   const order = elapsedOrder(world, budget);
   if (order && command(world, order).ok) {
     commandRevision++;
@@ -1033,6 +1047,19 @@ document.addEventListener('click', event => {
   event.preventDefault(); event.stopPropagation();
   clockControl(b.dataset.clock);
 }, true);
+const ROOM_MUSIC = Object.freeze({ templum: 'temple', caupona: 'tavern', horreum: 'granary' });
+/** The kind of place the player is at (music-plan.js SCENES). */
+function musicScene() {
+  if (!started) return 'title';
+  const scale = scaleNow();
+  if (scale !== 'city') return scale === 'world' ? 'world' : 'country';
+  if (!walking()) return 'town';
+  if (indoors()) return ROOM_MUSIC[housePlan?.type] ?? 'house';
+  const at = renderer.walkInfo?.();
+  return at && !at.raised ? streetMusic(world.map, at.x, at.z) : 'street';
+}
+/** The music goes with the player. A town with no place of its own (a lesson, a seeded colony) hears what is common to Italy. */
+function tuneMusic() { sound.setMusic(musicScene(), (started ? world.geography?.placeId : placeOf($('#scenario')?.value)?.id) ?? 'italia'); }
 function updateHUD(redraw = false, effects = []) { drawn(() => paintHUD(redraw, effects)); paintKnock(); rehearseRaid(); }
 function paintHUD(redraw, effects) {
   if (roadPlan && (roadPlan.day !== world.day || roadPlan.revision !== commandRevision || roadPlan.campaign !== campaignGeneration || roadPlan.remote !== remote.generation || remote.view || remote.joining || remote.token)) cancelRoadPlan();
@@ -1040,8 +1067,7 @@ function paintHUD(redraw, effects) {
   if (started && viewLevel === 'hinterland') rural.setWorld(world);
   updateRuralInspector();
   sound.setScene(started ? scaleNow() : 'title');
-  // A town with no place of its own (a lesson, a seeded colony) hears the pieces common to every country.
-  sound.setPlace(started ? world.geography?.placeId ?? 'italia' : null);
+  sound.setPlace(started ? world.geography?.placeId ?? 'italia' : null); tuneMusic();
   if (started && !remote.view) honourAgenda();
   renderer.setActivity?.({ paused, speed });
   const scenario = getContent(world).scenarios[world.options.scenario || 'colony'];
@@ -1212,7 +1238,7 @@ function paintHUD(redraw, effects) {
   }
 }
 
-const FLOW_TITLES = { treasury: 'Treasury', grain: 'Public grain', population: 'Residents', timber: 'Timber', stone: 'Stone' };
+const FLOW_TITLES = { treasury: SIGNS.chest.name, grain: SIGNS.store.name, population: SIGNS.people.name, timber: SIGNS.timber.name, stone: SIGNS.stone.name };
 const FLOW_PANEL = { treasury: 'economy', grain: 'economy', population: 'people', timber: 'resources', stone: 'resources' };
 const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n).toLocaleString('en')}`;
 /** Keeps one snapshot per day for 30 days and redraws an open flow popover. The newest snapshot that is at least
@@ -1226,9 +1252,10 @@ function updateFlows() {
       stat.classList.remove('depleting');
       if (stat.dataset.baseTip) stat.dataset.tip = stat.dataset.baseTip;
     }
-    return;
+    const line = $('#outlook-line'); line.replaceChildren(); delete line.dataset.now; return;
   }
-  const seasonal = lessonOf(world) ? {} : seasonalOutlook(world);
+  // What runs out stands under its figure, what is to come in its account; on a phone all of it is one line across the bar.
+  const seasonal = lessonOf(world) ? {} : seasonalOutlook(world), ending = [], line = $('#outlook-line');
   if (world.day < flowHistory.at(-1).day) flowHistory = [];
   if (world.day !== flowHistory.at(-1)?.day) { flowHistory.push(flowSnapshot(world)); while (flowHistory.length > 2 && flowHistory[1].day <= world.day - 30) flowHistory.shift(); }
   for (const key of ['treasury','grain','timber','stone','population']) {
@@ -1241,9 +1268,11 @@ function updateFlows() {
     let cue = stat.querySelector('.runway');
     if (warn) {
       if (!cue) { cue = document.createElement('small'); cue.className = 'runway'; stat.append(cue); }
-      cue.textContent = '≈ ' + projection.days + ' d';
+      cue.textContent = '≈ ' + projection.days + ' d'; ending.push(`<b><span>${e(stat.dataset.label)}</span> ${cue.textContent}</b>`);
     } else cue?.remove();
   }
+  const words = [...ending, ...[seasonal.grain, seasonal.settlers].filter(Boolean).map(x => `<span>${x}</span>`)].join(' · ');
+  if (line.dataset.now !== words) { line.dataset.now = words; line.innerHTML = words; }
   if (flowOpen) renderFlow(flowOpen);
 }
 function flowTable(report) {
@@ -1274,37 +1303,16 @@ function openFlow(kind, anchor) {
 }
 function closeFlow() { flowOpen = null; $('#flow-pop').hidden = true; }
 
-/** Shows only what the current lesson teaches; real campaigns show everything. */
-// Hubs: each rail button opens one register with tabs, so every screen is one click and one tab away.
-const CIVIC_HUBS = {
-  town: ['Overview', [['advisors', 'At a glance', 'advisors'], ['resources', 'Works & trades', 'tools'], ['water','Water supply','water'], ['provisions', 'Provisions', 'bread'], ['weather','Weather & soil','rain'], ['almanac', 'Farmer’s year', 'spring']]],
-  people: ['People', [['people', 'Households', 'people'], ['tenants', 'Holdings & leases', 'lease'], ['realm:house', 'Your house', 'domus'], ['realm:gods', 'Feasts & vows', 'temple'], ['society', 'Civic registers', 'sella']]],
-  council: ['Council', [['council', 'Petitions', 'petition'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Garrison & walls', 'defence'], ['quarter', 'Night watch', 'firewatch'], ['signals','Signal fires','tower'], ['stage','Forum & games','rostra'], ['realm:rome', 'Rome', 'rome']]],
-  trade: ['Trade & neighbours', [['realm:trade', 'Markets & carriers', 'ship'], ['fair','Market day','market'], ['realm:peoples', 'Border peoples', 'shield'], ['region', 'Neighbours & supply', 'region']]],
-  records: ['Records', [['chronicle', 'Town reports', 'album'], ['timeline', 'Timeline', 'fasti'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
-};
-// Under a constitution: five registers. Each page has one name and one sign, the same on its tab, in its heading and in Find.
-const TOWN_HUBS = {
-  town: ['The day', [['day', 'Today', 'clepsydra'], ['position', 'Your position', 'laurel'], ['advisors', 'At a glance', 'advisors'], ['journeys', 'Leave town', 'route']]],
-  council: ['The desk', [['desk', 'Matters', 'petition'], ['government', 'Who decides', 'council'], ['stage', 'Forum & games', 'rostra'], ['realm:gods', 'Feasts & vows', 'temple'], ['realm:arms', 'Garrison & walls', 'defence'], ['quarter', 'Night watch', 'firewatch'], ['signals', 'Signal fires', 'tower'], ['water', 'Water supply', 'water'], ['realm:rome', 'Rome', 'rome']]],
-  people: ['People', [['faces', 'Faces', 'face'], ['familia', 'Your household', 'domus'], ['realm:house', 'Your kin', 'kin'], ['people', 'Households', 'people'], ['society', 'Civic registers', 'sella'], ['estate', 'Your estate', 'estate'], ['country', 'The country', 'hinterland'], ['almanac', 'Farmer’s year', 'spring'], ['weather', 'Weather & soil', 'rain'], ['tenants', 'Holdings & leases', 'lease'], ['land', 'Land register', 'land']]],
-  trade: ['Trade & neighbours', [['region', 'Neighbours & supply', 'region'], ['realm:trade', 'Markets & carriers', 'ship'], ['fair', 'Market day', 'market'], ['business', 'Your business', 'amphora'], ['resources', 'Works & trades', 'tools'], ['realm:peoples', 'Border peoples', 'shield']]],
-  records: ['Books', [['books', 'Accounts & stores', 'economy'], ['annals', 'Annals', 'chronicle'], ['chronicle', 'Town reports', 'album'], ['timeline', 'Timeline', 'fasti'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
-};
-/** Tabs that share one place in the strip: the first page opens, and a second row switches between them. */
-const FARMING = { label: 'Farming', icon: 'spring', keys: ['provisions', 'weather', 'almanac'] };
-const TAB_GROUPS = { civic: { town: [FARMING] }, ruled: { council: [{ label: 'Defence & watch', icon: 'defence', keys: ['realm:arms', 'quarter', 'signals'] }], people: [{ label: 'Your house', icon: 'domus', keys: ['familia', 'realm:house'] }, { label: 'Land', icon: 'estate', keys: ['estate', 'country', 'almanac', 'weather', 'tenants', 'land'] }], records: [{ label: 'Annals', icon: 'chronicle', keys: ['annals', 'chronicle', 'timeline'] }] } };
 const RAIL_TIPS = { town: 'The day: what is left of it, who is waiting, what the steward says', council: 'The desk: matters, decrees, offices, the forum, the watch, Rome', people: 'People: faces, your house, your kin, your land', trade: 'Trade: neighbours, merchants, market day, shops and works', records: 'Books: money, bread, the annals, the Compendium' };
-/** Pages that were joined to another, or that a constitution replaces, and where their business is done now. */
-const REPLACED = { economy: 'books', council: 'desk', provisions: 'estate', posts: 'realm:arms', feasts: 'realm:gods' };
 const ruled = () => started && !remote.view && governed(world);
-const hubs = () => ruled() ? TOWN_HUBS : CIVIC_HUBS;
+const hubs = () => hubsOf(ruled());
 const polityState = { open: null, all: false, find: '', kind: 'near', face: null, purpose: null, place: null, budget: 0 };
 const lastTab = {};
 /** How many matters wait for your answer. */
 const mattersWaiting = () => ruled() ? officeLine(world).waiting : world.decisions.length;
 /** The words of the rail as the page was written, in English. */
 const RAIL_WORDS = $$('.rail button[data-label]').map(b => [b, b.dataset.label]);
+/** Shows only what the current lesson teaches; real campaigns show everything. */
 function applyLessonGates() {
   const lesson = started ? lessonOf(world) : null;
   const keep = (el, allowed) => el.classList.toggle('lesson-hidden', !allowed);
@@ -1326,6 +1334,7 @@ function applyLessonGates() {
   $('#lens-list [data-overlay="wetness"]').hidden=!started||!canTend(world);
   $('#lens-list [data-overlay="signals"]').hidden=!started||!canSignal(world);
   keep($('.lenses'), !lesson || !!lesson.overlays?.length);
+  applyGuideGates();
 }
 
 /** The goals card, goal records, the lesson-complete moment and the end-of-term review. */
@@ -1385,6 +1394,7 @@ const guidePicture = (tool, panel, glyph) => tool && BUILDINGS[tool] && tool !==
 function guideRecord() { return started && !remote.view && !lessonOf(world) ? progress.guides[campaignKey(world)] ?? null : null; }
 function guided() { const g = guideRecord(); return !!g && !g.ended && settings.guide !== false; }
 let guideAt = { key: null, now: null };
+const spotlight = new Spotlight(() => !!guideRecord()?.folded || !!$('#answer-card') || battleLive() || walking() && guideNow()?.step.view === 'walk');
 /** The open step. Read once for each state of the campaign: every gate asks for it. */
 function guideNow() {
   if (!guided()) return null;
@@ -1393,12 +1403,19 @@ function guideNow() {
   if (guideAt.key !== key) guideAt = { key, now: currentStep(world, g, uiSeen) };
   return guideAt.now;
 }
-function noteSight(kind, key) { uiSeen.add(`${kind}:${key}`); const now = guideNow(); if (now) uiSeen.add(sight(now.chapter.id, kind, key)); }
+let sightTold = 0;
+/** Something was opened or looked at. If the course waited for it, the next step is there with the next picture. */
+function noteSight(kind, key) {
+  const known = uiSeen.size, now = guideNow(); uiSeen.add(`${kind}:${key}`); if (now) uiSeen.add(sight(now.chapter.id, kind, key));
+  if (now && uiSeen.size > known) sightTold ||= requestAnimationFrame(() => { sightTold = 0; updateHUD(); });
+}
 let guideShownAt = null;
-/** Records what is finished and closes the guide when the year is out. An open page is read in peace. */
+/** Records what is finished and closes the guide when the year is out. */
 function advanceGuide() {
-  if (panel || !guided()) return;
-  const g = guideRecord(), fresh = recordSteps(world, g, uiSeen), now = currentStep(world, g, uiSeen);
+  if (!guided()) return;
+  const g = guideRecord(), fresh = recordSteps(world, g, uiSeen); let now = currentStep(world, g, uiSeen);
+  // Without the town in the round there is no street to go down into.
+  if (now?.step.view === 'walk' && !renderer.enterWalk) { g.skipped.push(`${now.chapter.id}/${now.step.id}`); fresh.push(now.step.id); guideAt.key = null; now = currentStep(world, g, uiSeen); }
   if (fresh.length) saveProgress();
   const at = now ? `${campaignGeneration}/${now.chapter.id}/${now.step.id}` : 'over', before = guideShownAt;
   if (at === before) return;
@@ -1407,7 +1424,7 @@ function advanceGuide() {
   if (underway && (now?.step.kind !== 'time' || chapter !== now.chapter.id)) { paused = true; sound.cue('news'); }
   if (!now) endGuide(true);
   else {
-    renderBuildTray(); if (underway && chapter !== now.chapter.id) notify(`Next: ${now.chapter.title}`, false, now.chapter.icon, 'honour');
+    renderBuildTray(); applyGuideGates(underway); if (underway && chapter !== now.chapter.id) notify(`Next: ${now.chapter.title}`, false, now.chapter.icon, 'honour');
   }
   $('#guide').dataset.step = ''; paintGuide();
   // A phone keeps the card in its own sheet: what is asked next is laid open there.
@@ -1415,7 +1432,7 @@ function advanceGuide() {
 }
 function endGuide(complete = false) {
   const g = guideRecord(); if (!g) return;
-  g.ended = true; g.judged = complete; saveProgress(); guideAt.key = null; paintGuide();
+  g.ended = true; g.judged = complete; saveProgress(); guideAt.key = null; paintGuide(); applyGuideGates(); spotlight.point([]); renderGuideStrip();
   renderBuildTray(); $('#guide').dataset.step = ''; updateGoals(); updateGuide(); updateLandmarks();
   if (complete) { paused = true; openPanel('goals'); }
   else notify('The guide is put away. Turn it on again under Settings; How to play is under Books.', false, 'laurel');
@@ -1439,7 +1456,11 @@ function placePins() {
 function followGuide() {
   const now = guideNow(); if (!now) return;
   const { step } = now;
-  if (step.view) { goScale(step.view); return; }
+  if (step.act === 'coram') { const c = world.desk.cases.filter(c => c.state !== 'settled' && c.owner === polity.you(world)).sort((a, b) => (now.chapter.id === 'works') * ((b.kind === 'letting') - (a.kind === 'letting')) || a.due - b.due)[0]; if (panel) closePanel(); if (c) hear(c.id); return; }
+  if (step.act) { action(step.act); return; }
+  if ((step.view || step.overlay || step.tool) && panel) closePanel();
+  if (step.view) { if (step.view === 'walk') toggleWalk(true); else goScale(step.view); return; }
+  if (step.overlay) { if (viewLevel !== 'city') setViewLevel('city'); if ($('#lens-list').hidden) action('lenses'); return; }
   if (!step.tool) { openPanel(step.panel); if (step.panel === 'people') $('.settlers')?.scrollIntoView({ block: 'start' }); return; }
   if (viewLevel !== 'city') setViewLevel('city');
   const ground = markedGround(world, step);
@@ -1448,19 +1469,35 @@ function followGuide() {
   chooseTool(step.tool);
   if (ground) renderer.focusTile?.(ground.tile);
 }
+/** What the card and the strip need to know of the moment: the ground marked, who speaks, and whether the step waits for tomorrow or for somebody. */
+const guideState = ({ step }) => ({ ground: markedGround(world, step), speaker: steward(world), paused, sleep: tomorrow(world, step, freeParts), idle: !!step.idle?.(world) });
+/** The way to a step from wherever one is: what it asks for if it is on the page, else the tab, the rail, or the guide's own button. */
+function lightStep(now) {
+  const { step } = now, sleep = tomorrow(world, step, freeParts), waits = sleep || step.kind === 'time' || step.idle?.(world), hub = step.panel && Object.keys(hubs()).find(h => hubs()[h][1].some(([k]) => k === step.panel));
+  spotlight.point(waits ? [sleep ? '#guide-strip [data-clock="next"]' : '#guide-strip .fy-go', '#guide .fy-go'] : [...targetsOf(world, step), ...(step.panel ? [`#modal:not([data-panel="${step.panel}"]) #hub-tabs [data-panel="${step.panel}"]`, `#modal:not([data-panel="${step.panel}"]) #guide-strip .fy-go`, ...(panel ? [] : [`.rail [data-hub="${hub}"]`, `.rail [data-panel="${step.panel}"]`])] : ['#guide-strip .fy-go']), '#guide .fy-go'], `${campaignGeneration}/${now.chapter.id}/${step.id}/${panel}/${!!waits}`);
+}
+/** Which parts of the page the course has opened. Everything, where nobody is being taught. */
+const partOpen = key => { const set = guided() ? opened(guideRecord(), guideNow()) : null; return !set || !PARTS_OF_PAGE.includes(key) || set.has(key); };
+const PART = Object.freeze({ works: '.works', lenses: '.lenses', scales: '.scales', map: '.chart-room', goals: '.rail [data-panel="goals"]' });
+/** Shows as much of the page as has been explained; what has just been opened glows for a moment. */
+function applyGuideGates(fresh = false) {
+  for (const key of PARTS_OF_PAGE) { const el = $(PART[key] ?? (key.startsWith('hub:') ? `.rail [data-hub="${key.slice(4)}"]` : 'nothing')); if (!el) continue; const shut = !partOpen(key); if (el.classList.contains('not-yet') === shut) continue; el.classList.toggle('not-yet', shut); if (!shut && fresh) { el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 5200); } }
+  document.body.classList.toggle('taught', guided() && !partOpen('works'));
+}
 function updateGuide() {
   const guide = $('#guide'), now = guideNow();
   guide.classList.toggle('first-year', !!now);
   if (now) {
     // The card never leaves: it draws in while a tool, a tray or another map needs the room.
     guide.hidden = false;
-    const g = guideRecord(), compact = !!tool || !!category || viewLevel !== 'city', html = guideCard(world, now, { ground: markedGround(world, now.step), paused, compact, folded: g.folded });
-    guide.classList.toggle('compact', compact || g.folded);
+    const g = guideRecord(), compact = !!tool || !!category, html = guideCard(world, now, { ...guideState(now), compact, folded: g.folded, all: g.all });
+    guide.classList.toggle('compact', compact || g.folded); lightStep(now);
     if (guide.dataset.step === html) return;
     const why = guide.querySelector('.fy-why')?.open; guide.dataset.step = html; guide.innerHTML = html;
     if (why && guide.querySelector('.fy-why')) guide.querySelector('.fy-why').open = true;
-    return;
+    paintFaces(guide, world); return;
   }
+  spotlight.point([]);
   guide.hidden = !started || !settings.guide || !!lessonOf(world) || viewLevel !== 'city' || selected !== null || !!tool || !!category;
   if (guide.hidden) return;
   const live = governed(world) ? [] : officeAdvice(world).filter(tip => !dismissedTips.has(tip.key));
@@ -1470,7 +1507,7 @@ function updateGuide() {
 function advice(live = officeAdvice(world)) {
   // The steward keeps the house while you are away: he has nothing to tell you on the road.
   const alarm = !!world.settlement?.world?.threats.length;
-  if (governed(world)) return !polity.inTown(world, polity.you(world)) ? [] : [{ alarm, key: `${alarm ? 'alarm' : 'morning'}:${world.day - world.day % 10}`, icon: 'domus', title: 'Your steward', speaker: steward(world), text: morning(world, false) || 'There is time for a walk through the town.', panel: alarm ? world.constitution.raid ? 'raid' : 'realm:arms' : officeLine(world).waiting ? 'desk' : 'day' }].filter(t => !dismissedTips.has(t.key));
+  if (governed(world)) { if (!polity.inTown(world, polity.you(world))) return []; const [text, page] = counsel(world); return [{ alarm, key: `${alarm ? 'alarm' : 'morning'}:${world.day - world.day % 10}`, icon: 'domus', title: 'Your steward', speaker: steward(world), text, panel: page }].filter(t => !dismissedTips.has(t.key)); }
   const tips = [], food = foodSummary(world), L = world.living, m = Math.floor((world.day % 360) / 30);
   const wells = world.map.tiles.filter(t => (BUILDINGS[t.building?.type]?.role || t.building?.type) === 'well' && t.building.progress === 100).length;
   const overdueCost = world.decisions.reduce((sum,d)=>sum+deadlineCost(world,d),0);
@@ -1518,7 +1555,7 @@ function showAdvice(guide, tip) {
   const page = personal && hearingView(world);
   const links = [];
   if (page && page.stage !== 'end' && !tip.alarm) {
-    const label = due == null ? page.stage === 'witness' ? 'Hear the dispute' : 'Resume the hearing' : due <= world.day ? 'They return' : 'Return in ' + (due - world.day) + 'd';
+    const label = due == null ? 'Resume the hearing' : due <= world.day ? 'They return' : 'Return in ' + (due - world.day) + 'd';
     links.push(`<button data-action="private-hearing">${ico('council',18)} ${label}</button>`);
   }
   if (personal && renderer.enterWalk && !tip.alarm) links.push(`<button data-action="rounds">${ico('walk',18)} Make the rounds</button>`);
@@ -1644,7 +1681,7 @@ const OWNER = { public: ['ownership', 'Public land'], private: ['coin', 'Private
 
 function factsCard(id) {
   const f = parcelFacts(world, id, renderer.waysideAt?.(id));
-  return f ? `<div class="facts"><p class="lead">${e(f.lead)}</p><ul>${f.lines.map(l => `<li class="${l.tone}">${ico(l.icon, 18)}<span>${e(l.text)}</span></li>`).join('')}</ul></div>` : '';
+  return f ? `<div class="facts"><p class="lead">${e(f.lead)}</p><ul>${[...f.lines, ...groundFacts(world, id)].map(l => `<li class="${l.tone}">${ico(l.icon, 18)}<span>${e(l.text)}</span></li>`).join('')}</ul></div>` : '';
 }
 
 /** The way to a trade under seal, on the card of a market and in the street before one. */
@@ -1764,7 +1801,7 @@ function updateInspector() {
    ${def ? `<div class="portrait">${catalogueArt(t.building.type, 224)}</div>` : ''}
    <div class="ins-head${def ? '' : ' bare'}">${def ? '' : `<span class="ins-glyph">${ico(parcelIcon(world, t), 30)}</span>`}<h3>${e(title)}</h3><span class="owner" title="${e(ownTip)}">${ico(ownIco, 20)}</span></div>
    <div class="ins-state">${verdict}${ring}</div>
-   ${factsCard(t.id)}${houseComfort(world, t.id)}${shopCard(world, t.id)}${groundCard(world, t.id)}
+   ${factsCard(t.id)}${houseComfort(world, t.id)}${shopCard(world, t.id)}${drainButton(world, t)}
    ${actions ? `<div class="ins-actions">${actions}</div>` : ''}${publicProjectInspector(world, t.id)}`;
 
   const compendium = `<button class="text-button" data-history="${e(h.id)}" data-quote="${e(h.id)}">${ico('history', 18)} Compendium</button>`;
@@ -1959,10 +1996,11 @@ let riskKey = '';
 // Fire risk and comfort share the renderers' custom-overlay channel.
 function refreshRiskOverlay(force = false) { const value = $('#overlay').value; if (!['risk', 'comfort', 'ground', 'signals','wetness','thirsty','needs'].includes(value)) return; const key = `${value}/${world.day}/${world.weather}/${commandRevision}/${(world.fires || []).map(f => f.tile).join(',')}`; if (!force && key === riskKey) return; riskKey = key; renderer.setCustomOverlay?.(['thirsty','needs'].includes(value)?housingLens(world,value):value === 'risk' ? riskCells() : value === 'comfort' ? comfortCells(world) : value==='signals'?signalCells(world):value==='wetness'?wetCells(world):groundCells(world)); }
 function setOverlay(value) {
+  if (value !== 'none') noteSight('overlay', value);
   reachShown = false;
   if (value.startsWith('extension:')) { extensions.selectOverlay(value.slice(10)); syncLenses(); return; }
-  extensions.clear();
-  renderer.setOverlay(value);
+  extensions.clear(); traceMarks.show(value === 'traces'); traceMarks.refresh(commandRevision);
+  renderer.setOverlay(value === 'traces' ? 'none' : value);
   $('#overlay').value = value;
   if (['risk', 'comfort', 'ground', 'signals','wetness','thirsty','needs'].includes(value)) refreshRiskOverlay(true);
   const legend = $('#overlay-legend');
@@ -2040,7 +2078,7 @@ function issue(cmd) {
   // Business at a distance goes by messenger and is done when he arrives.
   const carried = ERRANDS.includes(cmd.type) && world.options.settlementRevision === SETTLEMENT_REVISION;
   const decision = cmd.type === 'decide' ? world.decisions.find(d => d.id === cmd.id) : null;
-  const before = { ...moveSnapshot(world), event: world.events[0]?.id ?? -1 }, result = command(world, carried ? { type: 'errand', command: cmd } : cmd);
+  const before = { ...moveSnapshot(world), event: world.events[0]?.id ?? -1 }, was = told() ? snapshot(world) : null, result = command(world, carried ? { type: 'errand', command: cmd } : cmd);
   if (result.ok && carried) notify(`${errandName(world, cmd)} · ${errandsOf(world).find(x => x.sent === world.day && x.command.type === cmd.type).due - world.day} days`, false, 'route');
   renderer.feedback?.({ type: cmd.type, tile: cmd.tile, ok: result.ok });
   if (!result.ok) notify(result.message || result.code, true);
@@ -2069,7 +2107,10 @@ function issue(cmd) {
     if (told) result.said = `${told.title}. ${told.text}`;
     // The next leaf of a hearing carries its own account. A second answer card
     // under the native dialog would intercept the first click back in town.
-    if (!['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event)) showMoves(cmd, moves, result.said);
+    // Whoever is heard at the door leads on to a scene of his own.
+    const scene = sceneAfter(world, cmd);
+    if (scene) leadOn(scene, cmd.case);
+    else if (!['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event, was ? changedHTML(world, since(world, was)) : '')) showMoves(cmd, moves, result.said);
     // Whoever gave the order may say it better: only when nobody has spoken is it confirmed here.
     setTimeout(() => { if (spoken === heard && !$('#answer-card,.stage,dialog[open]') && !visit.at && !(cmd.way === 'go' && rounds.hearing === cmd.case)) notify(doneWords(world, cmd, label)); });
     if (panel && ['import','convoy'].includes(cmd.type) && news.trips.length) {
@@ -2097,8 +2138,8 @@ function showMoves(cmd, moves, said) {
 
 // ── What people say ──
 let answered = 0;
-/** Shows whatever has been said to you since the last time, over the page or the street you are in; `cmd` is the order that led to it, `event` the last report before it. */
-function answer(cmd = null, event = 0) {
+/** Shows whatever has been said to you since the last time, over the page or the street you are in; `cmd` is the order that led to it, `event` the last report before it, and `moved` what it changed, as signs. */
+function answer(cmd = null, event = 0, moved = '') {
   if (!ruled()) return false;
   // Whoever stands before you says it himself.
   if (coramLive()) { answered = world.constitution.nextAnswer; return true; }
@@ -2116,10 +2157,10 @@ function answer(cmd = null, event = 0) {
   }
   let list = answersSince(world, answered); answered = world.constitution.nextAnswer;
   // An order that nobody has answered is still told in the words of its report, and not in figures.
-  if (!list.length && cmd?.type.startsWith('polity.')) { const ev = world.events[0]; if (ev && ev.id > event) list = [{ title: ev.title, did: '', said: ev.text, name: '', heard: '', price: '', vote: null }]; }
+  if (!list.length && cmd?.type.startsWith('polity.')) { const ev = world.events[0]; if (ev && ev.id > event) list = [{ title: ev.title, did: '', said: bare(ev.text).text, name: '', heard: '', price: '', vote: null }]; }
   if (!list.length) return false;
   const card = $('#answer-card') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'answer-card' }));
-  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What was said'); card.innerHTML = '<div data-business-clock></div>' + answersHTML(world, list.slice(-4).reverse()); updateBusinessClock(); paintFaces(card, world); paintIcons(card); card.querySelector('.cta').focus({ preventScroll: true }); return true;
+  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What was said'); card.innerHTML = answersHTML(world, list.slice(-4).reverse(), moved, moved && !walking() ? traces(world).find(t => t.day === world.day && (cmd?.case ? t.id === cmd.case : false))?.id : null); paintPeople(card); card.querySelector('.cta').focus({ preventScroll: true }); return true;
 }
 function closeAnswer() {
   $('#answer-card')?.remove(); matters.check();
@@ -2128,7 +2169,7 @@ function closeAnswer() {
   else if (panel) $('#modal').focus({ preventScroll: true });
 }
 const visit = createVisit({
-  world: () => world, paint: el => { paintIcons(el); paintFaces(el, world); updateBusinessClock(); },
+  world: () => world, paint: el => { paintPeople(el); updateBusinessClock(); },
 });
 /** Pages and tools make room for whoever speaks in the town itself. */
 function makeRoom(open) {
@@ -2139,9 +2180,19 @@ function makeRoom(open) {
   }
   updateHUD(true);
 }
-const outdoors = { renderer, world: () => world, definitions: () => BUILDINGS, still: () => settings.reducedMotion, paint: el => { paintIcons(el); paintFaces(el, world); updateBusinessClock(); } };
+const outdoors = { renderer, world: () => world, definitions: () => BUILDINGS, still: () => settings.reducedMotion, paint: el => { paintPeople(el); updateBusinessClock(); } };
 /** What waits for you, over the places it is about. */
 const matters = new WorldMatters($('#matter-marks'), { ...outdoors, hear, say: makeRoom });
+const traceMarks = new TraceMarks($('#trace-marks'), outdoors);
+/** A district of the books, on the land: its hamlet, or the whole country if it lies beyond the edge. */
+function showDistrict(id) { const h = hinterlandModel(world).hamlets.find(h => h.district === id); if (h) showRural({ kind: 'hamlet', id: h.id }); else goScale('hinterland'); }
+/** Goes to where something was done: the town with its signs, or the country round it. */
+function showTrace(id) {
+  const t = traceOf(world, id); if (!t) return; if (panel) closePanel(); closeAnswer(); matters.close(true); if (walking()) toggleWalk(false);
+  if (t.at.district !== undefined) { showDistrict(t.at.district); return; }
+  const at = traceSpot(world, BUILDINGS, t); if (!at) return; if (viewLevel !== 'city') setViewLevel('city'); setOverlay('traces'); renderer.focusPoint?.(at.x, at.z, 16);
+  setTimeout(() => { const mark = document.querySelector(`#trace-marks [data-about="trace:${CSS.escape(id)}"]:not([hidden])`); if (mark && !panel) cards.show(mark); }, settings.reducedMotion ? 80 : 900);
+}
 const walkabout = createWalkabout({ ...outdoors, issue: cmd => issue(cmd), busy(open) { if (open) { matters.close(true); halt(); } makeRoom(open); } });
 /** A completed appointment brings a report to the player wherever they are. The page it was asked from opens again afterwards. */
 function goAndSee(c) {
@@ -2163,6 +2214,7 @@ function faceToFace(id, resume = null) {
   const back = () => renderer.setVisible?.(viewLevel === 'city' && !pendingScene);
   runCoram({ world: () => world, first: id, issue, settings, sound, onDone({ reason, heard }) {
     back(); watched = marksOf(world); updateHUD(true);
+    if (reason === 'scene') return;
     if (from) { openPanel(from); $('#modal-body').scrollTop = line; } else if (resume && reason === 'done' && heard && !world.fate.town && !world.fate.house) { ({ quiet } = resume); paused = false; updateHUD(); }
     else $('#world')?.focus({ preventScroll: true });
   } }).catch(err => { recovery.error('coram', err); back(); });
@@ -2378,13 +2430,6 @@ function downloadBlob(blob, name) {
 }
 
 // ── Panels ──────────────────────────────────────────────────────────────────
-/** The pages that belong to no office: sign, name and the line over it. The others take theirs from their tab (renderHubTabs). */
-const LOOSE_PAGES = {
-  raid: ['defence', 'The alarm', 'Who is coming, who decides, and what you can do'],
-  phase: ['council', 'The government changes', 'What ended and what began'], fate: ['laurel', 'An ending', 'How it came to this'], fields: ['farm', 'The field survey', 'Holdings and labour'], land: ['land', 'Land register', 'Choose a parcel to see it on the map'],
-  settings: ['settings', 'Settings', 'Your game'], advanced: ['key', 'Advanced', 'The record office: replays, packs, multiplayer'], credits: ['laurel', 'Credits', 'Who made what, and on which terms'], editor: ['brush', 'Worldmaker’s table', 'Separate from your campaign'],
-  content: ['puzzle', 'Content packs', 'Local content · mod profiles'], extensions: ['layers', 'Extensions', 'Your own panels and map lenses, read-only'], multiplayer: ['network', 'A shared Roman world', 'Optional · trusted LAN'],
-};
 function setHeader(icon, title, kicker = '') {
   $('#panel-emblem').innerHTML = ico(icon, 44);
   $('#modal-title').textContent = readable(title);
@@ -2394,10 +2439,11 @@ const toggle = (id, label, icon, checked, tipText = '', disabled = false) => `<l
 
 /** A large button with its picture: what is done with the campaign, and the ways to the back office. `does` is the attribute that says what it does. */
 const tile = (icon, label, does, hint = '') => `<button class="tile-btn" ${does}${hint ? ` data-tip="${hint}"` : ''}>${ico(icon, 40)}<span>${label}</span></button>`;
-/** Soundtrack menu: pick a piece; the shuffle continues from there. */
+/** Soundtrack menu: the music goes with the place, or a piece is chosen and played to its end. */
+const byPlace = () => { const key = sound.score?.key; return key && !sound.score.asked ? `By the place · ${SOUNDS[key].title}` : 'By the place'; };
 function soundtrackChoice() {
-  const key = sound.score?.key;
-  return `<label class="opt soundtrack-choice">${ico('music', 30)}<span>Soundtrack</span><select id="score-choice" aria-label="Play a soundtrack piece" ${sound.enabled ? '' : 'disabled'}>${MUSIC.map(k => `<option translate="no" value="${k}" ${k === key ? 'selected' : ''}>${e(SOUNDS[k].title)}</option>`).join('')}</select></label>`;
+  const key = sound.score?.asked ? sound.score.key : '';
+  return `<label class="opt soundtrack-choice">${ico('music', 30)}<span>Soundtrack</span><select id="score-choice" aria-label="Play a soundtrack piece" ${sound.enabled ? '' : 'disabled'}><option value="">${e(byPlace())}</option>${MUSIC.map(k => `<option translate="no" value="${k}" ${k === key ? 'selected' : ''}>${e(SOUNDS[k].title)}</option>`).join('')}</select></label>`;
 }
 function simpleSettings() {
   const q = ['ultra', 'low', 'canvas'].includes(settings.graphicsQuality) ? settings.graphicsQuality : 'auto';
@@ -2432,7 +2478,7 @@ function simpleSettings() {
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
    ${toggle('guide-setting', 'Guide & advice', 'howto', settings.guide !== false, 'First-year steps and advice as conditions change. Turn on to restore skipped steps.')}
    ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false, 'A small card naming whatever the pointer rests on')}
-   ${toggle('sources-setting', 'Sources', 'history', !!settings.sources, 'Show where names and rules come from')}
+   ${toggle('sources-setting', 'Marks of certainty', 'history', settings.sources !== false, 'The small discs that tell whether something is attested, inferred or invented')}
    ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods, crops and dates in Latin', currentLanguage() === 'la')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
   </div>
@@ -2482,9 +2528,11 @@ function paintPanel() {
   if (again) { const now = body.querySelectorAll('details'); if (now.length === folds.length) folds.forEach((open, i) => { now[i].open = open; }); body.scrollTop = line; }
   body.dataset.page = page;
   const top = body.scrollTop;
+  // The compendium is the place to read of sources; everywhere else they stand behind the disc.
+  if (panel !== 'history') tuckPassages(body);
   for (const part of [() => signHeadings(body), weighForms, sayOnce, renderHubTabs, renderOfficeNote, renderGuideStrip]) drawn(part);
+  $('#modal-clock').hidden = !livePanel();
   if (livePanel()) {
-    if (!body.querySelector('[data-business-clock]')) body.insertAdjacentHTML('afterbegin','<div data-business-clock></div>');
     updateBusinessClock();
     for (const button of body.querySelectorAll('[data-order]')) {
       const order = JSON.parse(button.dataset.order);
@@ -2497,17 +2545,31 @@ function paintPanel() {
         button.append(' · ' + dateLabel(day));
         if (c && c.due <= day) button.after(' This may be settled before you can act.');
       } else if (route) button.prepend('Walk · ');
-      if (order.way !== 'go') button.append(parts ? ' · ' + parts + (parts === 1 ? ' part' : ' parts') : ' · Included in visit');
     }
   }
   // What is written beneath the forms makes the page longer: it stays where it was open.
-  body.scrollTop = top;
+  body.scrollTop = top; paintStock(); cards.check();
 }
 /** While a page is open the guide speaks at the head of it, and not from behind it. */
 function renderGuideStrip() {
-  const now = guideNow(), here = now && !lessonOf(world) && (now.step.panel === panel || now.step.panel === undefined && POLITY_PANELS.includes(panel)), strip = $('#guide-strip'); if (!here) { strip?.remove(); return; }
-  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, markedGround(world, now.step)); paintIcons(el);
+  const now = guideNow(), strip = $('#guide-strip'); if (!now || lessonOf(world) || panel === 'settings') { strip?.remove(); return; }
+  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, { ...guideState(now), here: now.step.panel === panel }); paintIcons(el); unfoldStep(now.step); lightStep(now);
 }
+let unfolded = '';
+/** What a step asks for may lie far down the page, or in a fold of it: the page opens on it, once. */
+function unfoldStep(step) {
+  const find = () => step.panel === panel ? targetsOf(world, step).map(s => $(s)).find(Boolean) : null, el = unfolded !== step.id && find(); if (!el) return;
+  unfolded = step.id; for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  // What the answers ask is written beneath them a moment later and makes the page longer: it is looked at again, unless the reader has moved it himself.
+  const began = performance.now(); let looks = 4;
+  requestAnimationFrame(function bring() {
+    const it = find(), box = it?.getBoundingClientRect(), page = $('#modal-body').getBoundingClientRect(); if (!box || movedPage > began) return;
+    if (box.top < page.top || box.bottom > page.bottom - 24) it.scrollIntoView({ block: box.height > page.height ? 'start' : 'center' });
+    if (--looks) setTimeout(bring, 400);
+  });
+}
+let movedPage = 0;
+for (const kind of ['wheel', 'touchmove', 'pointerdown', 'keydown']) document.addEventListener(kind, () => { movedPage = performance.now(); }, { passive: true, capture: true });
 // Out of office: who holds the magistracy and when the town votes again, with what the house keeps folded beneath.
 function renderOfficeNote() {
   const note = $('#office-note'), seat = started && seatOf(world);
@@ -2532,8 +2594,8 @@ function renderPanelBody() {
   if (panel === 'advanced') { body.innerHTML = advancedSettings(); return; }
   if (panel === 'goals') {
     if (guided()) {
-      setHeader('milestone', 'Your first year', upper(townName()));
-      body.innerHTML = yearPanel(world, guideNow());
+      setHeader('milestone', 'Goals', 'What you learn, and what your life here may come to');
+      body.innerHTML = yearPanel(guideRecord(), guideNow(), progress.lessons) + (partOpen('goals') ? goalsPanel(world, { seen: uiSeen, shared: false }, progress) : ''); paintPeople(body);
       return;
     }
     const lesson = lessonOf(world);
@@ -2544,7 +2606,7 @@ function renderPanelBody() {
       ${governed(world) ? rememberedPanel(world) : ''}<details class="honours-book"><summary><h3 class="goals-honours">${governed(world) ? 'The history of the real town' : 'Honours and deeds'}</h3></summary>
       ${panelHero(world, 'honours')}${storyPanel(world)}</details>`;
     body.innerHTML = verdict + (remote.view || guided() ? '' : storyLink(world)) + goalsPanel(world, { seen: uiSeen, shared: !!remote.view }, progress) + honours;
-    paintIcons(body);
+    paintPeople(body);
     return;
   }
   if(panel==='weather'&&canTend(world)){
@@ -2553,7 +2615,7 @@ function renderPanelBody() {
   }
   if (panel === 'stage' && hasGames(world)) {
     body.innerHTML = `<div class="register">${contioCard(world)}${gamesCard(world)}</div>`;
-    paintIcons(body); return;
+    paintPeople(body); return;
   }
   if(panel==='signals'&&canSignal(world)){
     openSignals(body,world,signalState,issue,townName());
@@ -2562,9 +2624,9 @@ function renderPanelBody() {
   if (panel === 'realm') {
     const tab = realmTab();
     body.innerHTML = realmPanel(world) + (tab === 'house' && !appointed(world) && !governed(world) ? rivalsHTML(world, colleagueOf(world)) : tab === 'arms' ? defenceWatch(world) : '');
-    paintIcons(body); paintFaces(body, world); return;
+    paintPeople(body); return;
   }
-  if (panel === 'tenants') { body.innerHTML = tenantsPanel(world); paintIcons(body); return; }
+  if (panel === 'tenants') { body.innerHTML = tenantsPanel(world); paintPeople(body); return; }
   if (panel === 'land') { openLand(body, world, landState); return; }
   if(panel==='water'&&waterAvailable(world)){
     openWater(body,world,waterState,issue,townName());
@@ -2592,7 +2654,7 @@ function renderPanelBody() {
     const identity = form ? { command: form.dataset.societyCommand, hidden: [...form.querySelectorAll('input[type="hidden"]')].map(el => [el.name, el.value]), index: [...body.querySelectorAll('form')].filter(el => el.dataset.societyCommand === form.dataset.societyCommand).indexOf(form), control: [...form.elements].indexOf(active) } : null;
     const sections = [];
     for (let detail = active.closest('details'); detail && body.contains(detail); detail = detail.parentElement.closest('details')) sections.push(detail.querySelector(':scope>summary')?.textContent);
-    body.innerHTML = provincialBriefing(world) + societyPanel(world) + rollPanel(world);
+    body.innerHTML = provincialBriefing(world) + societyPanel(world, { roll: rollPanel(world) });
     if (world.options.scenario === SICILY_ID && !world.content.scenarioContracts?.[SICILY_ID]
       && (world.content.packs.some(p => p.id !== SICILY_PACK.manifest.id)
         || world.content.packs.find(p => p.id === SICILY_PACK.manifest.id)?.contentHash !== canonicalHash(SICILY_PACK.content)
@@ -2616,9 +2678,9 @@ function renderPanelBody() {
         (target || $('#modal')).focus({ preventScroll: true });
       }
     }
-    return;
+    paintPeople(body); return;
   }
-  if (panel === 'timeline') { body.innerHTML = chapterHTML(world) + timelineHTML(world) + inscriptionsHTML(world, BUILDINGS) + `<h3>${ico('coin', 22)}Month by month</h3>` + trendStrip(series, governed(world)); paintIcons(body); body.querySelector('.timeline-strip')?.lastElementChild?.scrollIntoView({ inline: 'end', block: 'nearest' }); return; }
+  if (panel === 'timeline') { body.innerHTML = chapterHTML(world) + timelineHTML(world) + inscriptionsHTML(world, BUILDINGS) + `<h3>${ico('coin', 22)}Month by month</h3>` + trendStrip(series, governed(world)); paintPeople(body); body.querySelector('.timeline-strip')?.lastElementChild?.scrollIntoView({ inline: 'end', block: 'nearest' }); return; }
   if (panel === 'content') { body.innerHTML = contentUI.html(world); return; }
   if (panel === 'extensions') { body.innerHTML = extensions.html(); return; }
   if (panel === 'multiplayer') {
@@ -2631,7 +2693,7 @@ function renderPanelBody() {
   }
   if (!panel) return;
   if (ruled() && (POLITY_PANELS.includes(panel) || ['journeys', 'phase', 'fate'].includes(panel))) { renderPolity(body); return; }
-  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, pageTitle, historyKey, logFilter, settings, saveStatus, anchors: news.anchors })}</div>`;
+  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, pageTitle, course: { guide: guideRecord(), now: guideNow(), practised: progress.lessons }, historyKey, logFilter, settings, saveStatus, anchors: news.anchors })}</div>`;
   if (panel === 'chronicle' && started && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin', news.underway(world, BUILDINGS));
   if (panel === 'people') { const r = body.querySelector('.register'); r.insertAdjacentHTML('afterbegin', householdPanel(world)); (r.querySelector('.settlers') ?? r.lastElementChild).insertAdjacentHTML('afterend', healthPanel(world)); }
   if (panel === 'economy') body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
@@ -2660,35 +2722,44 @@ function renderPanelBody() {
   // Each of these opens the Civic registers at its own ledger, and says so: one page under four names read as four pages.
   const ledgerAt = { people: 'households', council: 'office' }[panel];
   if (ledger) body.querySelector('.register').insertAdjacentHTML(panel === 'council' ? 'beforeend' : 'afterbegin', `<p class="ledger-link"><button class="secondary with-ico" data-panel="society" data-goto-ledger="${ledgerAt}" data-tip="Open this ledger in the Civic registers">${ico('sella', 20)} ${ledger}</button></p>`);
+  if (BACK_OFFICE.has(panel) || panel === 'howto') paintIcons(body); else paintPeople(body);
 }
 
 /** A screen of the governed town, redrawn in place: the focus stays where it was. */
 function renderPolity(body) {
   const at = document.activeElement, field = body.contains(at) && at.name, caret = field && at.selectionStart;
   body.innerHTML = panel === 'journeys' ? leavingPanel(world, placesToGo(world)) : panel === 'phase' ? phasePanel(world) : panel === 'fate' ? fatePanel(world) : polityPanel(world, panel, { ...polityState, pageTitle }) + (panel === 'desk' && !remote.view ? inquestBanner : '');
-  if (panel === 'day' && !remote.view && !guided() && !lessonOf(world)) {
-    const rounds = renderer.enterWalk ? `<button type="button" class="rounds-link" data-action="rounds"><img alt="" src="${sceneArtURL('market-day')}">${ico('walk', 28)}<span><strong>Make the rounds</strong><small>Meet people in the streets</small></span>${ico('forward', 18)}</button>` : '', hearing = hearingLink(world);
+  if (panel === 'day' && !remote.view && !lessonOf(world)) {
+    const rounds = renderer.enterWalk && partOpen('rounds') ? `<button type="button" class="rounds-link" data-action="rounds"><img alt="" src="${sceneArtURL('market-day')}">${ico('walk', 28)}<span><strong>Make the rounds</strong><small>Meet people in the streets</small></span>${ico('forward', 18)}</button>` : '', hearing = hearingLink(world);
     if (rounds || hearing) body.querySelector('.pl-parts').insertAdjacentHTML('afterend', `<div class="day-scenes">${hearing}${rounds}</div>`);
   }
-  const again = explained?.panel === panel && marksFor(explained.ref)[explained.at]; if (again) explain(again, false);
   if (field) { const el = body.querySelector(`[name="${CSS.escape(field)}"]`); el?.focus({ preventScroll: true }); if (caret !== null && el?.type === 'search') el.setSelectionRange(caret, caret); }
-  paintIcons(body); paintFaces(body, world);
+  paintPeople(body);
 }
-/** Opens the entry behind a “?” where it stands, or folds it away again. Costs no time and moves nothing else. */
-let explained = null;
-const marksFor = ref => $$(`[data-why="${CSS.escape(ref)}"]`);
-function explain(mark, show = true) {
-  const same = mark.getAttribute('aria-expanded') === 'true';
-  document.querySelector('[data-why][aria-expanded="true"]')?.setAttribute('aria-expanded', 'false'); document.getElementById('why-entry')?.remove(); explained = null; if (same || !ruled()) return;
-  const card = entryCard(world, mark.dataset.why, pageTitle); if (!card) return;
-  const host = mark.closest('li, td, th, dd, .pl-do, .pl-stand-row') ?? mark.closest('p, h3, h4, summary, header') ?? mark.parentElement, aside = document.createElement('aside');
-  Object.assign(aside, { id: 'why-entry', className: 'why-entry', innerHTML: card }); aside.setAttribute('role', 'note'); explained = { panel, ref: mark.dataset.why, at: marksFor(mark.dataset.why).indexOf(mark) };
-  if (host.matches('p, h3, h4, header, summary, .pl-stand-row')) host.after(aside); else host.append(aside);
-  mark.setAttribute('aria-expanded', 'true'); if (show) aside.scrollIntoView({ block: 'nearest' });
+/** The town as the cards read it: only a governed one, and not while others share it. */
+const told = () => started && ruled() ? world : null;
+/** Names and terms open their cards wherever they stand in a sentence, once it is in the player's language. */
+const linkIn = el => queueMicrotask(() => linkWords(el, world));
+/** Pictures, faces, and what each answer asks of you. */
+function paintPeople(el) { paintIcons(el); paintFaces(el, world); fillTerms(el, told, linkIn); if (told()) linkIn(el); }
+/** The back office: pages about the game, not about the town. */
+const BACK_OFFICE = new Set(['settings', 'advanced', 'credits', 'editor', 'content', 'extensions', 'multiplayer']);
+/** What you have, at the head of an open page of the town. A figure that has moved since it was last shown says so. */
+let stockWas = null;
+function paintStock() {
+  const el = $('#modal-stock'), html = told() && !BACK_OFFICE.has(panel) ? stockHTML(world) : ''; el.hidden = !html; if (el.dataset.now === html) return; el.dataset.now = html; el.innerHTML = html;
+  const now = html ? { of: world, day: world.day, ...Object.fromEntries([...el.querySelectorAll('[data-stock]')].map(b => [b.dataset.stock, Number(b.textContent.replace(/\D/g, ''))])) } : null;
+  if (now && stockWas?.of === world && stockWas.day === world.day) for (const b of el.querySelectorAll('[data-stock]')) { const by = now[b.dataset.stock] - stockWas[b.dataset.stock]; if (by) b.classList.add(by > 0 ? 'moved-up' : 'moved-down'); }
+  stockWas = now;
 }
+const cards = createCards({ world: told, paint: paintPeople });
+// What was folded away is worked out when it is unfolded.
+document.addEventListener('toggle', ev => { if (ev.target.open && ev.target.querySelector?.('.pl-terms')) fillTerms(ev.target, told, linkIn); }, true);
 /** What stops the clock under a constitution: a new matter for you, an ending, a change of government, a vote just taken in which your house stood. */
 let watched = null;
-const marksOf = w => ({ cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, turned: w.constitution.turned?.day ?? -1, seen: new Set(w.desk.cases.filter(c => c.seen).map(c => `${c.id}:${c.step}`)), end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
+/** How many disputes have been brought before you. */
+const heardSoFar = w => w.constitution.hearings?.length ?? 0;
+const marksOf = w => ({ heard: heardSoFar(w), cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, turned: w.constitution.turned?.day ?? -1, seen: new Set(w.desk.cases.filter(c => c.seen).map(c => `${c.id}:${c.step}`)), end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
 function watchPolity() {
   if (!ruled()) { watched = null; return; }
   const now = marksOf(world), before = watched; watched = now; if (!before) return;
@@ -2700,6 +2771,11 @@ function watchPolity() {
   const gone = world.desk.cases.find(c => c.seen && !before.seen.has(`${c.id}:${c.step}`)); if (gone) {
     if (quiet === true && !reading()) { halt(); goAndSee(gone); return; }
     notify('Your appointment is over. The account is at your desk.', false, 'petition');
+  }
+  // You had put off two households until today, and they have come.
+  if (now.heard > before.heard) {
+    if (quiet === true && !reading()) { halt(); openHearing(); return; }
+    notify('Two households are waiting to be heard. Find the hearing at your desk.', false, 'petition');
   }
   // The vote on what you brought stops the days, and somebody says how it went. Other answers wait for a quiet moment.
   if (world.constitution.nextAnswer > answered && !reading() && !panel && (!walking() || quiet === true)) {
@@ -2740,7 +2816,7 @@ function hubTabs(hub) {
 }
 function openHub(hub) { const tabs = hubTabs(hub); if (tabs.length) openPanel(tabs.some(([k]) => k === lastTab[hub]) ? lastTab[hub] : tabs[0][0]); }
 /** The name of a page, as its tab and its heading give it. */
-const pageTitle = key => { const page = ruled() && REPLACED[key] || key; return Object.values(hubs()).flatMap(([, tabs]) => tabs).find(([k]) => k === page)?.[1] ?? LOOSE_PAGES[page]?.[1]; };
+const pageTitle = key => titleOf(key, ruled());
 function renderHubTabs() {
   const nav = $('#hub-tabs'), key = panelKey(), office = Object.keys(hubs()).find(h => hubs()[h][1].some(([k]) => k === key)), hub = started && office, tabs = hub ? hubTabs(hub) : [];
   // Every page of an office stands under the office's name with the name and the sign of its own tab, and its tabs keep one place on the screen from page to page.
@@ -2880,7 +2956,7 @@ function openPanel(name) {
   $('#modal-body').scrollTop = 0;
   $('#modal').focus();
   noteSight('panel', panelKey());
-  updateHUD();
+  updateHUD(); renderGuideStrip();
 }
 function closePanel() {
   sound.stopAudition();
@@ -2924,7 +3000,7 @@ function updateHour(force = false) {
 let leaveTour;
 function openTour(start) {
   if (pendingScene) return whenCityReady(() => openTour(start));
-  if (!mayStage(occupied() || (guided() ? 'The guided first year shows you the town. You can end it in the guide.' : ''))) return;
+  if (!mayStage(occupied())) return;
   if (panel) closePanel();
   if (walking()) toggleWalk(false);
   const beforeTour = paused;
@@ -2983,7 +3059,6 @@ const rounds = createRounds({ renderer, world: () => world, definitions: () => B
   privateHearing: () => openHearing(), clock: () => updateBusinessClock() });
 function makeRounds(id, onArrival) {
   if (!started || remote.view || lessonOf(world) || visit.at) return false;
-  if (!id?.parcel && guided()) { notify('Finish the guided year or leave the guide before making the rounds.', true); return false; }
   if (!renderer.enterWalk) { if (!id) openPanel(ruled() ? 'desk' : 'council'); return false; }
   if (indoors()) { notify('Step outside to start a walk.', false, 'walk'); return false; }
   if (panel) closePanel();
@@ -3012,6 +3087,7 @@ function toggleWalk(on = !walking()) {
   if (on === walking()) return;
   if (on) {
     if (!started || remote.view) return;
+    noteSight('view', 'walk');
     if (!renderer.enterWalk) { notify('The street view needs the 3D town. Choose a 3D quality under Settings → Detail.', true); return; }
     if (document.body.classList.contains('photo')) togglePhoto(false);
     if (panel) closePanel();
@@ -3067,8 +3143,8 @@ function updateHouse(inside) {
   // The card folds to its heading so that it does not stand between the player and the room: folded at first on a
   // narrow screen, open on a wide one, and after that as the player last left it.
   houseFolded ??= innerWidth <= 560; card.classList.toggle('folded', houseFolded);
-  card.innerHTML = `<header><button type="button" class="walk-fold" data-action="house-fold" aria-expanded="${!houseFolded}" aria-label="${houseFolded ? 'Show' : 'Hide'} the account of this house"><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></button></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
-  if (ruled() && !remote.view && !guided()) card.querySelector('header').insertAdjacentHTML('afterend', rounds.interiorLinks(inside, now.people.map(p => p.matter)));
+  card.innerHTML = `<header><button type="button" class="walk-fold" data-action="house-fold" aria-expanded="${!houseFolded}" aria-label="${houseFolded ? 'Show' : 'Hide'} the account of this house"><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></button>${basis(now.source, 'inferred')}</header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}`;
+  if (ruled() && !remote.view && partOpen('rounds')) card.querySelector('header').insertAdjacentHTML('afterend', rounds.interiorLinks(inside, now.people.map(p => p.matter)));
   if (now.type === 'horreum') card.insertAdjacentHTML('beforeend', inquestBanner);
   card.hidden = false;
 }
@@ -3088,7 +3164,7 @@ function updateAudience(inside) {
   if (d) card.innerHTML = `<div data-business-clock></div><header><small>${daysOf(Math.max(0, d.expires - world.day))} to reply</small><b>${e(d.title)}</b></header><p>${e(d.text)}</p>${petitionChoices(world,d)}<p class="walk-quiet">Your answer here is your answer in council.</p>`;
   else if (caller) card.innerHTML = `<header><small>${e(caller.plate.name)} · ${e(caller.plate.role)}</small><b>${e(caller.title)}</b></header><button type="button" class="cta" data-action="coram" data-case="${e(caller.id)}">Hear ${caller.speaker.girl ? 'her' : 'him'}</button>`;
   else card.innerHTML = `<header><small lang="la">${e(who.label)}</small><b>${e(housePlan.title)}</b></header><blockquote><i lang="la">${e(voice.latin)}</i> ${e(voice.text)}</blockquote>${voice.also.map(x => `<p>${e(x)}</p>`).join('')}`;
-  card.hidden = false;
+  tuckPassages(card); card.hidden = false;
   if (d) updateBusinessClock();
   if (focus) card.querySelector(`[data-clock="${focus}"]`)?.focus({ preventScroll: true });
   card.scrollTop = top;
@@ -3121,7 +3197,7 @@ function footsteps(at) {
 }
 /** The strip of the street view: where one stands, which way one faces, the hour and the moon. */
 const inquest = createInquest({
-  world: () => world, issue,
+  world: () => world, issue, paint: el => { paintIcons(el); if (told()) paintPeople(el); },
   clock: updateBusinessClock,
   cue: (action, n) => action === 'pour' ? sound.pour(n) : sound.cue(action === 'judge' ? 'build' : 'order'),
   visit() {
@@ -3162,14 +3238,14 @@ function updateWalk() {
   const hour = renderer.hourInfo?.(), moon = moonOf(world), night = !!hour?.night;
   // Standing before a public work built in this campaign, its inscription can be read, as on the stone.
   const before = at.raised ? null : workBefore(world, BUILDINGS, at.x, at.z, 1.6, id => !!dedicationAt(world, id)), cut = before === null ? null : dedicationAt(world, before), by = at.raised ? null : happeningNear(world, BUILDINGS, at.x, at.z), told = at.following ?? at.seen ?? by;
-  const site=at.raised?null:workBefore(world,BUILDINGS,at.x,at.z,1.9);
-  const key = `${by?.id}/${site}/${world.day}/${told?.text}/${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
+  const site=at.raised?null:workBefore(world,BUILDINGS,at.x,at.z,1.9),mine=at.raised||!ruled()||remote.view||lessonOf(world)?null:traceMarks.near(at.x,at.z,commandRevision);
+  const key = `${mine?.id}/${by?.id}/${site}/${world.day}/${told?.text}/${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
   const business=$('#street-business'),kind=world.map.tiles[site]?.building?.type;
   const lines=[lessonOf(world) || remote.view ? '' : gateButtons(world, by)].filter(Boolean);
-  if (!lessonOf(world) && !remote.view && !guided()) lines.unshift(`<button type="button" data-action="rounds">${ico('walk', 20)}Make the rounds</button>`);
+  if (!lessonOf(world) && !remote.view && partOpen('rounds')) lines.unshift(`<button type="button" data-action="rounds">${ico('walk', 20)}Make the rounds</button>`);
   if (at.following?.fairSlot!==undefined&&!remote.view&&!night&&!lessonOf(world)) lines.push(`<button data-action="counter-offer" data-slot="${at.following.fairSlot}">${ico('market', 20)}See public commission</button>`);
   if (!night && !lessonOf(world) && ruled() && (at.following?.fairSlot !== undefined || kind === 'market' || kind === 'macellum')) lines.push(privateTrade('', 20));
-  if (kind && !lessonOf(world) && !guided()) {
+  if (kind && !lessonOf(world) && partOpen('hearing')) {
     lines.push(`<button data-action="street-inspect" data-site="${site}">${ico(roleIcon(kind), 20)}Inspect the ${e(lower(BUILDINGS[kind]?.name??kind))}</button>`);
     if (!night && kind==='market') lines.push(brokerPanel(world));
     if (!night && kind==='forum') {
@@ -3180,6 +3256,7 @@ function updateWalk() {
       if (rival && world.civic) lines.push(`<button data-panel="society" data-canvass>${ico('sella', 20)}${e(rival.name)} is canvassing · See the race</button>`);
     }
   }
+  if (mine) lines.push(`<button type="button" class="street-trace" data-about="trace:${e(mine.id)}">${ico(traceIcon(mine), 22)}<span>Your doing here</span></button>`);
   business.hidden=!lines.length;business.innerHTML=lines.join(' ');
   // Those with petitions wait at the magistrate's house by day, but for those who stand here: the street says so, and takes him there.
   const call = $('#walk-call'), waiting = !night && !at.raised && !lessonOf(world) && !remote.view && ownHouse(world, BUILDINGS) !== null ? petitionsToYou(world).filter(d => d.id !== by?.petition).length : 0; call.hidden = !waiting;
@@ -3191,7 +3268,7 @@ function updateWalk() {
   const stone = $('#walk-stone'); stone.hidden = !cut;
   if (cut) stone.innerHTML = `<div class="titulus" role="img" aria-label="An inscription: ${e(cut.meaning)}">${cut.latin.map((l, i) => `<span class="${i ? '' : 'first'}">${e(l)}</span>`).join('')}</div><figcaption>${e(nameOf(world.map.tiles[before].building.type))}, ${e(dayLabel(world, cut.day))}: ${e(cut.meaning)}</figcaption>`;
   $('#walk-place').textContent = at.raised ? `Above the town · ${at.place.replace(/^./, c => c.toLowerCase())}` : at.place;
-  $('#walk-sky').innerHTML = `Facing ${e(at.facing)}${hour ? ` · ${e(hour.label)}` : ''}${night ? ` · ${moonIcon(moon.elongation, 16)}<span data-tip="${e(moon.note)}">${e(moon.latin)}</span>` : ''}`;
+  $('#walk-sky').innerHTML = `<span>Facing ${e(at.facing)}${hour ? `<span class="walk-hour"> · ${e(hour.label)}</span>` : ''}</span>${night ? `${moonIcon(moon.elongation, 16)}<span data-tip="${e(moon.note)}">${e(moon.latin)}</span>` : ''}`;
   const time = $('#walk-time'); time.classList.toggle('running', !paused); time.setAttribute('aria-label', paused ? 'Resume the calendar' : 'Pause the calendar');
 }
 function toggleKeys(on = $('#keys').hidden) {
@@ -3272,6 +3349,7 @@ function syncScenarioCards() {
   welcome.style.setProperty('--harbour', `url("${painting ?? CITY_MEDIA['ostia-harbour']}")`);
   const region = (preset?.region || place?.region || s?.geography || '').split(' · ')[0];
   const office = `${ico(SCENARIO_ICON[current] || place?.icon || 'city', 26)}${e(role)}`;
+  if (!started) tuneMusic();
   $('#place-card').innerHTML = `
    <div class="province">${e(region)}<i></i>${e(date)}</div>
    <h2 class="${title.length > 10 ? 'long' : ''}">${e(title)}</h2>
@@ -3325,7 +3403,7 @@ if (scenarioSelect) new MutationObserver(syncScenarioCards).observe(scenarioSele
 // The first town a new player sees: Cosa in 197, when a thousand settlers arrive.
 if (scenarioSelect && [...scenarioSelect.options].some(o => o.value === 'cosa-218')) { scenarioSelect.value = 'cosa-218'; chosenEra = 1; }
 for (const id of ['towns-trades', 'rules-mode', 'contract-revision', 'civic-year']) $('#' + id)?.addEventListener('change', syncScenarioCards);
-syncScenarioCards();
+syncScenarioCards(); startTitle();
 
 // ── Actions ─────────────────────────────────────────────────────────────────
 /** Why the town cannot be left alone with a scene just now; empty when it can. */
@@ -3340,7 +3418,7 @@ function openSeal() {
   if (panel) closePanel();
   quiet = false; markElapsed(false); halt();
   updateHUD(); sound.cue('open');
-  const canWait = () => !holds(world, guideNow()) && !battleLive() && !raidStage(world) && !world.fate.house && !world.fate.town;
+  const canWait = () => !battleLive() && !raidStage(world) && !world.fate.house && !world.fate.town;
   hearOffer(world, {
     issue, canWait, sound,
     done(wait, person) {
@@ -3365,8 +3443,20 @@ function openHearing() {
   }, { here, walk, clock: updateBusinessClock });
   updateHUD();
 }
+/** The short measure, in the store or on its page. */
+function openInquest(sale) {
+  if (panel) closePanel();
+  if (!remote.view) { quiet = false; markElapsed(false); inquest.open(sale); updateHUD(); }
+}
+const LEADS = Object.freeze({ 'private-hearing': openHearing, 'under-seal': openSeal, inquest: openInquest });
+/** From an answer at the door to what it is about: once the page, the card or the room in which it was given has made way. */
+function leadOn(scene, from) {
+  answered = world.constitution.nextAnswer; if (watched) watched.heard = heardSoFar(world);
+  rounds.passOn(from, scene, hearingView(world));
+  setTimeout(() => { if (!started || !ruled() || $('dialog[open]')) return; matters.close(true); $('#answer-card')?.remove(); LEADS[scene](world.desk.cases.find(c => c.id === from)?.data.file); });
+}
 function openStory() {
-  if (!mayStage(occupied() || (guided() ? 'The guided first year comes first. You can end it in the guide.' : storyClock(world) ? '' : 'There is no embassy to hear now.'))) return;
+  if (!mayStage(occupied() || (storyClock(world) ? '' : 'There is no embassy to hear now.'))) return;
   if (panel) closePanel();
   quiet = false;
   sound.cue('open');
@@ -3552,9 +3642,7 @@ async function action(name, el = null) {
     case 'rounds': makeRounds(el?.dataset.case); break;
     case 'walk-enter': toggleIndoors(); break;
     case 'inquest':
-      if (panel) closePanel();
-      if (!remote.view) { quiet = false; markElapsed(false); inquest.show(); updateHUD(); }
-      break;
+      openInquest(); break;
     case 'audience': holdAudience(); break;
     case 'house-fold': { houseFolded = !houseFolded; const card = $('#walk-house'), b = card.querySelector('.walk-fold'); card.classList.toggle('folded', houseFolded); b?.setAttribute('aria-expanded', String(!houseFolded)); b?.setAttribute('aria-label', `${houseFolded ? 'Show' : 'Hide'} the account of this house`); renderer.canvas.focus(); break; }
     case 'walk-here': walkToParcel(Number(el?.dataset.tile)); break;
@@ -3591,13 +3679,13 @@ async function action(name, el = null) {
       // Taking office anew forgets the guide of an earlier run on the same seed.
       delete progress.guides[campaignKey(world)]; saveProgress();
       showCampaignBriefing(world, {
-        stakes: stakesLines(world),
-        onHearing: ruled() ? openHearing : undefined,
+        stakes: stakesLines(world), paint: el => paintFaces(el, world),
         story: storyFor(world)?.title, onStory: openStory, onTour: () => openTour(),
         onEnter: world.options.scenario === SICILY_ID && !governed(world) ? () => openPanel('society') : undefined,
-        onGuide: settings.guide === false || !governed(world) ? undefined : () => { progress.guides[campaignKey(world)] = newGuide(); saveProgress(); advanceGuide(); updateHUD(); updateLandmarks(); }
+        onGuide: settings.guide === false || !governed(world) ? undefined : () => { progress.guides[campaignKey(world)] = newGuide(); saveProgress(); guideAt.key = null; applyGuideGates(); advanceGuide(); updateHUD(); updateLandmarks(); }
       });
     });
+    case 'learn': chosenEra = 1; chosenFounding = null; $('#scenario').value = 'cosa-218'; $('#scenario').dispatchEvent(new Event('change', { bubbles: true })); syncScenarioCards(); return action('new', el);
     case 'lesson': beginCampaignIntent(); remote.disconnect(); if (panel) closePanel(); startLesson(el?.dataset.lesson); break;
     case 'continue': {
       beginCampaignIntent(); remote.disconnect();
@@ -3679,7 +3767,7 @@ async function action(name, el = null) {
       openPanel('society');
       const row=$('#modal-body [data-record="'+Number(el.dataset.home)+'"]');
       if(row){
-        for(let parent=row.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+        for(const fold of $$('#modal-body details'))if(fold.contains(row))fold.open=true;else if(fold.matches('.ledger-nav ~ details'))fold.open=false;
         row.focus({preventScroll:true});row.scrollIntoView({block:'center'});
       }else notify('This household has since left or joined another.', false, 'info');
       break;
@@ -3736,8 +3824,10 @@ async function action(name, el = null) {
     }
     case 'cancel-project': { const tile = Number(el.dataset.tile); if (Date.now() - confirmedAt < 800) break; if (issue({ type: 'construction.cancel', tile }).ok) notify('Project cancelled; the unspent share returns.', false, 'undo'); break; }
     case 'guide-go': followGuide(); break;
+    case 'guide-seen': { const now = guideNow(); if (now) { uiSeen.add(`step:${now.step.id}`); guideAt.key = null; updateHUD(); if (panel) renderGuideStrip(); } break; }
+    case 'guide-all': { const g = guideRecord(); if (g) { g.all = true; saveProgress(); applyGuideGates(); $('#guide').dataset.step = ''; updateHUD(); } break; }
     case 'guide-fold': { const g = guideRecord(); if (g) { g.folded = !g.folded; saveProgress(); updateGuide(); $('#guide .fy-fold')?.focus(); } break; }
-    case 'guide-skip': { const now = guideNow(); if (now) { guideRecord().skipped.push(`${now.chapter.id}/${now.step.id}`); saveProgress(); clearTool(); updateHUD(); } break; }
+    case 'guide-skip': { const now = guideNow(); if (now) { guideRecord().skipped.push(`${now.chapter.id}/${now.step.id}`); saveProgress(); clearTool(); updateHUD(); if (panel) renderGuideStrip(); } break; }
     case 'answer-close': closeAnswer(); break;
     case 'visit-leave': visit.leave(); break;
     case 'talk-leave': matters.close(); break;
@@ -3883,11 +3973,19 @@ document.addEventListener('change', ev => { if (!ev.target.matches?.('[data-hub-
 document.addEventListener('submit', ev => {
   const form = ev.target.closest?.('[data-order-form],[data-face-find]'); if (!form) return;
   ev.preventDefault(); if (form.hasAttribute('data-face-find')) return;
-  const c = { type: form.dataset.orderForm, ...Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, form.elements[k].type === 'number' ? Math.trunc(Number(v)) : v])) };
+  routeCase(orderOf(form));
+});
+function orderOf(form) {
+  const number = el => el.type === 'number' || el.dataset?.number !== undefined, c = { type: form.dataset.orderForm, ...Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, number(form.elements[k]) ? Math.trunc(Number(v)) : v])) };
   for (const k of ['decree', 'contract']) if (form.dataset[k]) c[k] = Number(form.dataset[k]);
   if (form.dataset.place) c.place = JSON.parse(form.dataset.place);
   if (form.dataset.case) Object.assign(c, { case: form.dataset.case, way: form.dataset.way });
-  routeCase(c);
+  return c;
+}
+// What a form would order is told while it is filled in.
+document.addEventListener('input', ev => {
+  const form = ev.target.closest?.('form[data-order-form]'), button = form?.querySelector('[data-command]'); if (!button) return;
+  const command = JSON.stringify(orderOf(form)); if (button.dataset.command === command) return; button.dataset.command = command; const spot = button.parentElement.querySelector('.pl-terms'); spot.replaceChildren(); clearTimeout(spot.timer); spot.timer = setTimeout(() => fillTerms(form, told, linkIn), 160);
 });
 // A link to a part of the page that is folded away unfolds it first.
 document.addEventListener('click', ev => { const a = ev.target.closest?.('#modal-body a[href^="#"]'), to = a && document.getElementById(a.getAttribute('href').slice(1)); if (!to) return; ev.preventDefault(); for (let d = to; d; d = d.parentElement?.closest('details')) if (d.tagName === 'DETAILS') d.open = true; to.scrollIntoView({ block: 'start' }); });
@@ -3902,10 +4000,10 @@ document.addEventListener('click', ev => {
   try {
     if (b.dataset.walkabout) walkabout.press(b);
     else if (b.dataset.order) { if (b.getAttribute('aria-disabled') === 'true') notify(b.dataset.refused, true); else routeCase(JSON.parse(b.dataset.order)); }
-    else if (b.dataset.why) explain(b);
-    else if (b.dataset.face) { polityState.face = b.dataset.face; openPanel('faces'); }
     else if (b.hasAttribute('data-annal')) { polityState.annal = b.dataset.annal || null; renderPanel(); }
     else if (b.hasAttribute('data-desk-all')) { polityState.all = true; renderPanel(); }
+    else if (b.dataset.trace) showTrace(b.dataset.trace);
+    else if (b.dataset.district) { closePanel(); showDistrict(Number(b.dataset.district)); }
     else if (b.dataset.purposeGo) { polityState.purpose = b.dataset.purposeGo; polityState.place = null; openPanel('government'); }
     else if (b.dataset.rebind) {
       rebinding = b.dataset.rebind;
@@ -3957,6 +4055,7 @@ document.addEventListener('click', ev => {
       if (b.closest('#flow-pop')) closeFlow();
       const tab = b.closest('#hub-tabs');
       if (b.dataset.report) logFilter = 'all';
+      if (b.dataset.facePage) Object.assign(polityState, { face: b.dataset.facePage, find: '' });
       openPanel(b.dataset.panel);
       if (tab) $('#hub-tabs [aria-selected="true"]')?.focus({ preventScroll: true });
       if (b.dataset.report) {
@@ -4059,7 +4158,7 @@ document.addEventListener('change', ev => {
     document.body.classList.toggle('reduced-motion', el.checked); persistSettings(); updateHour(true);
   } else if (el.id === 'latin-setting' || el.id === 'latin-names') {
     settings.latin = el.checked; $('#latin-names').checked = el.checked; persistSettings(); setLatinNames(el.checked); updateHUD(true); updateInspector(); if (panel) renderPanel();
-  } else if (el.id === 'sources-setting') { settings.sources = el.checked; persistSettings(); document.body.classList.toggle('sources', el.checked);
+  } else if (el.id === 'sources-setting') { settings.sources = el.checked; persistSettings(); document.body.classList.toggle('unmarked', !el.checked);
   } else if (el.id === 'guide-setting') { settings.guide = el.checked; if (el.checked) dismissedTips.clear(); persistSettings(); $('#guide').dataset.step = ''; applyLessonGates(); renderBuildTray(); paintGuide(); updateHUD(); }
   else if (el.id === 'year-setting') { settings.yearCards = el.checked; persistSettings(); }
   else if (el.id === 'hover-setting') { settings.hoverCards = el.checked; persistSettings(); hideHoverCard(); }
@@ -4341,13 +4440,12 @@ function passDays(time) {
   }
 }
 function frame(time) {
+  spotlight.update(time, settings.reducedMotion);
   // Nothing of the town is seen or heard while a great scene fills the window.
   if (document.body.classList.contains('staged')) { lastTime = time; if (!stageUp) { stageUp = true; renderer.setVisible(false); sound.setAmbience({ paused: true, fighting: false }); sound.setSituations({}); } return; }
   if (stageUp) { stageUp = false; renderer.setVisible(viewLevel === 'city' && !pendingScene); }
   const elapsed = Math.min(0.2, (time - lastTime) / 1e3);
   lastTime = time;
-  // In the opening chapters the calendar waits for an order the guide has asked for.
-  if (started && !paused && !panel && holds(world, guideNow())) { halt(); notify(`The calendar waits. ${guideNow().step.label}, or skip the step.`, false, 'clepsydra'); updateHUD(); }
   if (started && !remote.view && !paused && !document.hidden) {
     const previous = budget, rate = calendarRate();
     budget += elapsed * rate;
@@ -4374,7 +4472,7 @@ function frame(time) {
     // Whatever is written over the country moves with it, in the same picture: first the faces, then the badges and the names that leave them room.
     const town = viewLevel === 'city', one = oneWorld(), { rig, camera } = renderer, plain = town && !panel && !tool && !document.body.classList.contains('photo');
     const at = `${one ? `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}` : `${camera.x.toFixed(1)}/${camera.y.toFixed(1)}/${camera.zoom.toFixed(3)}`}/${renderer.width}/${renderer.height}`;
-    matters.place(plain && !walking() && !visit.at && !walkabout.active, at, bars);
+    matters.place(plain && !walking() && !visit.at && !walkabout.active, at, bars); traceMarks.place(plain && !walking() && !visit.at && !walkabout.active, at, bars);
     if (town && at !== viewSeen) { viewSeen = at; updateLandmarks(true); if (overCountry() !== document.body.classList.contains('over-country')) markScale(); }
     if (one) { landNames.setWorld(world); landNames.place(plain && !indoors() && (!walking() || !!renderer.walkInfo?.()?.raised), [bars, matters.boxes, badges, news.boxes]); }
   }
@@ -4387,10 +4485,10 @@ function frame(time) {
   if (started && !document.hidden && time - lastDistrict > 400) {
     const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, scale = scaleNow(), inCity = scale === 'city', { district, works } = inCity ? districtSounds(context) : { district: overCountry() ? countryHeard() : scale === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);
-    updateLandmarks(); matters.refresh(commandRevision, !!visit.at || walkabout.active || viewLevel !== 'city'); matters.check(); paintKnock();
+    updateLandmarks(); matters.refresh(commandRevision, !!visit.at || walkabout.active || viewLevel !== 'city'); matters.check(); traceMarks.refresh(commandRevision); paintKnock();
     const nearby = inCity && !indoors() && !remote.view ? streetSources(world.map, context, renderer.activity?.actors) : [];
     sound.setAmbience({ nearby, paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
-    sound.setSituations(soundSituations());
+    sound.setSituations(soundSituations()); tuneMusic();
     lastDistrict = time;
   }
   if (started && time - lastSave > 3e4) { autosave(); lastSave = time; }
@@ -4424,7 +4522,7 @@ window.addEventListener('pagehide', compactJournal);
 renderLadder();
 // For checks and for whoever is at work on the game: only from the sources, never in a build.
 if (typeof AGER_RELEASE === 'undefined') Object.assign(window, { __RENDERER__: renderer, __PLAY__: { start: startGame, issue, get world() { return world; }, talk: id => matters.open(id), walkabout } });
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip), town: sound.town.key, townLevel: sound.town.aim, situation: sound.situations.playing, closeLook: sound.closeLook.at?.clip ?? null }), clock: () => ({ day: world.day, fraction: budget, part: partName(budget), phase: renderer.civicPhase, paused, rate: paused ? 0 : calendarRate() }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: scaleNow, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, scene: sound.score?.scene, theme: sound.score?.town, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip), town: sound.town.key, townLevel: sound.town.aim, situation: sound.situations.playing, closeLook: sound.closeLook.at?.clip ?? null }), clock: () => ({ day: world.day, fraction: budget, part: partName(budget), phase: renderer.civicPhase, paused, rate: paused ? 0 : calendarRate() }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: scaleNow, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

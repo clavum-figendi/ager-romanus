@@ -2,6 +2,7 @@
 // who holds what, since when, and under which decree. No town's politics are written in code.
 import DATA from '../../content/constitutions/constitutions.json' with { type: 'json' };
 import NAMED from '../../content/constitutions/holders.json' with { type: 'json' };
+import { lower } from '../kernel.js';
 import { affairsIn, AFFAIRS } from './check.js';
 
 export { AFFAIRS };
@@ -64,7 +65,9 @@ export function personOf(w,id){
   }
   return null;
 }
-export const nameOf = (w, id) => personOf(w, id)?.name ?? (/^[a-z]\d+$/.test(id ?? '') ? 'a man who is dead' : id ? titleOf(w, id) : '');
+/** Whether an id is that of a person, still here or not: a letter and a number. */
+export const isPerson = id => /^[a-z]\d+$/.test(id ?? '');
+export const nameOf = (w, id) => personOf(w, id)?.name ?? (isPerson(id) ? 'a man who is dead' : id ? titleOf(w, id) : '');
 /** You are the head of your house, whoever that is today. */
 export const you = w => `h${w.settlement.realm.house.head}`;
 export const player = w => w.society.actors.find(a => a.id === w.society.player);
@@ -102,22 +105,24 @@ export function actorFor(w, ids, not = null) {
 /** A title with "the" before it, whatever it begins with. */
 export const theTitle = (w, id) => titleIn(w, id).replace(/^(?!the |an? )/, 'the ');
 /** Whoever it is, inside a sentence: a person by name, an office or a body with its article. */
-export const nameIn = (w, id) => personOf(w, id) || !id || /^[a-z]\d+$/.test(id) ? nameOf(w, id) : theTitle(w, id);
+export const nameIn = (w, id) => personOf(w, id) || !id || isPerson(id) ? nameOf(w, id) : theTitle(w, id);
 /** Who settles an affair, in words: "the council", "the chief magistrate Lucius Titius", and only his name if his office is `named` before. */
 export function whoDecides(w, affair, named = []) {
   const ids = affairs(w)[affair].decide;
   if (!ids.length) return 'nobody here';
   return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${named.includes(id) ? '' : `${theTitle(w, id)} `}${nameOf(w, holdersOf(w, id)[0].holder)}` : theTitle(w, id)).join(' and ');
 }
-/** A district's name after another word; those that begin with a river or a people keep their capital. */
-export const districtIn = name => /^(?:Arar|Crathis|Iberian|Macra|Natiso|Sybaris|Trebia)\b/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
+/** The name of a district after another word: “river farms”, but “Crathis farms”. */
+export const afterWord = name => /^(?:Trebia|Natiso|Arar|Iberian|Crathis|Sybaris|Macra)\b/.test(name) ? name : lower(name);
 /** The name of a district inside a sentence: “the river farms”, “the farms beyond the lagoon”, “Val d’Oro”. */
-export const placeIn = name => name.startsWith('The ') ? `the ${name.slice(4)}` : name.startsWith('Beyond ') ? `the farms b${name.slice(1)}` : name.startsWith('Val ') ? name : `the ${districtIn(name)}`;
+export const placeIn = name => name.startsWith('The ') ? `the ${name.slice(4)}` : name.startsWith('Beyond ') ? `the farms b${name.slice(1)}` : name.startsWith('Val ') ? name : `the ${afterWord(name)}`;
 /** Whoever has a matter on his table, in words. */
 export const ownerName = (w, id) => personOf(w, id)?.name ?? (isOffice(w, id) || bodyDef(w, id) ? theTitle(w, id) : 'somebody else');
 /** Whether a verb after `whoDecides` is in the plural: several who must agree, or a body named in the plural (the decurions, the colonists). */
 const several = (w, affair) => { const ids = affairs(w)[affair].decide; return ids.length > 1 || ids.length === 1 && !isOffice(w, ids[0]) && many(theTitle(w, ids[0])); };
 /** Whether a body is named in the plural. */
+/** A district and its verb, as a sentence begins: “The hill slopes are”, “Val d’Oro is”. */
+export const placeIs = name => { const n = name.startsWith('Beyond ') ? `The farms b${name.slice(1)}` : name; return `${n} ${/^(?:The (?:far )?)?farms\b|s$/i.test(n) ? 'are' : 'is'}`; };
 export const many = title => /^the .*s$/i.test(title.split(/ (?:of|in|at) /)[0]);
 /** Whether an affair is settled by one office, and you hold it. */
 export const yourCall = (w, affair) => { const [id, more] = affairs(w)[affair].decide; return !!id && !more && isOffice(w, id) && holdersOf(w, id)[0]?.holder === you(w); };

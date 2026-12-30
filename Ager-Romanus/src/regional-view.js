@@ -39,7 +39,7 @@ const LAND=TERRITORY_LAND.map(f=>({...f,geometry:{...f.geometry,coordinates:refi
 // The room that the bars of the page leave the furniture of the sheet: the height of the compass rose, the scale bar from the
 // left and from below, and the credits [from the left, from below, side, width].
 const DESK={rose:()=>205,scale:[172,58],credits:w=>[w-306,12,'right',w-420]},TABLET={...DESK,credits:w=>[w-418,12,'right',w-504]},
- UPRIGHT={rose:()=>205,scale:[96,154],credits:w=>[12,120,'left',w-24]},SIDEWAYS={rose:h=>h-122,scale:[102,58],credits:w=>[86,8,'left',w-452]};
+ UPRIGHT={rose:()=>205,scale:[96,162],credits:w=>[12,128,'left',w-24]},SIDEWAYS={rose:h=>h-122,scale:[102,58],credits:w=>[86,8,'left',w-452]};
 /** Observational Canvas map. Miniatures are symbols, never simulated city stock. */
 export function travelPoint(points,fraction){
  const legs=points.slice(1).map((p,i)=>Math.hypot(points[i].x-p.x,points[i].y-p.y));

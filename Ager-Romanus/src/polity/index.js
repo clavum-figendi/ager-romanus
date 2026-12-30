@@ -10,13 +10,14 @@ import { changeGroupWealth, reconcileSociety, splitTenantFamily, publishSociety 
 import { REALM_PETITIONS } from '../realm.js';
 import { WORLD_PETITIONS } from '../settlement-world.js';
 import { patronDies } from '../settlement-story.js';
-import { AFFAIRS, affairIn, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, bodyDef, dutiesNow, fit, governed, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, ownerName, personOf, player, purse, phaseOf, recordFor, recordOf, rights, settles, table, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, yearNow, you, yourOffices } from './state.js';
+import { AFFAIRS, CONSTITUTION_REVISION, HOUSE, YEAR, affairIn, affairs, bodyDef, dutiesNow, fit, governed, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, ownerName, personOf, phaseOf, placeIn, player, purse, recordFor, recordOf, rights, settles, table, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, yearNow, you, yourOffices } from './state.js';
 import { changeTie, nameFarms, obligationsDay, owe, peopleYear, seedPeople, syncHouse, syncRivals, tie } from './people.js';
 import { PURPOSES, poorFood, standing, worksOf } from './purposes.js';
-import { affairOf, alreadyPut, ask, oathIssue, block, bridge, byFamily, carry, decreesDay, gate, left, no, openDecrees, proposalIssue, propose } from './decrees.js';
+import { affairOf, alreadyPut, ask, askedLately, oathIssue, block, bridge, byFamily, carry, decreesDay, gate, left, no, openDecrees, proposalIssue, propose } from './decrees.js';
 import { candidates, carrier, change, cost, eligible, execute, mend, inForce, enrol, officesDay, pairIssue, programme, seedOffices, standingMonth, transitionDue } from './government.js';
 import { breadMonths, countryHarvest, countryMonth, marketDay, reaping, seedCountry, visitParts } from './country.js';
 import { reckon, validateGap } from './foresight.js';
+import { goneAlone } from './private-matters.js';
 import { SEAL_ORDER, sealDay, validateSeals } from './seal.js';
 import { FIELD_ORDER, harvestDay, sowing, validateFields } from './fields.js';
 import { mendCost, mendDays } from './plans.js';
@@ -53,7 +54,7 @@ import { CARRIER_ORDER, SHARE_ORDER, validateVentures, venturesDay } from './ven
 import { sidesDay } from './matters-house.js';
 import { MATTERS } from './matters.js';
 import { sacredDay } from './matters-world.js';
-import { agents, book, caseOfDecision, deskDay, likely, firstFree, freeParts, hoursOf, open, openCases, partsWord, orders as deskOrders, settleCase, slot } from './desk.js';
+import { agents, book, caseOfDecision, deskDay, inclination, likely, firstFree, freeParts, hoursOf, matterOf, open, openCases, optionIssue, partsWord, orders as deskOrders, settleCase, slot } from './desk.js';
 import { end, fall, famineMonth, fateMonth, goOn, mayGoOn, sack, warn } from './fates.js';
 
 export { governed, CONSTITUTION_REVISION };
@@ -110,7 +111,7 @@ export function completePolity(w) {
   const g = w.constitution; if (!g) return;
   for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w.people ? newPlace(w) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, shops: () => adoptShops(w), leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
   for (const s of g.stakes) s.share ??= false; for (const s of g.estate.shops) s.tile ??= null; for (const x of g.contracts) { x.offer ??= null; x.job ??= null; }
-  if (w.desk) { w.desk.rules ??= []; w.desk.cases = w.desk.cases.filter(c => c.kind === 'petition' || Object.hasOwn(MATTERS, c.kind)); }
+  if (w.desk) { w.desk.rules ??= []; w.desk.cases = w.desk.cases.filter(c => c.kind === 'petition' || matterOf(c.kind)); }
   if (w.familia) { w.familia.deputy ??= null; for (const m of w.familia.members) m.willed ??= false; }
 }
 export function beginPolity(w, options, base) {
@@ -270,7 +271,7 @@ export const ORDERS = {
   // Somebody with the right to propose may be asked to bring it.
   'polity.ask': {
     syntax: c => terms(c, 6) && text(c.person), parts: () => 1,
-    issue: (w, c) => { const p = personOf(w, c.person); return !p || p.id === you(w) ? no('NOT_ASKED', 'There is nobody to ask.') : !inTown(w, you(w)) || !inTown(w, p.id) ? no('NOT_PRESENT', 'You must both be in town.') : w.constitution.asked?.[p.id] > w.day - 20 ? no('BLOCKED', 'You asked him not long ago.') : proposalIssue(w, p.id, motionTerms(c)) ?? siteIssue(w, c); },
+    issue: (w, c) => { const p = personOf(w, c.person); return !p || p.id === you(w) ? no('NOT_ASKED', 'There is nobody to ask.') : !inTown(w, you(w)) || !inTown(w, p.id) ? no('NOT_PRESENT', 'You must both be in town.') : askedLately(w, p.id) ? no('BLOCKED', 'You asked him not long ago.') : proposalIssue(w, p.id, motionTerms(c)) ?? siteIssue(w, c); },
     run: (w, c, ctx) => ask(w, personOf(w, c.person), motionTerms(c), ctx),
   },
   // Where a Roman decides, a friend at Rome can take it to him.
@@ -335,7 +336,7 @@ export const ORDERS = {
   // A round of the whole forum, with the names whispered or remembered.
   'polity.walk': { ...WALKABOUT, syntax: c => WALKABOUT.syntax(c, keys, text), issue: (w, c) => WALKABOUT.issue(w, c, no) },
   // Going to see a district takes days for the far ones; you know it afterwards.
-  'polity.inspect': { syntax: c => keys(c, 2) && int(c.district, 0, 15), parts: (w, c) => w.country[c.district] ? visitParts(w, w.country[c.district]) : 0, issue: (w, c) => !w.country[c.district] ? no('NOT_ASKED', 'There is no such place.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away.') : null, run(w, c, ctx) { const d = w.country[c.district], harvest = reaping(w); d.lastSeen = w.day; d.mood = fit(d.mood + 3, 0, 100); seen(w, 'farmer', harvest ? 8 : 3); personOf(w, you(w)).skills.farming = fit(personOf(w, you(w)).skills.farming + 1, 0, 100); for (const p of w.people) if (p.unit - 4 === d.id) changeTie(p, HOUSE, harvest ? 10 : 6); ctx.report('agriculture', harvest ? `You go to the harvest at ${d.name}` : `You ride out to ${d.name}`, `${harvest ? 'You sleep in a barn and are up before the reapers. Two days, and not much of the first is spent sitting down. ' : ''}The old corn will last ${breadMonths(d) === 1 ? 'a month' : `${tally(breadMonths(d), 'months')}`}. ${d.debt ? `They owe ${d.debt}.` : 'They owe nothing.'}`); } },
+  'polity.inspect': { syntax: c => keys(c, 2) && int(c.district, 0, 15), parts: (w, c) => w.country[c.district] ? visitParts(w, w.country[c.district]) : 0, issue: (w, c) => !w.country[c.district] ? no('NOT_ASKED', 'There is no such place.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away.') : null, run(w, c, ctx) { const d = w.country[c.district], harvest = reaping(w); d.lastSeen = Math.max(1, w.day); d.mood = fit(d.mood + 3, 0, 100); seen(w, 'farmer', harvest ? 8 : 3); personOf(w, you(w)).skills.farming = fit(personOf(w, you(w)).skills.farming + 1, 0, 100); for (const p of w.people) if (p.unit - 4 === d.id) changeTie(p, HOUSE, harvest ? 10 : 6); ctx.report('agriculture', harvest ? `You go to the harvest at ${placeIn(d.name)}` : `You ride out to ${placeIn(d.name)}`, `${harvest ? 'You sleep in a barn and are up before the reapers. Two days, and not much of the first is spent sitting down. ' : ''}The old corn will last ${breadMonths(d) === 1 ? 'a month' : `${tally(breadMonths(d), 'months')}`}. ${d.debt ? `They owe ${d.debt}.` : 'They owe nothing.'}`); } },
   'polity.seal': SEAL_ORDER,
   'polity.field': { ...FIELD_ORDER, syntax: c => FIELD_ORDER.syntax(c, keys, int), issue: (w, c) => FIELD_ORDER.issue(w, c, no) },
   'polity.estate': { ...ESTATE_ORDER, syntax: c => ESTATE_ORDER.syntax(c, keys, text), issue: (w, c) => ESTATE_ORDER.issue(w, c, no, purse(w)) },
@@ -373,7 +374,7 @@ function performed(w, c, apply, run, base) {
     const n = ORDERS[c.type].parts(w, c), day = n && inTown(w, me) ? firstFree(w, me, n) : w.day, id = c.case ?? null;
     if (n && inTown(w, me)) book(w, me, day, n, c.type, id, day > w.day ? JSON.parse(JSON.stringify(c)) : null);
     if (day > w.day) { base.report('politics', 'Set down for another day', `Today is full. It will be done on ${dayText(w, day)}.`); return { ok: true, day }; }
-    ORDERS[c.type].run(w, c, ctx); publish(w); base.refresh(); return { ok: true };
+    ORDERS[c.type].run(w, c, ctx); goneAlone(w, c); publish(w); base.refresh(); return { ok: true };
   }
   const n = hoursOf(w, c); if (n && inTown(w, me)) book(w, me, w.day, n, c.type);
   let r;
@@ -414,5 +415,12 @@ export function validatePolity(w, must, record) {
 /** What a delegate of yours would do with the next matter in his charge. */
 const quiet = Object.freeze({ report() {}, refresh() {} });
 export const likelyNext = (w, m) => likely(w, m, context(w, quiet));
+const caseOf = (w, id) => w.desk.cases.find(c => c.id === id);
+/** How whoever decides a matter leans: the odds of each answer that he may give. */
+export const leaning = (w, id) => inclination(w, caseOf(w, id), context(w, quiet));
+/** Why an answer cannot be given as things are, whoever decides; null where it can. */
+export const hindrance = (w, id, option) => optionIssue(w, caseOf(w, id), option, context(w, quiet))?.message ?? null;
+/** In a copy of the town: a matter settled by whoever decides it. */
+export const settleFor = (w, id, option) => settleCase(w, caseOf(w, id), option, caseOf(w, id).owner, context(w, quiet));
 export { balance, knownFor };
 export { candidates, poorFood, openDecrees, agents, phaseOf, voters, officesOf };

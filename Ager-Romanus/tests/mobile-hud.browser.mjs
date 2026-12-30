@@ -45,7 +45,7 @@ test('mobile HUD install hook is present and wires a phone navigation surface', 
         root: !!root,
         tray: !!tray,
         trayLabel: tray?.getAttribute('aria-label'),
-        ledgerCompact: ledger.offsetParent!==null&&ledger.getBoundingClientRect().height<=46&&ledger.scrollWidth>ledger.clientWidth,
+        ledgerCompact: ledger.offsetParent!==null&&ledger.getBoundingClientRect().height<=46&&ledger.scrollWidth<=ledger.clientWidth,
         guideVisible: guide && guide.offsetParent !== null,
         resourceRow: {
           timber: !!document.getElementById('timber'),
@@ -58,7 +58,7 @@ test('mobile HUD install hook is present and wires a phone navigation surface', 
     assert.equal(mobile.root, true, 'installMobileHUD() must add a [data-mobile-hud] root on phones');
     assert.equal(mobile.tray, true, 'installMobileHUD() must add a [data-mobile-tray] sheet on phones');
     assert.equal(mobile.trayLabel, 'Phone controls', 'the mobile tray must announce itself to screen readers');
-    assert.equal(mobile.ledgerCompact, true, 'the resources must use one compact scrollable row on a 390×844 phone');
+    assert.equal(mobile.ledgerCompact, true, 'the resources must stand in one compact row on a 390×844 phone, none of them cut');
     assert.equal(mobile.guideVisible, false, 'the tutorial card must not block phone controls');
     assert.equal(mobile.resourceRow.timber, true, 'the resource row must keep the timber control');
     assert.equal(mobile.resourceRow.stone, true, 'the resource row must keep the stone control');

@@ -83,10 +83,13 @@ export function sheet(seed) {
       return s;
     },
     /** A road through the given points, stepping parcel by parcel; it stops at water and takes up again beyond. */
-    road(...points) {
+    road(...points) { return s.way(points, false); },
+    /** A road that goes over the water it meets on a bridge. */
+    bridge(...points) { return s.way(points, true); },
+    way(points, spans) {
       for (let p = 1; p < points.length; p++) {
         let [x, y] = points[p - 1].map(Math.round); const [ex, ey] = points[p].map(Math.round), dx = Math.abs(ex - x), dy = Math.abs(ey - y), sx = x < ex ? 1 : -1, sy = y < ey ? 1 : -1; let error = dx - dy;
-        const mark = () => { if (!inside(x, y)) return; const i = id(x, y); if (land[i] === WATER || work[i] || estate[i]) return; road[i] = 1; if (land[i] === FIELD || land[i] === FOREST) land[i] = GRASS; };
+        const mark = () => { if (!inside(x, y)) return; const i = id(x, y); if (land[i] === WATER && !spans || work[i] || estate[i]) return; road[i] = 1; if (land[i] === FIELD || land[i] === FOREST) land[i] = GRASS; };
         mark();
         while (x !== ex || y !== ey) { const e = 2 * error; if (e > -dy && x !== ex) { error -= dy; x += sx; mark(); } if (e < dx && y !== ey) { error += dx; y += sy; mark(); } }
       }
@@ -239,7 +242,7 @@ export function sheet(seed) {
       each((x, y, i) => {
         if (estate[i]) { out.push({ terrain: 'field', owner: 'private', road: false, building: null, estate: estate[i] - 1 }); return; }
         const b = work[i], terrain = LAND[land[i]];
-        out.push({ terrain, owner: b === 'housing' || b === 'farm' || allotted[i] || (!b && own[i] && terrain === 'field') ? 'private' : b === 'temple' ? 'sacred' : 'public', road: !!road[i] && terrain !== 'water' && !b, building: terrain === 'water' ? null : b });
+        out.push({ terrain, owner: b === 'housing' || b === 'farm' || allotted[i] || (!b && own[i] && terrain === 'field') ? 'private' : b === 'temple' ? 'sacred' : 'public', road: !!road[i] && !b, building: terrain === 'water' ? null : b });
       });
       return out;
     }

@@ -1,3 +1,4 @@
+import { nameOf } from './settlement-story.js';
 import { caseOfDecision, orders, firstFree } from './polity/desk.js';
 import { you } from './polity/state.js';
 import {testimony} from './residents.js';
@@ -7,6 +8,7 @@ import {expiryTerms,targetedRelief} from './civic-costs.js';
 import {command,validateCommand} from './sim.js';
 import {trialWorld} from './trial-world.js';
 import {escapeHTML as e} from './view.js';
+import {SIGNS} from './signs.js';
 
 const signed = n => n > 0 ? '+' + n : '−' + Math.abs(n);
 export function answerEffects(w,cmd) {
@@ -17,7 +19,7 @@ export function answerEffects(w,cmd) {
     if (Number.isFinite(a) && Number.isFinite(b) && a !== b) changes.push(name+' '+signed(b-a));
   };
   for (const [field,label] of Object.entries({
-    treasury:'Treasury',grain:'Grain',timber:'Timber',stone:'Stone',population:'Residents',
+    treasury:SIGNS.chest.name,grain:SIGNS.store.name,timber:SIGNS.timber.name,stone:SIGNS.stone.name,population:SIGNS.people.name,
     activeLevy:'On levy',labor:'Free workers',housing:'Housing'
   })) show(label,w[field],after[field]);
   for (const [i,f] of w.factions.entries()) show(f.name,f.support,after.factions[i].support);
@@ -26,7 +28,7 @@ export function answerEffects(w,cmd) {
   show('Unpaid contingents',old?.world?.arrears,next?.world?.arrears);
   show('Career points',old?.story?.career?.points,next?.story?.career?.points);
   for (const [i,p] of (old?.story?.people ?? []).entries()) {
-    show(p.name+' favour',p.favour,next.story.people[i]?.favour);
+    show(nameOf(w,p.role)+' favour',p.favour,next.story.people[i]?.favour);
   }
   if (w.options.information !== 'strict') {
     const trust = w.neighbors.map((n,i) => after.neighbors[i].trust - n.trust);

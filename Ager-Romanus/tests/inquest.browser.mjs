@@ -46,10 +46,12 @@ try {
   } else await click('read-0');
   await click('pour-8');
   await click('pour-8');
+  await page.locator('#inquest [data-about="case:laurels"]').click(); assert.match(await page.locator('#inquest .about-card').innerText(), /two pieces of evidence/); await page.keyboard.press('Escape'); assert.equal(await page.locator('.about-card').count(), 0);
   await shot('measure');
-  assert.match(await page.locator('.grain-test').innerText(),/Fourteen|Sixteen/);
+  assert.match(await page.locator('.grain-test').innerText(),/fourteen|sixteen/i);
+  await click('find-0');
   await click('amount-16');
-  await click('judge-0');
+  await page.locator('[data-inquest^="judge-"]').first().click();
   await shot('judgment');
   await click('next');
   await page.setViewportSize({width:390,height:844});

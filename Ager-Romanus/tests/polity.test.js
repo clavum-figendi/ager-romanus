@@ -6,7 +6,7 @@ import { advance, command, exportReplay, loadWorld, playReplay, saveWorld, state
 import { TOWNS } from '../src/towns.js';
 import { affairs, holdersOf, inTown, HOUSE, officeDef, personOf, phaseOf, recordOf, rights, you, yourOffices } from '../src/polity/state.js';
 import { change } from '../src/polity/government.js';
-import { agents, openCases, slot, view } from '../src/polity/desk.js';
+import { agents, openCases, slot, taken, view } from '../src/polity/desk.js';
 import { PURPOSES, standing } from '../src/polity/purposes.js';
 import { tie } from '../src/polity/people.js';
 import { fateMonth, sack } from '../src/polity/fates.js';
@@ -105,9 +105,11 @@ test('two commitments never overlap', () => {
   assert.equal(slot(w, you(w), w.day, 4), -1); saveWorld(w);
 });
 test('a mandate gives the same result by itself, after a reload and in a replay', () => {
-  const w = town('cosa-218', { era: 1, seed: 11 }), who = agents(w).find(p => p.roles.includes('steward')).id;
-  order(w, { type: 'polity.mandate', to: who, scope: 'spend', ceiling: 200, reserve: 500, report: 'after' });
+  const w = town('cosa-218', { era: 1, seed: 11 }), who = agents(w).find(p => p.roles.includes('steward')).id, kin = agents(w).find(p => p.condition !== 'enslaved' && p.id !== who).id;
+  order(w, { type: 'polity.mandate', to: kin, scope: 'spend', ceiling: 200, reserve: 500, report: 'after' });
   order(w, { type: 'polity.mandate', to: who, scope: 'house', ceiling: 80, reserve: 0, report: 'after' });
+  // One charge to each: whoever has one, or has been sent out today, is taken.
+  assert.match(validateCommand(w, { type: 'polity.mandate', to: who, scope: 'estate', ceiling: 80, reserve: 0, report: 'after' }).message, /has a charge already/); assert.equal(taken(w, who), 'house');
   const reloaded = loadWorld(saveWorld(w)); advance(w, 240); for (let i = 0; i < 240; i++) advance(reloaded, 1);
   assert.equal(stateHash(w), stateHash(reloaded)); assert.ok(w.desk.mandates.some(m => m.log.length), 'he did something');
   assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
@@ -118,8 +120,7 @@ test('the seed ship can be played four ways, and each leaves another account', (
     for (let d = 0; d < 14; d++) { advance(w, 1); const c = openCases(w).find(x => x.kind === 'seed-ship'); if (c) play.act?.(w, c); }
     advance(w, 6); const e = w.constitution.episodes.at(-1); assert.ok(e, 'the cycle ended in an account'); return { ...e, tie: w.people.reduce((n, p) => n + tie(p, HOUSE), 0), purse: w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === 'aelia').group).wealth };
   };
-  const steward = w => agents(w).find(p => p.roles.includes('steward')).id;
-  const left = run({}), delegate = run({ before: w => { for (const scope of ['spend', 'market', 'house']) order(w, { type: 'polity.mandate', to: steward(w), scope, ceiling: 100, reserve: 200, report: 'after' }); } });
+  const left = run({}), delegate = run({ before: w => { const free = agents(w).filter(p => p.condition !== 'enslaved'); for (const [i, scope] of ['spend', 'market', 'house'].entries()) order(w, { type: 'polity.mandate', to: free[i].id, scope, ceiling: 100, reserve: 200, report: 'after' }); } });
   const go = run({ act: (w, c) => { if (c.owner !== you(w)) return; command(w, { type: 'polity.case', case: c.id, way: 'go', option: '', person: '' }); const o = view(w, c).options.find(x => x.present) ?? view(w, c).options.find(x => x.fair > 0) ?? view(w, c).options[0]; command(w, { type: 'polity.case', case: c.id, way: 'decide', option: o.id, person: '' }); } });
   const letter = run({ act: (w, c) => { const o = view(w, c).options.find(x => !x.present && x.fair > 0) ?? view(w, c).options[0]; command(w, { type: 'polity.case', case: c.id, way: c.owner === you(w) ? 'decide' : 'write', option: o.id, person: '' }); } });
   assert.ok(go.lost <= delegate.lost && go.lost <= left.lost, 'whoever goes himself loses least to damp');

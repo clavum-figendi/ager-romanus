@@ -7,15 +7,22 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 | | |
 |---|---|
 | `src/sim.js` | The rules’ front door: `createWorld`, `command`, `advance`, `saveWorld`, `stateHash` |
-| `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `hearing*.js` private disputes, `seal*.js` bargains, `walkabout.js` the forum before a vote |
+| `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `private-matters.js` when people bring their own disputes, bargains and short sales to your door, `hearing*.js`, `seal*.js` and `inquest.js` what comes of them, `walkabout.js` the forum before a vote |
 | `src/polity/shops.js`, `src/private-trade.js` | Shops of the townspeople: who opens one, where and why, and what the traders buy, make and sell with their own purse (`TRADE`) beside the town’s (`TOWN`) |
+| `src/outcome.js`, `src/prospect.js` | What an order would do, tried in copies of the town; who would vote how. Nothing is moved, and nothing told that the player cannot know |
+| `src/signs.js`, `src/outcome-ui.js`, `src/about.js`, `src/about-ui.js` | One sign for each thing that an answer can move, the words under an answer, and the card behind every answer, name, figure and measure |
+| `src/first-year.js`, `src/first-year-ui.js`, `src/spotlight.js` | The one course through the game: eleven chapters, what is lit in each step, and when it counts as done |
+| `src/traces.js`, `src/traces-ui.js` | What the player has left behind: one list for map, street, pages and the end of the year |
+| `src/surety.js`, `src/recorded.js` | How firmly a thing is known, as a disc; which people and families are on record |
+| `src/citations.js` | Passages named in brackets, “(Livy 27.10)”: pages show the text and put them behind a disc (`tuckPassages`), messages leave them out (`bare`), and the translator knows both forms |
+| `src/music-plan.js`, `src/recorded-score.js` | Which pieces belong to which town and kind of place; two players that fade into each other |
 | `src/boards/`, `src/pastimes/` | Three board games; knucklebones, flashing fingers and gladiators: rules and opponents, without a page. `table-ui.js` is the table they are played at, `play…` in `*-ui.js` runs a game and says how it ended |
 | `src/coram.js`, `src/stage/` | Scenes face to face: sets, people, bodies, light |
 | `src/scene-*.js`, `src/land*.js` | The town and its country |
 | `src/*-ui.js`, `src/main.js` | Pages, map cards, input |
 | `rust/src/` | The engines |
 | `content/constitutions/` | One record for each town: offices, bodies, who may do what, and when that changed. The schema is compiled by `tools/build-schema.mjs` |
-| `src/locales/` | Six dictionaries |
+| `src/locales/` | Six dictionaries ([how texts are said](TRANSLATIONS.md)) |
 | `tools/`, `tests/` | Builds and measurements, unit tests (`*.test.js`) and browser checks (`*.browser.mjs`) |
 
 ## Rules
@@ -33,10 +40,13 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 * A button that cannot be pressed says why and whom to ask: `order` in `polity-ui-kit.js`, or `${shut(w, command)}` from `ask-instead.js`. Never a bare `disabled`.
 * A page asks the rules what somebody may do (`refusal`, `othersToGive`), never the six powers in `w.authority`: in a governed town they say something else. Several ways to do one job are drawn by `ways` in `ask-instead.js`, which says once what shuts them all, who pays and whom to ask.
+* A page speaks in sentences. Under an answer stands only what it asks (`termsOf`): money, goods, the day, a debt, who is against it. How it works, with figures, odds, faces and groups, stands on the card that opens when one points at the answer (`outcomeCard`). `order` does both by itself: a new figure needs a line in `figures` (`outcome.js`) and a sign in `signs.js`, and is then told everywhere. Signs belong on cards, on the map and at the head of a page, not in rows between the words.
+* Whatever can be asked about carries `data-about="kind:id"`, and `about.js` answers. A card may open further cards. In running text names, groups and words of the time are linked by themselves (`about-words.js`). A card that is opened in a dialog lies inside that dialog: what the dialog says of all its buttons, headings or small print must stop short of it, by a child selector or `:where(:not(.about-card *))`.
+* A step of the course points at something real (`target`) and is done when the town shows it (`done`), never by a press alone. A target in a folded part is unfolded by the course.
 * A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`). `petitionWay` in `petition-ui.js` gives a button the way to a petition, whether it is yours to answer or only to speak to.
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
-* Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`).
-* A page has one name and one sign, whoever opens it: `TOWN_HUBS`, `CIVIC_HUBS` and `LOOSE_PAGES` in `main.js` are read by the tabs, the title and the finder. A thing on the map has one name and one sign too: `parcel-name.js`, `workIcon`.
+* Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`). An office, a group or a list of names is found in either case and with its holder’s name behind it, so that “the quaestor” needs one message.
+* A page has one name and one sign, whoever opens it: `TOWN_HUBS`, `CIVIC_HUBS` and `LOOSE_PAGES` in `pages.js` are read by the tabs, the title and the finder. A thing on the map has one name and one sign too: `parcel-name.js`, `workIcon`.
 * A link to a page is a button with `data-panel` and the name that `pageTitle` gives it. The style sheet adds the arrow; none is written.
 * A card beside the map has the same parts at every scale: `.portrait`, `.ins-head`, `.facts`, `.ins-actions`, and `.more` for what is folded (`updateInspector` and `showAtlasPlace` in `main.js`, `hinterland-ui.js`).
 * Every heading of a page carries a sign, given by its words in `heading-signs.js` after the page is drawn. A new heading gets a line there.
@@ -51,8 +61,13 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 **Texts**
 
-* Say plainly what is known, what is guessed and what is invented. Sources are ancient authors in public-domain translations or works named in the audit.
-* Plain sentences, no scores in people’s mouths, dates that a traveller could have carried.
+* A text for the simulation may end with its passage in brackets; nothing more is needed for it to become a disc on every page.
+* What is known, guessed or invented is told by the disc (`basis(note)`, `disc(kind)`), never by a sentence on the page. The note stands in the card behind it. Sources are ancient authors in public-domain translations or works named in the audit.
+* Plain sentences that can be understood where they stand, no scores in people’s mouths, dates that a traveller could have carried.
+
+**The music**
+
+* A place asks for a kind (`street`, `house`, `forum` …), never for a piece: `sound.setMusic(scene, town)`. A new town needs its people and four pieces of its own in `TOWNS`; a new kind of place a list in `PLACES`. A piece goes on where it was left when the player comes back.
 
 ## Checks
 
