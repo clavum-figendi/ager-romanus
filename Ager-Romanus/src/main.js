@@ -2553,12 +2553,12 @@ function paintPanel() {
 /** While a page is open the guide speaks at the head of it, and not from behind it. */
 function renderGuideStrip() {
   const now = guideNow(), strip = $('#guide-strip'); if (!now || lessonOf(world) || panel === 'settings') { strip?.remove(); return; }
-  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, { ...guideState(now), here: now.step.panel === panel }); paintIcons(el); unfoldStep(now.step); lightStep(now);
+  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, { ...guideState(now), here: now.step.panel === panelKey() }); paintIcons(el); unfoldStep(now.step); lightStep(now);
 }
 let unfolded = '';
 /** What a step asks for may lie far down the page, or in a fold of it: the page opens on it, once. */
 function unfoldStep(step) {
-  const find = () => step.panel === panel ? targetsOf(world, step).map(s => $(s)).find(Boolean) : null, el = unfolded !== step.id && find(); if (!el) return;
+  const find = () => step.panel === panelKey() ? targetsOf(world, step).map(s => $(s)).find(Boolean) : null, el = unfolded !== step.id && find(); if (!el) return;
   unfolded = step.id; for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
   // What the answers ask is written beneath them a moment later and makes the page longer: it is looked at again, unless the reader has moved it himself.
   const began = performance.now(); let looks = 4;
@@ -2674,7 +2674,9 @@ function renderPanelBody() {
         const forms = identity ? [...body.querySelectorAll('form')].filter(el => el.dataset.societyCommand === identity.command) : [];
         const equivalent = identity?.hidden.length ? forms.find(el => identity.hidden.every(([name, value]) => [...el.querySelectorAll('input[type="hidden"]')].some(input => input.name === name && input.value === value))) : forms[identity?.index];
         let target = equivalent?.elements[identity.control];
-        if (!target) for (const title of sections) { target = [...body.querySelectorAll('details>summary')].find(el => el.textContent === title); if (target) break; }
+        // A register has its name on its tab, which takes the place of the heading of the fold.
+        const ledgers = [...body.querySelectorAll('.ledger-nav ~ details')], tabs = body.querySelectorAll('.ledger-nav button');
+        if (!target) for (const title of sections) { const heading = [...body.querySelectorAll('details>summary')].find(el => el.textContent === title); target = tabs[ledgers.indexOf(heading?.parentElement)] ?? heading; if (target) break; }
         (target || $('#modal')).focus({ preventScroll: true });
       }
     }
@@ -2950,7 +2952,7 @@ function openPanel(name) {
   panel = name;
   paused = livePanel() ? wasPaused : true;
   if (livePanel()) { quiet = false; markElapsed(false); }
-  $('#modal').dataset.panel = name;
+  $('#modal').dataset.panel = panelKey();
   $('#modal-backdrop').hidden = false;
   renderPanel();
   $('#modal-body').scrollTop = 0;

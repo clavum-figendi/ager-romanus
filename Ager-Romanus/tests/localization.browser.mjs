@@ -64,6 +64,7 @@ try {
   assert.equal(await sample.textContent(), 'Begin');
   assert.equal(await sample.getAttribute('title'), 'Begin');
   await change('fr');
+  await page.waitForTimeout(500); // Chromium hands what a page has stored to the next one a moment later.
   await page.reload();
   await page.waitForFunction(() => !!window.__AGER__ && document.documentElement.lang === 'fr');
   assert.equal((await begin.textContent()).trim(), 'Commencer');
