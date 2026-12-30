@@ -21,6 +21,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 | `src/coram.js`, `src/stage/` | Scenes face to face: sets, people, bodies, light |
 | `src/scene-*.js`, `src/land*.js` | The town and its country |
 | `src/*-ui.js`, `src/main.js` | Pages, map cards, input |
+| `src/kept-game.js`, `src/service-worker.js` | The whole hosted game kept on a device: fetching it, handing it out without a network |
 | `rust/src/` | The engines |
 | `content/constitutions/` | One record for each town: offices, bodies, who may do what, and when that changed. The schema is compiled by `tools/build-schema.mjs` |
 | `src/locales/` | Six dictionaries ([how texts are said](TRANSLATIONS.md)) |
@@ -46,6 +47,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 * **A beginning is quiet.** Nobody has business with the player in the first days of a campaign, and nothing is offered to be learnt there; what comes first is drawn (`private-matters.js`). `tests/first-days.test.js` holds this for every town.
 * A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`).
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
+* What can be opened can be closed with Escape, and with the Back button of a phone (`back-button.js`). Both ask `stepBack` in `main.js`; a scene that fills the window answers through its key `escape` (`stage/layer.js`), a `<dialog>` is closed by the browser, and what may lie above one, like the cards that explain a word (`about-ui.js`), asks for itself with `onBack`.
 * Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`). An office, a group or a list of names is found in either case and with its holder’s name behind it, so that “the quaestor” needs one message.
 * Nothing disappears without a word. What somebody may not do stays in its place, shut, with the reason; a slider or a list goes together with its button. `tests/nothing-vanishes.test.js` compares the pages with `tests/fixtures/controls.json`: write that list anew when something is added or taken away on purpose, and read the diff.
 
@@ -71,10 +73,10 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 What is left, the most worth doing first:
 
-1. **The new sounds want a listener.** The calls and the sounds of work (`src/street-calls.js`) and the music of the plays (`tools/render-stage-music.py`) were measured, and the checks start them, but nobody has listened yet: are they too loud, too frequent, or wrong for the place?
+1. **The new sounds want a listener.** The calls and the sounds of work (`src/street-calls.js`) and the music of the plays (`tools/render-stage-music.py`) were measured, and the checks start them, but nobody has listened yet: are they too loud, too frequent, or wrong for the place? The same goes for the recordings of 6.3.0 (`assets/city/audio/foley-*.ogg`): a vote, a market and a courtyard are now 5 to 8 dB louder than the one crowd that stood for all three.
 2. **The stories of a single town.** There are 148 of them. Unlike the callers at your door and the common matters, they still begin with the same scene when they come back after two years. `src/polity/openings.js` takes a second beginning for each.
 3. **Voices.** What people say in the street is written, and only their calls are heard. A few dozen lines spoken in Latin, Greek and Punic by people who can would do more than another recording of a crowd.
-4. **Faces.** Everybody in the streets has one of 14 heads, and there are 22 painted portraits: six for the houses, seven for the kin, five for envoys, four for the rest.
+4. **Faces.** Everybody in the streets has one of 14 heads, and there are 26 painted portraits: six for the houses, seven for the kin, nine for envoys, four for the rest.
 5. **Behind the counters** of the shop-houses there are only five trades: potter, smith, cobbler, carpenter, fuller.
 6. **The ground.** The same five colonies have no measured relief, so their hills are guessed and one test in `tests/relief-contracts.test.js` fails. `python3 tools/colony-relief.py` fetches it; it needs the network.
 7. **Scenes outside the walls** can still stand among hayricks and other wayside things, and the lots of the forum keep their benches when an altar is put up there.
@@ -94,6 +96,7 @@ npm run test:browser:report   # every page and scene, to the end, failures liste
 * What a date and a road tell when they are pointed at or tapped stands in `src/date-lines.js` and `src/roman-roads.js`; `tests/under-the-pointer.browser.mjs` asks both maps and a report with a mouse and with a finger.
 * `tests/every-opening.browser.mjs` begins all openings and compares each with the rules, `tests/every-town-drawn.browser.mjs` draws them all, from above, on foot and within doors. Both must pass before a release.
 * `AGER_BROWSER_JOBS=2` runs independent browser checks together. `AGER_OFFLINE_FIXTURE=1` hands the packaged page and its sounds to the browser from a small server of the checks’ own, where a browser may not open files from disk (`tests/helpers/offline.mjs`).
+* `tests/kept-game.browser.mjs` keeps the hosted game on a device, plays it without a network and brings it up to a newer release; `tests/back-button.browser.mjs` presses Back.
 * `node tools/check-constitutions.mjs` goes through the towns rule by rule, `node tools/first-year-audit.mjs` plays years without a player, and `--manage`, `--answers`, `--term normal` make it play better or longer.
 
 ## A release
@@ -106,4 +109,4 @@ npm run package                       # source, server and web archives in dist/
 
 The hosted page is made of modules: what the sources load with `import()` is a file of its own and is fetched when it is needed. What the page needs at once counts towards the 7 MB in `tests/speed.test.js`.
 
-`stage` writes the hosted page to the repository’s root (`index.html`, `play/`), which GitHub Pages serves: a push to `main` publishes it. Built files are never merged by hand; build them again. `docs/old-builds.sha256` has the hashes of the 1.x downloads in the root.
+`stage` writes the hosted page to the repository’s root (`index.html`, `manifest.webmanifest`, `sw.js`, `play/`), which GitHub Pages serves: a push to `main` publishes it. A list of all files in `play/` is written with it: a device that keeps the game fetches by it what is new in a release and lets go what is no longer used. Built files are never merged by hand; build them again. `docs/old-builds.sha256` has the hashes of the 1.x downloads in the root.

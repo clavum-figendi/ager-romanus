@@ -39,7 +39,6 @@ export function installMobileHUD(){
   if(ev.target.closest('.guide')&&!ev.target.closest('button'))return;
   show();
  },true);
- document.addEventListener('keydown',ev=>{if(phone.matches&&ev.key==='Escape'&&body.dataset.sheet)show();});
  phone.addEventListener('change',()=>show());
 }
 if(typeof window!=='undefined')window.installMobileHUD=installMobileHUD;

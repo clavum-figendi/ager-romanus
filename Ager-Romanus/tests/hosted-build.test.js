@@ -1,7 +1,7 @@
 // The hosted page keeps pictures and sounds out of its script, and nothing it names is missing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -34,5 +34,12 @@ test('the hosted game is a small page, its script, scenes fetched when they are 
     const later = [...new Set([...parts.values()].flatMap(text => from(text, /import\("\.\/([\w-]+\.js)"\)/g)))], scenes = later.filter(f => parts.has(f)); assert.ok(scenes.length >= 7, `${scenes.length} scenes`); assert.equal(later.length - scenes.length, 6, 'six dictionaries'); for (const f of later) assert.ok(files.has(f) && !outright.has(f), f);
     const { version, build } = JSON.parse(await readFile(join(into, 'play/version.json'), 'utf8')); assert.equal(version, JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version); assert.ok(page.includes(`play/${build}.js`) && page.includes(`"${build}"`), 'the page knows which build it is');
     assert.equal(/data:(image|audio)\/[\w+]+;base64,[A-Za-z0-9+/]{8000}/.test(script), false, "no picture or sound is left in the script");
+    // What makes an app of the page: a name, a place to start and pictures of the sizes they say.
+    const { name, start_url, scope, display, icons } = JSON.parse(await readFile(join(into, 'manifest.webmanifest'), 'utf8')); assert.ok(page.includes('<link rel="manifest" href="manifest.webmanifest">')); assert.deepEqual([name, start_url, scope, display], ['Ager Romanus', './', './', 'standalone']);
+    assert.deepEqual(icons.map(i => [i.sizes, i.purpose]), [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]); for (const { src, sizes } of icons) { const png = await readFile(join(into, src)); assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src); }
+    // What a device keeps: the list has every file with its bytes, and says which are for one language or one format of sound.
+    const list = page.match(/data-files="play\/([0-9a-f]{16}\.json)"/)[1], parcel = JSON.parse(await readFile(join(into, 'play', list), 'utf8')); assert.deepEqual([...parcel.map(([file]) => file), list, 'version.json', 'CREDITS.md'].sort(), [...files].sort());
+    for (const [file, bytes] of parcel) assert.equal((await stat(join(into, 'play', file))).size, bytes, file); assert.deepEqual(parcel.map(p => p[2]).filter(mark => mark && mark !== 'mp3').sort(), ['de', 'el', 'es', 'fr', 'it', 'la']); assert.equal(parcel.filter(p => p[2] === 'mp3').length, 64);
+    const weight = parcel.reduce((sum, [, bytes, mark]) => mark ? sum : sum + bytes, 0) / 1e6; assert.ok(page.includes(`data-weight="${Math.round(weight)}"`) && weight < 120, `${weight} MB`); assert.match(await readFile(join(into, 'sw.js'), 'utf8'), /addEventListener\("fetch"/);
   } finally { await rm(into, { recursive: true, force: true }); }
 });

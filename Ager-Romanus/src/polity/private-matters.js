@@ -107,8 +107,8 @@ export function privateDay(w, busy, open) {
   if (waiting(w, PRIVATE_MATTERS) || waiting(w, AFTERMATHS)) return;
   const told = KINDS.map(kind => ({ kind, day: toldOf(w, kind)?.day ?? -1, n: toldOf(w, kind)?.n ?? 0 })), last = told.reduce((a, b) => b.day > a.day ? b : a), n = told.reduce((sum, t) => sum + t.n, 0);
   const after = toldOf(w, 'aftermath')?.day ?? -1, latest = Math.max(last.day, after); if (after > last.day && w.day - after < AFTER[0]) return;
-  if (knows(w, 6.2) && latest >= 0 && w.day - latest >= (after > last.day ? AFTER_ANOTHER : AFTER[0] + roll(w, 'after-quiet', latest, AFTER[1])) && comeOfIt(w, open)) return;
-  const waits = knows(w, 6.2) ? WAITS : WAITS_6_0, [least, more] = waits[Math.min(n, waits.length - 1)], from = Math.max(storyEnd(w), last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= waits.length && WINTER(w) ? IN_WINTER : 0)) return;
+  if (knows(w, 6.4) && latest >= 0 && w.day - latest >= (after > last.day ? AFTER_ANOTHER : AFTER[0] + roll(w, 'after-quiet', latest, AFTER[1])) && comeOfIt(w, open)) return;
+  const waits = knows(w, 6.4) ? WAITS : WAITS_6_0, [least, more] = waits[Math.min(n, waits.length - 1)], from = Math.max(storyEnd(w), last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= waits.length && WINTER(w) ? IN_WINTER : 0)) return;
   const ready = told.flatMap(({ kind, day }) => { const found = day >= 0 && w.day - day < APART[kind] ? null : FIND[kind](w); return found ? [{ kind, ...found }] : []; }); if (!ready.length) return;
   const other = ready.filter(r => r.kind !== last.kind || last.day < 0), list = other.length ? other : ready;
   // Noted first: how a dispute begins goes by how often it has come.

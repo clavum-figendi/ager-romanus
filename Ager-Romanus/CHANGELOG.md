@@ -1,6 +1,6 @@
 # Ager Romanus · Changelog
 
-## 6.2.0 · The first days
+## 6.4.0 · The first days
 
 **A new beginning**
 
@@ -35,6 +35,25 @@
 * A farm let to a tenant showed a number in place of his name, and a kiln made “tiles” where roof tiles were meant.
 * A campaign of 6.0 lost its last days when it was opened in 6.1, because its journal met callers whom it did not know; one of 5.0 had lost them since 5.1. Both are taken up again with every day.
 * Roman dates inside a sentence made the rest of it English in every other language.
+
+## 6.3.0 · A picture for every beginning
+
+* **Every opening has a painting of its own.** Eighteen of them began under a small plate or under the picture of another opening: Alba Fucens in 303, Cosa in 218, Carthage in 44. Now they show their first days, with stakes, palisades, tents and ruins. So does each of the seven kinds of imagined towns: four had shared one picture, and the others borrowed a drill ground, a theatre and a market.
+* **The embassies are illustrated chapter by chapter:** the quarrel at the bar of the Tiber, three belts on the steps at Alba, the queue before dawn.
+* **Everyday scenes fit the Republic.** Levy, armoury, market day, forum, baths, emporium, amphitheatre, orchard, rent roll, the survey of new land and the canvass had pictures of a later age, so that others were shown in their place. They are painted anew, and the works among them show their picture in the list of buildings and when they are finished.
+* **Envoys have more faces:** Ligurians, Sardinians, Corsicans and the peoples of Italy each have one of their own, wherever you meet them. Pirates and other strangers keep the man with the letter.
+* **Recorded sounds instead of shaped noise:** hooves, wheels and wrecks at the races, shields in the arena, stones on the board, spectators who murmur and cheer. A vote, a market and a courtyard each have a sound of their own and no longer the same crowd.
+
+## 6.2.1 · The settings keep still
+
+* **A switch in the settings no longer carries the page away.** From the middle of the list down, pressing one drew the title of the page and its way out off the screen, on phones most of all.
+
+## 6.2.0 · An app on your phone
+
+* **The web game can be installed.** Where the browser allows it, **Install** stands at the foot of the title page and in Settings, and puts the game among the apps, with a picture of its own and without the browser’s bars.
+* **It plays without a network.** An installed game fetches the rest of itself once, about 110 MB, unless the device spares data. In a tab, “Play without a network” in Settings does the same, says how far it has got and lets it all go again. After a new release only what has changed is fetched. Saves are not touched by any of this.
+* **The Back button of a phone closes what is open**: a page, a dialog, a card, a scene, the streets. From the country and the region it leads back to the town. With nothing left to close it says so, and the next press leaves the game.
+* Escape now also folds the setup on the title page and the sheets at the foot of a phone.
 
 ## 6.1.0 · No two towns alike
 

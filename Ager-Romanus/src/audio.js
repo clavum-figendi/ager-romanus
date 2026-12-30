@@ -10,6 +10,8 @@ import {TownBed} from './town-bed.js';
 import {CALLS,callKey} from './street-calls.js';
 const alternatives=typeof AGER_AUDIO_ALTERNATIVES==='undefined'?{}:AGER_AUDIO_ALTERNATIVES;
 
+/** Whether this browser says outright that it cannot play what most sounds are kept in. */
+export const lacksVorbis=()=>globalThis.document?.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"')==='';
 // The Pages build serves individual files. Keep the offline data URI path independent of fetch.
 export async function loadClip(ctx,primary,mp3){
  let url;
@@ -21,7 +23,7 @@ export async function loadClip(ctx,primary,mp3){
    return await ctx.decodeAudioData(bytes.buffer);
   }catch{return null;}
  }
- const preferMp3=mp3&&globalThis.document?.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"')==='';
+ const preferMp3=mp3&&lacksVorbis();
  for(const path of preferMp3?[mp3,url]:[url,mp3]){
   if(!path)continue;
   try{
@@ -174,7 +176,7 @@ export class Soundscape {
  clip(key){
   if(!this.ctx||!Object.hasOwn(CLIPS,key))return Promise.resolve(null);
   if(!this.clips.has(key)){
-   const pending=loadClip(this.ctx,CLIPS[key],alternatives[key]);
+   const pending=loadClip(this.ctx,CLIPS[key],alternatives[key==='market'?'ar-detail-market':key]);
    this.clips.set(key,pending);
    pending.then(buffer=>{if(!buffer&&this.clips.get(key)===pending)this.clips.delete(key);});
   }

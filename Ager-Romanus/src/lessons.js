@@ -102,7 +102,7 @@ export const LESSONS = deepFreeze([
     success: 'Fields remember what was done to them. So do stewards, and so do the people who ate your bread in the winter.',
   },
   {
-    id: 'lesson-6', seed: 1970197006, year: 197, art: 'comitium', title: 'Asking for votes', teaches: 'Candidates, a canvass, a running mate and the count',
+    id: 'lesson-6', seed: 1970197006, year: 197, art: 'lesson-6', title: 'Asking for votes', teaches: 'Candidates, a canvass, a running mate and the count',
     briefing: [
       'In five weeks Cosa votes for its two chief magistrates. Names are given in forty days before; then everybody knows who stands.',
       'Ten groups vote, and each has one voice for each seat. Men bring their friends, and that settles most of it. So you walk: a greeting, a promise, an old debt, a gift that an honest man sends back by daylight.',
