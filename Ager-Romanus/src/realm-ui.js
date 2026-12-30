@@ -139,7 +139,7 @@ function trade(w, r) {
     const v = vesselOf(w, k), building = r.yard.filter(y => y.kind === k), out = r.fleet[k] - idle(w, k);
     return `<div class="rl-boat"><span class="rl-boat-ico">${ico(k === 'fishing' ? 'fish' : k === 'warship' ? 'trireme' : k === 'barge' ? 'barge' : 'ship', 34)}</span>
       <div><strong>${esc(v.name)}</strong><span class="rl-pips">${Array.from({ length: v.cap }, (_, i) => `<i class="${i < r.fleet[k] - out ? 'on' : i < r.fleet[k] ? 'away' : i < r.fleet[k] + building.length ? 'yard' : ''}"></i>`).join('')}</span>
-      <small>${building.length ? `on the slipway, ready in ${Math.max(0, Math.min(...building.map(y => y.ready)) - w.day)} days` : v.hold ? `holds ${v.hold}, no carrier’s fee` : k === 'fishing' ? 'fish for the town' : w.constitution ? 'watches the coast; it cannot fight a fleet' : 'guards cargoes at sea'}</small></div>
+      <small>${building.length ? `on the slipway, ready in ${tally(Math.max(0, Math.min(...building.map(y => y.ready)) - w.day), 'days')}` : v.hold ? `holds ${v.hold}, no carrier’s fee` : k === 'fishing' ? 'fish for the town' : w.constitution ? 'watches the coast; it cannot fight a fleet' : 'guards cargoes at sea'}</small></div>
       ${act(w, { type: 'realm.vessel', kind: k }, 'plus', `${v.coins} · ${v.timber} timber`)}</div>`;
   }).join('');
   const fish = publicStock(w, 'fish');

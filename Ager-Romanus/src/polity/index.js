@@ -110,10 +110,12 @@ function whole(w, run) { const kept = w.authority; w.authority = { ...FULL }; tr
 /** What later versions added to the record of a town. A new campaign and one from an older release are completed by the same lines. */
 export function completePolity(w) {
   const g = w.constitution; if (!g) return;
-  for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => openingDay(w), reasons: () => [], place: () => w.people ? newPlace(w) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, shops: () => adoptShops(w), leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
+  for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, gone: () => ({}), afar: () => [], told: () => ({}), lastCall: () => openingDay(w), reasons: () => [], place: () => w.people ? newPlace(w) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, shops: () => adoptShops(w), leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
   for (const s of g.stakes) s.share ??= false; for (const s of g.estate.shops) s.tile ??= null; for (const x of g.contracts) { x.offer ??= null; x.job ??= null; }
   if (w.desk) { w.desk.rules ??= []; w.desk.cases = w.desk.cases.filter(c => c.kind === 'petition' || matterOf(c.kind)); }
   if (w.familia) { w.familia.deputy ??= null; for (const m of w.familia.members) m.willed ??= false; }
+  // Before 6.1 a promise outlived whoever had given it.
+  for (const o of w.obligations ?? []) if (o.settled === null && [o.debtor, o.creditor].some(id => /^[phr]\d+$/.test(id) && !personOf(w, id))) o.settled = w.day;
 }
 export function beginPolity(w, options, base) {
   if (!Object.hasOwn(options, 'constitutionRevision')) return;
@@ -397,6 +399,7 @@ export function validatePolity(w, must, record) {
   const g = w.constitution, rec = recordFor(w.options, w.startYearBCE, w.content); must(g.version === 2 && rec?.id === g.id && Object.hasOwn(rec.phases, g.phase) && int(g.since, 0, w.day), 'constitution');
   const known = new Set(w.people.map(p => p.id)); must(Array.isArray(w.people) && w.people.length <= 110 && known.size === w.people.length, 'known people');
   for (const p of w.people) { record(p, 'id household name sex born condition citizenship roles skills traits where since interest standing ties unit past'); must(typeof p.name === 'string' && p.name.length <= 60 && ['m', 'f'].includes(p.sex) && int(p.standing, 0, 100) && ['freeborn', 'freed', 'enslaved'].includes(p.condition) && Object.values(p.ties).every(v => int(v, -100, 100)) && Object.values(p.skills).every(v => int(v, 0, 100)), 'person'); }
+  must(Object.entries(g.gone).every(([id, name]) => /^[phr]\d+$/.test(id) && typeof name === 'string' && name.length <= 60), 'those who are gone');
   must(Object.keys(g.offices).every(id => rec.phases[g.phase].offices.includes(id)) && Object.keys(g.offices).length <= 32, 'an office that does not exist here');
   for (const [id, list] of Object.entries(g.offices)) { must(list.length <= Math.min(12, rec.offices[id].seats), 'seats'); for (const h of list) { record(h, 'holder from until aims acts'); must(int(h.from, 0, w.day) && (h.until === null || int(h.until, h.from, 1e9)), 'term'); } }
   validateBold(w, must, record, int);

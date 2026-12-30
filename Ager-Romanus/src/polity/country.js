@@ -147,6 +147,6 @@ export function countryRaid(w, strength, ctx) {
   const d = w.country[roll(w, 'district-raid', w.day, w.country.length)], taken = Math.floor(d.grain * Math.min(60, strength) / 150), fled = Math.min(d.households.settlers + d.households.voters, Math.floor(strength / 20));
   d.grain -= taken; d.mood = fit(d.mood - 10, 0, 100); d.debt += taken;
   if (fled) { const kind = d.households.settlers >= fled ? 'settlers' : 'voters', q = Math.min(fled, d.households[kind]); d.households[kind] -= q; d.households.waiting += q; }
-  ctx.report('region', `${placeIs(d.name)} raided`, `${taken} grain and the beasts are gone.${fled ? ` ${tally(fled, 'families')} have come in with what they could carry.` : ''}`, 'significant');
+  ctx.report('region', `${placeIs(d.name)} raided`, `${taken} grain and the beasts are gone.${fled ? ` ${counted(fled, 'family has', 'families have')} come in with what they could carry.` : ''}`, 'significant');
 }
 export { YEAR, divided, harvestDay, yearNow, you };

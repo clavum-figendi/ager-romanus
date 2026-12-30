@@ -80,8 +80,8 @@ const MOST = 16;
 /** What a report says was settled, by whom and how: `{title, by, choice}`, or null when it is no answer to a petition. */
 export function answerOf(ev) {
   if (ev.title.startsWith('As before: ')) return { title: ev.title.slice(11), by: 'As before', choice: ev.text };
-  const by = ev.title === 'The council answers' ? 'The council answered' : ev.title === 'You have answered' ? 'You answered' : / (?:has|have) decided$/.test(ev.title) ? ev.title : null, cut = by ? ev.text.indexOf(': ') : -1;
-  return cut > 0 ? { title: ev.text.slice(0, cut), by, choice: ev.text.slice(cut + 2) } : null;
+  const by = ev.title === 'The council answers' ? 'The council answered' : ev.title === 'You have answered' ? 'You answered' : / (?:has|have) decided$/.test(ev.title) ? ev.title : null, cut = by && /: |(?<=[?!]) /.exec(ev.text);
+  return cut?.index ? { title: ev.text.slice(0, cut.index), by, choice: ev.text.slice(cut.index + cut[0].length) } : null;
 }
 /** Those that are looked at first when there are more than can be shown. */
 const WEIGHT = { circus: 5, assembly: 5, poll: 5, play: 4, camp: 4, flood: 4, sick: 4, quake: 4, queue: 3, protest: 3, flight: 3, crier: 0, porters: 0, family: 0, table: 1 };

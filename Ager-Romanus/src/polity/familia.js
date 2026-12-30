@@ -5,7 +5,7 @@ import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { stale } from './tales.js';
 import { YEAR, HOUSE, affairs, fit, holdersOf, inTown, isOffice, personOf, recordOf, yearNow, you } from './state.js';
-import { changeTie, makePerson, owe, tie } from './people.js';
+import { changeTie, depart, makePerson, owe, tie } from './people.js';
 
 export const TERMS = Object.freeze({ kind: 'Enough food, rest days kept, families together', ordinary: 'As most houses do', harsh: 'Little rest, short rations' });
 const PLACES = [['steward', 'm', 41, { law: 50, trade: 55, farming: 45 }], ['secretary', 'm', 29, { law: 60, speech: 45 }], ['bailiff', 'm', 44, { farming: 65, building: 45 }], ['nurse', 'f', 47, { rites: 45 }], ['weaver', 'f', 26, { trade: 45 }], ['groom', 'm', 21, { war: 45 }], ['cook', 'm', 35, {}], ['kitchen maid', 'f', 17, {}]];
@@ -98,7 +98,7 @@ export function familiaYear(w, ctx) {
     if (m.promise?.kind === 'price' && m.savings >= m.promise.amount) { if (rodHolder(w)) { ctx.pay(w, -m.savings); free(w, p, m, ctx, 'rod'); } continue; }
     const chance = 30 + (r > 50 ? Math.floor((r - 50) * 100 / 9) : 0);
     if (roll(w, 'flight', w.day * 128 + Number(p.id.slice(1)), 10000) < chance) {
-      f.members = f.members.filter(x => x !== m); f.fled++; f.last = { name: p.name, how: 'fled', day: w.day }; if (f.deputy === p.id) f.deputy = null; w.people = w.people.filter(x => x !== p); all(w, 2);
+      f.members = f.members.filter(x => x !== m); f.fled++; f.last = { name: p.name, how: 'fled', day: w.day }; if (f.deputy === p.id) f.deputy = null; depart(w, p); all(w, 2);
       ctx.report('population', `${p.name} is gone`, 'The bed is cold and the back door was on the latch. Somebody has seen a figure on the road towards the hills.', 'significant');
     }
   }

@@ -21,7 +21,7 @@ import { monthOf, harbourOf, WEATHER_RISK } from './seaways.js';
 import { source, supply } from './polity/dealers.js';
 import { getContent } from './content.js';
 import { AFFAIRS, AFFAIR_NAMES, HOUSE, affairIn, affairs, assembled, bodyDef, councilId, dutiesNow, holdersOf, inCouncil, inTown, isOffice, nameIn, nameOf, notables, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, table, theTitle, titleIn, titleOf, voters, yearNow, you, yourOffices } from './polity/state.js';
-import { INTERESTS, KINDS, ageOf, debtsOf, feeling, hasYourWord, standingWord, tie } from './polity/people.js';
+import { INTERESTS, KINDS, ageOf, debtsOf, feeling, hasYourWord, partOf, standingWord, tie } from './polity/people.js';
 import { PURPOSES, worksOf } from './polity/purposes.js';
 import { alreadyPut, inclined, left, opinion, proposalIssue } from './polity/decrees.js';
 import { PROFESSED, eligible, yourCandidate, mateOf, nextPoll, outlook, prospects, units, waitsForYou, why } from './polity/government.js';
@@ -279,7 +279,7 @@ function governmentPanel(w, state) {
 // ── Faces ──
 /** The last thing that changed how somebody looks on you, in a clause. */
 const lately = (w, id) => { const t = tie(personOf(w, id), HOUSE), r = reasonsFor(w, id).find(r => Math.abs(t) < 15 || Math.sign(r.n) === Math.sign(t)); return r ? ` <span>${e(upper(r.why))}.</span>` : ''; };
-const role = (w, p) => { const o = Object.keys(w.constitution.offices).filter(id => holdersOf(w, id).some(h => h.holder === p.id)).map(id => titleIn(w, id)); return o.length ? o.join(', ') : p.roles.includes('council') ? notables(w)[0] : p.roles.includes('household') ? jobOf(p) : p.household === HOUSE ? 'of your house' : p.roles.find(r => !['broker', 'freed'].includes(r)) ?? 'known in the town'; };
+const role = (w, p) => { const o = Object.keys(w.constitution.offices).filter(id => holdersOf(w, id).some(h => h.holder === p.id)).map(id => titleIn(w, id)); return o.length ? o.join(', ') : p.roles.includes('council') ? notables(w)[0] : p.roles.includes('household') ? jobOf(p) : p.household === HOUSE ? 'of your house' : partOf(p); };
 /** The four words on a round among the voters. */
 const ROUND = Object.freeze([['greet', 'Greet'], ['promise', 'Promise a good turn'], ['favour', 'Remind of a debt'], ['gift', 'Send a gift']]);
 function facePanel(w, p) {

@@ -3,6 +3,7 @@ import {provincialShare} from './civic-costs.js';
 // two snapshots of the world's cumulative ledgers. Whatever the ledgers do not name is shown as
 // "Other", so the rows always add up to the real change. Read-only.
 import { getBuildings } from './content.js';
+import { tally } from './number-words.js';
 import { foodSummary } from './view.js';
 import { settlerConditions } from './town-feedback.js';
 
@@ -37,7 +38,7 @@ export function flowReport(w, a, kind) {
   if (w.living) return { net: d('population'), rows: [], context: settlerConditions(w).map(c => [c.title, c.now, c.icon, c.met ? 'ok' : 'warn']) };
   const room = w.housing - w.population, health = Math.round(w.cohorts.reduce((s, c) => s + c.health * c.count, 0) / Math.max(1, w.cohorts.reduce((s, c) => s + c.count, 0)));
   return { net: d('population'), rows: [], context: [
-    ['Room in homes', room > 0 ? `${room.toLocaleString('en')} places free` : 'Full: new arrivals cannot settle', 'housing', room > w.population / 20 ? 'ok' : 'warn'],
+    ['Room in homes', room > 0 ? `${tally(room.toLocaleString('en'), 'places')} free` : 'Full: new arrivals cannot settle', 'housing', room > w.population / 20 ? 'ok' : 'warn'],
     ['Households able to eat', `${foodSummary(w)}%`, 'bread', foodSummary(w) >= 90 ? 'ok' : 'warn'],
     ['Average health', `${health}%`, 'health', health >= 75 ? 'ok' : 'warn'],
   ] };

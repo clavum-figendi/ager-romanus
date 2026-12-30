@@ -2,7 +2,8 @@
 // and hands, what it eats every month, and who will thank you for it. Beside it the cheaper way: to mend what is there.
 import { tally } from './number-words.js';
 import { getBuildings } from './content.js';
-import { lower, upper } from './kernel.js';
+import { ahead } from './civil-calendar.js';
+import { counted, lower, upper } from './kernel.js';
 import { validateCommand } from './sim.js';
 import { escapeHTML as e, number as n, whereabouts } from './view.js';
 import { worksImpact } from './works-impact.js';
@@ -23,7 +24,7 @@ export function thanks(w, type, purpose = purposeOfWork(w, type)) {
 /** The hands a work takes, and what they are missing from. */
 function hands(w, time) {
   const reap = (harvestDay(w) - w.day % YEAR + YEAR) % YEAR;
-  return `${tally(CREW, 'men')} for ${days(time)}. ${w.labor} are free now${reap < time ? `, and the harvest begins in ${days(reap)}` : ''}.`;
+  return `${tally(CREW, 'men')} for ${days(time)}. ${w.labor} are free now${reap < time ? `, and the harvest begins ${ahead(reap)}` : ''}.`;
 }
 const card = (title, rows, button) => `<article class="pl-plan"><h4>${title}</h4><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${button}</article>`;
 function newWork(w, d, { building, plots }) {
@@ -31,7 +32,7 @@ function newWork(w, d, { building, plots }) {
   const def = getBuildings(w)[building], impact = worksImpact(w, building, found.tile), t = w.map.tiles[found.tile];
   return card(`${e(def.name)}, ${whereabouts(w.map, t)}`, [
     ['Ground', 'The town’s own'],
-    ['Doors', !impact.radius ? 'For the whole town' : found.served ? `${tally(n(found.served), 'houses')} that have none within reach${impact.coveredHomes.length ? `, and ${n(impact.coveredHomes.length)} that have one` : ''}` : 'Every house near it has one already'],
+    ['Doors', !impact.radius ? 'For the whole town' : found.served ? `${counted(found.served, 'house that has', 'houses that have')} none within reach${impact.coveredHomes.length ? `, and ${counted(impact.coveredHomes.length, 'that has', 'that have')} one` : ''}` : 'Every house near it has one already'],
     ['Price', `About ${tally(n(impact.cost.coins), 'coins')}, of ${n(left(d).coins)} voted`],
     ['Hands', hands(w, def.days)], ['Every month', `${tally(n(impact.monthlyUpkeep), 'coins')} to keep it up`], ['Thanks', e(thanks(w, building))],
   ], order(w, { type: 'build', building, tile: found.tile }, 'Let it here', { hint: 'Two parts of the day' }));

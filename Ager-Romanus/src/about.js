@@ -8,7 +8,7 @@ import { ico } from './icons.js';
 import { date, mark } from './polity-ui-kit.js';
 import { faceHTML } from './face-picture.js';
 import { AFFAIRS, HOUSE, affairIn, affairs, assembled, holdersOf, inCouncil, isOffice, notables, officesOf, personOf, titleIn, you } from './polity/state.js';
-import { KINDS, ageOf, debtsOf, feeling, standingWord, tie } from './polity/people.js';
+import { KINDS, ageOf, debtsOf, feeling, partOf, standingWord, tie } from './polity/people.js';
 import { PURPOSES } from './polity/purposes.js';
 import { jobOf } from './polity/familia.js';
 import { reasonsFor } from './polity/reasons.js';
@@ -42,7 +42,7 @@ const TRAIT = Object.freeze({ careful: 'Weighs a thing twice. What he pays for i
 const TRAIT_SIGN = Object.freeze({ careful: 'modius', greedy: 'coin', honest: 'council', idle: 'clouds', bold: 'arms', vain: 'laurel', devout: 'temple', stubborn: 'stone' });
 /** What somebody may do for the town by the offices he holds, in the order in which one would ask him. */
 const canBring = (w, id) => AFFAIRS.filter(a => affairs(w)[a].propose.some(o => isOffice(w, o) && holdersOf(w, o).some(h => h.holder === id)));
-const roleOf = (w, p) => { const held = officesOf(w, p.id).map(o => titleIn(w, o)); return held.length ? held.join(', ') : p.household === HOUSE ? p.roles.includes('household') ? jobOf(p) || 'of your household' : 'of your family' : p.roles.includes('council') ? notables(w)[0] : p.roles.find(r => !['broker', 'freed'].includes(r)) ?? 'known in the town'; };
+const roleOf = (w, p) => { const held = officesOf(w, p.id).map(o => titleIn(w, o)); return held.length ? held.join(', ') : p.household === HOUSE ? p.roles.includes('household') ? jobOf(p) || 'of your household' : 'of your family' : p.roles.includes('council') ? notables(w)[0] : partOf(p); };
 function person(w, id) {
   const p = personOf(w, id); if (!p) return ''; const own = p.household === HOUSE, t = tie(p, HOUSE), why = own ? [] : reasonsFor(w, id).slice(0, 2), debts = debtsOf(w, id).filter(o => o.debtor === you(w) || o.creditor === you(w)), brings = canBring(w, id), word = w.constitution.agreements[id], best = Object.entries(p.skills).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2);
   return `${head(faceHTML(id, p.name, 'large'), p.name, `${e(roleOf(w, p))} · ${tally(ageOf(w, p), 'years')} old`, personMark(w, p), true)}

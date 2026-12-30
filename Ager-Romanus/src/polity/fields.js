@@ -2,7 +2,7 @@ import { rulesOf } from '../civic-engine.js';
 // What a harvest is made of. Every district has four fields of different ground; their soil, drainage, slope and
 // distance, the year's rain and what was done with them explain the crop. Some are yours: walk them, ask why one failed,
 // leave written instructions, and see next year whether they were followed. Figures are game values.
-import { roll } from '../kernel.js';
+import { listed, roll } from '../kernel.js';
 import { HOUSE, YEAR, fit, placeIn } from './state.js';
 import { mandateHolder } from './mandate-holder.js';
 
@@ -64,7 +64,7 @@ export function sowing(w, ctx) {
     f.kept = f.plan === 'careful' || roll(w, 'instruction', w.day + d.id * 4 + f.kind, 100) < kept;
     if (!f.kept) slack.push(`${fieldName(f)} in ${placeIn(d.name)}`); else { if (PLANS[f.plan].coins) ctx.pay(w, PLANS[f.plan].coins); if (!PLANTED[f.plan]) f.planted = null; else if (f.planted === null) f.planted = w.day; }
   }
-  if (slack.length) ctx.report('agriculture', 'Instructions not followed', `${steward ? steward.name : 'The hands'} did otherwise with ${slack.join(' and ')}: the oxen were lame, or the letter came late.`);
+  if (slack.length) ctx.report('agriculture', 'Instructions not followed', `${steward ? steward.name : 'The hands'} did otherwise with ${listed(slack)}: the oxen were lame, or the letter came late.`);
 }
 export const FIELD_ORDER = {
   syntax: (c, keys, int) => keys(c, 4) && int(c.district, 0, 15) && int(c.field, 0, 3) && Object.hasOwn(PLANS, c.plan), parts: () => 0,

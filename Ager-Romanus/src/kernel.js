@@ -170,3 +170,7 @@ export const lower=s=>s.replace(/^./,x=>x.toLowerCase());
 export const listed=(xs,or='and')=>xs.length<2?xs.join(''):`${xs.slice(0,-1).join(', ')} ${or} ${xs.at(-1)}`;
 /** A number with its noun, one or many. */
 export const counted=(q,one,many)=>`${q.toLocaleString('en-GB')} ${q===1?one:many}`;
+/** Quotation marks round a text that has none of its own: an answer may be something that is said, and a headline may name a matter. */
+export const quoted=text=>/[“”]/.test(text)?text:`“${text}”`;
+/** A matter and what was settled in it: “The boundary: Let them dig”, “Who builds the wall? Marcus Critonius”. */
+export const settledAs=(title,choice)=>`${title}${/[?!]$/.test(title)?'':':'} ${choice}`;

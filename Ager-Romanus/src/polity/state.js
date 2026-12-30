@@ -65,7 +65,8 @@ export function personOf(w,id){
   }
   return null;
 }
-export const nameOf = (w, id) => personOf(w, id)?.name ?? (/^[a-z]\d+$/.test(id ?? '') ? 'a man who is dead' : id ? titleOf(w, id) : '');
+/** Whoever has died or gone away is still known by his name where something that he did is told. Saves from before 6.1 did not keep it. */
+export const nameOf = (w, id) => personOf(w, id)?.name ?? w.constitution.gone[id] ?? (/^[a-z]\d+$/.test(id ?? '') ? 'somebody who is no longer here' : id ? titleOf(w, id) : '');
 /** You are the head of your house, whoever that is today. */
 export const you = w => `h${w.settlement.realm.house.head}`;
 export const player = w => w.society.actors.find(a => a.id === w.society.player);

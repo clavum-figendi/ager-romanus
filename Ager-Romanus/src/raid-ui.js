@@ -21,7 +21,7 @@ function afterwards(w, r) {
   const o = r.over, took = lost(o.lost), foe = foeOf(w, r);
   if (o.how === 'gone') return `<div class="pl"><p class="pl-lead"><strong>They have turned aside.</strong> The ${foe} have found somebody else, or something better to do.</p></div>`;
   return `<div class="pl raid"><p class="pl-lead"><strong>${o.how === 'paid' ? 'They were paid, and went by.' : o.won ? 'They are gone, and they took little with them.' : 'They are gone, with what they came for.'}</strong> ${n(r.strength)} ${foe}, on ${date(w, o.day)}.</p>
-    ${o.how === 'paid' ? '' : section('Who fell', `<p>${o.town ? `${n(o.town)} of ours${o.fallen.length ? `: ${o.fallen.map(e).join(', ')}${o.town > o.fallen.length ? ` and ${o.town - o.fallen.length} more` : ''}` : ''}.` : 'Nobody of ours.'} ${o.foe ? `${n(o.foe)} of theirs were left lying.` : 'None of theirs was left behind.'}</p>`)}
+    ${o.how === 'paid' ? '' : section('Who fell', `<p>${o.town ? `${n(o.town)} of ours${o.fallen.length ? `: ${o.fallen.map(e).join(', ')}${o.town > o.fallen.length ? ` and ${o.town - o.fallen.length} more` : ''}` : ''}.` : 'Nobody of ours.'} ${o.foe ? `${n(o.foe)} of theirs ${o.foe === 1 ? 'was' : 'were'} left lying.` : 'None of theirs was left behind.'}</p>`)}
     ${o.how === 'paid' ? '' : section('What they took', took.length ? `<ul class="pl-list">${took.map(x => `<li>${e(upper(x))}.</li>`).join('')}</ul>` : '<p>Nothing that anybody has missed.</p>')}
     ${o.said.length ? section('What is said', `<ul class="raid-said">${o.said.map(s => word(w, s)).join('')}</ul>`) : ''}
     <p class="pl-row"><button type="button" class="cta" data-action="close">Go on</button><button type="button" class="secondary" data-panel="annals">The annals</button></p></div>`;
