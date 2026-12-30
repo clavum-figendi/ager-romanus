@@ -1,7 +1,7 @@
 import { tally } from './number-words.js';
 import scene from './water-art.js';
 import {waterPlan} from './water-plan.js';
-import {askInstead,paidFrom} from './ask-instead.js';
+import {ways} from './ask-instead.js';
 import {waterOf,waterText} from './water-measure.js';
 import {waterMap} from './water-map.js';
 import {waterNotes} from './water-notes.js';
@@ -40,7 +40,7 @@ export function openWater(body,w,state,issue,town){
  <div class="fo-layers">${[['round','Carriers','water'],['well','Well','well'],['cistern','Cistern','cistern']].map(([k,name,icon])=>`<button data-mode="${k}" aria-pressed="${mode===k}">${ico(icon,22)} ${name}</button>`).join('')}<button data-wide>${state.wide?'Streets':'Whole town'}</button></div>
  <canvas width="1120" height="620" aria-label="Select a street or building site. Blue drops mark water sources."></canvas>
  <div class="fo-key"><span><i></i>Supplied</span><span><i></i>Beyond reach</span><span><i></i>New supply</span><span>◆ Selected site</span></div>
- <p class="ws-note">${note}</p></div>
+ <p class="fo-note">${note}</p></div>
  <div class="fo-detail">
  <small>${round?p.active.length+' / 2 teams on duty':benefaction(w)?'Family project':'Public works'} · ${tally(num(w.treasury), 'coins')} in the treasury</small>
  <h3>+ ${tally(gain, 'homes')}</h3>
@@ -48,7 +48,7 @@ export function openWater(body,w,state,issue,town){
  <p>${round?'Choose a street for water deliveries.':'Choose an open parcel within four of the homes you want to supply.'} ${state.message??''}</p>
  ${q?`<div class="fo-orders"><button data-next="-1" aria-label="Previous site">‹</button><button data-best>Best site</button><button data-next="1" aria-label="Next site">›</button>${visit(t)}</div>
  ${round?`<strong>From the ${e(defs[q.path[0].building.type].name.toLowerCase())} to the street ${where(t)}</strong>${climb(q)}`:`<p>${d.timber} timber · ${d.stone} stone · ${d.days} work days</p>`}
- <button class="fo-job" data-water-order ${q.issue?'disabled':''}><b>${action}</b><b>${tally(q.fee, 'coins')}</b><small>${e(q.issue||[round?'Supply starts today':'Supply starts on completion',paidFrom(w,q.cmd)].filter(Boolean).join(' · '))}</small></button>${q.issue?askInstead(w,q.cmd):''}`:
+ ${ways(w,[{command:q.cmd,does:'data-water-order',name:action,price:tally(q.fee,'coins'),terms:round?'Supply starts today':'Supply starts on completion'}])}`:
  `<p class="fo-active">${!p.dry.length?'All working homes have water.':round?'No useful routes. Build a source or extend the streets.':'No nearby vacant public parcel.'}</p>`}
  ${p.active.map(a=>`<div class="fo-orders">${visit(w.map.tiles[a.tile])}<span>${tally(a.homes.length, 'homes')} · until ${e(dayLabel(w,a.day))}</span></div>`).join('')}
  <details><summary>How the rounds work</summary><p>A street costs one step of effort, a lane through open land or housing three. Each uphill band adds two. Carriers start from the nearest working source by effort, then serve up to twelve nearby homes within five more effort of the stop. In dry weather a cistern round serves six.</p><p>Routes adjust when streets or sources change. Water meets the first requirement for better housing at monthly reviews. Other services still matter. The rounds and terrain bands are game estimates.</p></details>

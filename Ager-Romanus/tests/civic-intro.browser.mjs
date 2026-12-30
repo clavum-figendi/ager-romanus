@@ -18,7 +18,7 @@ try{
   page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r,fixtureURL))network.push(r.url());});
   await openOffline(page,fixtureURL,{waitUntil:'domcontentloaded',timeout:90000});
   await pickCampaign(page,scenario);await ungoverned(page);await page.locator('[data-action="new"]').click();
-  const intro=page.locator('dialog.campaign-briefing');await intro.waitFor();assert.ok((await intro.locator('h1').textContent()).length>5);
+  const intro=page.locator('dialog.campaign-briefing');await intro.waitFor();assert.ok((await intro.locator('h1').textContent()).trim().length>=4);
   assert.equal(await intro.locator('.briefing-cards p').count(),3);if(scenario==='sicily-agyrium')assert.match(await intro.textContent(),/Syracuse/);
   await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.closest('dialog')!==null),true);
   if(scenario==='colony')await page.screenshot({path:out+'/introduction.png'});

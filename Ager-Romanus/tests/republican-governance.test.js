@@ -81,7 +81,7 @@ test('rehashed malformed service records and mode-forged consular names are reje
 
 test('dedicated register uses escaped read-only observations and existing validated form boundary',()=>{
  const w=fresh(),before=stateHash(w),html=societyPanel(w);assert.equal(stateHash(w),before);
- for(const text of ['Service, the watch and the vote at Rome','data-society-command="readiness"','Consular elections at Rome','Polybius','second century BCE','balancing assumptions'])assert.ok(html.includes(text),text);
+ for(const text of ['Service & Rome','data-society-command="readiness"','Consular elections at Rome','Polybius','second century BCE','balancing assumptions'])assert.ok(html.includes(text),text);
  const v=structuredClone(w);v.society.groups[0].name='<img src=x onerror=bad()>';assert.ok(!governancePanel(v).includes('<img'));assert.throws(()=>commandFromFields('readiness',{extra:'bad'}));
 });
 

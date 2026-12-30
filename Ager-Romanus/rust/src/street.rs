@@ -179,8 +179,15 @@ impl Street {
             ],
             12,
         );
-        let fruit = rng.pick(&[0x943124, 0xe2a035, 0x989d3b, 0x70435d]);
+        // Apples, quinces, green figs and dark ones: no two of a basket are quite alike.
+        let [ripe, green] = [
+            [0x8f3a28, 0xb58a3f],
+            [0xd39a37, 0xb7a045],
+            [0x8a9040, 0xa39a4c],
+            [0x5f3b4c, 0x7d5a48],
+        ][rng.next() as usize % 4];
         for i in 0..13 {
+            let fruit = if rng.unit() < 0.3 { green } else { ripe };
             let (s, c) = (i as f32 * 2.4).sin_cos();
             let d = 0.009 * (i as f32).sqrt();
             self.lathe(
@@ -193,7 +200,7 @@ impl Street {
                     (0.85, 0.77, fruit),
                     (1., 0.1, fruit),
                 ],
-                5,
+                if self.fine { 8 } else { 5 },
             );
         }
     }

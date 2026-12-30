@@ -1,6 +1,6 @@
 import {renderPrices} from './panel-engine.js';
 import { tally } from './number-words.js';
-import {why} from './polity-ui-kit.js';
+import {fold,why} from './polity-ui-kit.js';
 
 import {districtNote, districtSize} from './district.js';
 import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
@@ -10,12 +10,15 @@ import { courseHTML, settlersHTML } from './first-year-ui.js';
 import { signsKey } from './signs-ui.js';
 import { link } from './about.js';
 import { entry, index } from './polity/entries.js';
+import {dayText} from './civil-calendar.js';
 import {escapeHTML as e,number as n,dateLabel as calendarDate,dayLabel,CATEGORY_LABELS,prose,whereabouts} from './view.js';
-import {regionPanel,resourcePanel} from './logistics-ui.js';
+import {regionPanel,resourcePanel,stockAudit} from './logistics-ui.js';
 import {getContent} from './content.js';
 import {shut} from './ask-instead.js';
-import {petitionChoices} from './petition-ui.js';
-import {ico,ALIAS} from './icons.js';
+import {parcelIcon,parcelName} from './parcel-name.js';
+import {petitionChoices, petitionWay} from './petition-ui.js';
+import {petitionsToYou} from './polity/desk.js';
+import {ico} from './icons.js';
 const PETITION_ICONS={threat:'shield',pestilence:'health',prodigy:'prodigy',omen:'prodigy','spear-169':'prodigy',murrain:'cattle',wolves:'cattle',contingent:'military',levy:'military',veterans:'people',captives:'people',colonists:'people',debt:'debt',festival:'festival',players:'festival',benefaction:'coin',tributum:'coin',requisition:'grain','grain-dealers':'grain','neighbour-famine':'grain','neighbour-festival':'festival','games-abroad':'laurel',marriage:'laurel','boundary-stones':'land','neighbour-help':'shield','people-envoys':'shield','foreign-ship':'ship','grain-fleet':'ship',wreck:'ship','caravan-arrives':'caravan',washout:'road',collegium:'tools',schoolmaster:'chronicle',censors:'rome','rival-feast':'festival','rival-suit':'debt',bacchanalia:'temple','lex-fannia':'festival','citizenship-90':'laurel','army-winter':'military','army-march':'military','placentia-218':'military','tarraco-218':'military','brundisium-200':'military','aquileia-178':'military','magistrate-lodging':'rome','sullan-veterans':'military','triumviral-land':'land'};
 const CATEGORY_ICONS={agriculture:'grain',economy:'coin',politics:'council',religion:'temple',region:'region',external:'rome',construction:'tools',population:'people',environment:'clouds',transport:'road',administration:'laurel'};
 import {publicStock} from './logistics.js';
@@ -23,7 +26,6 @@ import {cityDiagnostics} from './city-ui.js';
 import {harvestDayOf} from './living.js';
 import {chronicleDisclosure} from './evidence-ui.js';
 import {creditsHTML} from './credits.js';
-export const PANEL_TITLES={provisions:'The town’s farm, kitchen and boats',advisors:'The city at a glance',region:'Beyond the settlement',people:'Households & livelihoods',council:'At the council table',chronicle:'The town remembers',history:'Compendium',economy:'The public accounts',resources:'Land, labour & materials',settings:'Your game',credits:'Who made what, and on which terms',howto:'What to do, and where',land:'Choose a parcel to see it on the map',menu:'Ager Romanus'};
 const meter=(value,label)=>`<div class="row small"><span>${e(label)}</span><strong>${n(value)}%</strong></div><div class="meter ${value<50?'low':''}"><span style="width:${Math.max(0,Math.min(100,value))}%"></span></div>`;
 const metric=(value,label,icon='treasury')=>`<div>${ico(icon,44)}<strong>${e(value)}</strong><small>${e(label)}</small></div>`;
 function resourceOverview(w){
@@ -33,7 +35,7 @@ function resourceOverview(w){
   return `<section class="resource-card" data-resource="${id}">${ico(icon,22)}<strong data-public-stock="${publicStock(w,id)}">${e(name)}</strong><div class="meter" role="meter" aria-label="${e(name)} remaining in the landscape" aria-valuemin="0" aria-valuenow="${remaining}" aria-valuemax="${capacity}"><span style="width:${capacity?Math.max(0,Math.min(100,remaining/capacity*100)):0}%"></span></div><small>${n(remaining)} of ${n(capacity)} left in the landscape</small></section>`;
  }).join('')}</div>`;
 }
-const historyButton=key=>`<button class="text-button" data-history="${e(key)}">Open Compendium ↗</button>`;
+const historyButton=key=>`<button class="text-button" data-history="${e(key)}">Compendium</button>`;
 function foodPolicies(w){
  const spend=w.authority.spend;
  const release=spend&&w.grain>0;
@@ -63,7 +65,7 @@ function monthlyAccounts(w){
 }
 function economy(w){
  const dates=w.logistics?w.logistics.crops.map(c=>harvestDayOf(w,getContent(w).crops[c.crop])):[240],until=Math.min(...dates.map(day=>(day-w.day%360+360)%360||360));
- return `<p class="intro">Keep the public stores ready for lean months. Private estates and families manage their own grain and money.</p><div class="metric-strip">${metric(n(w.treasury),'Public coins')}${metric(n(w.grain),'Reserve grain','grain')}${metric((w.price/100).toFixed(2),'Grain price / unit','market')}</div><h3>The coming harvest</h3><p>In ${tally(until, 'days')}, at about ${Math.round(w.harvestForecast)}% of an ordinary year. Building, service and bad weather take hands from the reapers.</p>${chart(w.stats.priceHistory||[])}<h3>Keep food within reach</h3>${foodPolicies(w)}${monthlyAccounts(w)}<h3>Accounts to date</h3><div class="table-wrap"><table><tbody>${accountsToDate(w).map(([k,v])=>`<tr><td>${k}</td><td>${n(v)}</td></tr>`).join('')}</tbody></table></div><button class="secondary" data-panel="region">Arrange a grain import →</button> ${historyButton('market')}`;
+ return `<p class="intro">Keep the public stores ready for lean months. Private estates and families manage their own grain and money.</p><div class="metric-strip">${metric(n(w.treasury),'Public coins')}${metric(n(w.grain),'Reserve grain','grain')}${metric((w.price/100).toFixed(2),'Grain price / unit','market')}</div><h3>The coming harvest</h3><p>In ${tally(until, 'days')}, at about ${Math.round(w.harvestForecast)}% of an ordinary year. Building, service and bad weather take hands from the reapers.</p>${chart(w.stats.priceHistory||[])}<h3>Keep food within reach</h3>${foodPolicies(w)}${monthlyAccounts(w)}<h3>Accounts to date</h3><div class="table-wrap"><table><tbody>${accountsToDate(w).map(([k,v])=>`<tr><td>${k}</td><td>${n(v)}</td></tr>`).join('')}</tbody></table></div><button class="secondary" data-panel="region">Arrange a grain import</button> ${historyButton('market')}`;
 }
 /** The public accounts since the campaign began: [label, sum]. */
 export const accountsToDate=w=>[...(provincialAccounts(w)?[['Gross tax receipts',w.stats.taxCollected],['Provincial administration',provincialShare(w)],['Taxes kept by the town',w.stats.taxCollected-provincialShare(w)]]:[[w.constitution?'Special levies received':'Taxes received',w.stats.taxCollected]]),[w.constitution?'Grain handed out under decrees':'Grain given as rations',w.constitution?w.stats.grainLedger.releases:w.stats.grainLedger.rations],['Trade purchases',w.stats.tradePaid],['Maintenance paid',w.stats.maintenancePaid],...(w.options.fiscalRevision?[['Emergency spending',w.stats.emergencyPaid]]:[]),['Last harvest',w.stats.lastHarvest],['Total household consumption',w.stats.consumed],['Private buildings completed',w.stats.privateBuildings]];
@@ -83,28 +85,30 @@ function council(w){
  return `<p class="intro">Hear petitions, gather support and meet the town’s obligations.</p>${w.decisions.length&&w.settlement?.realm?.house?`<p class="audience-call"><button class="secondary" data-action="audience">Receive them in your atrium</button> <small>Those with petitions wait at your house by day. Hear them there, face to face, or answer here.</small></p>`:''}${w.decisions.length?w.decisions.map(d=>`<article class="petition"><div class="row"><h3 class="with-ico">${ico(PETITION_ICONS[d.kind]??(d.kind.startsWith('open-')?'forum':'council'),26)}${e(d.title)}</h3><span class="tag">${Math.max(0,d.expires-w.day)} day${d.expires-w.day===1?'':'s'} to reply</span></div><p>${e(d.text)}</p>${petitionChoices(w,d)}</article>`).join(''):'<p class="empty">No petitions await your seal. New circumstances will bring new demands.</p>'}${w.decisions.some(d=>d.kind==='festival')?'':`<h3>A shared civic feast</h3><p>A feast costs <strong>100 coins and 120 grain</strong> and three days of work. At least 90 days must pass between feasts.</p><button class="primary" data-action="festival">Commission the feast</button> ${historyButton('temple')}`}${w.activeLevy?`<h3>Obligations to Rome</h3><p>${n(w.activeLevy)} workers are away on service.</p>${historyButton('levy')}`:''}`;
 }
 function resources(w){
- if(w.logistics)return `<p class="intro">Woodland, quarries and iron workings supply the town.</p>${resourceOverview(w)}<p>Assign crews at your worksites, then haul their materials to the public store.</p><details><summary>Worksites, stores, crops & trade</summary>${resourcePanel(w)}</details>`;
+ if(w.logistics)return fold('Worksites, stores, crops & trade',`${resourceOverview(w)}${resourcePanel(w)}`);
  return `<p class="intro">Stone, timber and ore come from the land around the town. What is taken there is gone, and wood is slow to grow again.</p><div class="metric-strip">${metric(n(w.timber),'Timber in store','forester')}${metric(n(w.stone),'Stone in store','quarry')}${metric(n(w.iron),'Iron in store','mine')}</div><div class="table-scroll"><table><thead><tr><th>Resource</th><th>Remaining landscape stock</th><th>Public facility</th></tr></thead><tbody>${[['timber','Woodland','forester'],['stone','Stone deposits','quarry'],['iron','Iron deposits','mine']].map(([key,label,tool])=>`<tr><td>${label}</td><td>${n(w.deposits[key])}</td><td><button data-tool="${tool}">Commission ${tool}</button></td></tr>`).join('')}</tbody></table></div><p class="small">Ore ${n(w.ore||0)} · tools ${n(w.tools||0)}. Extraction requires appropriate terrain. Select Resources in the map view to locate it.</p><button class="secondary" data-tool="smithy">Commission a smithy</button><div class="policy"><div><strong>Conservative land use</strong><p>Trade some current output for regeneration and reduced grazing pressure.</p></div><label><input type="checkbox" data-policy="conserve" ${shut(w,{type:'conserve',enabled:!w.conserve})} ${w.conserve?'checked':''}> ${w.conserve?'Active':'Off'}</label></div><h3>Herds & pasture</h3>${w.herds.map(h=>`<section class="petition"><div class="row"><strong>${e(h.species)}</strong><span>${n(h.count)} animals · ${e(h.owner)}</span></div>${meter(h.pasture,'Grazing condition')}</section>`).join('')}<div class="button-row"><button data-tool="pasture">Improve pasture</button><button data-overlay="resources">Locate resources</button></div>${historyButton('resources')} ${historyButton('pasture')}`;
 }
 // The page opens on the latest reports; the rest of the year's stay folded under them.
 const CHRONICLE_FIRST=20;
 function chronicle(w,context){
- const dateLabel=day=>calendarDate(day,w.startYearBCE??240);
+ const dates=day=>calendarDate(day,w.startYearBCE??240).split(' · ').map(e);
  const categories=[...new Set(w.events.map(x=>x.category))].sort();
  const filter=context.logFilter||'all',shown=w.events.filter(x=>filter==='all'||x.category===filter),seen=new Map(),events=[];
  // Each painting illustrates the latest report it belongs to, and is not repeated further down.
  const hung=new Set(),painting=x=>{const url=context.pictureOf?.(x);return url&&!hung.has(url)&&hung.add(url)?`<img src="${url}" alt="" loading="lazy" decoding="async">`:'';};
  for(const x of shown.map(headline)){const k=x.provenance?null:x.title+'\n'+x.text,prior=k&&seen.get(k);if(prior){prior.ids.push(x.id);prior.repeats++;prior.first=x.day;}else{const y={...x,ids:[x.id],repeats:1,first:x.day};events.push(y);if(k)seen.set(k,y);}}
- return `<p class="intro">Harvests, petitions and turning points in the life of your town.</p><label class="small">Show <select id="log-filter"><option value="all">All reports</option>${categories.map(k=>`<option value="${e(k)}" ${filter===k?'selected':''}>${e(CATEGORY_LABELS[k]||k)}</option>`).join('')}</select></label>${events.map((x,i)=>`${i===CHRONICLE_FIRST?`<details class="log-older"><summary>Older reports · ${events.length-CHRONICLE_FIRST}</summary>`:''}<article data-reports="${e(x.ids.join(' '))}" class="log-entry ${e(x.severity)}"><time>${ico(CATEGORY_ICONS[x.category]??'chronicle',26)}<span>${e(dateLabel(x.day))}<br>${e(CATEGORY_LABELS[x.category]||x.category)}</span></time><div>${painting(x)}${priority(w,x)==='routine'?'':`<span class="notice-label" data-priority="${priority(w,x)}">${priorityLabels[priority(w,x)]}</span>`}<h4>${e(x.title)}${x.repeats>1?` <span class="tag">${x.repeats}× since ${e(dateLabel(x.first))}</span>`:''} ${chronicleDisclosure(x)}</h4><p>${e(prose(x.text))}</p></div></article>`).join('')||'<p class="empty">No reports in this category yet.</p>'}${events.length>CHRONICLE_FIRST?'</details>':''}<p class="fine-print">The 150 most recent reports.</p>`;
+ // A petition is answered where it lies, and what has a place in the town is shown there.
+ const answers=x=>{const d=priority(w,x)==='decision'&&w.decisions.find(d=>d.title===x.title&&d.text===x.text),tile=x.ids.map(id=>context.anchors?.get(id)).find(Number.isInteger);return d?`<button class="text-button" ${petitionWay(w,d.id)}>${petitionsToYou(w).includes(d)?'Answer':'Have your say'}</button>`:tile===undefined?'':`<button class="text-button" data-tile="${tile}">Show on the map</button>`;};
+ return `<label class="small">Show <select id="log-filter"><option value="all">All reports</option>${categories.map(k=>`<option value="${e(k)}" ${filter===k?'selected':''}>${e(CATEGORY_LABELS[k]||k)}</option>`).join('')}</select></label>${events.map((x,i)=>`${i===CHRONICLE_FIRST?`<details class="log-older"><summary>Older reports · ${events.length-CHRONICLE_FIRST}</summary>`:''}<article data-reports="${e(x.ids.join(' '))}" class="log-entry ${e(x.severity)}"><time>${ico(CATEGORY_ICONS[x.category]??'chronicle',26)}<span>${dates(x.day).join('</span><span>')} · ${e(CATEGORY_LABELS[x.category]||x.category)}</span></time><div>${painting(x)}${priority(w,x)==='routine'?'':`<span class="notice-label" data-priority="${priority(w,x)}">${priorityLabels[priority(w,x)]}</span>`}<h4>${e(x.title)}${x.repeats>1?` <span class="tag">${x.repeats}× since ${e(dayText(w,x.first))}</span>`:''} ${chronicleDisclosure(x)}</h4><p>${e(prose(x.text))}</p>${answers(x)}</div></article>`).join('')||'<p class="empty">No reports in this category yet.</p>'}${events.length>CHRONICLE_FIRST?'</details>':''}${w.events.length<150?'':'<p class="fine-print">The 150 most recent reports.</p>'}`;
 }
 function diagnostics(w,c){
- return `<p class="fine-print">Version ${e(w.version)} · seed ${w.seed} · day ${w.day}<br>State hash ${e(c.hash||'')} · pending events ${w.queue.length}<br>Accepted commands ${w.journal.length}. Simulation stays independent of rendering speed.</p><button class="secondary" data-action="step">Advance one day</button>`;
+ return `<p class="fine-print">Version ${e(w.version)} · seed ${w.seed} · day ${w.day}<br>State hash ${e(c.hash||'')} · pending events ${w.queue.length}<br>Accepted commands ${w.journal.length}. Simulation stays independent of rendering speed.</p>${w.logistics?stockAudit(w):''}<button class="secondary" data-action="step">Advance one day</button>`;
 }
 function advisorOverview(w){
  const diagnostics=cityDiagnostics(w);
- return `<h3>Needs attention</h3><div class="diagnostic-list">${diagnostics.map(d=>`<section><div class="row"><strong>${e(d.label)}</strong><span class="tag">${d.tiles.length} parcel${d.tiles.length===1?'':'s'}</span></div><button class="secondary" data-diagnostic="${e(d.key)}">Show on the map →</button><details><summary>List them</summary><div class="land-grid">${d.tiles.map(id=>{const t=w.map.tiles[id],def=t.building&&getContent(w).buildings[t.building.type];return `<button data-tile="${id}">${def?`<strong>${e(def.name)}</strong>`:''}<small>${whereabouts(w.map,t)}</small></button>`;}).join('')}</div></details></section>`).join('')||`<p class="vcalm">${ico('laurel',40)}<span>All works running: no building, input or street-access trouble.</span></p>`}</div><div class="button-row"><button data-overlay="food">${ico('food',18)} Map: who can eat</button><button data-overlay="access">${ico('access',18)} Map: street access</button></div>`;
+ return `<h3>Needs attention</h3><div class="diagnostic-list">${diagnostics.map(d=>`<section><div class="row"><strong>${e(d.label)}</strong><span class="tag">${d.tiles.length} parcel${d.tiles.length===1?'':'s'}</span><button class="secondary" data-diagnostic="${e(d.key)}">Show on the map</button></div><details><summary>List them</summary><div class="land-grid">${d.tiles.map(id=>{const t=w.map.tiles[id];return `<button data-tile="${id}">${ico(parcelIcon(w,t),24)}<span><strong>${e(parcelName(w,t))}</strong><small>${whereabouts(w.map,t)}</small></span></button>`;}).join('')}</div></details></section>`).join('')||`<p class="vcalm">${ico('laurel',40)}<span>All works running: no building, input or street-access trouble.</span></p>`}</div><div class="button-row"><button data-overlay="food">${ico('food',18)} Map: who can eat</button><button data-overlay="access">${ico('access',18)} Map: street access</button></div>`;
 }
-const LESSON=(started,w)=>([icon,title,text,panel,ref])=>`<article>${ico(icon,40)}<div><h3>${title}${started&&w?.constitution&&ref?` ${why(ref,title)}`:''}</h3><p>${text}</p>${started&&panel?`<button class="text-button" data-panel="${panel}">Open ↗</button>`:''}</div></article>`;
+const LESSON=(started,w,pageTitle)=>([icon,title,text,panel,ref])=>`<article>${ico(icon,40)}<div><h3>${title}${started&&w?.constitution&&ref?` ${why(ref,title)}`:''}</h3><p>${text}</p>${started&&panel?`<button class="text-button" data-panel="${panel}">${pageTitle?.(panel)??'Open'}</button>`:''}</div></article>`;
 const WALK=['walk','See it from the street','<strong>Street</strong> on the map switch, or <kbd>F</kbd>, puts you on foot: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk, drag to look, select a door to go in. At night the sky is the real one of the year.'];
 /** What a newcomer needs, part by part. A town with a constitution is run by offices and votes; only a campaign saved before there were constitutions is run by its magistrate alone. */
 const HOWTO={
@@ -114,7 +118,7 @@ const HOWTO={
   ['grain','Prepare for the harvest',`Families buy their grain and can go hungry while the granary is full. Distribute grain or open a ration under <strong>Council, Accounts</strong>.${harvest}`,'economy'],
   ['petition','Answer petitions','The number on the top bar is what waits for you. Silence costs goodwill, and sometimes coin.','council'],
   ['laurel','Keep your office','The town votes every year. Bread, answered petitions and patronage win it. Out of office you keep your estates and can still build from the family purse.','society'],
-  ['shield','Watch the horizon','War bands and pirates are seen before they strike. Raise a watch, pay them or shelter the country under <strong>Council, Defence</strong>. <kbd>X</kbd> takes you to the next alarm.','realm:arms'],
+  ['shield','Watch the horizon','War bands and pirates are seen before they strike. Raise a watch, pay them or shelter the country under <strong>Council, Garrison & walls</strong>. <kbd>X</kbd> takes you to the next alarm.','realm:arms'],
   WALK]]],
  ruled:harvest=>[
   ['How it works',[
@@ -124,7 +128,7 @@ const HOWTO={
    ['eye','Going yourself','What you are told is somebody’s version. The page closes, and you stand there. You see one thing that nobody mentioned, and are sometimes given an answer that nobody else has. Where there is nothing new to see, nothing is charged.','desk','thing:visit'],
    ['people','Everybody answers','Whatever you decide, say, promise or give, somebody tells you what comes of it: who is glad, who is not, and what it did to your name.','desk','thing:answer'],
    ['milestone','Rules of your own','When you settle a matter, <strong>And always so</strong> makes it your rule: the next one like it is settled the same way without you, until you strike the rule out. People get used to rules, and adapt to them.','desk','order:polity.custom'],
-   ['sella','People who act for you','Leave an affair to somebody in one plain sentence: what, how much, and when to ask you. Each can have one charge, and no time for anything else. Whom you choose shows in the work, and you can always see what he will do next.','charges','order:polity.mandate'],
+   ['messenger','People who act for you','Leave an affair to somebody in one plain sentence: what, how much, and when to ask you. Each can have one charge, and no time for anything else. Whom you choose shows in the work, and you can always see what he will do next.','charges','order:polity.mandate'],
   ]],
   ['Governing',[
    ['council','Money waits for a decree','Public coin and grain move only when they have been voted. Bring a proposal, see who could be moved, then let the council decide. What you brought stays yours to carry out.','government','refusal:NO_DECREE'],
@@ -156,33 +160,19 @@ const HOWTO={
    ['amphora','Contracts for your house','Somebody lets a work, and you may bid for it: a price, a day, a surety. Then you find lime and hands, and somebody comes with a plumb line. Whoever lets a work, approves it or pays for it cannot bid.','business','thing:contract'],
    ['rome','Rome','Rome is as far away as it was. You need letters from the town, a man to bring you in, and time to wait.','realm:rome','bar:rome'],
    ['route','Leaving town','Before you go, read who acts for you and what falls due while you are away. Not every road is safe. An officer at a post needs orders before he goes far.','journeys','order:visit.go'],
-   ['shield','Watch and wall','Bands and pirates are seen before they come. They like the hour before dawn, carry no ladders and make for a gate. Look at who would stand there, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','posts','affair:alarm'],
+   ['shield','Watch and wall','Bands and pirates are seen before they come. They like the hour before dawn, carry no ladders and make for a gate. Look at who would stand there, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','realm:arms','affair:alarm'],
   ]],
   ['Reading the page',[
    ['search','Finding a page','Each button on the rail opens one register; its other pages are along the top, or in the list on a phone. <kbd>/</kbd> finds any page, building or person by name.'],
    ['eye','Maps','The eye, at the top right, opens the lenses: whose ground is whose, where water reaches, who eats, what could burn.'],
-   ['save','Saving, and going back','The game saves by itself in this browser. <strong>Menu, Download</strong> keeps a copy as a file. If your house or your town falls, you may go on wherever somebody is left to go on.'],
+   ['save','Saving, and going back','The game saves by itself in this browser. <strong>Settings, Download</strong> keeps a copy as a file. If your house or your town falls, you may go on wherever somebody is left to go on.'],
    WALK]]]};
-function howto(w,{started,course}={}){
- const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'',row=LESSON(started,w),civic=started&&!w.constitution;
+function howto(w,{started,course,pageTitle}={}){
+ const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'',row=LESSON(started,w,pageTitle),civic=started&&!w.constitution;
  return `${civic?'':`<h3>Learning the game</h3>${courseHTML(course?.guide,course?.now,course?.practised)}`}
- ${HOWTO[civic?'civic':'ruled'](harvest).map(([title,rows],i)=>`<details class="howto-part" ${i?'':'open'}><summary>${title}</summary><div class="howto-grid">${rows.map(row).join('')}</div></details>`).join('')}
- ${civic?'':`<h3>The signs</h3>${signsKey()}${started?`<h3>Everything explained</h3>${index(w).map(([title,refs])=>`<details class="howto-part"><summary>${title}</summary><div class="tags">${refs.map(ref=>link(ref,`<span>${e(entry(w,ref)?.title??ref)}</span>`)).join('')}</div></details>`).join('')}`:''}`}`;
+ ${HOWTO[civic?'civic':'ruled'](harvest).map(([title,rows],i)=>fold(title,`<div class="howto-grid">${rows.map(row).join('')}</div>`,'',!i)).join('')}
+ ${civic?'':fold('The signs',signsKey())+(started?`<h3>Everything explained</h3><div class="howto-index">${index(w).map(([title,refs])=>fold(title,`<div class="tags">${refs.map(ref=>link(ref,`<span>${e(entry(w,ref)?.title??ref)}</span>`)).join('')}</div>`)).join('')}</div>`:'')}`;
 }
-// The register lists at most this many entries, nearest the forum first: the whole map is thousands of parcels.
-const LAND_LIMIT=60;
-function land(w,c){
- const filter=c.landFilter||'built',db=getContent(w),forum=w.map.tiles.find(t=>t.building?.type==='forum')??w.map.tiles[w.map.tiles.length>>1],far=t=>Math.max(Math.abs(t.x-forum.x),Math.abs(t.y-forum.y));
- const all=w.map.tiles.filter(t=>filter==='all'||(filter==='public'?t.owner==='public'&&t.terrain!=='water'&&!t.building&&!t.road:filter==='private'?t.owner==='private':!!t.building)),near=all.toSorted((a,b)=>far(a)-far(b)||a.id-b.id);
- const groups=new Map();
- for(const t of near){
-  const name=t.building?db.buildings[t.building.type]?.name??t.building.type:t.road?'Street':GROUND[t.terrain]??t.terrain,at=whereabouts(w.map,t,forum),key=`${name}/${at}/${t.owner}`,g=groups.get(key);
-  if(g)g.count++;else groups.set(key,{t,name,at,count:1});
- }
- const shown=[...groups.values()].slice(0,LAND_LIMIT);
- return `<div class="land-bar"><label>Show <select id="land-filter">${[['built','Buildings'],['public','Vacant public land'],['private','Private land'],['all','All parcels']].map(([k,v])=>`<option value="${k}" ${filter===k?'selected':''}>${v}</option>`).join('')}</select></label><span>${n(all.length)} parcel${all.length===1?'':'s'}${groups.size>shown.length?', nearest the forum first':''}</span></div><div class="land-grid">${shown.map(({t,name,at,count})=>`<button data-tile="${t.id}">${ico(t.building?ALIAS[db.buildings[t.building.type]?.role]??db.buildings[t.building.type]?.role??'forum':t.road?'road':GROUND_ICON[t.terrain]??'landscape',26)}<span><strong>${e(name)}${count>1?` ×${count}`:''}</strong><small>${at}${filter==='all'||filter==='built'?` · ${e(t.owner)}`:''}</small></span></button>`).join('')}</div>`;
-}
-const GROUND={grass:'Open ground',field:'Cultivated land',forest:'Woodland',hill:'Hillside',water:'Water'},GROUND_ICON={field:'farm',forest:'forester',hill:'quarry',water:'water'};
 export function panelContent(w,name,context={}){
- switch(name){case'advisors':return advisorOverview(w);case'economy':return economy(w);case'people':return people(w);case'region':return region(w);case'council':return council(w);case'resources':return resources(w);case'chronicle':return chronicle(w,context);case'diagnostics':return diagnostics(w,context);case'credits':return creditsHTML();case'land':return land(w,context);case'howto':return howto(w,context);case'menu':return `<div class="button-row"><button data-action="close">Return to the settlement</button><button data-action="save">Save locally</button><button data-action="download-save">Download save</button><button data-panel="settings">Settings</button><button data-action="menu">Return to title</button></div>`;default:return '<p>Unknown panel.</p>';}
+ switch(name){case'advisors':return advisorOverview(w);case'economy':return economy(w);case'people':return people(w);case'region':return region(w);case'council':return council(w);case'resources':return resources(w);case'chronicle':return chronicle(w,context);case'diagnostics':return diagnostics(w,context);case'credits':return creditsHTML();case'howto':return howto(w,context);default:return '<p>Unknown panel.</p>';}
 }

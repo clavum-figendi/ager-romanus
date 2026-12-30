@@ -77,7 +77,7 @@ for(const format of ['rsave','rreplay','rworld','robject'])for(const operation o
 test('resolved conditional judgment focuses its ledger, not BODY',async t=>{
  const page=await fresh(t),w=createWorld(240);assert.equal(command(w,{type:'society.credit',lender:'g3',borrower:'g0',estate:0,amount:10000,interest:10}).ok,true);w.cohorts[0].wealth=0;advance(w,90);assert.ok(w.society.disputes.some(d=>d.status==='open'));await panel(page,'settings');await upload(page,'dispute.rsave',saveWorld(w));await page.waitForFunction(hash=>__AGER__.hash()===hash,stateHash(w));await panel(page,'people');await panel(page,'society');await page.locator('#modal-body details').evaluateAll(es=>es.forEach(e=>e.open=true));
  const form=page.locator('[data-society-command=resolveDispute]').first(),id=await form.locator('[name=dispute]').inputValue();await form.locator('button').focus();await page.keyboard.press('Enter');assert.notEqual((await page.evaluate(()=>__AGER__.snapshot())).society.disputes.find(d=>d.id===id).status,'open');
- assert.equal(await page.evaluate(()=>document.activeElement.tagName),'SUMMARY');assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Land, contracts & credit');await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.querySelector('#modal').contains(document.activeElement)),true);
+ assert.equal(await page.evaluate(()=>document.activeElement.dataset.ledger),'land');await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.querySelector('#modal').contains(document.activeElement)),true);
 });
 test('keyboard submit retains equivalent control, disclosure, scroll and modal Tab',async t=>{
  const page=await fresh(t);await panel(page,'people');await panel(page,'society');
@@ -94,7 +94,7 @@ test('keyboard submit retains equivalent control, disclosure, scroll and modal T
 test('lease field states days, bounds whole months, and expiry honours days',async t=>{
  const page=await fresh(t);await panel(page,'people');await panel(page,'society');await page.locator('#modal-body details').evaluateAll(es=>es.forEach(e=>e.open=true));
  const form=page.locator('[data-society-command=lease]'),days=form.locator('[name=days]');
- assert.match(await days.locator('..').innerText(),/Duration \(days; 30 per month\)/);
+ assert.match(await days.locator('..').innerText(),/For how many days/);
  assert.equal(await days.getAttribute('min'),'30');assert.equal(await days.getAttribute('max'),'3600');assert.equal(await days.getAttribute('step'),'30');
  for(const invalid of ['1','31','3630']){await days.fill(invalid);assert.equal(await days.evaluate(el=>el.checkValidity()),false);}
  for(const valid of ['30','360','3600']){await days.fill(valid);assert.equal(await days.evaluate(el=>el.checkValidity()),true);}

@@ -23,8 +23,7 @@ try {
   assert.ok(start.place.length > 5 && start.height < .2 && !start.raised);
   assert.equal(await page.locator('#walk-bar').isVisible(), true);
   assert.equal(await page.locator('.rail').isVisible(), false);
-  assert.match(await page.locator('#walk-sky').textContent(), /Facing \w+/);
-  assert.match(await page.locator('#walk-sky').textContent(), /Luna /);
+  assert.match(await page.locator('#walk-sky').textContent(), /Facing \w+ · Hora \w+/);
   assert.equal(await page.evaluate(() => document.querySelector('.scales [data-action="walk"]').getAttribute('aria-pressed')), 'true');
 
   // Keys walk and turn; the registers' shortcuts are asleep.

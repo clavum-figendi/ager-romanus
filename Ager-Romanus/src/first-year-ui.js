@@ -59,5 +59,5 @@ export function settlersHTML(w) {
   const list = settlerConditions(w), open = list.filter(c => !c.met).length;
   return `<section class="settlers"><h3>What brings settlers</h3><p>Families come in one party a season, on the quarter day, and only if all five of these hold. The next is in ${days(daysToSettlers(w))}: <strong>${open ? `${open} of 5 still missing` : 'all five hold'}</strong>.</p>
    <ul>${list.map(c => `<li class="${c.met ? 'met' : 'open'}">${ico(c.met ? 'check' : c.icon, 22)}<div><strong>${e(c.title)}</strong><span>${e(c.now)}</span>${c.met ? '' : `<small>${e(c.help)}</small>`}</div></li>`).join('')}</ul>
-   <p>${w.constitution ? 'What is said of the town decides how many come: to a place of bad name almost nobody.' : 'Goodwill decides how many come: the better the three groups speak of you, the larger the party.'} You cannot place houses. ${e(list[0].help)}</p></section>`;
+   <p>${w.constitution ? 'What is said of the town decides how many come: to a place of bad name almost nobody.' : 'Goodwill decides how many come: the better the three groups speak of you, the larger the party.'} You cannot place houses.${list[0].met ? ` ${e(list[0].help)}` : ''}</p></section>`;
 }

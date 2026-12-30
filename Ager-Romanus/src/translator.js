@@ -5,11 +5,14 @@ import { ROMAN_DAY } from './civil-calendar.js';
 import { LATIN_NAMES, latinize } from './latin-names.js';
 import { bare as unbracketed } from './citations.js';
 import { LEADS, inside, joined } from './inflection.js';
+import { isGiven } from './onomastics.js';
 
 const slot = new RegExp(`(?:(?<!\\p{L})(${LEADS}) )?\\{(\\d+)\\}(\\.(?!\\.))?`, 'giu');
-/** Where a sentence, a label or a quotation begins inside a message. */
-const HEAD = /(?:[.!?:·—]\s|[«“„(]\s?|\n)$/u;
+/** Where a sentence begins inside a message, and where a name may keep the capital that it has by itself: “Lost: The upper streets”. */
+const OPENS = /(?:^|[.!?·—]\s|[«“„]\s?|\n)$/u, KEEPS = /(?:^|[.!?:·—]\s|[«“„(]\s?|\n)$/u;
 const QUOTES = { fr: '«\u00a0…\u00a0»', es: '«…»', it: '«…»', de: '„…“', la: '«…»', el: '«…»' };
+/** French has a space before it, and what looks like one is a question mark in Greek. */
+const SEMICOLON = { fr: '\u00a0; ', el: '· ' };
 const word = /[a-zA-Z]+/g;
 /** Where one sentence ends and the next begins; before a figure only after a word that is no abbreviation. */
 const FIGURE_NEXT = '(?<=\\p{Ll}{2}[.!?])(?<!\\b(?:vol|fig|chap|cap|sect|no|pp|ca|cf|ch|nr|bk|ff|ed|col)\\.) (?=\\d)';
@@ -31,7 +34,8 @@ const DATES = new RegExp(`(${ROMAN_DAY})(\\s\\d+\\sAUC)?(?:\\s\\(([^()]+)\\))?`,
 // “The council” opens a sentence and “the council” stands inside one. German nouns keep their capital, articles do not.
 const turned = s => (/^\p{Lu}/u.test(s) ? s[0].toLowerCase() : s[0].toUpperCase()) + s.slice(1);
 const GERMAN_SMALL = /^(?:Der|Die|Das|Den|Dem|Des|Eine?|Eine[mnrs]|Kein|Keine) /;
-const cased = (text, like, code) => /^\p{Lu}/u.test(like) ? text[0].toUpperCase() + text.slice(1) : code === 'de' && !GERMAN_SMALL.test(text) ? text : text[0].toLowerCase() + text.slice(1);
+const capital = s => s[0].toUpperCase() + s.slice(1);
+const cased = (text, like, code) => /^\p{Lu}/u.test(like) ? capital(text) : code === 'de' && !GERMAN_SMALL.test(text) ? text : text[0].toLowerCase() + text.slice(1);
 
 /** The fields of a label, such as “Hire guards · 40 coins”, by themselves. */
 function fieldsOf(messages) {
@@ -72,7 +76,7 @@ function indexTemplates(messages) {
     if (!index.has(anchor)) index.set(anchor, []);
     // Which texts a figure and its unit can stand for: never “Wood” for “{0}d”.
     const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|fields|months|lots(?: \p{Ll}[\p{Ll}-]* of the forum)?|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/u.test(source)) && /^[+±−-]?[\d.,]+ /;
-    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length, light: isLight(parts), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
+    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length, light: isLight(parts), goesOn: !parts.at(-1) && !/\{\d+\}$/.test(target), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
   }
   return index;
 }
@@ -117,16 +121,18 @@ export function translator(code, dictionary, useLatin = false) {
   function bare(s) { const thing = s.replace(/^(?:the|an?) /i, ''), name = known(thing) ?? (NAME.test(thing) ? thing : undefined); return name === undefined || /^[a-z]/.test(s) ? name : name[0].toUpperCase() + name.slice(1); }
   /** “the terraces in the river farms”: a thing and its place, each known here. */
   function placed(s) { const m = /^(the .+) in (the .+)$/.exec(s); return m !== null && known(m[1]) !== undefined && known(m[2]) !== undefined; }
+  /** Whatever follows in a row, without the capital that its article has by itself: “Die oberen Straßen, das Lagunenufer”. */
+  function next(s, inner) { const said = inner(s); return said === s ? said : inside(code, said); }
   /** “The traders, the veterans and the freed people”, “the duovir or Marcus Allius”: things that each have a name here, or need none; with `figures`, sums of them too. */
   function list(s, inner, figures) {
     // “Streets and bridges, wells and cisterns”: at the commas first, since a thing may have an “and” in its name.
     for (const cut of [/(, (?:and |or )?)/, /(, (?:and |or )?| and | or )/]) {
       const parts = s.split(cut); if (parts.length < 3 || parts.length > 19) continue;
       if (parts.every((x, i) => i % 2 || NAME.test(x) || known(x) !== undefined || placed(x) || figures && counted(x) !== undefined || titled(x, inner) !== undefined))
-        return parts.map((x, i) => i % 2 ? x.replace(/and|or/, word => lookup(word) ?? word) : inner(x)).join('');
+        return parts.map((x, i) => i % 2 ? x.replace(/and|or/, word => lookup(word) ?? word) : i ? next(x, inner) : inner(x)).join('');
     }
     // “Seed on loan and streets and bridges”: two things, and one of them has an “and” of its own.
-    for (const { 0: and, index } of s.matchAll(/ (?:and|or) /g)) { const two = [s.slice(0, index), s.slice(index + and.length)]; if (two.every(x => known(x) !== undefined)) return two.map(inner).join(and.replace(/and|or/, word => lookup(word) ?? word)); }
+    for (const { 0: and, index } of s.matchAll(/ (?:and|or) /g)) { const two = [s.slice(0, index), s.slice(index + and.length)]; if (two.every(x => known(x) !== undefined)) return inner(two[0]) + and.replace(/and|or/, word => lookup(word) ?? word) + next(two[1], inner); }
     return undefined;
   }
   /** “480 grain”, “72% of what they need”, “common households +2”: a figure before or after a thing that has a name here. */
@@ -137,16 +143,18 @@ export function translator(code, dictionary, useLatin = false) {
   /** “the praetor Lucius Canuleius”: an office that has a name here, and whoever holds it. “Statius of Telamon”: a man and his town, and no “Lake of Biel”. */
   function titled(s, inner) {
     const native = /^(\p{Lu}[\p{L}’'-]+) of (\p{Lu}.+)$/u.exec(s);
-    if (native && NAME.test(native[2]) && known(native[1]) === undefined) return interpolate(lookup('{0} of the town {1}') ?? '{0} of {1}', native.slice(1), inner);
+    if (native && (NAME.test(native[2]) || lookup(native[2])) && (isGiven(native[1]) || known(native[1]) === undefined)) return interpolate(lookup('{0} of the town {1}') ?? '{0} of {1}', native.slice(1), x => isGiven(x) ? x : inner(x));
     if (!/^(?:the|a|an) /i.test(s)) return undefined;
     for (const { index } of s.matchAll(/ (?=\p{Lu})/gu)) if (NAME.test(s.slice(index + 1)) && known(s.slice(0, index)) !== undefined) return `${inner(s.slice(0, index))} ${s.slice(index + 1)}`;
     return undefined;
   }
 
-  function interpolate(pattern, values, inner) {
+  /** `parts`: the English around the arguments. “The council” at the head of a sentence there may stand inside the other one, and has its capital only where it opens. */
+  function interpolate(pattern, values, inner, parts = []) {
     const said = pattern.replace(slot, (_, lead, i, stop, at) => {
-      let value = inner(values[i]);
-      if (value !== values[i] && (lead || at && !HEAD.test(pattern.slice(0, at)))) value = inside(code, value);
+      const before = pattern.slice(0, at), headed = values[i].startsWith('The ') && /(?:^|[.!?] )$/.test(parts[i] ?? '…');
+      let value = inner(headed ? turned(values[i]) : values[i]);
+      if (headed && !lead && OPENS.test(before)) value = capital(value); else if (value !== values[i] && (lead || !KEEPS.test(before))) value = inside(code, value);
       if (lead && value) value = joined(code, lead, value, values[i]); else if (lead) value = `${lead} `;
       // An era abbreviation can already supply the sentence's full stop.
       return stop && !value.endsWith('.') ? value + stop : value;
@@ -163,6 +171,10 @@ export function translator(code, dictionary, useLatin = false) {
       const args = argumentsOf(s, entry.parts, messages);
       // “{0} days” counts something, and so does “{0} of {1}” inside a longer message.
       if (args && (entry.numeric && args.length === 1 && !FIGURE.test(args[0]) || entry.ratio > 0 && !/\d/.test(args[entry.ratio - 1]))) continue;
+      // “{0} wants to open {1}” is a title, and the answer after its colon stands outside a sentence that goes on after the tavern: “… möchte eine Schenke eröffnen: Ja”.
+      if (args && entry.goesOn && /: [A-Z“]/.test(args.at(-1))) continue;
+      // “common households {0}” is one entry of a list, and its figure ends at the comma: “−2, the landed council −2, war”.
+      if (args && !entry.parts.at(-1) && /^[±+−-]\d+, /.test(args.at(-1))) continue;
       // A general prefix such as “Ask {0}” must not consume the first sentence of a longer note. At a sentence boundary
       // the capital letter may be inside the next argument, as in a farm report ending in "in its barn. {3}".
       if (args && (!long || entry.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) || args.some(arg => sentenceEnd.test(arg)))) found.push({ entry, args });
@@ -208,17 +220,18 @@ export function translator(code, dictionary, useLatin = false) {
     if (s.includes('\n')) return s.split('\n').map(line => phrase(line, depth + 1)).join('\n');
     // The dot separates independent fields of a ledger, date or tooltip.
     if (s.includes(' · ')) return s.split(' · ').map(part => whole(part, depth + 1)).join(' · ');
-    if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+\.\d+$/.test(s))
-      return number.format(Number(s.replaceAll(',', '')));
+    const figure = /^([±+−-]?)(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+)(\.?)$/.exec(s);
+    if (figure) return figure[1] + number.format(Number(figure[2].replaceAll(',', ''))) + figure[3];
     // “2,981 → 2,927” has no words, and its figures are written as the language writes them.
     if (!/[a-zA-Z]/.test(s)) return s.includes(' → ') ? s.split(' → ').map(x => phrase(x, depth + 1)).join(' → ') : s;
+    // “The hill farms (they listen to Menon)”: a group, and whoever speaks for it.
+    const led = s.match(/^([^()]+) (\(they listen to [^()]+\))$/);
+    if (led) return inner(led[1]) + ' ' + inner(led[2]);
     // In a full date, the day and month form one phrase. The year takes
     // the era suffix. Let each use the same forms as the calendar.
     const date = s.match(/^(\d{1,2} [A-Z][a-z]+) (\d+(?: (?:BCE|CE))?)$/);
     if (date && lookup('{0} ' + date[1].split(' ')[1]))
       return inner(date[1]) + (code === 'es' ? ' de ' : ' ') + inner(date[2]);
-    // “630 coins, by Non. Iun.”: a day and nobody’s work.
-    const until = /^(.+), by (\uE000\d+zz.*)$/.exec(s); if (until) return interpolate(lookup('{0}, by the day {1}') ?? '{0}, by {1}', until.slice(1), inner);
     // “Envoys to ask for colonists, 199 BCE”: a title that is known, and its year.
     const event = /^(.+), (\d+ (?:BCE|CE))$/.exec(s);
     if (event && known(event[1]) !== undefined) return `${inner(event[1])}, ${inner(event[2])}`;
@@ -246,9 +259,9 @@ export function translator(code, dictionary, useLatin = false) {
     // A stop at the end that the last slot took with it goes back there, where the language says something else after that slot.
     const fill = ({ entry: { parts, target }, args }) => {
       const stop = parts.at(-1) === '' && !target.endsWith(`{${args.length - 1}}`) && /[^.][.!?]$/.test(args.at(-1)) ? s.at(-1) : '';
-      const said = stop ? stopped(interpolate(target, args.with(-1, args.at(-1).slice(0, -1)), inner), stop) : interpolate(target, args, inner);
+      const said = stop ? stopped(interpolate(target, args.with(-1, args.at(-1).slice(0, -1)), inner, parts), stop) : interpolate(target, args, inner, parts);
       // The capital of the English sentence goes to the slot that its translation begins with: “It is done by {0}”, “Le questeur s’en charge”. A name at its head says nothing about it.
-      return target.startsWith('{') && (parts[0] ? /^[“(]?\p{Lu}/u.test(parts[0]) : /^\p{Lu}/u.test(args[0]) && !NAME.test(args[0])) ? said[0].toUpperCase() + said.slice(1) : said;
+      return target.startsWith('{') && (parts[0] ? /^[“(]?\p{Lu}/u.test(parts[0]) : /^\p{Lu}/u.test(args[0]) && !NAME.test(args[0])) ? capital(said) : said;
     };
     // Inspect only templates indexed by a word present in this message, the most specific first: “Enter {0} with
     // everything open” before “Enter {0}”. The first whose arguments can all be said here is the one.
@@ -260,8 +273,13 @@ export function translator(code, dictionary, useLatin = false) {
     // A report of many sentences is told sentence by sentence: a template that ends in a slot would swallow the rest of it.
     const sentences = s.split(between), direct = sentences.length > 6 ? undefined : first(found, fill, false) ?? first(other, either, false); if (direct !== undefined) return direct;
     if (s.includes(' → ')) return s.split(' → ').map(x => whole(x, depth + 1)).join(' → ');
-    const times = s.match(/^(.+)( ×[\d,]+)$/); if (times) return inner(times[1]) + times[2];
+    const times = s.match(/^(.+)( × ?[\d,]+)$/); if (times) return inner(times[1]) + times[2];
     if (sentences.length > 1) { const said = sure(() => together(sentences).map(inner).join(' ')); if (said !== undefined) return said; }
+    // “men under arms, 40; towers and barracks, 12”: fields that can each be said, before “{0} under {1}” joins what does not belong together.
+    const cells = s.split('; '); if (cells.length > 1 && !s.includes('· ') && cells.every(x => /\p{L}{3}/u.test(x))) { const said = sure(() => cells.map(inner).join(SEMICOLON[code] ?? '; ')); if (said !== undefined) return said; }
+    const tally = /^(.+), ([±+−-]?\d[\d,.]*%?)$/.exec(s); if (tally && known(tally[1]) !== undefined) return `${inner(tally[1])}, ${inner(tally[2])}`;
+    // “630 coins, by Non. Iun.”: a day and nobody’s work.
+    const until = /^(.+), by (\uE000\d+zz.*)$/.exec(s); if (until) return interpolate(lookup('{0}, by the day {1}') ?? '{0}, by {1}', until.slice(1), inner);
     // A message that says little itself gives way to a list of known things and to an office with its holder.
     const several = list(s, inner, true) ?? titled(s, inner) ?? (pair && sure(both));
     if (several) return several;
@@ -286,12 +304,10 @@ export function translator(code, dictionary, useLatin = false) {
     // Election tallies use a final conjunction between names or voting groups.
     const last = s.lastIndexOf(' and ');
     if (last > 0 && (s.includes('(they listen to ') || NAMES.test(s))) {
-      return inner(s.slice(0, last)) + ' ' + (lookup('and') || 'and') + ' ' + inner(s.slice(last + 5));
+      return inner(s.slice(0, last)) + ' ' + (lookup('and') || 'and') + ' ' + next(s.slice(last + 5), inner);
     }
     if (s.includes(' (they listen to ') && s.includes('), '))
-      return s.split(/(?<=\)), /).map(inner).join(', ');
-    const attribution = s.match(/^(.+?) (\(they listen to .+\))$/);
-    if (attribution && !attribution[1].includes(' (they listen to ') && !attribution[2].includes('),')) return inner(attribution[1]) + ' ' + inner(attribution[2]);
+      return s.split(/(?<=\)), /).map((x, i) => i ? next(x, inner) : inner(x)).join(', ');
     const aside = s.match(/^(.+?) (\([\d/]+\))$/);
     if (aside) return inner(aside[1]) + ' ' + aside[2];
     // Break ledger fields before an initial number can swallow the unit of
@@ -299,15 +315,18 @@ export function translator(code, dictionary, useLatin = false) {
     const fields = s.split(/([:;] +|\n+| +[–—|/] +)/);
     if (fields.length > 1) return fields.map((x, i) => {
       if (!(i % 2)) return inner(x);
-      return code === 'fr' && /^[:;]/.test(x) ? '\u00a0' + x : x;
+      return x[0] === ';' && SEMICOLON[code] || (code === 'fr' && x[0] === ':' ? '\u00a0' + x : x);
     }).join('');
+    // “0 of 180 coins, 1,110 of 1,110 grain, until Kal. Mai.”: fields with commas between them, each of which can be said.
+    const items = s.split(', '), row = () => items.map((x, i) => i ? next(x, inner) : inner(x)).join(', ');
+    if (items.length > 1 && items.every(x => /\p{L}/u.test(x))) { const said = sure(row); if (said !== undefined) return said; }
     const count = s.match(/^([±+−-]?[\d,.]+%?) (?![A-Z][a-z]+ \d)(.+)$/);
     if (count) return inner(count[1]) + ' ' + inner(count[2]);
     const sum = s.match(/^(.+) ([±+−-]?\d[\d,.]*%?)$/);
     if (sum && known(sum[1]) !== undefined) return inner(sum[1]) + ' ' + inner(sum[2]);
     const edge = s.match(/^([\s,.:;!?()“”•✓✕→+−]*)(.*?)([\s,.:;!?()“”]+)$/);
     if (edge) return edge[1] + inner(edge[2]) + edge[3];
-    if (s.includes(', ')) return s.split(', ').map(inner).join(', ');
+    if (items.length > 1) return row();
     if (ENGLISH.test(s)) lost++;
     return useLatin ? latinize(s) : s;
   }

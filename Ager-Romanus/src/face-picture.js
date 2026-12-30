@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createFigures } from './interior-figures.js';
 import { faceMap, sheetMap } from './portrait-mesh.js';
 import { STREET_MEDIA } from './street-media.js';
-import { guiseOf } from './guise.js';
+import { guise, guiseOf } from './guise.js';
 import { personOf } from './polity/state.js';
 import { ageOf } from './polity/people.js';
 
@@ -76,11 +76,20 @@ async function work() {
   } catch { queue.length = 0; } finally { drawing = false; }
 }
 function show(el, url) { el.style.backgroundImage = `url(${url})`; el.classList.add('drawn'); }
-const want = (el, key, draw) => { if (kept.has(key)) show(el, kept.get(key)); else queue.push({ el, key, draw }); };
-/** Fills every place for a likeness under an element. */
+/** A likeness is drawn when its place comes into view, so that a long list costs no more than what is looked at. */
+const due = new WeakMap(); let sight = null;
+function want(el, key, draw) {
+  if (kept.has(key)) return show(el, kept.get(key));
+  sight ??= new IntersectionObserver(places => { for (const { target, isIntersecting } of places) if (isIntersecting) { sight.unobserve(target); queue.push(due.get(target)); } if (queue.length) work(); }, { rootMargin: '60px' });
+  due.set(el, { el, key, draw }); sight.observe(el);
+}
+/** Fills every place for a likeness under an element. Friends at Rome, `rome-0` and on, stand in no register of the town: they are senators, in the toga. */
 export function paintFaces(root, w) {
-  for (const el of root.querySelectorAll('[data-portrait]:not(.drawn)')) { const p = personOf(w, el.dataset.portrait); if (p) want(el, keyOf(w, p), () => likeness(w.seed, w, guiseOf(w, p))); }
-  if (queue.length) work();
+  for (const el of root.querySelectorAll('[data-portrait]:not(.drawn)')) {
+    const id = el.dataset.portrait, p = personOf(w, id);
+    if (p) want(el, keyOf(w, p), () => likeness(w.seed, w, guiseOf(w, p)));
+    else if (id.startsWith('rome-')) paintStranger(el, guise({ id, sex: 'm', age: 46 + 7 * id.slice(5), high: true }), w.seed, w);
+  }
 }
 /** The likeness of somebody who is in nobody's register. */
-export function paintStranger(el, looks, seed, world = null) { want(el, `${seed}/${looks.id}`, () => likeness(seed, world, looks)); if (queue.length) work(); }
+export const paintStranger = (el, looks, seed, world = null) => want(el, `${seed}/${looks.id}`, () => likeness(seed, world, looks));

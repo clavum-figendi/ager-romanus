@@ -166,3 +166,11 @@ export function treeFor(look, draw, extra) {
   for (const [kind,weight] of weights) { left -= weight; if (left < 0) return kind; }
   return 'oak';
 }
+/**
+ * The culture of a people on the border, by its name or its look and not by the town it lives beside: whose face its envoys have. The Carni were Gauls to
+ * the Romans (“de Galleis Karneis”, the triumph of 115), and Ebusus was a Punic city. Empty for whoever has no face of his own and is shown as the stranger with a letter.
+ */
+const BY_NAME = [
+  ['ligurian', /Ligurian/], ['sardinian', /^(?:Balari|Sardi)$/], ['corsican', /^(?:Corsi|Old Alerians|Syrbi|Macrini)$/], ['', /Illyrians|Istri|Iapydes|Raeti/],
+  ['hellenic', /Greek|Sicyon|Sinopeis|Paphlagon|Heniochi|Corcyraean|Chaonian|Thesprotian|Bosporan/]], BY_LOOK = { gaul: 'gallic', iberian: 'iberian', libyan: 'punic' };
+export const cultureOf = ({ name, look }) => BY_NAME.find(([, names]) => names.test(name))?.[0] ?? BY_LOOK[look] ?? 'italic';

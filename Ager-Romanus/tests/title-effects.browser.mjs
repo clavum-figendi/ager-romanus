@@ -46,24 +46,25 @@ try {
  ]));
  assert.ok(levels.length===4&&levels.every(([,value,label])=>value===label),'sliders match their labels: '+JSON.stringify(levels));
  const baseline=await page.evaluate(()=>({...peaks}));assert.ok(baseline.fx<1&&baseline.out<1);
- const listen=bus=>page.locator(`[data-listen="${bus}"]`);
- assert.equal(await listen('effects').count(),1,'hand preview in the mixer');
+ // Whoever lets go of a slider hears a sound at the new volume.
+ const slider=bus=>page.locator(`[data-audio-mix="${bus}"]`),set=(bus,value)=>slider(bus).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},value);
  const handStarts=await page.evaluate(()=>starts);
- await listen('effects').click();await page.waitForFunction(n=>starts>n,handStarts);
+ await set('effects',.37);await page.waitForFunction(n=>starts>n,handStarts);
  await page.setViewportSize({width:320,height:680});
- await listen('ambience').scrollIntoViewIfNeeded();
- const size=await listen('ambience').boundingBox();assert.ok(size.x>=0&&size.x+size.width<=320&&size.height>=44,JSON.stringify(size));
+ await slider('ambience').scrollIntoViewIfNeeded();
+ const size=await page.locator('label',{has:slider('ambience')}).boundingBox();assert.ok(size.x>=0&&size.x+size.width<=320&&size.height>=44,JSON.stringify(size));
  assert.ok(await page.locator('.mix-section').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'phone mixer fits');
- await page.evaluate(()=>{peaks.fx=0;});await listen('ambience').tap();
+ await page.evaluate(()=>{peaks.fx=0;});await set('ambience',.6);
  await page.waitForFunction(()=>peaks.fx>.00001);
  if(process.env.AR_SHOTS)await page.screenshot({path:resolve(process.env.AR_SHOTS,'phone-mixer.png')});
  await page.setViewportSize({width:1280,height:840});
  await close();await fx.click();assert.equal(await fx.getAttribute('aria-pressed'),'false');
  assert.equal((await prefs()).audioMix.effects,.37);
+ await page.waitForTimeout(6000); // Chrome writes what a page of a file keeps a moment later, on a busy machine a long one
  await page.reload();await playing();
  assert.equal(await fx.getAttribute('aria-pressed'),'false');
  await settings.click();assert.equal(await page.locator('#menu-effects-setting').isChecked(),false);
- assert.ok(await listen('effects').isDisabled());assert.ok(await listen('ambience').isDisabled());
+ await set('effects',.37);await set('ambience',.6);await page.waitForTimeout(400);
  await close();await page.locator('#modal').waitFor({state:'hidden'});
  assert.equal(await page.evaluate(()=>starts),0,'no menu samples after reload');
  assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);

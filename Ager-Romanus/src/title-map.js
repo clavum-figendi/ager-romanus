@@ -59,7 +59,7 @@ export const PLACES = [
   ...Object.entries(TOWNS).filter(([, t]) => t.title).map(([id, t]) => ({ id: t.place, name: t.town, scenarios: [id], ...t.title })),
 ];
 // Where each town's name stands beside its pin on this map, and a small shift (in drawing units) where two pins would touch.
-const SETTING = { cosa: ['above', [-1, -1]], ostia: ['left', [-1, 2]], fregellae: ['right', [3, 1]], 'alba-fucens': ['right', [2, -4]], agyrium: ['below'], paestum: ['below left', [1, .6]], puteoli: ['left', [-2, 1]], placentia: ['right', [3.5, 1]], brundisium: ['right'], aquileia: ['right'], tarraco: ['left'], carteia: ['below'], narbo: ['left'], corinth: ['below'], carthage: ['above'], palma: ['below'], sinope: ['above'], lugdunum: ['left'], luna: ['right', [0, -3]], copia: ['below right', [4, -.5]], turris: ['below', [0, 2]], buthrotum: ['right'], aleria: ['left', [-1, -4]], equestris: ['below right', [-4, 2]], muranum: ['below left', [-2.6, 3.6]] };
+const SETTING = { cosa: ['above', [-1, -1]], ostia: ['left', [-1, 2]], fregellae: ['right', [3, 1]], 'alba-fucens': ['right', [2, -4]], agyrium: ['right'], paestum: ['left', [1, 2.2]], puteoli: ['left', [-2, .2]], placentia: ['right', [3.5, 1]], brundisium: ['right'], aquileia: ['right'], tarraco: ['left'], carteia: ['below'], narbo: ['left'], corinth: ['below'], carthage: ['above'], palma: ['below'], sinope: ['above'], lugdunum: ['left'], luna: ['right', [0, -3]], copia: ['below right', [4, -.5]], turris: ['below', [0, 2]], buthrotum: ['right'], aleria: ['left', [-1, -4]], equestris: ['below right', [-4, 2]], muranum: ['left', [-2.6, 3.6]] };
 
 export const PITCH = {
   colony: 'Govern the mouth of the Tiber. Feed the colony, build its streets and win another year in office.',

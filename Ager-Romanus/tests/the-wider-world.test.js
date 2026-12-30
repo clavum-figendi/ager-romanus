@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { startCampaign, scenarios } from './helpers/free-town.mjs';
+import { startCampaign as startGoverned } from '../tools/start-campaign.mjs';
 import { advance, command, stateHash, validateWorld, playReplay, exportReplay } from '../src/sim.js';
 import { getBuildings } from '../src/content.js';
 import { armiesOf, miles, named, ARMIES } from '../src/wars.js';
@@ -151,4 +152,13 @@ test('the world shows at the gate: dealers, a camp, a column, watchers and smoke
   for (let d = 5; d < 900 && !(seen.has('pedlars') && seen.has('captain') && seen.has('drover')); d++) { w.day = d; w.peers.towns[0].hunger = d % 2; for (const [scene, place] of [['pedlars', 'market'], ['captain', 'quay'], ['drover', 'gate']]) if (!seen.has(scene) && callers(w).some(c => c.place === place)) look(w, scene); }
   w.day = 40; w.peers.refugees = { from: 1, heads: 44, until: 90, fed: true }; look(w, 'refuge'); w.day = 42; Object.assign(w.peers.towns[2], { mood: 'siege', until: 90, foe: 'Hannibal’s army' }); look(w, 'horizon'); w.day = 43; raid(w, 20); look(w, 'watchers');
   const c = startCampaign('placentia-218'); c.day = 271; c.events = []; look(c, 'column'); const p = startCampaign('placentia-218'); assert.equal(armiesNear(p, 1).length, 0); p.day = 270; assert.equal(armiesNear(p, 1)[0].label, 'Hannibal’s army'); assert.equal(seen.size, 7);
+});
+test('each town round about has one card, with its state, its mood, what is reported of it and what may be done', () => {
+  for (const id of ['cosa-218', 'colony']) {
+    const w = startCampaign(id), html = neighboursPanel(w), cards = html.match(/<article[\s\S]*?<\/article>/g);
+    assert.equal(cards.length, w.neighbors.length);
+    cards.forEach((card, i) => { assert.ok(card.includes(`<b>${w.neighbors[i].name}</b>`)); assert.equal(card.split('data-diplomacy').length - 1, 3); assert.match(card, /% sure/); assert.equal(/class="peer-gauges"/.test(card), w.neighbors[i].name !== 'Roma'); });
+  }
+  // Under a constitution what is not yours to give is said once, beneath the cards, with whom to ask.
+  const w = startGoverned('cosa-218', { era: 1 }), html = neighboursPanel(w); assert.doesNotMatch(html, /data-diplomacy="road"/); assert.equal(html.split('class="pl-others"').length - 1, 1); assert.match(html, /ask-instead/);
 });

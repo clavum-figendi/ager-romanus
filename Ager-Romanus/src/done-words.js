@@ -25,7 +25,7 @@ const WORDS = {
   furrow: (c, w) => `${estateName(w, c.estate)}: the work is set.`,
   field: (c, w) => `${estateName(w, c.estate)}: the work is set.`,
   retainer: () => 'The carrier is kept for thirty days.',
-  'construction.set': (c, w) => `${buildingAt(w, c.tile)}: priority ${c.priority}, ${c.crew ? `a crew of up to ${c.crew}` : 'no limit to the crew'}.`,
+  'construction.set': (c, w) => `${buildingAt(w, c.tile)}: priority ${c.priority}, ${c.crew ? `a crew of up to ${c.crew}` : 'and nobody works on it'}.`,
   'construction.cancel': () => 'The project is given up.',
   'fire.fight': () => 'Men with buckets are on the way.',
   'civic.watch': c => `The watch has its order: ${c.formation}.`,
@@ -37,6 +37,12 @@ const WORDS = {
   'settlement.transhumance': c => c.enabled ? 'The sheep go up to the summer pastures.' : 'The sheep stay on the home pasture.',
   'settlement.mules': c => `${tally(c.count, 'mules')} bought.`,
   'settlement.drain': () => 'The draining of the marsh has begun.',
+  'society.landSale': (c, w) => `${estateName(w, c.estate)} belongs to your family.`,
+  'society.lease': (c, w) => `${estateName(w, c.estate)} is let to a tenant.`,
+  'logistics.crop': (c, w) => `${estateName(w, c.estate)}: the new crop goes into the ground.`,
+  'logistics.purchaseProduct': (c, w) => `Bought. Carts bring it from ${estateName(w, c.estate)}.`,
+  'logistics.haul': () => 'The carts are on their way.',
+  'logistics.extract': (c, w) => `${buildingAt(w, c.tile)}: ${tally(c.workers, 'workers')} from today.`,
 };
 /** One short sentence for an accepted order; `label` is what stood on the button, for an order without words of its own. */
 export function doneWords(w, c, label = '') {

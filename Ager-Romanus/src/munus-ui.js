@@ -5,6 +5,7 @@ import * as D from './pastimes/duel.js';
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
 import { StageSound } from './stage/stage-sound.js';
 import { showPlan, chips, pause, pick } from './table-ui.js';
+import { reword, sceneTool } from './stage-plan.js';
 import { LEVELS } from './boards/lore.js';
 import { anyField } from './stage/landscape.js';
 import { tally } from './number-words.js';
@@ -33,7 +34,7 @@ export async function playMunus({ pairs, own = -1, place, seed = 240, settings =
   const side = i => `<div class="duel-side" data-man="${i}"><b></b><small></small><label>Strength<i class="gauge health"><b></b></i></label><label>Breath<i class="gauge breath"><b></b></i></label></div>`;
   ui.innerHTML = `<div class="duel-top">${side(0)}<div class="duel-crowd"><small>The crowd</small><i class="gauge favour" role="img" aria-label="Whose side the crowd is on"><b></b></i><span class="duel-bout"></span></div>${side(1)}</div><p class="race-shout" role="status"></p>
    ${mine ? `<div class="race-pad"><button class="pad turn-left" aria-label="Give ground">${ico('chevron', 34)}</button><button class="pad turn-right" aria-label="Close in">${ico('chevron', 34)}</button></div><div class="race-pad east"><button class="pad shove" aria-label="Shove with the shield"><small>Shove</small></button><button class="pad ward" aria-label="Raise the shield"><small>Shield</small></button><button class="pad whip" aria-label="Strike; hold for a heavy blow"><small>Strike</small></button></div><p class="duel-tip"></p>` : ''}
-   <div class="race-tools">${mine ? '' : '<button data-do="pace" aria-pressed="false">Faster</button>'}<button data-do="pause">Pause</button></div><div class="stage-card" hidden></div>`;
+   <div class="race-tools">${mine ? '' : sceneTool('pace', 'forward', 'Faster', 'aria-pressed="false"')}${sceneTool('pause', 'pause', 'Pause')}</div><div class="stage-card" hidden></div>`;
   const $ = s => ui.querySelector(s), card = $('.stage-card'), shout = $('.race-shout'); let duel = null, bout = 0, rest = 0, quiet = 0, paused = false, busy = true, pace = 1, finish, gone = false, choose = null, tip = 0, read = 0; const ended = new Promise(done => { finish = done; }), tale = [];
   const say = (text, seconds = 2) => { shout.textContent = text; shout.classList.remove('on'); void shout.offsetWidth; shout.classList.add('on'); quiet = seconds; }, wait = async ms => { await pause(reduced ? Math.min(ms, 250) : ms); while (paused && !gone) await pause(120); return !gone; };
   const show = html => { card.hidden = !html; if (html) { card.innerHTML = html; card.querySelector('.cta')?.focus({ preventScroll: true }); } else layer.root.focus({ preventScroll: true }); }, ask = html => new Promise(done => { choose = v => { choose = null; show(''); done(v); }; show(html); });
@@ -44,7 +45,7 @@ export async function playMunus({ pairs, own = -1, place, seed = 240, settings =
     layer.listen(canvas, 'pointerdown', ev => { if (ev.pointerType !== 'mouse') return; canvas.setPointerCapture(ev.pointerId); held.add(ev.button === 2 ? 'down' : 'up'); }); layer.listen(canvas, 'pointerup', () => { held.delete('up'); held.delete('down'); }); layer.listen(canvas, 'contextmenu', ev => ev.preventDefault());
   }
   layer.onKey('escape', () => hold()); layer.listen(document, 'visibilitychange', () => { if (document.hidden) hold(true); }); layer.onSize(scene.size); layer.onSlow(scene.ease);
-  layer.listen(ui, 'click', ev => { const b = ev.target.closest('[data-do]'); if (!b) return; const act = b.dataset.do; if (act === 'pause') hold(); if (act === 'leave') { gone = true; paused = false; choose?.('left'); finish('left'); } if (act === 'say') choose?.(b.dataset.say); if (act === 'pace') { pace = pace % 3 + 1; b.textContent = ['Faster', 'Faster still', 'Usual speed'][pace - 1]; b.setAttribute('aria-pressed', pace > 1); } });
+  layer.listen(ui, 'click', ev => { const b = ev.target.closest('[data-do]'); if (!b) return; const act = b.dataset.do; if (act === 'pause') hold(); if (act === 'leave') { gone = true; paused = false; choose?.('left'); finish('left'); } if (act === 'say') choose?.(b.dataset.say); if (act === 'pace') { pace = pace % 3 + 1; reword(b, ['Faster', 'Faster still', 'Usual speed'][pace - 1]); b.setAttribute('aria-pressed', pace > 1); } });
   const nameOf = i => mine && !i ? 'You' : duel.men[i].name;
   function hear(ev) {
     scene.hear(ev); const { kind, who } = ev, n = noise.nodes;
@@ -85,8 +86,8 @@ export async function playMunus({ pairs, own = -1, place, seed = 240, settings =
   }
   function end(how, text, sum = null) {
     busy = true; if (gone) return; sound?.cue?.(how === 'lost' ? 'levy' : 'feast'); const word = { won: 'They will talk of it for a year', drawn: 'A decent show', lost: 'They went home early' }[how];
-    show(sum ? `<p class="stage-kicker" lang="la">${e(LORE.latin)}</p><h2>${word}</h2>${tale.map(t => `<p>${e(t)}</p>`).join('')}<p>${e(sum.lost ? `The trainer wants ${tally(sum.lost, 'coins')} for those who did not come back.` : 'All six went home with their trainer.')}</p><div class="stage-choices"><button class="cta" data-do="done">${ico('laurel', 22)} Leave the forum</button></div>`
-      : `<p class="stage-kicker" lang="la">${e(LORE.latin)}</p><h2>${{ won: 'You have won', lost: `${e(pairs[0][1].name)} has won`, drawn: 'Both standing' }[how]}</h2><p>${e(text)}</p><p class="fine">${Math.round(duel.time)} seconds on the sand. ${duel.men[0].favour > 60 ? 'The crowd was with you.' : duel.men[0].favour > 40 ? 'The crowd was fair to you.' : 'The crowd has seen better.'}</p><div class="stage-choices"><button class="cta" data-do="done">${ico('laurel', 22)} Leave the sand</button><button data-do="again">Fight again</button></div>`);
+    show(sum ? `<p class="stage-kicker" lang="la">${e(LORE.latin)}</p><h2>${word}</h2>${tale.map(t => `<p>${e(t)}</p>`).join('')}<p>${e(sum.lost ? `The trainer wants ${tally(sum.lost, 'coins')} for those who did not come back.` : 'All six went home with their trainer.')}</p><div class="stage-choices"><button class="cta" data-do="done">${ico('walk', 22)} Leave the forum</button></div>`
+      : `<p class="stage-kicker" lang="la">${e(LORE.latin)}</p><h2>${{ won: 'You have won', lost: `${e(pairs[0][1].name)} has won`, drawn: 'Both standing' }[how]}</h2><p>${e(text)}</p><p class="fine">${Math.round(duel.time)} seconds on the sand. ${duel.men[0].favour > 60 ? 'The crowd was with you.' : duel.men[0].favour > 40 ? 'The crowd was fair to you.' : 'The crowd has seen better.'}</p><div class="stage-choices"><button class="cta" data-do="done">${ico('walk', 22)} Leave the sand</button><button data-do="again">Fight again</button></div>`);
     const go = ev => { const act = ev.target.closest('[data-do]')?.dataset.do; if (act === 'done') finish(how); if (act === 'again') { ui.removeEventListener('click', go); show(''); show_(); } }; ui.addEventListener('click', go);
   }
   window.__AGER_MUNUS__ = { scene, held, finish, get duel() { return duel; }, get paused() { return paused; } }; show_();
@@ -100,7 +101,7 @@ const manCard = (m, i, held_) => `<button type="button" class="man" data-man="${
 export function showMunus({ settings, sound, back }) {
   const seed = Math.floor(Math.random() * 1e6), troop = D.troopOf(seed);
   showPlan({
-    lore: LORE, poster: 'munus', name: 'munus-plan', back, choice: { mode: 'fight', arms: 'samnis', foe: 'gallus', level: 'normal', troop, held: -1 }, cta: c => `${ico('shield', 24)} ${c.mode === 'fight' ? 'Onto the sand' : 'Let them come'}`,
+    lore: LORE, poster: 'munus', icon: 'arms', name: 'munus-plan', back, choice: { mode: 'fight', arms: 'samnis', foe: 'gallus', level: 'normal', troop, held: -1 }, cta: c => `${ico('shield', 24)} ${c.mode === 'fight' ? 'Onto the sand' : 'Let them come'}`,
     fields: c => `<fieldset class="wide"><legend>Your part</legend>${chips('mode', [['fight', 'Take a sword', 'One fight, and you are in it'], ['give', 'Give the show', 'Three pairs, and your word at the end']], c.mode)}</fieldset>${c.mode === 'fight' ? `<fieldset><legend>Your arms</legend>${armsCards('arms', c.arms)}</fieldset><fieldset><legend>Against</legend>${armsCards('foe', c.foe)}</fieldset><fieldset class="wide"><legend>Who carries them</legend>${chips('level', LEVELS.map(l => [l, FOES[l].name, FOES[l].who]), c.level)}</fieldset>`
       : `<fieldset class="wide"><legend>The pairs</legend><p class="fine">Touch two men to change their places. People come for a close fight, so match men who have fought about as often.</p><div class="couples">${[0, 1, 2].map(k => `<div class="couple"><span>${PAIRS[k]}</span>${manCard(c.troop[k * 2], k * 2, c.held)}<i>against</i>${manCard(c.troop[k * 2 + 1], k * 2 + 1, c.held)}</div>`).join('')}</div></fieldset>`}`,
     tap(el, c) { const b = el.closest('[data-man]'); if (!b) return false; const i = +b.dataset.man; if (c.held < 0 || c.held === i) c.held = c.held === i ? -1 : i; else { [c.troop[c.held], c.troop[i]] = [c.troop[i], c.troop[c.held]]; c.held = -1; } return true; },

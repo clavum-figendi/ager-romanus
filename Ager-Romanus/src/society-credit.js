@@ -5,19 +5,19 @@ const int=(x,min=0,max=1000000000)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
 export function validateCredit(w,c){
  if(c.type==='society.patronage'){
   const a=w.society.actors.find(a=>a.id===c.candidate),payer=group(w,w.society.actors.find(a=>a.id===w.society.player).group);
-  if(!a||!a.eligible||!['candidate','elite'].includes(a.kind)||!w.factions.some(f=>f.id===c.faction)||!int(c.amount,1,10000))return fail('PATRONAGE','Choose an eligible candidate, faction and bounded private gift.');
-  if(c.faction==='landowners')return fail('PATRONAGE','Your landed family cannot sponsor itself to create patronage.');
+  if(!a||!a.eligible||!['candidate','elite'].includes(a.kind)||!w.factions.some(f=>f.id===c.faction)||!int(c.amount,1,10000))return fail('PATRONAGE','Choose a candidate who may stand, a group and a sum.');
+  if(c.faction==='landowners')return fail('PATRONAGE','A gift to your own kind wins nobody.');
   return payer.wealth<c.amount?fail('FUNDS','Your family cannot afford the gift.'):{ok:true};
  }
  if(c.type==='society.repay'){
   const loan=w.society.loans.find(l=>l.id===c.loan&&l.status!=='paid');
-  return !loan||!int(c.amount,1,Math.min(loan.principal,group(w,loan.borrower).debt))||group(w,loan.borrower).wealth<c.amount?fail('CREDIT','Repayment must be affordable and within the outstanding claim.'):{ok:true};
+  return !loan||!int(c.amount,1,Math.min(loan.principal,group(w,loan.borrower).debt))||group(w,loan.borrower).wealth<c.amount?fail('CREDIT','Nobody can pay more than he owes, or more than he has.'):{ok:true};
  }
  const lender=group(w,c.lender),borrower=group(w,c.borrower),t=w.society.tenures.find(t=>t.estate===c.estate);
- if(!lender||!borrower||lender===borrower||!int(c.amount,1,100000)||!int(c.interest,0,10)||!int(c.estate)||!t||t.owner!==borrower.id)return fail('CREDIT','A bounded loan needs distinct consenting groups and collateral owned by the borrower.');
- if(w.society.loans.length>=128||w.society.loans.some(l=>l.estate===c.estate&&l.status==='active'))return fail('CREDIT','This collateral is already pledged or the registry is full.');
- if(t.tenant)return fail('TENURE','Existing tenants must consent before collateral can be pledged.');
- return lender.wealth<c.amount?fail('FUNDS','The lender does not own the principal.'):{ok:true};
+ if(!lender||!borrower||lender===borrower||!int(c.amount,1,100000)||!int(c.interest,0,10)||!int(c.estate)||!t||t.owner!==borrower.id)return fail('CREDIT','Choose two different households, and a farm that the borrower owns.');
+ if(w.society.loans.length>=128||w.society.loans.some(l=>l.estate===c.estate&&l.status==='active'))return fail('CREDIT','This land is already pledged.');
+ if(t.tenant)return fail('TENURE','This land is let and cannot be pledged.');
+ return lender.wealth<c.amount?fail('FUNDS','The lender does not have so many coins.'):{ok:true};
 }
 export function executeCredit(w,c,remember){
  const s=w.society;

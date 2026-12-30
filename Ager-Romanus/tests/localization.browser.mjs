@@ -99,7 +99,7 @@ try {
   assert.equal(await select.inputValue(), 'de');
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.__AGER__.open('day'));
-  assert.equal(await page.locator('#modal-title').textContent(), 'Der Tag');
+  assert.equal(await page.locator('#modal-title').textContent(), 'Heute');
   // Whoever stands before you says whole sentences in the player’s language, not a word of it here and there.
   await page.keyboard.press('Escape');
   await page.locator('#knock:not([hidden]), #matter-marks [data-matter]:not([hidden])').first().evaluate(b => b.click());

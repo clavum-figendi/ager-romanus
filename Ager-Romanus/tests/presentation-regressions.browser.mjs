@@ -39,7 +39,7 @@ try{
   await level('city');assert.deepEqual(await city(),restored);return evidence;
  });
  await check('trade instructions remain visible while limitations are optional',async()=>{
-  await page.locator('.rail [data-hub="trade"]').click();if(await page.locator('#hub-tabs [data-panel="region"]').count())await page.locator('#hub-tabs [data-panel="region"]').click();const body=page.locator('#modal-body');const visible=await body.innerText();assert.match(visible,/Dashed links are closed for now/);assert.ok(!visible.includes('Geography and numerical parameters are gameplay abstractions.'));
+  await page.locator('.rail [data-hub="trade"]').click();if(await page.locator('#hub-tabs [data-panel="region"]').count())await page.locator('#hub-tabs [data-panel="region"]').click();const body=page.locator('#modal-body');const visible=await body.innerText();assert.match(visible,/Closed or full/);assert.ok(!visible.includes('Geography and numerical parameters are gameplay abstractions.'));
   const details=body.locator('details').filter({has:page.locator('summary',{hasText:'Routes · time, cost'})});assert.equal(await details.getAttribute('open'),null);await details.locator('summary').click();assert.match(await details.innerText(),/Coins per 100/);await page.keyboard.press('Escape');return {visible};
  });
  await check('optional Civilopedia register renders original claims and source records, quotations primary',async()=>{
@@ -52,7 +52,7 @@ try{
  await check('actual default evidence campaign explains unsupported multiplayer without changing offline authority',async()=>{
   const before=await page.evaluate(()=>({hash:__AGER__.hash(),options:__AGER__.snapshot().options}));assert.equal(before.options.evidenceProfile,'mediterranean-v1');
   await page.locator('[data-panel="settings"]').first().click();await (await advancedControl(page,'[data-action="network-panel"]')).click();const body=page.locator('#modal-body'),text=await body.innerText();
-  for(const phrase of ['Network evidence profiles are unsupported','mediterranean-v1','Released calendar','new campaign','does not convert'])assert.ok(text.includes(phrase),phrase);
+  for(const phrase of ['This campaign cannot be shared','Released contracts','Released calendar','new campaign','stays as it is'])assert.ok(text.includes(phrase),phrase);
   assert.ok(!text.includes('node server.mjs'));assert.equal(await page.locator('[data-action="network-connect"]').isDisabled(),true);assert.equal(await page.locator('#network-name').inputValue(),'Ostia');
   assert.equal(await page.evaluate(()=>__AGER__.hash()),before.hash);await page.keyboard.press('Escape');return {text,options:before.options,hash:before.hash};
  });

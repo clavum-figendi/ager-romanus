@@ -17,7 +17,7 @@ import { ico } from './icons.js';
 import { sceneArtURL } from './city-sprites.js';
 import { PHONE } from './mobile-hud.js';
 import { translate } from './localization.js';
-import { dateLabel, escapeHTML as e } from './view.js';
+import { dayLabel, escapeHTML as e } from './view.js';
 import { changedHTML, fillTerms, stockHTML } from './outcome-ui.js';
 import { outcome, since, snapshot } from './outcome.js';
 import { linkWords, partsOf } from './about-words.js';
@@ -71,9 +71,10 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   const raise = () => scene?.lift(matchMedia(PHONE).matches ? .23 : innerHeight < 560 ? .1 : .13);
   const shoot = (name, cut) => scene?.shoot(name, cut), act = name => scene?.act(name), later = (ms, fn) => { clearTimeout(wait); wait = setTimeout(() => { if (open) fn(); }, still() ? 0 : ms); };
 
-  const crown = () => { const w = world(), rest = waiting(w).filter(x => x.id !== s.id).length; return `<header class="coram-top"><p><b>${e(s.place)}</b><span>${e(dateLabel(w.day, w.startYearBCE))}</span></p><div class="stocks">${stockHTML(w)}</div>${rest ? `<p class="coram-rest">${ico('petition', 18)}${tally(rest, 'others')} waiting</p>`.replace('1 others', 'One other') : ''}</header>`; };
+  /** The bar above a visit. Nobody walks out of his own trial. */
+  const crown = kind => { const w = world(), rest = waiting(w).filter(x => x.id !== s.id).length; return `<header class="coram-top"><p><b>${e(s.place)}</b><span>${e(dayLabel(w, w.day))}</span></p><div class="stocks">${stockHTML(w)}</div>${rest ? `<p class="coram-rest">${ico('petition', 18)}${tally(rest, 'others')} waiting</p>`.replace('1 others', 'One other') : ''}${kind === 'trial' ? '' : `<button type="button" class="coram-out" data-later aria-label="Not now">${ico('close', 22)}</button>`}</header>`; };
   const plate = () => `<button type="button" class="coram-who" data-about="person:${e(s.speaker.id)}">${faceHTML(s.speaker.id, s.plate.name)}<div><b>${e(s.plate.name)}</b><small>${e([s.plate.role, s.teller ? 'who brings you word of it' : s.plate.feeling].filter(Boolean).join(' · '))}</small></div></button>`;
-  function page(html, kind) { stage = kind; ui.innerHTML = `${crown()}<div class="coram-page ${kind}">${html}</div>`; paintFaces(ui, world()); fillTerms(ui, world, line => queueMicrotask(() => linkWords(line, world()))); }
+  function page(html, kind) { stage = kind; ui.innerHTML = `${crown(kind)}<div class="coram-page ${kind}">${html}</div>`; paintFaces(ui, world()); fillTerms(ui, world, line => queueMicrotask(() => linkWords(line, world()))); }
 
   function tell() {
     const b = s.beats[beat], last = beat === s.beats.length - 1, w = world();
@@ -109,7 +110,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   function close(did, said, kicker = '', a = null, mood = 'calm', changed = '') {
     const w = world(), next = waiting(w).find(x => x.id !== s.id) ?? null, again = caseOf(w, s.id), then = next && sceneOf(w, next), who = a?.name && a.who !== s.speaker.id ? a.name : '';
     page(`${plate()}<div class="coram-words after ${mood}"><p class="stage-kicker">${e(kicker || 'Your answer')}</p><h2>${e(did)}</h2>${said ? `<p class="coram-beat">${who ? `<i>${e(who)}</i> ` : ''}${spoken(w, translate(said))}</p>` : ''}${a?.vote && kicker !== 'The verdict' && a.vote.for + a.vote.against ? `<p class="coram-vote"><b>${a.vote.for}</b> for · <b>${a.vote.against}</b> against</p>` : ''}${a?.heard ? `<p class="coram-heard">${e(a.heard)}</p>` : ''}${a?.price ? `<p class="coram-price">${e(a.price)}</p>` : ''}${changed ? `<p class="coram-changed">${changed}</p>` : ''}${again && again.step !== s.step ? '<p class="coram-heard">It is not over. You will hear more of it.</p>' : ''}</div>
-      <div class="coram-next">${then ? `<button class="cta" data-next="${e(next.id)}">${ico('petition', 22)} Next: ${e(then.plate.name)}</button>` : ''}<button class="${then ? '' : 'cta'}" data-end>${ico('laurel', 22)} ${then ? 'Enough for now' : 'Back to the town'}</button>${basis(s.source, s.sure)}</div>`, 'after');
+      <div class="coram-next">${then ? `<button class="cta" data-next="${e(next.id)}">${ico('petition', 22)} Next: ${e(then.plate.name)}</button>` : ''}<button class="${then ? '' : 'cta'}" data-end>${ico('city', 22)} ${then ? 'Enough for now' : 'Back to the town'}</button>${basis(s.source, s.sure)}</div>`, 'after');
     ui.querySelector('.cta')?.focus({ preventScroll: true });
   }
   const shake = (id, text) => { const b = ui.querySelector(`[data-answer="${CSS.escape(id)}"]`); if (!b) return; let small = b.querySelector('small'); if (!small) { small = document.createElement('small'); b.querySelector('span').append(small); } small.className = 'shut'; small.textContent = text ?? 'Not now'; b.setAttribute('aria-disabled', 'true'); };

@@ -1,4 +1,4 @@
-# Ager Romanus · 6.4.0
+# Ager Romanus · 6.5.0
 
 **A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
 
@@ -24,7 +24,7 @@ You are one person in a town, not the town. You are quaestor at Cosa, an officer
 | **Hear people out,** look closer, answer, and see how it is taken. Make the rounds of the town, judge between two households, act on your own word and answer for it. | **Walk the town** by day and by night. Stalls, workshops, houses and rooms are there to be entered; whoever you know greets you. |
 | ![Corinth between its two gulfs](previews/country.jpg) | ![A day and what waits in it](previews/desk.jpg) |
 | **Mind the land.** Your fields, the harvest, the roads to the neighbours, ships and prices. Bread runs short in a town long before the granary is empty. | **Govern with others.** Bring a proposal, win votes, let contracts, write to Rome, or stand for office and shake hands in the forum. |
-| ![Little soldiers on a table in the court](previews/board.jpg) | ![The militia meets raiders under the walls of Puteoli](previews/battle.jpg) |
+| ![Little soldiers on a table in the court](previews/board.jpg) | ![The garrison meets brigands on a farm by Puteoli](previews/battle.jpg) |
 | **Take your ease.** Board games, knucklebones and flashing fingers against somebody who thinks, a chariot race, gladiators in the forum, an afternoon with Plautus or Ennius, a speech to the crowd. | **Stand your ground.** Raids, levies, sieges and civil wars come on their dates, and you have a part in them by what you are. |
 
 ![Evening at Corinth, among the walls of the city that Mummius burnt](previews/evening.jpg)

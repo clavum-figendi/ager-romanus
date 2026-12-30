@@ -15,26 +15,28 @@ const SKIP = 'button,a,summary,select,textarea,label,svg,.fine-print,.about-card
 /** What stays on the line of the word before it. */
 const CLINGS = /^[,.;:!?)»”“’]+/;
 let made = null;
+/** Bare names that a neighbour’s leading man, the holder of a farm or a household of tenants bears too: in running text nobody can tell who is meant. */
+const shared = w => [...w.constitution.leaders.flatMap(l => [l.leader, l.rival]), ...[...w.estates, ...w.society.groups].flatMap(x => /^(?:The (?:family|household) of )?(\S+?)(?:['’]s? \S.*)?$/.exec(x.name ?? '')?.[1] ?? [])];
 /** One expression for everybody who is known and every word, with the card behind each. It is made anew when somebody comes or the language changes. */
 function lexicon(w) {
-  const key = `${currentLanguage()}/${w.people.length}/${w.people.at(-1)?.id}`; if (made?.key === key && made.w === w.people) return made;
-  const refs = new Map(w.people.map(p => [p.name.toLowerCase(), `person:${p.id}`])), words = [...WORDS.map(ref => [entry(w, ref)?.title, ref]), ...TALK].flatMap(([title, ref]) => { const word = title && translate(title); if (!word || refs.has(word.toLowerCase())) return []; refs.set(word.toLowerCase(), ref); return [word]; });
-  const names = w.people.map(p => plain(p.name)).sort((a, b) => b.length - a.length).join('|'), list = words.map(plain).sort((a, b) => b.length - a.length).join('|');
+  const others = shared(w), key = `${currentLanguage()}/${w.people.length}/${w.people.at(-1)?.id}/${others}`; if (made?.key === key && made.w === w.people) return made;
+  const people = w.people.filter(p => !others.includes(p.name)), refs = new Map(people.map(p => [p.name.toLowerCase(), `person:${p.id}`])), words = [...WORDS.map(ref => [entry(w, ref)?.title, ref]), ...TALK].flatMap(([title, ref]) => { const word = title && translate(title); if (!word || refs.has(word.toLowerCase())) return []; refs.set(word.toLowerCase(), ref); return [word]; });
+  const names = people.map(p => plain(p.name)).sort((a, b) => b.length - a.length).join('|'), list = words.map(plain).sort((a, b) => b.length - a.length).join('|');
   return made = { key, w: w.people, refs, find: new RegExp(`(?<![\\p{L}\\d])(?:(${names})|(${list})(?:s|en|n|x|i)?|${UNITS.map(([, re]) => `(${re})`).join('|')})(?![\\p{L}\\d])`, 'giu') };
 }
 /** What a word that was found refers to. */
 const refOf = (lex, m) => m[1] || m[2] ? lex.refs.get((m[1] ?? m[2]).toLowerCase()) : UNITS[m.findIndex((x, i) => i > 2 && x) - 3]?.[0];
-/** The parts of a text: what is only text, and `[words, ref]` where something can be opened. */
-export function partsOf(w, text, seen = new Set()) {
+/** The parts of a text: what is only text, and `[words, ref]` where something can be opened. `seen`: the people whom the paragraph has named; `told`: the words that have been explained. */
+export function partsOf(w, text, seen = new Set(), told = seen) {
   const lex = lexicon(w), out = []; let from = 0; lex.find.lastIndex = 0;
-  for (const m of text.matchAll(lex.find)) { const ref = refOf(lex, m); if (!ref || seen.has(ref)) continue; seen.add(ref); if (m.index > from) out.push(text.slice(from, m.index)); out.push([m[0], ref]); from = m.index + m[0].length; }
+  for (const m of text.matchAll(lex.find)) { const ref = refOf(lex, m), once = m[1] ? seen : told; if (!ref || once.has(ref)) continue; once.add(ref); if (m.index > from) out.push(text.slice(from, m.index)); out.push([m[0], ref]); from = m.index + m[0].length; }
   if (from < text.length) out.push(text.slice(from)); return out;
 }
-/** Makes the first mention of each person and word in every paragraph under `root` a way to its card. */
+/** Makes the first mention of each person in every paragraph under `root`, and of each word in every paragraph, list or table, a way to its card. */
 export function linkWords(root, w) {
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, node => node.data.trim().length > 3 && !node.parentElement.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT), found = []; let block = null, seen = null;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, node => node.data.trim().length > 3 && !node.parentElement.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT), found = [], words = new Map(); let block = null, seen = null, told = null;
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-    const at = node.parentElement.closest('p,li,td,article,div'); if (at !== block) { block = at; seen = new Set(); } const parts = partsOf(w, node.data, seen); if (parts.some(Array.isArray)) found.push([node, parts]);
+    const at = node.parentElement.closest('p,li,td,article,div'); if (at !== block) { block = at; seen = new Set(); const whole = at?.closest('table,ul,ol') ?? at; told = words.get(whole); if (!told) words.set(whole, told = new Set()); } const parts = partsOf(w, node.data, seen, told); if (parts.some(Array.isArray)) found.push([node, parts]);
   }
   for (const [node, parts] of found) {
     const span = document.createElement('span'); span.translate = false;

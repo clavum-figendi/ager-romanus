@@ -68,7 +68,8 @@ export class RemoteSession{
  }
  saved(){try{const d=JSON.parse(sessionStorage.getItem(SESSION));return d&&typeof d.url==='string'&&typeof d.token==='string'?d:null;}catch{return null;}}
  async request(path,body,authenticated=true,session=this){
-  const response=await fetch(session.url+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(authenticated?{Authorization:`Bearer ${session.token}`}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(7000),credentials:'omit',redirect:'error'});
+  // What a browser says of a connection that fails is its own business (“Failed to fetch”). The player hears what to look at.
+  const response=await fetch(session.url+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(authenticated?{Authorization:`Bearer ${session.token}`}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(7000),credentials:'omit',redirect:'error'}).catch(()=>{throw new Error('The server does not answer. Is it running, and does its --origin name the address of this page?');});
   let text;if(response.body?.getReader){const reader=response.body.getReader(),decoder=new TextDecoder();let bytes=0;const chunks=[];for(;;){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>20000000){await reader.cancel();throw new Error('Server response too large');}chunks.push(decoder.decode(part.value,{stream:true}));}chunks.push(decoder.decode());text=chunks.join('');}else text=await response.text();
   if(text.length>20000000)throw new Error('Server response too large');let data;try{data=JSON.parse(text);}catch{throw new Error('Server returned invalid JSON');}
   if(!response.ok||!data.ok)throw new Error(data.message||'Server rejected the request');return data;
@@ -129,8 +130,9 @@ export function networkPanel(remote,region,setup={}){
   // cannot be reconstructed from a city save or inferred from map dimensions.
   const builtin=setup.expanded||setup.immersive||hash===CONTENT_HASH;
   const rules=w?.options?.rules?' --rules '+w.options.rules:'';
-  // The operator archive ships the authority as server.mjs (a source checkout runs src/server.js).
-  const command=builtin?`node server.mjs${setup.expanded?' --expanded':setup.immersive?' --immersive':''}${rules}${scenario==='colony'?'':' --scenario '+scenario} --slots 2 --realtime --origin http://127.0.0.1:4173`:null;
+  // The operator archive ships the authority as server.mjs (a source checkout runs src/server.js). It answers only the page whose address it is told.
+  const origin=/^https?:/.test(location.origin)?location.origin:'http://127.0.0.1:4173';
+  const command=builtin?`node server.mjs${setup.expanded?' --expanded':setup.immersive?' --immersive':''}${rules}${scenario==='colony'?'':' --scenario '+scenario} --slots 2 --realtime --origin ${origin}`:null;
   const contractsUnsupported=Object.hasOwn(w?.options??{},'contractRevision');
   const mode=contractsUnsupported?'contract':Object.hasOwn(w?.options??{},'evidenceProfile')?'evidence':command?'builtin':'custom';
   const name=w?.geography?.placeId?w.geography.placeId[0].toUpperCase()+w.geography.placeId.slice(1):'Your administration';

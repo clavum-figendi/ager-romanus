@@ -1,4 +1,4 @@
-// Fourteen heads by age, sex and custom. From a few steps off a head is modelled whole; near by, a painted face takes its
+// Fifteen heads by age, sex and custom. From a few steps off a head is modelled whole; near by, a painted face takes its
 // place and only what stands out from it is modelled: a beard, a knot of hair, a plait, a cloth. Nothing about a head says
 // who was free and who was not. Which customs these are, and how sure they are, is set out in PERIOD-AUDIT.md.
 import { Matrix4, Vector3 } from 'three';
@@ -37,6 +37,7 @@ export const HEADS = Object.freeze({
   plait: { look: 4, build: { wide: .9, jaw: .86 }, hair: parted, stands: plait },
   kerchief: { look: 3, build: { wide: .97, jaw: 1.05 }, hair: parted, stands: kerchief },
   crone: { look: 5, build: { wide: .95, nose: 1.4 }, hair: parted, stands: knot },
+  youth: { look: 1, build: { wide: .95, jaw: .9, nose: .9 }, hair: cap(.093, curl(.007, 82)), stands: [] },
   boy: { look: 1, build: { wide: .97, jaw: .82, nose: .45 }, size: CHILD, hair: cap(.09, curl(.006, 80)), stands: [] },
   girl: { look: 4, build: { wide: .95, jaw: .8, nose: .45 }, size: CHILD, hair: parted, stands: plait.slice(0, 4) }
 });
@@ -45,7 +46,7 @@ export const PAINTED_HAIR = Object.freeze(['#4a3324', '#2a1f19', '#625950', '#2b
 export const wholeHead = name => { const h = HEADS[name]; return grown([...face(h.build), ...h.hair, ...h.stands], h.size ?? 1); };
 const TRESSES = new Map();
 /** The heads whose faces are painted on the street's own sheet (street-media.js); the others are on the first (material-images.js). */
-const NEIGHBOURS = Object.freeze({ fringe: 0, curls: 1, boy: 2, kerchief: 3, plait: 4, girl: 5 });
+const NEIGHBOURS = Object.freeze({ fringe: 0, curls: 1, boy: 2, youth: 2, kerchief: 3, plait: 4, girl: 5 });
 export const onStreetSheet = name => Object.hasOwn(NEIGHBOURS, name);
 /**
  * The head of somebody near by, ears and all, tied to the neck. The painted front fades into the colour of the throat: how

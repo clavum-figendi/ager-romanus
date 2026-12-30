@@ -10,18 +10,18 @@ The simulation, saves and replays hold English only. `src/translator.js` says a 
 4. Sentence by sentence. Two to six sentences that have one message among them stay together.
 5. Whatever still has an English piece in it stays in English whole. A sentence is said in one language.
 
-A slot that follows a word or a stop without a space, as in `… had of your house.{1}`, may be empty. A Roman date with the Gregorian one in brackets counts as one word, so its stops end no sentence. What fills a slot is in the nominative, with its article if it has one.
+A slot that follows a word or a stop without a space, as in `… had of your house.{1}`, may be empty. A Roman date with the Gregorian one in brackets counts as one word, so its stops end no sentence. An article that opens what stands in a slot is small inside a sentence (“aux mains de l’armée d’Hannibal”), and in a row only the first member keeps a capital.
 
-[`src/inflection.js`](../src/inflection.js) puts it into the case that the word before the slot asks for, and lowers its article inside a sentence. So write the bare word:
+[`src/inflection.js`](../src/inflection.js) puts what fills a slot into the case that the word before the slot asks for. The dictionary has it in the nominative, with its article if it has one, so write the bare word:
 
 | Language | Write | It becomes |
 |---|---|---|
 | French, Spanish, Italian | `à {0}`, `de {0}`, `in {0}` | “au conseil”, “d’Herennius”, “del consejo”, “nella curia” |
-| German | `von {0}`, `mit {0}`, `für {0}`, `mit den {0}` | “vom Rat”, “mit dem römischen Senat”, “mit den Siedlern” |
+| German | `von {0}`, `mit {0}`, `über {0}`, `mit den {0}` | “vom Rat”, “mit dem römischen Senat”, “über den Brückenzoll”, “mit den Siedlern” |
 | Greek | `ο {0}`, `του {0}`, `στον {0}`, `για {0}` | “η Valeria”, “του ταμία”, “στους αποίκους” |
 | Latin | `ex {0}`, `cum {0}`, `ad {0}` | “ex Marruvio”, “cum Gaio Valerio”, “ad Marsos” |
 
-Only article, adjectives and noun change. A name in Latin letters changes only in Latin, and what stands in quotation marks never does. Prepositions that take two cases, such as German “in” and “auf”, are left alone: word the message so that the nominative fits, for example with a colon. The same goes for two slots under one Latin preposition, because only the first follows it.
+Article, adjectives and noun change, in each member of a row (“du conseil et de l’assemblée”). A name in Latin letters changes only in Latin, and what stands in quotation marks never does. Latin declines names of persons, places and peoples but no common nouns, so put these after a colon: “Causa: portorium ad pontem”. The same goes for German “in”, for a verb that would have to agree with one man or with many (“Assensus: decuriones”), and for the second of two slots under one Latin preposition.
 
 So a new message needs whole sentences with slots for names and figures. Do not glue words together in the source (`'s'`, `' was '`): write one message for each case.
 

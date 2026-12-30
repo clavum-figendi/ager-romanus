@@ -205,7 +205,7 @@ test('real client placement handlers stage touch, retain preview on leave, reval
   // Exercise the actual main.js handlers in Node without starting a browser,
   // renderer or release build. Simulation commands remain real, DOM is a sink.
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  const names = ['selectTile', 'commissionWork', 'confirmWorkPlacement', 'worksContext', 'showReach', 'workDetails', 'hoverTile', 'chooseTool', 'clearTool'];
+  const names = ['foldLenses', 'selectTile', 'commissionWork', 'confirmWorkPlacement', 'worksContext', 'showReach', 'letGo', 'workDetails', 'hoverTile', 'chooseTool', 'clearTool'];
   const handlers = names.map(name => {
     const found = main.match(new RegExp(`function ${name}\\([^]*?\\n}\\n`));
     assert.ok(found, `client handler ${name} exists`);
@@ -218,7 +218,7 @@ test('real client placement handlers stage touch, retain preview on leave, reval
   let dispatches = 0;
   const context = {
     tally, battleLive: () => null, governed: () => false, asks: { role: () => 'build' },
-    world: w, BUILDINGS: defs, tool: 'well', selected: null, started: true, viewLevel: 'city', blueprint: null,
+    world: w, BUILDINGS: defs, tool: 'well', selected: null, ruralSelection: null, started: true, viewLevel: 'city', blueprint: null,
     clearance: null, patrolStart: null, roadMode: false, roadPlan: null, blueprintContext: null, campaignGeneration: 1, commandRevision: 0,
     reachShown: false, lastProject: null, paused: true, remote: { generation: 1, view: null },
     placementPointer: 'touch', tipTouch: true, panel: null, category: null, worksPlacement: new api.WorksPlacement(),

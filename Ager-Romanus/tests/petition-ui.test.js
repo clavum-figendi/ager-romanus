@@ -10,7 +10,7 @@ test('the levy preview shows the local cost, support, trust and road closure wit
   const levy = town.decisions.find(d => d.kind === 'levy');
   const hash = stateHash(town);
   const html = petitionChoices(town,levy);
-  assert.match(html,/Grain −200/);
+  assert.match(html,/Town store −200/);
   assert.match(html,/Landed council −12/);
   assert.match(html,/Trust per neighbour −5/);
   assert.match(html,/closed for 120 days/);
@@ -18,7 +18,7 @@ test('the levy preview shows the local cost, support, trust and road closure wit
   const cmd = {type:'decide',id:levy.id,choice:'refuse'};
   const changes = answerEffects(town,cmd), before = town.treasury;
   assert.ok(command(town,cmd).ok);
-  assert.ok(changes.includes('Treasury −'+(before-town.treasury)));
+  assert.ok(changes.includes('Town chest −'+(before-town.treasury)));
 });
 
 test('strict information keeps regional trust out of the preview', () => {

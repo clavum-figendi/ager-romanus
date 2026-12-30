@@ -5,9 +5,9 @@ import { isWoman } from './onomastics.js';
 
 /** What may stand before a slot and join or govern what fills it, in any of the languages. */
 export const LEADS = 'à|a|da|de|di|in|su|' // French, Spanish, Italian
-  + 'mit den|unter den|von den|aus|außer|bei|durch|für|gegen|gegenüber|mit|nach|ohne|seit|um|von|zu|' // German
+  + 'mit den|unter den|von den|an|auf|aus|außer|bei|durch|für|gegen|gegenüber|hinter|mit|nach|neben|ohne|seit|über|um|von|vor|zu|' // German
   + 'ο|η|οι|τον|την|τη|του|της|των|τους|τις|στον|στην|στη|στο|στους|στις|από|για|κατά|με|παρά|προς|σε|χωρίς|' // Greek
-  + 'ab|ad|adversus|ante|apud|contra|cum|e|ex|inter|per|post|pro|prope|propter|sine|trans'; // Latin
+  + 'ab|ad|adversus|ante|apud|contra|coram|cum|e|ex|inter|per|post|pro|prope|propter|sine|trans'; // Latin
 
 /** An article that a phrase has from the head of its sentence. */
 const CAPITAL = {
@@ -18,6 +18,18 @@ const CAPITAL = {
 export const inside = (code, value) => value.replace(CAPITAL[code], article => article[0].toLowerCase() + article.slice(1));
 
 const upper = s => s[0].toUpperCase() + s.slice(1);
+
+/** Between two members of a row, where the second has an article of its own. */
+const JOINTS = {
+  de: /(, | und | oder )(?=(?:der|die|das|eine?) )/, fr: /(, | et | ou )(?=(?:le|la|les) |l[’'])/, es: /(, | y | o )(?=(?:el|la|los|las) )/, it: /(, | e | o )(?=(?:il|lo|la|i|gli|le) |l[’'])/, el: /(, | και | κι | ή )(?=(?:ο|η|οι|το|τα) )/
+};
+/** “The council and the assembly of colonists”, member by member: `say` takes each with its English and its place. A pair inside one thing, “the war with the Samnites and the Marsi”, is no row. */
+function row(code, value, source, say) {
+  const parts = value.split(JOINTS[code]), from = source.split(/, (?:and |or )?| and | or /), same = from.length * 2 === parts.length + 1;
+  // Where the English is no row either: “Bürger, die herbeieilen”, “μια πηγή που χρησιμοποιούσαν κι οι δύο”.
+  const fits = !source || / (?:and|or) /.test(source) && (same || !parts.includes(', '));
+  return parts.length > 1 && fits && !/[:;]/.test(value) && !/ (?:against|between|for|from|on|to|with) /.test(from.slice(0, -1).join(' , ')) ? parts.map((x, i) => i % 2 ? x : say(x, same ? from[i / 2] : '', i)).join('') : undefined;
+}
 
 /* French, Spanish and Italian: the preposition takes the article in. */
 
@@ -32,7 +44,8 @@ const TAKEN = {
     su: { il: 'sul', lo: 'sullo', la: 'sulla', i: 'sui', gli: 'sugli', le: 'sulle', l: 'sull' }
   }
 };
-function romance(code, lead, value) {
+function romance(code, lead, value, source) {
+  const said = row(code, value, source, (x, from) => romance(code, lead, x, from)); if (said !== undefined) return said;
   const article = value.match(/^(?:(?:le|les|el|il|lo|la|i|gli)(?= )|l(?=[’']))/)?.[0], one = TAKEN[code][lead]?.[article]; if (one) return one + value.slice(article.length);
   // “d’un consul”, “d’Aulus”, and “d’Herennius”: the h of a Latin name is silent, that of “huit” is not.
   return code === 'fr' && lead === 'de' && /^(?:[aeiouyàâéèêëîïôœùû]|H(?=[aeiouyéè]))/iu.test(value) && value[0] !== 'h' ? `d’${value}` : `${lead} ${value}`;
@@ -40,8 +53,8 @@ function romance(code, lead, value) {
 
 /* German. */
 
-/** Prepositions with their case. Those that may take either, such as “in”, are left to the message. */
-const DATIVE = new Set('aus außer bei gegenüber mit nach seit von zu'.split(' ')), ACCUSATIVE = new Set('durch für gegen ohne um'.split(' '));
+/** Prepositions with their case. Of those that may take either, “an”, “auf” and “über” stand in messages for whom or what something concerns, “hinter”, “neben” and “vor” for a place; “in” is left to the message. */
+const DATIVE = new Set('aus außer bei gegenüber hinter mit nach neben seit von vor zu'.split(' ')), ACCUSATIVE = new Set('an auf durch für gegen ohne über um'.split(' '));
 const MERGED = { 'von dem ': 'vom ', 'bei dem ': 'beim ', 'zu dem ': 'zum ', 'zu der ': 'zur ' };
 /** Men who take an ending in every case but the first, and adjectives that stand for a man: “ein Verstorbener”, “einem Verstorbenen”. */
 const WEAK = /(?:soldat|präfekt|klient|kommandant|architekt|veteran|lieferant|rekrut|advokat|mensch|held)$/i, WEAK_N = /(?:bauer|nachbar|herr|[^e]e)$/i;
@@ -54,9 +67,8 @@ const PLURAL = /(?:(?<!s)s|men|women|children|people|cattle|sheep)[.!?,;:]?$/i, 
 const many = noun => /(?:e|el|er)$/.test(noun) ? `${noun}n` : noun;
 /** “der römische Senat”, “dem römischen Senat”. `source`, the English of the phrase, tells a plural. */
 function german(phrase, source, dative) {
-  const parts = phrase.split(/( und | oder )(?=(?:der|die|das|eine?) )/);
-  if (parts.length > 1) { const from = source.split(/ and | or /), same = from.length * 2 === parts.length + 1; return parts.map((x, i) => i % 2 ? x : german(x, same ? from[i / 2] : '', dative)).join(''); }
-  const m = /^(der|die|das|(?:[mds]?ein|kein|ihr|unser|euer)(e?)) ((?:\p{Ll}+(?:e|e[nrs]) )*)(\p{Lu}[\p{L}-]*)?(.*)$/u.exec(phrase); if (!m) return phrase;
+  const said = row('de', phrase, source, (x, from) => german(x, from, dative)); if (said !== undefined) return said;
+  const m = /^(der|die|das|(?:[mds]?ein|kein|ihr|unser|euer)(e?)) ((?:(?:\p{Ll}+|\p{Lu}\p{Ll}*isch)(?:e|e[nrs]) )*)(\p{Lu}[\p{L}-]*)?(.*)$/u.exec(phrase); if (!m) return phrase;
   const [, article, feminine, adjectives, noun = '', rest] = m, own = article === 'der' || article === 'die' || article === 'das';
   const plural = (article === 'die' || feminine) && !SINGULAR.test(noun) && (/en $/.test(adjectives) || PLURAL.test(source.split(/ (?:of|in|at|for|from|on|by|with|who|that) /)[0]));
   const masculine = article === 'der' || !own && !feminine && (adjectives ? /er $/.test(adjectives) : [MASCULINE, WEAK, WEAK_N, NOMINAL].some(x => x.test(noun)));
@@ -108,10 +120,10 @@ const LEAD_KIND = { ο: 'm', τον: 'm', του: 'm', η: 'f', την: 'f', τ�
 const HERS = /(?:πεζούλες|γένειες|γυναίκες|δέσποινες|εις|(?<!ταμ)ίες|όρες|ήρες|έρες|(?<!τ)ές)$/;
 /** Where the head of a phrase ends: at a genitive, a preposition, a conjunction, a clause, or a name in Latin letters. */
 const TAIL = /(?:^| )(?:του|της|των|τον|την|τη|το|τα|τους|τις|στ(?:ον|ην|η|ο|α|ους|ις)|από|με|για|σε|προς|χωρίς|παρά|κατά|πάνω|κάτω|πλάι|δίπλα|κοντά|που|και|κι|ή)(?= )|[^\p{Script=Greek} ]/u;
-function greek(lead, value) {
+function greek(lead, value, source) {
   if (/\p{Script=Latin}/u.test(lead)) return `${lead} ${value}`;
-  // “με” and “ο ταμίας και το συμβούλιο”: each with an article of its own.
-  const both = value.split(/( και | κι | ή )(?=(?:ο|η|οι|το|τα) )/); if (both.length > 1) return both.map((x, i) => i % 2 ? x : greek(i && /^(?:από|για|με|παρά|προς|σε|χωρίς|κατά)$/.test(lead) ? lead === 'σε' ? lead : '' : lead, x)).join('');
+  // “με” and “ο ταμίας και το συμβούλιο”: each with an article of its own, and only “σε” twice.
+  const both = row('el', value, source, (x, from, i) => greek(i && /^(?:από|για|με|παρά|προς|χωρίς|κατά)$/.test(lead) ? '' : lead, x, from)); if (both !== undefined) return both;
   const at = lead.startsWith('στ') || lead === 'σε', bare = at ? lead.slice(1) : lead, own = /^(ο|η|οι|το|τα) (?=\p{L})/u.exec(value), rest = own ? value.slice(own[0].length) : value, given = LEAD_KIND[bare];
   const governed = given && ARTICLES[given].indexOf(bare === 'τη' ? 'την' : bare), form = given ? at ? 1 : governed : 1;
   const genitive = form === 2, cut = TAIL.exec(rest)?.index ?? rest.length, head = rest.slice(0, cut);
@@ -126,7 +138,7 @@ function greek(lead, value) {
 
 /* Latin: the names of persons, towns and peoples, which the dictionary does not decline, and whoever comes in numbers, such as “milites M. Bruti”. */
 
-const OBJECT = new Set('ad adversus ante apud contra inter per post prope propter trans'.split(' ')), ABLATIVE = new Set('a ab cum de e ex pro sine'.split(' '));
+const OBJECT = new Set('ad adversus ante apud contra inter per post prope propter trans'.split(' ')), ABLATIVE = new Set('a ab coram cum de e ex pro sine'.split(' '));
 /** Persons and places: every word of them has a capital. */
 const NAMES = /^\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)*(?=[.,;:!?]?$)/u;
 /** Endings with their accusative and ablative; the last two, of whole peoples, only for a name of one word. */
@@ -135,15 +147,17 @@ const ENDINGS = [[/us$/, 'um', 'o'], [/um$/, 'um', 'o'], [/ae$/, 'as', 'is'], [/
 const inCase = (word, rules, ablative) => { const rule = rules.find(([x]) => x.test(word)); return rule ? word.replace(rule[0], rule[ablative ? 2 : 1]) : word; };
 function latin(lead, value, source) {
   const ablative = ABLATIVE.has(lead); if (!ablative && !OBJECT.has(lead)) return `${lead} ${value}`;
-  const name = NAMES.exec(value)?.[0]; if (!name) return `${lead} ${PLURAL.test(source.split(/ (?:of|in|at|for|from|on|by|with|who|that) /)[0]) ? value.replace(/^\p{L}+(?:es|i)(?: \p{Lu}\p{Ll}+enses)?(?!\p{L})/u, crowd => crowd.split(' ').map(word => inCase(word, PEOPLES, ablative)).join(' ')) : value}`;
+  // “The Veneti of the lagoons”, “the Old Alerians”: many, and no man with two names.
+  const head = source.split(/ (?:of|in|at|for|from|on|by|with|who|that) /)[0], crowd = source !== value && (PLURAL.test(head) || /[a-z](?:i|ae)$/.test(head));
+  const name = NAMES.exec(value)?.[0]; if (!name) return `${lead} ${crowd ? value.replace(/^\p{L}+(?:es|i)(?: \p{Lu}\p{Ll}+enses)?(?!\p{L})/u, people => people.split(' ').map(word => inCase(word, PEOPLES, ablative)).join(' ')) : value}`;
   // A Greek woman, such as Kallisto, keeps her name.
-  const words = name.split(' '), rules = words.length > 1 ? ENDINGS : [...ENDINGS, ...PEOPLES], greekWoman = !/a$/.test(words[0]) && isWoman(name);
+  const words = name.split(' '), rules = words.length > 1 && !crowd ? ENDINGS : [...ENDINGS, ...PEOPLES], greekWoman = !/a$/.test(words[0]) && isWoman(name);
   const said = greekWoman ? name : words.map(word => inCase(word, rules, ablative)).join(' ');
   return `${lead === 'a' || lead === 'ab' ? /^[AEIOUYH]/.test(said) ? 'ab' : 'a' : lead === 'e' ? 'ex' : lead} ${said}${value.slice(name.length)}`;
 }
 
 /** A word of a message and the phrase in the slot after it, as one. `source` is the English of the phrase. */
 export function joined(code, word, value, source) {
-  const lead = word.toLowerCase(), said = code === 'de' ? governed(lead, value, source) : code === 'el' ? greek(lead, value) : code === 'la' ? latin(lead, value, source) : romance(code, lead, value);
+  const lead = word.toLowerCase(), said = code === 'de' ? governed(lead, value, source) : code === 'el' ? greek(lead, value, source) : code === 'la' ? latin(lead, value, source) : romance(code, lead, value, source);
   return word === lead ? said : upper(said);
 }

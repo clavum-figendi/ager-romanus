@@ -17,8 +17,7 @@ try {
   await page.locator('[data-action="new"]').click();
   await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
-  await page.evaluate(()=>__AGER__.open('advisors'));
-  await page.locator('#hub-tabs [data-panel="water"]').click();
+  await page.evaluate(()=>__AGER__.open('water'));
   const root=page.locator('.ws'),click=s=>root.locator(s).click();
   const hash=await page.evaluate(()=>__AGER__.hash());
   const ready=()=>page.waitForFunction(()=>document.querySelector('.ws canvas')?.onclick!=null);

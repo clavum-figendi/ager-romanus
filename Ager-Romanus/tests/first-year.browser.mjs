@@ -19,8 +19,12 @@ try {
   await page.locator('#guide').waitFor();
   const hash = () => page.evaluate(() => __AGER__.hash());
   const initial = await hash();
-  assert.match(await page.locator('[data-flow=grain]').innerText(), /Harvest/);
-  assert.ok(await page.locator('[data-flow=population] .outlook').isVisible());
+  // What the season brings stands in the account of a figure, not under the figure itself.
+  for (const [flow, words] of [['grain', /harvest/i], ['population', /Migration/]]) {
+    await page.locator(`.stat[data-flow=${flow}]`).click();
+    assert.match((await page.locator('#flow-pop .flow-when').allInnerTexts()).join(' '), words);
+    await page.keyboard.press('Escape');
+  }
   assert.ok(await page.locator('#office-chip .vote-outlook').isVisible());
   await page.screenshot({ path: 'artifacts/seasonal-outlook.png' });
   await page.locator('[data-hub=records]:visible').first().click();

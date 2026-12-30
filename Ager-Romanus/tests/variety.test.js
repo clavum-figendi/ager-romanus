@@ -6,7 +6,9 @@ import {SURFACES} from '../src/forge.js';
 import {houseOf,madeOf} from '../src/domus.js';
 import {workShape} from '../src/works.js';
 import {BUILDING_WAYS,waysOf,dwelling,premises,temple,lesser,life} from '../src/building-ways.js';
-import {WAYSIDE,waysideDraw,strew} from '../src/wayside.js';
+import {WAYSIDE,gravesOf,waysideDraw,strew} from '../src/wayside.js';
+import {WAYSIDE as TOLD,parcelFacts} from '../src/parcel-info.js';
+import {createWorld} from '../src/sim.js';
 import {mannersOf,bodyFor,weathered,dressFor,vehicleFor,beastFor,JARS,CLOTHS} from '../src/local-life.js';
 import {localDay,wearWeather} from '../src/local-weather.js';
 import {startCampaign} from '../tools/start-campaign.mjs';
@@ -51,6 +53,10 @@ test('a house wears with its age, its neglect and the means of its people',()=>{
 });
 test('what stands by the roads belongs to the place, on free ground only, the same each time',()=>{
  for(const name of WAYSIDE)twin(madeOf(waysideDraw(name),{core:'rubble'},7),name);
+ // Whatever stands there says on its card what it is. The theatre is a building with a card of its own.
+ assert.deepEqual(Object.keys(TOLD).sort(),WAYSIDE.filter(name=>name!=='cavea').sort());
+ const w=createWorld(240),open=w.map.tiles.find(t=>t.terrain==='grass'&&!t.building&&!t.road&&!t.ground);
+ assert.equal(parcelFacts(w,open.id,gravesOf('cosa')).lead,TOLD.tombs);assert.equal(gravesOf('paestum'),'stelai');assert.equal(gravesOf('copia'),'tombs');assert.equal(gravesOf(undefined),'tombs');
  const size=60,map={width:size,height:size,tiles:Array.from({length:size*size},(_,id)=>({id,x:id%size,y:Math.floor(id/size),terrain:id%5?'grass':'hill',road:Math.floor(id/size)===30,building:null}))};
  const found=place=>{const list=[];strew(map,place,t=>!t.road&&t.x>5,(...a)=>list.push(a));return list;};
  for(const place of ['ostia','carthage','palma','lugdunum','tarraco']){

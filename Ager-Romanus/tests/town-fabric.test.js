@@ -29,8 +29,8 @@ test('a walker goes in at the front of a garden and not through its fence', () =
 test('every place can draw every piece, within its parcel', () => {
   for (const place of Object.keys(BUILDING_WAYS)) for (const kind of ['infill', 'pentice', 'bounds', 'plot']) { const keys = new Set(); for (let id = 0; id < 40; id++) { const made = annexe(waysOf({ placeId: place }), kind, id); if (keys.has(made.key) || keys.size > (place === 'cosa' ? 9 : 1)) continue; keys.add(made.key); const g = houseOf(made.kind, made.style, made.seed), size = g.boundingBox.max.clone().sub(g.boundingBox.min); assert.ok(g.attributes.position.count > 0 && size.x < 1.16 && size.z < 1.16, `${place} ${made.key} ${size.x} ${size.z}`); } }
 });
-test('fourteen heads, all closed shapes; children have children’s heads and only men wear beards', () => {
-  assert.equal(Object.keys(HEADS).length, 14);
+test('fifteen heads, all closed shapes; children have children’s heads and only men wear beards', () => {
+  assert.equal(Object.keys(HEADS).length, 15);
   for (const name of Object.keys(HEADS)) { assert.ok(sculpt(wholeHead(name), .03).attributes.position.count > 100, name); assert.ok(streetHair(name, .014).attributes.position.count > 20, name); }
   const m = mannersOf(null); for (let i = 0; i < 200; i++) { assert.match(headFor(m, 'tunica', 'child', i, false), /^(boy|girl)$/); assert.doesNotMatch(headFor(m, 'tunica', 'woman', i, i % 2 === 0), /beard|crop|lean|curls|heavy|fringe/); assert.match(headFor(m, 'senex', 'man', i, true), /^(greybeard|lean)$/); }
 });

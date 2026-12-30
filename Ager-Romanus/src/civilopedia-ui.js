@@ -8,11 +8,12 @@ import {HISTORY,PARTS,hasHistory,historyFor} from './history.js';
 import {HISTORICAL_CLAIMS,SOURCE_RECORDS,claimsFor} from './knowledge.js';
 import {townOf} from './towns.js';
 import {PLATES} from './plates.js';
+import {POSTERS} from './stage-plates.js';
 import {sceneArtURL} from './city-sprites.js';
 import {disc} from './surety.js';
 // The painting for each entry: a wide scene where one exists, otherwise a plate. The place entry takes its town's plate.
-const ENTRY_ART=Object.freeze({day:'office',office:'curia',decree:'senate-answer',contracts:'quarry',votes:'comitium',courts:'basilica',speech:'forum',people:'households',ties:'border-fair',house:'patron-heir',slavery:'weaver',health:'fever',agriculture:'tenant-harvest',estate:'vineyard',country:'farm',granary:'granary',pasture:'pasture',property:'rent-tablet',road:'road',well:'fountain',market:'market-day',temple:'temple',games:'festival-procession',resources:'foundry',landing:'landing',neighbors:'caravan',trade:'warehouse',levy:'levy',defence:'raid',rome:'census',models:'office',verres:'threshingfloor',art:'atlas'});
-const entryArt=(id,town,wide=false)=>{const key=id==='scenario'?town?.place??'ostia':ENTRY_ART[id];return (wide&&sceneArtURL(key))||PLATES[key]||sceneArtURL(key)||null;};
+const ENTRY_ART=Object.freeze({day:'office',office:'curia',decree:'senate-answer',contracts:'quarry',votes:'comitium',courts:'basilica',speech:'forum',people:'households',ties:'border-fair',house:'patron-heir',slavery:'weaver',health:'fever',agriculture:'tenant-harvest',estate:'vineyard',country:'farm',granary:'granary',pasture:'pasture',property:'rent-tablet',road:'road',well:'fountain',market:'market-day',temple:'temple',games:'festival-procession',resources:'foundry',landing:'landing',neighbors:'caravan',trade:'warehouse',levy:'levy',defence:'raid',rome:'census',models:'office',verres:'threshingfloor',art:'generated-colony',boards:'scripta'});
+const entryArt=(id,town,wide=false)=>{const key=id==='scenario'?town?.place??'ostia':ENTRY_ART[id];return (wide&&sceneArtURL(key))||PLATES[key]||sceneArtURL(key)||POSTERS[key]||null;};
 // Entries whose passages stand under an older subject.
 const QUOTED=Object.freeze({estate:'farm',country:'farm',votes:'office',contracts:'property',ties:'neighbors',defence:'levy'});
 const passagesFor=id=>quotesFor(QUOTED[id]??id);
@@ -32,7 +33,7 @@ export function civilopediaPanel(key=null,w=null){
  const h=historyFor(key),id=h.id,claims=claimsFor(id);
  return `<button class="text-button" data-action="all-history">← Compendium</button><div class="codex-cover">${picture(id,true)||ico(id,112)}<div><h3>${e(titleOf(h))} ${h.evidence?classed(h.evidence).split(' <span>')[0]:''}</h3><p>${e(h.text)}</p></div></div>
  ${id==='scenario'?placeNote(town):''}<p class="codex-rule"><strong>In the game.</strong> ${e(h.mechanic)}</p>
- ${h.panel&&w?.constitution?`<button class="secondary" data-panel="${h.panel}">Open the page →</button>`:''}
+ ${h.panel&&w?.constitution?`<button class="secondary" data-panel="${h.panel}">Open the page</button>`:''}
  ${id==='scenario'&&town?'':passagesFor(id).map(passage).join('')}${id==='art'?creditsHTML():''}
  <details class="source-details"><summary>How sure is this?</summary><p class="sure-line">${classed(h.evidence)}</p>${h.source?`<p class="source">${e(h.source.label)}<a href="${e(h.source.url)}" target="_blank" rel="noopener noreferrer">${e(h.source.url)}</a></p><p>${e(h.source.bias)}</p>`:''}${claimRegister(claims)}</details>`;
 }

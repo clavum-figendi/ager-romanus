@@ -6,6 +6,7 @@ import { rulesOf } from './civic-engine.js';
 //
 // The order carries only what the speaker chose and how well he was heard. This module works out what it was worth.
 import { PURPOSES } from './polity/purposes.js';
+import { yourOffices } from './polity/state.js';
 import { latest } from './civic-year.js';
 import { foodSummary } from './food-summary.js';
 import { getBuildings } from './content.js';
@@ -120,9 +121,11 @@ export function weighSpeech(w, { lines, voices, heard }) {
   }
   return { parts, throat, total: sum.map(n => Math.max(-8, Math.min(8, Math.round(n * .55)))) };
 }
-export function speechIssue(w) {
+/** Whether you may call the people together: whoever holds an office. */
+export const mayCall = w => w.constitution ? yourOffices(w).length > 0 : w.authority.spend;
+export function speechIssue(w, may = w.authority.spend) {
   if (!hasContio(w)) return 'This campaign keeps earlier rules.';
-  if (!w.authority.spend) return 'Only a magistrate in office may call the people together.';
+  if (!may) return 'Only a magistrate in office may call the people together.';
   if (!w.map.tiles.some(t => t.building?.type === 'forum' && functioning(t))) return 'There is no forum to speak in.';
   const last = lastSpeech(w), wait = last ? last.day + SPEECH_EVERY - w.day : 0;
   return wait > 0 ? `They heard you not long ago. Wait ${wait} days.` : '';

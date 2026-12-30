@@ -1,17 +1,19 @@
 import { FEAST_SCENES } from './scene-feasts.js';
 import { distributionRoute, pathPosition } from './town-journeys.js';
-import { activeSites, siteChanges } from './town-feedback.js';
+import { activeSites, feedReports, priority, siteChanges } from './town-feedback.js';
 import { answerOf, eventPlace, happenings } from './happenings.js';
+import { petitionData } from './petition-ui.js';
 import { travellers } from './travellers.js';
-import { escapeHTML as e, prose } from './view.js';
-import { bare } from './citations.js';
-import { ico, ALIAS } from './icons.js';
+import { escapeHTML as e } from './view.js';
+import { ico } from './icons.js';
 import { footed, overlaps, unchanged } from './map-chrome.js';
 import { PHONE } from './mobile-hud.js';
 
 const iconFor = t => t.kind === 'envoy' ? 'route' : t.kind === 'ship' ? 'landing' : t.kind === 'cargo' || t.kind === 'caravan' ? 'cart' : 'people';
 const badge = (icon, text) => ico(icon, 20) + '<span>' + e(text) + '</span>';
 const eta = t => t.left > 0 ? t.left + ' d' : 'today';
+/** For how many days a report is news. */
+const FRESH = 10;
 
 /** The marks of the scenes on the map (happenings.js); anything else is a matter of people. */
 const MARK = { ...Object.fromEntries(Object.keys(FEAST_SCENES).map(scene => [scene, scene === 'tombs' || scene === 'cleansing' || scene === 'blight' ? 'temple' : 'festival'])), pedlars: 'market', captain: 'landing', drover: 'cart', refuge: 'people', column: 'military', watchers: 'warning', ladders: 'warning', horizon: 'warning', circus: 'quadriga', play: 'festival', players: 'festival', feast: 'festival', sick: 'health', queue: 'grain', stores: 'grain', hail: 'farm', locusts: 'farm', harvest: 'farm', wolves: 'pasture', flood: 'warning', quake: 'warning', flight: 'warning', camp: 'tower', billet: 'tower', muster: 'tower', wreck: 'landing', ships: 'landing', caravan: 'cart', sacrifice: 'temple', shrine: 'temple', poll: 'council', assembly: 'council', roadworks: 'tools', survey: 'tools' };
@@ -88,7 +90,7 @@ export class StreetNews {
       const tile = locations.get(ev.title)?.pop() ?? eventPlace(w, defs, ev);
       if (tile === null) continue;
       this.anchors.set(ev.id, tile);
-      if (ev.severity !== 'info' || answerOf(ev)) this.flash(tile, headline(ev).title, ALIAS[ev.category] ?? ev.category, ev.severity === 'urgent');
+      if (ev.severity !== 'info' || answerOf(ev)) this.flash(tile, headline(ev).title, ev.category, ev.severity === 'urgent');
     }
     for (const move of moves) {
       const tile = move.tile ?? institution(move.role);
@@ -97,32 +99,27 @@ export class StreetNews {
     }
   }
 
+  /** The button on the map says what is newest: an alarm, else a report of the last days, else whoever is on the road. It opens the reports there. */
   summary(w, event) {
     if (event && (event.severity === 'urgent' || !this.last || this.last.severity !== 'urgent' || w.day - this.last.day > 5)) this.last = event;
-    // Waiting petitions are counted on the top bar and on the Council: this button speaks of alarms and journeys only.
-    const first = this.trips[0], alarm = this.last?.severity === 'urgent' && w.day - this.last.day <= 5;
-    const text = alarm ? this.last.title : first ? first.label + ' · ' + eta(first) : 'Town reports', icon = alarm ? 'warning' : first ? iconFor(first) : 'chronicle', key = icon + text;
+    // Waiting petitions are counted on the desk: this button speaks of alarms, news and journeys only.
+    const alarm = this.last?.severity === 'urgent' && w.day - this.last.day <= 5, first = this.trips[0];
+    const report = alarm ? this.last : feedReports(w).find(ev => w.day - ev.day <= FRESH && priority(w, ev) !== 'decision');
+    const text = report ? headline(report).title : first ? first.label + ' · ' + eta(first) : 'Town reports', icon = alarm ? 'warning' : report ? report.category : first ? iconFor(first) : 'album', key = icon + text;
     this.button.classList.toggle('alarm', alarm);
     if (this.button.dataset.summary === key) return;
-    this.button.dataset.summary = key;
+    Object.assign(this.button.dataset, { summary: key, tip: text === 'Town reports' ? 'Reports, journeys and works' : text + ' · View reports and journeys', report: report?.id ?? '' });
     this.button.innerHTML = badge(icon, text);
     this.button.setAttribute('aria-label', text === 'Town reports' ? text : 'Town reports · ' + text);
-    this.button.dataset.tip = text === 'Town reports' ? 'Reports, journeys and works' : text + ' · View reports and journeys';
   }
 
-  panel(w, defs, date) {
-    const lines = [];
-    if (this.delivery) lines.push(`<button class="news-row" data-tile="${this.delivery.source}">${badge('grain',this.delivery.text)}<b>Distribution</b></button>`);
-    for (const trip of this.trips) lines.push(`<button class="news-row" data-trip="${e(String(trip.id))}">${badge(iconFor(trip), trip.label)}<b>${trip.out ? 'Outbound' : 'Inbound'} · ${eta(trip)}</b></button>`);
-    for (const [id, type] of this.sites) lines.push(`<button class="news-row" data-tile="${id}">${badge('construction', defs[type].name)}<b>${w.map.tiles[id].building.progress}% · Locate</b></button>`);
-    // The latest few: the Chronicle keeps the whole record, and this page is for what is on the road or being built.
-    const rows = w.events.slice(0, 10).map(headline).map(ev => {
-      const tile = this.anchors.get(ev.id), petition = !ev.text.startsWith('The council answered: ') && w.decisions.some(d => d.title === ev.title);
-      const action = petition ? 'data-panel="council"' : tile !== undefined ? 'data-tile="' + tile + '"' : 'data-panel="chronicle"';
-      return `<button class="news-row ${ev.severity}" ${action}>${ico(ev.severity === 'urgent' ? 'warning' : ALIAS[ev.category] ?? ev.category, 24)}<span><strong>${e(ev.title)}</strong><small>${e(date(ev.day))} · ${e(prose(bare(ev.text).text))}</small></span>${petition ? '<b>Answer</b>' : tile !== undefined ? '<b>Locate</b>' : ''}</button>`;
-    });
-    return (lines.length ? '<h3>Journeys and works</h3>' + lines.join('') : '') +
-      '<h3>Latest reports</h3>' + (rows.join('') || '<p>No reports yet.</p>') + (w.events.length > 10 ? '<p class="ledger-link"><button class="secondary" data-panel="chronicle">All reports in the Chronicle →</button></p>' : '');
+  /** What is on the road and what is being built, for the head of the reports: each row leads to its place on the map. */
+  underway(w, defs) {
+    const row = (data, icon, text, state) => `<button class="news-row" ${data}>${badge(icon, text)}<b>${state}</b></button>`;
+    const lines = [this.delivery && row(`data-tile="${this.delivery.source}"`, 'grain', this.delivery.text, 'Distribution'),
+      ...this.trips.map(trip => row(`data-trip="${e(String(trip.id))}"`, iconFor(trip), trip.label, `${trip.out ? 'Outbound' : 'Inbound'} · ${eta(trip)}`)),
+      ...[...this.sites].map(([id, type]) => row(`data-tile="${id}"`, 'construction', defs[type].name, `${w.map.tiles[id].building.progress}% · Show on the map`))].filter(Boolean);
+    return lines.length ? `<h3>Journeys and works</h3>${lines.join('')}<h3>Reports</h3>` : '';
   }
 
   // Pin a single label to the lead figure of each party. Reuse nodes while the camera moves. Beside what is `taken` a mark
@@ -178,8 +175,8 @@ export class StreetNews {
       if (!placing && !this.sites.has(id)) pin('flash'+id, renderer.screenForTile(id), f.label, f.icon, null, f.urgent ? 'danger' : 'done');
     }
     if (!placing) {
-      // What is going on, by its mark alone: the words are in the tip, and a petition's leads to the council.
-      for (const h of happenings(w, defs).filter(h => h.weight > 1 && h.scene !== 'meeting').slice(0, 6)) pin('scene' + h.scene, renderer.screenForPoint(h.x, h.z), h.title, h.petition ? 'council' : MARK[h.scene] ?? 'people', h.petition ? { panel: 'council' } : { tile: h.tile }, 'scene');
+      // What is going on, by its mark alone: the words are in the tip, and a petition's leads to where it is answered.
+      for (const h of happenings(w, defs).filter(h => h.weight > 1 && h.scene !== 'meeting').slice(0, 6)) pin('scene' + (h.petition ?? h.scene), renderer.screenForPoint(h.x, h.z), h.title, h.petition ? 'council' : MARK[h.scene] ?? 'people', h.petition ? petitionData(w, h.petition) : { tile: h.tile }, 'scene');
       for (const a of renderer.activity?.trafficActors ?? []) {
         if (!a.matrix || a.visible === false) continue;
         const v = a.matrix.elements, trip = a.trav;

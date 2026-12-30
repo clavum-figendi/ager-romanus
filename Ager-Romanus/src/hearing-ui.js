@@ -23,12 +23,14 @@ function picture(w, page) {
 const status = (w, page) => page.stage === 'wait' ? 'Return ' + inDays(w, page.due) :
   page.stage === 'end' ? 'Read past judgements' : page.stage === 'return' ? 'They have returned' : 'Resume the hearing';
 
+const count = page => `Private hearing · ${numeral(page.number)} / ${numeral(page.total)}`;
+
 /** The same entrance on the desk and at home, with no simulation work in a frame loop. */
 export function hearingLink(w, page = hearingView(w)) {
   if (!page) return '';
   return `<button type="button" class="hearing-link" data-action="private-hearing" aria-haspopup="dialog">
     <img alt="" src="${picture(w, page)}">
-    <span><small>Private hearing · ${numeral(page.number)} / ${numeral(page.total)}</small>
+    <span><small>${count(page)}</small>
     <strong>${e(page.title)}</strong><span>${status(w, page)} ${ico('forward', 17)}</span></span></button>`;
 }
 
@@ -55,7 +57,7 @@ export function hearingHTML(w, page, { here, walk } = {}) {
   const end = page.stage === 'end', wait = page.stage === 'wait';
   return `<div class="hearing-scene">
     <img alt="" src="${picture(w, page)}">
-    <div><small>Private hearing · ${numeral(page.number)} of ${numeral(page.total)}</small>
+    <div><small>${count(page)}</small>
     <h2 id="hearing-title">${e(page.title)}</h2>
     <p>${e(here || page.place)}</p>
     ${end || wait ? '' : here ? '<p class="hearing-here">At the meeting place</p>' :
@@ -82,7 +84,7 @@ export function hearingHTML(w, page, { here, walk } = {}) {
     ${wait ? `<button type="button" class="cta" data-wait>${ico('play', 20)} Play until they return · ${page.due - w.day} days</button>
     <p class="hearing-note">Life in town continues. Urgent news may interrupt you.</p>` : ''}
     <footer>${basis(`${page.source} The people and the dispute are invented.`, 'partly')}
-      <button type="button" data-leave>${end || wait ? 'Return to town' : 'Leave for now'}</button>
+      <button type="button" data-leave>${ico('city', 22)} ${end || wait ? 'Back to the town' : 'Leave for now'}</button>
     </footer>
   </div>`;
 }

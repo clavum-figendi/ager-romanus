@@ -1,6 +1,5 @@
 // Small tools with which the scenes of the town are furnished and peopled: happenings (scene-happenings.js) and feasts (scene-feasts.js).
 // Things are drawn in metres with the builder's tools (domus.js); people are placed with the kit `k` of stageHappening.
-export const sack = (b, x, y, z, k = 0) => b.turned(x, y, z, [[.24, 0], [.34, .2], [.32, .45], [.12, .6], [.13, .68]], 'linen', ['cream', 'pale', 'mud'][k % 3], b.fine ? 10 : 5);
 export const bench = (b, x, z, long, turn = 0) => b.within(x, 0, z, turn, w => { w.box(0, .4, 0, long, .06, .34, 'wood', 'pale', { grain: 1, under: true }); for (const e of [-1, 1]) w.box(e * long * .4, 0, 0, .07, .4, .28, 'wood', 'oak'); });
 export const table = (b, x, z, long, wide = .75, cloth = null) => { b.box(x, .72, z, long, .06, wide, 'wood', 'oak', { grain: 1, under: true }); for (const e of [-1, 1]) for (const f of [-1, 1]) b.box(x + e * long * .43, 0, z + f * wide * .36, .07, .72, .07, 'wood', 'deep'); if (cloth) b.box(x, .5, z + wide / 2 + .01, long, .28, .02, 'linen', cloth); };
 export const bowl = (b, x, y, z, paint = 'clay', r = .14) => b.turned(x, y, z, [[r * .4, 0], [r, .07], [r * .9, .08], [r * .3, .03]], 'clay', paint, b.fine ? 10 : 5);
