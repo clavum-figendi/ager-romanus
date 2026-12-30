@@ -46216,7 +46216,7 @@ var constitutions_default = {
         },
         founders: {
           title: {
-            text: "Founder for the dictator",
+            text: "Dictator\u2019s founder",
             generic: "Founder of the colony",
             candidates: []
           },
@@ -47347,7 +47347,7 @@ var constitutions_default = {
         },
         founders: {
           title: {
-            text: "Founder for the dictator",
+            text: "Dictator\u2019s founder",
             generic: "Founder of the colony",
             candidates: []
           },
@@ -60391,6 +60391,7 @@ function actorFor(w, ids2, not = null) {
   return null;
 }
 var theTitle = (w, id2) => titleIn(w, id2).replace(/^(?!the |an? )/, "the ");
+var nameIn = (w, id2) => personOf(w, id2) || !id2 || isPerson(id2) ? nameOf(w, id2) : theTitle(w, id2);
 function whoDecides(w, affair, named5 = []) {
   const ids2 = affairs(w)[affair].decide;
   if (!ids2.length) return "nobody here";
@@ -60569,6 +60570,8 @@ var singleNames = (tongue, place5, sex = "m") => {
   return Array.isArray(side2[0]) ? side2[0] : side2;
 };
 var strangerFrom = (home3, tongue, draw3) => PORTS[home3] ? one(PORTS[home3], draw3, "name") : tongueName(tongue, "", draw3);
+var WOMEN = new Set([HERS, SLAVES.f, ...Object.values(TONGUES).map((sides2) => sides2[1]), ...Object.values(LOCAL).map((sides2) => sides2[1])].flat(2));
+var MEN = new Set([SLAVES.m, ...Object.values(PORTS), ...Object.values(TONGUES).map((sides2) => sides2[0]), ...Object.values(LOCAL).map((sides2) => sides2[0])].flat(2));
 var SONS = Object.freeze([...new Set(PRAENOMINA)]);
 
 // src/sea-lanes.js
@@ -85982,6 +85985,10 @@ function settleCase(w, c3, id2, by, ctx) {
   if (vote2) gov5(w).answers.at(-1).vote = vote2;
   if (by === you(w) && !ctx.delegated) deed(w, `\u201C${title2}\u201D: you chose \u201C${plainly}\u201D. ${gov5(w).answers.at(-1).heard}`, !/not kindly|People speak worse|loses/.test(gov5(w).answers.at(-1).heard), 3 + Object.values(option3.leans ?? {}).reduce((n2, v2) => Math.max(n2, Math.abs(v2)), 0) / 2 + (option3.coins ?? 0) / 20);
 }
+var decided = (w, by) => {
+  const who2 = nameIn(w, by);
+  return `${upper(who2)} ${many(who2) ? "have" : "has"} decided`;
+};
 function settled3(w, c3, id2, by, ctx) {
   const v = view(w, c3), o2 = v?.options.find((x) => x.id === id2), me2 = you(w), mine = by === me2, credit = personOf(w, by)?.household, spoke = c3.word?.option === id2;
   const lack = !mine && DEMANDS[c3.data.kind]?.plead === id2 ? wanting(w, c3, ctx) : null;
@@ -85990,7 +85997,7 @@ function settled3(w, c3, id2, by, ctx) {
     if (d) {
       c3.data.answer = o2.label;
       ctx.resolvePetition(w, d, id2);
-      if (!ctx.delegated && (mine || !c3.word)) ctx.report("politics", mine ? "You have answered" : `${upper(ownerName(w, by))} ${many(ownerName(w, by)) ? "have" : "has"} decided`, `${settledAs(d.title, o2.label)}.${lack ? ` ${lack}.` : ""}`);
+      if (!ctx.delegated && (mine || !c3.word)) ctx.report("politics", mine ? "You have answered" : decided(w, by), `${settledAs(d.title, o2.label)}.${lack ? ` ${lack}.` : ""}`);
     }
     const gain = w.factions.reduce((n2, f, i) => n2 + f.support - before2[i], 0), p2 = personOf(w, by);
     if (p2) p2.standing = fit(p2.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100);
@@ -86159,7 +86166,7 @@ function lapse(w, c3, affair, ctx) {
 }
 function told2(w, c3, by, id2, ctx) {
   const v = view(w, c3), o2 = v?.options.find((x) => x.id === id2);
-  if (o2) ctx.report("politics", `${isPerson(by) ? nameOf(w, by) : titleOf(w, by)} has decided`, `${settledAs(v.title, o2.label)}.${c3.word ? c3.word.option === id2 ? " It is what you asked for." : " It is not what you asked for." : ""}`);
+  if (o2) ctx.report("politics", decided(w, by), `${settledAs(v.title, o2.label)}.${c3.word ? c3.word.option === id2 ? " It is what you asked for." : " It is not what you asked for." : ""}`);
 }
 function sales(w, ctx) {
   if (w.day % 8) return;
@@ -87137,8 +87144,9 @@ function beginPolity(w, options2, base2) {
   seedRegard(w);
   w.constitution.place = newPlace(w);
   welcome(w, context2(w, base2));
+  const [money, lawsuits, soldiers] = ["spend", "justice", "levy"].map((affair) => settles(w, affair));
   w.events = [];
-  base2.report("politics", `${imagined(w.options)?.title ?? getContent(w).scenarios[w.options.scenario].name.split(/ · |,/)[0]}, ${w.startYearBCE} BCE`, `${rec2.summary} ${rec2.player.office ? `You are ${withArticle(titleIn(w, rec2.player.office))}` : `You are ${rec2.player.role.replace(/^./, (x) => x.toLowerCase())}${/without office/.test(rec2.player.role) ? "" : ", and hold no office"}`}. On public money ${settles(w, "spend")}, on lawsuits ${settles(w, "justice")}, and on soldiers for Rome ${settles(w, "levy")}.`, "significant");
+  base2.report("politics", `${imagined(w.options)?.title ?? getContent(w).scenarios[w.options.scenario].name.split(/ · |,/)[0]}, ${w.startYearBCE} BCE`, `${rec2.summary} ${rec2.player.office ? `You are ${withArticle(titleIn(w, rec2.player.office))}` : `You are ${rec2.player.role.replace(/^./, (x) => x.toLowerCase())}${/without office/.test(rec2.player.role) ? "" : ", and hold no office"}`}. On public money ${money === lawsuits ? "and" : `${money},`} on lawsuits ${lawsuits}, and on soldiers for Rome ${soldiers}.`, "significant");
 }
 var welcome = (w, ctx) => {
   const kind3 = "caller-boy", scene4 = MATTERS[kind3].ready(w, kind3);
