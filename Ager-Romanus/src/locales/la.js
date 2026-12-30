@@ -28228,6 +28228,7 @@ export default {
   "{0} of {1} are within {2} of a market and on a street.": "Ex {1} sunt {0} intra {2} a macello et secundum viam.",
   "{0} of {1} can haul to the forum by street.": "Ex {1} possunt {0} per viam ad forum vehere.",
   "{0} of {1} can reach a market by the streets. Slopes and open ground count more than paving.{2}": "{0} ex {1} per vicos ad mercatum pervenire possunt. Difficilius est per clivos aut agrum apertum ire quam per viam stratam.{2}",
+  "{0} of {1} coins": "{0} ex {1} nummis",
   "{0} of {1} coins, until {2}": "{0} ex {1} nummis, ad diem {2}",
   "{0} of {1} coins, until {2} December": "{0} ex {1} nummis, ad diem {2} Decembris",
   "{0} of {1} coins, until {2} November": "{0} ex {1} nummis, ad diem {2} Novembris",

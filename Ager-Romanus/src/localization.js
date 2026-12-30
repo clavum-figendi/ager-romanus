@@ -17,9 +17,9 @@ const articles = {
 };
 const QUOTES = { fr: '«\u00a0…\u00a0»', es: '«…»', it: '«…»', de: '„…“', la: '«…»', el: '«…»' };
 const word = /[a-zA-Z]+/g;
-/** Where one sentence ends and the next begins; before a figure only after a word that is no abbreviation. */
-const FIGURE_NEXT = '(?<=\\p{Ll}{2}[.!?])(?<!\\b(?:vol|fig|chap|cap|sect|no|pp|ca|cf|ch|nr|bk|ff|ed|col)\\.) (?=\\d)';
-const sentenceEnd = new RegExp(`[.!?] [A-Z“(]|${FIGURE_NEXT}`, 'u'), between = new RegExp(`(?<=[.!?][”’)]?) (?=[A-Z“(])|${FIGURE_NEXT}|(?<=\\d\\.) (?=\\d+ \\p{Ll}{4})`, 'u');
+/** Where one sentence ends and the next begins; before a figure only after a word that is no abbreviation. The stop within a Roman date ends nothing: “a.d. VI Id. Apr. 515 AUC (5 April 239 BCE)”. */
+const FIGURE_NEXT = '(?<=\\p{Ll}{2}[.!?])(?<!\\b(?:vol|fig|chap|cap|sect|no|pp|ca|cf|ch|nr|bk|ff|ed|col)\\.) (?=\\d)(?!\\d+ AUC)', OPENING = '(?:[A-Z“]|\\((?!\\d))';
+const sentenceEnd = new RegExp(`[.!?] ${OPENING}|${FIGURE_NEXT}`, 'u'), between = new RegExp(`(?<=[.!?][”’)]?) (?=${OPENING})|${FIGURE_NEXT}|(?<=\\d\\.) (?=\\d+ \\p{Ll}{4})`, 'u');
 /** A template of a few letters, or of words that only join, says little by itself: “{0}, and {1}.”, “{0} behind {1}”. “Ask {0}: {1}” says more. */
 const JOINING = new Set('a an and at behind between by from in into is of on or the to under with'.split(' '));
 const FIGURE = /^[±+−-]?[\d.,]+%?$/;
@@ -77,7 +77,7 @@ function indexTemplates(messages) {
     if (!index.has(anchor)) index.set(anchor, []);
     // Which texts a figure and its unit can stand for: never “Wood” for “{0}d”.
     const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^[+±−-]?[\d.,]+ /;
-    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length, light: isLight(parts), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
+    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length, light: isLight(parts), goesOn: !parts.at(-1) && !/\{\d+\}$/.test(target), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
   }
   return index;
 }
@@ -124,7 +124,7 @@ export function translator(code, dictionary, useLatin = false) {
     // “Streets and bridges, wells and cisterns”: at the commas first, since a thing may have an “and” in its name.
     for (const cut of [/(, (?:and |or )?)/, /(, (?:and |or )?| and | or )/]) {
       const parts = s.split(cut); if (parts.length < 3 || parts.length > 19) continue;
-      if (parts.every((x, i) => i % 2 || NAME.test(x) || known(x) !== undefined || figures && counted(x) !== undefined || titled(x, inner) !== undefined))
+      if (parts.every((x, i) => i % 2 || NAME.test(x) || ROMAN.test(x) || known(x) !== undefined || figures && counted(x) !== undefined || titled(x, inner) !== undefined))
         return parts.map((x, i) => i % 2 ? x.replace(/and|or/, word => lookup(word) ?? word) : inner(x)).join('');
     }
     return undefined;
@@ -172,6 +172,8 @@ export function translator(code, dictionary, useLatin = false) {
     for (const token of new Set(s.match(word))) for (const entry of patterns.get(token) ?? []) {
       if (entry.numeric && !entry.numeric.test(s)) continue;
       if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
+      // Where another language has a word after the last slot, the stop of the sentence is not a part of what stands in it.
+      if (entry.goesOn && /[^.][.!?]$/.test(s)) continue;
       const args = argumentsOf(s, entry.parts, messages);
       // “{0} days” counts something, and so does “{0} of {1}” inside a longer message.
       if (args && (entry.numeric && args.length === 1 && !FIGURE.test(args[0]) || entry.ratio > 0 && !/\d/.test(args[entry.ratio - 1]))) continue;
@@ -304,6 +306,8 @@ export function translator(code, dictionary, useLatin = false) {
       if (!(i % 2)) return inner(x);
       return code === 'fr' && /^[:;]/.test(x) ? '\u00a0' + x : x;
     }).join('');
+    // “0 of 180 coins, 1,110 of 1,110 grain, until Kal. Mai.”: fields with commas between them, each of which can be said.
+    if (s.includes(', ')) { const said = sure(() => s.split(', ').map(inner).join(', ')); if (said !== undefined) return said; }
     const count = s.match(/^([±+−-]?[\d,.]+%?) (?![A-Z][a-z]+ \d)(.+)$/);
     if (count) return inner(count[1]) + ' ' + inner(count[2]);
     const sum = s.match(/^(.+) ([±+−-]?\d[\d,.]*%?)$/);

@@ -10,6 +10,7 @@ import { translator } from '../src/localization.js';
 import { DAY_SHARE, hourNote, romanHour } from '../src/roman-day.js';
 import { HISTORICAL_CLAIMS, SOURCE_RECORDS } from '../src/knowledge.js';
 import { windNames } from '../src/local-weather.js';
+import { dateText } from '../src/civil-calendar.js';
 import { openCases, view } from '../src/polity/desk.js';
 import { advance } from '../src/sim.js';
 import { startCampaign } from '../tools/start-campaign.mjs';
@@ -345,5 +346,19 @@ test('rows of names and of decrees are translated whole, whatever stands before 
     const messages = (await import(`../src/locales/${code}.js`)).default, t = translator(code, messages), and = messages.and, small = s => code === 'de' ? s : s[0].toLowerCase() + s.slice(1);
     for (const row of ['Lyson and Polemarchos', 'Aulus Titinius Labeo and Gaius Macolnius', 'Lucius Valgius, Aulus Manlius Torquatus and Gaius Sempronius Blaesus II']) assert.equal(t(row), row.replace(' and ', ` ${and} `));
     assert.equal(t('Marcus Cluvius, duumvir: public yards and pits, gravel road.').split(/: | : |: /)[1], `${messages['public yards and pits']}, ${small(messages['Gravel road'])}.`);
+  }
+});
+
+test('a Roman date is one piece of its sentence, with or without the years, and the stop stands last', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: messages } = await load(), t = translator(code, messages), fill = (message, dates, say = x => x) => dates.reduce((s, d, i) => s.replace(`{${i}}`, say(d)), message);
+    for (const years of [false, true]) {
+      const dates = [28, 48, 53].map(day => dateText(day, 240, years)); assert.match(dates[0], /^a\.d\.\s/); for (const d of dates) assert.notEqual(t(d), d, `${code}: ${d}`);
+      for (const message of ['The next comitia is called on {0}; voters leave on {1} and are home {2}, {3} on the road each way.', 'Comitia called. Voters leave on {0}.', 'Voters leave on {0}']) {
+        const with3 = messages[message]; if (!with3) continue; const stop = message.endsWith('.') ? '' : '.', road = '1 day';
+        assert.equal(t(fill(message, [...dates, road].slice(0, message.match(/\{\d\}/g).length)) + stop), fill(with3, [...dates, road], t) + stop, code);
+      }
+    }
   }
 });

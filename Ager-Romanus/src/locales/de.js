@@ -29344,6 +29344,7 @@ export default {
   "{0} of {1} are within {2} of a market and on a street.": "{0} von {1} liegen an einer Straße und höchstens {2} vom Markt entfernt.",
   "{0} of {1} can haul to the forum by street.": "{0} von {1} können Waren über die Straße zum Forum bringen.",
   "{0} of {1} can reach a market by the streets. Slopes and open ground count more than paving.{2}": "{0} von {1} erreichen über die Straßen einen Markt. Steigungen und unbefestigter Boden zählen stärker als Pflaster.{2}",
+  "{0} of {1} coins": "{0} von {1} Münzen",
   "{0} of {1} coins, until {2}": "{0} von {1} Münzen, bis zum {2}",
   "{0} of {1} coins, until {2} December": "{0} von {1} Münzen bis zum {2}. Dezember",
   "{0} of {1} coins, until {2} November": "{0} von {1} Münzen bis zum {2}. November",
