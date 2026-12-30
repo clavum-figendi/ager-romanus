@@ -26,7 +26,9 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * A link to another page says which. An arrow to the right stays in the game, a slanting one leads out of it.
 * A vow that the town still owes stands on “Feasts & vows” until it is paid.
 * Folded parts of a page follow one another without gaps, and lists begin at one line.
-* **What 6.0.0 brought follows the same rules.** The link at the foot of a card bears the name of its page, a price stands once under its answer, and a mark of certainty stays beside the words that it speaks of.
+* **What 6.0.0 and 6.1.0 brought follows the same rules.** The link at the foot of a card bears the name of its page, a price stands once under its answer, and a mark of certainty stays beside the words that it speaks of.
+* A play is chosen from one list of its kind, with what is known of it under its name, and the page scrolls as a whole.
+* The feasts that are kept at home stand on “Feasts & vows” too, under those that the town pays for.
 * **The town chest, the town store and your purse have one name each**, over the map, on cards, in accounts and in charts. They had three.
 * The index of everything explained has moved from “Your position” to “How to play”, beside the meaning of the signs.
 * Whoever has a charge stands in one line with the button that changes it.
@@ -46,6 +48,8 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 * In an alarm your steward speaks of nothing else.
 * On a phone the painting on the card of a building fills its frame.
 * A visit face to face has a cross to leave it by, at any moment.
+* On the map of the region the days of travel make room for the names of the roads, and no road runs through a figure.
+* The card of a feast tells its sentence to the end, with a larger picture. At the Parilia people do leap over the fires.
 * On a phone the line under the figures says two things in full: when the harvest comes, and whether settlers will. It broke off in the middle.
 * At every size of window nothing lies on anything else. On tablets and on phones held sideways the key of a lens, the finder of a farm, the card of a building and the clock had crowded one another.
 * The list of lenses gives way to the card of a parcel. Buttons, choices and fields are large enough for a thumb.
@@ -69,6 +73,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 
 * The names of offices, districts, farms and groups, decrees with their dates, and most sentences put together from several parts were half in English. They are translated. In long languages charts, goods and buttons were cut off on a phone.
 * So are some hundred sentences that four years of play in sixteen towns still brought up in English, or half in it: what an answer does to people, what somebody says when his matter is settled, how each office is filled, the sources of a hearing. Articles run together with the word before them and are small inside a sentence.
+* A Roman date stands whole in its sentence in every language. With its year it had stayed in English, and in German it had pushed the verb out of its place.
 
 **Put right**
 

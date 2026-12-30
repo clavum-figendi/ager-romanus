@@ -17,7 +17,7 @@ import { ico } from './icons.js';
 import { sceneArtURL } from './city-sprites.js';
 import { PHONE } from './mobile-hud.js';
 import { translate } from './localization.js';
-import { dateLabel, escapeHTML as e } from './view.js';
+import { dayLabel, escapeHTML as e } from './view.js';
 import { changedHTML, fillTerms, stockHTML } from './outcome-ui.js';
 import { outcome, since, snapshot } from './outcome.js';
 import { linkWords, partsOf } from './about-words.js';
@@ -72,7 +72,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   const shoot = (name, cut) => scene?.shoot(name, cut), act = name => scene?.act(name), later = (ms, fn) => { clearTimeout(wait); wait = setTimeout(() => { if (open) fn(); }, still() ? 0 : ms); };
 
   /** The bar above a visit. Nobody walks out of his own trial. */
-  const crown = kind => { const w = world(), rest = waiting(w).filter(x => x.id !== s.id).length; return `<header class="coram-top"><p><b>${e(s.place)}</b><span>${e(dateLabel(w.day, w.startYearBCE))}</span></p><div class="stocks">${stockHTML(w)}</div>${rest ? `<p class="coram-rest">${ico('petition', 18)}${tally(rest, 'others')} waiting</p>`.replace('1 others', 'One other') : ''}${kind === 'trial' ? '' : `<button type="button" class="coram-out" data-later aria-label="Not now">${ico('close', 22)}</button>`}</header>`; };
+  const crown = kind => { const w = world(), rest = waiting(w).filter(x => x.id !== s.id).length; return `<header class="coram-top"><p><b>${e(s.place)}</b><span>${e(dayLabel(w, w.day))}</span></p><div class="stocks">${stockHTML(w)}</div>${rest ? `<p class="coram-rest">${ico('petition', 18)}${tally(rest, 'others')} waiting</p>`.replace('1 others', 'One other') : ''}${kind === 'trial' ? '' : `<button type="button" class="coram-out" data-later aria-label="Not now">${ico('close', 22)}</button>`}</header>`; };
   const plate = () => `<button type="button" class="coram-who" data-about="person:${e(s.speaker.id)}">${faceHTML(s.speaker.id, s.plate.name)}<div><b>${e(s.plate.name)}</b><small>${e([s.plate.role, s.teller ? 'who brings you word of it' : s.plate.feeling].filter(Boolean).join(' · '))}</small></div></button>`;
   function page(html, kind) { stage = kind; ui.innerHTML = `${crown(kind)}<div class="coram-page ${kind}">${html}</div>`; paintFaces(ui, world()); fillTerms(ui, world, line => queueMicrotask(() => linkWords(line, world()))); }
 

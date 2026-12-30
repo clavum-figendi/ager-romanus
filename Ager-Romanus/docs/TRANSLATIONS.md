@@ -12,6 +12,8 @@ The simulation, saves and replays hold English only. `src/localization.js` says 
 
 What stands in a slot fits into its sentence: an article that opens it is small there (“aux mains de l’armée d’Hannibal”), and French, Spanish and Italian “à, de, a, di, da, su” before a slot run together with it. In German, Latin and Greek a slot can only hold the nominative, so say who decides after a colon: “es entscheidet: {0}”.
 
+A Roman date with the Gregorian one in brackets is one piece: “a.d. VI Id. Apr. (5 April)” goes into a slot whole.
+
 So a new message needs whole sentences with slots for names and figures. Do not glue words together in the source (`'s'`, `' was '`): write one message for each case.
 
 ## Where it stands

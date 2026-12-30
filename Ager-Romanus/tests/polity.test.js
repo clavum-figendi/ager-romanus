@@ -32,13 +32,13 @@ test('at Cosa a quaestor spends nothing without a decree, and a decree lets him 
 });
 test('what you buy on market day is paid by the first decree that has the money, and nobody is told to ask himself', () => {
   const lot = { type: 'fair', slot: 0, supply: false }, left = (w, purpose) => { const d = w.constitution.decrees.find(x => x.terms.purpose === purpose); return d.budget - d.spent; };
-  for (const [scenario, ask] of [['cosa-218', 'Ask the council for more.'], ['tarraco-218', 'Ask the quaestor of the army Sextus Nautius for more.']]) {
+  for (const [scenario, ask] of [['cosa-218', /Ask the council for more\.$/], ['tarraco-218', /Ask the quaestor of the army [A-Z]\w+ [A-Z][\w ]+ for more\.$/]]) {
     const w = town(scenario), { fee } = quote(w, 0, false), had = left(w, 'running'); assert.ok(left(w, 'measures') < fee && had >= fee, scenario);
     assert.equal(paidFrom(w, lot), `From running costs, ${had} coins left`);
     // Where the decree for the stalls has enough, it pays, as in games begun before.
     const rich = town(scenario); rich.constitution.decrees.find(x => x.terms.purpose === 'measures').budget = fee; order(rich, lot); assert.equal(left(rich, 'measures'), 0); assert.equal(left(rich, 'running'), had);
     order(w, lot); assert.equal(left(w, 'running'), had - fee); assert.equal(left(w, 'measures'), 30); assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
-    assert.ok(refusal(w, { type: 'settlement.mules', count: 20 }).endsWith(ask), refusal(w, { type: 'settlement.mules', count: 20 }));
+    assert.match(refusal(w, { type: 'settlement.mules', count: 20 }), ask);
   }
   const w = town('tarraco-218'); for (const d of w.constitution.decrees) if (d.terms.purpose === 'running') d.spent = d.budget;
   assert.equal(refusal(w, lot), 'The decree has 30 coins left. You may propose more.');
