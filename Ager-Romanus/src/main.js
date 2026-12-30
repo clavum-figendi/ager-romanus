@@ -4401,7 +4401,7 @@ document.addEventListener('keydown', ev => {
     y = Math.max(0,Math.min(height-1,y+(ev.key==='ArrowUp'?-1:ev.key==='ArrowDown'?1:0)));
     keyboardTile = y*width+x;
     if (ev.key === 'Enter') { placementPointer = 'keyboard'; selectTile(keyboardTile); if (!tool) $('#inspector button')?.focus(); }
-    else { renderer.setSelected(keyboardTile); renderer.focusTile?.(keyboardTile); if (tool) hoverTile(keyboardTile); notify(`Tile ${x+1}, ${y+1}. Enter to ${tool?'place '+tool:'inspect'}.`,false,'target'); }
+    else { renderer.setSelected(keyboardTile); renderer.focusTile?.(keyboardTile); if (tool) hoverTile(keyboardTile); notify(`Tile ${x+1}, ${y+1}. ${tool ? `Enter builds here: ${nameOf(tool)}` : 'Enter to inspect'}.`,false,'target'); }
     return;
   }
   if (ev.target === activeMap().canvas && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key)) {

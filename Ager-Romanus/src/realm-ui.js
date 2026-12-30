@@ -16,7 +16,7 @@ import { menAgainst } from './battle.js';
 import { FROM } from './polity/registers.js';
 import { defenceOf, targetOf, sallyCap, visibleDefence } from './settlement-world.js';
 import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, vesselOf, CARRIERS, CARAVAN_HOLD, HIRED_HOLD, CARGO, godOf, GOD_IDS, REQUESTS, PEOPLE_ACTS, MAX_GARRISON, MAX_VOYAGES, defenceParts, peopleDef, treatyAuthority, cargoValue, importCost, carrierFee, marketOf, marketCount, passage, idle, muleBusy, HAMLET_ACTS, DUES, yearOf } from './realm.js';
-import { COMMODITIES, REALM_COMMODITIES } from './settlement-catalog.js';
+import { goodName } from './settlement-catalog.js';
 import { publicStock } from './logistics.js';
 
 import { escapeHTML as esc, personHTML, dayLabel, familyOf, number as n, whereabouts } from './view.js';
@@ -73,7 +73,6 @@ function act(w, cmd, icon, label, cls = 'secondary') {
   const v = validateCommand(w, cmd), days = ERRANDS.includes(cmd.type) ? errandDays(w, cmd) : 0;
   return button(w, cmd, `data-action="realm" data-cmd="${esc(JSON.stringify(cmd))}"${v.ok && days ? ` title="An envoy carries this: done in ${tally(days, 'days')}."` : ''}`, `${ico(icon, 18)}${esc(label)}${days ? `<small class="rl-days">${ico('clepsydra', 14)}${days} d</small>` : ''}`, cls, v);
 }
-const goodName = g => (REALM_COMMODITIES[g] ?? COMMODITIES[g])?.[0] ?? g[0].toUpperCase() + g.slice(1);
 const MODE_ICON = { road: 'caravan', river: 'barge', sea: 'ship' };
 
 export function realmPanel(w) {

@@ -7,7 +7,7 @@ import { seaParcels } from './water-bodies.js';
 import { getBuildings } from './content.js';
 import { hasRoadAccess, connectedRoads } from './transport-graph.js';
 import {houseCapacity} from './settlement.js';
-import { RADIUS } from './settlement-catalog.js';
+import { RADIUS, goodName } from './settlement-catalog.js';
 import { publicStock } from './logistics.js';
 import { functioning } from './built.js';
 
@@ -115,10 +115,10 @@ export function parcelFacts(world, id) {
         add('people', `${world.settlement ? '' : `Room for ${tally(capacity, 'residents')}. `}The town has ${tally(world.population.toLocaleString('en'), 'people')} and room for ${world.housing.toLocaleString('en')}.`, world.population > world.housing ? 'warn' : '');
       }
       if (d?.production) {
-        const p = d.production, inputs = Object.entries(p.inputs ?? {}), outputs = Object.entries(p.outputs ?? {});
-        add('tools', `Each month: ${inputs.length ? inputs.map(([k, q]) => `${q} ${k}`).join(' + ') + ' → ' : ''}${outputs.map(([k, q]) => `${q} ${k}`).join(' + ')}, with ${plural(p.labor ?? 0, 'worker')}.`);
+        const p = d.production, inputs = Object.entries(p.inputs ?? {}), outputs = Object.entries(p.outputs ?? {}), sum = (q, k) => `${q} ${goodName(k).toLowerCase()}`;
+        add('tools', `Each month: ${inputs.length ? inputs.map(([k, q]) => sum(q, k)).join(' + ') + ' → ' : ''}${outputs.map(([k, q]) => sum(q, k)).join(' + ')}, with ${plural(p.labor ?? 0, 'worker')}.`);
         const short = inputs.filter(([k, q]) => publicStock(world, k) < q);
-        if (inputs.length) add('resources', short.length ? `Short of ${short.map(([k, q]) => `${k} (${publicStock(world, k)} of ${q})`).join(', ')}.` : `Inputs in store: ${inputs.map(([k]) => `${publicStock(world, k)} ${k}`).join(', ')}.`, short.length ? 'bad' : 'ok');
+        if (inputs.length) add('resources', short.length ? `Short of ${short.map(([k, q]) => `${goodName(k).toLowerCase()} (${publicStock(world, k)} of ${q})`).join(', ')}.` : `Inputs in store: ${inputs.map(([k]) => sum(publicStock(world, k), k)).join(', ')}.`, short.length ? 'bad' : 'ok');
       }
       if (RESOURCE[role] && world.logistics) {
         const k = RESOURCE[role], left = depositStock(world, t, k);

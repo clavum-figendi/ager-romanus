@@ -119,7 +119,7 @@ const WAR = Object.freeze({ 'Second Punic War': 'the war with Hannibal', 'First 
 /** A war as those who live through it call it: nobody knew in 218 that it was the second of three. */
 export const warName = w => WAR[w.living?.war] ?? w.living?.war ?? '';
 /** `[title, text, { choice: [label, what comes of it] }]`; a part left out stays as it was. */
-const PETITIONS = Object.freeze({
+export const PETITIONS = Object.freeze({
   debt: () => ['A plea from those in debt', 'Twenty of them have come together, because one alone would not have been let in. They owe more than the harvest will bring, and the interest is due before the bread.', { relief: ['Pay part of it for them · 180 coins', 'The lenders have their money and the poor can breathe. Those who lend for a living say that nobody will repay them now.'], defer: ['A contract is a contract', 'It costs the town nothing. They go home and owe what they owed.'] }],
   harvest: () => ['A dry spring, and few reserves', 'The farmers have come in from the fields to ask what the town means to do. The corn is short, and the neighbours’ corn is no better.', { ration: ['Hand out a month’s bread now', 'One measure a head from the public store, once.'], watch: ['Keep the doors shut and wait', 'The store stays as it is. People buy what they can.'] }],
   festival: (w, d) => [d.title, d.text, { fund: [null, 'Three days without work, and meat for everybody. The neighbours send guests.'], postpone: [null, 'The food stays in the store, and the priests make a note of it.'] }],
@@ -140,7 +140,7 @@ const PETITIONS = Object.freeze({
 });
 const band = w => { const t = w.settlement.world.threats[0]; return t ? { t, near: t.from === 'sea' ? 'the coast' : w.neighbors[t.from]?.name ?? 'the hills', days: Math.max(1, t.arrives - w.day) } : { near: 'the hills', days: 30 }; };
 /** What comes back every year or two is not put in the same words. The first time is the text above. */
-const AGAIN = Object.freeze({
+export const AGAIN = Object.freeze({
   debt: ['It is the same names as last time, and some new ones. A man who was let off then has come to speak for a man who was not.', 'A tenant has been led through the forum with his hands tied, on the way to work off what he owes. The others saw it. Now they are here.', 'They have not come themselves. Their wives have, with the tablets, and they can read them.'],
   harvest: ['The dew is all there is. In the low fields the ears are as short as a finger, and on the slopes they have begun to feed the straw to the goats.', 'Nobody has asked for anything yet. They stand in the forum on a working day, and that says it.', 'The bakers have put a little barley into the wheat and hoped that nobody would notice. Everybody has noticed.'],
   crowding: ['Two brothers with their families have hung a cloak across the middle of a room, and live on either side of it. They have come to ask about building plots.', 'A landlord has let the space under his stairs. There are three people in it, and one of them is a carpenter.', 'Somebody has built a floor of reeds across an alley, and lives on it. It is quite well made. It fell down on Tuesday’s market.'],

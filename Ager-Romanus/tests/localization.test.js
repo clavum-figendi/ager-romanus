@@ -13,6 +13,12 @@ import { HISTORICAL_CLAIMS, SOURCE_RECORDS } from '../src/knowledge.js';
 import { windNames } from '../src/local-weather.js';
 import { open, openCases, view } from '../src/polity/desk.js';
 import { AFTERMATHS } from '../src/polity/aftermath.js';
+import { PLAIN, SAID, TOLD } from '../src/polity/said.js';
+import { AGAIN, PETITIONS, asked } from '../src/polity/voice.js';
+import { CONCERNS, SHARED } from '../src/polity/walkabout.js';
+import { words } from '../src/polity/tales.js';
+import * as voices from '../src/polity/voices.js';
+import { REALM_PETITIONS } from '../src/realm.js';
 import { HOUSE, you } from '../src/polity/state.js';
 import { owe } from '../src/polity/people.js';
 import { advance, command } from '../src/sim.js';
@@ -20,6 +26,7 @@ import { startCampaign } from '../tools/start-campaign.mjs';
 import sicily from '../content/sicily-coverage-v1.json' with { type: 'json' };
 import constitutions from '../content/constitutions/constitutions.json' with { type: 'json' };
 
+const OTHERS = Object.keys(languages).filter(code => code !== 'en');
 const slots = text => (text.match(/\{\d+\}/g) ?? []).sort();
 const core = ['Settings', 'Language', 'Begin', 'Continue', 'Campaign setup', 'Choose a town',
   'Learn to govern', 'How to play', 'Save', 'Load', 'The day', 'The desk', 'Your position',
@@ -73,7 +80,7 @@ for (const [code, [name, load]] of Object.entries(languages)) {
     }
     assert.equal(t('Marcus Aelius Secundus'), 'Marcus Aelius Secundus');
     assert.equal(t('Ager Romanus'), 'Ager Romanus');
-    assert.equal(t('Livy 31.49, 32.2'), 'Livy 31.49, 32.2');
+    assert.equal(t('Livy 31.49, 32.2'), `${messages.Livy} 31.49, 32.2`);
   });
 }
 
@@ -105,6 +112,17 @@ test('composed lines: a name in either case, a list, an office with its holder, 
   for (const [code, words] of [['fr', fr], ['de', de]]) { const t = translator(code, words); assert.equal(t('By the gate (they listen to Gaius Allius)'), `${t('By the gate')} ${t('(they listen to Gaius Allius)')}`); assert.notEqual(t('By the gate'), 'By the gate'); }
 });
 
+test('dates inside a sentence, sums of wares, Roman numerals, arrows, an abbreviation at the end, and what somebody says', async () => {
+  const t = translator('fr', (await languages.fr[1]()).default);
+  assert.equal(t('Welcome back. It is 1 March · 240 BCE.'), 'Bon retour. Nous sommes le 1ᵉʳ mars 240 av. J.-C.');
+  assert.equal(t('Each month: 24 clay + 4 timber → 16 amphorae + 8 roof tiles, with 8 workers.'), 'Chaque mois : 24 d’argile + 4 unités de bois → 16 amphores + 8 tuiles, avec 8 travailleurs.');
+  assert.equal(t('Chapter II of IV · 9 March · 240 BCE'), 'Chapitre II sur IV · 9 mars · 240 av. J.-C.');
+  assert.equal(t('Country · brigands · 13 d ↗'), 'Campagne · brigands · 13 j ↗');
+  assert.equal(t('“Sit down. You take the light ones.”'), '«\u00a0Asseyez-vous. Vous prenez les clairs.\u00a0»');
+  assert.equal(t('A yard full of jars · The Pontic shore · settled in 7 days'), 'Une cour pleine de jarres · La côte du Pont · se règle dans 7 jours');
+  assert.equal(t('when 200 families have settled (there are 303), and when there is a market place, and when the chest holds 500 coins (it holds 2548).').includes('when'), false);
+});
+
 test('all twelve hours and four night watches use their own ordinal forms', async () => {
   for (const [code, [, load]] of Object.entries(languages)) {
     if (code === 'en') continue;
@@ -122,22 +140,41 @@ test('all twelve hours and four night watches use their own ordinal forms', asyn
   }
 });
 
-test('the catalogs support the same source messages; Greek and Latin may still leave long prose in English', async () => {
-  const { default: reference } = await languages.fr[1]();
-  const sources = Object.keys(reference).sort();
-  for (const [code, [, load]] of Object.entries(languages)) {
-    if (code === 'en') continue;
-    const { default: catalog } = await load();
-    const missing = sources.filter(key => !Object.hasOwn(catalog, key));
-    assert.deepEqual(Object.keys(catalog).filter(key => !Object.hasOwn(reference, key)), [], code);
-    if (code === 'el' || code === 'la') assert.ok(missing.length < sources.length / 20, `${code} lacks ${missing.length}`);
-    else assert.deepEqual(missing, [], code);
+test('the catalogs support the same source messages in every language', async () => {
+  const catalogs = await Promise.all(Object.entries(languages).filter(([code]) => code !== 'en').map(async ([code, [, load]]) => [code, (await load()).default])), reference = new Set(Object.keys(catalogs[0][1]));
+  for (const [code, catalog] of catalogs) {
+    const keys = Object.keys(catalog);
+    assert.deepEqual(keys.filter(key => !reference.has(key)), [], `${code}: only here`);
+    assert.equal(keys.length, reference.size, `${code} lacks ${[...reference].filter(key => !Object.hasOwn(catalog, key)).slice(0, 5).join(' | ')}`);
   }
 });
 
 const PROSE = /\b(?:the|and|of|is|was|are|were|has|his|her|you|they|with)\b/, sentences = text => text.split(/(?<=[.!?][”’)]?) (?=[A-Z“])/);
 /** The sentences of these texts that a language leaves as they were. */
 const leftIn = async (code, texts) => { const say = translator(code, (await languages[code][1]()).default); return [...new Set([...texts].flatMap(text => { const said = say(text); return sentences(text).filter(s => s.length > 15 && PROSE.test(s) && said.includes(s)); }))]; };
+
+test('what people think of your answers is said in every language, by a man and by a woman', async () => {
+  const w = startCampaign('cosa-218', { seed: 7 }), said = [], walk = x => { if (typeof x === 'string') { if (/[a-z]{3}/.test(x)) said.push(x); } else if (x && typeof x === 'object') Object.values(x).forEach(walk); }; [SAID, PLAIN, TOLD, voices].forEach(walk);
+  const others = { answer: 'Send grain', kind: 'granary', Kind: 'Granary', title: 'The legions need grain', day: '4 May', building: 'granary', coins: '40', what: 'the grain' };
+  const texts = [p => p.sex !== 'f' && p.where === 'town' && p.household !== HOUSE, p => p.sex === 'f' && p.where === 'town'].flatMap(which => { const by = { ...others, ...words(w, w.people.find(which).id) }; return said.map(x => x.replace(/\{(\w+)\}/g, (all, key) => by[key] ?? all)); });
+  assert.ok(said.length > 400);
+  for (const code of OTHERS) assert.deepEqual(await leftIn(code, texts), [], code);
+});
+
+test('every petition is put in every language, at whichever door and however often it comes', async () => {
+  const kinds = new Set([PETITIONS, AGAIN, REALM_PETITIONS].flatMap(Object.keys)), texts = new Set(), fill = x => x.replaceAll('{n}', 'Telamon').replaceAll('{p}', 'Ligurians').replaceAll('{g}', 'wine');
+  const w = startCampaign('cosa-218', { seed: 7 }); advance(w, 3); w.settlement.world.threats[0] ??= { id: 1, kind: 'brigands', from: 0, target: 'farm', arrives: w.day + 5, strength: 30, known: true, prepared: 'none' };
+  for (const kind of kinds) {
+    const p = REALM_PETITIONS[kind] ?? { title: 'Telamon asks for help', text: '', choices: ['pay', 'refuse', 'send', 'sell'].map(id => ({ id, label: '', description: '' })) };
+    for (let turn = 0; turn < 8; turn++) { w.day += 40; const [title, text, choices] = asked(w, kind, fill(p.title), fill(p.text), p.choices); for (const x of [title, text, ...choices.flatMap(c => [c.label, c.description])]) if (x) texts.add(x); }
+  }
+  assert.ok(texts.size > 400, `${texts.size}`);
+  for (const code of OTHERS) assert.deepEqual(await leftIn(code, texts), [], code);
+});
+
+test('what your slave whispers to you in the forum is one question in every language', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) if (code !== 'en') { const { default: messages } = await load(); for (const [ask] of Object.values({ ...CONCERNS, ...SHARED })) assert.ok(Object.hasOwn(messages, `Ask ${ask}`), `${code}: Ask ${ask}`); }
+});
 
 test('the first days are told in every language, press by press', async () => {
   const w = firstDaysWorld(), texts = new Set(), now = { speaker: { name: 'Sosia' }, walks: true, tab: () => 'The desk', page: () => 'The desk', rail: () => 'The desk', hub: () => '' };
@@ -158,7 +195,7 @@ test('whoever comes about what became of an old matter is understood, man or wom
   assert.ok(texts.size > 120, `${texts.size}`); for (const code of Object.keys(languages)) if (code !== 'en') assert.deepEqual(await leftIn(code, texts), [], code);
 });
 
-test('what nine towns report and ask in a season has words in every living language', async () => {
+test('what nine towns report and ask in a season has words in every language', async () => {
   const texts = new Set();
   for (const town of ['wartime-218', 'sicily-agyrium', 'corinth-44', 'narbo-118', 'luna-177', 'copia-193', 'turris-41', 'buthrotum-43', 'aleria-81']) {
     const w = startCampaign(town, { seed: 7 }); let last = 0;
@@ -170,7 +207,7 @@ test('what nine towns report and ask in a season has words in every living langu
     }
   }
   assert.ok(texts.size > 300, `${texts.size}`);
-  for (const code of ['fr', 'es', 'it', 'de']) assert.deepEqual(await leftIn(code, texts), [], code);
+  for (const code of OTHERS) assert.deepEqual(await leftIn(code, texts), [], code);
 });
 
 test('historical citations translate the title without rounding section numbers', async () => {
@@ -262,7 +299,7 @@ test('composed reports preserve names, numbers and references while translating 
     const note = t('Worked out from other towns or later sources. From Venusia, 200 BCE A consul named three men for Narnia in 199. Livy names none for Cosa. The three-year command is recorded for the colonies of 194.');
     assert.doesNotMatch(note, /three men|From Venusia|BCE|three-year/);
     for (const year of ['200', '199', '194']) assert.ok(note.includes(year), note);
-    assert.equal(t('Livy, History of Rome 21.17, 21.63; 22.35; 27.7'), 'Livy, History of Rome 21.17, 21.63; 22.35; 27.7');
+    assert.equal(t('Livy, History of Rome 21.17, 21.63; 22.35; 27.7'), `${catalog.Livy}, ${catalog['History of Rome 21.17, 21.63; 22.35; 27.7']}`);
   }
 });
 

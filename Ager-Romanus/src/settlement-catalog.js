@@ -96,6 +96,8 @@ export const BUILDINGS_V5 = Object.freeze({
 /** The realm's goods (settlement-v6): the catch, the sauce made from it, hides worked into leather, and arms. */
 export const REALM_COMMODITIES = Object.freeze({ fish: ['Fish', 'basket'], garum: ['Fish sauce', 'amphora'], leather: ['Leather', 'bundle'], arms: ['Arms and armour', 'bundle'], copper: ['Copper', 'ingot'], tin: ['Tin', 'ingot'], dye: ['Dyestuffs', 'sack'], amber: ['Amber', 'piece'], bronze: ['Bronze ware', 'piece'], finecloth: ['Dyed cloth', 'bolt'] });
 export const REALM_PRICES = Object.freeze({ fish: 2, garum: 8, leather: 4, arms: 9, copper: 10, tin: 14, dye: 9, amber: 20, bronze: 24, finecloth: 20 });
+/** What a ware is called: “Roof tiles”, “Fish sauce”; timber, iron and whatever else has no name of its own by its word. */
+export const goodName = g => (REALM_COMMODITIES[g] ?? COMMODITIES[g])?.[0] ?? g[0].toUpperCase() + g.slice(1);
 /** Industry and civic works of the realm (settlement-v6). */
 export const BUILDINGS_V6 = Object.freeze({
   tannery: producer('Tannery', 'tannery', 110, 15, 10, 14, {}, { leather: 12 }, 6,

@@ -1,5 +1,5 @@
 import { tally } from './number-words.js';
-import { lower, upper } from './kernel.js';
+import { upper } from './kernel.js';
 import {validateCommand} from './sim.js';
 import {route} from './logistics.js';
 import {provincialAccounts} from './civic-costs.js';
@@ -15,7 +15,7 @@ function coverageHistory(w,id){
 }
 function provincialCoveragePanel(w){
  const audit=scenarioCoverage(w);
- return `<details class="scenario-coverage"><summary>What these rules rest on</summary><p>${e(audit.chronology.absence)}</p><p>${e(audit.geography)}</p>${audit.coverage.map(r=>`<h4>${e(upper(r.id.replaceAll('-',' ')))} · ${e(r.classification)}</h4><p>Covers ${r.targets.map(t=>e(lower(w.content?.[t.table]?.[t.id]?.name??t.id))).join(', ')}.</p>${r.history.map(id=>coverageHistory(w,id)).join('')}<p>Bias: ${e(r.bias)}</p><p>Abstraction: ${e(r.abstraction)}</p>${r.gap?`<p>Missing evidence: ${e(r.gap)}</p>`:''}`).join('')}${!audit.coverage.length?'<p>This campaign has no register of what each rule rests on. Its source notes follow.</p>':''}</details>`;
+ return `<details class="scenario-coverage"><summary>What these rules rest on</summary><p>${e(audit.chronology.absence)}</p><p>${e(audit.geography)}</p>${audit.coverage.map(r=>`<h4>${e(upper(r.id.replaceAll('-',' ')))} · ${e(r.classification)}</h4><p>Covers ${r.targets.map(t=>e(w.content?.[t.table]?.[t.id]?.name??t.id)).join(', ')}.</p>${r.history.map(id=>coverageHistory(w,id)).join('')}<p>Bias: ${e(r.bias)}</p><p>Abstraction: ${e(r.abstraction)}</p>${r.gap?`<p>Missing evidence: ${e(r.gap)}</p>`:''}`).join('')}${!audit.coverage.length?'<p>This campaign has no register of what each rule rests on. Its source notes follow.</p>':''}</details>`;
 }
 export function provincialBriefing(w){
  if(w.options.scenario!==SICILY_ID)return '';

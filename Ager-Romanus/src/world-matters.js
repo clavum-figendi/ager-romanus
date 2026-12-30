@@ -52,7 +52,7 @@ export class WorldMatters {
       // A face that is still waiting keeps its place on the page, and its picture.
       const old = kept.get(mark.id), el = old?.html === html ? old.el : document.createElement('button'); kept.delete(mark.id);
       if (el !== old?.el) { old?.el.remove(); el.type = 'button'; el.innerHTML = html; if (mark.action) el.dataset.action = mark.action; else el.dataset.matter = mark.id; this.layer.append(el); }
-      el.className = `matter ${mark.mine ? 'mine' : 'other'}${mark.grave ? ' grave' : ''}${left <= 4 ? ' soon' : ''}`; el.setAttribute('aria-label', [mark.title, mark.place, when && `settled ${when}`].filter(Boolean).join(', '));
+      el.className = `matter ${mark.mine ? 'mine' : 'other'}${mark.grave ? ' grave' : ''}${left <= 4 ? ' soon' : ''}`; el.setAttribute('aria-label', [mark.title, mark.place, when && `settled ${when}`].filter(Boolean).join(' · '));
       this.marks.push({ id: mark.id, html, el, x: at.x, z: at.z, matter: !mark.action });
     }
     for (const { el } of kept.values()) el.remove(); this.tools.paint(this.layer); this.seen = '';

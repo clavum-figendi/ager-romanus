@@ -20,6 +20,8 @@ const sentenceEnd = new RegExp(`[.!?] [A-Z“(]|${FIGURE_NEXT}`, 'u'), between =
 /** A template of a few letters, or of words that only join, says little by itself: “{0}, and {1}.”, “{0} behind {1}”. “Ask {0}: {1}” says more. */
 const JOINING = new Set('a an and at behind between by from in into is of on or the to under with'.split(' '));
 const FIGURE = /^[±+−-]?[\d.,]+%?$/;
+/** A text with the stop of its sentence, which an abbreviation at its end may have brought along: “171 av. J.-C.” */
+const ended = (said, stop) => said.endsWith('.') && stop.startsWith('.') ? said + stop.slice(1) : said + stop;
 function isLight(parts) {
   const own = parts.join(' ');
   return own.length < parts.length + 6 && !own.includes(':') || parts.length < 4 && own.length < 20 && !/\d/.test(own) && (own.match(word) ?? []).every(w => JOINING.has(w));
@@ -66,7 +68,7 @@ function indexTemplates(messages) {
 
     if (!index.has(anchor)) index.set(anchor, []);
     // Which texts a figure and its unit can stand for: never “Wood” for “{0}d”.
-    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^[+±−-]?[\d.,]+ /;
+    const numeric = source === '{0}d' ? /^[\d.,]+d$/ : (source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months|January|February|March|April|May|June|July|August|September|October|November|December|Quinctilis|Sextilis)\.?$/.test(source)) && /^(?:[+±−-]?[\d.,]+|[IVXLC]+) /;
     index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length, light: isLight(parts), ratio: parts.lastIndexOf(' of ', parts.length - 2) });
   }
   return index;
@@ -109,12 +111,12 @@ export function translator(code, dictionary, useLatin = false) {
   }
   /** “the honorific statue”, “an aedile”: a thing known by its name alone goes without its article. */
   function bare(s) { const thing = s.replace(/^(?:the|an?) /i, ''), name = known(thing) ?? (NAME.test(thing) ? thing : undefined); return name === undefined || /^[a-z]/.test(s) ? name : name[0].toUpperCase() + name.slice(1); }
-  /** “The traders, the veterans and the freed people”, “the duovir or Marcus Allius”: things that each have a name here, or need none; with `figures`, sums of them too. */
+  /** “The traders, the veterans and the freed people”, “the duovir or Marcus Allius”: things that each have a name here, or need none; with `figures`, sums of them too. “When there is a market place, and when …”: conditions one after another. */
   function list(s, inner, figures) {
     // “Streets and bridges, wells and cisterns”: at the commas first, since a thing may have an “and” in its name.
     for (const cut of [/(, (?:and |or )?)/, /(, (?:and |or )?| and | or )/]) {
       const parts = s.split(cut); if (parts.length < 3 || parts.length > 19) continue;
-      if (parts.every((x, i) => i % 2 || NAME.test(x) || known(x) !== undefined || figures && counted(x) !== undefined || titled(x, inner) !== undefined))
+      if (parts.every((x, i) => i % 2 || NAME.test(x) || known(x) !== undefined || figures && counted(x) !== undefined || titled(x, inner) !== undefined || x.startsWith('when ') && sure(() => inner(x)) !== undefined))
         return parts.map((x, i) => i % 2 ? x.replace(/and|or/, word => lookup(word) ?? word) : inner(x)).join('');
     }
     return undefined;
@@ -155,10 +157,12 @@ export function translator(code, dictionary, useLatin = false) {
     const found = [], long = sentenceEnd.test(s);
     for (const token of new Set(s.match(word))) for (const entry of patterns.get(token) ?? []) {
       if (entry.numeric && !entry.numeric.test(s)) continue;
-      if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
+      if (entry.numeric && entry.parts[1] === ' of ' && !/^(?:[\d,.]+ of [\d,.]+|[IVXLC]+ of [IVXLC]+)$/.test(s)) continue;
       const args = argumentsOf(s, entry.parts, messages);
+      // Of “24 clay + 4 timber” the timber is only four: nothing before a plus belongs to the thing at the end.
+      if (args && entry.parts[0] === '' && args[0].includes(' + ')) continue;
       // “{0} days” counts something, and so does “{0} of {1}” inside a longer message.
-      if (args && (entry.numeric && args.length === 1 && !FIGURE.test(args[0]) || entry.ratio > 0 && !/\d/.test(args[entry.ratio - 1]))) continue;
+      if (args && (entry.numeric && args.length === 1 && !FIGURE.test(args[0]) || entry.ratio > 0 && !/\d|^[IVXLC]+$/.test(args[entry.ratio - 1]))) continue;
       // A general prefix such as “Ask {0}” must not consume the first sentence of a longer note. At a sentence boundary
       // the capital letter may be inside the next argument, as in a farm report ending in "in its barn. {3}".
       if (args && (!long || entry.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) || args.some(arg => sentenceEnd.test(arg)))) found.push({ entry, args });
@@ -178,6 +182,7 @@ export function translator(code, dictionary, useLatin = false) {
   }
 
   function compose(s, depth) {
+    const inner = x => phrase(x, depth + 1);
     // Rendered fragments often include a leading space in their last argument.
     // Keep that space outside the lookup, including in nested messages.
     if (/^\s|\s$/.test(s)) return s.replace(/\S[\s\S]*\S|\S/, part => phrase(part, depth));
@@ -185,12 +190,15 @@ export function translator(code, dictionary, useLatin = false) {
     if (useLatin && names.has(s)) return s;
     const exact = known(s);
     if (exact !== undefined) return exact;
+    // “Sit down. You take the light ones.”: what somebody says is one message, in the quotation marks of the language.
+    const speech = /^“([^“”]+)”$/.exec(s), spoken = speech ? known(speech[1]) : undefined;
+    if (spoken !== undefined) return QUOTES[code].replace('…', () => spoken);
     // The days before the Kalends, Nones and Ides are written in Latin everywhere.
     if (/^(?:a\.d\.|pr(?:id)?\.) ?(?:[IVXL]+ |$)/.test(s)) return s;
     // A reference alone is a title and section number. Never localize the
     // dots or commas as decimal separators. Full source notes can be translated.
     const livy = /^Livy, (History of Rome [\d., –—;-]+)$/.exec(s); if (livy) return `${lookup('Livy') ?? 'Livy'}, ${lookup(livy[1]) ?? livy[1]}`;
-    if (/^(?:Livy|Cicero|Polybius|Pliny|Varro|Cato|Strabo|CIL) [IVXLC\d., –—-]+$/.test(s)) return s;
+    const cited = /^(Livy|Cicero|Polybius|Pliny|Varro|Cato|Strabo|Appian|Diodorus|Theophrastus|CIL) ([IVXLC\d., –—-]+)$/.exec(s); if (cited) return `${lookup(cited[1]) ?? cited[1]} ${cited[2]}`;
     // A numbered citation has an author and work followed by a passage.
     // A reference such as 3.10 must keep both its dot and its trailing zero.
     const citation = s.match(/^(\[\d+\] )(.+?) · (.+)$/);
@@ -199,13 +207,17 @@ export function translator(code, dictionary, useLatin = false) {
       const section = /^[\d., –—;-]+$/.test(passage) ? passage : phrase(passage, depth + 1);
       return prefix + phrase(title, depth + 1) + ' · ' + section;
     }
+    // “Welcome back. It is 1 March · 240 BCE.”: the dot of a date inside a sentence separates nothing.
+    const dated = s.replace(/(\p{Ll}[^·]* \d{1,2} \p{Lu}\p{Ll}+) · (\d+ (?:BCE|CE)(?=[.,;:)]|$))/gu, '$1 $2');
+    if (dated !== s) return phrase(dated, depth);
+    // “Open the accounts →”, “13 d ↗”, “Etruria ·”: the sign belongs to the button or to the field that follows.
+    const arrow = /^(.+?)( [→↗·])$/.exec(s); if (arrow && !fitting(s).some(f => f.entry.parts.at(-1).endsWith(arrow[2]))) return inner(arrow[1]) + arrow[2];
     // The dot separates independent fields of a ledger, date or tooltip.
     if (s.includes(' · ')) return s.split(' · ').map(part => whole(part, depth + 1)).join(' · ');
     if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+\.\d+$/.test(s))
       return number.format(Number(s.replaceAll(',', '')));
     // “2,981 → 2,927” has no words, and its figures are written as the language writes them.
     if (!/[a-zA-Z]/.test(s)) return s.includes(' → ') ? s.split(' → ').map(x => phrase(x, depth + 1)).join(' → ') : s;
-    const inner = x => phrase(x, depth + 1);
     // In a full date, the day and month form one phrase. The year takes
     // the era suffix. Let each use the same forms as the calendar.
     const date = s.match(/^(\d{1,2} [A-Z][a-z]+) (\d+(?: (?:BCE|CE))?)$/);
@@ -222,7 +234,7 @@ export function translator(code, dictionary, useLatin = false) {
     }
     if (/[.!?,:;]$/.test(s)) {
       const label = known(s.slice(0, -1)) ?? list(s.slice(0, -1), inner);
-      if (label) return label + s.at(-1);
+      if (label) return ended(label, s.at(-1));
     }
     // What follows a label begins with its colon: “: House-plots and seed for 10 households cost 40 coins.”
     if (/^[,:;] /.test(s)) return s.slice(0, 2) + inner(s.slice(2));
@@ -240,7 +252,9 @@ export function translator(code, dictionary, useLatin = false) {
     // A report of many sentences is told sentence by sentence: a template that ends in a slot would swallow the rest of it.
     const sentences = s.split(between), direct = sentences.length > 6 ? undefined : first(found, fill, false) ?? first(other, either, false); if (direct !== undefined) return direct;
     if (s.includes(' → ')) return s.split(' → ').map(x => whole(x, depth + 1)).join(' → ');
-    const times = s.match(/^(.+)( ×[\d,]+)$/); if (times) return inner(times[1]) + times[2];
+    // “24 clay + 4 timber”: each figure with its own thing.
+    if (/^\d[\d,.]* [\p{L} ]+(?: \+ \d[\d,.]* [\p{L} ]+)+$/u.test(s)) return s.split(' + ').map(inner).join(' + ');
+    const times = s.match(/^(.+)( × ?[\d,]+)$/); if (times) return inner(times[1]) + times[2];
     if (sentences.length > 1) { const said = sure(() => together(sentences).map(inner).join(' ')); if (said !== undefined) return said; }
     // A message that says little itself gives way to a list of known things and to an office with its holder.
     const several = list(s, inner, true) ?? titled(s, inner) ?? (pair && sure(both));
@@ -248,7 +262,7 @@ export function translator(code, dictionary, useLatin = false) {
     // Of a template that is all but a bare preposition only a figure is a safe argument: “by {0}” is meant for days, not for the family By the Gate.
     const slight = first(found, fill, true) ?? first(other.filter(f => f.entry.weight > 4 || /\d/.test(f.args[0])), either, true); if (slight !== undefined) return slight;
     // A stop may belong to the message around this one: “Sell him {0} grain”, “Sell him 200 grain.”
-    if (/[^.][.!?]$/.test(s)) { const said = sure(() => inner(s.slice(0, -1))); if (said !== undefined) return said + s.at(-1); }
+    if (/[^.][.!?]$/.test(s)) { const said = sure(() => inner(s.slice(0, -1))); if (said !== undefined) return ended(said, s.at(-1)); }
     // What cannot be said whole is said sentence by sentence.
     if (sentences.length > 1) return together(sentences).map(x => whole(x, depth + 1)).join(' ');
     // A book number can be a translated argument in the title itself.
@@ -258,7 +272,7 @@ export function translator(code, dictionary, useLatin = false) {
     // Quotation marks and parentheses can belong to a template. Only strip
     // punctuation if no complete template, such as “{0}” waits …, matched.
     // “Pay for our soldiers” by itself: what is quoted is a message of its own, in the quotation marks of the language.
-    const quoted = s.match(/^“([^“”]+)”$/); if (quoted) return QUOTES[code].replace('…', () => inner(quoted[1]));
+    if (speech) return QUOTES[code].replace('…', () => inner(speech[1]));
     const lead = s.match(/^[,.:;!?()“”•✓✕→+−·◆]+\s*/);
     if (lead && !s.startsWith('(')) return lead[0] + inner(s.slice(lead[0].length));
     const tail = s.match(/[)”]+$/);
@@ -285,8 +299,8 @@ export function translator(code, dictionary, useLatin = false) {
     if (count) return inner(count[1]) + ' ' + inner(count[2]);
     const sum = s.match(/^(.+) ([±+−-]?\d[\d,.]*%?)$/);
     if (sum && known(sum[1]) !== undefined) return inner(sum[1]) + ' ' + inner(sum[2]);
-    const edge = s.match(/^([\s,.:;!?()“”•✓✕→+−]*)(.*?)([\s,.:;!?()“”]+)$/);
-    if (edge) return edge[1] + inner(edge[2]) + edge[3];
+    const edge = s.match(/^([\s,.:;!?()“”•✓✕→+−]*)(.*?)([\s,.:;!?()“”·]+)$/);
+    if (edge) return edge[1] + ended(inner(edge[2]), edge[3]);
     if (s.includes(', ')) return s.split(', ').map(inner).join(', ');
     if (ENGLISH.test(s)) lost++;
     return useLatin ? latinize(s) : s;

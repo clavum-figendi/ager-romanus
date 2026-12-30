@@ -20,7 +20,7 @@ const form=(a,fields,label)=>`<form class="governance-form" data-economy-command
 const GOOD_NAMES=Object.freeze({emmer:'Emmer (hulled)',cleanedEmmer:'Emmer (clean)',barley:'Barley',beans:'Beans',grapes:'Grapes',olives:'Olives',hay:'Hay',milk:'Milk',cheese:'Cheese',fish:'Fresh fish',salt:'Salt',saltedFish:'Salted fish',meat:'Meat',wool:'Wool',flour:'Flour',bread:'Bread',oil:'Olive oil',wine:'Wine',manure:'Manure'});
 const GOOD_ICONS={emmer:'grain',cleanedEmmer:'grain',barley:'grain',beans:'beans',grapes:'autumn',olives:'olive',hay:'hay',milk:'milk',cheese:'cheese',fish:'fish',salt:'salt',saltedFish:'fish',meat:'meat',wool:'pasture',flour:'flour',bread:'bread',oil:'amphora',wine:'amphora',manure:'hay'};
 const ANIMALS=Object.freeze({sheep:'Sheep',goats:'Goats',pigs:'Pigs',cattle:'Cattle'}),BOATS=Object.freeze({riverboat:'River barge',coaster:'Coaster'}),NODES=Object.freeze({home:'the home landing',river:'the upriver market',coast:'the coastal market'});
-const RECIPE_NAMES={thresh:'Thresh emmer',mill:'Mill emmer',millBarley:'Mill barley',bake:'Bake bread',cheese:'Make cheese',saltFish:'Salt the catch',press:'Press olives',ferment:'Ferment wine'};
+const RECIPE_NAMES={husbandry:'Feed the flocks',thresh:'Thresh emmer',mill:'Mill emmer',millBarley:'Mill barley',bake:'Bake bread',cheese:'Make cheese',saltFish:'Salt the catch',press:'Press olives',ferment:'Ferment wine'};
 const STAGES={fallow:['landscape','Fallow'],growing:['spring','Growing'],ripe:['grain','Ripe'],tending:['tools','Tended'],harvested:['granary','Harvested']};
 const name=k=>GOOD_NAMES[k]||k;
 const gi=(k,size=26)=>ico(GOOD_ICONS[k]||'amphora',size);
