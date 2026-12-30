@@ -607,3 +607,13 @@ This version explains the rules on the page, joins the lessons into one course a
 **The marks.** A full disc: a source says it for this town and this time. A disc three quarters full: a source says part of it. Half full: inferred from other towns or later sources. Empty: invented. Where a note says of itself how firm it is, the mark follows the note (`src/surety.js`). A bare reference, such as “Livy 21.25”, counts as part of it. A petition is never marked “attested”: one that may come to any town is inferred, whatever passage it names, and of one that belongs to this town or year the passage tells a part. A townsman who only bears the name of a Roman of the chronicle is invented; the words of the note stand in the card behind the mark, and in the Compendium.
 
 **Music.** Which piece is heard in which town is a choice made for the mood. None of the pieces is ancient except the Epitaph of Seikilos and the First Delphic Hymn, both later than most openings. The credits name every composer.
+
+## 6.1.0
+
+The story of the first days, the thirteen sequels to judgements, bargains and short sales, and the answers in the forum are invented and carry the mark for it. The three long stories keep the sources they had. New among what they presuppose:
+
+| In the game | Standing | Basis |
+| --- | --- | --- |
+| The hill of Cosa has no spring, and the town drank what fell on its roofs | Opened in abstract: a waterless hill, neither springs nor aqueducts, rain gathered in private and public cisterns | A. U. De Giorgi, *Journal of Mediterranean Archaeology* 31 (2018); a paper on the cistern under the Capitolium, CAMWS 2021 |
+| A thousand households came in 197, and one of them lives below the temple where the old cisterns have cracked | The thousand as before, the household and its cisterns invented | Livy 33.24.8–9 |
+| Money for a work is voted by the council, and the work let to a builder and approved when it is done | As in 6.0.0 | Contract of Puteoli, CIL X 1781; Charter of Urso 97–100 |

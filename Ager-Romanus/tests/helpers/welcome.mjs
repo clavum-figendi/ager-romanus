@@ -24,19 +24,20 @@ export async function enter(page) {
 }
 /**
  * Lets days pass on the page of the desk, giving whoever else comes the last answer that is open, until somebody with a matter of this
- * kind has come, or with any at all. He is left waiting on that page; what is told is the day.
+ * kind has come, or with any at all; with `way`, one about whom this can be done (“go”: there is something to see). He is left waiting on
+ * that page; what is told is the day.
  */
-export async function waitFor(page, kind = null, days = 120) {
+export async function waitFor(page, kind = null, days = 120, way = null) {
   await page.evaluate(() => __AGER__.open('desk'));
   for (let i = 0; i < days * 4; i++) {
-    const at = await page.evaluate(kind => {
+    const at = await page.evaluate(({ kind, way }) => {
       const w = __AGER__.snapshot(), here = w.desk.cases.find(c => (!kind || c.kind === kind) && c.state !== 'settled'), card = document.querySelector('#answer-card .cta'); if (card) { card.click(); return null; }
       for (const d of document.querySelectorAll('dialog[open]')) d.close();
       if (document.querySelector('#modal')?.dataset.panel !== 'desk' || !document.querySelector('#modal-body .pl')) { __AGER__.open('desk'); return null; }
-      if (here) return w.day;
+      if (here && (!way || document.querySelector(`#modal-body [data-order*='"way":"${way}"']:not([aria-disabled])`))) return w.day;
       const answer = [...document.querySelectorAll('#modal-body [data-order]:not([aria-disabled])')].filter(b => JSON.parse(b.dataset.order).way === 'decide').at(-1);
       (answer ?? document.querySelector('#modal [data-clock=next]')).click(); return null;
-    }, kind);
+    }, { kind, way });
     if (at !== null) return at; await page.waitForTimeout(40);
   }
   throw new Error(`nobody came with ${kind ?? 'anything'} within ${days} days`);

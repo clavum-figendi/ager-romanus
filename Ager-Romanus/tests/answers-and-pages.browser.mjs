@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
+import { waitFor } from './helpers/welcome.mjs';
 
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), shots = process.env.AGER_SHOTS;
 /** How much of a page stands before its first fold, in heights of the screen: what needs you today, with what comes of every answer. */
@@ -24,7 +25,7 @@ try {
       assert.ok(seen.today <= TODAY(phone), `${key} at ${width}: ${seen.today.toFixed(2)} screens before the first fold`); assert.ok(!seen.wide, `${key} at ${width} is too wide`); assert.doesNotMatch(seen.text, /\bin 1 days\b/);
     }
     // The guide uses the report path. Unguided trips from the desk are checked in street-rounds.browser.mjs.
-    await open('desk'); await click('#modal-body [data-order*=\'"way":"go"\']:not([aria-disabled])'); await page.waitForSelector('#visit-card'); await page.waitForTimeout(1600); await shot('visit');
+    await waitFor(page, null, 120, 'go'); await click('#modal-body [data-order*=\'"way":"go"\']:not([aria-disabled])'); await page.waitForSelector('#visit-card'); await page.waitForTimeout(1600); await shot('visit');
     assert.ok(await page.evaluate(() => document.querySelector('#modal-backdrop').hidden), 'the page is closed');
     assert.equal(await page.evaluate(() => __AGER__.walk()), null, 'the report keeps the map view');
     assert.match(await text('#visit-card'), /You saw it:/); await click('[data-action="visit-leave"]'); await page.waitForTimeout(400);
