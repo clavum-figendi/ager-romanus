@@ -7,7 +7,7 @@ import { gamesDuty, lastGames, SHOWS } from '../games.js';
 import { streetOrder } from '../street-business.js';
 import { crews, duties } from '../quarter.js';
 import { formations } from '../encounter.js';
-import { affairs, isOffice, nameIn, nameOf, holdersOf, phaseOf, recordOf, titleOf } from './state.js';
+import { affairs, isOffice, nameIn, nameOf, holdersOf, personOf, phaseOf, recordOf, titleOf } from './state.js';
 import { thing } from './contracts.js';
 import { PURPOSES } from './purposes.js';
 import { openDecrees } from './decrees.js';
@@ -28,7 +28,8 @@ const priest = w => { const ids = affairs(w).rites.carryOut, id = ids.find(x => 
 export function feasts(w) {
   const who = priest(w), duty = gamesDuty(w), open = openDecrees(w, 'rites'), greek = recordOf(w).status === 'provincial-city';
   const list = greek ? [] : feriaeAhead(w).map(([day, name]) => ({ day, name: name.replace(/^the /, 'The '), payer: feriaOn(w, day) ? 'The sacred budget' : null, scale: feriaOn(w, day) ? 'Kept at public cost' : 'Kept at home', president: feriaOn(w, day) ? who.person : null }));
-  for (const d of open) list.push({ day: d.until, name: PURPOSES[d.terms.purpose].name, payer: d.fund === 'family' ? nameOf(w, d.proposer) : 'The town, by decree', scale: `Up to ${tally(d.budget, 'coins')}`, president: d.proposer });
+  // Whoever proposed a feast and has died since neither pays for it nor presides.
+  for (const d of open) { const giver = personOf(w, d.proposer)?.id ?? null; list.push({ day: d.until, name: PURPOSES[d.terms.purpose].name, payer: d.fund !== 'family' ? 'The town, by decree' : giver && nameOf(w, giver), scale: `Up to ${tally(d.budget, 'coins')}`, president: giver }); }
   if (duty) list.push({ day: duty.due ?? w.day, name: 'The games of the year', payer: 'The magistrate and the town together', scale: 'Four days at Urso; here one', president: null });
   const held = lastGames(w); return { ahead: list.sort((a, b) => a.day - b.day || a.name.localeCompare(b.name)), last: held ? { day: held.day, name: SHOWS[held.command.show]?.name ?? 'Games' } : null, office: who };
 }

@@ -157,10 +157,12 @@ export function raidOver(w, t, { r = null, lost, how = FOUGHT }) {
       if (x.shelter) say(me, true, 'had forty people sleeping in the hall.', 2); if (x.away && !x.line) say(me, false, 'was not seen.', -4); else if (!x.did.length && x.role !== 'chief' && inTown(w, me)) say(me, false, 'was asked twice what was to be done, and had no answer.', -3);
     }
   });
-  for (const s of said) if (s.who === me) deed(w, `The raid of the ${FOE[x.kind]}: you ${s.why.replace(/^was /, 'were ')}`, s.good, 8);
+  for (const s of said) if (s.who === me) deed(w, `The raid of the ${FOE[x.kind]}: you ${toYou(s.why)}`, s.good, 8);
   if (x.line) for (const p of w.people) if (['veterans', 'soldiers'].includes(p.interest)) changeTie(p, HOUSE, 4);
   x.over = { day: w.day, how, won, foe: r?.foeDead ?? 0, town: dead, fallen: Array.from({ length: Math.min(dead, NAMED) }, (_, i) => localName(w, recordOf(w).status === 'provincial-city' ? 'greek' : 'latin', `fallen-${x.id}-${i}`)), lost: { ...lost, farm }, said: said.slice(0, 8) }; closeParts(w);
 }
+/** What is said of a man, said to his face: “held them, and has slept since” is “held them, and have slept since”. */
+export const toYou = why => why.replace(/^was /, 'were ').replace(/^answers /, 'answer ').replace(/, and (was|has) /g, (_, verb) => `, and ${verb === 'was' ? 'were' : 'have'} `).replace(' of his own ', ' of your own ');
 const byName = (w, t, x) => t.prepared === 'none' && x.did.length < 2 ? 'had been told in time, and called nobody.' : 'was brave, and had them in the wrong place.';
 /** In which of its three moments the raid is: what the clock stops for. */
 export const raidStage = w => { const r = gov(w)?.raid; return !r ? '' : `${r.id}:${r.over ? 'over' : r.arrives - w.day <= 1 ? 'here' : 'seen'}`; };

@@ -189,7 +189,7 @@ export function translator(code, dictionary, useLatin = false) {
     if (/^(?:a\.d\.|pr(?:id)?\.) ?(?:[IVXL]+ |$)/.test(s)) return s;
     // A reference alone is a title and section number. Never localize the
     // dots or commas as decimal separators. Full source notes can be translated.
-    if (/^Livy, History of Rome [\d., –—;-]+$/.test(s)) return s;
+    const livy = /^Livy, (History of Rome [\d., –—;-]+)$/.exec(s); if (livy) return `${lookup('Livy') ?? 'Livy'}, ${lookup(livy[1]) ?? livy[1]}`;
     if (/^(?:Livy|Cicero|Polybius|Pliny|Varro|Cato|Strabo|CIL) [IVXLC\d., –—-]+$/.test(s)) return s;
     // A numbered citation has an author and work followed by a passage.
     // A reference such as 3.10 must keep both its dot and its trailing zero.
