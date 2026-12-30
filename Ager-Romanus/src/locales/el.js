@@ -17948,6 +17948,7 @@ export default {
   "The games": "Οι αγώνες",
   "The games are over, and the money is paid.": "Οι αγώνες τελείωσαν, και τα χρήματα πληρώθηκαν.",
   "The games are owed": "Οι αγώνες εκκρεμούν",
+  "The games could not be fetched. Try again when there is a network.": "Τα παιχνίδια δεν φορτώθηκαν. Δοκίμασε ξανά όταν υπάρχει δίκτυο.",
   "The games of Heracles": "Οι αγώνες του Ηρακλή",
   "The games of the year": "Οι αγώνες της χρονιάς",
   "The gang finds that the other side stopped halfway": "Το συνεργείο βρίσκει ότι η άλλη πλευρά σταμάτησε στη μέση",

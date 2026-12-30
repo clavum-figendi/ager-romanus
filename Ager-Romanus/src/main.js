@@ -9,7 +9,6 @@ import { atTheWall } from './battle.js';
 import { runAbroad } from './abroad-ui.js';
 import { bargain, receive, gateButtons, neighboursPanel, abroadLink } from './gate-ui.js';
 import {showGames,gamesLink,gamesCard} from './games-ui.js';
-import {showPastimes} from './pastimes-ui.js';
 import {showChallenge} from './board-ui.js';
 import {runContio,contioLink,contioCard} from './contio-ui.js';
 import {removableWork} from './sim.js';
@@ -3932,7 +3931,8 @@ async function action(name, el = null) {
     case 'battle': case 'pursue': case 'stand-line': openBattle(name); break;
     case 'mend-gate': case 'ransom': battleOrder(world, name, el, { issue, notify }); updateHUD(true); break;
     case 'turn-home': issue({ type: 'visit.home' }); renderPanel(); break;
-    case 'pastimes': showPastimes({ settings, sound }); break;
+    // Nobody needs the games of the title page before he asks for them.
+    case 'pastimes': await import('./pastimes-ui.js').then(({ showPastimes }) => showPastimes({ settings, sound }), () => notify('The games could not be fetched. Try again when there is a network.', true)); break;
     case 'board-with': openChallenge(el.dataset.person); break;
     case 'case-order': issue({type:'civic.case',site:el.dataset.site,stage:Number(el.dataset.stage),choice:Number(el.dataset.choice)});break;
     case 'gate-watch': issue({type:'civic.gates',barred:el.dataset.watch==='true'});break;

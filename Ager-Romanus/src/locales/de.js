@@ -17948,6 +17948,7 @@ export default {
   "The games": "Die Spiele",
   "The games are over, and the money is paid.": "Die Spiele sind vorbei, und das Geld ist bezahlt.",
   "The games are owed": "Die Spiele stehen noch aus",
+  "The games could not be fetched. Try again when there is a network.": "Die Spiele konnten nicht geladen werden. Versuche es noch einmal, wenn es wieder Netz gibt.",
   "The games of Heracles": "Die Spiele des Herakles",
   "The games of the year": "Die Spiele des Jahres",
   "The gang finds that the other side stopped halfway": "Der Trupp stellt fest, dass die andere Seite auf halbem Weg aufgehört hat",

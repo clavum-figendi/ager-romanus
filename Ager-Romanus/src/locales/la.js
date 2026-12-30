@@ -17948,6 +17948,7 @@ export default {
   "The games": "Ludi",
   "The games are over, and the money is paid.": "Ludi peracti sunt, et pecunia soluta est.",
   "The games are owed": "Ludi debentur",
+  "The games could not be fetched. Try again when there is a network.": "Ludi afferri non potuerunt. Iterum tempta cum rete aderit.",
   "The games of Heracles": "Ludi Herculis",
   "The games of the year": "Ludi annui",
   "The gang finds that the other side stopped halfway": "Operae alteros in medio destitisse inveniunt",
