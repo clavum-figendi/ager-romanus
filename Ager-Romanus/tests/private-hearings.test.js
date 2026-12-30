@@ -58,7 +58,7 @@ test('every governed opening has a dispute of its own, which is brought to the d
     settings.add(h.context);
     act(w, 'enough');
     act(w, 'right');
-    assert.equal(hearingDue(w), 8);
+    assert.equal(hearingDue(w), w.day + 8);
     assert.equal(w.treasury, chest);
     assert.equal(freeParts(w), parts - 2, 'an answer at the door and the ruling');
   }

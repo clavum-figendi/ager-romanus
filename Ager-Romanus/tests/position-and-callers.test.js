@@ -77,7 +77,7 @@ test('F9: at Carthage a freed man may be aedile and prefect, and not duovir', ()
 test('nothing is said twice within two years in a run of five, and no long silence falls outside the winter', () => {
   const plain = (w, t) => w.people.reduce((s, p) => s.replaceAll(p.name, '@'), t).replace(/[\d,.]+/g, '#');
   for (const town of STANDARD_TOWNS) for (const policy of ['follows the steward', 'no decisions']) {
-    const w = start(town, 7), seen = new Set(), last = new Map(), twice = [], silent = []; let quiet = 0;
+    const w = start(town, 7), seen = new Set(), last = new Map(), twice = [], silent = []; let quiet = w.day;
     for (let d = 0; d < 1800; d++) { if (d % 5 === 0) POLICIES[policy](w); advance(w, 1); if (w.fate.town || w.fate.house) break;
       for (const c of w.desk.cases) { const id = `${c.id}:${c.step}`, v = seen.has(id) ? null : view(w, c); if (!v) continue; seen.add(id); if (isYours(w, c)) { const from = (quiet % 360), winter = from >= 200 && from < 350; if (w.day - quiet > (winter ? 90 : 60)) silent.push(`${quiet} to ${w.day}`); quiet = w.day; } const key = plain(w, `${v.title}|${v.text}`); if (last.has(key) && w.day - last.get(key) < 720) twice.push(key.slice(0, 90)); last.set(key, w.day); } }
     assert.deepEqual(twice, [], `${town}, ${policy}`); assert.deepEqual(silent, [], `${town}, ${policy}: silence`);
