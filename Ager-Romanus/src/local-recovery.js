@@ -44,12 +44,12 @@ export class LocalRecovery{
  }
  /**
   * Does again what was written down. `strict`, for a journal of this very release: every hash must be met. The rules of a
-  * later release may give the same day another ending, so a journal of an earlier one is proved by its own chain of hashes
-  * and played on by the rules of today, as far as they allow it.
+  * later release may give the same day another ending, so a journal of an earlier one is proved by its own chain of hashes,
+  * which begins with `from`, and played on by the rules of today, as far as they allow it.
   */
- replay(text,entries,strict=true,initial){
+ replay(text,entries,strict=true,initial,from){
   if(!Array.isArray(entries)||entries.length>MAX)throw new Error('Journal count limit');
-  const w=initial??loadWorld(text);let work=0,state=!strict?stateHash(w):undefined;
+  const w=initial??loadWorld(text);let work=0,state=strict?undefined:from??stateHash(w);
   for(const [i,r] of entries.entries()){
    if(r.seq!==i||r.checksum!==undefined&&(r.before!==(strict?stateHash(w):state)||r.checksum!==canonicalHash({seq:r.seq,before:r.before,after:r.after,op:r.op})))throw new Error('Journal binding/checksum mismatch');
    work+=r.op.kind==='advance'?r.op.days:r.op.kind==='event'?Math.max(0,(w.queue[0]?.day??w.day+36000)-w.day):0;if(work>36000)throw new Error('Journal replay work limit');
@@ -69,9 +69,10 @@ export class LocalRecovery{
    try{
     let w=loadWorld(text),entries=[];
     const baseDay=w.day,base=j?stateHash(w):null;
-    if(j&&j.base===base){
+    // What this release has added to an older town on opening it changes its hash. The seal on the snapshot is still that of the day on which it was written.
+    if(j&&(j.base===base||j.base===JSON.parse(text).checksum)){
      matched=true;
-     const again=()=>this.replay(text,j.entries,strict,w);
+     const again=()=>this.replay(text,j.entries,strict,w,j.base);
      try{strict?again():playedAs(w,j.release,again);entries=j.entries;}
      catch(e){this.error('journal replay',e);w=loadWorld(text);}
     }

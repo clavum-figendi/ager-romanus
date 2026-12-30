@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createWorld,advance,command,stateHash,saveWorld,loadWorld,inspectQueue,stepOneEvent,inspectionPending} from '../src/sim.js';
 import {LocalRecovery} from '../src/local-recovery.js';
 import {canonicalHash} from '../src/kernel.js';
+import {startCampaign} from '../tools/start-campaign.mjs';
 const key='test';
 class Storage{constructor(){this.data=new Map();this.fail=null;}getItem(k){return this.data.get(k)??null;}setItem(k,v){if(this.fail?.(k))throw Object.assign(new Error('full'),{name:'QuotaExceededError'});this.data.set(k,v);}removeItem(k){this.data.delete(k);}}
 test('sorted detached queue is read only; stepping shares daily and phase hooks',()=>{
@@ -85,6 +86,12 @@ test('a journal written under the rules of an earlier release is played on under
  const next=new LocalRecovery(s,key),found=next.recover();assert.deepEqual([found.errors.length,found.world.day],[0,5]);
  next.execute(found.world,{kind:'advance',days:1});assert.equal(new LocalRecovery(s,key).recover().world.day,6);
  s.setItem(key,saveWorld(createWorld(240)));put([entries[0],{...entries[1],before:entries[0].before}]);assert.equal(new LocalRecovery(s,key).recover().world.day,0,'a broken chain is refused');
+});
+test('a town that is given something new when an older snapshot is opened still finds the days written down after it',()=>{
+ const s=new Storage(),w=startCampaign('cosa-218',{seed:3}),envelope=JSON.parse(saveWorld(w)),old=envelope.state;delete old.constitution.told;envelope.checksum=canonicalHash(old);
+ s.setItem(key,JSON.stringify(envelope));assert.notEqual(stateHash(loadWorld(JSON.stringify(envelope))),envelope.checksum,'its hash is another once it is open');
+ const entries=[{seq:0,op:{kind:'advance',days:9},after:'of its own time'}],journal={release:'5.0.2',base:envelope.checksum,entries};s.setItem(key+'.journal',JSON.stringify({version:2,...journal,checksum:canonicalHash(journal)}));
+ const found=new LocalRecovery(s,key).recover();assert.deepEqual([found.errors.length,found.world.day,found.entries],[0,9,1]);
 });
 test('another campaign, begun in the same session, is not written into the journal of the first',()=>{
  const s=new Storage(),r=new LocalRecovery(s,key),first=createWorld(240),second=createWorld(241);r.execute(first,{kind:'advance',days:5});r.execute(second,{kind:'advance',days:2});

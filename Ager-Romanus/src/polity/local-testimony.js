@@ -1,3 +1,5 @@
+import { knows } from './played-as.js';
+
 // The circumstances of the dispute belong to the opening, even if the player leaves
 // it for a later year. A citation supports the setting only. The dispute, witnesses,
 // evidence and terms of settlement are fiction. Keys are stable constitution IDs.
@@ -103,7 +105,7 @@ const shipping = /^(luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ost
 const votives = /^(luna|copia|buthrotum|aleria|cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
 export const ORIGINAL_HEARINGS = ['boundary', 'measure', 'cart', 'surety'];
 
-/** What came later than the rest, and where each can arise. A school that asks for a fee is not older than the 230s. */
+/** What came with release 6.1, and where each can arise. A school that asks for a fee is not older than the 230s. */
 const LATER = { rain: () => true, oxen: () => true, lantern: () => true, letters: (id, year) => year <= 230, trunk: id => shipping.test(id + '-'), snakes: () => true };
 
 /** Use opening data only. Leaving a matter unanswered through a new year or
@@ -123,5 +125,5 @@ export function hearingList(w) {
   for (let i = 0; i < rural.length; i++) {
     local.push(ORIGINAL_HEARINGS[(shift + i) % ORIGINAL_HEARINGS.length], rural[i]);
   }
-  return [...new Set(local), ...Object.keys(LATER).filter(k => LATER[k](id, year))];
+  return [...new Set(local), ...knows(w, 6.1) ? Object.keys(LATER).filter(k => LATER[k](id, year)) : []];
 }

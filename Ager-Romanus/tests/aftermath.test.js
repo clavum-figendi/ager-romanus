@@ -5,6 +5,8 @@ import { startCampaign } from '../tools/start-campaign.mjs';
 import { advance, command, exportReplay, loadWorld, playReplay, saveWorld, stateHash, validateWorld } from '../src/sim.js';
 import { AFTERMATHS, aftermaths } from '../src/polity/aftermath.js';
 import { PRIVATE_MATTERS } from '../src/polity/private-matters.js';
+import { MATTERS } from '../src/polity/matters.js';
+import { hearingList } from '../src/polity/local-testimony.js';
 import { STORY_MATTERS, readied } from '../src/polity/matters-stories.js';
 import { playedAs } from '../src/polity/played-as.js';
 import { atHome, isYours, open, openCases, view } from '../src/polity/desk.js';
@@ -107,4 +109,7 @@ test('the journals of 6.0 and 6.1 are played on with their own callers and with 
   const has = (kinds, list) => Object.keys(list).some(k => kinds.has(k));
   const now = came(null), before = came('5.2.0'); assert.ok(has(now, PRIVATE_MATTERS) && has(now, AFTERMATHS)); assert.ok(!has(before, PRIVATE_MATTERS) && !has(before, AFTERMATHS));
   for (const release of ['6.0.0', '6.1.0']) { const then = came(release); assert.ok(has(then, PRIVATE_MATTERS) && !has(then, AFTERMATHS) && !has(then, STORY_MATTERS), release); }
+  // Six callers and six disputes came with 6.1: a journal of 6.0 names its matters by number and must not meet them.
+  const w = startCampaign('cosa-218', { seed: 8 }), comes = () => ['caller-wager', 'caller-dice', 'caller-curse'].some(kind => MATTERS[kind].ready(w, kind)), hears = () => ['oxen', 'rain', 'lantern'].some(kind => hearingList(w).includes(kind));
+  for (const [release, there] of [['5.2.0', false], ['6.0.0', false], ['6.1.0', true], ['6.2.0', true]]) assert.deepEqual(playedAs(w, release, () => [comes(), hears()]), [there, there], release); assert.ok(comes() && hears());
 });

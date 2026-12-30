@@ -41,9 +41,9 @@ export function opening(w, c, first) {
 /**
  * A matter in one scene or several. `who` picks the person, `when` says where and in what season it can happen; a later
  * scene has `after`, which looks at the last answer, and `wait`, the days before it. `once` belongs to one year of history. The
- * next scene of a `chain` does not wait for a quiet moment.
+ * next scene of a `chain` does not wait for a quiet moment. `since` is the release in which it came: the journals of earlier ones do not know it.
  */
-export function tale({ scenes, who = null, when = () => true, affair = 'house', place = 'Your door', where, source = 'Invented.', once = false, dated = false, chain = false, days = 12, home = place === 'Your door' }) {
+export function tale({ scenes, who = null, when = () => true, since = 0, affair = 'house', place = 'Your door', where, source = 'Invented.', once = false, dated = false, chain = false, days = 12, home = place === 'Your door' }) {
   const now = c => scenes[c.data.stage];
   return Object.freeze({
     affair, place, where, source, home, dated, chain, days, tale: true, once: true, opens: () => false,
@@ -51,7 +51,7 @@ export function tale({ scenes, who = null, when = () => true, affair = 'house', 
     ready(w, kind) {
       const t = toldOf(w, kind), next = t ? scenes[t.stage + 1] : null;
       if (next && t.was !== null && (next.after?.(t, w) ?? true)) return w.day - t.day < (next.wait ?? 240) || t.who && !personOf(w, t.who) ? null : { stage: t.stage + 1, man: t.who, was: t.was, good: roll(w, `turns-out-${kind}`, t.day, 2) };
-      if (t && (once || w.day - t.day < FRESH) || !when(w)) return null;
+      if (t && (once || w.day - t.day < FRESH) || !knows(w, since) || !when(w)) return null;
       if(!who)return { stage: 0, man: null, was: null, good: 0 };
       const fits = p => p.where === 'town' && who(p, w), lately = new Set(w.desk.cases.map(c => c.data.man));
       const man = pick(w, kind, p => fits(p) && !lately.has(p.id)) ?? pick(w, kind, fits); return !man ? null : { stage: 0, man, was: null, good: 0 };

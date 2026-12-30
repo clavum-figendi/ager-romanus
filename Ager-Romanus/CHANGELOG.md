@@ -18,7 +18,7 @@
 
 **In seven languages**
 
-* **Everything is translated.** The five colonies of 6.0.0, the private hearings, bargains and board games in Latin and Greek, the new texts above, and some 700 smaller messages that had stayed in English in every language: what people say of your answers, names of peoples and gods, consequences, the weather, marks on the map.
+* **Everything is translated.** The five colonies of 6.0.0, the private hearings, bargains and board games in Latin and Greek, the notes to the plays, the new texts above, and some 700 smaller messages that had stayed in English in every language: what people say of your answers, names of peoples and gods, consequences, the weather, marks on the map.
 * The hearings and bargains are written anew in Italian, and where they were still raw drafts in Spanish.
 * Dates, sums and lists of conditions inside a sentence are said as the language would have them.
 
@@ -33,6 +33,8 @@
 * The tray of buildings was pushed aside while something new glowed.
 * On a phone “How to play” ran over the edge of the screen.
 * A farm let to a tenant showed a number in place of his name, and a kiln made “tiles” where roof tiles were meant.
+* A campaign of 6.0 lost its last days when it was opened in 6.1, because its journal met callers whom it did not know; one of 5.0 had lost them since 5.1. Both are taken up again with every day.
+* Roman dates inside a sentence made the rest of it English in every other language.
 
 ## 6.1.0 · No two towns alike
 
