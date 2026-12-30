@@ -30,6 +30,8 @@ Two places are new. For all the others I went back to the sources: who lived rou
 * Whoever dies or goes home keeps his name in the annals, in promises and in the books; he used to become “a man who is dead”. Heirs take over loans, shops and debts. A promise of support ends with whoever gave it.
 * A shop on your money could stop the game when it burned down or its keeper had died. Now it is wound up, and you get back what is left.
 * A decision taken by others says what it was about.
+* In the six other languages every sentence with a date in it had stood in English since the Roman dates came.
+* At the Parilia people jump over the fires again, and no longer stand before them.
 * Many small numbers: “1 family has come in”, “There is 1 day left”.
 * Saves of 6.0 and 6.1 open as they were.
 
