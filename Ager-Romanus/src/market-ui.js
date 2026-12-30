@@ -9,6 +9,7 @@ import {ico} from './icons.js';
 import {dayLabel,escapeHTML as e,number as num} from './view.js';
 import {loadCanvasArt} from './city-sprites.js';
 import {disc} from './surety.js';
+import {comers} from './border-trade-ui.js';
 
 export function openFair(body,w,state,issue,town){
  const scroll=body.scrollTop;
@@ -38,6 +39,7 @@ export function openFair(body,w,state,issue,town){
   {command:order(false),does:'data-pay="cash"',name:'Seal order',price:tally(q.fee,'coins'),terms:'Supplier brings all materials'},
   {command:order(true),does:'data-pay="kind"',name:`Give ${q.units} ${q.input}`,price:tally(barter.fee,'coins'),terms:`Save ${q.credit} coins · ${publicStock(w,q.input)} in store`}])}`}
  <p class="fo-basis">Prices reflect today’s market, working premises and cart access. ${disc('inferred', '<p>The market every eighth day belongs to the Roman calendar. The trades and their prices are worked out from it.</p>')}</p>
+ ${comers(w)}
  </div></div></section>`;
  const root=body.querySelector('.fair'),canvas=root.querySelector('canvas');
  loadCanvasArt(()=>{

@@ -14,6 +14,7 @@ import { petitionWay } from './petition-ui.js';
 import { plain, standIn } from './polity/voice.js';
 import { PLATES } from './plates.js';
 import { planHead, stagePlan } from './stage-plan.js';
+import { guestsToday } from './border-trade-ui.js';
 import { ico } from './icons.js';
 import { tuckPassages } from './surety.js';
 import { leadersBlock } from './estate-ui.js';
@@ -130,7 +131,7 @@ export function neighboursPanel(w) {
    ${t ? `<p><button class="cta" data-action="battle">${ico('military', 22)}<span>${t.strength} ${t.kind} are in sight. Take command</span></button></p>` : ''}
    <div class="peer-list">${w.neighbors.map((x, i) => townCard(w, x, i, reports)).join('')}</div>${notYours(w)}
    ${w.peers?.quarrel ? `<p>${e(w.neighbors[w.peers.quarrel.a].name)} and ${e(w.neighbors[w.peers.quarrel.b].name)} are at odds.</p>` : ''}${w.peers?.refugees ? `<p>${tally(w.peers.refugees.heads, 'people')} from ${e(w.neighbors[w.peers.refugees.from].name)} are camped at the gate.</p>` : ''}
-   ${w.peers ? `<h3>${ico('market', 22)}In town today</h3>${here.length && !v ? `<div class="go-list">${here.map(c => `<button data-caller="${c.k}"><b>${e(c.name)} of ${e(whence(c))}</b><small>${c.sells ? `Sells ${c.quantity} ${e(nameOfGood(w, c.good))}` : `Wants ${c.quantity} grain`} · ${tally(c.ask, 'coins')}</small></button>`).join('')}</div>` : `<p>${v ? 'You are not there to meet them.' : 'No dealers from outside. They come round every eight days.'}</p>`}
+   ${w.peers ? `<h3>${ico('market', 22)}In town today</h3>${here.length && !v ? `<div class="go-list">${here.map(c => `<button data-caller="${c.k}"><b>${e(c.name)} of ${e(whence(c))}</b><small>${c.sells ? `Sells ${c.quantity} ${e(nameOfGood(w, c.good))}` : `Wants ${c.quantity} grain`} · ${tally(c.ask, 'coins')}</small></button>`).join('')}</div>` : `<p>${v ? 'You are not there to meet them.' : 'No dealers from outside. They come round every eight days.'}</p>`}${guestsToday(w)}
    <h3>${ico('route', 22)}Go there yourself</h3>${journey(w)}` : ''}</section>`;
 }
 /** The line on the goals card for a man abroad. */

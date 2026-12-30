@@ -83,7 +83,7 @@ export const thingShape = (name, style, seed) => WORKS.has(name) ? workShape(nam
 export const THING_NAMES = Object.freeze(Object.keys(THINGS));
 
 
-const WARES = { wine: 'packs', oil: 'packs', salt: 'sacks', cloth: 'wares', finecloth: 'wares', dye: 'wares', tin: 'wares', copper: 'wares', amber: 'wares' }, SAILCLOTH = { greek: ['#ffffff', '#6f93ad'], punic: ['#8c3f4a', '#d9a86a'], venetic: ['#c9b48e', '#a8906a'], italic: ['#ffffff', '#b4543c'] };
+const WARES = { wine: 'packs', oil: 'packs', salt: 'sacks', cloth: 'wares', finecloth: 'wares', dye: 'wares', tin: 'wares', copper: 'wares', amber: 'wares', wool: 'sacks', timber: 'timber' }, SAILCLOTH = { greek: ['#ffffff', '#6f93ad'], punic: ['#8c3f4a', '#d9a86a'], venetic: ['#c9b48e', '#a8906a'], italic: ['#ffffff', '#b4543c'] };
 /** Each scene in metres about its spot. `k` puts things and people there; `h` is the happening. */
 /** Where the ground before a house begins, counted from the middle of it. */
 const BEFORE_A_DOOR = 6.9;
@@ -94,6 +94,15 @@ export const SCENES = {
     h.who.forEach(({ speech, good }, i) => {
       const x = (i - (h.who.length - 1) / 2) * 6.4; k.put('awning', x, -1.5, 0, { w: 4.2, d: 3 }); k.put(WARES[good] ?? 'wares', x, -.9); k.man(x - .5, -2.1, 0, { clip: 'sermo', speech, of: 'dealer', caller: h.callers[i] });
       k.man(x + .7, -2.3, .3, { clip: 'haul', speech }); k.beast('mule', x + 1.9, -3.6, 1.6, true); k.man(x - .9, .9, Math.PI, { as: 'woman', clip: 'listen' }); k.man(x + .4, 1, Math.PI, { clip: 'clap' }); if (i % 2) k.man(x + 1.3, 1.2, Math.PI, { as: 'child' });
+    });
+  },
+  // A people from across the border: their loads set down on the bare ground, what they drove before them, their mules, and the town come to look.
+  hillfolk(k, h) {
+    h.folk.forEach(({ speech, goods }, i) => {
+      const x = (i - (h.folk.length - 1) / 2) * 9;
+      goods.forEach((good, j) => { const u = x - 1.8 + j * 3.6; if (good === 'meat') k.flock(speech === 'gallic' ? 'pig' : 'sheep', 6, u, -.4, 1.1); else k.put(WARES[good] ?? 'packs', u, -.6, 0, {}, i * 2 + j); });
+      k.man(x - .6, -2, 0, { clip: 'sermo', speech }); k.man(x + .5, -2.3, .2, { clip: 'listen', speech }); k.man(x + 2.1, -2.5, -.3, { as: 'woman', clip: 'listen', speech }); k.man(x - 2.4, -2.4, .4, { clip: 'haul', speech });
+      for (const s of [-1, 1]) k.beast('mule', x + s * 1.7, -4.1, 1.6, true); k.man(x - .7, 1.4, Math.PI, { as: 'citizen', clip: 'listen' }); k.man(x + .6, 1.6, Math.PI, { as: 'woman', clip: 'sermo' }); k.walk(x + 1.8, 3.4, x + 1.4, .9, { holds: 'pot' });
     });
   },
   // A foreign master ashore: his awning, samples of the cargo, the crew carrying up from the ship.

@@ -1558,6 +1558,7 @@ a.real-person:hover, a.real-person:focus-visible { text-decoration-color: curren
 .rl-wide .rl-level small, .rl-wide .rl-level button, .rl-wide .rl-level .rl-badge, .rl-wide .rl-feasts small, .rl-wide .rl-acts button { grid-column: auto; }
 .rl-sacra > small .ico { display: inline-block; vertical-align: -2px; margin-right: 4px; }
 .rl-meta .ico { display: inline-block; vertical-align: -2px; margin-right: 4px; }
+.rl-people p.rl-meta { margin: 0; } .fo .more summary { color: inherit; } .fo-comers { display: grid; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
 
 /* The coming band and the men sent against it; how the bands see the town. */
 .rl-band { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #f6e3d2; box-shadow: inset 0 0 0 1px #c9855e66; display: grid; gap: 8px; }

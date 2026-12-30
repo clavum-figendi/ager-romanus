@@ -4,7 +4,7 @@
 // takes its share of them for what it gave, and the traders sell theirs on. What each people had to offer follows the ancient
 // writers where they speak of it (`source`); how much, how often and at what rate are game values.
 import { builtTiles, functioning } from './built.js';
-import { getBuildings } from './content.js';
+import { getBuildings, roleTable } from './content.js';
 import { clamp, roll } from './kernel.js';
 import { localDay } from './local-weather.js';
 import { changePublic, openSea, publicStock } from './logistics.js';
@@ -21,7 +21,7 @@ const WARES = Object.freeze({
   ligurian: [['oil', 'wine', 'salt'], ['timber', 'leather'], 'They bring timber, herds, hides and honey down to Genua, and go home with oil and Italian wine (Strabo 4.6.2).'],
   alpine: [['wine', 'oil', 'salt'], ['timber', 'leather'], 'Resin, pitch, wax, honey and cheese came down from the Alps, where little else grows (Strabo 4.6.9).'],
   illyrian: [['wine', 'oil', 'fish'], ['leather', 'meat'], 'At Aquileia the peoples of the interior loaded wine, oil and what the sea yields on their waggons, and paid in slaves, cattle and hides (Strabo 5.1.8).'],
-  lagoon: [['wine', 'tools', 'cloth'], ['fish', 'salt'], ''],
+  lagoon: [['wine', 'tools', 'cloth'], ['fish', 'salt'], 'Seven hundred years later the people of the lagoons still lived on fish, and worked salt pans where others plough (Cassiodorus, Variae 12.24).'],
   balearic: [['wine', 'oil', 'tools'], ['wool', 'meat'], 'They made no wine and were very fond of it, had lard in place of oil, and let no silver or gold into the island (Diodorus 5.17).'],
   ebusitan: [['wine', 'tools', 'tiles'], ['wool', 'fish'], 'The best thing that the island had was its soft wool (Diodorus 5.16).'],
   iberian: [['wine', 'oil', 'tools'], ['wool', 'leather'], 'In the mountains of Iberia butter served for oil, wine was rare, and people bartered or cut pieces from a strip of silver (Strabo 3.3.7).'],
@@ -34,11 +34,11 @@ const WARES = Object.freeze({
   corsican: [['salt', 'tools', 'wine'], ['timber', 'leather'], 'The island had paid its tribute to the Etruscans in resin, wax and honey (Diodorus 5.13).'],
   apennine: [['salt', 'oil', 'tools'], ['wool', 'meat'], 'Salt went up into the mountains, and cheese came down. That of the Vestini had a name (Pliny, Natural History 11.241).'],
   lucanian: [['salt', 'tools', 'oil'], ['meat', 'wool'], 'Soldiers had learned from them to make the sausage that was called Lucanian (Varro, On the Latin Language 5.111).'],
-  bruttian: [['salt', 'oil', 'tools'], ['timber', 'leather'], 'The forest of the Sila gave timber and the best pitch (Dionysius of Halicarnassus 20.15).'],
+  bruttian: [['salt', 'oil', 'tools'], ['timber', 'leather'], 'The forest of the Sila, well wooded and well watered, gave the best pitch (Strabo 6.1.9).'],
   apulian: [['tools', 'tiles', 'fish'], ['wool', 'oil'], 'The sheep about Tarentum wore jackets of hide, so fine was their wool (Varro, On Agriculture 2.2.18).'],
   campanian: [['fish', 'salt', 'cloth'], ['tools', 'wine'], 'Cato sends to Cales for iron tools, and to Capua and Nola for bronze vessels (On Agriculture 135).'],
   etruscan: [['salt', 'fish', 'wine'], ['timber', 'leather'], 'In 205 the Etruscan cities gave Scipio grain, iron, sailcloth and fir for his ships (Livy 28.45).'],
-  greek: [['cloth', 'tools', 'fish'], ['oil', 'wine'], ''],
+  greek: [['cloth', 'tools', 'fish'], ['oil', 'wine'], 'The wine of Thurii had a name (Strabo 6.1.14), and Sicyon pressed its olives (Virgil, Georgics 2.519).'],
   epirote: [['salt', 'wine', 'fish'], ['meat', 'leather'], 'Varro had talked about cattle with the owners of great herds in Epirus (On Agriculture 2, preface).'],
   pontic: [['wine', 'oil', 'cloth'], ['fish', 'leather'], 'The Black Sea sent salt fish and hides, and took wine and clothing (Strabo 7.4.6, 11.2.3).'],
   paphlagonian: [['oil', 'salt', 'wine'], ['timber', 'wool'], 'The hills behind Sinope had timber for ships, and maple and mountain nut for tables (Strabo 12.3.12).'],
@@ -111,12 +111,12 @@ function exchange(w, p, def, good) {
     // What no workshop of theirs can use, the traders sell on to the next town.
     coins += Math.floor((rest - kept) * prices[k] * WORTH[0] / WORTH[1]);
   }
-  const toll = 1 + Math.floor(quantity * prices[good] / TOLL), paid = Math.min(market.cash, coins + toll); market.cash -= paid; market.spent += paid;
-  if (coins) changeGroupWealth(w, w.society.groups.find(g => g.cohort === TRADERS).id, Math.min(coins, paid)); w.treasury += toll; w.settlement.fees += toll;
+  const toll = Math.min(market.cash, 1 + Math.floor(quantity * prices[good] / TOLL)); coins = Math.min(market.cash - toll, coins); market.cash -= toll + coins; market.spent += toll + coins;
+  if (coins) changeGroupWealth(w, w.society.groups.find(g => g.cohort === TRADERS).id, coins); w.treasury += toll; w.settlement.fees += toll;
   return { took: { good, quantity }, brought, ours };
 }
 const parcels = list => list.map(({ good, quantity }) => `${quantity} ${good}`).join(' and ');
-/** What a visit came to, in a sentence that the reports, the maps and the pages share. */
+/** What changed hands on a visit, as the reports, the scene and the pages say it. */
 export const visitLine = v => `${parcels(v.brought)} for ${parcels([v.took])}`;
 
 /** The strangers' part in a market day. The first visit of a people is reported; the others stand in the book of the market. */
@@ -130,12 +130,19 @@ export function borderMarket(w, report) {
     if (known) Object.assign(known, visit, { day: w.day, visits: known.visits + 1 });
     else {
       (r.guests ??= []).push({ people: p.id, first: w.day, day: w.day, visits: 1, ...visit }); r.guests.sort((a, b) => a.people - b.people);
-      report('economy', `The ${def.name} at market`, `Nobody had sent for them. They have set down their loads among the stalls and gone home content: ${visitLine(visit)}. ${ours ? 'What they brought for the goods of the town lies in its store.' : 'The traders had what they wanted.'}`, 'significant');
+      report('economy', `The ${def.name} at market`, `Nobody had sent for them. They brought ${visitLine(visit)}. ${ours ? 'What they paid for the town’s own goods lies in its store. ' : ''}They will come again on market days, as long as there is peace and the town has something to spare that they lack.`, 'significant');
     }
   }
 }
 /** Who from across the border is in the town for its market today: `{ people, def, day, took, brought, … }`. */
 export const atMarket = w => (realmOf(w)?.guests ?? []).filter(g => w.day >= g.day && w.day < g.day + STAY).map(g => ({ ...g, def: peoplesOf(w.options)[g.people] }));
+/** Whether the town has a market for them to come to. */
+export const hasMarket = w => { const roles = roleTable(w); return builtTiles(w).some(t => roles.get(t.building.type) === 'market' && functioning(t)); };
+/** Why a people comes to market or stays away, in a sentence for the pages. */
+export function marketWord(w, p) {
+  const good = soughtHere(w, p);
+  return !onTerms(w, p) ? 'They will not come to your market before there is peace.' : !hasMarket(w) ? 'They would come on market days if the town had a market.' : !w.settlement.exports ? 'The council lets no goods out, so they stay at home.' : good ? `They come to market by themselves, for the town can spare ${good}.` : 'They stay at home, for the town has none of it to spare.';
+}
 /** The last visit of a people and how many there have been, or null. */
 export const visitsOf = (w, id) => realmOf(w)?.guests?.find(g => g.people === id) ?? null;
 

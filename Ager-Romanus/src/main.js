@@ -937,6 +937,7 @@ const SCENES = [
   [/^(Regional agreement|An agreement with|Alliance with|The .* submit|Truce with|Peace with|Trade with the|Gifts for the|Parley with)|border fair/i, 'border-fair', 'border-fair'],
   [/^(A gift for|.* speaks for the town|The senate)/i, 'curia', 'senate-answer'],
   [/harvest/i, 'tenant-harvest', 'tenant-harvest'],
+  [/^The .* at market$/, 'border-fair', 'border-fair'],
   [/market|caravan|cargo|voyage/i, 'market-day', 'market-day'],
   [/^An errand comes to nothing/, null],
 ];
