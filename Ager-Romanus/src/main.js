@@ -113,7 +113,7 @@ import { thanks } from './plans-ui.js';
 import { worksImpact, isServiceWork, roadBenefit, siteCheck, siteSearch, WorksPlacement, WORKS_COLORS } from './works-impact.js';
 import { PARTS_OF_PAGE, STATIONS, openedBy, stationNow, tapsOf, waitsForTime } from './first-days.js';
 import { isFirstDays } from './lesson-seeds.js';
-import { storyOver } from './polity/first-days.js';
+import { firstDaysStill, storyOver } from './polity/first-days.js';
 import { chapterOf, hintFor, showable, stepNow } from './hints.js';
 import { back, said, tap } from './taps.js';
 import { Spotlight } from './spotlight.js';
@@ -4491,7 +4491,7 @@ window.addEventListener('blur', () => { if (walking()) for (const move of new Se
 
 /** Whoever stands together near by is overheard: on foot, or with the view brought down to the street. */
 function overhear(now) {
-  const on = started && !vista && !panel && !tool && viewLevel === 'city' && oneWorld() && (walking() || !paused) && settings.streetVoices !== false && !document.hidden && !remote.view && !indoors() && !visit.at && !rounds.active && !walkabout.active && !lessonOf(world) && !battleLive() && !document.body.classList.contains('photo');
+  const on = started && !vista && !panel && !tool && viewLevel === 'city' && oneWorld() && (walking() || !paused) && settings.streetVoices !== false && !document.hidden && !remote.view && !indoors() && !visit.at && !rounds.active && !walkabout.active && !lessonOf(world) && !firstDaysStill(world) && !battleLive() && !document.body.classList.contains('photo');
   if (!on && !voices.now) return;
   const foot = on && walking() ? renderer.walkInfo?.() : null, view = foot ? null : on ? renderer.getViewContext?.() : null;
   voices.tick(now, world, renderer, { on: on && !$('dialog[open], .stage') && !foot?.raised, afoot: !!foot, at: foot ?? view?.center, span: view?.span ?? 0, night: (renderer.hourInfo?.()?.night ?? 0) > .6, sky: skyOf(world) });

@@ -15,7 +15,7 @@ function town() {
 
 test('a workshop quotes the actual monthly recipe, not guaranteed income', () => {
   const { world } = town();
-  assert.equal(info.placementBenefit(world, 'pottery', 0), 'Up to 16 amphorae + 8 tiles/month · needs 24 clay + 4 timber and 8 workers');
+  assert.equal(info.placementBenefit(world, 'pottery', 0), 'Up to 16 amphorae + 8 roof tiles/month · needs 24 clay + 4 timber and 8 workers');
   assert.equal(info.placementBenefit(world, 'claypit', null), 'Up to 30 clay/month · needs 6 workers');
   assert.equal(info.placementBenefit(world, 'clinic', 1), DEFAULT_CONTENT.buildings.clinic.description);
 });

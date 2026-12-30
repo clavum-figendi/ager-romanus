@@ -121,9 +121,11 @@ test('a change of day leaves the waiting party in the same doorway', () => {
 });
 
 test('one visit reveals testimony and permits an answer in person even after a reload', () => {
-  // In the sixth campaign it is the boy with the bucket who comes.
-  const w = startCampaign('cosa-218', { era: 1, seed: 6 }), kind = s => w.desk.cases.find(c => c.id === s.id)?.kind, own = s => roundStops(w).find(x => x.id === s.id);
-  const first = until(w, s => kind(s) === 'caller-boy'), free = freeParts(w);
+  // Who comes in the first year is different in every campaign: here it must be the father with his boy.
+  const [w, first] = (() => {
+    for (let seed = 1; seed < 40; seed++) { const w = startCampaign('cosa-218', { era: 1, seed }); for (let d = 0; d < 200; d++) { const s = roundStops(w).find(s => w.desk.cases.find(c => c.id === s.id)?.kind === 'caller-boy'); if (s) return [w, s]; advance(w, 1); } }
+    return assert.fail('he never comes');
+  })(), own = s => roundStops(w).find(x => x.id === s.id), free = freeParts(w);
   assert.equal(first.choices[0].command.way, 'go');
   assert.equal(gathering(w, getBuildings(w), first).people[1], 'child');
   assert.equal(command(w, first.choices[0].command).ok, true);
