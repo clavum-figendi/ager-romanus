@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { languages, languageOptions } from '../src/languages.js';
+import { english, languages, languageOptions } from '../src/languages.js';
 import { CHAPTERS } from '../src/first-year.js';
 import { BUILDINGS as base } from '../src/content.js';
 import { BUILDINGS, BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6 } from '../src/settlement-catalog.js';
 import { LATIN_NAMES } from '../src/latin-names.js';
-import { translator } from '../src/localization.js';
+import { translator } from '../src/translator.js';
 import { DAY_SHARE, hourNote, romanHour } from '../src/roman-day.js';
 import { HISTORICAL_CLAIMS, SOURCE_RECORDS } from '../src/knowledge.js';
 import { windNames } from '../src/local-weather.js';
@@ -84,8 +84,8 @@ test('nested messages, reordered parameters, and independent Latin terminology',
   const { default: fr } = await languages.fr[1]();
   assert.equal(translator('fr', fr)('Public well'), 'Puits public');
   assert.equal(translator('fr', fr, true)('Public well'), 'Puteus publicus');
-  assert.equal(translator('en', {}, true)('Public well'), 'Puteus publicus');
-  assert.equal(translator('en', {})('Public well'), 'Public well');
+  assert.equal(english(true)('Public well'), 'Puteus publicus');
+  assert.equal(english(false)('Public well'), 'Public well');
 });
 
 test('composed lines: a name in either case, a list, an office with its holder, arrows, a count, and what is asked after a colon', async () => {
@@ -277,7 +277,7 @@ test('reports agree with the speakers and keep the sign of a penalty', async () 
     }
     for (const subject of ['He has given his', 'She has given her']) {
       const clause = subject + ' word for {0}.';
-      assert.equal(t(clause.replace('{0}', 'Gaius Valerius')), messages[clause].replace('{0}', 'Gaius Valerius'));
+      assert.equal(t(clause.replace('{0}', 'Gaius Valerius')), messages[clause].replace('{0}', code === 'la' ? 'Gaio Valerio' : 'Gaius Valerius'));
     }
     for (const [name, subject, object] of [['Gaius Valerius', 'He', 'him'], ['Valeria', 'She', 'her']]) {
       const deputy = `A deputy, whom others would have had to buy. ${subject} keeps the second set of keys, and learns what they are for.`;
@@ -289,7 +289,7 @@ test('reports agree with the speakers and keep the sign of a penalty', async () 
         const opening = `{0} has ${guest} with ${object},`;
         const scene = Object.keys(messages).find(key => key.startsWith(opening) && !key.includes('{1}'));
         assert.ok(scene, code + ' ' + opening);
-        assert.equal(t(scene.replace('{0}', name)), messages[scene].replace('{0}', name));
+        assert.equal(t(scene.replace('{0}', name)), messages[scene].replace('{0}', name).replace(/^Ο (?=Valeria)/, 'Η '));
       }
     }
     const captives = 'Nobody paid for the {0} people who had been carried off. They have been sold.';

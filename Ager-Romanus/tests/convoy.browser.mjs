@@ -1,6 +1,10 @@
 import { oldTown } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { scenarios, startCampaign } from '../tools/start-campaign.mjs';
+import { TOWNS } from '../src/towns.js';
+/** Every neighbour that any opening has. */
+const neighbours = [...new Set(scenarios.flatMap(id => Array.from({ length: 1 + (TOWNS[id]?.eras?.length ?? 0) }, (_, era) => startCampaign(id, { seed: 1, era }).neighbors.map(n => n.name)).flat()))];
 const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -37,6 +41,20 @@ try {
   await click('[data-stop="2"]');
   await page.screenshot({path:'artifacts/convoy-phone.png'});
   assert.ok(await page.locator('.itinerary').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  // Each name stays whole on its button, and each button on the map: “Grumentum” and “Eburodunum” had lost their last letter to a second line.
+  const spoilt = await page.evaluate(names => {
+    const chart = document.querySelector('.it-chart'), box = chart.getBoundingClientRect(), out = [];
+    for (const button of chart.querySelectorAll('[data-stop]')) {
+      const text = button.firstChild, own = text.data;
+      for (const name of names) {
+        text.data = name; const at = button.getBoundingClientRect(); if (at.left < box.left - 1 || at.right > box.right + 1) out.push(`${name} leaves the map`);
+        for (const word of name.matchAll(/\S+/g)) { const range = document.createRange(); range.setStart(text, word.index); range.setEnd(text, word.index + word[0].length); if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) out.push(`${name} is broken`); }
+      }
+      text.data = own;
+    }
+    return out;
+  }, neighbours);
+  assert.ok(neighbours.length > 80); assert.deepEqual(spoilt, []);
   assert.deepEqual(errors,[]);
   console.log('Carriers dispatched and mobile map checked.');
 } finally { await browser.close(); }

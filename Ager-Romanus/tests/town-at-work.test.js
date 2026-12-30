@@ -23,7 +23,7 @@ test('scores are said in words, amounts stay amounts, and citations go to the ma
 test('what is asked and reported again is put in other words, and no two campaigns begin with the same', async () => {
   const N = 'Arpinum', PLAIN = 'debt harvest murrain levy portent festival grain-dealers peer-refugees grain-fleet schoolmaster wreck wolves tempest flood earthquake rival-feast rival-suit players'.split(' ');
   const ABOUT = { 'peer-hunger': [`Hunger at ${N}`, `Three men of ${N} have come on foot. The harvest failed them, the old are dying first, and they have brought their silver cups to pawn.`], 'neighbour-festival': [`A festival at ${N}`, `${N} invites your magistrates to its festival.`], 'games-abroad': [`Games at ${N}`, `${N} holds games for its founder’s day and invites the colony’s young men to run and wrestle.`], marriage: [`A match with ${N}`, `A leading family of ${N} proposes a marriage with one of the colony’s houses and looks to the town for a gift worthy of it.`], 'boundary-stones': ['Boundary stones moved', `Farmers from ${N} have moved the boundary stones of the colony’s fields.`], 'foreign-ship': ['A foreign ship in port', 'A merchant from overseas offers 60 salt at a good price.'], 'caravan-arrives': [`A caravan from ${N}`, `Traders from ${N} arrive at the market with 50 oil.`], 'neighbour-help': [`${N} asks for help`, `Raiders threaten ${N}; its magistrates ask for men.`], washout: [`The road to ${N} is cut`, `Winter rain has washed out a stretch of the road to ${N}. Carts are turning back.`] };
-  const { translator } = await import('../src/localization.js'), t = translator('fr', (await import('../src/locales/fr.js')).default), firsts = {};
+  const { translator } = await import('../src/translator.js'), t = translator('fr', (await import('../src/locales/fr.js')).default), firsts = {};
   for (const [id, seeds] of [['cosa-218', 9], ['sicily-agyrium', 2]]) for (let seed = 1; seed <= seeds; seed++) for (const [kind, said] of [...PLAIN.map(k => [k, ['A petition', 'The town is asked.']]), ...Object.entries(ABOUT)]) {
     const w = startCampaign(id, { seed }), list = Array.from({ length: 6 }, () => asked(w, kind, ...said, [])[1]), n = new Set(list).size;
     assert.ok(n > 1 && new Set(list.slice(0, n)).size === n, `${kind} comes back in the same words`); (firsts[kind] ??= new Set()).add(list[0]);
@@ -96,5 +96,7 @@ test('a man taken on the road can be bought back, fetched or left', () => {
 });
 
 test('you are the only one the campaign speaks to as you', () => {
-  const w = startCampaign('placentia-218', { seed: 2 }); assert.match(w.events.at(-1).title, /^Placentia, 218 BCE$/); assert.match(w.events.at(-1).text, /You are .*, and hold no office\. On public money .* decides?, on lawsuits .* decides?, and on soldiers for Rome .* decides?\./); assert.ok(you(w).startsWith('h'));
+  const w = startCampaign('placentia-218', { seed: 2 }); assert.match(w.events.at(-1).title, /^Placentia, 218 BCE$/); assert.match(w.events.at(-1).text, /You are .*, and hold no office\. On public money and on lawsuits the commissioner from Rome Gaius Lutatius decides, and on soldiers for Rome a Roman consul decides\./); assert.ok(you(w).startsWith('h'));
+  // Money and lawsuits in two hands are told one after the other.
+  assert.match(startCampaign('cosa-218', { seed: 2 }).events.at(-1).text, /You are a quaestor\. On public money the council decides, on lawsuits the chief magistrate .* decides, and on soldiers for Rome a Roman consul decides\./);
 });

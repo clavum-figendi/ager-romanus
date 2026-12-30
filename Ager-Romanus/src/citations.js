@@ -1,5 +1,5 @@
 // Passages that a text names in brackets, “(Livy 27.10)”. On a page they go behind the disc that tells how firmly a thing is known
-// (surety.js), a message that passes by leaves them out, and the translator knows every text without them as well (localization.js).
+// (surety.js), a message that passes by leaves them out, and the translator knows every text without them as well (translator.js).
 const WORKS = ['Livy', 'Polybius', 'Cicero', 'Cato', 'Varro', 'Pliny', 'Plutarch', 'Strabo', 'Appian', 'Ovid', 'Diodorus', 'Dionysius', 'Cassius Dio', 'Velleius', 'Caesar', 'Pausanias', 'Suetonius', 'Gellius', 'Sallust', 'Vitruvius', 'Valerius Maximus',
   'Festus', 'Florus', 'Columella', 'Digest', 'Macrobius', 'Horace', 'Tacitus', 'Vergil', 'Hesiod', 'Seneca', 'Asconius', 'Frontinus', 'Orosius', 'Justin', 'Athenaeus', 'Demosthenes', 'Josephus', 'Diogenes', 'Tertullian', 'Quintilian', 'Pollux', 'Eupolis',
   'Rutilius', 'Pomponius', 'Plautus', 'Verrines', 'On Agriculture', 'Natural History', 'Civil Wars?', 'Roman Questions', 'Periochae', 'Law of', '[Ll]ex', 'Tabula', 'Charter of', 'CIL', 'ILS', 'ILLRP', 'IG', 'AE'];

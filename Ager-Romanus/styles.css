@@ -2299,6 +2299,8 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
 .it-wake {stroke:#79e6eb}
 .it-shut {stroke:#f3e7d0;stroke-dasharray:3 7}
 .it-chart button,.it-chart strong,.it-token {position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#412f22,#241915);color:#fff3ca;border:1px solid #efc778;border-radius:5px;box-shadow:0 2px 5px #1a100cba;display:flex;align-items:center;gap:3px;padding:6px 9px;font:bold clamp(12px,1.22vw,17px) var(--display);max-width:29%;overflow-wrap:anywhere;line-height:1.15;justify-content:center;flex-wrap:wrap}
+/* A button near the edge keeps the width of its longest word: “Grumentum” in one line. */
+.it-chart button {width:max-content;overflow-wrap:break-word}
 .it-chart button[aria-pressed=true],.it-chart button:hover {background:#8c2c19;outline:2px solid #ffd484;outline-offset:2px}
 .it-chart [data-stop] {left:var(--x)}
 .it-chart button small {color:#ffe49b}

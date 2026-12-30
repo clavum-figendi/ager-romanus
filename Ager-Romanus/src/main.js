@@ -96,7 +96,7 @@ import { Soundscape, lacksVorbis } from './audio.js';
 import { StreetVoices } from './street-voices.js';
 import { saying } from './street-talk.js';
 import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
-import { languages, languageOptions } from './languages.js';
+import { languages, languageOptions, speakerOf } from './languages.js';
 import { ahead } from './civil-calendar.js';
 import { dateLinesOf, dateUnder } from './date-lines.js';
 import { dateLabel as calendarDate, fullDate, season, number as n, escapeHTML as e, shown as readable, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
@@ -232,9 +232,9 @@ let languageRequest = 0;
 async function switchLanguage(code, save = false) {
   const request = ++languageRequest;
   if (!Object.hasOwn(languages, code)) code = 'en';
-  let messages;
+  let speaker;
   try {
-    messages = (await languages[code][1]()).default;
+    speaker = await speakerOf(code);
   } catch {
     if (request !== languageRequest) return;
     const select = $('#language-setting');
@@ -244,7 +244,7 @@ async function switchLanguage(code, save = false) {
   }
   if (request !== languageRequest) return;
   settings.language = code;
-  setLanguage(code, messages, settings.latin); if (save) keepWhole(); // with the dictionary of this language
+  setLanguage(code, speaker, settings.latin); if (save) keepWhole(); // with the dictionary of this language
   $('#latin-names').checked = latinNames();
   $('#latin-names').disabled = code === 'la';
   if (save) persistSettings();

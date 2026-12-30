@@ -4,7 +4,7 @@ import { rulesOf } from '../civic-engine.js';
 // belongs to somebody, and he settles it whether you look at it or not.
 import { tally } from '../number-words.js';
 import { roll, settledAs, upper } from '../kernel.js';
-import { HOUSE, affairs, bodyDef, councillors, fit, holdersOf, inCouncil, inTown, isOffice, nameOf, officesOf, many, ownerName, personOf, rights, titleOf, you } from './state.js';
+import { HOUSE, affairs, bodyDef, councillors, fit, holdersOf, inCouncil, inTown, isOffice, nameOf, officesOf, many, nameIn, ownerName, personOf, rights, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { MATTERS, affairOfPetition } from './matters.js';
 import { carrier, execute } from './government.js';
@@ -225,10 +225,12 @@ export function settleCase(w, c, id, by, ctx) {
   if (vote) gov(w).answers.at(-1).vote = vote;
   if (by === you(w) && !ctx.delegated) deed(w, `“${title}”: you chose “${plainly}”. ${gov(w).answers.at(-1).heard}`, !/not kindly|People speak worse|loses/.test(gov(w).answers.at(-1).heard), 3 + Object.values(option.leans ?? {}).reduce((n, v) => Math.max(n, Math.abs(v)), 0) / 2 + (option.coins ?? 0) / 20);
 }
+/** “The council has decided”, “The decurions have decided”. */
+const decided = (w, by) => { const who = nameIn(w, by); return `${upper(who)} ${many(who) ? 'have' : 'has'} decided`; };
 function settled(w, c, id, by, ctx) {
   const v = view(w, c), o = v?.options.find(x => x.id === id), me = you(w), mine = by === me, credit = personOf(w, by)?.household, spoke = c.word?.option === id;
   const lack = !mine && DEMANDS[c.data.kind]?.plead === id ? wanting(w, c, ctx) : null;
-  if (c.kind === 'petition') { const d = petitionOf(w, c), before = w.factions.map(f => f.support); if (d) { c.data.answer = o.label; ctx.resolvePetition(w, d, id); if (!ctx.delegated && (mine || !c.word)) ctx.report('politics', mine ? 'You have answered' : `${upper(ownerName(w, by))} ${many(ownerName(w, by)) ? 'have' : 'has'} decided`, `${settledAs(d.title, o.label)}.${lack ? ` ${lack}.` : ''}`); } const gain = w.factions.reduce((n, f, i) => n + f.support - before[i], 0), p = personOf(w, by); if (p) p.standing = fit(p.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100); const felt = w.factions[0].support - before[0]; if (affairNow(w, c) !== 'house' && Math.abs(felt) > 1) judged(w, Math.sign(felt), c.seen); } // A grumble is no judgement.
+  if (c.kind === 'petition') { const d = petitionOf(w, c), before = w.factions.map(f => f.support); if (d) { c.data.answer = o.label; ctx.resolvePetition(w, d, id); if (!ctx.delegated && (mine || !c.word)) ctx.report('politics', mine ? 'You have answered' : decided(w, by), `${settledAs(d.title, o.label)}.${lack ? ` ${lack}.` : ''}`); } const gain = w.factions.reduce((n, f, i) => n + f.support - before[i], 0), p = personOf(w, by); if (p) p.standing = fit(p.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100); const felt = w.factions[0].support - before[0]; if (affairNow(w, c) !== 'house' && Math.abs(felt) > 1) judged(w, Math.sign(felt), c.seen); } // A grumble is no judgement.
   else {
     if (o.coins) w.treasury = Math.max(0, w.treasury - o.coins); if (o.grain) { const q = Math.min(w.grain, o.grain); w.grain -= q; w.stats.grainLedger.aid += q; }
     if (o.family) { if (mine) ctx.pay(w, o.family); }
@@ -312,7 +314,7 @@ function lapse(w, c, affair, ctx) {
   if (m?.close) { c.state = 'settled'; m.close(w, c, ctx); } else drop(w, c);
   if (c.petitioner) changeTie(personOf(w, c.petitioner), HOUSE, -4);
 }
-function told(w, c, by, id, ctx) { const v = view(w, c), o = v?.options.find(x => x.id === id); if (o) ctx.report('politics', `${isPerson(by) ? nameOf(w, by) : titleOf(w, by)} has decided`, `${settledAs(v.title, o.label)}.${c.word ? c.word.option === id ? ' It is what you asked for.' : ' It is not what you asked for.' : ''}`); }
+function told(w, c, by, id, ctx) { const v = view(w, c), o = v?.options.find(x => x.id === id); if (o) ctx.report('politics', decided(w, by), `${settledAs(v.title, o.label)}.${c.word ? c.word.option === id ? ' It is what you asked for.' : ' It is not what you asked for.' : ''}`); }
 /** A storekeeper with a mandate sells on market days, as long as a decree allows it and the reserve is safe. */
 function sales(w, ctx) {
   if (w.day % 8) return; const m = mandateFor(w, 'spend') ?? mandateFor(w, 'market'); if (!m) return;

@@ -1,6 +1,6 @@
 # Translations
 
-The simulation, saves and replays hold English only. `src/localization.js` says a text in the chosen language at the moment it is shown. The English message is the key in `src/locales/{fr,de,es,it,la,el}.js`; keys stand in code-unit order, and numbered slots such as `{0}` may move.
+The simulation, saves and replays hold English only. `src/translator.js` says a text in the chosen language at the moment it is shown, and the page fetches it together with a dictionary. The English message is the key in `src/locales/{fr,de,es,it,la,el}.js`; keys stand in code-unit order, and numbered slots such as `{0}` may move.
 
 ## How a text is said
 
@@ -10,7 +10,18 @@ The simulation, saves and replays hold English only. `src/localization.js` says 
 4. Sentence by sentence. Two to six sentences that have one message among them stay together.
 5. Whatever still has an English piece in it stays in English whole. A sentence is said in one language.
 
-A slot that follows a word or a stop without a space, as in `… had of your house.{1}`, may be empty. A Roman date with the Gregorian one in brackets counts as one word, so its stops end no sentence. French, Spanish and Italian prepositions join the article of what follows: write `à {0}`, `de {0}`, `in {0}`.
+A slot that follows a word or a stop without a space, as in `… had of your house.{1}`, may be empty. A Roman date with the Gregorian one in brackets counts as one word, so its stops end no sentence. What fills a slot is in the nominative, with its article if it has one.
+
+[`src/inflection.js`](../src/inflection.js) puts it into the case that the word before the slot asks for, and lowers its article inside a sentence. So write the bare word:
+
+| Language | Write | It becomes |
+|---|---|---|
+| French, Spanish, Italian | `à {0}`, `de {0}`, `in {0}` | “au conseil”, “d’Herennius”, “del consejo”, “nella curia” |
+| German | `von {0}`, `mit {0}`, `für {0}`, `mit den {0}` | “vom Rat”, “mit dem römischen Senat”, “mit den Siedlern” |
+| Greek | `ο {0}`, `του {0}`, `στον {0}`, `για {0}` | “η Valeria”, “του ταμία”, “στους αποίκους” |
+| Latin | `ex {0}`, `cum {0}`, `ad {0}` | “ex Marruvio”, “cum Gaio Valerio”, “ad Marsos” |
+
+Only article, adjectives and noun change. A name in Latin letters changes only in Latin, and what stands in quotation marks never does. Prepositions that take two cases, such as German “in” and “auf”, are left alone: word the message so that the nominative fits, for example with a colon. The same goes for two slots under one Latin preposition, because only the first follows it.
 
 So a new message needs whole sentences with slots for names and figures. Do not glue words together in the source (`'s'`, `' was '`): write one message for each case.
 

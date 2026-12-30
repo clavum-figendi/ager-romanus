@@ -127,6 +127,11 @@ export function tongueName(tongue, place, draw, sex = 'm') {
 export const singleNames = (tongue, place, sex = 'm') => { const side = (LOCAL[`${tongue} ${place}`] ?? TONGUES[tongue])[sex === 'm' ? 0 : 1]; return Array.isArray(side[0]) ? side[0] : side; };
 /** A stranger with goods, by the port or the tongue he comes with. */
 export const strangerFrom = (home, tongue, draw) => PORTS[home] ? one(PORTS[home], draw, 'name') : tongueName(tongue, '', draw);
+/** The names that women bear by themselves, and the men’s that end like them: Dama, Geta. */
+const WOMEN = new Set([HERS, SLAVES.f, ...Object.values(TONGUES).map(sides => sides[1]), ...Object.values(LOCAL).map(sides => sides[1])].flat(2));
+const MEN = new Set([SLAVES.m, ...Object.values(TONGUES).map(sides => sides[0]), ...Object.values(LOCAL).map(sides => sides[0])].flat(2));
+/** Whether a name is a woman’s: one of these, or a family name in the feminine, such as Vibia. A man’s begins with a first name of his own. */
+export const isWoman = name => { const [first] = name.split(' '); return WOMEN.has(first) || first.endsWith('a') && !MEN.has(first); };
 /** The praenomina a family can give its sons. */
 export const SONS = Object.freeze([...new Set(PRAENOMINA)]);
 /** Every name in the lists, for the checks. */

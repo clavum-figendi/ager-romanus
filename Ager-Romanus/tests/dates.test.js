@@ -5,7 +5,7 @@ import { cityYear, civil, consularYear, dayText, gregorianDate, romanDay } from 
 import { gregorian, julianDay, midsummer } from '../src/day-count.js';
 import { dateAt, dateLines } from '../src/date-lines.js';
 import { FASTI } from '../src/fasti.js';
-import { translator } from '../src/localization.js';
+import { translator } from '../src/translator.js';
 import { dateLabel, dayLabel, fullDate } from '../src/view.js';
 
 const plain = s => s.replaceAll('\u00a0', ' ');
