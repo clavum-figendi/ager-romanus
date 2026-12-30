@@ -49,8 +49,8 @@ export function createCards({ world, paint, heard }) {
   function place({ box, el }) {
     if (sheet.matches) return; const answer = el.matches(ANSWER) ? el.closest('.pl-do,.coram-option') : null, list = answer?.closest('.coram-answers')?.getBoundingClientRect();
     if (list) {
-      box.style.width = `${list.width}px`; const top = list.top - GAP - box.offsetHeight;
-      if (top >= HEAD) { box.style.left = `${list.left}px`; box.style.top = `${top}px`; return; } box.style.width = '';
+      box.classList.add('broad'); box.style.width = `${list.width}px`; const top = list.top - GAP - box.offsetHeight;
+      if (top >= HEAD) { box.style.left = `${list.left}px`; box.style.top = `${top}px`; return; } box.classList.remove('broad'); box.style.width = '';
     }
     const a = (answer ?? el).getBoundingClientRect(), b = box.getBoundingClientRect(), next = answer?.nextElementSibling?.getBoundingClientRect(), column = !!next?.height && next.top >= a.bottom - 1 && next.left < a.right;
     const spots = { below: [a.left, a.bottom + GAP], above: [a.left, a.top - GAP - b.height], right: [a.right + GAP, a.top], left: [a.left - GAP - b.width, a.top] }, room = { below: spots.below[1] + b.height <= innerHeight - EDGE, above: spots.above[1] >= EDGE, right: spots.right[0] + b.width <= innerWidth - EDGE, left: spots.left[0] >= EDGE };

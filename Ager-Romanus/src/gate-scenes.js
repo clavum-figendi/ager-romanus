@@ -1,7 +1,8 @@
 // What of the wider world can be seen from the town today: dealers on the market and the quay, families camped at the gate, a column on
 // the road in a year of war, watchers on a hill before a raid, and smoke standing over a neighbour's fields. Read from the record;
 // happenings.js gives each its place.
-import { callers } from './callers.js';
+import { callers, whence } from './callers.js';
+import { tally } from './number-words.js';
 import { armiesHere, stateOf } from './peers.js';
 import { named } from './wars.js';
 import { peopleDef } from './realm.js';
@@ -24,14 +25,14 @@ export function gateScenes(w) {
   const dealers = callers(w).filter(c => !c.done);
   for (const [scene, place] of [['pedlars', 'market'], ['captain', 'quay'], ['drover', 'gate']]) {
     const here = dealers.filter(c => c.place === place); if (!here.length) continue;
-    add(scene, place, w.day, Math.max(...here.map(c => c.leaves)), scene === 'captain' ? `${list(here.map(c => `${c.name} of ${c.home}`))} at the quay` : scene === 'drover' ? `${list(here.map(c => c.home))} ${here.length > 1 ? 'want' : 'wants'} grain` : `Dealers from ${list(here.map(c => c.home))}`,
+    add(scene, place, w.day, Math.max(...here.map(c => c.leaves)), scene === 'captain' ? `${list(here.map(c => `${c.name} of ${whence(c)}`))} at the quay` : scene === 'drover' ? `${list(here.map(c => c.home))} ${here.length > 1 ? 'want' : 'wants'} grain` : `Dealers from ${list(here.map(whence))}`,
       here.map(c => `${c.name} offers ${goods(w, c)}.`).join(' '), { callers: here.map(c => c.k), who: here.map(({ speech, good, sells }) => ({ speech, good, sells })), weight: 2, tag: here.map(c => c.k).join('+') });
   }
   const camp = w.peers.refugees;
   if (camp) add('refuge', 'country', camp.until - (camp.fed ? 60 : 25), camp.until, `Families from ${w.neighbors[camp.from].name}`, `${camp.heads} people are camped outside the walls. ${camp.fed ? 'Bread is carried out to them every morning.' : 'They have eaten what they brought.'}`, { size: Math.min(3, camp.heads / 18), weight: 4, petition: w.decisions.find(d => d.kind === 'peer-refugees')?.id });
   // While an enemy stands within reach, Roman columns pass every few weeks.
   const near = armiesHere(w), since = w.day % COLUMN_EVERY;
-  if (near.length && daysPlayed(w) > 20 && since < COLUMN_DAYS) add('column', 'country', w.day - since, w.day - since + COLUMN_DAYS, 'A column on the road', `Two maniples and their baggage, marching against ${named(near[0].label)}, ${near[0].miles} miles off. They will not stop for more than water.`, { weight: 4 });
+  if (near.length && daysPlayed(w) > 20 && since < COLUMN_DAYS) add('column', 'country', w.day - since, w.day - since + COLUMN_DAYS, 'A column on the road', `Two maniples and their baggage, marching against ${named(near[0].label)}, ${tally(near[0].miles, 'miles')} off. They will not stop for more than water.`, { weight: 4 });
   const t = w.settlement.world.threats[0], left = t ? t.arrives - w.day : 0;
   if (t && left > 8 && t.from !== 'sea') add('watchers', 'country', w.day, t.arrives - 8, 'Strangers on the rise', `Two riders have sat there since morning, counting the gates. ${threatName(t)}: ${left} days off, by the scouts.`, { weight: 4, foe: true });
   else {

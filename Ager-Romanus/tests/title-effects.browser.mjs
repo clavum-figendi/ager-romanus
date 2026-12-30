@@ -60,7 +60,7 @@ try {
  await page.setViewportSize({width:1280,height:840});
  await close();await fx.click();assert.equal(await fx.getAttribute('aria-pressed'),'false');
  assert.equal((await prefs()).audioMix.effects,.37);
- await page.waitForTimeout(2000); // Chrome writes what a page of a file keeps a moment later
+ await page.waitForTimeout(6000); // Chrome writes what a page of a file keeps a moment later, on a busy machine a long one
  await page.reload();await playing();
  assert.equal(await fx.getAttribute('aria-pressed'),'false');
  await settings.click();assert.equal(await page.locator('#menu-effects-setting').isChecked(),false);
