@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { languages, languageOptions } from '../src/languages.js';
 import { CHAPTERS } from '../src/first-year.js';
 import { BUILDINGS as base } from '../src/content.js';
@@ -314,5 +315,27 @@ test('what is put together from known phrases is translated part by part', async
     if (code === 'el') assert.doesNotMatch(t('The praetor can recall you on any day.'), /Ο ο /i);
     const range = t('25 September – 29 June');
     assert.ok(range.includes(' – ') && !/June|25 September/.test(range), range);
+  }
+});
+
+test('an article that comes inside a sentence is small and runs together with the word before it', async () => {
+  const said = Object.fromEntries(await Promise.all(['fr', 'es', 'it', 'de'].map(async code => [code, translator(code, (await languages[code][1]()).default)])));
+  const fallen = 'It is in the hands of Hannibal’s army (Livy 23.15).', far = 'The far terrace farms (they listen to Menon)';
+  assert.match(said.fr(fallen), /aux mains de l’armée d’Hannibal/); assert.match(said.de('Undecided: The upper streets, The lagoon shore.'), /sind die oberen Straßen, das Lagunenufer/);
+  assert.match(said.fr('It is in the hands of Sulla’s soldiers (Appian, Civil Wars 1.89).'), /mains des soldats de Sylla/);
+  assert.equal(said.it('Elected by the assembly of colonists for one year.'), 'Eletto per un anno dall’assemblea dei coloni.');
+  assert.match(said.it('They cannot agree about the toll at the bridge.'), /accordo sul pedaggio/);
+  // A group keeps its own name before whoever speaks for it.
+  assert.match(said.it(far), /^I lontani poderi terrazzati \(/); assert.match(said.fr(far), /^Les lointaines cultures en terrasses \(/);
+});
+
+test('what an answer does to people is said whole in every language, with a man and with a woman', async () => {
+  const { plain } = await import('../src/polity/voice.js'), source = readFileSync(new URL('../src/polity/said.js', import.meta.url), 'utf8');
+  const he = { name: 'Lucius Titius', He: 'He', he: 'he', his: 'his', him: 'him' }, she = { name: 'Papiria', He: 'She', he: 'she', his: 'her', him: 'her' }, texts = ['They pay with the temple silver: trust −4.', 'Trust +15, influence +3; the men leave the fields.', 'An honest name travels: influence +2, priests +1.'].map(plain);
+  for (const [, text] of source.matchAll(/'((?:[^'\\\n]|\\.)*\{name\}(?:[^'\\\n]|\\.)*)'/g)) for (const who of [he, she]) texts.push(text.replace(/\\'/g, '’').replace(/\{answer\}/g, 'Send the men').replace(/\{(\w+)\}/g, (all, k) => who[k] ?? all));
+  assert.ok(texts.length > 50);
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue; const t = translator(code, (await load()).default);
+    for (const text of texts) for (const sentence of text.match(/[^.!?]+[.!?”]*/g)) if (/[a-z]+ [a-z]+ [a-z]+/.test(sentence)) assert.ok(!t(text).includes(sentence.trim()), `${code}: ${sentence}`);
   }
 });

@@ -74,7 +74,7 @@ Every page, card, plan and scene was opened in nine towns, on a desk, a tablet a
 
 * A tenant called Aelia was taken for your daughter, wherever her name stood.
 * When the judge of a matter died in the night, it was “for the p44” until morning.
-* In a sealed bargain your purse held less than over the map, by what the day had cost.
+* In a sealed bargain your purse held another sum than over the map.
 * The envoys at the forum were received for “trust +6”. What it does is said in words, as everywhere.
 * A petition that somebody else answers no longer “waits for you”: not at a glance, not in your atrium, not at your door. In the street and before the envoys you may have your say, and that opens the desk at the matter itself. “All that is known” had opened only the page.
 * A page opened in the street lay under the bar of the street.
