@@ -4336,7 +4336,7 @@ function stepBack() {
   else if (sheet) sheet.click();
   else if (ruralSelection) action('close-rural');
   else if (viewLevel === 'world' && !$('#atlas-inspector').hidden) action('close-atlas-place');
-  else if (viewLevel === 'city' && !$('#inspector').hidden) action('deselect');
+  else if (!$('#inspector').hidden) action('deselect');
   else return false;
   return true;
 }
