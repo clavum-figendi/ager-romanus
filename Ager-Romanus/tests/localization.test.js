@@ -15,6 +15,12 @@ import { open, openCases, view } from '../src/polity/desk.js';
 import { AFTERMATHS } from '../src/polity/aftermath.js';
 import { PLAIN, SAID, TOLD } from '../src/polity/said.js';
 import { AGAIN, PETITIONS, asked } from '../src/polity/voice.js';
+import { DISPUTES } from '../src/polity/hearing-disputes.js';
+import { OPENINGS } from '../src/polity/openings.js';
+import { FERIA_RITES } from '../src/feasts.js';
+import { REPERTOIRE, TURNS } from '../src/repertoire.js';
+import { ROADS, roadLines } from '../src/roman-roads.js';
+import { everyLine } from '../src/street-talk.js';
 import { CONCERNS, SHARED } from '../src/polity/walkabout.js';
 import { words } from '../src/polity/tales.js';
 import * as voices from '../src/polity/voices.js';
@@ -194,6 +200,17 @@ test('whoever comes about what became of an old matter is understood, man or wom
     }
   }
   assert.ok(texts.size > 120, `${texts.size}`); for (const code of Object.keys(languages)) if (code !== 'en') assert.deepEqual(await leftIn(code, texts), [], code);
+});
+
+test('plays, talk in the street, feasts, roads, the later disputes and the second beginnings are said in every language', async () => {
+  const w = startCampaign('cosa-218', { seed: 7 }), [man, woman] = ['m', 'f'].map(sex => w.people.find(p => p.sex === sex && p.household !== HOUSE)), names = [man.name, 'Marcus Aemilius Lepidus'], texts = new Set([...everyLine(), ...Object.values(FERIA_RITES)]);
+  const add = x => { if (typeof x === 'string') texts.add(x); else if (typeof x === 'function') add(x(...names)); else if (Array.isArray(x)) x.forEach(add); };
+  for (const p of REPERTOIRE) add([p.note, p.when, ...p.moments.map(([seen, , , , line]) => [seen, line?.[1]])]); for (const [heading, story] of Object.values(TURNS)) add([heading, story.replace('{who}', man.name)]);
+  for (const id of Object.keys(ROADS)) for (const surveyed of [true, false]) add(roadLines({ id, surveyed }).slice(1));
+  // `art` and `venue` name pictures and places, `parties` those who can have such a dispute.
+  for (const { art, venue, parties, ...told } of Object.values(DISPUTES)) add(Object.values(told));
+  for (const { id } of [man, woman]) for (const sign of [0, 1, 2]) for (const what of ['ford', 'wall']) { const c = { data: { sign, what, man: id, a: man.id, b: woman.id, heir: man.id, father: man.id, town: 'Tarentum', soldier: man.name } }; for (const list of Object.values(OPENINGS)) add(list.map(x => typeof x === 'function' ? x(w, c, words(w, id)) : x)); }
+  assert.ok(texts.size > 700, `${texts.size}`); for (const code of OTHERS) assert.deepEqual(await leftIn(code, [...texts].map(x => x.replace('{0}', names[0]).replace('{1}', names[1]))), [], code);
 });
 
 test('what nine towns report and ask in a season has words in every language', async () => {

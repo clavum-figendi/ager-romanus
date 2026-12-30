@@ -1,32 +1,33 @@
-import {existsSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
+import { createReadStream } from 'node:fs';
+import { createServer } from 'node:http';
+import { basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-// The offline game is two files: the page, and the sounds that it fetches from beside it.
-const FOLDER = 'http://127.0.0.1/offline/', SOUNDS = 'Ager%20Romanus%20sounds.js';
-function fixtureAddress(source) {
-  return FOLDER + source.pathname.split('/').pop() + source.search;
-}
+// The offline game is two files: the page, and the sounds that it fetches from beside it. The normal suite opens them from the disk. On managed
+// machines that cannot open local files (AGER_OFFLINE_FIXTURE=1) a server of our own hands over just these two, and every other request of
+// the browser fails as it does without a network. Playwright cannot hand the page over itself: Chromium takes no message above 100 MB.
+const FIXTURE = process.env.AGER_OFFLINE_FIXTURE === '1', TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8' };
+const served = new Map();
+let folder = null, origin = '';
 
-export function fixtureNavigation(request,url) {
-  return process.env.AGER_OFFLINE_FIXTURE === '1'
-    && (request.url() === FOLDER + SOUNDS || request.isNavigationRequest() && request.url() === fixtureAddress(new URL(url)));
-}
+const serve = () => folder ??= new Promise((done, fail) => {
+  const server = createServer((request, response) => {
+    const name = decodeURIComponent(new URL(request.url, 'http://localhost').pathname.slice(1)), file = served.get(name);
+    if (!file) return response.writeHead(404).end();
+    createReadStream(file).on('error', () => response.writeHead(404).end()).once('open', () => response.writeHead(200, { 'content-type': TYPES[name.split('.').pop()], 'cache-control': 'no-store' })).pipe(response);
+  }).on('error', fail).listen(0, '127.0.0.1', () => done(origin = `http://127.0.0.1:${server.address().port}/`));
+  server.unref();
+});
 
-// The normal suite tests file:// launch. On managed machines that cannot open
-// local files, serve just the requested document inside Playwright. The browser
-// stays offline and existing request guards still see every other resource.
-export async function openOffline(page,url,options) {
-  if (process.env.AGER_OFFLINE_FIXTURE !== '1') return page.goto(url,options);
-  const source = new URL(url);
-  const address = fixtureAddress(source);
-  await page.context().setOffline(true);
-  await page.route(address, route => {
-    const req = route.request();
-    if (!req.isNavigationRequest() || req.frame() !== page.mainFrame()) return route.fallback();
-    return route.fulfill({path:fileURLToPath(source),contentType:'text/html; charset=utf-8'});
-  });
-  const sounds = fileURLToPath(new URL(SOUNDS,source));
-  await page.route(FOLDER + SOUNDS, route => route.fulfill(existsSync(sounds) ? {path:sounds,contentType:'text/javascript; charset=utf-8'} : {status:404}));
-  console.log('Offline document fixture',source.pathname);
-  return page.goto(address + source.hash,options);
+/** Whether a request is for one of the two files, which a check that counts requests must let pass. */
+export const fixtureNavigation = (request, url) => FIXTURE && !!origin && request.url().startsWith(origin) && (request.isNavigationRequest() ? request.url().split('#')[0] === origin + url.toString().split('/').pop().split('#')[0] : served.has(decodeURIComponent(request.url().slice(origin.length))));
+
+export async function openOffline(page, url, options) {
+  if (!FIXTURE) return page.goto(url, options);
+  const source = new URL(url), at = await serve(), sounds = new URL('Ager%20Romanus%20sounds.js', source);
+  for (const file of [source, sounds]) served.set(basename(fileURLToPath(file)), fileURLToPath(file));
+  // A context that has been set offline would not reach the server either: the rule below takes its place.
+  await page.context().setOffline(false); await page.context().route(address => !address.href.startsWith(at), route => route.abort('internetdisconnected'));
+  console.log('Offline document fixture', source.pathname);
+  return page.goto(at + source.pathname.split('/').pop() + source.search + source.hash, options);
 }
