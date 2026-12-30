@@ -1,20 +1,21 @@
 // What is going on in the town, and where. Every report, petition, answer and state of the town is given a place on the map and
 // a number of days, so that it can be seen from above, met on foot and found from the news. Read from the record and never
 // written to it: the same campaign always shows the same things, and a save knows nothing of them.
-import { noise, townYears, visualFor } from './scene-model.js';
+import { noise, townYears, visualFor, WILD } from './scene-model.js';
 import { functioning } from './built.js';
 import { exchangePlan } from './scene-exchange.js';
 import { forumFront, gardensOf } from './town-fabric.js';
 import { stances, townMask, wallPieces } from './town-circuit.js';
 import { foodSummary } from './food-summary.js';
-import { lastGames } from './games.js';
+import { lastGames, lastPlay } from './games.js';
+import { feastNow } from './feasts.js';
 import { votingManner } from './election-day.js';
 import { lastSpeech } from './contio.js';
 import { gateScenes } from './gate-scenes.js';
 
 const ROLES = { granary: ['granary', 'warehouse', 'forum'], temple: ['temple', 'shrine', 'forum'], market: ['market', 'macellum', 'forum'], forum: ['forum', 'basilica', 'curia'], workshop: ['workshop', 'pottery', 'smithy', 'market', 'forum'], pasture: ['pasture', 'farm'], quay: ['landing', 'harbor', 'shipyard', 'fishery'] };
 /** Scenes that need more than one parcel of open ground: across and deep. */
-const SPREAD = { camp: [4, 3], circus: [18, 8], assembly: [3, 2], poll: [3, 2], play: [3, 2], players: [2, 2], settlers: [2, 2], caravan: [2, 1], pedlars: [2, 1], refuge: [3, 2], column: [12, 2], watchers: [2, 1] };
+const SPREAD = { camp: [4, 3], circus: [18, 8], assembly: [3, 2], poll: [3, 2], play: [3, 2], players: [2, 2], settlers: [2, 2], caravan: [2, 1], pedlars: [2, 1], refuge: [3, 2], column: [12, 2], watchers: [2, 1], saturnalia: [3, 2], bowers: [3, 2], leaping: [3, 2], hides: [3, 2], pipers: [2, 2], tombs: [3, 2], heracles: [3, 2], cakes: [2, 1], craftsmen: [2, 1] };
 
 /**
  * [title, scene, where, days while it is news, days it goes on once the council has said yes].
@@ -106,26 +107,30 @@ function placesOf(w, defs) {
   const banks = tiles.filter(t => t.terrain !== 'water' && !t.building && !t.road && wet(t)), sea = banks.filter(t => t.ground === 'shore' || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at(t.x + x, t.y + y)?.ground === 'sea'));
   // The lots of the square with market counters on them are taken, and so are those of the traders (scene-architecture.js, scene-exchange.js).
   const forum = by.get('forum')?.[0], traders = exchangePlan(w, forum), gardens = gardensOf(w, defs);
-  const counters = t => !!forum && t.id % 3 === 1 && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) <= 1;
+  const square = kind => t => !!forum && t.id % 3 === kind && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) <= 1, counters = square(1), benched = t => square(0)(t) || square(2)(t);
   const open = t => !!t && !t.building && !t.road && t.terrain === 'grass' && t.ground !== 'marsh' && !counters(t) && !traders.has(t.id);
-  return known = { map, sign, mask, at, heart, far, role, homes: by.get('housing') ?? [], open, gardens, door: doorsOf(w, defs), gate: nearest(gates) ?? nearest(verge) ?? heart,
-    field: nearest(tiles.filter(t => t.terrain === 'field' && !t.building && !t.road)), bank: nearest(banks), shore: nearest(sea) ?? nearest(banks), rooms: new Map() };
+  const fields = tiles.filter(t => t.terrain === 'field' && !t.building && !t.road), gate = nearest(gates) ?? nearest(verge) ?? heart, abroad = list => nearest(list.filter(t => !mask[t.id])) ?? gate, acre = abroad(fields);
+  // Where three streets meet and the fourth side is closed: there the Lares of the crossroads have their altar.
+  const ways = t => [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([x, y]) => at(t.x + x, t.y + y)?.road), crossing = nearest(tiles.filter(t => t.road && mask[t.id] && ways(t).filter(Boolean).length === 3));
+  return known = { map, sign, mask, at, heart, far, role, homes: by.get('housing') ?? [], open, benched, gardens, door: doorsOf(w, defs), gate, field: nearest(fields), bank: nearest(banks), shore: nearest(sea) ?? nearest(banks), rooms: new Map(),
+    // What a scene outside the walls stands near, and looks at.
+    outside: { gate, country: gate, acre, meadow: role.pasture && !mask[role.pasture.id] ? role.pasture : acre, waterside: abroad(banks) }, crossing: crossing && { tile: crossing, closed: ways(crossing).findIndex(r => !r) } };
 }
-/** The nearest free piece of open ground `wide` by `deep` to a parcel: from a table of sums, so that each trial costs four sums. */
+/** The nearest free piece of open ground `wide` by `deep` to a parcel, one without a tree or a bench rather than with one, and for the town one within the walls and not right under them: from two tables of sums, so that each trial costs eight sums. */
 function room(p, from, wide, deep, ground, taken, clear = 0) {
   const { width: W, height: H, tiles } = p.map, outside = ground === 'country';
   if (!p.rooms.has(ground)) {
-    const sums = new Int32Array((W + 1) * (H + 1));
-    for (let y = 0; y < H; y++) for (let x = 0, row = 0; x < W; x++) { const t = tiles[y * W + x]; row += p.open(t) && (outside ? !p.mask[t.id] : ground === 'gardens' || !p.gardens.has(t.id)) ? 1 : 0; sums[(y + 1) * (W + 1) + x + 1] = sums[y * (W + 1) + x + 1] + row; }
-    p.rooms.set(ground, sums);
+    const sums = new Int32Array((W + 1) * (H + 1)), trees = new Int32Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) for (let x = 0, row = 0, wild = 0; x < W; x++) { const t = tiles[y * W + x], i = (y + 1) * (W + 1) + x + 1; if (p.open(t) && (outside ? !p.mask[t.id] : ground === 'gardens' || !p.gardens.has(t.id))) row++; if (noise(t.id, 71) > (p.mask[t.id] ? WILD.town : WILD.country) || p.benched(t)) wild++; if (!outside) wild += !p.mask[t.id] ? 2 : +[1, -1, W, -W].some(n => !p.mask[t.id + n]); sums[i] = sums[i - W - 1] + row; trees[i] = trees[i - W - 1] + wild; }
+    p.rooms.set(ground, [sums, trees]);
   }
-  const sums = p.rooms.get(ground); let best = null, least = outside ? 60 : 9;
+  const [sums, trees] = p.rooms.get(ground), limit = outside ? 60 : 9, count = (s, x, y, w, d) => s[(y + d) * (W + 1) + x + w] - s[y * (W + 1) + x + w] - s[(y + d) * (W + 1) + x] + s[y * (W + 1) + x]; let best = null, least = Infinity;
   // Outside, a thing stands a little way off; and a long one lies along the walls rather than end on to them.
   for (const [w, d] of wide === deep ? [[wide, deep]] : [[wide, deep], [deep, wide]]) for (let y = 1; y + d < H; y++) for (let x = 1; x + w < W; x++) {
-    const cx = x + w / 2, cy = y + d / 2, off = Math.hypot(cx - from.x - .5, cy - from.y - .5) - Math.min(w, d) / 2, far = clear ? Math.abs(off - clear) + (w === d ? 0 : .6 * Math.abs(w > d ? cx - from.x : cy - from.y)) : off; if (far >= least) continue;
-    if (sums[(y + d) * (W + 1) + x + w] - sums[y * (W + 1) + x + w] - sums[(y + d) * (W + 1) + x] + sums[y * (W + 1) + x] !== w * d) continue;
+    const cx = x + w / 2, cy = y + d / 2, off = Math.hypot(cx - from.x - .5, cy - from.y - .5) - Math.min(w, d) / 2, far = clear ? Math.abs(off - clear) + (w === d ? 0 : .6 * Math.abs(w > d ? cx - from.x : cy - from.y)) : off; if (far >= limit || far >= least || count(sums, x, y, w, d) !== w * d) continue;
+    const cost = far + 1.5 * count(trees, x, y, w, d); if (cost >= least) continue;
     if (taken.some(b => x < b[2] && x + w > b[0] && y < b[3] && y + d > b[1])) continue;
-    best = [x, y, x + w, y + d]; least = far;
+    best = [x, y, x + w, y + d]; least = cost;
   }
   return best;
 }
@@ -136,7 +141,7 @@ export const doorsOf = (w, defs) => {
 };
 /** Where a scene stands, and which way: -z of its own frame looks at the house it is about. */
 function stand(p, scene, where, seed, taken, ways = null, at = null) {
-  const [wide, deep] = SPREAD[scene] ?? [1, 1], outside = where === 'gate' || where === 'country';
+  const [wide, deep] = SPREAD[scene] ?? [1, 1], abroad = p.outside[where], outside = !!abroad;
   const look = (x, z, t, sideways = false) => { let turn = Math.round(Math.atan2(-(t.x + .5 - x), -(t.y + .5 - z)) / (Math.PI / 2)) * Math.PI / 2; if (sideways && wide > deep !== Math.abs(Math.cos(turn)) > .5) turn += Math.PI / 2; return { x, z, turn }; };
   if (Number.isInteger(at)) { const t = p.map.tiles[at]; return { ...p.door(t), tile: t.id }; }
   if (where === 'home') { const t = p.homes.length ? p.homes[Math.floor(noise(seed, 961) * p.homes.length)] : p.heart; return { ...p.door(t), tile: t.id }; }
@@ -145,19 +150,20 @@ function stand(p, scene, where, seed, taken, ways = null, at = null) {
     // The side the water lies on is where a wreck or a ship is to be looked for.
     const sea = [[0, -1], [1, 0], [0, 1], [-1, 0]].findIndex(([x, y]) => p.at(t.x + x, t.y + y)?.terrain === 'water'); return { x: t.x + .5, z: t.y + .5, turn: sea < 0 ? 0 : [0, -Math.PI / 2, Math.PI, Math.PI / 2][sea], tile: t.id };
   }
+  if (where === 'crossing' && p.crossing) { const { tile, closed } = p.crossing; return { x: tile.x + .5, z: tile.y + .5, turn: [0, -Math.PI / 2, Math.PI, Math.PI / 2][closed], tile: tile.id }; }
   // Far off, over the edge of the map, on the side the thing lies.
   if (where === 'horizon') {
     const [dx, dy] = ways[0], { width: W, height: H } = p.map, reach = Math.min(W / 2 / Math.max(1e-6, Math.abs(dx)), H / 2 / Math.max(1e-6, Math.abs(dy))) - 1.5, x = W / 2 + dx * reach, z = H / 2 + dy * reach;
     return { x, z, turn: 0, tile: p.at(Math.floor(x), Math.floor(z)).id };
   }
-  const t = where === 'gate' ? p.gate : where === 'country' ? p.gate : p.role[where] ?? (where === 'quay' ? p.role.granary : p.heart) ?? p.heart;
+  const t = abroad ?? p.role[where] ?? (where === 'quay' ? p.role.granary : p.heart) ?? p.heart;
   // What the whole town comes to is held before the hall of the forum, on the side where most ground lies open.
   if (where === 'forum' && wide > 1) {
     const [dx, dy] = forumFront(p.map, t);
     const x = t.x + .5 + dx * 1.5, z = t.y + .5 + dy * 1.5; taken.push([x - 1 - Math.abs(dy) * .5, z - 1 - Math.abs(dx) * .5, x + 1 + Math.abs(dy) * .5, z + 1 + Math.abs(dx) * .5]); return { x, z, turn: Math.atan2(dx, dy), tile: t.id, wide: 3, deep: 2 };
   }
-  // Smaller matters take a lot on the front of the forum, where the square is seen from.
-  const [fx, fy] = where === 'forum' && t === p.role.forum ? forumFront(p.map, t) : [0, 0], from = { x: t.x + fx * 1.4, y: t.y + fy * 1.4 };
+  // Smaller matters take a lot on the front of the forum, where the square is seen from; and an altar stands before the doors of its temple.
+  const door = where === 'temple' && t === p.role.temple ? p.door(t) : null, [fx, fy] = where === 'forum' && t === p.role.forum ? forumFront(p.map, t) : door ? [(door.x - t.x - .5) / 1.4 + Math.sin(door.turn), (door.z - t.y - .5) / 1.4 + Math.cos(door.turn)] : [0, 0], from = { x: t.x + fx * 1.4, y: t.y + fy * 1.4 };
   // In the town on waste ground, and in somebody's garden only where there is no other.
   let box = null; for (const ground of outside ? ['country'] : ['town', 'gardens']) for (let k = 0; !box && k < 4; k++) box = room(p, from, Math.max(1, wide - (wide > 6 ? k * 3 : k)), Math.max(1, deep - k), ground, taken, where === 'country' ? scene === 'watchers' ? 14 : 5 : 0);
   if (!box) return { x: t.x + .5, z: t.y + 1.45, turn: 0, tile: t.id };
@@ -181,8 +187,9 @@ function gather(w) {
     if (answer && answer.day >= ev.day) { if (!REFUSED.test(answer.choice)) add(then, there, answer.day, answer.day + after, ev.title, `${answer.by}: ${answer.choice}`, { event: ev.id }); }
     else add(scene, where, ev.day, pending ? Math.max(pending.expires, w.day + 1) : ev.day + days, ev.title, ev.text, { event: ev.id, petition: pending?.id, weight: (WEIGHT[scene] ?? 2) + (pending ? 1 : 0) });
   }
-  const show = w.journal && lastGames(w), speech = w.journal && lastSpeech(w);
-  if (show) show.command.show === 'circus' ? add('circus', 'country', show.day, show.day + 12, 'The games', 'The course is laid out in the field, with benches on either side.') : add('play', 'forum', show.day, show.day + 5, 'The play', 'A stage of boards and a painted front, put up for the days of the play.');
+  const show = w.journal && lastGames(w), given = show && lastPlay(w), speech = w.journal && lastSpeech(w);
+  if (show) show.command.show === 'circus' ? add('circus', 'country', show.day, show.day + 12, 'The games', 'The course is laid out in the field, with benches on either side.') : add('play', 'forum', show.day, show.day + 5, given ? given.play.english : 'The play', given ? `They are giving ${given.play.english}, by ${given.play.author}. The boards and the painted front stay up for a few days.` : 'A stage of boards and a painted front, put up for the days of the play.');
+  const feast = feastNow(w); if (feast?.scene) add(feast.scene, feast.where, feast.day, feast.day + feast.days, feast.title, feast.text, { weight: 3 });
   if (speech) add('assembly', 'forum', speech.day, speech.day + 2, 'A contio', 'The people are standing where they heard you, and talk it over.');
   const office = w.society?.offices?.find(o => o.id === w.society.primaryOffice), polled = office && w.society.elections?.filter(e => e.office === office.id).at(-1);
   if (office && office.nextElection - w.day <= 1 && office.nextElection >= w.day || polled && w.day - polled.day < 2) add('poll', 'forum', w.day - 1, w.day + 1, 'The vote', votingManner(w.startYearBCE - Math.floor(w.day / 360)) === 'voice' ? 'The groups go up one after another between the ropes, and each man says his choice aloud to the teller.' : 'The groups go up one after another between the ropes and drop their tablets in the basket.', { spoken: votingManner(w.startYearBCE - Math.floor(w.day / 360)) === 'voice' });

@@ -73,7 +73,8 @@ test('all five lazy media entries match their masters and the three effects use 
 test('the listener follows a passing cart, then hears the market, with no bleed indoors or after dark',async()=>{
   const {map}=town(),camera={afoot:true,center:{x:3.5,z:3.5},span:9,right:{x:1,z:0}};
   const cart={stock:'cart',moving:true,matrix:{elements:{12:3,14:3.5}}};
-  const scan=()=>streetSources(map,camera,[cart]);
+  // Builders and beasts near by are heard too (street-calls.test.js); here only the cart and the market.
+  const scan=()=>streetSources(map,camera,[cart]).filter(s=>s.clip.startsWith('street-'));
   assert.deepEqual(streetSources(map,{...camera,afoot:false},[cart]),[]);
   const sound=new Soundscape(),played=[];
   sound.setScene('city');

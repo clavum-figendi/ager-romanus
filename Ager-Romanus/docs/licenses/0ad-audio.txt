@@ -37,6 +37,7 @@ SHA-256 stand beside those of the file used, in assets/audio-0ad/intake.json):
 - music/Harvest_Moon.ogg — Harvest Moon
 - music/Expedition.ogg — Expedition
 - music/Northern_Frontier.ogg — Northern Frontier
+- music/Dried_Tears.ogg — Dried Tears
 
 Other recordings included (original, unmodified Ogg bytes):
 - ambient/building/amb_port_21.ogg — port ambience
@@ -51,6 +52,10 @@ Other recordings included (original, unmodified Ogg bytes):
 - attack/destruction/building_collapse_large_01.ogg — building collapse
 - actor/gate/stonegate_open_21.ogg — stone gate
 - actor/ship/ship_move.ogg — ship under way
+- actor/fauna/animal/ — cattle, hens, pigs, sheep and horses
+- resource/ — saw, mallet, chisel, axe, pick, sickle and fruit-picking
+- voice/latin/civ/, voice/greek/civ/ — words of greeting
+  (54 files, each named in assets/audio-0ad/intake.json)
 
 Changes: the music was encoded again as Opus at 48 to 60 kbit/s
 (tools/build-score.py); nothing was cut. All recordings are base64-embedded

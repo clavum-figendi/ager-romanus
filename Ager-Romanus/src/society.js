@@ -4,7 +4,8 @@ import {districtSize} from './district.js';
 import {legalPopulations,populationRights} from './legal-population.js';
 import {republicanGovernance,governanceOfficeEligible,serviceGroupLocked,civicDutyLabor,comitiaLabor} from './republican-governance.js';
 import {newContracts} from './contracts.js';
-import {keyedRandom,clamp} from './kernel.js';
+import {keyedRandom,clamp,roll} from './kernel.js';
+import {familyName,latinName} from './onomastics.js';
 import {livingLabor,syncLiving} from './living.js';
 import {createReligion,advanceReligion,executeReligious,validateReligious} from './society-religion.js';
 import {initialObservations,advanceInformation,executeInformation,validateInformation,readObservations} from './society-information.js';
@@ -89,6 +90,9 @@ export function createSociety(w,scenario={}){
  ].map(a=>({...a,platform:null,group:'g'+a.cohort,patronage:{people:0,landowners:0,priests:0},memories:[],eligible:true}));
  // Each town has its own rival houses (towns.js).
  const houses=townOf(w.options?.scenario)?.houses&&leadingHouses(w);if(houses)['fabia','junius','terentia'].forEach((id,i)=>{actors.find(a=>a.id===id).name=houses[i][0];});
+ // Under a constitution your own house, the priestess and the keeper of the sanctuary have names of the place as well, and others in each campaign.
+ if(w.options?.constitutionRevision&&!sicilian(w)){const taken=new Set(actors.slice(1,4).map(a=>a.name.split(' ')[1])),place=w.geography?.placeId??'';
+  for(const id of ['aelia','valeria','marcius'])for(let t=0;;t++){const draw=(key,n)=>key==='italic'?1:roll(w,`society-${id}-${key}-${place}`,t,n),family=familyName(place,draw);if(taken.has(family)&&t<20)continue;taken.add(family);actors.find(a=>a.id===id).name=latinName(place,w.startYearBCE,draw,{sex:id==='valeria'?'f':'m',family});break;}}
  const groups=w.cohorts.map(c=>({id:'g'+c.id,cohort:c.id,name:c.name,count:c.count,wealth:c.wealth,debt:c.debt,inventory:c.inventory,food:c.food,health:c.health,tenure:c.id===1?'tenant':w.estates.some(e=>e.owner===c.id)?'owner':'landless',networks:['domestic',c.id===2?'association':'civic'],patron:null}));
  const s={version:1,player:'aelia',primaryOffice:primary,lastDay:w.day,nextGroup:4,nextMemory:0,actors,groups,
   offices:defs.map(d=>({...d,holder:d.id===primary?'aelia':d.id==='priest'?'valeria':'terentia',termStart:w.day,nextElection:w.day+termOf(w,d,w.day)})),

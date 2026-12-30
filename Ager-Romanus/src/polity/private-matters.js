@@ -18,7 +18,10 @@ const SEASONS = Object.freeze({
   boundary: between([0, 255]), measure: between([95, 330]), cart: between([20, 260]), wine: between([25, 80], [215, 360]), flock: between([0, 45], [215, 360]), tiles: between([35, 245]),
   // Interest fell due on the first of the month (Horace, Satires 1.3.87).
   surety: w => doy(w) % 30 < 8, water: between([85, 215]), cargo: between([15, 85], [165, 265]), tithe: between([100, 230]), offering: between([0, 290]),
-  cloaks: w => !!w.living.war || w.activeLevy > 0 || between([200, 330])(w)
+  cloaks: w => !!w.living.war || w.activeLevy > 0 || between([200, 330])(w),
+  rain: between([0, 60], [195, 360]), oxen: between([60, 260]), lantern: between([165, 360]), trunk: between([15, 265]), snakes: between([30, 215]),
+  // A schoolmaster had his money on the Ides (Horace, Satires 1.6.75).
+  letters: between(...Array.from({ length: 12 }, (_, i) => [i * 30 + 12, i * 30 + 20]))
 });
 /** When there is most of each ware to be had, or most need of it. */
 const WARES = Object.freeze({
@@ -95,6 +98,6 @@ export function privateDay(w, busy, open) {
   const [least, more] = WAITS[Math.min(n, WAITS.length - 1)], from = Math.max(0, last.day); if (w.day - from < least + roll(w, 'private-quiet', from, more) + (n >= WAITS.length && WINTER(w) ? IN_WINTER : 0)) return;
   const ready = told.flatMap(({ kind, day }) => { const found = day >= 0 && w.day - day < APART[kind] ? null : FIND[kind](w); return found ? [{ kind, ...found }] : []; }); if (!ready.length) return;
   const other = ready.filter(r => r.kind !== last.kind || last.day < 0), list = other.length ? other : ready, own = list.find(r => r.kind === 'sealed-lot' && !r.data.lot) ?? list.find(r => r.kind === 'two-stories' && !toldOf(w, 'two-stories'));
-  const { kind, about, data, due } = own ?? list[roll(w, 'private-kind', w.day, list.length)], c = open(kind, data); if (!c) return;
-  if (due) c.due = due; note(w, `${kind}/${about}`);
+  const { kind, about, data, due } = own ?? list[roll(w, 'private-kind', w.day, list.length)]; note(w, `${kind}/${about}`);
+  const c = open(kind, data); if (due) c.due = due;
 }

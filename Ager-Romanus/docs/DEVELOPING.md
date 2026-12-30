@@ -29,6 +29,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 **The simulation**
 
+* The title page draws a new seed for each campaign. A browser that is driven by a check (`navigator.webdriver`) keeps the 240 of `index.html`, so that the browser tests see the same world.
 * Same seed, same orders, same history. No clocks, no `Math.random`, no page (`tests/core-purity.test.js`). A draw is named by what it is for, so looking at something never changes what follows.
 * One record for each fact. Pages, map, people and reports read it; none keeps its own.
 * A new order needs an entry in `src/polity/entries.js`, which is what every “?” and “Why?” opens. `npm run validate` asks for it.
@@ -60,6 +61,22 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 * A place asks for a kind (`street`, `house`, `forum` …), never for a piece: `sound.setMusic(scene, town)`. A new town needs its people and four pieces of its own in `TOWNS`; a new kind of place a list in `PLACES`. A piece goes on where it was left when the player comes back.
 
+## What still makes towns alike
+
+6.1.0 went through the game for what repeats: the seed of every campaign, names, plays, streets where nobody spoke, feasts without a scene, disputes with one opening, news in one wording. The [changelog](../CHANGELOG.md) says what was done, the [period audit](../PERIOD-AUDIT.md) what it rests on.
+
+`node tools/measure-variety.mjs` plays twelve towns for five years and counts what a town has already had in the same words, names and numbers apart. Of 100 reports that was 30 in 6.0.0 and is 16 now, of 100 stories at the desk 18 and now 4; the sentence that comes back most often does so five times, not ten. A text that is new to the rules should come with two or three wordings: `pick`, `turn` and `OTHERWISE` in `src/polity/voice.js` for reports and petitions, `src/polity/openings.js` for the first words of a story.
+
+What is left, the most worth doing first:
+
+1. **The five newest colonies speak English.** Most of what is told in Luna, Copia, Turris Libisonis, Aleria and Buthrotum has no translation; [the guide to the translations](TRANSLATIONS.md) says what else is missing and which drafts read stiffly.
+2. **The stories of a single town.** There are 148 of them. Unlike the callers at your door and the common matters, they still begin with the same scene when they come back after two years. `src/polity/openings.js` takes a second beginning for each.
+3. **Voices.** What people say in the street is written, and only their calls are heard. A few dozen lines spoken in Latin, Greek and Punic by people who can would do more than another recording of a crowd.
+4. **Faces.** Everybody in the streets has one of 14 heads, and there are 22 painted portraits: six for the houses, seven for the kin, five for envoys, four for the rest.
+5. **Behind the counters** of the shop-houses there are only five trades: potter, smith, cobbler, carpenter, fuller.
+6. **The ground.** The same five colonies have no measured relief, so their hills are guessed and one test in `tests/relief-contracts.test.js` fails. `python3 tools/colony-relief.py` fetches it; it needs the network.
+7. **Scenes outside the walls** can still stand among hayricks and other wayside things, and the lots of the forum keep their benches when an altar is put up there.
+
 ## Checks
 
 ```sh
@@ -71,6 +88,8 @@ npx playwright install chromium
 npm run test:browser:report   # every page and scene, to the end, failures listed
 ```
 
+* A Roman date does not break in the middle: `tests/dates-fit.browser.mjs` opens every page on two phones and a desk and tells where one sticks out.
+* What a date and a road tell when they are pointed at or tapped stands in `src/date-lines.js` and `src/roman-roads.js`; `tests/under-the-pointer.browser.mjs` asks both maps and a report with a mouse and with a finger.
 * `tests/every-opening.browser.mjs` begins all openings and compares each with the rules, `tests/every-town-drawn.browser.mjs` draws them all, from above, on foot and within doors. Both must pass before a release.
 * `AGER_BROWSER_JOBS=2` runs independent browser checks together. `AGER_OFFLINE_FIXTURE=1` lets Playwright hand over the packaged page where a browser may not open files from disk.
 * `node tools/check-constitutions.mjs` goes through the towns rule by rule, `node tools/first-year-audit.mjs` plays years without a player, and `--manage`, `--answers`, `--term normal` make it play better or longer.
