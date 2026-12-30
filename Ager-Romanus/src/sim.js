@@ -38,6 +38,7 @@ import {colleagueVeto,sitsIn} from './house.js';
 import {inscribe} from './inscriptions.js';
 import {NUNDINAE,dayText} from './civil-calendar.js';
 import {layRoutes,renameNeighbours} from './neighbourhood.js';
+import {borderMarket} from './border-trade.js';
 import {REALM_PETITION_CHOICES,realmDecisionIssue,resolveRealmDecision,realmLabor,dailyRealm,errandDays} from './realm.js';
 import {placeAnnexes,settlementSyntax,settlementIssue,executeSettlementCommand,validateSettlementOptions,settlementLevel,settlementContent,settlementBuildIssue,initializeSettlement,monthlySettlement,housingCapacity,validateSettlement} from './settlement.js';
 import {HAZARD_REVISION,hasSpatialFire,createFires,ignite,dailyFire,fightIssue,fightFire,validateFires} from './fire.js';
@@ -1089,9 +1090,11 @@ function runCrops(w,c){if(!c.cropsRun){harvestCrops(w);c.cropsRun=true;}}
 const fireCtx=w=>({report:(...a)=>report(w,...a)});
 // Nundinae: every eighth day country people crowd the market (Macrobius, Sat. 1.16.34);
 // stall-holders, the town's artisans and traders, pay the town a fee for each working market (at most two).
+// Friendly peoples from across the border come with them (border-trade.js).
 export {NUNDINAE};
 function nundinae(w){
  const markets=complete(w,'market');if(!markets)return;
+ borderMarket(w,(...a)=>report(w,...a));
  reconcileSociety(w);const g=w.society.groups.find(x=>x.cohort===2);if(!g)return;
  const fee=economy.market_fee(g.wealth,markets,g.count);if(!fee)return;
  changeGroupWealth(w,g.id,-fee);w.treasury+=fee;w.settlement.fees+=fee;

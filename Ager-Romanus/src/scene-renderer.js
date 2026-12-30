@@ -10,9 +10,10 @@ import {createLamps,lampSites} from './scene-lamps.js';
 import {createAir} from './scene-air.js';
 import {Rig,FOV,FARTHEST,distanceFor,naturalPitch} from './camera-rig.js';
 import {loadLandform,shapeLand} from './landform.js';
-import {buildCountry,namedWays} from './country-land.js';
+import {buildCountry,drawnGround,namedWays,outerRoads} from './country-land.js';
 import {roadLines,roadNear} from './roman-roads.js';
 import {countryLife} from './country-life.js';
+import {countryVillages} from './country-villages.js';
 import {namesOf} from './land-names.js';
 import {Pace,chipName} from './pace.js';
 import {createCompany,COMPANY_REACH} from './street-company.js';
@@ -320,6 +321,7 @@ export class Renderer{
   const activityKey=`${patrol(world).join(",")}/${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}/${relay}/${this.world?.map?happeningsKey(world,this.definitions):''}`;
   if(this.world?.map&&activityKey!==this.activityKey){this.activityKey=activityKey;if(!rebuilding)this.rebuildActivity();}
   this.battlefield?.setWorld(world);
+  if(world?.settlement?.realm&&this.villages?.set(world))this.dirty=true;
   const place=world?.map?`${world.seed}/${world.geography?.placeId}/${world.startYearBCE}/${next}`:null;
   if(place!==this.place){this.place=place;this.lighting.forget();}
   if(old!==next){this.mapDimensions=next;this.resetCamera();if(!old&&next&&!staged)this.compile();}
@@ -411,7 +413,7 @@ export class Renderer{
   this.staging=null;
   if(this.compiling===job.compiling)this.compiling=null;
   if(job.art!==this.art)job.art?.dispose();
-  for(const part of [job.landscape,job.activity,job.country,job.life,job.lamps])part?.dispose();
+  for(const part of [job.landscape,job.activity,job.country,job.life,job.villages,job.lamps])part?.dispose();
  }
  /** Everything a town is drawn from, in small steps. Nothing of it touches the town on show until `rebuild` takes it over. */
  *buildTown(job,opening=false,beside=false){
@@ -427,14 +429,15 @@ export class Renderer{
   yield;
   job.lamps=createLamps(lampSites(world,definitions,heights));
   // The country beyond the map changes only with the place: its shape is kept while the town is built anew within it.
-  const key=[world.geography?.placeId,world.geography?.like,world.map.width,world.map.tiles.reduce((h,t,i)=>t.terrain==='water'?(h*31+i)|0:h,7)].join('/');
+  const key=[world.options?.scenario,world.options?.era,world.geography?.placeId,world.geography?.like,world.map.width,world.map.tiles.reduce((h,t,i)=>t.terrain==='water'?(h*31+i)|0:h,7)].join('/');
   if(key!==this.countryKey||art!==this.countryArt){
    yield;
    const rich=this.budget!=='economy'&&!globalThis.matchMedia?.('(pointer:coarse)').matches,{land:meadow,sea,paintedTrees}=art.materials;
-   job.countryKey=key;
-   job.country=buildCountry(world,land,look,{land:meadow,sea,paintedTrees},{rich,towns:namesOf(world,land).filter(n=>n.kind==='town'&&Math.hypot(n.x-land.centre.x,n.z-land.centre.z)<430)});
+   job.countryKey=key;const roads=outerRoads(world,land),ground=drawnGround(world.map,land,rich);
+   job.villages=countryVillages(world,land,look,roads,ground);yield;
+   job.country=buildCountry(world,land,look,{land:meadow,sea,paintedTrees},{rich,roads,ground,villages:job.villages.seats,towns:namesOf(world,land).filter(n=>n.kind==='town'&&Math.hypot(n.x-land.centre.x,n.z-land.centre.z)<430)});
    yield;
-   job.life=countryLife(world,land,job.country.roads,{rich});job.country.group.add(job.life.group);
+   job.life=countryLife(world,land,roads,{rich,ground,villages:job.villages.seats});job.country.group.add(job.villages.group,job.life.group);
   }
   if(opening){
    yield;
@@ -504,8 +507,8 @@ export class Renderer{
   const {width:w,height:h}=world.map;this.sun.target.position.set(w/2,0,h/2);this.lightKey=null;this.applyLight();
   this.retire(this.lamps);this.lamps=town.lamps;
   if(town.country){
-   if(this.country){this.scene.remove(this.country.group);this.retire(this.country);this.retire(this.life);}
-   ({country:this.country,life:this.life,countryKey:this.countryKey}=town);this.countryArt=this.art;this.scene.add(this.country.group);
+   if(this.country){this.scene.remove(this.country.group);this.retire(this.country);this.retire(this.life);this.retire(this.villages);}
+   ({country:this.country,life:this.life,villages:this.villages,countryKey:this.countryKey}=town);this.countryArt=this.art;this.scene.add(this.country.group);
   }
   this.rebuildActivity(town);
  }

@@ -15,6 +15,7 @@ import { daysPlayed, openingDay, peoplesOf, townOf } from './towns.js';
 import { EMPORIA } from './emporia.js';
 import { harbourOf, mishap, sailing } from './seaways.js';
 import { isNeighbour } from './neighbourhood.js';
+import { validateGuests } from './border-trade.js';
 import { nameOf, bump, working } from './settlement-story.js';
 import { chronicleEntry, chronicleTiming } from './living.js';
 import { foeOf } from './settlement-world.js';
@@ -934,7 +935,7 @@ export function tenantHarvest(w, e, quantity, net) {
 // ── Validation ────────────────────────────────────────────────────────────
 export function validateRealm(w, requireState, int) {
   const r = w.settlement.realm, keys = o => Object.keys(o ?? {}).sort().join();
-  requireState(keys(r) === 'auxilia,auxiliaUntil,book,dedications,enrolled,event,fleet,garrison,glut,house,houses,inscriptions,lent,municipium,nextVoyage,peoples,quartered,reliefUntil,rome,routes,sacra,sanctionUntil,tally,tumultusLast,tumultusUntil,vow,voyages,yard', 'realm record');
+  requireState(keys(r) === `auxilia,auxiliaUntil,book,dedications,enrolled,event,fleet,garrison,glut,${r.guests ? 'guests,' : ''}house,houses,inscriptions,lent,municipium,nextVoyage,peoples,quartered,reliefUntil,rome,routes,sacra,sanctionUntil,tally,tumultusLast,tumultusUntil,vow,voyages,yard`, 'realm record');
   requireState(keys(r.fleet) === 'barge,fishing,merchant,warship' && Object.entries(r.fleet).every(([k, n]) => int(n, 0, vesselOf(w, k).cap)), 'realm fleet');
   requireState(r.yard.length <= 2 && r.yard.every(y => keys(y) === 'kind,ready' && Object.hasOwn(VESSELS, y.kind) && int(y.ready, w.day + 1, w.day + 60)), 'realm yard');
   requireState(r.voyages.length <= MAX_VOYAGES && int(r.nextVoyage) && r.voyages.every(v => keys(v) === 'back,backQuantity,carrier,good,id,market,mode,quantity,returns,value' && int(v.id, 0, r.nextVoyage - 1) && ['caravan', 'barge', 'merchant', 'hired'].includes(v.carrier) && Object.hasOwn(CARRIERS, v.mode)
@@ -953,5 +954,5 @@ export function validateRealm(w, requireState, int) {
   requireState(Array.isArray(r.book) && r.book.length <= 240 && r.book.every(b => keys(b) === 'amount,day,debt,estate,kind,name,share,tenant' && int(b.day, 0, w.day) && int(b.estate, 0, w.estates.length - 1) && typeof b.tenant === 'string' && typeof b.name === 'string'
     && ['lease', 'harvest', 'rent', 'mediation', 'eviction'].includes(b.kind) && int(b.amount) && int(b.share) && int(b.debt)), 'realm ledger');
   requireState(keys(r.tally) === 'caravans,catch,dues,raids,visitors,voyages' && Object.values(r.tally).every(v => int(v)), 'realm tally');
-  validateHouse(w, requireState, int); validateTownHouses(w, requireState, int); validateInscriptions(w, requireState, int, getBuildings(w));
+  validateGuests(w, requireState, int); validateHouse(w, requireState, int); validateTownHouses(w, requireState, int); validateInscriptions(w, requireState, int, getBuildings(w));
 }

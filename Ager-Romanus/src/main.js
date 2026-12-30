@@ -200,6 +200,7 @@ import { rehearse } from './combat.js';
 import { loadRelief } from './colony-relief.js';
 import { loadLandform } from './landform.js';
 import { LandNames } from './land-names.js';
+import { bordersOf } from './border-villages.js';
 import { dignitas, CHRONICLE, CHRONICLE_REVISION, deedsFor, deedProgress } from './living.js';
 import { almanacDate, almanacForWorld } from './almanac.js';
 import { campaignEvidence } from './evidence-ui.js';
@@ -551,8 +552,10 @@ function countryHeard() {
  const estates = model.estates.filter(at).map(e => ({ ...e, x: at(e).x + .5, y: at(e).y + .5 })), hamlets = model.hamlets.flatMap(h => { const s = hamletSpot(world, model, h); return s ? [{ x: s.x, y: s.z }] : []; });
  return ruralSounds({ model: { ...model, estates, hamlets }, width: renderer.width, height: renderer.height, project: (x, y) => renderer.screenForPoint(x, y) ?? { x: -1, y: -1 } });
 }
-const landNames = new LandNames($('#land-names'), renderer, item => {
- if (item.select) showRural(item.select);
+const landNames = new LandNames($('#land-names'), renderer, (item, aside) => {
+ // What stands at the edge of the picture leads to the village; the name over the village, to what the town and its people have to do with each other.
+ if (item.people !== undefined) { if (aside) showRural({ kind: 'people', id: item.people }); else openPanel('realm:peoples'); }
+ else if (item.select) showRural(item.select);
  else if (item.neighbour !== undefined) openPanel('region');
  else if (item.kind === 'town' || item.kind === 'peak') notify(`${item.name}: ${item.note}.`, false, 'region');
 });
@@ -571,12 +574,15 @@ function goScale(level) {
 }
 /** Where the player stood before going down to a farm: closing its card leads back there. */
 let cameFrom = null;
-/** A farm or a hamlet, wherever the player asked for it: in the country itself, or on the plan. */
+/** A farm, a hamlet or the village of a border people, wherever the player asked for it: in the country itself, or on the plan. */
 function showRural(site) {
- if (!oneWorld() || viewLevel === 'hinterland') { setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); return; }
+ const people = site.kind === 'people';
+ if (!oneWorld() || viewLevel === 'hinterland') { setViewLevel('hinterland'); selectRural(people ? null : site); rural.focusEntity(site); return; }
  if (walking()) toggleWalk(false); if (viewLevel !== 'city') setViewLevel('city');
  if (!ruralSelection) cameFrom = { ...renderer.rig.state };
- selectRural(site); markScale(); const m = hinterlandModel(world), hamlet = site.kind === 'hamlet', tile = world.map.tiles[m.estates.find(e => !hamlet && e.id === site.id)?.tile], at = hamlet ? hamletSpot(world, m, m.hamlets.find(h => h.id === site.id)) : tile && { x: tile.x + .5, z: tile.y + .5 };
+ selectRural(people ? null : site); markScale();
+ if (people) { const village = renderer.villages?.seats.find(s => s.id === site.id); if (village) renderer.fly({ x: village.x, z: village.y, span: 40 }, 1.5); return; }
+ const m = hinterlandModel(world), hamlet = site.kind === 'hamlet', tile = world.map.tiles[m.estates.find(e => !hamlet && e.id === site.id)?.tile], at = hamlet ? hamletSpot(world, m, m.hamlets.find(h => h.id === site.id)) : tile && { x: tile.x + .5, z: tile.y + .5 };
  if (at) renderer.fly({ x: at.x, z: at.z, span: hamlet ? 26 : 13 }, 1.5);
 }
 renderer.crossScale=()=>{
@@ -649,8 +655,9 @@ const sourceHints = new CivilopediaHints();
 
 function fillRuralFinder() {
   const m = hinterlandModel(world), select = $('#rural-location'), value = select.value;
-  select.replaceChildren(new Option('Choose estate or hamlet', ''));
+  select.replaceChildren(new Option('Choose a place', ''));
   for (const h of m.hamlets) select.add(new Option(h.name, `hamlet:${h.id}`));
+  for (const { id, def, p } of bordersOf(world)) if (p.strength) select.add(new Option(upper(def.name), `people:${id}`));
   for (const a of m.estates) select.add(new Option(a.name, `estate:${a.id}`));
   select.value = value;
 }
@@ -4229,7 +4236,7 @@ document.addEventListener('change', ev => {
     $('#contract-revision').disabled = el.value === 'classic';
   } else if (el.id === 'rural-location') {
     const [kind, id] = el.value.split(':');
-    if (id !== undefined) { showRural({ kind, id: kind === 'estate' ? Number(id) : id }); }
+    if (id !== undefined) showRural({ kind, id: kind === 'hamlet' ? id : Number(id) });
   } else if (el.id === 'scenario') syncScenarioCards();
   else if (el.id === 'overlay') setOverlay(el.value);
   else if (el.id === 'atlas-location') {
