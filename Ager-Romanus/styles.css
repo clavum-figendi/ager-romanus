@@ -1862,7 +1862,7 @@ button.town-pin { pointer-events:auto; }
  body.playing .goals-card {left:6px;max-width:calc(100vw - 72px);max-height:24vh;overflow:auto;}
  body.playing #dispatch {right:6px;width:44px;height:44px;}
  body.playing .undo-chip {top:calc(var(--maps) + 2px);left:163px;background:var(--plate-bg);box-shadow:var(--plate-edge);}
- .playing .rail {bottom:calc(var(--foot) + 60px);width:calc(100vw - 12px);max-width:480px;grid-template-columns:repeat(8,minmax(44px,1fr));overflow:auto;scrollbar-width:none;padding:2px;gap:0;}
+ .playing .rail {bottom:calc(var(--foot) + 60px);width:calc(100vw - 12px);max-width:480px;grid-template-columns:repeat(8,minmax(44px,auto));overflow:auto;scrollbar-width:none;padding:2px;gap:0;}
  .playing .rail button {width:100%;min-width:44px;height:46px;}
  .playing .clock {bottom:var(--foot);left:0;right:0;margin-inline:auto;transform:none;width:min(480px,calc(100vw - 12px));height:54px;padding:3px 6px;gap:5px;z-index:18;}
  .playing .clock #pause {width:46px;height:46px;flex:none;}
@@ -3454,7 +3454,7 @@ body.visiting #guide, body.visiting .goals-card, body.visiting footer.works, bod
   body.playing[data-sheet=guide] :is(.scales, .lenses, #dispatch), body.playing[data-sheet=build]:has(#build-flyout:not([hidden])) :is(.scales, .lenses, #dispatch) { display:none; }
 }
 @media (max-width:360px) {
-  .playing .rail { grid-template-columns:repeat(7,minmax(42px,1fr)); }
+  .playing .rail { grid-template-columns:repeat(7,minmax(42px,auto)); }
   .playing .rail [data-panel=settings], .playing .rail .rail-gap { display:none; }
 }
 

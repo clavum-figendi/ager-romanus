@@ -78,6 +78,9 @@ try {
   for (const code of Object.keys(labels)) {
     await change(code);
     assert.equal(await hash(), before);
+    // The words under the signs of the bar change with the language, and none is cut.
+    const bar = await page.evaluate(() => [...document.querySelectorAll('.rail button[data-short]')].filter(b => b.offsetParent).map(b => ({ word: b.dataset.short, over: b.scrollWidth - b.clientWidth })));
+    assert.ok(bar.length === 8, bar.map(b => b.word).join()); assert.deepEqual(bar.filter(b => b.over > 0), [], `words cut under the signs in “${code}”`); assert.equal(bar[0].word, { en: 'Goals', de: 'Ziele', fr: 'Buts', es: 'Metas', it: 'Mete', la: 'Metae', el: 'Στόχοι' }[code]);
   }
   // What fits a phone in English has to fit it in every language, with every fold of the page open.
   await page.setViewportSize({ width: 360, height: 800 });

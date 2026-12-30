@@ -255,7 +255,7 @@ async function switchLanguage(code, save = false) {
   $('#latin-names').disabled = code === 'la';
   if (save) persistSettings();
   updateHUD(true);
-  if (started) updateInspector();
+  if (started) { updateInspector(); nameRail(); }
   atlas.dirty = true;
   rural.draw?.();
   if (panel === 'settings') {
@@ -1383,6 +1383,10 @@ const lastTab = {};
 const mattersWaiting = () => ruled() ? officeLine(world).waiting : world.decisions.length;
 /** The words of the rail as the page was written, in English. */
 const RAIL_WORDS = $$('.rail button[data-label]').map(b => [b, b.dataset.label]);
+/** Under the icons of a phone there is room for one short word: each language has its own (“Settings · phone”). */
+function nameRail() {
+  for (const [b, name] of RAIL_WORDS) { const word = (ruled() && b.dataset.hub ? TOWN_HUBS[b.dataset.hub][0].split(' &')[0] : name).replace(/^The (.)/, (_, x) => x.toUpperCase()); b.dataset.short = translate(`${word} · phone`).replace(/ · phone$/, ''); }
+}
 /** Shows only what the current lesson teaches; real campaigns show everything. */
 function applyLessonGates() {
   const lesson = started ? lessonOf(world) : null;
@@ -1393,8 +1397,7 @@ function applyLessonGates() {
   for (const b of $$('.rail [data-panel]:not([data-hub])')) keep(b, panels(b.dataset.panel));
   // A hub shows while any of its tabs is open to the player, and names the first of them.
   for (const b of $$('.rail [data-hub]')) { const first = started ? hubTabs(b.dataset.hub)[0]?.[0] : hubs()[b.dataset.hub][1][0][0]; b.hidden = !first; if (first) b.dataset.panel = first; if (ruled()) { b.dataset.label = TOWN_HUBS[b.dataset.hub][0].split(' &')[0]; b.dataset.tip = RAIL_TIPS[b.dataset.hub]; b.setAttribute('aria-label', TOWN_HUBS[b.dataset.hub][0]); } }
-  // Under the icons of a phone there is room for one short word: each language has its own (“Settings · phone”).
-  for (const [b, name] of RAIL_WORDS) { const word = (ruled() && b.dataset.hub ? TOWN_HUBS[b.dataset.hub][0].split(' &')[0] : name).replace(/^The (.)/, (_, x) => x.toUpperCase()); b.dataset.short = translate(`${word} · phone`).replace(/ · phone$/, ''); }
+  nameRail();
   for (const b of $$('.scales [data-view-level]')) keep(b, views(b.dataset.viewLevel));
   keep($('.scales [data-action="scale-world"]'), views('world'));
   keep($('.scales [data-action="walk"]'), !lesson);
