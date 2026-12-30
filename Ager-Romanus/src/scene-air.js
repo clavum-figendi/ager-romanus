@@ -35,8 +35,8 @@ const MARGIN = .12, WIDE = 1536, BROAD = 2.6;
 const UNTOUCHED = 2;
 /** Dots of the kept picture between two corners of the net it is laid out on. */
 const MESH = 8;
-/** How far a view may swing round its middle, in radians, before the town is drawn anew for it, and before the kept one is of no use. */
-const SWUNG = .2, SPUN = .65;
+/** How far a view may swing round its middle, in radians, before the town is drawn anew for it, and before the kept one is of no use; and how many times too large its dots may stand there. */
+const SWUNG = .2, SPUN = .65, TILES = 5;
 /** Depths from here on are open sky. */
 const SKY = .999995;
 
@@ -137,7 +137,7 @@ vec3 reflection(vec3 water,vec3 p,vec3 ray,float distance,float wave){
   vec3 at=p+r*along;vec4 clip=toClip*vec4(at,1.);vec3 q=clip.xyz/clip.w*.5+.5;
   if(q.x<0.||q.x>1.||q.y>1.||q.y<0.)break;
   float d=texture2D(depthMap,q.xy).r;
-  if(d<q.z&&d<${SKY}){vec3 hit=worldAt(q.xy,d);if(length(hit-at)<along*.7+.12){vec4 c=texture2D(imageMap,q.xy);if(c.a>.95){float fade=smoothstep(1.,.9,q.y)*smoothstep(0.,.08,q.x)*smoothstep(1.,.92,q.x)*(1.-float(i)/14.);return mix(water,c.rgb*vec3(.62,.74,.8),fade*(.28+.5*pow(1.-r.y,3.)));}break;}}
+  if(d<q.z&&d<${SKY}){vec3 hit=worldAt(q.xy,d);if(length(hit-at)<along*.7+.12){vec4 c=texture2D(imageMap,q.xy);if(c.a>.95){float fade=(1.-smoothstep(.9,1.,q.y))*smoothstep(0.,.08,q.x)*(1.-smoothstep(.92,1.,q.x))*(1.-float(i)/14.);return mix(water,c.rgb*vec3(.62,.74,.8),fade*(.28+.5*pow(1.-r.y,3.)));}break;}}
   along*=1.55;
  }
  return water;
@@ -346,7 +346,7 @@ void main(){
  float lit=smoothstep(-.04,.1,dot(n,sunDir));
  float seas=valueNoise(at*2.6+11.)*.6+valueNoise(at*6.+3.)*.4;
  vec3 face=vec3(1.,.97,.88)*(.7+.3*smoothstep(.3,.72,seas))*(.8+.2*sqrt(max(0.,1.-r*r)));
- vec3 c=face*(lit+.035*(1.-lit))*strength*smoothstep(1.,.92,r);
+ vec3 c=face*(lit+.035*(1.-lit))*strength*(1.-smoothstep(.92,1.,r));
  gl_FragColor=vec4(c*(1.-cloudAt(normalize(moonDir))*.9),1.);
 }`;
 
@@ -386,6 +386,17 @@ function widen(view, camera, sx = 1, sy = 1) {
   Object.assign(eye, { near: camera.near, far: camera.far, top: (camera.top ?? 0) / sy, right: (camera.right ?? 0) / sx });
   view.base.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); view.to.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse); view.back.copy(view.to).invert();
   return view;
+}
+/** Where in a dot the sample lies that gives a smoothed picture its depth, in dots from the middle: chips agree on this pattern. */
+const DEPTH_SAMPLE = { 2: [.25, .25], 4: [-.125, -.375] };
+/**
+ * Has `eye` draw a picture of `w` × `h` dots so that this sample falls on the middle of each. What moves, the water too, is drawn without
+ * smoothing over the kept depths; and from afar a dot covers so much ground that the bed of the sea, taken a little nearer, stood before
+ * the water. The way back from the picture into the world stays as it was: it starts from the middles.
+ */
+function centred(eye, samples, w, h) {
+  const [x, y] = DEPTH_SAMPLE[samples] ?? [0, 0], p = eye.projectionMatrix.elements; for (let i = 0; i < 16; i += 4) { p[i] += 2 * x / w * p[i + 3]; p[i + 1] += 2 * y / h * p[i + 3]; }
+  return eye;
 }
 /** How far two eyes look apart, in radians. */
 const swung = (a, b) => 2 * Math.acos(Math.min(1, Math.abs(a.quaternion.dot(b.quaternion))));
@@ -444,6 +455,8 @@ export function createAir(renderer) {
   /** Draws what `camera` can see, by way of whatever the walker uses to leave out what he cannot. */
   const plainly = (camera, run) => run(); let through = plainly, lens = 1, present = () => {};
   let kept = stand(), next = stand(); const broad = stand();
+  // A chip smooths with the next higher number of samples that it knows.
+  const { RENDERBUFFER, DEPTH_COMPONENT24, SAMPLES } = renderer.getContext(), known = [...renderer.getContext().getInternalformatParameter(RENDERBUFFER, DEPTH_COMPONENT24, SAMPLES) ?? []].sort((a, b) => a - b), samplesOf = asked => asked && (known.find(n => n >= asked) ?? asked);
   /** The shadow map as it is: how it was cast, and when. */
   const cast = { focus: new THREE.Vector3(), direction: new THREE.Vector3(), radius: 0, at: -Infinity };
   /** The depth of everything on `layer` that casts a shadow, as the light sees it, into `into`. */
@@ -519,7 +532,7 @@ export function createAir(renderer) {
   /** The still town for a view, as a list of shares to be drawn one after another into `frame`, and then taken over. */
   function begin(host, camera, { focus, radius }, w, h, change, slices) {
     const left = Math.ceil(w * MARGIN), low = Math.ceil(h * MARGIN), W = w + 2 * left, H = h + 2 * low, view = Object.assign(widen(next, camera, w / W, h / H), { afoot: false, w, h, left, low }); view.focus.copy(focus);
-    sized(frame, W, H); sized(nextLit, W, H); host.prepareView(view.camera);
+    sized(frame, W, H); sized(nextLit, W, H); host.prepareView(view.camera); centred(view.camera, samplesOf(frame.samples), W, H);
     const groups = tag(host, Math.max(1, Math.round(slices * .5))), strips = Math.max(1, Math.round(slices * .32)), measures = Math.max(1, Math.round(slices * .18)), steps = []; let cost = null; const add = c => { cost = sum(cost, c); };
     steps.push(() => castShadows(host.scene, host.sun, view.focus, radius, { lag: change === 0 ? SERVES : 0, spare: 1.3, layer: STILL }));
     for (let g = 0; g < groups; g++) steps.push(() => add(layer(host, view.camera, frame, SHARES + g, { first: !g, last: false })));
@@ -571,8 +584,9 @@ export function createAir(renderer) {
       starUniforms.toSky.value.fromArray(toSky).transpose(); starUniforms.strength.value = hour.night * (1 - .2 * (hour.moon && hour.moon.elevation > 0 ? hour.moon.illumination : 0));
       moon.visible = !!hour.moon && hour.moon.elevation > -1.5; moonUniforms.strength.value = mix(.4, .72, hour.night);
     }
-    // From above, a night is kept light enough to read the town by; painted houses, which know nothing of the hour, are light as they are.
-    const dark = uniforms.nightGround.value = host.walk ? mix(.3, .58, sky.hour.moonlight ?? 1) : host.budget === 'economy' ? .7 : 2.2;
+    // From above, a night is kept light enough to read the town by, and lighter the higher one stands: the whole country is a map, to be read at any hour. Painted houses, which know nothing of the hour, are light as they are.
+    const moonlit = sky.hour.moonlight ?? 1, [near, far] = host.budget === 'economy' ? [.7, mix(2.3, 1.7, moonlit)] : [mix(3.4, 2.2, moonlit), mix(6.5, 4, moonlit)];
+    const dark = uniforms.nightGround.value = host.walk ? mix(.3, .58, moonlit) : mix(near, far, smooth(60, 150, host.span ?? 1));
     // Water is darkened with the rest of the ground when the picture is graded, so what it mirrors is given to it that much brighter.
     const undone = uniforms.grade.value.toArray().map(g => 1 / (g * mix(1, dark, sky.hour.night)));
     for (const [to, name] of [[airLight.airZenith, 'zenith'], [airLight.airHorizon, 'horizon']]) to.value.copy(uniforms[name].value).multiply(look.fromArray(undone));
@@ -618,6 +632,8 @@ export function createAir(renderer) {
     get towns() { return towns; }, get busy() { return !!job; },
     /** Forgets the kept town: another place is to be shown, and nothing of this one may be seen in it. */
     forget() { valid = wideReady = false; job = null; shownAt = -Infinity; cast.at = -Infinity; drawn = false; },
+    /** After the chip was taken away and given back: the targets come into being again, empty, and nothing in them is taken for a picture. */
+    restore() { for (const t of [frame, still, wide, live, coarse, lit, nextLit, sun, movers]) sized(t, t.width, t.height); this.forget(); },
     /** Sets the lighting to a level of pace.js; `smoothing` is its number of samples for the view in hand. The kept town is shown until the new one is there. */
     tune(to, smoothing) {
       if (frame.samples !== smoothing) { frame.dispose(); frame.samples = smoothing; renderer.initRenderTarget(frame); job = null; }
@@ -666,15 +682,15 @@ export function createAir(renderer) {
         else {
           if (fresh) {
             Object.assign(widen(next, camera), { afoot, w, h, left: 0, low: 0 }).focus.copy(focus); sized(frame, w, h); sized(nextLit, w, h);
-            stats = layer(host, camera, frame, STILL, { first: true }); from(camera, frame); fullScreen(measuring, camera, nextLit); take(w, h);
+            stats = layer(host, centred(next.camera, samplesOf(frame.samples), w, h), frame, STILL, { first: true }); from(camera, frame); fullScreen(measuring, camera, nextLit); take(w, h);
           }
           copy(still, live); uniforms.kept.value = 1;
         }
         return { stats: moving(host, camera, live, w, h, true), kind: 'picture', shown: true, taken: true, owed: !resting };
       }
       const swing = valid ? swung(kept.camera, camera) : Infinity, { covered, scale } = valid && !same ? serves(camera, focus) : { covered: 1, scale: 1 };
-      // The kept picture is of no use to a view swung far round, or gone somewhere else: that one is drawn at once, coarsely, until it comes to rest.
-      const useless = !valid || kept.afoot || swing > SPUN || covered < .3, turning = useless && !resting && paced;
+      // The kept picture is of no use to a view swung far round, gone somewhere else, or come so near at one leap that its dots would stand there as tiles: that one is drawn at once, coarsely, until it comes to rest.
+      const useless = !valid || kept.afoot || swing > SPUN || covered < .3 || scale > TILES, turning = useless && !resting && paced;
       // Whether the town must be drawn again: it has changed, or this view of it is a poor one and at rest, or a very poor one.
       const stale = change === 2 || useless || !same && (resting || covered < .8 || scale > 1.7 || scale < .45 || swing > SWUNG) || late;
       if (wideReady && swung(broad.camera, camera) > SPUN) wideReady = false;

@@ -1,5 +1,5 @@
 import {ico} from './icons.js';
-import {settingPicture} from './campaign-art.js';
+import {campaignPainting,settingPicture} from './campaign-art.js';
 import {quotesFor} from './ancient-excerpts.js';
 import {escapeHTML as e} from './view.js';
 import {OSTIA_CITY_MAP} from './atlas-data.js';
@@ -13,7 +13,7 @@ import {sceneArtURL} from './city-sprites.js';
 import {disc} from './surety.js';
 // The painting for each entry: a wide scene where one exists, otherwise a plate. The place entry takes its town's plate.
 const ENTRY_ART=Object.freeze({day:'office',office:'curia',decree:'senate-answer',contracts:'quarry',votes:'comitium',courts:'basilica',speech:'forum',people:'households',ties:'border-fair',house:'patron-heir',slavery:'weaver',health:'fever',agriculture:'tenant-harvest',estate:'vineyard',country:'farm',granary:'granary',pasture:'pasture',property:'rent-tablet',road:'road',well:'fountain',market:'market-day',temple:'temple',games:'festival-procession',resources:'foundry',landing:'landing',neighbors:'caravan',trade:'warehouse',levy:'levy',defence:'raid',rome:'census',models:'office',verres:'threshingfloor',art:'generated-colony',boards:'scripta'});
-const entryArt=(id,town,wide=false)=>{const key=id==='scenario'?town?.place??'ostia':ENTRY_ART[id];return (wide&&sceneArtURL(key))||PLATES[key]||sceneArtURL(key)||POSTERS[key]||null;};
+const entryArt=(id,town,wide=false)=>{const key=id==='scenario'?town?.place??'ostia':ENTRY_ART[id];return (wide&&sceneArtURL(key))||PLATES[key]||sceneArtURL(key)||POSTERS[key]||(id==='scenario'?campaignPainting(null,key):null);};
 // Entries whose passages stand under an older subject.
 const QUOTED=Object.freeze({estate:'farm',country:'farm',votes:'office',contracts:'property',ties:'neighbors',defence:'levy'});
 const passagesFor=id=>quotesFor(QUOTED[id]??id);

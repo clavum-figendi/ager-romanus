@@ -6,9 +6,13 @@ import { CITY_MEDIA } from '../src/city-media.js';
 import { PLATES } from '../src/plates.js';
 import { townKey } from '../src/sound-routing.js';
 
-test('the seven latest places have distinct plates and a picture for each of their eight openings', () => {
+test('the seven latest places have a picture of their own for each of their eight openings, and five of them a plate', () => {
   const seen = new Set();
-  for (const id of ['luna-177', 'copia-193', 'turris-41', 'aleria-81', 'buthrotum-43', 'equestris-45', 'muranum-132']) {
+  // Nobody has painted these two yet: each opens with one of the painted scenes of the road, which no other opening shows.
+  for (const [id, scene] of [['equestris-45', 'embassy-ford'], ['muranum-132', 'embassy-baggage']]) {
+    const { place } = TOWNS[id], picture = campaignPainting(id, place); assert.equal(picture, CITY_MEDIA['scene-' + scene]); assert.equal(PLATES[place], undefined); assert.equal(townKey(place), 'ar-town-' + place); seen.add(picture);
+  }
+  for (const id of ['luna-177', 'copia-193', 'turris-41', 'aleria-81', 'buthrotum-43']) {
     const { place, start, eras = [] } = TOWNS[id];
     assert.ok(PLATES[place]?.startsWith('data:image/webp;base64,'), place);
     seen.add(PLATES[place]);
@@ -20,5 +24,5 @@ test('the seven latest places have distinct plates and a picture for each of the
       seen.add(scene);
     }
   }
-  assert.equal(seen.size, 15);
+  assert.equal(seen.size, 13);
 });

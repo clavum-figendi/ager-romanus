@@ -61,7 +61,8 @@
   --head-edge: inset 0 -3px 0 #6e2219, inset 0 -4px 0 #c99a4566;
   /* The sign that opens and closes whatever is folded; lighter on the dark plates. */
   --fold: #8a6a3a;
-  color-scheme: light;
+  /* `only`: a phone set to darken pages leaves the parchment and the signs as they are painted. */
+  color-scheme: light; color-scheme: only light;
   scrollbar-color: #98703a transparent; /* inherited: readable on travertine and on the dark plates */
 }
 * { scrollbar-width: thin; }
@@ -345,6 +346,11 @@ button.land-name:hover { color: #ffd98a; }
 .land-name.stream { font-size: 14px; letter-spacing: .08em; }
 .land-name.hamlet { padding: 4px 11px; border-radius: 999px; background: #16231fc9; box-shadow: 0 0 0 1px #c99a4566; text-shadow: none; }
 .land-name.farm { font-size: 13.5px; }
+/* A border people: the colour says how it stands to the town; at the edge of the picture an arrow points to its village. */
+.land-name.people { --stands: var(--good); padding: 4px 12px 4px 26px; border-radius: 7px; background: #2a1d14d9; box-shadow: 0 0 0 1px color-mix(in srgb, var(--stands) 75%, transparent); text-shadow: none; text-align: left; }
+.land-name.people.hostile { --stands: #e0705a; } .land-name.people.truce { --stands: var(--fair); } .land-name.people.ally { --stands: #7fb3d1; }
+.land-name.people::before { content: ""; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--stands); transform: translateY(-50%); }
+.land-name.people.aside::before { left: 7px; width: 14px; height: 12px; border-radius: 0; clip-path: polygon(0 32%, 48% 32%, 48% 0, 100% 50%, 48% 100%, 48% 68%, 0 68%); transform: translateY(-50%) rotate(var(--way)); }
 body.photo #land-names { visibility: hidden; }
 #matter-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
 .matter { --size: 48px; position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; will-change: transform; color: #fff6df; } .matter.other { --size: 38px; }
@@ -427,6 +433,7 @@ body:is(.visiting, .fighting, :has(#modal-backdrop:not([hidden]))) #toasts > :no
 .toast { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; font-size: calc(14px * var(--ts, 1)); animation: drop .35s; transition: opacity .4s, transform .4s; max-width: 520px; }
 .toast.error { box-shadow: var(--plate-edge), inset 0 0 0 1px #e0644c; }
 .toast.out { opacity: 0; transform: translateY(-8px); }
+button.toast { pointer-events: auto; text-align: left; cursor: pointer; }
 
 /* keys */
 .keys { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: #0006; }
@@ -1551,6 +1558,7 @@ a.real-person:hover, a.real-person:focus-visible { text-decoration-color: curren
 .rl-wide .rl-level small, .rl-wide .rl-level button, .rl-wide .rl-level .rl-badge, .rl-wide .rl-feasts small, .rl-wide .rl-acts button { grid-column: auto; }
 .rl-sacra > small .ico { display: inline-block; vertical-align: -2px; margin-right: 4px; }
 .rl-meta .ico { display: inline-block; vertical-align: -2px; margin-right: 4px; }
+.rl-people p.rl-meta { margin: 0; } .fo .more summary { color: inherit; } .fo-comers { display: grid; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
 
 /* The coming band and the men sent against it; how the bands see the town. */
 .rl-band { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #f6e3d2; box-shadow: inset 0 0 0 1px #c9855e66; display: grid; gap: 8px; }

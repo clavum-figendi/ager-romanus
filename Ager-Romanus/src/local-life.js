@@ -34,9 +34,9 @@ export function mannersOf(world) {
   return { place, culture, year, key: `${place}/${culture}/${year > 107}/${year > 140}`, tunics: TUNICS[culture], cloaks: CLOAKS[culture], hair: HAIR[base], skins: SKINS[base], herd: HERDS[culture], fleeces: FLEECES[place] ?? FLEECES.default, goats: GOATS[place] ?? .2, jars: TRADE[culture].map(j => j === 'grecoitalic' && year <= 140 ? 'dressel' : j), clays: CLAYS[culture] };
 }
 const ABROAD = { greek: 'hellenic', punic: 'punic', venetic: 'gallic', italic: 'italic' };
-/** The manners of a man from elsewhere, who has not changed his clothes for the town he is in. */
+/** The manners of a man from elsewhere, who has not changed his clothes for the town he is in: by the language he greets in, or by his people’s culture. */
 export function mannersFrom(m, speech) {
-  const culture = ABROAD[speech], base = culture === 'gallic' || culture === 'punic' ? culture : 'italic';
+  const culture = ABROAD[speech] ?? speech, base = culture === 'gallic' || culture === 'punic' ? culture : 'italic';
   return { ...m, culture, native: true, tunics: TUNICS[culture], cloaks: CLOAKS[culture], hair: HAIR[base], skins: SKINS[base] };
 }
 const deal = (shares, draw) => { let left = draw * Object.values(shares).reduce((n, w) => n + w, 0); for (const [k, w] of Object.entries(shares)) if ((left -= w) < 0) return k; return Object.keys(shares)[0]; };

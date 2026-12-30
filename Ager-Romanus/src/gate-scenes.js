@@ -1,10 +1,13 @@
 // What of the wider world can be seen from the town today: dealers on the market and the quay, families camped at the gate, a column on
 // the road in a year of war, watchers on a hill before a raid, and smoke standing over a neighbour's fields. Read from the record;
 // happenings.js gives each its place.
+import { STAY, atMarket, visitLine } from './border-trade.js';
 import { callers, whence } from './callers.js';
+import { upper } from './kernel.js';
 import { tally } from './number-words.js';
 import { armiesHere, stateOf } from './peers.js';
 import { named } from './wars.js';
+import { cultureOf } from './place-look.js';
 import { peopleDef } from './realm.js';
 import { daysPlayed } from './towns.js';
 import { HOME, threatName } from './settlement-world.js';
@@ -18,9 +21,15 @@ function wayTo(w, i) {
   return [Math.cos(angle), Math.sin(angle)];
 }
 const goods = (w, c) => c.sells ? `${c.quantity} ${(w.content.commodities?.[c.good]?.name ?? c.good).toLowerCase()} for ${c.ask} coins` : `${c.ask} coins for ${c.quantity} grain`;
+/** The dress of the border peoples, as near as the street has it. */
+const DRESS = { ligurian: 'gallic', sardinian: 'italic', corsican: 'italic', '': 'gallic' };
+export const dressOf = def => { const culture = cultureOf(def); return DRESS[culture] ?? culture; };
 export function gateScenes(w) {
-  if (!w.peers) return [];
   const out = [], add = (scene, where, from, until, title, text, more = {}) => out.push({ scene, where, from, until, title, text, ...more });
+  // Those from across the border who have come to market of their own accord.
+  const guests = atMarket(w);
+  if (guests.length) add('hillfolk', 'market', guests[0].day, guests[0].day + STAY, `${upper(list(guests.map(g => `the ${g.def.name}`)))} at market`, guests.map(g => `The ${g.def.name} brought ${visitLine(g)}.`).join(' '), { folk: guests.map(({ def, brought }) => ({ speech: dressOf(def), goods: brought.map(b => b.good) })), weight: 3, tag: guests.map(g => g.people).join('+') });
+  if (!w.peers) return out;
   // The dealers, by where they stand.
   const dealers = callers(w).filter(c => !c.done);
   for (const [scene, place] of [['pedlars', 'market'], ['captain', 'quay'], ['drover', 'gate']]) {

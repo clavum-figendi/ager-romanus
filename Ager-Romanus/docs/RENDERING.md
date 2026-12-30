@@ -21,6 +21,10 @@ The town, its country and the street are one scene, in parcels, seen through one
 
 `scene-renderer.js` builds a changed town in turns of 8 ms beside the one that is shown and puts it in its place when it is ready. Bodies and animals are made in a worker (`stage/shape-worker.js`), trees and corn in Rust (`scene-flora.js`), pictures are decoded off the page (`texture-image.js`). Retired parts are disposed of after their successors have been drawn, or their shaders would go with them.
 
+## The country beyond the map
+
+`country-land.js` lays the land in rings that grow coarser outwards, with flat faces between their corners. On a hillside these lie up to half a parcel above or below the measured land, so whatever stands or lies on it asks `drawnGround` for its height and not `land.at`. `border-villages.js` says where the border peoples live, for this picture and for the plan of the farms; `country-villages.js` builds their houses, `country-life.js` puts them on the road when they come to market.
+
 ## People
 
 `guise.js` says how a person looks, `stage/heads.js` what that means for hair, skin and dress. Street, rooms, scenes and portraits all ask there, so that a man at your door is the man on the street. `stage/sculpt.js`, `stage/tailor.js` and `stage/face-mesh.js` give the shapes, in Rust; `stage/street-shapes.js` keeps them for all who draw them. What is small, a hand or a knucklebone, gives `sculpt` a shorter `reach` for its shading; `carve` takes off forms that are no waves. `stage/fighters.js` moves two armed men by where hands, feet and blade have to be, not joint by joint. Figures on the street share instanced draws (`scene-figures.js`).
@@ -42,6 +46,10 @@ The town, its country and the street are one scene, in parcels, seen through one
 
 The sun follows latitude and date. With **The Roman day** on, dawn, noon and dusk follow the parts of your day. The moon has the phase of the season and year (`moon.js`); about 180 stars are carried back to the year of the campaign by precession (`night-sky.js`). Faint stars, clouds and the moon’s markings are generated; the moon is drawn four times its true size, so that its phase can be read.
 
+From above, a night is lifted (`nightGround` in `scene-air.js`), the more the higher the eye stands: the whole country is a map, to be read at any hour, so its night is blue and hardly darker than its day. In the street it stays dark.
+
+Snow has one rule for the ground of the map and for the land beyond it (`snowed` in `scene-art.js`, `snowLine` in `scene-model.js`): the height of the real mountain, the latitude and the day. Give them two, and the map lies as a green square in a white country.
+
 ## Rules for the page over the map
 
 * An endless animation may change only `opacity` and `transform`, in `steps()` where it can. Never `box-shadow`, `filter`, `background` or a size (`tests/quiet-page.test.js`).
@@ -49,6 +57,13 @@ The sun follows latitude and date. With **The Roman day** on, dawn, noon and dus
 * What follows the map has a layer of its own and is placed with `translate`, on `renderer.onPicture`.
 * Never read or copy a WebGL canvas in a loop: the browser waits for the chip.
 * Give every render target its storage at once, and bound the exponents in the haze: an overflow blanks the far view on some chips.
+* `smoothstep` with its edges the wrong way round is undefined, and a texture of 32-bit floats cannot be smoothed on most phones: it then reads as nought (`tests/shaders.test.js`).
+
+## The chip can go and come back
+
+A phone takes the graphics chip from a page that lies behind another. What came from the program three.js uploads again by itself, but whatever was painted on the chip is lost: surfaces, shade maps, kept pictures. Each of these has a `restore()`, which the renderer calls on `webglcontextrestored`. If you paint something once and keep it, give it one. After six seconds without a chip the page offers to load itself again (`tests/lost-chip.browser.mjs`).
+
+The kept picture is drawn smoothed, and its depth is that of one sample of each dot, not of the middle. `centred` in `scene-air.js` shifts the picture by that fraction, so that the water, which is drawn anew over it, meets the shore where the land has it.
 
 ## Measuring
 

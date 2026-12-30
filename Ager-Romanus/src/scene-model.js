@@ -162,6 +162,12 @@ const RAMPART = Object.freeze({ 'tarraco-218': 200, 'luna-177': 167 });
 export const masonryOf = world => { const id = world?.options?.scenario; return Object.hasOwn(RAMPART, id) && world.startYearBCE - Math.floor((world.day ?? 0) / 360) > RAMPART[id] ? 'rampart' : MASONRY[id] ?? 'ashlar'; };
 /** The tower that carries a relief: Minerva's at Tarraco, the first of the circuit. */
 export const reliefTower = world => masonryOf(world) === 'cyclopean';
+/**
+ * How high the snow lies on a day of the year at a latitude, in metres. It comes down through the winter to its lowest in February, some 1150 m in the
+ * Apennines and 750 m on the northern edge of the Alps, where the middle of the winters from 1961 to 2010 was 793 m (Hantel, Maurer and Mayer,
+ * “The snowline climate of the Alps”), and is off the Apennines by June.
+ */
+export const snowLine = (latitude, day) => 2900 - 1750 * Math.max(0, Math.cos((day - 345) / 180 * Math.PI)) - 95 * (latitude - 42);
 // Snow on the mountain towns in winter (Alba Fucens lies at a thousand metres in the Apennines, Equestris at four hundred below the Jura, Muranum at seven hundred under the Pollino): 0 to 1, deepest in January.
 const SNOW = Object.freeze({ 'alba-fucens-303': 1, 'equestris-45': .35, 'muranum-132': .6 });
 export function snowDepth(world) {

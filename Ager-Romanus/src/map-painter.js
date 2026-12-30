@@ -42,7 +42,7 @@ vec3 colourOf(vec2 s,vec2 ll,float h,vec3 n,out float woods){
  if(world>.5){arid=smoothstep(.10,.26,space.r-space.b)*smoothstep(.46,.72,space.r);c=mix(c,space,mix(.62,.94,arid));c=mix(c,c*vec3(.82,.98,.74),leafy*.5);}
  float hill=smoothstep(.12,.7,h),high=smoothstep(world>.5?1.1:.75,world>.5?2.3:1.55,h+.35*(mid-.5));c=mix(c,mix(vec3(.47,.49,.29),vec3(.56,.55,.36),mid),hill*.55*(1.-arid));
  float steep=1.-n.z;c=mix(c,rock*(.82+.36*mid),clamp(high*.85+smoothstep(.16,.5,steep)*.5,0.,.95)*(1.-arid*.35));
- float snowline=(world>.5?2.05:1.75)+(43.5-ll.y)*.16-(season>2.5?.55:season<.5?.25:0.);c=mix(c,vec3(.94,.955,.975),smoothstep(snowline,snowline+.35,h+.5*(mid-.5))*smoothstep(.55,.2,steep));
+ float snowline=(world>.5?2.05:1.75)+(43.5-ll.y)*.16-(season>2.5?.55:season<.5?.25:0.);c=mix(c,vec3(.94,.955,.975),smoothstep(snowline,snowline+.35,h+.5*(mid-.5))*(1.-smoothstep(.2,.55,steep)));
  // Where wood stands: rough and hilly ground, thinning to the high pastures and the dry south.
  float wood=F(ll*(world>.5?3.3:9.)+41.)+.26*smoothstep(.03,.45,h)-.7*smoothstep(1.35,1.75,h)-(ll.y<38.5?.10:0.);woods=world>.5?smoothstep(.50,.62,wood*.62+leafy*.42)*(1.-arid)*(1.-smoothstep(1.5,2.1,h)):smoothstep(.565,.60,wood);
  return c;
@@ -60,7 +60,7 @@ void main(){
  vec3 n=normalize(vec3(-slope,1.));float woods;vec3 c=colourOf(q,ll,h,n,woods);
  if(world>.5){vec2 g=vec2((ll.x-sheet.x)/(sheet.z-sheet.x),(sheet.w-ll.y)/(sheet.w-sheet.y));c*=1.+(texture2D(shade,g).r-.502)*1.5;}
  // Plots of many crops lie on the open low ground about the towns.
- float open=tilled*smoothstep(.42,.2,h)*smoothstep(.12,.05,1.-n.z);if(open>.02){vec2 w=ll;float a=6.283*N(ll*(world>.5?3.:23.)+3.);a=floor(a*2.)*.5;vec2 r=mat2(cos(a),-sin(a),sin(a),cos(a))*((w-anchor)*vec2(perDeg.x/perDeg.y,1.)/field),i=floor(r);r.x+=.5*mod(i.y,2.)+.4*H1(vec2(i.y,3.));i=floor(r);vec2 f=r-i;float own=H1(i+7.);if(own<open*1.25+.05){float fpx=field/px;
+ float open=tilled*(1.-smoothstep(.2,.42,h))*(1.-smoothstep(.05,.12,1.-n.z));if(open>.02){vec2 w=ll;float a=6.283*N(ll*(world>.5?3.:23.)+3.);a=floor(a*2.)*.5;vec2 r=mat2(cos(a),-sin(a),sin(a),cos(a))*((w-anchor)*vec2(perDeg.x/perDeg.y,1.)/field),i=floor(r);r.x+=.5*mod(i.y,2.)+.4*H1(vec2(i.y,3.));i=floor(r);vec2 f=r-i;float own=H1(i+7.);if(own<open*1.25+.05){float fpx=field/px;
   vec3 crop=season<.5?mix(vec3(.50,.60,.28),vec3(.62,.62,.36),own):season<1.5?mix(vec3(.82,.70,.38),vec3(.66,.58,.33),own):season<2.5?mix(vec3(.55,.43,.29),vec3(.66,.57,.37),own):mix(vec3(.48,.50,.30),vec3(.56,.48,.33),own);if(fract(own*7.)>.78)crop=mix(crop,vec3(.42,.50,.25),.8);if(fract(own*13.)>.86)crop=vec3(.53,.42,.29);
   float edge=min(min(f.x,1.-f.x),min(f.y,1.-f.y))*fpx,rows=.5+.5*sin((fract(own*3.)>.5?f.x:f.y)*fpx*2.1);crop*=mix(1.,.86+.2*rows,smoothstep(9.,16.,fpx));crop*=mix(.70,1.,smoothstep(.3,1.3,edge));c=mix(c,crop*(.88+.2*N(P*.21)),.86*smoothstep(0.,.15,open));woods*=1.-open;}}
  c=mix(c,mix(vec3(.36,.42,.25),vec3(.50,.51,.31),N(P*.35)),fen*.9);if(fen>.1){float pool=smoothstep(.52,.60,F(P*.045));c=mix(c,vec3(.20,.36,.36),pool*fen);}
@@ -75,11 +75,11 @@ void main(){
  float ripple=N(P*vec2(.11,.23))*.55+N(P*vec2(.31,.62)+5.)*.3+N(P*vec2(.9,1.6)+9.)*.15;
  vec3 fresh=mix(vec3(.17,.35,.37),vec3(.10,.26,.31),smoothstep(.7,1.,m.g))*(.86+.3*ripple);c=mix(c*(1.-.35*smoothstep(.12,.5,m.g)*(1.-river)*(1.-fen)),fresh,river);
  // The strand, then the shelf and the deep.
- float offshore=max(0.,l.y),near=1.-smoothstep(0.,1.,isLand);float beach=smoothstep(.99,.62,isLand)*isLand;c=mix(c,vec3(.86,.79,.62),beach*.8);
+ float offshore=max(0.,l.y),near=1.-smoothstep(0.,1.,isLand);float beach=(1.-smoothstep(.62,.99,isLand))*isLand;c=mix(c,vec3(.86,.79,.62),beach*.8);
  float shelf=world>.5?55.:5.5,d=offshore/shelf;vec3 sea=mix(vec3(.30,.55,.53),vec3(.135,.355,.415),smoothstep(0.,.35,d+.10*(ripple-.5)));sea=mix(sea,vec3(.055,.185,.265),smoothstep(.25,1.6,d+.25*(F(ll*(world>.5?1.6:9.))-.5)));sea=mix(sea,vec3(.035,.125,.205),smoothstep(1.5,5.,d));sea*=seaTone;
  vec2 wave=vec2(ripple-(N((P+vec2(1.6,0.))*vec2(.11,.23))*.55+N((P+vec2(1.6,0.))*vec2(.31,.62)+5.)*.3+N((P+vec2(1.6,0.))*vec2(.9,1.6)+9.)*.15),ripple-(N((P+vec2(0.,1.6))*vec2(.11,.23))*.55+N((P+vec2(0.,1.6))*vec2(.31,.62)+5.)*.3+N((P+vec2(0.,1.6))*vec2(.9,1.6)+9.)*.15));
  float glint=max(0.,dot(normalize(vec3(wave*1.5,1.)),normalize(vec3(-.45,.5,.74))));sea*=.80+.34*glint+.10*(ripple-.5);sea+=vec3(.55,.60,.55)*pow(glint,38.)*.16;
- float coastPx=offshore/km/px;float surf=smoothstep(3.4,.6,coastPx+1.6*(N(P*.5)-.5))*.62+smoothstep(.8,1.,sin(coastPx*.75+3.*N(P*.06))*.5+.5)*smoothstep(17.,5.,coastPx)*.16*smoothstep(.35,.7,N(P*.12));sea=mix(sea,vec3(.86,.91,.88),surf);
+ float coastPx=offshore/km/px;float surf=(1.-smoothstep(.6,3.4,coastPx+1.6*(N(P*.5)-.5)))*.62+smoothstep(.8,1.,sin(coastPx*.75+3.*N(P*.06))*.5+.5)*(1.-smoothstep(5.,17.,coastPx))*.16*smoothstep(.35,.7,N(P*.12));sea=mix(sea,vec3(.86,.91,.88),surf);
  c=mix(sea,c,isLand);
  // Distance lies blue on the far edge; the lens darkens a little at the corners.
  c=mix(c,vec3(.62,.71,.78),.10*smoothstep(.55,1.,st.y));vec2 v=st-.5;c*=1.-.42*dot(v,v);gl_FragColor=vec4(pow(clamp(c*1.05,0.,1.),vec3(.90)),1.);

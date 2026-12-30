@@ -8,6 +8,7 @@ import {alarm} from './signals.js';
 import { CITY_MEDIA } from './city-media.js';
 import { personPortrait } from './city-sprites.js';
 import { cultureOf } from './place-look.js';
+import { dealings } from './border-trade-ui.js';
 import { ico, explainer } from './icons.js';
 import { disc } from './surety.js';
 import { houseOfActor, housesOf, followed, followerVotes, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE_PRICE } from './town-houses.js';
@@ -219,7 +220,7 @@ function peoples(w, r) {
       ${village ? `<div class="rl-row"><small>Temper</small>${bar(p.temper, 100, p.temper >= 60 ? 'good' : p.temper >= 30 ? 'fair' : 'poor')}<small>${p.temper}</small></div>
       <small class="rl-meta">${ico('grain', 14)}${hosts ? `Supplies for the post: ${due} grain a month, by agreement` : `${['Light', 'Customary', 'Heavy'][p.dues]} dues: ${due} grain a month for the ager publicus they hold`}${p.dues === 2 ? '; their temper falls 3 a month' : p.dues === 0 ? '; their temper rises 2 a month' : ''}.${p.temper >= 70 ? ' They send slingers when the town is threatened: defence +5.' : p.temper < 30 ? ' Below 20 they will take to the hills.' : ''}</small>
       ${p.client ? `<small class="rl-meta">${ico('domus', 14)}Guest-friends of your house: a gift of ${tally(p.strength, 'coins')} a year, and their temper will not fall below 30.</small>` : ''}` : ''}
-      ${p.stance === 'truce' && !d.party ? `<small class="rl-meta">Truce for ${Math.max(0, p.truceUntil - w.day)} more days</small>` : ''}${p.trade ? `<small class="rl-meta">${ico('leather', 14)}Trading hides and wool</small>` : ''}
+      ${p.stance === 'truce' && !d.party ? `<small class="rl-meta">Truce for ${Math.max(0, p.truceUntil - w.day)} more days</small>` : ''}${p.trade ? `<small class="rl-meta">${ico('leather', 14)}Trading hides and wool</small>` : ''}${dealings(w, p)}
       ${d.note ? `<p class="rl-meta">${esc(d.note)}</p>` : ''}
       <div class="rl-acts">${open.map(({ a, c }) => act(w, c, ACT[a][0], named(a), a === 'war' || a === 'raid' ? 'danger-soft' : 'secondary')).join('')}</div>${shut.length ? `<details class="rl-shut"><summary>Not open to you now (${shut.length})</summary><ul>${[...Map.groupBy(shut, x => x.v.message ?? x.v.code)].map(([why, list]) => `<li><strong>${list.map(x => named(x.a)).join(', ')}</strong>: ${esc(why)}</li>`).join('')}</ul></details>` : ''}</article>`;
   }).join('');

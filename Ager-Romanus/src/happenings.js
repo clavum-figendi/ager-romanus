@@ -16,7 +16,7 @@ import { openingDay } from './towns.js';
 
 const ROLES = { granary: ['granary', 'warehouse', 'forum'], temple: ['temple', 'shrine', 'forum'], market: ['market', 'macellum', 'forum'], forum: ['forum', 'basilica', 'curia'], workshop: ['workshop', 'pottery', 'smithy', 'market', 'forum'], pasture: ['pasture', 'farm'], quay: ['landing', 'harbor', 'shipyard', 'fishery'] };
 /** Scenes that need more than one parcel of open ground: across and deep. */
-const SPREAD = { camp: [4, 3], circus: [18, 8], assembly: [3, 2], poll: [3, 2], play: [3, 2], players: [2, 2], settlers: [2, 2], caravan: [2, 1], pedlars: [2, 1], refuge: [3, 2], column: [12, 2], watchers: [2, 1], saturnalia: [3, 2], bowers: [3, 2], leaping: [3, 2], hides: [3, 2], pipers: [2, 2], tombs: [3, 2], heracles: [3, 2], cakes: [2, 1], craftsmen: [2, 1] };
+const SPREAD = { camp: [4, 3], circus: [18, 8], assembly: [3, 2], poll: [3, 2], play: [3, 2], players: [2, 2], settlers: [2, 2], caravan: [2, 1], pedlars: [2, 1], hillfolk: [3, 1], refuge: [3, 2], column: [12, 2], watchers: [2, 1], saturnalia: [3, 2], bowers: [3, 2], leaping: [3, 2], hides: [3, 2], pipers: [2, 2], tombs: [3, 2], heracles: [3, 2], cakes: [2, 1], craftsmen: [2, 1] };
 
 /**
  * [title, scene, where, days while it is news, days it goes on once the council has said yes].
@@ -60,6 +60,7 @@ const RULES = [
   [/legions need|^Grain contracted|^Grain is on its way|^A convoy comes in|^Grain waits|^The barges have tied up|^Convoy safely|^Material delivered|^Grain held|convoy delayed|^Grain reaches/, 'porters', 'quay', 4, 6],
   [/new households|^Settlers|^More settlers|^Veterans|^New households|exiles|^Three hundred|^Land for the/, 'settlers', 'gate', 8, 30],
   [/^Households leave|^Hungry people leave|^Runaways/, 'leaving', 'gate', 5, 5],
+  [/^The .* at market$/, 'hillfolk', 'market', 2, 2],
   [/caravan from|market day|fair$|Volcae/, 'caravan', 'market', 8, 6],
   [/schoolmaster|^A teacher without/, 'school', 'forum', 4, 90],
   [/^Boundary|^The size of|^Lots on|surveyors/, 'survey', 'field', 10, 25],

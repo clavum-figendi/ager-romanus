@@ -13,6 +13,7 @@ import {waysideDraw} from './wayside.js';
 import {thingShape,plainWork} from './scene-happenings.js';
 import {colourHouses,waysOf} from './building-ways.js';
 import {textureImage} from './texture-image.js';
+import {snowLine} from './scene-model.js';
 import {inTurns} from './scene-preparation.js';
 
 // Original actor shells fit .88 parcels. Keep roofs inside .96 after scaling;
@@ -132,14 +133,14 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const regionalGrass=ground?load(ground,THREE.SRGBColorSpace,true):grass;
  // Ground map (city-art townGroundMap): red = building shade, green = trampled earth; redrawn per landscape.
  const shadeCanvas=typeof document!=='undefined'?document.createElement('canvas'):null,groundShade=new THREE.Texture(shadeCanvas);if(shadeCanvas){shadeCanvas.width=shadeCanvas.height=1;}groundShade.flipY=false;maps.groundShade=groundShade;
- const groundUniforms={chance:{value:chanceMap()},roadMap:{value:gravel},paved:{value:0},sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)}};
+ const groundUniforms={chance:{value:chanceMap()},roadMap:{value:gravel},paved:{value:0},sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)},heightOf:{value:new THREE.Vector4(48,48,28,0)},snowline:{value:9000}};let latitude=42;
  // Terrain transitions use semantic neighbour boundaries, never random parcel
  // colours. The source bitmap is sampled in world space across tile edges.
  const terrainVertex=vertex.replace('attribute vec2 uv1;','attribute vec2 uv1;attribute vec4 edges;varying vec4 edgeMask;varying float slope;').replace('atlasUV=uv;','slope=1.-normal.y;edgeMask=edges;atlasUV=uv;');
  // Painterly Mediterranean ground: the 0 A.D. bitmap supplies grain detail only;
  // colour comes from seasonal palettes broken up by low-frequency value noise,
  // bare-earth patches and (in spring) scattered flowers. Presentation only.
- const season={value:0},snow={value:0},yearDay={value:0},farGround={heightOf:{value:new THREE.Vector4(48,48,28,0)},snowline:{value:9000}};
+ const season={value:0},snow={value:0},yearDay={value:0};
  const terrainGLSL=`vec4 tMix=vec4(0.);uniform sampler2D townShade;uniform vec2 townSize;uniform sampler2D surfaceMap;uniform sampler2D grassMap;uniform sampler2D regionalGrass;uniform float regionalBlend;
 #ifdef LAND
 float field=0.;varying vec2 vCover;
@@ -152,7 +153,7 @@ float yearDay_=0.;
 #else
 #define yearDay_ yearDay
 #endif
-uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;
+uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;uniform vec4 heightOf;uniform float snowline;
 uniform sampler2D roadMap;uniform float paved;
 float tAlt=0.,tHollow=0.;
 float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -160,6 +161,12 @@ float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 uniform sampler2D chance;
 float tNoise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(chance,(i+f+.5)/256.,0.).r;}
 float tFbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*tNoise(p);p=p*2.03+17.1;a*=.5;}return v;}
+// Snow lies as high as it does in this latitude and month (snowline, in metres), within the map and beyond it; the height is that of the real mountain.
+vec3 snowed(vec3 c,vec2 p,float open){
+ vec2 off=p-heightOf.xy;float metres=heightOf.w+tAlt*heightOf.z*(1.+dot(off,off)/108900.);if(metres<snowline-420.)return c;
+ float cold=smoothstep(-160.,260.,metres-snowline+520.*(tNoise(p*.09)-.5));
+ return mix(c,vec3(.82,.86,.93)*(.75+.3*tNoise(p*.9)),cold*open*(1.-.6*smoothstep(.3,.7,slope*2.)));
+}
 vec3 terrainColor(vec2 p,vec4 edgeMask){
  vec2 f=fract(p+vec2(.0001));float border=min(min(mix(1.,f.x,edgeMask.x),mix(1.,1.-f.x,edgeMask.y)),min(mix(1.,f.y,edgeMask.z),mix(1.,1.-f.y,edgeMask.w)));float a=smoothstep(0.,.2,border);
  // Painted Mediterranean meadow, sampled twice (one copy rotated) to hide repetition, tinted by season;
@@ -287,12 +294,16 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float hollow=.8*micro+.13*gravel+.07*grit+.13*tracks;
  tHollow=worn*(.27+.73*smoothstep(.32,.68,hollow))*(1.-smoothstep(.003,.03,slope));
  tMix=vec4(lane,local.g,stone,min(field,1.)*a*step(field,1.5));
- return mix(mix(bare,base,smoothstep(.016,.067,waterline)),road,lane)*(1.-local.r*.48)*(1.+nearGround*(.43*grit+.24*rake));
+ vec3 whole=mix(mix(bare,base,smoothstep(.016,.067,waterline)),road,lane);
+#ifndef LAND
+ whole=snowed(whole,p,1.-.75*max(lane,local.g));
+#endif
+ return whole*(1.-local.r*.48)*(1.+nearGround*(.43*grit+.24*rake));
 }
 `;
 
 // The country beyond the map: the plots of the surveyors' grid on level ground, vines and olives in their rows, and woods.
- const landGLSL=`uniform vec3 leafTone;uniform vec4 heightOf;uniform float snowline;
+ const landGLSL=`uniform vec3 leafTone;
 vec3 countryColor(vec2 p,float distance){
  // Twenty actus to a side: the centuria, bounded by its roads (limites), and within it strips of ploughland (Hyginus Gromaticus).
  vec2 square=floor(p/14.),within=fract(p/14.);float own=tHash(square+3.7);if(own>.5)within=within.yx;
@@ -318,9 +329,7 @@ vec3 countryColor(vec2 p,float distance){
  vec3 autumn=mix(vec3(1.),vec3(1.75,1.12,.62),smoothstep(205.,240.,keep)*(1.-smoothstep(285.,320.,keep))*.6*tNoise(p*.5+9.));
  vec3 canopy=mix(vec3(.022,.042,.014),vec3(.095,.14,.05),crowns)*leafTone*autumn*mix(1.,.82,season>2.5?1.:0.);
  c=mix(c,canopy,wooded*mix(.82,.94,smoothstep(30.,140.,distance)));
- // Snow lies as high as it does in this latitude and month (snowline, in metres); the height is that of the real mountain.
- vec2 off=p-heightOf.xy;float metres=heightOf.w+tAlt*heightOf.z*(1.+dot(off,off)/108900.),cold=smoothstep(-160.,260.,metres-snowline+520.*(tNoise(p*.09)-.5));
- return mix(c,vec3(.82,.86,.93)*(.75+.3*tNoise(p*.9)),cold*(1.-.6*smoothstep(.3,.7,slope*2.)));
+ return snowed(c,p,1.);
 }
 `;
  const terrainFragment=`#define GRAIN 1.
@@ -392,7 +401,7 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;vec2 terrainAt=worldPoint.xz;{vec2 e
  const cityArt=createCityArt(materials,geometries,load,quality,season,yearDay,forge?.value&&forge);
 
  {
-  const uniforms={...groundUniforms,surfaceMap:{value:farmland},grassMap:{value:grass},regionalGrass:{value:regionalGrass},regionalBlend:{value:ground?.67:0},season,snow,yearDay,...farGround,leafTone:materials.paintedTrees?.uniforms.leafTone??{value:new THREE.Vector3(1,1,1)}};
+  const uniforms={...groundUniforms,surfaceMap:{value:farmland},grassMap:{value:grass},regionalGrass:{value:regionalGrass},regionalBlend:{value:ground?.67:0},season,snow,yearDay,leafTone:materials.paintedTrees?.uniforms.leafTone??{value:new THREE.Vector3(1,1,1)}};
   const m=new THREE.MeshStandardMaterial({roughness:.97,metalness:0,color:'#ffffff'});m.defines={LAND:''};
   m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,uniforms);
    shader.vertexShader='attribute vec2 cover;varying vec2 vCover;varying float slope;varying vec3 terrainWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nslope=1.-normal.y;vCover=cover;terrainWorld=(modelMatrix*vec4(position,1.)).xyz;');
@@ -420,9 +429,7 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;vec2 terrainAt=worldPoint.xz;{vec2 e
   thing:(name,seed,style)=>{const made=geometries[`${name}#${seed}#${JSON.stringify(style)}`]??=thingShape(name,style,seed);return colours?made:made.userData.plain;},
   setLook(look,geography=null){if(colours){const ways=waysOf(geography);colourHouses(colours,ways,look);setBedrock(ways.rock);}groundUniforms.landTint.value.set(...look.land);groundUniforms.earthTone.value.set(...look.earth);groundUniforms.rockTone.value.set(...look.rock);groundUniforms.arid.value=look.arid;groundUniforms.altRock.value.set(look.altRock[0]*2.6+1.4,look.altRock[1]*2.6+3);{const u=materials.sea?.uniforms;if(u?.silt){u.tone.value.set(...look.sea);u.freshTone.value.set(...look.fresh);u.silt.value.set(...look.silt);}}materials.paintedTrees?.uniforms?.leafTone?.value.set(...look.leaf);houseTints.wallTint.value.set(...look.tints.plaster);houseTints.roofTint.value.set(...look.tints.roof);},
   /** Where the country lies and how high: `land` of landform.js. */
-  setLand(land,latitude){farGround.heightOf.value.set(land.centre.x,land.centre.z,land.scale/1.75,land.level);farGround.latitude=latitude;},
-  setSeason(day,depth=0){{
-   // The snow line falls through the winter to its lowest in February and is off the Apennines by June.
-   const d=((Number(day)||0)%360+360)%360,winter=Math.max(0,Math.cos((d-345)/360*Math.PI*2));farGround.snowline.value=2900-1750*winter-95*((farGround.latitude??42)-42)*(1+winter);}yearDay.value=((Number(day)||0)%360+360)%360;season.value=Math.floor(yearDay.value/90);snow.value=depth;},diagnostics:()=>({ready:!disposed&&pending===0&&errors.length===0,loaded,pending,errors:[...errors],models:availableModels.length,disposed}),dispose(){if(disposed)return;disposed=true;for(const m of new Set(Object.values(materials)))m.dispose();for(const g of Object.values(geometries)){g.userData.plain?.dispose();g.dispose();}for(const t of textures.values())t.dispose();groundShade.dispose();}};
+  setLand(land,north){groundUniforms.heightOf.value.set(land.centre.x,land.centre.z,land.scale/1.75,land.level);latitude=north;},
+  setSeason(day,depth=0){yearDay.value=((Number(day)||0)%360+360)%360;season.value=Math.floor(yearDay.value/90);groundUniforms.snowline.value=snowLine(latitude,yearDay.value);snow.value=depth;},diagnostics:()=>({ready:!disposed&&pending===0&&errors.length===0,loaded,pending,errors:[...errors],models:availableModels.length,disposed}),dispose(){if(disposed)return;disposed=true;for(const m of new Set(Object.values(materials)))m.dispose();for(const g of Object.values(geometries)){g.userData.plain?.dispose();g.dispose();}for(const t of textures.values())t.dispose();groundShade.dispose();}};
  return api;
 }

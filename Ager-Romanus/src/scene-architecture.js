@@ -1132,8 +1132,8 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    }
   }
  }
- // Base slab: its top sits below the lowest wave trough of the sea sheet (-.035 - .018), so it never shows through the water.
- box('earth',map.width/2,-.285,map.height/2,map.width,.43,map.height);
+ // Base slab: it closes the ground from below, so deep under the sea sheet that no rounding of depths brings it before the water.
+ box('earth',map.width/2,-.815,map.height/2,map.width,.43,map.height);
  // Where a river meets the sea its water mixes over some forty metres. A broad river is still a river, whatever the rules call it.
  const saltAt=(x,z)=>{let salt=0,wet=0;for(let j=-2;j<2;j++)for(let i=-2;i<2;i++){const t=tileAt(Math.round(x)+i,Math.round(z)+j);if(t?.terrain!=='water')continue;wet++;salt+=look.silt[3]?t.ground==='sea':seaSet.has(t.id);}return wet?salt/wet:1;};
  for(const [name,data]of surfaces){

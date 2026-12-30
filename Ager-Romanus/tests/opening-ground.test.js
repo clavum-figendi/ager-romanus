@@ -48,7 +48,8 @@ test('a quarry repays its stone many times over', () => {
 
 test('content without a building season keeps the earlier rule, and bad ground is refused', () => {
   const w = startCampaign('cosa-218'), altered = change => { const { hash: _hash, ...content } = structuredClone(w.content); change(content.scenarios['cosa-218'].initial); content.hash = canonicalHash(content); return content; };
-  const before = months(createWorld(w.seed, { ...w.options, content: altered(i => { delete i.settling; delete i.districtHouse; }) }), 12);
+  // Nobody comes from across the border here: what the traders earn from them would build a house of itself.
+  const early = createWorld(w.seed, { ...w.options, content: altered(i => { delete i.settling; delete i.districtHouse; }) }); for (const p of early.settlement.realm.peoples) p.strength = 0; const before = months(early, 12);
   assert.equal(before.stats.privateBuildings, 0);
   for (const change of [i => { i.settling = 45; }, i => { i.districtHouse = 0; }, i => { i.settling = 0; }, i => { i.deposits = { stone: 1, iron: 1 }; }, i => { i.deposits = { stone: -1, iron: 1, timber: 1 }; }]) assert.throws(() => validateContent(altered(change)), /deposits|settling|districtHouse|fields/);
 });

@@ -494,7 +494,8 @@ export function surveyedContent(base, w) {
   if (survey.parcels.filter(p => p.estate !== undefined).length !== 20) return base;
   survey.parcels.forEach((p, i) => {
     const t = w.map.tiles[i];
-    if (p.estate === undefined && t.estateId === undefined && t.terrain === p.terrain && t.owner === p.owner && !!t.road === p.road && (t.building?.type ?? null) === p.building) return; // an earlier parcel there already says so
+    // What the map says already need not be said again; but a road of `w` may be one that its own works were given, which the surveyed town will not have.
+    if (!p.road && p.estate === undefined && t.estateId === undefined && t.terrain === p.terrain && t.owner === p.owner && !t.road && (t.building?.type ?? null) === p.building) return;
     changes.set(i, { tile: i, terrain: p.terrain, owner: p.owner, road: p.road, building: p.building, ...(p.estate === undefined ? {} : { estate: p.estate }) });
   });
   const { hash: _hash, ...content } = structuredClone(base);

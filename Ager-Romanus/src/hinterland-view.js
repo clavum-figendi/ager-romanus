@@ -6,6 +6,7 @@ import {pixelDensity} from './scene-scale.js';
 import {upper} from './kernel.js';
 import {foeOf} from './settlement-world.js';
 import {peoplesOf} from './towns.js';
+import {bordersOf,seatsOf,standingWord} from './border-villages.js';
 
 import {cityEncounter} from './encounter.js';
 import {ruralAsset} from './hinterland-art.js';
@@ -89,7 +90,7 @@ export class HinterlandView{
  screenForEntity(selection,id){if(typeof selection==='string')selection={kind:selection,id};const e=(selection?.kind==='hamlet'?this.model?.hamlets:this.model?.estates)?.find(e=>e.id===selection?.id);return e?this.project(e.x,e.y):null;}
  focusTraveller(id){const point=this.partyPositions?.get(id);if(!point)return false;this.center={...point};this.zoom=Math.max(this.zoom,1.35);this.draw();return true;}
  focusThreat(id){const point=this.threatPositions?.get(id);if(!point)return false;this.center={x:point.x,y:point.y};this.zoom=Math.max(this.zoom,this.width<600?2.5:1.6);this.draw();return true;}
- focusEntity(selection,id){if(typeof selection==='string')selection={kind:selection,id};const e=(selection?.kind==='hamlet'?this.model?.hamlets:this.model?.estates)?.find(e=>e.id===selection?.id);if(!e)return false;this.center={x:e.x,y:e.y};this.zoom=Math.max(this.zoom,this.width<600?3:selection.kind==='estate'?2:1.6);this.selection={...selection};this.draw();return true;}
+ focusEntity(selection,id){if(typeof selection==='string')selection={kind:selection,id};const people=selection?.kind==='people',e=people?this.villages?.find(v=>v.people===selection.id):(selection?.kind==='hamlet'?this.model?.hamlets:this.model?.estates)?.find(e=>e.id===selection?.id);if(!e)return false;this.center={x:e.x,y:e.y};this.zoom=Math.max(this.zoom,this.width<600?3:selection.kind==='estate'?2:1.6);this.selection=people?null:{...selection};this.draw();return true;}
  getViewContext(){return {kind:'hinterland',renderer:this.relief?'webgl':'canvas2d',zoom:this.zoom,center:{...this.center},selection:this.selection?{...this.selection}:null,estateCount:this.model?.estates.length??0,hamletCount:this.model?.hamlets.length??0,georeferenced:!!this.model?.geo,visible:this.visible,architectureCulture:ruralCulture(this.world),workerCount:this.workerCount??0,presentationDay:this.presentationDay,paused:!!this.paused,reducedMotion:!!this.reducedMotion};}
  dispatchAction(id){const a=hinterlandActions(this.world,this.selection).find(a=>a.id===id);if(!a?.enabled)return false;for(const command of a.commands??[a.command])this.onCommand({...command});return true;}
  destroy(){this.relief?.dispose();for(const [k,f]of Object.entries(this.events))this.canvas.removeEventListener(k,f);this.events={};this.world=null;this.model=null;this.destroyed=true;}
@@ -195,21 +196,17 @@ export class HinterlandView{
   const rider=kit?.rider??standing(c,(x,y,cloak)=>{c.fillStyle='#2f2a1c44';c.beginPath();c.ellipse(x+5,y+3,17,5,0,0,7);c.fill();c.fillStyle='#8f7355';c.beginPath();c.ellipse(x,y-9,14,7,0,0,7);c.fill();c.beginPath();c.ellipse(x+15,y-15,6,5,-.5,0,7);c.fill();c.fillRect(x+13,y-23,2,5);c.fillRect(x+17,y-23,2,5);for(const u of [-9,-4,6,10])c.fillRect(x+u,y-5,2.4,9);c.fillStyle=cloak;c.fillRect(x-4,y-25,8,14);c.fillStyle='#b9946b';c.beginPath();c.arc(x,y-29,4.2,0,7);c.fill();c.fillStyle='#4a3a2a';c.beginPath();c.arc(x,y-30.5,4.2,Math.PI,0);c.fill();});
   const pack=kit?.pack??standing(c,(x,y)=>{c.fillStyle='#2f2a1c44';c.beginPath();c.ellipse(x+5,y+3,17,5,0,0,7);c.fill();c.fillStyle='#a08663';c.beginPath();c.ellipse(x,y-9,13,6.5,0,0,7);c.fill();c.beginPath();c.ellipse(x+14,y-14,5.5,4.5,-.5,0,7);c.fill();for(const u of [-9,-4,6,10])c.fillRect(x+u,y-5,2.4,9);c.fillStyle='#d9c898';c.beginPath();c.ellipse(x-1,y-16,9,5,0,0,7);c.fill();c.strokeStyle='#6f5236';c.lineWidth=1;c.beginPath();c.moveTo(x-1,y-21);c.lineTo(x-1,y-4);c.stroke();});
   const spearmen=kit?(x,y,n,tunic)=>(tunic==='#a5483a'?kit.legion:tunic==='#6a5a4a'?kit.pirates:kit.warband)(x,y):standing(c,(x,y,n,tunic,shield)=>{for(let i=0;i<n;i++){const u=x+(i%4-1.5)*11+(Math.floor(i/4)%2)*5,v=y+Math.floor(i/4)*9;c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(u+3,v+2,6,2,0,0,7);c.fill();c.fillStyle=tunic;c.fillRect(u-3,v-13,6,10);c.fillStyle='#b9946b';c.beginPath();c.arc(u,v-16,3,0,7);c.fill();c.fillStyle=shield;c.beginPath();c.ellipse(u-4,v-8,3,5,0,0,7);c.fill();c.strokeStyle='#5c5040';c.lineWidth=1;c.beginPath();c.moveTo(u+4,v-2);c.lineTo(u+4,v-24);c.stroke();}});
-  // Villages of subject and allied peoples, and the camps of armies, out along the road they live by, on the first dry ground to either side of it.
-  const realm=w.settlement?.realm,peoples=peoplesOf(w.options);
+  // Villages of subject and allied peoples, and the camps of armies, out along the road they live by (border-villages.js).
+  const peoples=peoplesOf(w.options),sheet=this.model.extent,seats=seatsOf(bordersOf(w),{at,apart:reach*.3,
+   side:p=>{if(!p.at||!geo)return bearing(p.from);const [px,py]=geo.project(...p.at);return Math.atan2(py-town.y,px-town.x);},
+   dry:(px,py)=>{if(px<40||py<40||px>sheet.width-40||py>sheet.height-40)return false;if(!geo)return true;const [lon,lat]=geo.unproject(px,py);return geo.onLand(lon,lat)&&!marshAt(lon,lat);}});
   this.villages=[];
-  for(const [i,p] of peoples.entries()){
-   if(!realm?.peoples[i]?.strength||!p.subject&&p.from==='sea')continue;
-   const distance=p.subject?.72:.94,[px,py]=p.at&&geo?geo.project(...p.at):[],side=p.at&&geo?Math.atan2(py-town.y,px-town.x):bearing(p.from);
-   const site=[.22,-.22,.5,-.5,.8,-.8].map(turn=>at(side+turn,distance)).find(([px,py])=>{if(!geo)return true;const [lon,lat]=geo.unproject(px,py);return geo.onLand(lon,lat)&&!marshAt(lon,lat);});
-   if(!site&&!p.subject)continue;
-   const [x,plain]=site??at(side+.22,distance),y=up(x,plain),stance=realm.peoples[i].stance,angry=stance==='hostile';
-   const culture=ruralCulture(w);
+  for(const {id:i,def:p,p:now,x,y:plain} of seats){
+   if(!now.strength)continue;
+   const y=up(x,plain),angry=now.stance==='hostile',culture=ruralCulture(w);
    if(kit)(p.party?kit.camp:kit.village)(x,y);else if(p.party)spearmen(x,y,8,'#6a5a4a','#8a3a2a');else for(const [dx,dy,k] of [[-26,4,.5],[4,-10,.6],[30,8,.45]])upright(c,x+dx,y+dy,()=>drawRuralBuilding(c,0,0,{culture,rank:0,scale:k}));
    if(angry){c.fillStyle='#8a2f22';c.beginPath();c.moveTo(x+44,y-34);c.lineTo(x+62,y-28);c.lineTo(x+44,y-22);c.closePath();c.fill();c.fillRect(x+43,y-34,2,30);}
-   const temper=realm.peoples[i].temper;
-   const standing=p.subject?(angry?'risen':temper>=70?'loyal':temper<30?'sullen':'quiet'):({hostile:'at war',ally:'allied',tributary:'pays tribute',friendly:'at peace',truce:p.party?'keeping quiet':'truce'})[stance];
-   tag(x,y+18,`${upper(p.name)} · ${standing}${realm.peoples[i].client?' · your guest-friends':''}`,angry?'#e9c8b8':p.subject&&temper<30?'#ecdcc0':'#e6ecd2');this.villages.push({people:i,x,y:plain,name:p.name});
+   tag(x,y+18,`${upper(p.name)} · ${standingWord(p,now)}${now.client?' · your guest-friends':''}`,angry?'#e9c8b8':p.subject&&now.temper<30?'#ecdcc0':'#e6ecd2');this.villages.push({people:i,x,y:plain,name:p.name});
   }
   // Everyone the town has sent out: messengers, caravans and ships, grain on its way in, voters walking to Rome and men
   // marching to the legions, each on the bearing of the place they travel to, as far out as their days say.
@@ -267,11 +264,12 @@ export class HinterlandView{
    tag(x,y+12,`${upper(foeOf(w,t))} · ${t.strength} strong · ${fight?'fighting':`${left} d`}${estate||village?` · for ${estate?estate.name:village.name}`:''}`,'#e9c8b8','#5a1f16');
   }
   // An army in quarters: a ditched camp of leather tents outside the walls, the standard before the commander's tent.
-  if(realm?.quartered>w.day){
+  const quartered=w.settlement?.realm?.quartered??0;
+  if(quartered>w.day){
    const [x,plain]=at(bearing(0)+.3,.24),y=up(x,plain);if(kit)kit.camp(x,y);else{c.strokeStyle='#6d5a3a';c.lineWidth=3;c.setLineDash?.([7,4]);c.strokeRect(x-58,y-34,116,62);c.setLineDash?.([]);
    for(let r=0;r<3;r++)for(let k=0;k<6;k++){const u=x-46+k*18+(r%2)*5,v=y-18+r*18;c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(u+2,v+3,8,2.5,0,0,7);c.fill();c.fillStyle=k===2&&r===1?'#b8893a':'#a08a66';c.beginPath();c.moveTo(u-7,v+2);c.lineTo(u,v-9);c.lineTo(u+7,v+2);c.closePath();c.fill();c.strokeStyle='#5c4a30';c.lineWidth=1;c.stroke();}
    c.fillStyle='#a5483a';c.fillRect(x-12,y-30,2,24);c.fillRect(x-10,y-30,12,8);spearmen(x+78,y+6,4,'#a5483a','#b8893a');}
-   tag(x,y+40,`Army in quarters · ${realm.quartered-w.day} d`,'#f0d9a0');
+   tag(x,y+40,`Army in quarters · ${quartered-w.day} d`,'#f0d9a0');
   }
   // In a year of war in this country a Roman column is on the road past the town.
   else if(w.living?.war){const [x,plain]=at(bearing(0)+.3,.5),y=up(x,plain);turned=false;spearmen(x,y,12,'#a5483a','#b8893a');if(!kit){c.fillStyle='#a5483a';c.fillRect(x-24,y-40,2,30);c.fillRect(x-22,y-40,14,9);}tag(x,y+12,'A Roman column on the march','#f0d9a0');}

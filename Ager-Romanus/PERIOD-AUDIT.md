@@ -87,6 +87,55 @@ A town founded in summer takes over a standing crop, sown by whoever had the lan
 | A Roman foundation after the consul Barbula took Nerulum in 317 | Livy 9.20 has Nerulum only | Possible, and not used |
 | Two yearly masters | Festus on villages | Inferred from other villages |
 
+## Border peoples at market, and their villages (6.7)
+
+Every eighth day the country came to town (Macrobius, Saturnalia 1.16.34). In this release those from across the border come as well, as long as they are at least on friendly terms and the town has something to spare that they lack. They pay in goods, as Strabo has it for the mountains of Iberia (3.3.7) and for the shippers of Gades (3.5.11). For each people the list names three things that it looks for and two that it brings. The game has twelve goods for this, so honey, wax, cheese and slaves have no place in it, and livestock counts as meat.
+
+Opened for this list: Strabo 4.6.2, 4.6.9, 5.1.8, 5.1.12, 6.1.9 and 6.1.14, Diodorus 5.13–17 and 5.26, Sallust, Jugurtha 89, and Cassiodorus, Variae 12.24. The other passages are cited from memory and were not opened again. How much comes, how often and at what rate are the game’s. Slaves were a large part of this trade (Diodorus 5.26, Strabo 5.1.8). The notes say so, and the rule leaves them out.
+
+| Peoples | They look for | They bring | What it rests on | Attested, inferred or invented |
+|---|---|---|---|---|
+| Carthaginians, Libyphoenices | fish, tools, cloth | oil, leather | Vines, olives, sheep and cattle covered the country behind Carthage (Diodorus 20.8) | What they bring is attested, what they look for is inferred. |
+| Etruscans of the Albegna, Pisans | salt, fish, wine | timber, leather | In 205 the Etruscan cities gave Scipio grain, iron, sailcloth and fir for his ships (Livy 28.45) | What they bring is attested, what they look for is inferred. |
+| Samnites, Volsci, Hernici, Aequi, Marsi, Vestini, Paeligni, Picentini | salt, oil, tools | wool, meat | Salt went up into the mountains, and cheese came down. That of the Vestini had a name (Pliny, Natural History 11.241) | The cheese is attested, salt for flocks is the usual reason to come down. Inferred. |
+| Lucanians | salt, tools, oil | meat, wool | Soldiers had learned from them to make the sausage that was called Lucanian (Varro, On the Latin Language 5.111) | Meat is attested, the rest is inferred. |
+| Greeks of Poseidonia, Greeks of Emporion, Greeks of Neapolis, Sicyonians, Greeks of the Corinthia, Greeks of Thurii, Corcyraeans | cloth, tools, fish | oil, wine | The wine of Thurii had a name (Strabo 6.1.14), and Sicyon pressed its olives (Vergil, Georgics 2.519) | What they bring is attested, what they look for is inferred. |
+| Boii, Insubres, Anares, Cenomani | salt, wine, tools | meat, wool | Rome lived on the pigs of the plain of the Po, and much of Italy wore its wool (Strabo 5.1.12) | What they bring is attested, what they look for is inferred. |
+| Ligurians, Apuan Ligurians, Friniate Ligurians | oil, wine, salt | timber, leather | They bring timber, herds, hides and honey down to Genua, and go home with oil and Italian wine (Strabo 4.6.2) | Attested, both ways |
+| Messapians, Sallentini | tools, tiles, fish | wool, oil | The sheep about Tarentum wore jackets of hide, so fine was their wool (Varro, On Agriculture 2.2.18) | What they bring is attested, what they look for is inferred. |
+| Illyrians, Istri, Iapydes | wine, oil, fish | leather, meat | At Aquileia the peoples of the interior loaded wine, oil and what the sea yields on their waggons, and paid in slaves, cattle and hides (Strabo 5.1.8) | Attested at Aquileia, both ways. For the Illyrians across the sea it is inferred. |
+| Carni, Veragri, Raeti | wine, oil, salt | timber, leather | Resin, pitch, wax, honey and cheese came down from the Alps, where little else grows (Strabo 4.6.9) | What they bring is attested, what they look for is inferred. |
+| Veneti of the lagoons | wine, tools, cloth | fish, salt | Seven hundred years later the people of the lagoons still lived on fish, and worked salt pans where others plough (Cassiodorus, Variae 12.24) | A later source for the same place. Inferred. |
+| Cessetani, Ilergetes, Lacetani, Bergistani, Lusitani | wine, oil, tools | wool, leather | In the mountains of Iberia butter served for oil, wine was rare, and people bartered or cut pieces from a strip of silver (Strabo 3.3.7) | What they lacked is attested, what they gave for it is not. |
+| Campanians | fish, salt, cloth | tools, wine | Cato sends to Cales for iron tools, and to Capua and Nola for bronze vessels (On Agriculture 135) | What they bring is attested, what they look for is inferred. |
+| Turdetani | tools, cloth, amphorae | oil, wool | Turdetania sent out grain, wine, oil and wool (Strabo 3.2.6) | What they bring is attested, what they look for is inferred. |
+| Bastuli | tools, wine, cloth | fish, salt | The towns along the strait lived by salting fish (Strabo 3.1.8) | What they bring is attested, what they look for is inferred. |
+| Mauri | cloth, wine, tools | timber, leather | Table tops cut from a single trunk came from their mountains (Strabo 17.3.4) | What they bring is attested, what they look for is inferred. |
+| Volcae Arecomici, Volcae Tectosages, Atacini, Ruteni, Allobroges, Segusiavi, Aedui, Helvetii, Sequani | wine, oil, tools | meat, cloth | The Gauls gave a slave for a jar of wine (Diodorus 5.26). Salt pork and woollen cloaks went from Gaul to Rome (Strabo 4.4.3) | Attested. That these peoples came to these markets is inferred. |
+| Numidae, Gaetuli, Numidians | wine, cloth, tools | leather, wool | They lived on milk and game, and asked for no salt (Sallust, Jugurtha 89) | Attested for the Numidians. Hides and wool follow from herds. |
+| Baliares, Baliares of the hills | wine, oil, tools | wool, meat | They made no wine and were very fond of it, had lard in place of oil, and let no silver or gold into the island (Diodorus 5.17) | What they lacked is attested, what they gave for it is not. |
+| Ebusitani | wine, tools, tiles | wool, fish | The best thing that the island had was its soft wool (Diodorus 5.16) | What they bring is attested, what they look for is inferred. |
+| Sinopeis, Bosporans | wine, oil, cloth | fish, leather | The Black Sea sent salt fish and hides, and took wine and clothing (Strabo 7.4.6, 11.2.3) | Attested for Tanais and the strait of Kerch, inferred for Sinope. |
+| Paphlagones | oil, salt, wine | timber, wool | The hills behind Sinope had timber for ships, and maple and mountain nut for tables (Strabo 12.3.12) | What they bring is attested, what they look for is inferred. |
+| Galatae | wine, oil, tools | wool, leather | Sheep did well on the dry uplands, though their wool was coarse. Amyntas had three hundred flocks there (Strabo 12.6.1) | What they bring is attested, what they look for is inferred. |
+| Bruttians | salt, oil, tools | timber, leather | The forest of the Sila, well wooded and well watered, gave the best pitch (Strabo 6.1.9) | What they bring is attested, what they look for is inferred. |
+| Balari, Corsi | salt, tools, wine | wool, leather | The Sardinians dressed in sheepskins, and the Romans laughed at them for it (Cicero, For Scaurus 45) | What they bring is attested, what they look for is inferred. |
+| Greeks of Buthrotum, Chaonians, Thesprotians | salt, wine, fish | meat, leather | Varro had talked about cattle with the owners of great herds in Epirus (On Agriculture 2, preface) | The herds are attested, the trade is inferred. |
+| Old Alerians, Syrbi, Macrini | salt, tools, wine | timber, leather | The island had paid its tribute to the Etruscans in resin, wax and honey (Diodorus 5.13) | What they bring is attested, what they look for is inferred. |
+
+**Where the villages lie.** A village stands on the side on which its people lived, on dry ground, clear of rivers and roads. It is a sign that they are there. None of these spots is a site that has been found. Whoever lived over the sea has none, nor has a people whose city is on the map.
+
+| In the game | What it rests on | Attested, inferred or invented |
+|---|---|---|
+| Long thatched halls of posts and daub inside a stockade: Gauls, Ligurians, Raeti, Istri, Iapydes | Excavated farms of the late Iron Age in Gaul. Strabo 4.4.3 has large houses of planks and wicker under much thatch, and calls them round | A type. Ligurians and Alpine peoples get a wall of loose stones in place of stakes, which is inferred. |
+| Round huts of dry stone under a cone of straw: Corsicans, Sardinians | Bronze Age villages round the nuraghi, and shepherds’ huts of the last century | Inferred. What stood in the second century BCE is hardly known. |
+| Long huts with curved sides: Numidians, Gaetuli | Sallust, Jugurtha 18: like the hulls of ships turned over | Attested |
+| Flat roofs of clay: Carthaginians, Libyphoenicians, Iberians, Balearic islanders | Houses at Kerkouane and in Iberian villages | A type |
+| Tiled houses: Greeks and Italic peoples | The farms that the game draws elsewhere | A type. In the high Apennines many a roof will have been of thatch or shingles. |
+| Tents in rows: armies and herdsmen on the move | | Invented arrangement |
+
+**Where the snow lies.** On the land in the picture it comes down to about 1150 m in the Apennines in February and to 750 m on the northern edge of the Alps. The measure is the middle of the winters from 1961 to 2010 in Austria and Switzerland, 793 m (Hantel, Maurer and Mayer, “The snowline climate of the Alps”, 2012, after its summary). Nothing as exact is known of the first centuries BCE: inferred.
+
 ## Paintings of beginnings, embassies and civic life (6.3)
 
 Forty-eight wide paintings and four portraits of envoys came out of an image generator. I looked at each at the size at which the game shows it: dress, arms, buildings, crops and the lie of the land. No excavation report and no object was compared with them. A painting shows the kind of thing. It records no moment, and no town had a building because it is painted here. “Opened” means that the passage itself was read, “by quotation” that another page quotes it.
@@ -100,6 +149,7 @@ Forty-eight wide paintings and four portraits of envoys came out of an image gen
 | The wooden cask at the emporium | Strabo 5.1.8 and 5.1.12, opened: wine in wooden jars at Aquileia and on the Po. | Attested for the north at the end of the period. Elsewhere wine and oil travelled in clay. |
 | The first days of eighteen openings: palisades, tents, stakes, reeds, ruins | The plans under “Town sheets” below. | Inferred. The distances between hills, shore and town are a painter’s. |
 | A veiled founder ploughs the first furrow (citizen colony) | Varro, *On the Latin Language* 5.143, by quotation: a bull and a cow under one yoke. | The rite is attested. The colony is imagined, like the other six kinds. |
+| Equestris opens with soldiers and an ox waggon at a ford, Muranum with carts on a mountain road (6.7) | Two pictures from the chapters of the embassies. They show the kind of country and the kind of people. | Stand-ins. Neither shows the place, and nobody has painted either. |
 | Twelve chapters of the embassies | The stories in `src/story-acts.js`, which name their sources. | Invented, as the chapters are. |
 | Envoys: a Ligurian, a Sardinian, a Corsican, a man of Italy | Cicero, *On the Consular Provinces* 15, opened, has robbers in Sardinia dressed in sheepskins; behind the Sardinian stands a nuraghe. Nothing in particular for the other three. | Types, and no evidence of how a people looked. Each goes with his people (`src/place-look.js`), so that a Pisan at Luna is no Ligurian. The Carni were Gauls to the Romans (*de Galleis Karneis*, the triumph of 115), and Ebusus was a Punic city (Diodorus 5.16). |
 

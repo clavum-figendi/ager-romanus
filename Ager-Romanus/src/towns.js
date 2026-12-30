@@ -280,7 +280,7 @@ export const TOWNS = deepFreeze({
     treaty: true, peoples: [{ name: 'Cessetani', from: 2, strength: 30, stance: 'friendly', subject: true, look: 'iberian', note: 'The people of Kese, the Iberian town beside which the Scipios made their base.' },
       { name: 'Ilergetes', from: 1, where: 'about Ilerda', strength: 50, stance: 'hostile', look: 'iberian', turns: [{ year: 208, at: 90, to: ['friendly', 50], title: 'Indibilis changes sides', text: 'Indibilis and Mandonius have left Hasdrubal with all their people and come over to Scipio (Livy 27.17).' }, { year: 206, at: 210, to: ['hostile', 45], title: 'They say that Scipio is dead', text: 'Scipio has been ill, and Spain has heard that he is dead. Mandonius and Indibilis have called out their people and are plundering Rome’s allies (Livy 28.24).' }, { year: 205, at: 120, to: ['friendly', 30], title: 'Indibilis is dead', text: 'The Ilergetes rose again as soon as Scipio had gone. Indibilis has fallen, and his people have to give up Mandonius and their arms (Livy 29.1–3).' }] },
       { name: 'Lacetani', from: 1, where: 'in the wooded hills inland', strength: 35, stance: 'hostile', look: 'iberian' },
-      { name: 'Greeks of Emporion', from: 0, where: 'at Emporiae', strength: 20, stance: 'ally' },
+      { name: 'Greeks of Emporion', from: 0, where: 'at Emporiae', city: true, strength: 20, stance: 'ally' },
       { name: 'Carthaginians', from: 2, where: 'beyond the Ebro', strength: 60, stance: 'hostile', look: 'libyan', turns: [{ year: 206, at: 180, to: GONE, title: 'The Carthaginians leave Spain', text: 'Scipio has beaten their last great army. Mago has sailed away, and Gades has opened its gates to Rome (Livy 28.12–16, 28.36–37).' }], note: 'In the autumn of 218 Hasdrubal crosses the river and kills the men of the fleet who are scattered in the fields near Tarraco (Livy 21.61).' }],
   },
   'puteoli-194': {
@@ -316,7 +316,7 @@ export const TOWNS = deepFreeze({
     region: { bounds: [13.75, 40.6, 14.65, 41.15], rivers: [[[14.25, 41.1], [14.12, 41.02], [14.03, 40.98]]], riverNames: [['Clanis', 14.15, 41.04]], seas: [['Sinus Cumanus', 14.15, 40.72]], lakes: [['Lacus Avernus', 14.075, 40.839, .012, .008]], peaks: [['Vesuvius', 14.426, 40.821, 3], ['Gaurus', 14.09, 40.86, 1]] },
     lessons: { years: 4, goals: [['residents', 600], ['fed', 85], ['works', ['harbor', 'warehouse']], ['reserve', 4000]] },
     patron: 'Quintus Minucius Thermus', icon: 'amphora', folk: 'Campanians and Greeks',
-    peoples: [{ name: 'Greeks of Neapolis', from: 1, where: 'at Neapolis', strength: 30, stance: 'ally' },
+    peoples: [{ name: 'Greeks of Neapolis', from: 1, where: 'at Neapolis', city: true, strength: 30, stance: 'ally' },
       { name: 'Campanians', from: 2, where: 'about Capua', strength: 25, stance: 'friendly', note: 'In 211 Rome took their land, their council and their magistrates for having gone over to Hannibal (Livy 26.16). The colony’s fields were theirs (34.45).' }],
   },
   'carteia-171': {
@@ -401,7 +401,7 @@ export const TOWNS = deepFreeze({
     patron: 'Gaius Julius Caesar', icon: 'temple', folk: 'Freedmen, veterans and Greeks',
     // Sicyon had held most of the Corinthian land and the Isthmian games since 146 (Strabo 8.6.23; Pausanias 2.2.2) and
     // loses both to the colony; Greeks who stayed on in the ruined territory farm it in hamlets (Cicero, Tusc. 3.53).
-    peoples: [{ name: 'Sicyonians', from: 0, where: 'at Sicyon', strength: 20, stance: 'friendly' },
+    peoples: [{ name: 'Sicyonians', from: 0, where: 'at Sicyon', city: true, strength: 20, stance: 'friendly' },
       { name: 'Greeks of the Corinthia', from: 1, strength: 10, stance: 'tributary', subject: true },
       { name: 'men of Marcus Brutus', from: 2, where: 'at Athens', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ year: 44, at: 215, to: ['truce', 35], title: 'Brutus is at Athens', text: 'Marcus Brutus has come to Athens and goes to hear the philosophers. He is also writing to the commanders in Macedonia, and collecting the young Romans who study there (Plutarch, Brutus 24).' }, { on: 'philippi', to: GONE }], note: 'He killed Caesar, and this is Caesar’s colony.' },
       { name: 'men of the young Caesar', from: 3, where: 'in the gulf', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ year: 31, at: 130, to: ['hostile', 50], title: 'Agrippa in the gulf', text: 'Marcus Agrippa has surprised Leucas and taken Patrae from Antony’s admiral. You are on Antony’s side of the world, and next up the gulf (Cassius Dio 50.13).' }, { on: 'actium', to: GONE }], note: 'Before the battle of Actium Agrippa takes Corinth as well (Cassius Dio 50.13).' }],
@@ -461,7 +461,7 @@ export const TOWNS = deepFreeze({
     lessons: { years: 4, goals: [['residents', 560], ['fed', 85], ['works', ['harbor', 'winepress']], ['reserve', 3000]] },
     patron: 'Quintus Caecilius Metellus', icon: 'landing', folk: 'Baliares and Romans from Iberia',
     peoples: [{ name: 'Baliares', from: 3, strength: 30, stance: 'tributary', subject: true, look: 'iberian', note: 'The islanders, the best slingers known, who went all but naked and were called Gymnesians for it (Strabo 3.5.1; Diodorus 5.17–18).' },
-      { name: 'Ebusitani', from: 1, where: 'at Ebusus', strength: 15, stance: 'friendly', look: 'libyan' },
+      { name: 'Ebusitani', from: 1, where: 'at Ebusus', city: true, strength: 15, stance: 'friendly', look: 'libyan' },
       { name: 'Baliares of the hills', from: 0, where: 'in the mountains along the north coast', at: [2.78, 39.8], strength: 25, stance: 'hostile', look: 'iberian', turns: [{ on: 'balearic-triumph', to: GONE }], note: 'When Metellus had landed the islanders ran for the nearest hills, and had to be hunted there before they were beaten (Florus 1.43).' }],
   },
   'sinope-45': {
@@ -554,7 +554,7 @@ export const TOWNS = deepFreeze({
     patron: 'Marcus Aemilius Lepidus', icon: 'mountain', folk: 'Ligurians and Etruscans',
     peoples: [{ name: 'Apuan Ligurians', from: 2, where: 'in the mountains behind the town', strength: 45, stance: 'hostile', look: 'gaul', turns: [{ on: 'luna-ravaged', to: ['friendly', 25] }], note: 'Those who were left. Two Roman armies moved some forty-seven thousand of their people to Samnium in 180 (Livy 40.38, 40.41).' },
       { name: 'Friniate Ligurians', from: 2, where: 'in the Apennine, this side of Mutina', strength: 35, stance: 'hostile', look: 'gaul', turns: [{ on: 'luna-ravaged', to: ['friendly', 25] }], note: 'Ligurians took the citizen colony of Mutina in the year Luna was founded; Livy does not say which (41.14).' },
-      { name: 'Pisans', from: 0, where: 'at Pisae', strength: 25, stance: 'friendly', note: 'Allies of Rome, and claimants to part of the colony’s land (Livy 45.13).' }],
+      { name: 'Pisans', from: 0, where: 'at Pisae', city: true, strength: 25, stance: 'friendly', note: 'Allies of Rome, and claimants to part of the colony’s land (Livy 45.13).' }],
   },
   'copia-193': {
     hazards: ['flood', 'quake'],

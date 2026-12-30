@@ -186,7 +186,8 @@ import { shopAt } from './polity/shops.js';
 import { comfortCells, COMFORT_LEGEND, houseComfort, eraNote, tradesPanel, groundFacts, drainButton, groundCells, GROUND_LEGEND } from './settlement-ui.js';
 import { panelHero, yearReport } from './panel-visuals.js';
 import { titleMapSVG, PLACES, PITCH, placeOf } from './title-map.js';
-import { TOWNS, openingTerms } from './towns.js';
+import { TOWNS, openingTerms, peoplesOf } from './towns.js';
+import { dressOf } from './gate-scenes.js';
 import { bindGallery, showTowns } from './town-gallery.js';
 import { browseYears, openings, openingPicture } from './openings-ui.js';
 import { EMPORIA } from './realm.js';
@@ -200,6 +201,7 @@ import { rehearse } from './combat.js';
 import { loadRelief } from './colony-relief.js';
 import { loadLandform } from './landform.js';
 import { LandNames } from './land-names.js';
+import { bordersOf } from './border-villages.js';
 import { dignitas, CHRONICLE, CHRONICLE_REVISION, deedsFor, deedProgress } from './living.js';
 import { almanacDate, almanacForWorld } from './almanac.js';
 import { campaignEvidence } from './evidence-ui.js';
@@ -505,7 +507,13 @@ $('#modal-body').before(modalNotice);
 $('#world').addEventListener('wheel', () => sound.cameraMoved(), { passive: true });
 /** Said once, and in the settings, where a browser leaves the graphics chip idle: nothing the game does makes up for that. */
 const UNAIDED = 'This browser draws without your graphics chip, which makes the game slow. Turn on graphics acceleration in the browser’s own settings (System or Performance) and start it again.';
-const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl', level: settings.graphicsLevel, onLevel: found => { settings.graphicsLevel = found; if (renderer.software && !settings.toldUnaided) { settings.toldUnaided = true; notify(UNAIDED, false, 'info'); } persistSettings(); } });
+/** A browser that took the graphics chip from the page and does not give it back leaves an empty map: only a fresh page gets another. */
+function missChip(present) {
+  $('#chip-gone')?.remove(); if (present) return;
+  raiseToasts(); const t = document.createElement('button'); Object.assign(t, { id: 'chip-gone', type: 'button', className: 'toast over error' }); t.dataset.action = 'load-again';
+  t.innerHTML = `${ico('cross', 26)}<span>The browser has taken the graphics chip from this page and has not given it back. Press here to load the page again; the game is saved first.</span>`; $('#toasts').prepend(t);
+}
+const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, onContext: missChip, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl', level: settings.graphicsLevel, onLevel: found => { settings.graphicsLevel = found; if (renderer.software && !settings.toldUnaided) { settings.toldUnaided = true; notify(UNAIDED, false, 'info'); } persistSettings(); } });
 const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: enterAtlasPlace });
 let weatherState={},signalState={},watchState={},fairState={},waterState={};
 const landState = {};
@@ -545,8 +553,10 @@ function countryHeard() {
  const estates = model.estates.filter(at).map(e => ({ ...e, x: at(e).x + .5, y: at(e).y + .5 })), hamlets = model.hamlets.flatMap(h => { const s = hamletSpot(world, model, h); return s ? [{ x: s.x, y: s.z }] : []; });
  return ruralSounds({ model: { ...model, estates, hamlets }, width: renderer.width, height: renderer.height, project: (x, y) => renderer.screenForPoint(x, y) ?? { x: -1, y: -1 } });
 }
-const landNames = new LandNames($('#land-names'), renderer, item => {
- if (item.select) showRural(item.select);
+const landNames = new LandNames($('#land-names'), renderer, (item, aside) => {
+ // What stands at the edge of the picture leads to the village; the name over the village, to what the town and its people have to do with each other.
+ if (item.people !== undefined) { if (aside) showRural({ kind: 'people', id: item.people }); else openPanel('realm:peoples'); }
+ else if (item.select) showRural(item.select);
  else if (item.neighbour !== undefined) openPanel('region');
  else if (item.kind === 'town' || item.kind === 'peak') notify(`${item.name}: ${item.note}.`, false, 'region');
 });
@@ -565,12 +575,15 @@ function goScale(level) {
 }
 /** Where the player stood before going down to a farm: closing its card leads back there. */
 let cameFrom = null;
-/** A farm or a hamlet, wherever the player asked for it: in the country itself, or on the plan. */
+/** A farm, a hamlet or the village of a border people, wherever the player asked for it: in the country itself, or on the plan. */
 function showRural(site) {
- if (!oneWorld() || viewLevel === 'hinterland') { setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); return; }
+ const people = site.kind === 'people';
+ if (!oneWorld() || viewLevel === 'hinterland') { setViewLevel('hinterland'); selectRural(people ? null : site); rural.focusEntity(site); return; }
  if (walking()) toggleWalk(false); if (viewLevel !== 'city') setViewLevel('city');
  if (!ruralSelection) cameFrom = { ...renderer.rig.state };
- selectRural(site); markScale(); const m = hinterlandModel(world), hamlet = site.kind === 'hamlet', tile = world.map.tiles[m.estates.find(e => !hamlet && e.id === site.id)?.tile], at = hamlet ? hamletSpot(world, m, m.hamlets.find(h => h.id === site.id)) : tile && { x: tile.x + .5, z: tile.y + .5 };
+ selectRural(people ? null : site); markScale();
+ if (people) { const village = renderer.villages?.seats.find(s => s.id === site.id); if (village) renderer.fly({ x: village.x, z: village.y, span: 40 }, 1.5); return; }
+ const m = hinterlandModel(world), hamlet = site.kind === 'hamlet', tile = world.map.tiles[m.estates.find(e => !hamlet && e.id === site.id)?.tile], at = hamlet ? hamletSpot(world, m, m.hamlets.find(h => h.id === site.id)) : tile && { x: tile.x + .5, z: tile.y + .5 };
  if (at) renderer.fly({ x: at.x, z: at.z, span: hamlet ? 26 : 13 }, 1.5);
 }
 renderer.crossScale=()=>{
@@ -643,8 +656,9 @@ const sourceHints = new CivilopediaHints();
 
 function fillRuralFinder() {
   const m = hinterlandModel(world), select = $('#rural-location'), value = select.value;
-  select.replaceChildren(new Option('Choose estate or hamlet', ''));
+  select.replaceChildren(new Option('Choose a place', ''));
   for (const h of m.hamlets) select.add(new Option(h.name, `hamlet:${h.id}`));
+  for (const { id, def, p } of bordersOf(world)) if (p.strength) select.add(new Option(upper(def.name), `people:${id}`));
   for (const a of m.estates) select.add(new Option(a.name, `estate:${a.id}`));
   select.value = value;
 }
@@ -924,6 +938,8 @@ const SCENES = [
   [/^(Regional agreement|An agreement with|Alliance with|The .* submit|Truce with|Peace with|Trade with the|Gifts for the|Parley with)|border fair/i, 'border-fair', 'border-fair'],
   [/^(A gift for|.* speaks for the town|The senate)/i, 'curia', 'senate-answer'],
   [/harvest/i, 'tenant-harvest', 'tenant-harvest'],
+  // The painting of the fair has a man of the north in it. For the visit of any other people the common one of the market serves.
+  [{ test: title => peoplesOf(world.options).some(d => title === `The ${d.name} at market` && dressOf(d) === 'gallic') }, 'border-fair', 'border-fair'],
   [/market|caravan|cargo|voyage/i, 'market-day', 'market-day'],
   [/^An errand comes to nothing/, null],
 ];
@@ -3953,6 +3969,7 @@ async function action(name, el = null) {
       $('#mutation-explanation').textContent=JSON.stringify(m?{action:m.action,changes:m.changes.filter(c=>c.path===path||c.path.startsWith(path+'.')),notice:'Last action only; 200-path cap. Empty does not prove no earlier mutation.'}:{notice:'No captured action.'},null,2);break;
     }
     case 'save': await saveNow(); if (panel) renderPanel(); break;
+    case 'load-again': if (started && !remote.view) await saveNow(); location.reload(); break;
     case 'download-save':
       if (remote.view) throw new Error('Use the host server snapshot to preserve shared trades.');
       if (started) download(saveWorld(world), `${fileStem()}-day-${world.day}.rsave`);
@@ -4222,7 +4239,7 @@ document.addEventListener('change', ev => {
     $('#contract-revision').disabled = el.value === 'classic';
   } else if (el.id === 'rural-location') {
     const [kind, id] = el.value.split(':');
-    if (id !== undefined) { showRural({ kind, id: kind === 'estate' ? Number(id) : id }); }
+    if (id !== undefined) showRural({ kind, id: kind === 'hamlet' ? id : Number(id) });
   } else if (el.id === 'scenario') syncScenarioCards();
   else if (el.id === 'overlay') setOverlay(el.value);
   else if (el.id === 'atlas-location') {

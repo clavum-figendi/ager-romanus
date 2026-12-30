@@ -3,6 +3,7 @@
 // Presentation only: the rules never read it, and nothing here can be ordered about.
 import * as THREE from 'three';
 import { TREE, TREE_ATLAS_COLUMNS } from './city-sprites.js';
+import { VILLAGE } from './border-villages.js';
 import { noise, clamp, isRoad } from './scene-model.js';
 import { placeForWorld } from './atlas-data.js';
 import { localTrees, treeFor } from './place-look.js';
@@ -22,6 +23,24 @@ function rings(map, fine) {
 }
 /** A point `u` (0–1) of the way round a square of half-side `s`, from its north-west corner by the east; the horizon is round. */
 const onSquare = (u, s, cx, cz) => { if (s >= HORIZON) { const [x, z] = onSquare(u, 1, 0, 0), k = s / Math.hypot(x, z); return [cx + x * k, cz + z * k]; } const t = (u % 1) * 4, side = Math.floor(t), f = (t - side) * 2 - 1; return side === 0 ? [cx + f * s, cz - s] : side === 1 ? [cx + s, cz + f * s] : side === 2 ? [cx - f * s, cz + s] : [cx - s, cz - f * s]; };
+
+/**
+ * The height of the ground as it is drawn out there, at `(x, z)`: it is measured at the corners of the rings only, with flat faces between
+ * them, which on a hillside lie half a parcel above or below the land itself. Whatever stands or lies on the ground asks here.
+ */
+export function drawnGround(map, land, fine) {
+  const { half, around, sizes } = rings(map, fine), cx = half, cz = map.height / 2, grows = Math.log(sizes[4] / half), held = new Map();
+  const corner = (r, k) => { const key = r * around + k % around; let h = held.get(key); if (h === undefined) held.set(key, h = land.at(...onSquare(k % around / around, sizes[r], cx, cz))); return h; };
+  return (x, z) => {
+    const u = x - cx, v = z - cz, s = Math.max(Math.abs(u), Math.abs(v)); if (s <= half || s >= sizes.at(-2)) return land.at(x, z);
+    const [side, f] = v === -s ? [0, u / s] : u === s ? [1, v / s] : v === s ? [2, -u / s] : [3, -v / s], way = (side + (f + 1) / 2) / 4 * around, k = Math.floor(way), a = way - k;
+    let r = 3 + Math.floor(Math.log(s / half) / grows); if (sizes[r] > s) r--; else if (sizes[r + 1] <= s) r++;
+    // Each piece between two rings is two flat faces, parted from its near corner on the right to its far corner on the left.
+    const b = (s - sizes[r]) / (sizes[r + 1] - sizes[r]), right = corner(r, k + 1), left = corner(r + 1, k), along = a * s / sizes[r];
+    if (along + b <= 1) { const near = corner(r, k); return near + along * (right - near) + b * (left - near); }
+    const far = corner(r + 1, k + 1); return far + (1 - a) * s / sizes[r + 1] * (left - far) + (1 - b) * (right - far);
+  };
+}
 
 /** How far a place is worked, and how far it is wooded: level open ground near the town first, slopes and hollows left to
  *  trees. What the town's own map has along its edge runs on beyond it and thins out, so that no edge can be seen. */
@@ -103,8 +122,8 @@ function matched(places, ways, { centre }, most) {
   for (const { i, way } of places.flatMap((p, i) => ways.map(way => ({ i, way, off: apart(at(p), at([way.x, way.z])) }))).filter(m => m.off < most).sort((a, b) => a.off - b.off)) if (!given.has(i) && !used.has(way)) { given.set(i, way); used.add(way); }
   return given;
 }
-/** The way over the map's own roads from a point at its edge in to the walls. */
-function inward(map, [x, z]) {
+/** The way over the map's own roads from a point at its edge in to the walls, the walls first. */
+export function inward(map, [x, z]) {
   const { width, height, tiles } = map, town = townMask(map), start = Math.floor(z) * width + Math.floor(x), from = new Map([[start, -1]]), queue = [start], run = []; let end = start;
   for (let k = 0; k < queue.length; k++) {
     const at = queue[k], u = at % width, v = (at - u) / width; if (town[at]) { end = at; break; }
@@ -136,27 +155,33 @@ export function outerRoads(world, land) {
     return line;
   }).filter(l => l.length > 3);
 }
-function roadMesh(lines, land, tone) {
+/** Trodden earth, softer towards its edges and worn into two ruts. Its geometry says with `along` how far across a point lies (−1 to 1) and how far on. */
+export function trodden(tone) {
+  const material = new THREE.MeshLambertMaterial({ color: new THREE.Color(...tone.map(c => (c * 1.12) ** 2.1)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide });
+  material.onBeforeCompile = s => { s.vertexShader = `attribute vec2 along;varying vec2 vAlong;\n${s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong=along;')}`; s.fragmentShader = `varying vec2 vAlong;\n${s.fragmentShader.replace('#include <map_fragment>', 'float across=abs(vAlong.x);diffuseColor.rgb*=1.-.22*(1.-smoothstep(.0,.14,abs(across-.45)));diffuseColor.a*=1.-smoothstep(.62,1.,across+.12*sin(vAlong.y*5.3)*sin(vAlong.y*1.7));')}`; };
+  return material;
+}
+function roadMesh(lines, ground, tone) {
   const position = [], along = [], index = [];
   for (const line of lines) { let run = 0; for (let i = 0; i < line.length; i++) {
     const [x, z] = line[i], [px, pz] = line[Math.max(0, i - 1)], [qx, qz] = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1, nx = -(qz - pz) / l, nz = (qx - px) / l, half = .3 + i * .004; if (i) run += Math.hypot(x - px, z - pz);
-    for (const side of [-1, 1]) { const u = x + nx * half * side, v = z + nz * half * side; position.push(u, land.at(u, v) + .03 + i * .0022, v); along.push(side, run); }
+    for (const side of [-1, 1]) { const u = x + nx * half * side, v = z + nz * half * side; position.push(u, ground(u, v) + .03 + i * .0022, v); along.push(side, run); }
     if (i) { const b = position.length / 3 - 4; index.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
   } }
   if (!index.length) return null; const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); geometry.setAttribute('along', new THREE.Float32BufferAttribute(along, 2)); geometry.setIndex(index); geometry.computeVertexNormals();
-  const material = new THREE.MeshLambertMaterial({ color: new THREE.Color(...tone.map(c => (c * 1.12) ** 2.1)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide });
-  material.onBeforeCompile = s => { s.vertexShader = `attribute vec2 along;varying vec2 vAlong;\n${s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong=along;')}`; s.fragmentShader = `varying vec2 vAlong;\n${s.fragmentShader.replace('#include <map_fragment>', 'float across=abs(vAlong.x);diffuseColor.rgb*=1.-.22*smoothstep(.14,.0,abs(across-.45));diffuseColor.a*=1.-smoothstep(.62,1.,across+.12*sin(vAlong.y*5.3)*sin(vAlong.y*1.7));')}`; };
-  const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/roads'; mesh.renderOrder = 1; mesh.frustumCulled = false; mesh.receiveShadow = true; return mesh;
+  const mesh = new THREE.Mesh(geometry, trodden(tone)); mesh.name = 'country/roads'; mesh.renderOrder = 1; mesh.frustumCulled = false; mesh.receiveShadow = true; return mesh;
 }
 
+/** Whether a point lies outside every one of the border peoples' villages, with `room` to spare. */
+const clearOf = (villages, x, z, room) => villages.every(v => Math.hypot(v.x - x, v.y - z) > VILLAGE + room);
 /** Trees of the place out to where one can no longer be told from the next; beyond that the ground itself is coloured as woodland. */
-function woods(world, land, look, cover, material, many, roads) {
-  const { map } = world, cx = map.width / 2, cz = map.height / 2, extra = localTrees(world.geography), rows = [], near = new Set(roads.flatMap(l => l.map(([x, z]) => `${Math.round(x)}/${Math.round(z)}`)));
-  const plant = (x, z, height, kind, seed) => rows.push([x, land.at(x, z), z, height, kind === 'cypress' ? TREE.cypress : TREE[kind] ?? TREE.oak, seed]);
+function woods(world, land, ground, look, cover, material, many, roads, villages) {
+  const { map } = world, cx = map.width / 2, cz = map.height / 2, extra = localTrees(world.geography), rows = [], near = new Set([...roads, ...villages.map(v => v.track)].flatMap(l => l.map(([x, z]) => `${Math.round(x)}/${Math.round(z)}`)));
+  const plant = (x, z, height, kind, seed) => rows.push([x, ground(x, z), z, height, kind === 'cypress' ? TREE.cypress : TREE[kind] ?? TREE.oak, seed]);
   for (let i = 0, tries = many * 5; i < tries && rows.length < many; i++) {
     // Thick near the map, thinner outward, so that as many stand in each part of the picture.
     const a = i * 2.399963, r = 49 + (WOODS - 49) * ((i + .5) / tries) ** 1.35, x = cx + Math.cos(a) * r * 1.12 + (noise(i, 5) - .5) * 3, z = cz + Math.sin(a) * r * 1.12 + (noise(i, 6) - .5) * 3;
-    if (x > -.5 && z > -.5 && x < map.width + .5 && z < map.height + .5) continue; const h = land.at(x, z); if (h < .05 || near.has(`${Math.round(x)}/${Math.round(z)}`)) continue;
+    if (x > -.5 && z > -.5 && x < map.width + .5 && z < map.height + .5) continue; const h = land.at(x, z); if (h < .05 || near.has(`${Math.round(x)}/${Math.round(z)}`) || !clearOf(villages, x, z, .5)) continue;
     const slope = Math.hypot(land.at(x + 1.5, z) - h, land.at(x, z + 1.5) - h) / 1.5, [till, wood] = cover(x, z, h, slope), draw = noise(i, 7), along = land.riverAt(x, z);
     if (draw > Math.max(wood * 1.2, till > .5 ? .035 : .11, along < 3 && along > .4 ? .5 : 0)) continue;
     const orchard = till > .5 && look.scrubOlive !== false && noise(i, 9) > .4;
@@ -179,7 +204,7 @@ export function painted(build) {
 }
 const WALL = [.8, .72, .58], ROOF = [.55, .25, .15], STONE = [.6, .55, .44];
 /** A farm as it is seen from a mile off: a house with its yard, a barn or a tower, a wall round it. */
-const farmShape = kind => painted(face => {
+export const farmShape = kind => painted(face => {
   const house = (x, z, w, d, h, rise, along) => {
     const a = x - w / 2, b = x + w / 2, e = z - d / 2, f = z + d / 2, o = .035, t = h + rise;
     face(WALL, [a, 0, f], [b, 0, f], [b, h, f], [a, h, f]); face(WALL, [b, 0, e], [a, 0, e], [a, h, e], [b, h, e]); face(WALL, [b, 0, f], [b, 0, e], [b, h, e], [b, h, f]); face(WALL, [a, 0, e], [a, 0, f], [a, h, f], [a, h, e]);
@@ -191,13 +216,13 @@ const farmShape = kind => painted(face => {
   else if (kind === 1) { house(0, 0, .9, .6, .36, .19, true); house(.75, .1, .42, .44, .26, .12, false); wall(.1, .75, 1.6, .03); }
   else { house(0, 0, 1.8, .7, .5, .24, true); house(-.65, .95, .55, 1.3, .4, .19, false); house(.65, .95, .55, 1.3, .4, .19, false); house(.0, -.1, .5, .5, .95, .16, true); wall(0, 1.62, 1.9, .03); }
 });
-function farms(world, land, look, cover, many) {
+function farms(world, land, ground, look, cover, many, villages) {
   const { map } = world, cx = map.width / 2, cz = map.height / 2, spots = [[], [], []], wealthy = (world.startYearBCE ?? 240) < 170;
   for (let i = 0; i < many * 9; i++) {
     const a = i * 2.399963 + .7, r = 52 + (FARMS - 52) * Math.sqrt((i + .5) / (many * 9)), x = cx + Math.cos(a) * r * 1.15, z = cz + Math.sin(a) * r * 1.15; if (x > -2 && z > -2 && x < map.width + 2 && z < map.height + 2) continue;
-    const h = land.at(x, z), slope = Math.hypot(land.at(x + 2, z) - h, land.at(x, z + 2) - h) / 2; if (h < .09 || slope > .12 || cover(x, z, h, slope)[0] < .45 || noise(i, 21) > .42 || land.riverAt(x, z) < 2.4) continue;
+    const h = land.at(x, z), slope = Math.hypot(land.at(x + 2, z) - h, land.at(x, z + 2) - h) / 2; if (h < .09 || slope > .12 || cover(x, z, h, slope)[0] < .45 || noise(i, 21) > .42 || land.riverAt(x, z) < 2.4 || !clearOf(villages, x, z, 2)) continue;
     // Great houses with towers belong to the second century and later; before that the country is full of small holdings.
-    const kind = noise(i, 22) < (wealthy ? .2 : .05) ? 2 : noise(i, 22) < .55 ? 0 : 1; spots[kind].push([x, Math.min(h, land.at(x - .6, z), land.at(x + .6, z), land.at(x, z + .9)) - .02, z, Math.floor(noise(i, 23) * 4) * Math.PI / 2 + (noise(i, 24) - .5) * .3, .85 + .35 * noise(i, 25)]);
+    const kind = noise(i, 22) < (wealthy ? .2 : .05) ? 2 : noise(i, 22) < .55 ? 0 : 1; spots[kind].push([x, Math.min(ground(x, z), ground(x - .6, z), ground(x + .6, z), ground(x, z + .9)) - .02, z, Math.floor(noise(i, 23) * 4) * Math.PI / 2 + (noise(i, 24) - .5) * .3, .85 + .35 * noise(i, 25)]);
   }
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tints = look.tints ?? {}, tint = new THREE.Color(...(tints.plaster ?? [1, 1, 1])), group = new THREE.Group(), d = new THREE.Object3D();
   spots.forEach((list, kind) => { if (!list.length) return; const mesh = new THREE.InstancedMesh(farmShape(kind), material, list.length); list.forEach(([x, y, z, turn, size], i) => { d.position.set(x, y, z); d.rotation.set(0, turn, 0); d.scale.setScalar(size); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix); mesh.setColorAt(i, tint.clone().multiplyScalar(.9 + .2 * noise(i, 31 + kind))); }); mesh.name = 'country/farms'; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); group.add(mesh); });
@@ -205,16 +230,16 @@ function farms(world, land, look, cover, many) {
 }
 
 /** The towns of the neighbours, a cluster of roofs inside a wall wherever one lies within sight. */
-function townships(land, look, places) {
-  const list = []; places.forEach(({ x, z, size = 1 }, t) => { for (let i = 0; i < 16 * size; i++) { const a = i * 2.4, r = .75 * Math.sqrt(i) * (1 + .2 * noise(i, t)), u = x + Math.cos(a) * r, v = z + Math.sin(a) * r, h = land.at(u, v); if (h > .06) list.push([u, h - .05, v, noise(i, t + 40) * 1.5, .7 + .6 * noise(i, t + 41)]); } }); if (!list.length) return null;
+function townships(land, ground, places) {
+  const list = []; places.forEach(({ x, z, size = 1 }, t) => { for (let i = 0; i < 16 * size; i++) { const a = i * 2.4, r = .75 * Math.sqrt(i) * (1 + .2 * noise(i, t)), u = x + Math.cos(a) * r, v = z + Math.sin(a) * r, h = land.at(u, v); if (h > .06) list.push([u, ground(u, v) - .05, v, noise(i, t + 40) * 1.5, .7 + .6 * noise(i, t + 41)]); } }); if (!list.length) return null;
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), mesh = new THREE.InstancedMesh(farmShape(1), material, list.length), d = new THREE.Object3D(); list.forEach(([x, y, z, turn, size], i) => { d.position.set(x, y, z); d.rotation.set(0, turn, 0); d.scale.set(size, size * 1.5, size); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix); });
   mesh.name = 'country/towns'; mesh.computeBoundingSphere(); return mesh;
 }
 
-/** Everything beyond the map. `materials` are those of the art: `land`, `sea`, `paintedTrees`. */
-export function buildCountry(world, land, look, materials, { rich = true, towns = [] } = {}) {
-  const group = new THREE.Group(); group.name = 'country'; const cover = coverOf(world, land, look), roads = outerRoads(world, land), holdings = farms(world, land, look, cover, rich ? 90 : 45);
-  const parts = [terrain(world, land, cover, materials.land, rich), materials.sea && waters(world, land, materials.sea, rich), materials.sea && streams(land, materials.sea), roadMesh(roads, land, look.earth), materials.paintedTrees && woods(world, land, look, cover, materials.paintedTrees, rich ? 9000 : 3200, roads), townships(land, look, towns), holdings].filter(Boolean);
+/** Everything beyond the map. `materials` are those of the art: `land`, `sea`, `paintedTrees`; `villages` the seats of the border peoples, which wood and farms leave clear. */
+export function buildCountry(world, land, look, materials, { rich = true, towns = [], roads = outerRoads(world, land), villages = [], ground = drawnGround(world.map, land, rich) } = {}) {
+  const group = new THREE.Group(); group.name = 'country'; const cover = coverOf(world, land, look), holdings = farms(world, land, ground, look, cover, rich ? 90 : 45, villages);
+  const parts = [terrain(world, land, cover, materials.land, rich), materials.sea && waters(world, land, materials.sea, rich), materials.sea && streams(land, materials.sea), roadMesh(roads, ground, look.earth), materials.paintedTrees && woods(world, land, ground, look, cover, materials.paintedTrees, rich ? 9000 : 3200, roads, villages), townships(land, ground, towns), holdings].filter(Boolean);
   group.add(...parts);
   return { group, roads, farms: holdings.userData.places, dispose() { const own = new Set(); group.traverse(o => { o.geometry?.dispose(); o.isInstancedMesh && o.dispose(); if (o.name === 'country/roads' || o.name === 'country/farms' || o.name === 'country/towns') own.add(o.material); }); for (const m of own) m.dispose(); } };
 }
