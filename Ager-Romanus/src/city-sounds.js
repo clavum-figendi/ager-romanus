@@ -21,12 +21,14 @@ export const MUSIC=Object.freeze(Object.keys(SOUNDS));
 const civic=['alarm-recorded','assembly-recorded','rain-recorded'];
 const field=Object.fromEntries(Object.keys(FIELD_RECORDINGS).map(key=>[key,()=>FIELD_RECORDINGS[key]]));
 const imported=Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus!=='music').map(([key,v])=>[key,()=>v.url]));
-const crowd=()=>CITY_MEDIA['assembly-recorded'];
+const stageClips = ['spectators', 'cheer', 'wheels', 'hoof', 'wreck', 'counter', 'shield'];
 export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));
 export const CLIPS=Object.freeze({
  'street-cart':()=>STREET_MEDIA.cart,'street-doves':()=>STREET_MEDIA.doves,'street-clay':()=>STREET_MEDIA.ceramic,
  ...field,...imported,...SITUATION_CLIPS,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
- 'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded']
+ ...Object.fromEntries(stageClips.map(key=>['foley-'+key,()=>CITY_MEDIA['foley-'+key]])),
+ 'vote-crier':()=>CITY_MEDIA['foley-vote'], market:SITUATION_CLIPS['ar-detail-market'],
+ courtyard:()=>CITY_MEDIA['foley-court'], alarm:()=>CITY_MEDIA['alarm-recorded']
 });
 /** What is heard when something happens: [clip, level, seconds before it may sound again]. */
 export const CUES=Object.freeze({

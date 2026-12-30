@@ -17,6 +17,7 @@
 
 ## Music and sound
 
+- **Ballots, courtyard, spectators, cheers, racing wheels, hoofbeats, breaking wood, game pieces and shields.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original effects generated with OpenAI Sound, edited and mixed for the game.
 - **Passing cart, courtyard doves and handling pottery.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original AI-generated sound effects made with OpenAI Sound.
 - **“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building.** [Wildfire Games, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). © 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate.
 - **“Honor Bound”, “Mediterranean Waves”, “Elysian Fields”, “Water’s Edge”, “Sunrise”, “Cisalpine Gaul”, “The Pillars of Hercules”, “Harsh Lands, Rugged People”, “Forging a City-State”, “An Old Warhorse Goes to Pasture”, “From Every Corner”, “Harvest Moon”, “Expedition” and “Northern Frontier”.** [Wildfire Games, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). © 2009 Wildfire Games. Re-encoded at a lower bitrate.

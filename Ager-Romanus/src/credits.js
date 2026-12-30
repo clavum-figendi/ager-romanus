@@ -25,6 +25,7 @@ export const CREDITS = Object.freeze([
     item('Cabin, for controls and figures', 'The Cabin Project Authors', OFL, 'Latin subset, unmodified.', 'https://github.com/impallari/Cabin'),
   ]],
   ['Music and sound', [
+    item('Ballots, courtyard, spectators, cheers, racing wheels, hoofbeats, breaking wood, game pieces and shields', OWN, MIT, 'Original effects generated with OpenAI Sound, edited and mixed for the game.'),
     item('Passing cart, courtyard doves and handling pottery', OWN, MIT, 'Original AI-generated sound effects made with OpenAI Sound.'),
     item('“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building', 'Wildfire Games, from 0 A.D.', BY_SA, '© 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate.', WILDFIRE),
     item('“Honor Bound”, “Mediterranean Waves”, “Elysian Fields”, “Water’s Edge”, “Sunrise”, “Cisalpine Gaul”, “The Pillars of Hercules”, “Harsh Lands, Rugged People”, “Forging a City-State”, “An Old Warhorse Goes to Pasture”, “From Every Corner”, “Harvest Moon”, “Expedition” and “Northern Frontier”', 'Wildfire Games, from 0 A.D.', BY_SA, '© 2009 Wildfire Games. Re-encoded at a lower bitrate.', WILDFIRE),
