@@ -10,7 +10,7 @@ import { latitudeOf } from './scene-scale.js';
 import { skyAt, phaseOfHourAngle, opening, AFTERNOON } from './roman-day.js';
 import { moonOf } from './moon.js';
 import { starField, skyMatrix, siderealTime, campaignYear, galacticPole } from './night-sky.js';
-import { skyOf, clamp } from './scene-model.js';
+import { skyOf, clamp, isNarrow } from './scene-model.js';
 import { airShader, wetShader, setWeather, cloudSheet } from './scene-weather.js';
 import { footingTexture } from './street-detail.js';
 import { hourTint } from './hour-tint.js';
@@ -203,6 +203,7 @@ void main(){
    float footing=smoothstep(.9,.985,n.y)*(1.-smoothstep(.02,.05,p.y-ground));
    float green=smoothstep(1.02,1.16,c.g/max(c.r,.001)),stony=smoothstep(.62,.8,c.b/max(c.r,.001))*(1.-green);
    vec2 q=p.xz;
+#ifndef NARROW
    if(footing>0.){
     vec2 sunward=normalize(sunDir.xz+1e-4)*.0022;
     vec4 underfoot=texture2D(footingMap,q*1.2);
@@ -213,7 +214,9 @@ void main(){
     // Tufts go from straw to deep green; stones differ from one another.
     c=mix(c,c*mix(vec3(1.24,1.06,.62),vec3(.72,1.02,.66),valueNoise(q*7.)),green*footing*near*.7);
     c=mix(c,c*(.84+.34*underfoot.a),stony*footing*near);
-   }else{
+   }else
+#endif
+   {
     vec2 w=abs(n.y)>.6?q:vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y);
     float grain=valueNoise(w*62.)*.5+valueNoise(w*vec2(150.,190.))*.32+valueNoise(w*21.)*.35-.58;
     c*=1.+grain*.24*near;
@@ -442,7 +445,8 @@ export function createAir(renderer) {
     cloudCover: number(.4), time: number(), ground: number(), forged: number(), blocks: number(), rim: { value: new THREE.Vector4() }, veil: { value: new THREE.Vector4() }, wind: { value: new THREE.Vector2() }, drift: { value: new THREE.Vector2() }, wet: number(), snow: number(), crosswind: number()
   };
   const vertexShader = 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}';
-  const pass = defines => new THREE.ShaderMaterial({ uniforms, defines: deep ? { ...defines, DEEP: 1 } : defines, depthTest: false, depthWrite: false, vertexShader, fragmentShader: compositeShader });
+  // The nine pictures of the last pass are one too many for a narrow browser: there the ground before a walker's feet has a plain grain.
+  const pass = defines => new THREE.ShaderMaterial({ uniforms, defines: { ...defines, ...(deep && { DEEP: 1 }), ...(isNarrow(renderer.capabilities) && { NARROW: 1 }) }, depthTest: false, depthWrite: false, vertexShader, fragmentShader: compositeShader });
   const material = pass({}), measuring = pass({ MEASURE: 1 }), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material); quad.frustumCulled = false;
   const laying = new THREE.ShaderMaterial({ uniforms: { keptImage: { value: null }, keptDepth: { value: null }, toHere: matrix(), toBetter: matrix(), rough: { value: false }, pixel: { value: new THREE.Vector2() }, grain: { value: new THREE.Vector2() } }, vertexShader: layVertex, fragmentShader: layFragment, side: THREE.DoubleSide }), sheet = new THREE.Mesh(quad.geometry, laying), nets = new Map(); sheet.frustumCulled = false;
 
