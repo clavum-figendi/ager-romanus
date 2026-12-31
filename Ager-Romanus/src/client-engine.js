@@ -4,7 +4,7 @@ import {moduleOf} from './engine.js';
 import bytes from './wasm/client.js';
 let compiled,previous;
 export function newClient(){
- compiled??=moduleOf(bytes);
+ compiled??=moduleOf(bytes,'client');
  const x=new WebAssembly.Instance(compiled).exports;
  previous=new WeakRef(x);
  return x;

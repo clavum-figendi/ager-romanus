@@ -10,7 +10,7 @@ const timeline={
  },
  copy_event(from,to){queue[to]=queue[from];}
 };
-export const economy=engineOf(bytes,{timeline});
+export const economy=engineOf(bytes,'economy',{timeline});
 const words=new Float64Array(economy.memory.buffer);
 function sift(heap,insert){
  const outer=queue,n=heap.length-1,last=heap[n];

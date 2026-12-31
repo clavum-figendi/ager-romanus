@@ -1,7 +1,7 @@
 import {engineOf} from './engine.js';
 import bytes from './wasm/labor.js';
 let engine, field;
-const core=()=>engine??=engineOf(bytes);
+const core=()=>engine??=engineOf(bytes,'labor');
 function scratch(x){
  if(field?.buffer!==x.memory.buffer)field=new Float64Array(x.memory.buffer,x.field(),10);
  return field;

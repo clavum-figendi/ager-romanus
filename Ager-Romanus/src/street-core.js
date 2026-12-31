@@ -3,4 +3,4 @@ import { engineOf } from './engine.js';
 import bytes from './wasm/street.js';
 
 let engine;
-export const streetCore = () => engine ??= engineOf(bytes);
+export const streetCore = () => engine ??= engineOf(bytes, 'street');

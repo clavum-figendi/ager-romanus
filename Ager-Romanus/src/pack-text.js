@@ -4,7 +4,7 @@ import bytes from './wasm/checkpoint.js';
 const MARK = '\u0001lzw\u0001', CHUNK = 8192;
 let codec;
 function convert(text, encode) {
-  const x = codec ??= engineOf(bytes);
+  const x = codec ??= engineOf(bytes, 'checkpoint');
   const input = new Uint16Array(x.memory.buffer, x.begin_pack(encode), CHUNK);
   const output = new Uint16Array(x.memory.buffer, x.output(), CHUNK + 32768);
   const decoder = new TextDecoder('utf-16le', {ignoreBOM:true});

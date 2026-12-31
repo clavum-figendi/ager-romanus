@@ -7,7 +7,7 @@ let raster;
 // back to the original JS rasterizer; no per-pixel messages or asset requests.
 function prepare(input,planes){
  if(raster===undefined){
-  raster=engineOf(bytes,{env:{sin:Math.sin,cos:Math.cos}});
+  raster=engineOf(bytes,'relief',{env:{sin:Math.sin,cos:Math.cos}});
  }
  const base=raster.__heap_base.value,mem=raster.memory;
  const extra=base+input.byteLength*planes-mem.buffer.byteLength;
