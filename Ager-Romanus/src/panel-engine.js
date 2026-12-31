@@ -9,7 +9,7 @@ export const renderTrade=values=>render(2,values);
 export const renderPrices=values=>render(3,values);
 export const renderWater=values=>render(4,values);
 function render(mode,values){
- module??=moduleOf(bytes);
+ module??=moduleOf(bytes,'panel');
  let x=last?.deref();
  if(!x){x=new WebAssembly.Instance(module).exports;last=new WeakRef(x);}
  const fields=values.map(v=>typeof v==='boolean'?String(+v):String(v));

@@ -32,6 +32,8 @@ export class StreetNews {
     this.pins = new Map();
     /** The room of the marks that stay where they are, which the names of the country leave them. */
     this.boxes = [];
+    /** What is going on, looked up a few times a second and not for every picture: all parcels are gone through for it. */
+    this.scenes = []; this.due = 0;
   }
 
   reset(w) {
@@ -41,7 +43,7 @@ export class StreetNews {
     this.anchors = new Map();
     this.flashes = new Map();
     this.trips = [];
-    this.delivery = null;
+    this.delivery = null; this.due = 0;
     this.last = null;
     this.button.hidden = true;
     this.button.textContent = '';
@@ -125,15 +127,16 @@ export class StreetNews {
   // Pin a single label to the lead figure of each party. Reuse nodes while the camera moves. Beside what is `taken` a mark
   // steps to the right or the left; only a fire or a loss is shown whatever stands there.
   draw(w, renderer, defs, time, placing, stopped, reduced, taken = []) {
-    const seen = new Set(), occupied = [], boxes = [], narrow = matchMedia(PHONE).matches;
+    // The renderer knows its size. The window, asked after a pin has moved, would have the whole page laid out anew.
+    const seen = new Set(), occupied = [], boxes = [], narrow = matchMedia(PHONE).matches, { width, height } = renderer;
     // Beside the rail of buttons and at the edge a label has no room for its words: its mark alone stands there.
     const rail = narrow ? 22 : 92, words = 120;
     const pin = (key, spot, text, icon, action, tone = '') => {
       const urgent = tone === 'lost' || tone === 'danger', aside = !spot || urgent ? 0 : ASIDE.find(dx => { const box = footed(spot.x + dx, spot.y - 12, 34, 36); return !taken.some(b => overlaps(b, box)); });
       const p = spot && aside !== undefined ? { x: spot.x + aside, y: spot.y } : null;
-      if (!p || !Number.isFinite(p.x + p.y) || p.x < rail || p.x > innerWidth - 22 || p.y < 105 || p.y > innerHeight - 45) return;
+      if (!p || !Number.isFinite(p.x + p.y) || p.x < rail || p.x > width - 22 || p.y < 105 || p.y > height - 45) return;
       if (seen.has(key) || occupied.length >= 14) return;
-      const compact = tone === 'lost' || tone === 'scene' || narrow || p.x < rail + words || p.x > innerWidth - words || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40) || taken.some(b => overlaps(b, footed(p.x, p.y - 12, 2 * words, 36)));
+      const compact = tone === 'lost' || tone === 'scene' || narrow || p.x < rail + words || p.x > width - words || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40) || taken.some(b => overlaps(b, footed(p.x, p.y - 12, 2 * words, 36)));
       if (tone !== 'lost' && occupied.some(q => Math.abs(q.x - p.x) < 31 && Math.abs(q.y - p.y) < 31)) return;
       occupied.push(p); seen.add(key); if (tone !== 'in-transit') boxes.push(footed(p.x, p.y - 12, 36, 38));
       let node = this.pins.get(key);
@@ -176,7 +179,8 @@ export class StreetNews {
     }
     if (!placing) {
       // What is going on, by its mark alone: the words are in the tip, and a petition's leads to where it is answered.
-      for (const h of happenings(w, defs).filter(h => h.weight > 1 && h.scene !== 'meeting').slice(0, 6)) pin('scene' + (h.petition ?? h.scene), renderer.screenForPoint(h.x, h.z), h.title, h.petition ? 'council' : MARK[h.scene] ?? 'people', h.petition ? petitionData(w, h.petition) : { tile: h.tile }, 'scene');
+      if (time >= this.due) { this.scenes = happenings(w, defs).filter(h => h.weight > 1 && h.scene !== 'meeting').slice(0, 6).map(h => [h, h.petition ? 'council' : MARK[h.scene] ?? 'people', h.petition ? petitionData(w, h.petition) : { tile: h.tile }]); this.due = time + 250; }
+      for (const [h, icon, action] of this.scenes) pin('scene' + (h.petition ?? h.scene), renderer.screenForPoint(h.x, h.z), h.title, icon, action, 'scene');
       for (const a of renderer.activity?.trafficActors ?? []) {
         if (!a.matrix || a.visible === false) continue;
         const v = a.matrix.elements, trip = a.trav;

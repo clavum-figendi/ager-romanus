@@ -10,7 +10,7 @@ function parcel(id) {
     | (t.building?8:0) | (kind==='housing'?16:0) | (kind==='wall'?32:0)
     | (t.owner==='public'?64:0) | (t.estateId!==undefined?128:0);
 }
-const core=()=>engine??=engineOf(bytes,{map:{parcel}});
+const core=()=>engine??=engineOf(bytes,'routing',{map:{parcel}});
 export const ROADS=0, PAVE=1, PATROL=2, BEAT=3, CARRY=4;
 export function search(map,mode,starts,targets=[],limit=0){
   const x=core(), n=starts.length+targets.length;

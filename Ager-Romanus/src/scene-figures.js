@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import {sunDirection} from './hour-tint.js';
 
 // One coloured instance stream per form. Fabric uses the lathe coordinates
 // for a woven border, so the trim follows every pleat and length of dress.
 export function figureMaterial(){
  return new THREE.ShaderMaterial({
-  uniforms:{sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()}},
+  uniforms:{sunDirection},
   vertexShader:`uniform vec3 sunDirection;
    varying vec3 pigment;
    varying vec2 fabric;

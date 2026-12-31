@@ -1,5 +1,6 @@
 import { localSurvey } from './survey-economy.js';
 import {economy} from './economy-engine.js';
+import {openingDay} from './towns.js';
 // The seasonal weights are comparative game assumptions, not modern station
 // records. The farming year begins in March. Wind names describe the source.
 const place=(region,wet,heat,wind,land)=>({region,wet,heat,wind,land});
@@ -36,9 +37,10 @@ export const windNames=['N','NE','E','SE','S','SW','W','NW'];
 const skyNames=['fair','dry','rain','storm'];
 const seasons=p=>p.wet[0]|p.wet[1]<<8|p.wet[2]<<16|p.wet[3]<<24;
 const outlook=w=>w.weather==='dry'?1:w.weather==='rain'?2:w.weather==='storm'?3:0;
+/** The weather of a day. A campaign never opens in the rain, for whoever arrives should see the town: its first day has the sky of the next dry one. */
 export function localDay(w,day=w.day){
- const p=profile(w);
- const value=economy.local_day(w.seed,day,seasons(p),p.heat,p.wind,outlook(w));
+ const p=profile(w),on=day=>economy.local_day(w.seed,day,seasons(p),p.heat,p.wind,outlook(w));
+ let value=on(day);if(day===openingDay(w))for(let later=day;(value&3)>1;)value=on(++later);
  const sky=skyNames[value&3],frost=!!(value&4),rain=value>>>16;
  return {sky,snow:!!rain&&frost,frost,wind:(value>>3)&7,breeze:(value>>6)&3,loss:(value>>8)&255,rain};
 }

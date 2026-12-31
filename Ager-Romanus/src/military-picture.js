@@ -6,7 +6,7 @@ import {cityEncounter,encounterFrame} from './encounter.js';
 import { visualFor } from './scene-model.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 import { HOME, defenceOf, raiderOf, responseStrength, targetOf, threatName } from './settlement-world.js';
-import { fightOf } from './battle.js';
+import { planOf } from './battle.js';
 
 const OUTCOMES = Object.freeze({ 'Raiders driven off': 'repelled', 'The band is caught in the fields': 'repelled', 'An estate is plundered': 'plundered', 'War bands burn the farms': 'plundered', 'Brigands raid the farms': 'plundered', 'Foragers strip the countryside': 'plundered', 'Pirates strike': 'plundered', 'Enemy ships strike the coast': 'plundered' });
 const BY_SEA = new Set(['Pirates strike', 'Enemy ships strike the coast']);
@@ -77,7 +77,7 @@ export function militaryPicture(world, definitions, last = null) {
   if (world.battles) {
     // Where every man is worked out for the fight itself (scene-battle.js draws them): the band stands where it will set out from.
     const l = world.battles.last, visible = threat && threat.arrives - day <= 4;
-    if (visible && threat.prepared !== 'tribute') { const [x, y] = fightOf(world, threat).foe.from, at = { x: x / 100, z: y / 100 }; band = { id: threat.id, kind: threat.kind, culture: cultureOf(world, threat), name: threatName(threat), target: threat.target, place: targetOf(world, threat), sally: threat.sally, sea: threat.from === 'sea', dir: { x: 0, z: 1 }, from: at, to: at, meet: at, phase: 'camp', progress: 1, days: threat.arrives - day, strength: threat.strength, prepared: threat.prepared, count: threat.strength, defenders: 0, fallen: { foe: 0, town: 0 }, sortie: null, muster: true }; }
+    if (visible && threat.prepared !== 'tribute') { const [x, y] = planOf(world, threat).foe.from, at = { x: x / 100, z: y / 100 }; band = { id: threat.id, kind: threat.kind, culture: cultureOf(world, threat), name: threatName(threat), target: threat.target, place: targetOf(world, threat), sally: threat.sally, sea: threat.from === 'sea', dir: { x: 0, z: 1 }, from: at, to: at, meet: at, phase: 'camp', progress: 1, days: threat.arrives - day, strength: threat.strength, prepared: threat.prepared, count: threat.strength, defenders: 0, fallen: { foe: 0, town: 0 }, sortie: null, muster: true }; }
     if (l && day - l.day < AFTERMATH_DAYS - 2 && l.burnt.length) aftermath = { event: l.day, title: '', outcome: 'burnt', sea: true, dir: { x: 0, z: 1 }, from: forum, to: forum, meet: forum, days: 1, culture: 'brigand', burning: l.burnt.filter(t => !world.fires?.some(f => f.tile === t)) };
   } else if (threat) {
     const left = Math.max(0, threat.arrives - day), phase = left > CAMP_DAYS ? 'camp' : left > FIGHT_DAYS ? 'march' : threat.prepared === 'tribute' ? 'parley' : 'fight';

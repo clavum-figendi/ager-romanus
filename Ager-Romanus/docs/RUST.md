@@ -4,10 +4,13 @@ Whatever counts, searches, fights or builds shapes many times over is Rust, comp
 
 ```sh
 npm run build:rust              # every engine into src/wasm, or name some: npm run build:rust -- civic street
+npm run build:rust -- --plain   # the same engines without SIMD, together in src/wasm/plain.js
 npm run test:rust               # native tests
 ```
 
 Building needs `rustup target add wasm32-unknown-unknown`. The compiled engines are checked in, so playing and building the game need no Rust.
+
+Firefox on 32-bit phones runs WebAssembly without SIMD, and refuses an engine that uses it. The hosted page and its workers fetch `plain.js` there, and only there, before the game’s script. Build both sets whenever an engine changes: `tests/plain-engines.test.js` lets three towns run through a hundred days with either and compares them.
 
 ## What each engine does
 

@@ -5,7 +5,7 @@ import bytes from './wasm/civic.js';
 let compiled, shared;
 export function civicCore() {
   if (shared && !shared.civic.busy) return shared;
-  compiled ??= moduleOf(bytes);
+  compiled ??= moduleOf(bytes, 'civic');
   const {imports,bind} = civicHost();
   const civic = bind(new WebAssembly.Instance(compiled, imports).exports);
   const core = {civic};

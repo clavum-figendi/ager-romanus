@@ -2,7 +2,7 @@
 // authority synchronously, including during a replay on a different server.
 import {moduleOf} from './engine.js';
 import bytes from './wasm/region.js';
-const module=moduleOf(bytes);
+const module=moduleOf(bytes,'region');
 let active;
 const region={};
 for(const {name} of WebAssembly.Module.imports(module))region[name]=(...args)=>active[name](...args);

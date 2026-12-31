@@ -64,6 +64,11 @@ test('under the hand a quick chip draws at every refresh, and a slow one leaves 
   assert.equal(quick.rest(true, true), 0); assert.equal(slow.rest(true, true), 8); assert.equal(slow.rest(true), 50); assert.equal(slow.rest(false), 50);
 });
 
+test('a phone browser that builds programs one by one starts lean, and may earn everything', () => {
+  const pace = new Pace({ gpu: 'Adreno (TM) 640', serial: true }); assert.equal(pace.level, 3); for (let i = 0; i < 4; i++) towns(pace, 6, 4); assert.equal(pace.level, 0);
+  assert.equal(new Pace({ gpu: 'Adreno (TM) 640', serial: true, quality: 'ultra' }).level, 0);
+});
+
 test('drawing without a chip starts lean, may earn finer pictures, and never keeps the next press waiting', () => {
   const pace = new Pace({ software: true }); assert.equal(pace.level, 3); assert.equal(pace.at.kept, true); assert.equal(pace.at.movers, 0); assert.ok(pixelDensity(1366, 768, 1, pace.at.density) <= 1);
   towns(pace, 6, 20); assert.equal(pace.level, 1); assert.ok(pace.at.movers > 0);
