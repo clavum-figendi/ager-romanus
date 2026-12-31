@@ -58,6 +58,7 @@ Snow has one rule for the ground of the map and for the land beyond it (`snowed`
 * No sheet as large as the window over the map: tints and weather belong to the last pass.
 * What follows the map has a layer of its own and is placed with `translate`, on `renderer.onPicture`.
 * Never read or copy a WebGL canvas in a loop: the browser waits for the chip.
+* What the loop does at every turn must not search the page or ask for its measure. `innerWidth` and `getBoundingClientRect`, asked after something has moved, have the whole page laid out at once: the renderer knows its size. Whatever moves with the town moves with its pictures (`renderer.frames`, `onPicture`), 20 to 30 times a second, and no oftener: Firefox paints the page anew for each step.
 * Give every render target its storage at once, and bound the exponents in the haze: an overflow blanks the far view on some chips.
 * `smoothstep` with its edges the wrong way round is undefined, and a texture of 32-bit floats cannot be smoothed on most phones: it then reads as nought (`tests/shaders.test.js`).
 

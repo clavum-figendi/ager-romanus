@@ -11,6 +11,7 @@
 **Firefox and browsers made from it**
 
 * On a phone Firefox begins with the simple town. It has to prepare the parts of the picture one after the other, and the rich town has many. “Full” under Detail brings it back. In every browser the rich town now has fewer such parts.
+* In every browser the page itself has a quarter to a third less to do while time runs or a finger moves the map. Among other things the sun on the dial had the whole page painted anew sixty times a second.
 * On 32-bit phones the game could not start in Firefox at all. Now it does.
 * With protection against fingerprinting the houses were missing and portraits were a field of stripes. The houses are there, and initials stand in for the portraits.
 * If the browser never starts the script that works in the background, the page does that work itself after a while. “Begin” used to do nothing then.
