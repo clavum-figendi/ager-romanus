@@ -1,13 +1,13 @@
 import {feastNow} from './feasts.js';
 import {weatherAt} from './scene-weather.js';
 import {layerClasses,foodShare} from './landscape-engine.js';
-import {hourTint} from './hour-tint.js';
+import {byDay,hourTint,sunDirection} from './hour-tint.js';
 import {patrol} from './street-business.js';
 import {signals,network} from './signals.js';
 import {pixelDensity,solarDirection,latitudeOf,ADULT_HEIGHT} from './scene-scale.js';
 import {skyAt,romanHour,hourNote,DAY_SECONDS} from './roman-day.js';
 import {createLamps,lampSites} from './scene-lamps.js';
-import {createAir} from './scene-air.js';
+import {createAir,falling} from './scene-air.js';
 import {Rig,FOV,FARTHEST,distanceFor,naturalPitch} from './camera-rig.js';
 import {loadLandform,shapeLand} from './landform.js';
 import {buildCountry,drawnGround,namedWays,outerRoads} from './country-land.js';
@@ -27,7 +27,7 @@ import {civicFrame} from './city-framing.js';
 import {Renderer as CanvasRenderer} from './renderer.js';
 import {nearTown} from './travellers.js';
 import {feriaOn} from './house.js';
-import {clamp,renderBudget,sceneSignature,terrainHeights,placementHint,visualFor,snowDepth,skyOf} from './scene-model.js';
+import {clamp,isNarrow,renderBudget,sceneSignature,terrainHeights,placementHint,visualFor,snowDepth,skyOf} from './scene-model.js';
 import {localCulture,localGround,lookFor} from './place-look.js';
 import {createMaterials,createGeometries,farGeometries,paintGrain} from './scene-materials.js';
 import {buildLandscape,landscapeSteps} from './scene-architecture.js';
@@ -39,6 +39,7 @@ import {happenings,happeningsKey} from './happenings.js';
 import {cityPicture} from './military-picture.js';
 import {createArtResources} from './scene-art.js';
 import {loadModels,modelsReady} from './art-models.js';
+import {candid} from './candid.js';
 
 /** Sets `camera` where a view of the rig ({x,z,span,yaw,pitch,sx,sy}) has it, over the land whose height is `level(x,z)`; `target` receives the point looked at. */
 function aim(camera,r,width,height,level,target=new THREE.Vector3()){
@@ -58,7 +59,7 @@ const previewKey=(type,size,definitions)=>`${type}/${visualFor(type,definitions)
 /** A finished miniature only. Looking up a card must never create a context or wait for the GPU. */
 export const cachedBuildingPreview=(type,size,definitions)=>previewState?.cache.get(previewKey(type,size,definitions))??null;
 export function createBuildingPreview(type,size=144,definitions=null){
- if(!modelsReady())return null;
+ if(!modelsReady()||!candid())return null;
  const visual=visualFor(type,definitions);size=Math.round(clamp(Number(size)||144,48,512));
  if(!previewState){
   const canvas=document.createElement('canvas');let renderer;
@@ -75,7 +76,7 @@ export function createBuildingPreview(type,size=144,definitions=null){
  const previewDefinitions=definitions?.[type]?.footprint===2?{...definitions,[type]:{...definitions[type],footprint:1}}:definitions;
  const heights=terrainHeights(map);heights.fill(-.02);const landscape=buildLandscape(world,previewDefinitions,heights,p.geometries,p.materialSet.materials,'high',p.art);
  p.scene.add(landscape.group);if(p.canvas.width!==size||p.canvas.height!==size)p.renderer.setSize(size,size,false);
- let url;try{p.renderer.render(p.scene,p.camera);url=p.canvas.toDataURL('image/png');}finally{p.scene.remove(landscape.group);landscape.dispose();}
+ let url;try{byDay(()=>p.renderer.render(p.scene,p.camera));url=p.canvas.toDataURL('image/png');}finally{p.scene.remove(landscape.group);landscape.dispose();}
  p.cache.set(key,url);if(p.cache.size>128)p.cache.delete(p.cache.keys().next().value);return url;
 }
 export async function createBuildingPreviewAsync(type,size=144,definitions=null){await loadModels();createBuildingPreview(type,size,definitions);const p=previewState;if(!p)return null;await Promise.all([p.art.ready,surfacesDrawn()]);if(previewState!==p)return null;p.drawn=true;return createBuildingPreview(type,size,definitions);}
@@ -111,6 +112,23 @@ function openContext(canvas){
 const SEASON_LIGHT=[{sun:'#ffe4b0',power:1,lift:1.25,sky:'#dfe9f0',ground:'#6b6a40'},{sun:'#fff0c6',power:1.07,lift:1.6,sky:'#e7edee',ground:'#7a6c3e'},{sun:'#ffd79c',power:.95,lift:1.02,sky:'#dde4ea',ground:'#70603c'},{sun:'#f1e3cf',power:.84,lift:.8,sky:'#d6dfe8',ground:'#5f6048'}];
 /** The sky of the day's weather: what is left of the sun, how much the cloud gives back, and the haze at the edge of the map. */
 const WEATHER_LIGHT={fair:{sun:1,fill:1,cloud:null,mist:'#cfd5c4'},dry:{sun:1.06,fill:.95,cloud:null,mist:'#d8d3b8'},rain:{sun:.46,fill:1.34,cloud:'#cbd3d8',mist:'#b7bfbf'},storm:{sun:.34,fill:1.38,cloud:'#b6bfc6',mist:'#a2aaad'}};
+/** Strength of sun and sky over a scene that is lit, and over one where most is painted. */
+const DAYLIGHT={sun:3.9,sky:1.55},PAINTED={sun:3.4,sky:2.3};
+/** The light of a season under a day's weather, at an hour of the living day, from `toward`. */
+function lightOf(strength,season,weather,hour,toward){
+ const s=SEASON_LIGHT[season],air=WEATHER_LIGHT[weather],light={sun:new THREE.Color(air.cloud??s.sun),power:strength.sun*s.power*air.sun,toward,sky:new THREE.Color(air.cloud??s.sky),fill:strength.sky*air.fill*(air.cloud?1:2-s.power)};
+ if(hour){light.sun.multiply(new THREE.Color(...hour.sunColor));light.power*=hour.sunPower;light.sky.multiply(new THREE.Color(...hour.fillColor));light.fill*=hour.fill;}
+ return light;
+}
+/** How bright a light is, and how bright that of a fine spring afternoon on open ground. */
+const brightness=([r,g,b])=>.2126*r+.7152*g+.0722*b,SPRING=3.2;
+/** What paint shows of a sun that stands `toward`: it knows only its height, and falls little with it. */
+const onPaint=toward=>falling({toward},true)[0];
+/** The light for what is lit among painted things: that of a fine afternoon whatever the hour, and falling with the sun as little as paint does. */
+function besidePaint(season,toward,afternoon){
+ const [now,fine]=[toward,afternoon].map(at=>{const light=lightOf(PAINTED,season,'fair',null,at);return{...light,part:onPaint(at)/brightness(falling(light))};}),even=now.part/fine.part;
+ return{...now,power:now.power*even,fill:now.fill*even};
+}
 /** Ground tints by climate (see BIOMES in renderer.js for the painted plan). */
 const GROUND_TINTS={grass:{dry:'#dccf98',normal:'#d0d5a1',wet:'#bcd39a'},rock:{dry:'#dccba2',normal:'#d4c7a6',wet:'#c8c4a6'},earth:{dry:'#e2c99a',normal:'#ddc8a1',wet:'#cfbf9c'}};
 export class Renderer{
@@ -118,7 +136,7 @@ export class Renderer{
   const context=options.graphics==='canvas'?null:openContext(canvas);
   if(!context)return fallback(canvas,options,'WebGL 2 unavailable or Canvas requested');
   this.canvas=canvas;this.onContext=options.onContext||(()=>{});this.onSelect=options.onSelect||(()=>{});this.onUnit=options.onUnit||(()=>{});this.unit=null;this.onHover=options.onHover||(()=>{});this.mode='webgl';this.quality=options.quality==='low'?'low':'high';
-  this.drift=new THREE.Vector2();this.world=null;this.definitions=null;this.overlay='none';this.customOverlay=null;this.tool=null;this.selected=null;this.hovered=null;this.reducedMotion=false;this.livingLight=false;this.walk=null;this.walker=null;this.striding=false;this.lookSense=-1;this.placementTest=null;this.indoor=null;this.interior=null;this.hourOverride=null;this.lightStart=.16;this.hourLight=null;this.lamps=null;this.visible=true;this.paused=false;this.speed=1;this.animationTime=0;this.destroyed=false;this.contextLost=false;this.dirty=true;this.listeners=[];this.rebuilds=0;this.retired=[];this.stale=false;this.restUntil=0;this.frames=0;this.renderSamples=[];
+  this.drift=new THREE.Vector2();this.world=null;this.definitions=null;this.overlay='none';this.customOverlay=null;this.tool=null;this.selected=null;this.hovered=null;this.reducedMotion=false;this.livingLight=false;this.brightness=1;this.walk=null;this.walker=null;this.striding=false;this.lookSense=-1;this.placementTest=null;this.indoor=null;this.interior=null;this.hourOverride=null;this.lightStart=.16;this.hourLight=null;this.lamps=null;this.visible=true;this.paused=false;this.speed=1;this.animationTime=0;this.destroyed=false;this.contextLost=false;this.dirty=true;this.listeners=[];this.rebuilds=0;this.retired=[];this.stale=false;this.restUntil=0;this.frames=0;this.renderSamples=[];
   this.width=1;this.height=1;this.rig=new Rig();this.target=new THREE.Vector3();this.fingers=new Map();
   try{this.webgl=new THREE.WebGLRenderer({canvas,context});}catch(error){
    // Never request 2D on a canvas which may already own a WebGL context.
@@ -128,13 +146,14 @@ export class Renderer{
   this.webgl.debug.checkShaderErrors=typeof AGER_RELEASE==='undefined';
   const gl=this.webgl.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');this.gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'';this.software=/swiftshader|llvmpipe|software/i.test(this.gpu)||unaided;
   // Software rasterizers need a real pixel/shader budget, not more queued frames.
-  this.budget=renderBudget(options.quality,this.software);
-  this.pace=new Pace({gpu:this.gpu,quality:options.quality,software:this.software,level:options.level?.gpu===chipName(this.gpu)?options.level.at:null,onChange:at=>{this.tune();this.resize();this.dirty=true;options.onLevel?.({gpu:chipName(this.gpu),at});}});this.resolution=options.quality==='ultra'?'ultra':null;this.webgl.outputColorSpace=THREE.SRGBColorSpace;this.webgl.toneMapping=THREE.ACESFilmicToneMapping;this.webgl.toneMappingExposure=this.budget==='economy'?1.08:1.02;
+  const {software}=this,serial=!gl.getExtension('KHR_parallel_shader_compile')&&!!globalThis.matchMedia?.('(pointer:coarse)').matches;
+  this.budget=renderBudget(options.quality,{software,serial,narrow:isNarrow(this.webgl.capabilities)});
+  this.pace=new Pace({gpu:this.gpu,quality:options.quality,software,serial,level:options.level?.gpu===chipName(this.gpu)?options.level.at:null,onChange:at=>{this.tune();this.resize();this.dirty=true;options.onLevel?.({gpu:chipName(this.gpu),at});}});this.resolution=options.quality==='ultra'?'ultra':null;this.webgl.outputColorSpace=THREE.SRGBColorSpace;this.webgl.toneMapping=THREE.ACESFilmicToneMapping;this.webgl.toneMappingExposure=this.budget==='economy'?1.08:1.02;
   this.lighting=createAir(this.webgl);this.change=2;this.lively=false;this.tune();
   this.scene=new THREE.Scene();
   this.camera=new THREE.PerspectiveCamera(FOV,1,.1,3600);
   // Late-morning Mediterranean light: warm key, cool sky fill, olive-earth bounce.
-  this.lightBase={hemi:this.budget==='economy'?2.3:1.55,sun:this.budget==='economy'?3.4:3.9};this.hemi=new THREE.HemisphereLight('#dfe9f0','#6b6440',this.lightBase.hemi);this.scene.add(this.hemi);this.sun=new THREE.DirectionalLight('#ffe0a8',this.lightBase.sun);this.scene.add(this.sun,this.sun.target);this.hemi.layers.enableAll();this.sun.layers.enableAll();
+  this.hemi=new THREE.HemisphereLight('#dfe9f0','#6b6440',DAYLIGHT.sky);this.scene.add(this.hemi);this.sun=new THREE.DirectionalLight('#ffe0a8',DAYLIGHT.sun);this.scene.add(this.sun,this.sun.target);this.hemi.layers.enableAll();this.sun.layers.enableAll();
   this.overlayMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:.38,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
   this.selectionMaterial=new THREE.LineBasicMaterial({color:'#fff0ac',depthTest:false,transparent:true,opacity:1});
   const points=[[-.48,0,-.48],[.48,0,-.48],[.48,0,.48],[-.48,0,.48],[-.48,0,-.48]].map(p=>new THREE.Vector3(...p));
@@ -144,7 +163,8 @@ export class Renderer{
   this.unitRing=new THREE.Mesh(new THREE.RingGeometry(.3,.36,40),this.feedbackMaterial.clone());this.unitRing.material.opacity=.9;this.unitRing.rotation.x=-Math.PI/2;this.unitRing.visible=false;this.unitRing.renderOrder=24;this.scene.add(this.unitRing);
   this.oldTouchAction=canvas.style.touchAction;canvas.style.touchAction='none';canvas.style.cursor='grab';
   const listen=(target,type,fn,opts)=>{target.addEventListener(type,fn,opts);this.listeners.push([target,type,fn,opts]);};
-  const local=e=>{const rect=canvas.getBoundingClientRect();return{x:e.clientX-rect.left,y:e.clientY-rect.top};};
+  // Under a finger the canvas stays where it is: it is not asked for its place at every step, for which the page would be laid out anew.
+  let rect;const local=e=>{if(!this.pointer||!rect)rect=canvas.getBoundingClientRect();return{x:e.clientX-rect.left,y:e.clientY-rect.top};};
   listen(canvas,'pointerdown',e=>{if(e.button!==0&&e.button!==2)return;const p=local(e);this.rig.halt();
    if(e.pointerType==='touch'){this.fingers.set(e.pointerId,p);if(this.fingers.size===2){this.pinch=this.grip();if(this.pointer)this.pointer.dragged=true;canvas.setPointerCapture?.(e.pointerId);return;}}
    this.pointer={id:e.pointerId,start:p,last:p,dragged:false,orbit:e.button===2||(e.shiftKey&&!this.walk),speed:[0,0],at:performance.now()};canvas.setPointerCapture?.(e.pointerId);});
@@ -194,14 +214,15 @@ export class Renderer{
    // Stepping back over a threshold returns the walker to the street.
    if(this.indoor?.left){this.leaveInterior();this.onIndoor?.(null);}
    if(this.stale&&(this.paused||t>=this.restUntil))this.setWorld(this.world);
-   if(this.lightPhase()!==null)this.applyLight();
+   // The hour is reckoned for the pictures that are drawn; where none is due, it may ask for one.
+   const live=this.lightPhase()!==null;if(live&&!this._dirty)this.applyLight();
    if(this.feedbackUntil){const f=(t-this.feedbackStart)/900;if(f>=1){this.feedbackMesh.visible=false;this.feedbackUntil=false;}else{this.feedbackMesh.scale.setScalar(1+f*.9);this.feedbackMaterial.opacity=(1-f)*.65;}this.touch();}
    // Keep the map cadence when idle and indoors. Never submit two frames together.
    const free=this.gpuReady();// asked at every turn, or the wait below would be counted as the chip's own time
    const delay=this.pace.rest(active||afoot,gliding||moving&&!this.indoor||this.pointer?.dragged||this.fingers.size>1);
    if(free&&this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>delay)&&!this.compiling){
     if(moving!==!!this.streetBusy&&this.software&&this.resolution!=='ultra'&&this.quality!=='low'){this.streetBusy=moving;this.resize();}
-    this.life?.update(this.animationTime,this.world,this.hourLight?.night);
+    if(live)this.applyLight();this.life?.update(this.animationTime,this.world,this.hourLight?.night);
     this.meet();this.battlefield?.update(dt*(this.battlefield.live?1:active?1:0),this.walk?this.walk.camera.position:this.target,this.walk?0:this.span);this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t,true);}
    if(active||afoot||gliding||this.streetBusy||this.feedbackUntil||this.dirty)this.scheduleFrame();
   };
@@ -259,7 +280,8 @@ export class Renderer{
   this.pendingSize=this.canvas.width!==w||this.canvas.height!==h?{w,h}:null;
   if(!this.frames)this.sizeBuffer();
   this.walk?.resize();this.updateCamera();}
- sizeBuffer(){if(!this.pendingSize)return;const {w,h}=this.pendingSize;this.pendingSize=null;this.webgl.setSize(w,h,false);}
+ // Firefox asks the chip how large the canvas is before it next paints the page, and waits behind all that was sent until then: it is made to ask at once.
+ sizeBuffer(){if(!this.pendingSize)return;const {w,h}=this.pendingSize;this.pendingSize=null;this.webgl.setSize(w,h,false);void this.webgl.getContext().drawingBufferWidth;}
  get span(){return this.rig.span;}set span(v){this.rig.span=v;}
  get yaw(){return this.rig.yaw;}set yaw(v){this.rig.yaw=v;}
  get pitch(){return this.rig.pitch;}set pitch(v){this.rig.pitch=v;}
@@ -512,28 +534,31 @@ export class Renderer{
   }
   this.rebuildActivity(town);
  }
- /** Sun and sky follow the season and the day's weather: a high white summer sun, a low pale winter one, grey light under rain. */
+ /**
+  * Sun and sky follow the season and the day's weather: a high white summer sun, a low pale winter one, grey light under rain.
+  * By the living day the sun crosses the sky for this latitude and date, reddens at the horizon and gives way to the moon.
+  * What is painted knows nothing of all this, and is told by its share of a fine afternoon's light: paving and leaves one by
+  * one; and in the economy budget, where most is painted, the finished picture as a whole, which is drawn as on that afternoon
+  * (`even` takes out what paint shows of the sun's height).
+  */
  applyLight(){
   const map=this.world?.map;if(!map)return;const season=Math.floor((((Number(this.world.day)||0)%360)+360)%360/90),weather=this.air?.sky??skyOf(this.world),phase=this.lightPhase(),key=`${season}/${weather}/${map.width}/${map.height}/${Math.floor((this.world.day??0)/5)}${phase===null?'':'/'+Math.round(phase*2400)+'/'+(this.world.day??0)}`;
-  if(key===this.lightKey)return;this.lightKey=key;const s=SEASON_LIGHT[season],sky=WEATHER_LIGHT[weather],size=Math.max(map.width,map.height);
-  this.sun.color.set(sky.cloud??s.sun);this.sun.intensity=this.lightBase.sun*s.power*sky.sun;this.hemi.color.set(sky.cloud??s.sky);this.hemi.groundColor.set(s.ground);this.hemi.intensity=this.lightBase.hemi*sky.fill*(sky.cloud?1:2-s.power);
-  // The living day: the sun crosses the sky for this latitude and date, reddens at the horizon and gives way to the moon.
-  const hour=phase===null?null:skyAt(latitudeOf(this.world),this.world.day,phase,moonOf(this.world));
-  if(hour){
-   this.sun.color.multiply(new THREE.Color(...hour.sunColor));this.sun.intensity*=hour.sunPower;this.hemi.color.multiply(new THREE.Color(...hour.fillColor));
-   // Beside painted houses the lit country beyond the walls would sink into the dark: there it keeps what it loses with the sun.
-   this.hemi.intensity*=this.budget==='economy'?1+1.9*hour.night:hour.fill;
-   this.hourLight={grade:hour.grade,night:hour.night,lamps:hour.lamps,cloudiness:({fair:.5,dry:.24}[weather]??0)*hour.clouds};
-  }else this.hourLight=null;
-  // The painted surfaces of the economy budget are lit by the grade alone, as its houses are.
-  if(hour&&this.budget!=='economy')hourTint.value.setRGB(...hour.fillColor).multiplyScalar(hour.fill*(1-.52*hour.night));else hourTint.value.setRGB(1,1,1);
-  const direction=new THREE.Vector3(...(hour?hour.direction:solarDirection(this.world)));
-  this.sun.position.copy(this.sun.target.position).addScaledVector(direction,size);
-  for(const set of [this.materials,this.art.materials])for(const material of Object.values(set)){
-   material.uniforms?.sunDirection?.value.copy(direction);
-  }
+  if(key===this.lightKey)return;this.lightKey=key;
+  const painted=this.budget==='economy',afternoon=new THREE.Vector3(...solarDirection(this.world)),hour=phase===null?null:skyAt(latitudeOf(this.world),this.world.day,phase,moonOf(this.world)),toward=hour?new THREE.Vector3(...hour.direction):afternoon;
+  const now=lightOf(DAYLIGHT,season,weather,hour,toward),falls=falling(now),fine=falling(lightOf(DAYLIGHT,season,'fair',null,afternoon)),even=painted?onPaint(afternoon)/onPaint(toward):1,share=falls.map((v,i)=>v/fine[i]*even),tone=hour?.grade??[1,1,1];
+  const {sun,power,sky,fill}=painted?besidePaint(season,toward,afternoon):now;
+  this.sun.color.copy(sun);this.sun.intensity=power;this.hemi.color.copy(sky);this.hemi.groundColor.set(SEASON_LIGHT[season].ground);this.hemi.intensity=fill;hourTint.value.setRGB(...(painted?[1,1,1]:share));
+  this.hourLight={grade:tone,share:painted?share:[1,1,1],strength:brightness(falls.map((v,i)=>v*tone[i]))/SPRING,beam:Math.min(1,now.power/3.2),night:hour?.night??0,lamps:hour?.lamps??0,cloudiness:hour?({fair:.5,dry:.24}[weather]??0)*hour.clouds:0};
+  this.aimSun(toward.clone().multiplyScalar(Math.max(map.width,map.height)));
   this.touch(1);
  }
+ /** Has the sun shine from `toward`, seen from the middle of the map. */
+ aimSun(toward){this.sun.position.addVectors(this.sun.target.position,toward);sunDirection.value.copy(toward).normalize();}
+ /** The light of the scene as it stands: colour and strength of sun and sky, and where the sun is. */
+ lightNow(){const {sun,hemi}=this;return{sun:sun.color.clone(),power:sun.intensity,toward:new THREE.Vector3().subVectors(sun.position,sun.target.position),sky:hemi.color.clone(),soil:hemi.groundColor.clone(),fill:hemi.intensity,tint:hourTint.value.clone()};}
+ setLight({sun,power,toward,sky,soil,fill,tint}){this.sun.color.copy(sun);this.sun.intensity=power;this.hemi.color.copy(sky);this.hemi.groundColor.copy(soil);this.hemi.intensity=fill;hourTint.value.copy(tint);this.aimSun(toward);}
+ /** Does `work` under the light of an earlier moment: a town drawn share by share has one light, however the hour moves on meanwhile. */
+ underLight(light,work){const now=this.lightNow();this.setLight(light);try{return work();}finally{this.setLight(now);}}
  screenFor(x,y,z){const v=new THREE.Vector3(x,y,z).project(this.eye);if(v.z>1)return{x:-1e6,y:-1e6,z:2};return{x:(v.x+1)/2*this.width,y:(1-v.y)/2*this.height,z:v.z};}
  /** Selects a moving figure (boat, cart, herd, townsperson); null clears it. Reports its facts. */
  trackGrain(){
@@ -616,6 +641,8 @@ export class Renderer{
  setSelected(id){this.selected=id??null;this.updateMarkers();}
  setReducedMotion(value){this.reducedMotion=!!value;this.lastFrame=null;this.lightKey=null;this.applyLight();this.dirty=true;}
  /** The living day turns the light through the Roman hours; off (or with reduced motion) the town keeps its classic afternoon. */
+ /** How much lighter than by nature the player wants the map. */
+ setBrightness(value=1){this.brightness=value;this.dirty=true;}
  setLivingLight(value){this.livingLight=!!value;this.lightKey=null;this.applyLight();this.dirty=true;}
  /** Holds the light at a phase of the day (0 sunrise, 0.8 sunset, then night), for photographs; null lets it turn again. */
  setHour(phase,gently=false){this.hourOverride=Number.isFinite(phase)?((phase%1)+1)%1:null;if(!gently)this.lightKey=null;this.applyLight();if(!gently)this.dirty=true;}

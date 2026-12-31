@@ -29,7 +29,7 @@ export function journeyTo(w, to) {
   if (kind === 'port') { const days = passage(w, to, 'sea'); return days === null ? null : { days, coins: 50 + days * 4 }; }
   return w.neighbors[to].name !== 'Roma' && w.peers.towns[to].mood === 'well' && w.routes.some(r => r.from === to && r.open && r.closedUntil <= w.day) ? { days: ridingDays(w, to), coins: 20 + ridingDays(w, to) * 4 } : null;
 }
-export const placesToGo = w => [ROME, ...w.neighbors.keys(), ...EMPORIA.keys().map(i => i + 4)].filter(to => !(to < 4 && w.neighbors[to].name === 'Roma') && !(to >= 4 && to !== ROME && isNeighbour(w, EMPORIA[to - 4].name))).map(to => ({ to, name: homeOf(w, to), kind: kindOf(to), way: journeyTo(w, to) }));
+export const placesToGo = w => [ROME, ...w.neighbors.keys(), ...EMPORIA.map((_, i) => i + 4)].filter(to => !(to < 4 && w.neighbors[to].name === 'Roma') && !(to >= 4 && to !== ROME && isNeighbour(w, EMPORIA[to - 4].name))).map(to => ({ to, name: homeOf(w, to), kind: kindOf(to), way: journeyTo(w, to) }));
 export const away = w => !!w.peers?.visit;
 /** He stands in the place today. */
 export const arrived = w => { const v = w.peers?.visit; return !!v && v.home === null && w.day >= v.arrive ? v : null; };

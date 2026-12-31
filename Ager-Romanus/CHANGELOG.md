@@ -1,5 +1,25 @@
 # Ager Romanus · Changelog
 
+## 6.7.1 · A steady light
+
+**The map on phones**
+
+* **By day the map is light.** All but the strongest graphics chips draw the town once and keep the picture for a while, up to half a minute, and the days went by over it. One that was kept from the night was shown by day, dark; one kept from the day was lightened for the night. A kept picture now has the light of the hour it is seen in.
+* **Dawn, rain and night can be read,** and so can the country from high up, by day as well. In the simple picture the land had been paler by night than by day, with black trees in it. Water, leaves and figures no longer shine in the dusk.
+* **Brightness of the map** is new in the settings, for a dim screen or one in the sun.
+
+**Firefox and browsers made from it**
+
+* On a phone Firefox begins with the simple town. It has to prepare the parts of the picture one after the other, and the rich town has many. “Full” under Detail brings it back. In every browser the rich town now has fewer such parts.
+* On 32-bit phones the game could not start in Firefox at all. Now it does.
+* With protection against fingerprinting the houses were missing and portraits were a field of stripes. The houses are there, and initials stand in for the portraits.
+* If the browser never starts the script that works in the background, the page does that work itself after a while. “Begin” used to do nothing then.
+* Versions from 121 on work again.
+
+**The first day**
+
+* No campaign opens in the rain any more. Its first day is dry in every town; from the second on the weather is what it was.
+
 ## 6.7.0 · The border peoples come to market
 
 **Their villages are back on the map**

@@ -26,16 +26,16 @@ const LAST = LEVELS.length - 1;
 const SLOW = 42, HEAVY = 1200, EASY = 14, HAND = 15, SLICE = 9, SHORTEST = 2500, LONGEST = 30000, MOST = 32, PATIENCE = 160, AT_ONCE = 4;
 const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1];
 
-/** Where to begin with a chip not yet measured: cards made for it at the finest, everything built into a processor or a phone in the middle, drawing without a chip one step below. */
-export const firstLevel = (gpu, quality, software) => quality === 'ultra' ? 0 : quality === 'low' || software ? 3 : /nvidia|geforce|quadro|rtx|radeon (pro|rx)|apple m\d|\barc\b/i.test(gpu) ? 0 : 2;
+/** Where to begin with a chip not yet measured: cards made for it at the finest, everything built into a processor or a phone in the middle, and one step below drawing without a chip or through a phone's browser that is slow with it (`lean`). */
+export const firstLevel = (gpu, quality, lean) => quality === 'ultra' ? 0 : quality === 'low' || lean ? 3 : /nvidia|geforce|quadro|rtx|radeon (pro|rx)|apple m\d|\barc\b/i.test(gpu) ? 0 : 2;
 /** The name under which a chip's level is remembered. Some browsers (Brave) make one up anew for every visit: those share a name. */
 export const chipName = gpu => /intel|nvidia|geforce|amd|radeon|apple|mali|adreno|powervr|mesa|angle|direct3d|llvmpipe|swiftshader|software/i.test(gpu) ? gpu : 'a chip that does not give its name';
 
 export class Pace {
   /** `level` is what was found out about this chip before; `onChange` hears of every change. */
-  constructor({ gpu = '', quality = 'auto', software = false, level = null, onChange = () => {} } = {}) {
+  constructor({ gpu = '', quality = 'auto', software = false, serial = false, level = null, onChange = () => {} } = {}) {
     this.finest = quality === 'ultra' ? 0 : quality === 'low' ? 3 : software ? 1 : 0; this.sparest = quality === 'ultra' ? 0 : LAST;
-    this.level = Math.min(this.sparest, Math.max(this.finest, Number.isInteger(level) ? level : firstLevel(gpu, quality, software)));
+    this.level = Math.min(this.sparest, Math.max(this.finest, Number.isInteger(level) ? level : firstLevel(gpu, quality, software || serial)));
     this.onChange = onChange; this.reset();
   }
   get at() { return LEVELS[this.level]; }

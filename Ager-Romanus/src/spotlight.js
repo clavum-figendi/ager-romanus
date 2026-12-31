@@ -24,6 +24,9 @@ function beside(r, lit) {
   if (r[from] < lit[from]) b[to] = lit[from]; else b[from] = lit[to]; return size(b);
 }
 
+/** Whether a layer is raised above all others; a browser that cannot raise it lets it lie where it is in the page. */
+const isUp = el => el.isConnected && !!el.showPopover && el.matches(':popover-open'), lower = el => { if (isUp(el)) el.hidePopover(); };
+
 export class Spotlight {
   /**
    * `dark()`: whether something has come up for which the layer goes out until it is gone; `ground()`: the box on the screen of the
@@ -31,7 +34,7 @@ export class Spotlight {
    */
   constructor({ dark = () => false, ground = () => null, paint = () => {}, press = () => {} } = {}) {
     Object.assign(this, { dark, ground, paint, course: null, tap: null, last: 0, at: '', said: '', calm: false, led: '' });
-    this.root = Object.assign(document.createElement('div'), { className: 'spot', popover: 'manual' });
+    this.root = Object.assign(document.createElement('div'), { className: 'spot', popover: 'manual', hidden: true });
     this.root.innerHTML = `<i class="spot-veil"></i><b class="spot-ring" aria-hidden="true"></b><span class="spot-hand">${HAND_ART}</span><section class="spot-card" aria-live="polite"></section>`;
     [this.veil, this.ring, this.hand, this.card] = this.root.children; document.body.append(this.root);
     // A stray press shows once more where the light is; whoever presses beside it again, or scrolls, wants to look round.
@@ -45,14 +48,14 @@ export class Spotlight {
    * 'short' (where to press) or 'goal' (only what is wanted); `count` is “3 of 8”; `taps` are the possible presses, the nearest first.
    */
   show(course) { this.course = course; if (!course) this.hide(); else if (course.level === 'goal') this.goal(course); }
-  hide() { if (this.root.matches(':popover-open')) this.root.hidePopover(); this.at = this.said = ''; this.tap = null; }
+  hide() { lower(this.root); this.root.hidden = true; this.at = this.said = ''; this.tap = null; }
   /** Raises the layer into the topmost dialog, or onto the page. */
   raise() {
     const host = [...document.querySelectorAll('dialog[open]')].findLast(d => d.matches(':modal')) ?? document.body;
-    if (this.root.parentNode !== host || !this.root.isConnected) { if (this.root.isConnected && this.root.matches(':popover-open')) this.root.hidePopover(); host.append(this.root); this.at = ''; }
+    if (this.root.parentNode !== host || !this.root.isConnected) { lower(this.root); host.append(this.root); this.at = ''; }
     // A dialog or a tooltip that has come up since lies above it: it is raised again.
-    const over = document.querySelector('.stage'); if (over !== this.over && this.root.matches(':popover-open')) this.root.hidePopover(); this.over = over;
-    if (!this.root.matches(':popover-open')) this.root.showPopover?.();
+    const over = document.querySelector('.stage'); if (over !== this.over) lower(this.root); this.over = over; this.root.hidden = false;
+    if (!isUp(this.root)) this.root.showPopover?.();
   }
   /** The first of the presses that is on the page: { tap, el, box }; one that has no place of its own answers for the page it names. */
   find(taps) {

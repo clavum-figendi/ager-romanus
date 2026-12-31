@@ -160,7 +160,7 @@ export function paintSurfaces(renderer, target) {
 // Each piece is mapped in its own measure: the surface runs over it in metres however its shape was stretched, stays with
 // it when it moves, and turns with the slope of a roof or the length of a beam. The edges of blocks are worn round.
 const vertexHead = `
-attribute vec3 boxy;uniform float forgeBedrock;varying vec3 fgPlace,fgFace;flat varying vec3 fgHalf,fgOffset;flat varying mat3 fgFrame;flat varying float fgTurn,fgLayer;
+attribute vec3 boxy;uniform float forgeLayer,forgeUnit;varying vec3 fgPlace,fgFace;flat varying vec3 fgHalf,fgOffset;flat varying mat3 fgFrame;flat varying float fgTurn,fgLayer;
 `;
 const vertexBody = `
 #ifdef USE_INSTANCING
@@ -175,10 +175,10 @@ const vertexBody = `
  // Things that stand by themselves are cut from different parts of the stuff.
  fgOffset=fract(modelMatrix[3].xyz*vec3(.37,.61,.43)+fgOffset);
 #endif
- fgLayer=FORGE_LAYER;
+ fgLayer=forgeLayer;
  #ifdef FORGE_BLOCKS
   // A step, a base or a drum is one dressed stone, not a wall in small.
-  vec3 fgBlock=2.*fgHalf*FORGE_UNIT;if(boxy.x<=0.||fgBlock.y<.075||max(fgBlock.x,fgBlock.z)<.09)fgLayer=3.;
+  vec3 fgBlock=2.*fgHalf*forgeUnit;if(boxy.x<=0.||fgBlock.y<.075||max(fgBlock.x,fgBlock.z)<.09)fgLayer=3.;
  #endif
  #ifdef FORGE_GRAIN
   fgTurn=0.;
@@ -187,7 +187,7 @@ const vertexBody = `
  #endif
 `;
 const fragmentHead = `
-precision highp sampler2DArray;uniform sampler2DArray forge;uniform float forgeScale,forgeRelief;
+precision highp sampler2DArray;uniform sampler2DArray forge;uniform float forgeScale,forgeRelief,forgeUnit;
 varying vec3 fgPlace,fgFace;flat varying vec3 fgHalf,fgOffset;flat varying mat3 fgFrame;flat varying float fgTurn,fgLayer;vec3 fgNormal;
 `;
 const fragmentBody = `
@@ -211,7 +211,7 @@ const fragmentBody = `
  diffuseColor.rgb*=skin.rgb*skin.rgb*mix(.62,1.12,smoothstep(.1,.75,skin.a));
 #endif
  if(fgHalf.x>0.){
-  float r=min(.0042*(1./FORGE_UNIT),.22*min(min(fgHalf.x,fgHalf.y),fgHalf.z));vec3 d=(fgHalf-abs(fgPlace))/r+.7*(skin.a-.5);d+=9.*step(.5,a);
+  float r=min(.0042/forgeUnit,.22*min(min(fgHalf.x,fgHalf.y),fgHalf.z));vec3 d=(fgHalf-abs(fgPlace))/r+.7*(skin.a-.5);d+=9.*step(.5,a);
   vec3 bend=clamp(1.-d,0.,1.)*sign(fgPlace);n+=bend*.8;float edge=max(max(abs(bend.x),abs(bend.y)),abs(bend.z));diffuseColor.rgb*=1.+.2*edge*(1.-smoothstep(.0,r*1.4,length(fwidth(fgPlace))));
  }
  fgNormal=normalize(fgFrame*n);
@@ -219,19 +219,20 @@ const fragmentBody = `
 `;
 const BEDROCK = SURFACES.karst;
 /** The rock of the place, shared by its boulders and by the ground: limestone, tuff, slaty rock or river gravel. */
-const bedrock = { forgeBedrock: { value: BEDROCK.layer }, forgeScale: { value: 10 / BEDROCK.metres }, forgeRelief: { value: BEDROCK.depth * 1024 / BEDROCK.metres } };
+const bedrock = { forgeLayer: { value: BEDROCK.layer }, forgeScale: { value: 10 / BEDROCK.metres }, forgeRelief: { value: BEDROCK.depth * 1024 / BEDROCK.metres } };
 export function setBedrock(name) {
   const { layer, metres, depth } = SURFACES[name], { groundScale, groundDepth, groundLayer } = forgeGround.uniforms;
-  bedrock.forgeBedrock.value = groundLayer.value[3] = layer; bedrock.forgeScale.value = groundScale.value[3] = 10 / metres; bedrock.forgeRelief.value = groundDepth.value[3] = depth * 1024 / metres;
+  bedrock.forgeLayer.value = groundLayer.value[3] = layer; bedrock.forgeScale.value = groundScale.value[3] = 10 / metres; bedrock.forgeRelief.value = groundDepth.value[3] = depth * 1024 / metres;
 }
 /** Gives a standard material the forged surface `name`. `relief` deepens it; grain follows the timber. */
 export function wearSurface(material, name, forge, { relief = 1, unit = 10, onShader = null, painted = false } = {}) {
   const { layer, metres, depth } = SURFACES[name], rock = name === 'karst';
   if (!painted) material.map = null;
   material.bumpMap = null;
-  material.defines = { ...material.defines, FORGE_LAYER: rock ? 'forgeBedrock' : layer.toFixed(1), FORGE_UNIT: (unit / 10).toFixed(4), ...(painted ? { FORGE_PAINTED: '' } : {}), ...(name === 'wood' || name === 'bark' ? { FORGE_GRAIN: '' } : name === 'stone' ? { FORGE_BLOCKS: '' } : {}) };
+  // What only differs in measure is told by numbers: every surface with a program of its own would have to be built when a town opens.
+  material.defines = { ...material.defines, ...(painted ? { FORGE_PAINTED: '' } : {}), ...(name === 'wood' || name === 'bark' ? { FORGE_GRAIN: '' } : name === 'stone' ? { FORGE_BLOCKS: '' } : {}) };
   // A step of 1/1024 of the square, turned into the tangent of the slope.
-  const uniforms = rock ? { forge, ...bedrock } : { forge, forgeScale: { value: unit / metres }, forgeRelief: { value: relief * depth * 1024 / metres } };
+  const uniforms = { forge, forgeUnit: { value: unit / 10 }, ...(rock ? bedrock : { forgeLayer: { value: layer }, forgeScale: { value: unit / metres }, forgeRelief: { value: relief * depth * 1024 / metres } }) };
   material.onBeforeCompile = (shader, renderer) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = vertexHead + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n${vertexBody}`);

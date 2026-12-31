@@ -46,7 +46,9 @@ The town, its country and the street are one scene, in parcels, seen through one
 
 The sun follows latitude and date. With **The Roman day** on, dawn, noon and dusk follow the parts of your day. The moon has the phase of the season and year (`moon.js`); about 180 stars are carried back to the year of the campaign by precession (`night-sky.js`). Faint stars, clouds and the moon’s markings are generated; the moon is drawn four times its true size, so that its phase can be read.
 
-From above, a night is lifted (`nightGround` in `scene-air.js`), the more the higher the eye stands: the whole country is a map, to be read at any hour, so its night is blue and hardly darker than its day. In the street it stays dark.
+**A picture is always shown under the light of its hour.** On a slow chip half a minute may pass before the town is drawn anew, and a day may last five seconds. The kept town therefore remembers the light that it was drawn under (`lightFor` in `scene-air.js`, `underLight` in `scene-renderer.js`), and `relit` gives it the present one. What is painted and not lit has to be told its share of the light: paving, leaves and water by `hourTint`, and in the economy budget, where most is painted, the finished picture as a whole by `share`. A new painted material needs `underHour`, or it shines at night.
+
+An eye grows used to a weak light (`opening` in `roman-day.js`): dawn, rain and night are shown brighter than they are, and so is the country from high up, which is a map to be read at any hour. Never lighten one hour or one surface by itself. `tests/steady-light.test.js` holds the whole day for both budgets, and `tests/steady-light.browser.mjs` a town that is seldom drawn.
 
 Snow has one rule for the ground of the map and for the land beyond it (`snowed` in `scene-art.js`, `snowLine` in `scene-model.js`): the height of the real mountain, the latitude and the day. Give them two, and the map lies as a green square in a white country.
 
@@ -64,6 +66,12 @@ Snow has one rule for the ground of the map and for the land beyond it (`snowed`
 A phone takes the graphics chip from a page that lies behind another. What came from the program three.js uploads again by itself, but whatever was painted on the chip is lost: surfaces, shade maps, kept pictures. Each of these has a `restore()`, which the renderer calls on `webglcontextrestored`. If you paint something once and keep it, give it one. After six seconds without a chip the page offers to load itself again (`tests/lost-chip.browser.mjs`).
 
 The kept picture is drawn smoothed, and its depth is that of one sample of each dot, not of the middle. `centred` in `scene-air.js` shifts the picture by that fraction, so that the water, which is drawn anew over it, meets the shore where the land has it.
+
+## What browsers lack
+
+* Firefox builds the programs of a picture one after the other. On a phone it begins with the economy budget (`renderBudget`) and a lean level; whoever chooses “Full” under Detail gets everything. In any browser each program costs a phone a good part of a second, so what differs only in measure belongs in a uniform and not in a `define`: the forged surfaces share theirs (`wearSurface`).
+* With `resistFingerprinting` it allows eight varyings and eight textures where WebGL 2 promises fifteen and sixteen, too few for the rich surfaces, and hands out stripes instead of what a page reads from its own canvas. Ask `candid()` before you show such a picture.
+* On 32-bit phones its WebAssembly has no vectors. The engines are built a second time without them (`npm run build:rust -- --plain`), and the hosted page and its workers fetch those only there. Build both whenever an engine changes.
 
 ## Measuring
 

@@ -1,5 +1,5 @@
 // MIT renderer code. Independently implemented shaders; art data CC BY-SA 3.0.
-import {underHour} from './hour-tint.js';
+import {sunDirection,underHour} from './hour-tint.js';
 import * as THREE from 'three';
 import {models,numbers,textures as encodedTextures} from './art-models.js';
 import {sampleMap} from './portrait-mesh.js';
@@ -124,7 +124,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
   const aoKey=name.replace('roman_','rome_'),ao=load(aoKey);ao.channel=1;aoTextures[aoKey]=ao;
   // The same weathering curve as the procedural buildings: `name~stage` shells for stages 0, 2, 3 and 4.
   for(const stage of [1,0,2,3,4]){const key=stage===1?name:`${name}~${stage}`,tint=weathered('#ffffff',stage,true);
-   materials[key]=quality==='economy'?new THREE.ShaderMaterial({uniforms:{...houseTints,sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},atlasMap:{value:atlas},aoMap:{value:ao},tint:{value:new THREE.Color(tint)}},vertexShader:vertex,fragmentShader:fragment,transparent:false})
+   materials[key]=quality==='economy'?new THREE.ShaderMaterial({uniforms:{...houseTints,sunDirection,atlasMap:{value:atlas},aoMap:{value:ao},tint:{value:new THREE.Color(tint)}},vertexShader:vertex,fragmentShader:fragment,transparent:false})
     :new THREE.MeshStandardMaterial({map:atlas,aoMap:ao,aoMapIntensity:.9,roughness:.94,metalness:0,color:tint,transparent:false});
    // A place's building stone and roof clay: fired tile is picked out by its redness, the rest is wall.
    if(quality!=='economy'){materials[key].onBeforeCompile=shader=>{Object.assign(shader.uniforms,houseTints);shader.fragmentShader=relief+'uniform vec3 wallTint;uniform vec3 roofTint;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float tile=smoothstep(.2,.4,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.001));diffuseColor.rgb=patina(diffuseColor.rgb,vMapUv)*mix(wallTint,roofTint,tile);}');};materials[key].customProgramCacheKey=()=>'ager-house';}}
@@ -133,7 +133,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const regionalGrass=ground?load(ground,THREE.SRGBColorSpace,true):grass;
  // Ground map (city-art townGroundMap): red = building shade, green = trampled earth; redrawn per landscape.
  const shadeCanvas=typeof document!=='undefined'?document.createElement('canvas'):null,groundShade=new THREE.Texture(shadeCanvas);if(shadeCanvas){shadeCanvas.width=shadeCanvas.height=1;}groundShade.flipY=false;maps.groundShade=groundShade;
- const groundUniforms={chance:{value:chanceMap()},roadMap:{value:gravel},paved:{value:0},sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)},heightOf:{value:new THREE.Vector4(48,48,28,0)},snowline:{value:9000}};let latitude=42;
+ const groundUniforms={chance:{value:chanceMap()},roadMap:{value:gravel},paved:{value:0},sunDirection,townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)},heightOf:{value:new THREE.Vector4(48,48,28,0)},snowline:{value:9000}};let latitude=42;
  // Terrain transitions use semantic neighbour boundaries, never random parcel
  // colours. The source bitmap is sampled in world space across tile edges.
  const terrainVertex=vertex.replace('attribute vec2 uv1;','attribute vec2 uv1;attribute vec4 edges;varying vec4 edgeMask;varying float slope;').replace('atlasUV=uv;','slope=1.-normal.y;edgeMask=edges;atlasUV=uv;');

@@ -1,4 +1,4 @@
-import {hourTint} from './hour-tint.js';
+import {sunDirection,underHour} from './hour-tint.js';
 import { faceMap, shieldMap, sampleMap } from './portrait-mesh.js';
 import { headGeometry } from './stage/face-mesh.js';
 import {figureMaterial} from './scene-figures.js';
@@ -191,7 +191,7 @@ export function createMaterials(quality,renderer=null){
   if(quality==='economy'){
    if(map)map.anisotropy=2;
    if(!maps.white){maps.white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);maps.white.needsUpdate=true;}
-   return materials[name]=new THREE.ShaderMaterial({uniforms:{sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},surfaceMap:{value:map||maps.white},tint:{value:new THREE.Color(color)},opacity:{value:extra.opacity??1},presentationTime:time,effect:{value:name==='water'?2:['leaf','leafLight','cypress','crop','reed','olive','shrub'].includes(name)?1:0}},vertexShader:economyVertex,fragmentShader:economyFragment,transparent:!!extra.transparent,...(ROUGH[name]&&{defines:{LEAFY:ROUGH[name]}})});
+   return materials[name]=new THREE.ShaderMaterial({uniforms:{sunDirection,surfaceMap:{value:map||maps.white},tint:{value:new THREE.Color(color)},opacity:{value:extra.opacity??1},presentationTime:time,effect:{value:name==='water'?2:['leaf','leafLight','cypress','crop','reed','olive','shrub'].includes(name)?1:0}},vertexShader:economyVertex,fragmentShader:economyFragment,transparent:!!extra.transparent,...(ROUGH[name]&&{defines:{LEAFY:ROUGH[name]}})});
   }
   return materials[name]=new THREE.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:kind==='roof'?.028:kind==='stone'?.022:.012,roughness:.91,metalness:0,...extra});
  };
@@ -219,16 +219,16 @@ export function createMaterials(quality,renderer=null){
 
  if(forge)for(const key of ['leaf','leafLight','olive','shrub','ivy'])materials[key].side=THREE.DoubleSide;
 
- materials.figure=figureMaterial();
+ materials.figure=underHour(figureMaterial());
  materials.figure.side=THREE.DoubleSide;
  // Awnings are single sheets of cloth, and the walker stands under them.
  for(const name of ['linen','red','sage','ochre'])materials[name].side=THREE.DoubleSide;
- materials.cloth=figureMaterial();
+ materials.cloth=underHour(figureMaterial());
  materials.cloth.defines={CLOTH:1};
  materials.cloth.uniforms.weave={value:maps.weave};
  // Hearth smoke: a haze that is thin at the rim of every billow, or the billows show as discs.
  materials.smoke=new THREE.MeshLambertMaterial({color:'#d9d2c4',transparent:true,opacity:.2,depthWrite:false,fog:false});
- materials.smoke.onBeforeCompile=s=>{s.uniforms.hourTint=hourTint;s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=pow(abs(dot(normalize(vNormal),normalize(vViewPosition))),2.6);\n#include <opaque_fragment>').replace('uniform vec3 diffuse;','uniform vec3 diffuse,hourTint;').replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=hourTint;\n#include <tonemapping_fragment>');};
+ materials.smoke.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=pow(abs(dot(normalize(vNormal),normalize(vViewPosition))),2.6);\n#include <opaque_fragment>');};
  // Smoke of burning farms, seen from miles off: dark, and thin at the edge of every billow.
  materials.plume=new THREE.MeshLambertMaterial({color:'#46474a',transparent:true,opacity:.5,depthWrite:false,fog:false});
  materials.plume.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=pow(abs(dot(normalize(vNormal),isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition))),1.7);\n#include <opaque_fragment>');};
