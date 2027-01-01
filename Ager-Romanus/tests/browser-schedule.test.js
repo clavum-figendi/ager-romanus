@@ -5,7 +5,7 @@ import {checkTimeoutMs, scheduleChecks} from '../tools/browser-schedule.mjs';
 test('a complete tour has room for multiple visits while individual checks stay bounded', () => {
   assert.equal(checkTimeoutMs('scene-performance.browser.mjs'), 600_000);
   assert.equal(checkTimeoutMs('client-flows.browser.mjs'), 900_000);
-  for (const file of ['board-games', 'pastimes', 'frontiers-integrated', 'every-town-drawn', 'every-opening', 'all-campaigns-offline']) {
+  for (const file of ['board-games', 'pastimes', 'stage', 'frontiers-integrated', 'every-town-drawn', 'every-opening', 'all-campaigns-offline']) {
     const limit = checkTimeoutMs(file + '.browser.mjs');
     assert.ok(limit >= 30 * 60_000 && limit <= 90 * 60_000, file);
   }

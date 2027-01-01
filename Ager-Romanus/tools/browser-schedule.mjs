@@ -18,6 +18,7 @@ const minutes = new Map([
   ['frontiers-integrated.browser.mjs', 40],
   ['board-games.browser.mjs', 40],
   ['pastimes.browser.mjs', 40],
+  ['stage.browser.mjs', 40],
   ['every-town-drawn.browser.mjs', 90],
 ]);
 export const checkTimeoutMs = file => (minutes.get(file) ?? 10) * 60_000;
