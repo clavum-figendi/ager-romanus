@@ -194,7 +194,7 @@ function straightened(points, closed) {
 // Approximate ridgelines, not excavated wall coordinates. Keep the town
 // road ring inside the curtain and take in the spurs overlooking it.
 function hillCircuit(map,place,points,fitted) {
-  if(!['cosa','alba-fucens'].includes(place)||points.length<3)return points;
+  if(!['cosa','alba-fucens','tarracina'].includes(place)||points.length<3)return points;
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   if(x1-x0<6||y1-y0<6)return points;
@@ -213,7 +213,7 @@ function hillCircuit(map,place,points,fitted) {
       const u=(axis?t.y:t.x)+.5,v=(axis?t.x:t.y)+.5,d=(v-edge)*side;
       if(d<.4||d>(place==='cosa'?3:4)||u<left+1||u>right-1||t.terrain==='water'||t.building||t.road)continue;
       // Leave room for the jambs where the western road crosses the slope.
-      if(alba && axis && side<0 && STEPS8.some(([dx,dy])=>map.tiles[t.id+dy*map.width+dx]?.road))continue;
+      if((alba && axis && side<0 || place==='tarracina') && STEPS8.some(([dx,dy])=>map.tiles[t.id+dy*map.width+dx]?.road))continue;
       const score=(t.elevation??0)+(t.terrain==='hill'?6:0)+d-Math.abs(u-(left+right)/2)*.2;
       if(score>best){best=score;top=[t.x+.5,t.y+.5];}
     }

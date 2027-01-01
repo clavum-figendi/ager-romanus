@@ -490,6 +490,48 @@
    "url": "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Tul.",
    "read": "opened",
    "edition": "Perseus Digital Library, English translation and text"
+  },
+  "livy-anxur": {
+   "cite": "Livy 8.21, Anxur and the settlement of Privernum",
+   "url": "https://www.thelatinlibrary.com/livy/liv.8.shtml#21",
+   "read": "opened",
+   "edition": "The Latin Library, Latin text"
+  },
+  "livy-liris": {
+   "cite": "Livy 8.22–23, the colony and the Samnite grievance",
+   "url": "https://www.thelatinlibrary.com/livy/liv.8.shtml#22",
+   "read": "opened",
+   "edition": "The Latin Library, Latin text"
+  },
+  "livy-cales": {
+   "cite": "Livy 8.14–16, Antium, the praetorship of Publilius and the three commissioners at Cales",
+   "url": "https://www.thelatinlibrary.com/livy/liv.8.shtml#16",
+   "read": "opened",
+   "edition": "The Latin Library, Latin text"
+  },
+  "livy-fregellan-watch": {
+   "cite": "Livy 9.12 and 9.28, the assault and the recovery of Fregellae",
+   "url": "https://www.thelatinlibrary.com/livy/liv.9.shtml#12",
+   "read": "opened",
+   "edition": "The Latin Library, Latin text"
+  },
+  "anxur-conticello": {
+   "cite": "B. Conticello, “Terracina”, Enciclopedia dell’Arte Antica (1966)",
+   "url": "https://www.treccani.it/enciclopedia/terracina_(Enciclopedia-dell%27-Arte-Antica)/",
+   "read": "opened",
+   "edition": "Treccani, Italian text"
+  },
+  "liris-coarelli": {
+   "cite": "F. Coarelli, “Fregellae”, Enciclopedia dell’Arte Antica (1994)",
+   "url": "https://www.treccani.it/enciclopedia/fregellae_(Enciclopedia-dell%27-Arte-Antica)/",
+   "read": "opened",
+   "edition": "Treccani, Italian text"
+  },
+  "liris-museum": {
+   "cite": "Museo Archeologico di Fregellae A. Maiuri di Ceprano, site and colony",
+   "url": "https://www.sifcultura.it/museo-archeologico-a-maiuri-di-ceprano/",
+   "read": "opened",
+   "edition": "Sistema Integrato Frusinate per la Cultura, Italian text"
   }
  },
  "constitutions": [
@@ -52900,6 +52942,1565 @@
      "evidence": {
       "label": "invented",
       "note": "The town is imagined, and so is the figure."
+     }
+    }
+   ]
+  },
+  {
+   "id": "tarracina-329",
+   "scenario": "tarracina-329",
+   "startBCE": 329,
+   "status": "roman-colony",
+   "summary": "Three hundred settlers at Anxur, two iugera apiece. They keep their Roman citizenship. The old paths to the water still run across the lots.",
+   "offices": {
+    "chief-magistrate": {
+     "title": {
+      "text": null,
+      "generic": "Magistrate",
+      "candidates": [
+       "praetor"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "assembly"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "invented",
+      "note": "A pair of annual magistrates makes local elections possible. Neither the title, the number nor the year of the first election is known here. In Livy even Antium had trouble securing magistrates.",
+      "sources": [
+       "livy-9"
+      ]
+     }
+    },
+    "founders": {
+     "title": {
+      "text": null,
+      "generic": "Commissioner from Rome",
+      "candidates": [
+       "triumvir coloniae deducendae"
+      ]
+     },
+     "seats": 3,
+     "term": {
+      "kind": "task",
+      "maxYears": 1
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "roman-senate"
+     ],
+     "requires": [],
+     "playable": false,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-cales"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Cales",
+       "status": "latin-colony",
+       "yearBCE": 334,
+       "why": "At Cales three men lead the settlers and divide the land. Their number is borrowed here. The Roman senate represents the authorities at Rome."
+      }
+     }
+    }
+   },
+   "bodies": {
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-cales"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Cales",
+       "status": "latin-colony",
+       "yearBCE": 334,
+       "why": "The senate decrees the enrolment of settlers at Cales. Here it also stands for Rome in matters beyond the colony."
+      }
+     }
+    },
+    "roman-magistrates": {
+     "name": "The magistrates at Rome",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "invented",
+      "note": "Roman officials stand for outside authority over the levy and serious cases. The precise procedures are unknown."
+     }
+    },
+    "council": {
+     "name": "The settlers’ council",
+     "kind": "council",
+     "size": 12,
+     "filledBy": "magistrates",
+     "quorum": null,
+     "evidence": {
+      "label": "invented",
+      "note": "A few leading settlers advise on common work. Their number and selection are imagined."
+     }
+    },
+    "assembly": {
+     "name": "The Roman settlers",
+     "kind": "assembly",
+     "size": null,
+     "filledBy": "citizens",
+     "quorum": null,
+     "evidence": {
+      "label": "invented",
+      "note": "For local elections the game gives a voice to enrolled colonists. It assumes no separate vote or reserved seat by ancestry.",
+      "sources": [
+       "livy-cales"
+      ]
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The game assigns the common store to those directing the work."
+     }
+    },
+    "works": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [
+      "chief-magistrate"
+     ],
+     "evidence": {
+      "label": "invented",
+      "note": "Keeping the way to the shore open is a local problem. The procedure is imagined."
+     }
+    },
+    "lease": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Livy gives no method for dividing this land. The game lets local officers settle its use."
+     }
+    },
+    "market": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [
+      "chief-magistrate"
+     ],
+     "evidence": {
+      "label": "invented",
+      "note": "Control over measures and stalls is a game convention."
+     }
+    },
+    "tax": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council",
+      "assembly"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Contributions are a way of sharing the burden. No tariff survives."
+     }
+    },
+    "coin": {
+     "propose": [],
+     "decide": [],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "No authority to mint is assigned at this date. The game uses money as a unit of account."
+     }
+    },
+    "levy": {
+     "propose": [
+      "roman-magistrates"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-exemption"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Anxur",
+       "status": "roman-colony",
+       "yearBCE": 207,
+       "why": "Anxur later pleads exemption from the levy. The game leaves service to Rome and assumes no exemption at foundation."
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council",
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Coastal watches are plausible work for settlers on this shore. Their terms are unknown."
+     }
+    },
+    "foreign": {
+     "propose": [
+      "council"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The colony can lay a grievance before Rome. The route of appeal is imagined."
+     }
+    },
+    "justice": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The game allows local settlement of ordinary disputes."
+     }
+    },
+    "capital": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "roman-magistrates"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Grave charges are referred to Rome in the game. No local criminal code can be recovered."
+     }
+    },
+    "elections": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "assembly"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The form of the election and the absence of an office ladder are game decisions."
+     }
+    },
+    "census": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Keeping a list of households entails no claim for a local board of censors."
+     }
+    },
+    "admission": {
+     "propose": [
+      "council"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The game distinguishes a place to live from a place on the civic roll."
+     },
+     "limit": "Only Rome can confer Roman citizenship. Its senate stands for that decision here."
+    },
+    "rites": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Who directed sacrifices in the new settlement is unknown."
+     }
+    }
+   },
+   "phases": {
+    "founding": {
+     "name": "The division at Anxur",
+     "offices": [
+      "founders"
+     ],
+     "bodies": [
+      "roman-senate",
+      "roman-magistrates",
+      "council"
+     ],
+     "affairs": {
+      "spend": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "The game assigns the common store to those directing the work."
+       }
+      },
+      "works": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Keeping the way to the shore open is a local problem. The procedure is imagined."
+       }
+      },
+      "lease": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "attested",
+        "sources": [
+         "livy-anxur"
+        ],
+        "attests": "Livy gives two iugera per settler.",
+        "note": "The dispute over access to the beach and the manner of allotment are imagined."
+       },
+       "limit": "Two iugera per settler. Leave a way to the boats."
+      },
+      "market": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Control over measures and stalls is a game convention."
+       }
+      },
+      "tax": {
+       "propose": [],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Contributions are a way of sharing the burden. No tariff survives."
+       }
+      },
+      "coin": {
+       "propose": [],
+       "decide": [],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "No authority to mint is assigned at this date. The game uses money as a unit of account."
+       }
+      },
+      "levy": {
+       "propose": [
+        "roman-magistrates"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-exemption"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "Anxur",
+         "status": "roman-colony",
+         "yearBCE": 207,
+         "why": "Anxur later pleads exemption from the levy. The game leaves service to Rome and assumes no exemption at foundation."
+        }
+       }
+      },
+      "alarm": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Coastal watches are plausible work for settlers on this shore. Their terms are unknown."
+       }
+      },
+      "foreign": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "The colony can lay a grievance before Rome. The route of appeal is imagined."
+       }
+      },
+      "justice": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "The game allows local settlement of ordinary disputes."
+       }
+      },
+      "capital": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Grave charges are referred to Rome in the game. No local criminal code can be recovered."
+       }
+      },
+      "elections": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "The founders choose the first officers in the game."
+       }
+      },
+      "census": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Keeping a list of households entails no claim for a local board of censors."
+       }
+      },
+      "admission": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "The game distinguishes a place to live from a place on the civic roll."
+       },
+       "limit": "Only Rome can confer Roman citizenship. Its senate stands for that decision here."
+      },
+      "rites": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Who directed sacrifices in the new settlement is unknown."
+       }
+      }
+     },
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "livy-anxur",
+       "anxur-conticello",
+       "livy-exemption"
+      ],
+      "attests": "Livy gives Anxur three hundred colonists and two iugera each. Conticello identifies a colony of Roman citizens.",
+      "note": "Livy writes centuries afterwards. The commissioners, their schedule and the local distribution of authority are reconstructed."
+     }
+    },
+    "settled": {
+     "name": "The citizen colony",
+     "offices": [
+      "chief-magistrate"
+     ],
+     "bodies": [
+      "roman-senate",
+      "roman-magistrates",
+      "council",
+      "assembly"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "invented",
+      "note": "The game lets settlers choose their own officers after the first division. No local charter for this date survives.",
+      "sources": [
+       "livy-anxur"
+      ]
+     }
+    }
+   },
+   "firstPhase": "founding",
+   "transitions": [
+    {
+     "from": "founding",
+     "to": "settled",
+     "when": [
+      {
+       "kind": "elapsed",
+       "years": 1
+      }
+     ],
+     "keepsHolders": false,
+     "recordedAroundBCE": null,
+     "evidence": {
+      "label": "invented",
+      "note": "The commissioners go home after one year so that the first local term can begin. We do not know how long the work took."
+     }
+    }
+   ],
+   "duties": [
+    {
+     "name": "Service on the coast",
+     "owedTo": "roman-senate",
+     "terms": "Keep a watch above the beach. Rome may still call the settlers away.",
+     "evidence": {
+      "label": "invented",
+      "sources": [
+       "livy-exemption",
+       "anxur-conticello"
+      ],
+      "note": "Anxur is later counted with the maritime colonies. The watch, its shifts and a concurrent call for service are imagined."
+     }
+    }
+   ],
+   "player": {
+    "office": null,
+    "role": "A Roman settler at Anxur",
+    "evidence": {
+     "label": "invented",
+     "note": "The household of Aelius and its place among the settlers are imagined."
+    }
+   },
+   "people": [
+    {
+     "name": "Roman settlers on the heights",
+     "count": 190,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "Livy gives three hundred settlers in all. Their division between the heights and the fields is invented."
+     }
+    },
+    {
+     "name": "Families by the boat beach",
+     "count": 90,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "These households left off the roll are fictional. The fate of earlier residents is uncertain."
+     }
+    },
+    {
+     "name": "Roman settlers on the land",
+     "count": 110,
+     "lives": "country",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "Livy gives three hundred settlers in all. Their division between the heights and the fields is invented."
+     }
+    },
+    {
+     "name": "Herders and reed cutters",
+     "count": 210,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "Occupations, headcount and exclusions are imagined."
+     }
+    }
+   ]
+  },
+  {
+   "id": "fregellae-328",
+   "scenario": "fregellae-328",
+   "startBCE": 328,
+   "status": "latin-colony",
+   "summary": "A Latin colony on contested ground. Rome sends the settlers. Their roll and their magistrates belong to Fregellae. The Samnites claim the very land beneath the new houses.",
+   "offices": {
+    "chief-magistrate": {
+     "title": {
+      "text": null,
+      "generic": "Magistrate",
+      "candidates": [
+       "praetor"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "assembly"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "invented",
+      "note": "A pair of annual magistrates makes local elections possible. Neither the title, the number nor the year of the first election is known here. In Livy even Antium had trouble securing magistrates.",
+      "sources": [
+       "livy-9"
+      ]
+     }
+    },
+    "founders": {
+     "title": {
+      "text": null,
+      "generic": "Commissioner from Rome",
+      "candidates": [
+       "triumvir coloniae deducendae"
+      ]
+     },
+     "seats": 3,
+     "term": {
+      "kind": "task",
+      "maxYears": 1
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "roman-senate"
+     ],
+     "requires": [],
+     "playable": false,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-cales"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Cales",
+       "status": "latin-colony",
+       "yearBCE": 334,
+       "why": "At Cales three men lead the settlers and divide the land. Their number is borrowed here. The Roman senate represents the authorities at Rome."
+      }
+     }
+    },
+    "contingent-commander": {
+     "title": {
+      "text": null,
+      "generic": "Commander of the contingent",
+      "candidates": [
+       "praefectus"
+      ]
+     },
+     "seats": 1,
+     "term": {
+      "kind": "task",
+      "maxYears": 1
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "chief-magistrate"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "invented",
+      "note": "A single field leader for the settlers is a game choice. Livy describes their resistance in the streets but gives no such office.",
+      "sources": [
+       "livy-fregellan-watch"
+      ]
+     }
+    }
+   },
+   "bodies": {
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-cales"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Cales",
+       "status": "latin-colony",
+       "yearBCE": 334,
+       "why": "The senate decrees the enrolment of settlers at Cales. Here it also stands for Rome in matters beyond the colony."
+      }
+     }
+    },
+    "council": {
+     "name": "The settlers’ council",
+     "kind": "council",
+     "size": 18,
+     "filledBy": "magistrates",
+     "quorum": null,
+     "evidence": {
+      "label": "invented",
+      "note": "A few leading settlers advise on common work. Their number and selection are imagined."
+     }
+    },
+    "assembly": {
+     "name": "The Latin colonists",
+     "kind": "assembly",
+     "size": null,
+     "filledBy": "citizens",
+     "quorum": null,
+     "evidence": {
+      "label": "invented",
+      "note": "For local elections the game gives a voice to enrolled colonists. It assumes no separate vote or reserved seat by ancestry.",
+      "sources": [
+       "livy-cales"
+      ]
+     }
+    },
+    "consul": {
+     "name": "A Roman consul",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "invented",
+      "note": "Roman officials stand for outside authority over the levy and serious cases. The precise procedures are unknown."
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The game assigns the common store to those directing the work."
+     }
+    },
+    "works": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [
+      "chief-magistrate"
+     ],
+     "evidence": {
+      "label": "invented",
+      "note": "Settlers have to maintain access to the river and the plots. The procedure is imagined."
+     }
+    },
+    "lease": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Livy gives no method for dividing this land. The game lets local officers settle its use."
+     }
+    },
+    "market": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [
+      "chief-magistrate"
+     ],
+     "evidence": {
+      "label": "invented",
+      "note": "Control over measures and stalls is a game convention."
+     }
+    },
+    "tax": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council",
+      "assembly"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Contributions are a way of sharing the burden. No tariff survives."
+     }
+    },
+    "coin": {
+     "propose": [],
+     "decide": [],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "No authority to mint is assigned at this date. The game uses money as a unit of account."
+     }
+    },
+    "levy": {
+     "propose": [
+      "consul"
+     ],
+     "decide": [
+      "consul"
+     ],
+     "carryOut": [
+      "chief-magistrate",
+      "contingent-commander"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-27"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Fregellae",
+       "status": "latin-colony",
+       "yearBCE": 209,
+       "why": "Fregellae later supplies troops to Rome. The arrangements in the founding generation are unknown."
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council",
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-fregellan-watch"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Fregellae",
+       "status": "latin-colony",
+       "yearBCE": 320,
+       "why": "Livy has townspeople help fight from their roofs. The chain of command is conjecture."
+      }
+     }
+    },
+    "foreign": {
+     "propose": [
+      "council"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-liris"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Fregellae",
+       "status": "latin-colony",
+       "yearBCE": 327,
+       "why": "The Samnite grievance is addressed to Rome. The settlers may send word, but cannot settle a war."
+      }
+     }
+    },
+    "justice": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The game allows local settlement of ordinary disputes."
+     }
+    },
+    "capital": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "consul"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Grave charges are referred to Rome in the game. No local criminal code can be recovered."
+     }
+    },
+    "elections": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "assembly"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The form of the election and the absence of an office ladder are game decisions."
+     }
+    },
+    "census": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Keeping a list of households entails no claim for a local board of censors."
+     }
+    },
+    "admission": {
+     "propose": [
+      "council"
+     ],
+     "decide": [
+      "assembly"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The game distinguishes a place to live from a place on the civic roll."
+     },
+     "limit": "A place on the Latin roll here confers no vote at Rome."
+    },
+    "rites": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Who directed sacrifices in the new settlement is unknown."
+     }
+    }
+   },
+   "phases": {
+    "founding": {
+     "name": "The division above the Liris",
+     "offices": [
+      "founders"
+     ],
+     "bodies": [
+      "roman-senate",
+      "consul",
+      "council"
+     ],
+     "affairs": {
+      "spend": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "The game assigns the common store to those directing the work."
+       }
+      },
+      "works": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Settlers have to maintain access to the river and the plots. The procedure is imagined."
+       }
+      },
+      "lease": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "sources": [
+         "livy-liris"
+        ],
+        "note": "Livy reports competing claims to the land. The local hearing over individual plots is imagined."
+       },
+       "limit": "Hear older claims before setting out the lots."
+      },
+      "market": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Control over measures and stalls is a game convention."
+       }
+      },
+      "tax": {
+       "propose": [],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Contributions are a way of sharing the burden. No tariff survives."
+       }
+      },
+      "coin": {
+       "propose": [],
+       "decide": [],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "No authority to mint is assigned at this date. The game uses money as a unit of account."
+       }
+      },
+      "levy": {
+       "propose": [
+        "consul"
+       ],
+       "decide": [
+        "consul"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-27"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "Fregellae",
+         "status": "latin-colony",
+         "yearBCE": 209,
+         "why": "Fregellae later supplies troops to Rome. The arrangements in the founding generation are unknown."
+        }
+       }
+      },
+      "alarm": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-fregellan-watch"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "Fregellae",
+         "status": "latin-colony",
+         "yearBCE": 320,
+         "why": "Livy has townspeople help fight from their roofs. The chain of command is conjecture."
+        }
+       }
+      },
+      "foreign": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-liris"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "Fregellae",
+         "status": "latin-colony",
+         "yearBCE": 327,
+         "why": "The Samnite grievance is addressed to Rome. The settlers may send word, but cannot settle a war."
+        }
+       }
+      },
+      "justice": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "The game allows local settlement of ordinary disputes."
+       }
+      },
+      "capital": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Grave charges are referred to Rome in the game. No local criminal code can be recovered."
+       }
+      },
+      "elections": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "The founders choose the first officers in the game."
+       }
+      },
+      "census": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Keeping a list of households entails no claim for a local board of censors."
+       }
+      },
+      "admission": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "The game distinguishes a place to live from a place on the civic roll."
+       }
+      },
+      "rites": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Who directed sacrifices in the new settlement is unknown."
+       }
+      }
+     },
+     "evidence": {
+      "label": "attested",
+      "sources": [
+       "livy-liris",
+       "liris-coarelli",
+       "liris-museum"
+      ],
+      "attests": "Livy reports the colony and the Samnite objection. Coarelli and the Ceprano museum identify a Latin colony on the left bank of the Liris.",
+      "note": "Livy writes centuries afterwards. The commissioners, their schedule and the local distribution of authority are reconstructed."
+     }
+    },
+    "settled": {
+     "name": "The Latin community",
+     "offices": [
+      "chief-magistrate",
+      "contingent-commander"
+     ],
+     "bodies": [
+      "roman-senate",
+      "consul",
+      "council",
+      "assembly"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "invented",
+      "note": "The game lets settlers choose their own officers after the first division. No local charter for this date survives.",
+      "sources": [
+       "livy-liris"
+      ]
+     }
+    }
+   },
+   "firstPhase": "founding",
+   "transitions": [
+    {
+     "from": "founding",
+     "to": "settled",
+     "when": [
+      {
+       "kind": "elapsed",
+       "years": 1
+      }
+     ],
+     "keepsHolders": false,
+     "recordedAroundBCE": null,
+     "evidence": {
+      "label": "invented",
+      "note": "The commissioners go home after one year so that the first local term can begin. We do not know how long the work took."
+     }
+    }
+   ],
+   "duties": [
+    {
+     "name": "Men for the field",
+     "owedTo": "consul",
+     "terms": "Answer a Roman call for men. The settlers arrange the muster.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-27"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Fregellae",
+       "status": "latin-colony",
+       "yearBCE": 209,
+       "why": "Fregellae later supplies troops to Rome. The arrangements in the founding generation are unknown."
+      }
+     }
+    }
+   ],
+   "player": {
+    "office": null,
+    "role": "A settler on the Latin roll",
+    "evidence": {
+     "label": "invented",
+     "note": "The household of Aelius and its place among the settlers are imagined."
+    }
+   },
+   "people": [
+    {
+     "name": "Settlers above the Liris",
+     "count": 248,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "No founding headcount survives. This is a playable camp."
+     }
+    },
+    {
+     "name": "Carriers and dependants at the crossing",
+     "count": 72,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "These residents have no place on the imagined colonial roll."
+     }
+    },
+    {
+     "name": "Settlers out on their lots",
+     "count": 820,
+     "lives": "country",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The number and distribution of farmsteads are unknown."
+     }
+    },
+    {
+     "name": "Neighbours using the valley pastures",
+     "count": 390,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "Earlier claims are reported. The survival of these particular grazing rights is invented."
      }
     }
    ]

@@ -138,9 +138,69 @@ function barge(b, { towed = true, load = 'sacks' } = {}) {
   spar(b, [0, 1.6, towed ? -5.4 : -6.4], [.5, -.1, towed ? -9.2 : -10], .07); cargo(b, load, 0, towed ? .75 : .3, .2, 2.6, 5);
 }
 /** An open boat with its oars, its net and its baskets. */
-function smack(b, { prow = 'plain', band = 'pale', sheet = null } = {}) {
+function smack(b, { ashore = false, prow = 'plain', band = 'pale', sheet = null } = {}) {
   hull(b, [[-2.9, .12, 1.25, .7, 1], [-2.2, .6, .95, .2, .7], [-.8, .9, .78, 0, .5], [.8, .88, .78, 0, .5], [2.1, .5, 1, .22, .75], [2.8, .08, 1.35, .7, 1]], 'wood', t => t > .8 ? band : '#7d6b57'); for (const z of [-1.3, 0, 1.2]) b.box(0, .55, z, 1.6, .06, .24, 'wood', 'oak', { under: true });
-  for (const e of [-1, 1]) spar(b, [e * .5, .75, -.6], [e * 2.7, -.05, -1.2], .03, 'pale'); pile(b, 0, .5, 1.75, .42, .34, 'linen', 'soot'); b.turned(-.3, .58, .55, [[.18, 0], [.25, .26], [.2, .28]], 'thatch', 'straw', 8); if (prow === 'horse') { spar(b, [0, 1.3, 2.75], [0, 2.05, 2.95], .1, band); b.box(0, 1.9, 3.1, .15, .2, .42, 'wood', band); } if (sheet) { spar(b, [0, .2, .3], [0, 4, .3], .06); sail(b, .4, 1.3, 3.8, 2.6, .5, sheet); }
+  for (const e of [-1, 1]) {
+    if (ashore) {
+      spar(b, [e * .39, .65, -1.68], [e * .39, .65, 1.47], .03, 'pale');
+      b.box(e * .39, .62, -1.57, .15, .05, .54, 'wood', 'pale');
+    } else spar(b, [e * .5, .75, -.6], [e * 2.7, -.05, -1.2], .03, 'pale');
+  }
+  pile(b, 0, .5, 1.75, .42, .34, 'linen', 'soot'); b.turned(-.3, .58, .55, [[.18, 0], [.25, .26], [.2, .28]], 'thatch', 'straw', 8); if (prow === 'horse') { spar(b, [0, 1.3, 2.75], [0, 2.05, 2.95], .1, band); b.box(0, 1.9, 3.1, .15, .2, .42, 'wood', band); } if (sheet) { spar(b, [0, .2, .3], [0, 4, .3], .06); sail(b, .4, 1.3, 3.8, 2.6, .5, sheet); }
+}
+// Tarracina before the port. The working beach is a reconstruction.
+// No quays, hoist or factory vats. +z points seaward, as for waterfront().
+function beach(b, { type }) {
+  const basket = (x, z) => {
+    b.turned(x, 0, z, [[.32, 0], [.47, .54], [.48, .59], [.42, .59], [.32, .09], [0, .09]], 'thatch', 'straw', b.fine ? 14 : 7);
+    if (b.fine) for (const y of [.17, .32, .5]) {
+      const r = .33 + .27 * y;
+      b.turned(x, 0, z, [[r, y], [r + .01, y + .035]], 'wood', 'oak', 14);
+    }
+  };
+  if (type === 'landing') {
+    // The open fishing boat with its oars shipped. Two logs bear the
+    // keel, the next pair are in position for rolling it into the water.
+    for (const z of [-.84, .78, 2.37, 3.93]) spar(b, [-3.3, .11, z], [.76, .11, z], .12);
+    b.within(-1.3, .23, 0, 0, w => smack(w, { ashore: true, band: 'red' }));
+    b.post(1.47, -.2, 2.72, .16, 1, 'bark', 'oak');
+    spar(b, [-1.3, 1.47, 2.65], [1.47, .35, 2.72], .027, 'straw');
+    for (let i = 0; i < 4; i++) b.jar(2.7 + i % 2 * .63, 0, -1.85 + Math.floor(i / 2) * .7, .9, i === 2 ? 'rose' : 'clay');
+    b.sack(2.3, 0, -.48); b.sack(2.8, 0, -.29, 'straw');
+    basket(1.43, -2.4);
+    return;
+  }
+
+  // Drying net with a weighted foot rope. The mesh hangs lower in
+  // the middle, and the lower edge bows out towards the water.
+  for (const x of [-3.45, 3.45]) b.post(x, -.19, -1.5, .102, 2.66, 'bark');
+  const N = b.fine ? 16 : 10, rows = b.fine ? 5 : 3;
+  const knot = (i, j) => {
+    const u = 2 * i / N - 1, v = j / rows;
+    return [3.45 * u, 2.25 - 1.52 * v - .44 * (1 - u * u), -1.5 + .39 * v];
+  };
+  for (let i = 0; i < N; i++) {
+    for (const j of [0, rows]) spar(b, knot(i, j), knot(i + 1, j), .029, 'straw');
+    for (let j = 0; j < rows; j++) {
+      const d = (i + j) % 2;
+      spar(b, knot(i, j + d), knot(i + 1, j + 1 - d), .014, 'pale');
+    }
+    if (i % 2 === 0) {
+      const [x, y, z] = knot(i, rows);
+      b.turned(x, y - .13, z, [[.045, 0], [.09, .08], [.045, .17]], 'clay', 'clay', 6);
+    }
+  }
+  // Split poles for air drying the catch, open creels and a mending stool.
+  for (const x of [.6, 3.9]) b.post(x, -.17, 1.7, .083, 1.98, 'bark');
+  spar(b, [.46, 1.64, 1.7], [4.04, 1.64, 1.7], .061);
+  for (let i = 0; i < 7; i++) {
+    const x = 1 + i * .42, h = .64 + .08 * (i % 3);
+    spar(b, [x, 1.64, 1.7], [x, 1.4, 1.7], .018, 'straw');
+    b.turned(x, 1.41 - h, 1.7, [[.02, 0], [.11, .17], [.085, h * .61], [.025, h * .84], [.08, h]], 'linen', i % 2 ? '#9ca7a3' : '#b9b3a5', 6);
+  }
+  basket(-2.86, 1.5); basket(-1.52, 1.83);
+  b.box(-2, .45, -.32, 1.6, .084, .43, 'wood', 'oak', { under: true });
+  for (const x of [-2.55, -1.45]) b.box(x, 0, -.32, .15, .45, .4, 'wood', 'deep');
 }
 const pile = (b, x, y, z, r, h, stuff, paint) => b.turned(x, y, z, [[r, 0], [r * .9, h * .5], [r * .4, h * .95], [0, h]], stuff, paint, b.fine ? 9 : 5);
 /** What is carried, over a space `w` by `d`: grain in sacks, wine and oil in jars, timber, stone, hides or hay. */
@@ -164,7 +224,7 @@ function cart(b, { solid = true, sides = 'boards', four = false, load = 'sacks',
   if (sides === 'boards') for (const e of [-1, 1]) b.box(e * W / 2, y, 0, .06, high, L, 'wood', 'oak', { grain: 1 }); else if (sides === 'wicker') for (const [x, z, w, d] of [[-W / 2, 0, .07, L], [W / 2, 0, .07, L], [0, -L / 2, W, .07], [0, L / 2, W, .07]]) b.box(x, y, z, w, high * 1.35, d, 'thatch', '#a8926a'); else for (const e of [-1, 1]) for (const z of [-L * .42, 0, L * .42]) b.post(e * W * .47, y, z, .035, high * 1.5, 'wood', 'pale');
   if (solid) { spar(b, [0, y - .05, L / 2 - .1], [0, 1.12, 4.5], .055); spar(b, [-.95, 1.32, 4.3], [.95, 1.32, 4.3], .05); } else for (const e of [-1, 1]) spar(b, [e * .5, y - .05, L / 2 - .1], [e * .42, 1.05, 4.1], .04); cargo(b, load, 0, y, 0, W - .1, L - .3);
 }
-const DESIGNS = { temple, chapel, precinct, hall, curtain, bastion, gatehouse, stack, well, drystone, tent, bridge, merchantman, galley, wagon, coaster, barge, smack, cart };
+const DESIGNS = { beach, temple, chapel, precinct, hall, curtain, bastion, gatehouse, stack, well, drystone, tent, bridge, merchantman, galley, wagon, coaster, barge, smack, cart };
 /** The finished shape of a work, with its plain twin in `userData.plain`. */
 export function workShape(name, style = {}) {
   const [fine, plain] = [true, false].map(detail => { const b = new Builder(detail, style); DESIGNS[name](b, style); return b.geometry(); });

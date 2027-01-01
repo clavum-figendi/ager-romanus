@@ -5,7 +5,7 @@ import {protectedSites} from './quarter.js';
 // open water, marsh and shore are told apart. Marsh must be drained before building and breeds fever
 // in summer; low ground by the water floods in storms; big works cover 2×2 parcels; burials belong
 // outside the town circuit. Pure state transitions; the renderers only draw what is stored here.
-import { TOWNS } from './towns.js';
+import { TOWNS, townOf } from './towns.js';
 import { roll } from './kernel.js';
 import { insideCircuit } from './town-circuit.js';
 import { hasTownSupply } from './town-supply.js';
@@ -54,7 +54,7 @@ export const floodChance=(weather,guarded)=>weather==='storm'?(guarded?10:40):we
 // Calculate the same exposure and the same aggregate loss for the preview
 // and the monthly review. Care mitigates health loss, not the marsh itself.
 export function feverReview(w,homes,day,care=protectedSites(w,'fever')){
- const marsh=w.map.tiles.filter(t=>t.ground==='marsh'),country=FEVER_COUNTRY[w.geography?.placeId]??0;
+ const marsh=w.map.tiles.filter(t=>t.ground==='marsh'),country=townOf(w.options?.scenario)?.fever??FEVER_COUNTRY[w.geography?.placeId]??0;
  const low=homes.filter(h=>h.elevation<5);
  const near=low.filter(h=>marsh.some(m=>Math.max(Math.abs(m.x-h.x),Math.abs(m.y-h.y))<=3));
  const exposed=country?low:near,sick=near.length;

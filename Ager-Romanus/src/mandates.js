@@ -10,6 +10,7 @@ export const magistrates = (scenario, content) => scenario === 'generated-colony
 const platforms = {
   colony:['owners','tenants'], harbor:['owners','tenants'], 'wartime-218':['civic','tenants'],
   'cosa-218':['civic','tenants'], 'fregellae-209':['owners','tenants'], 'sicily-agyrium':['owners','tenants'],
+  'tarracina-329':['tenants','owners'], 'fregellae-328':['civic','owners'],
   'alba-fucens-303':['civic','tenants'], 'paestum-273':['civic','owners'], 'placentia-218':['civic','tenants'],
   'brundisium-244':['owners','civic'], 'aquileia-181':['tenants','owners'], 'tarraco-218':['civic','tenants'],
   'puteoli-194':['civic','owners'], 'carteia-171':['tenants','owners'], 'narbo-118':['civic','owners'],

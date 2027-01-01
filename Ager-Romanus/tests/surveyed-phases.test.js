@@ -7,6 +7,8 @@ import { connectedRoads, hasRoadAccess } from '../src/transport-graph.js';
 import { ownerPlots } from '../src/town-feedback.js';
 import { townSupply } from '../src/town-supply.js';
 import { waterNames } from '../src/watch-waters.js';
+import { district } from '../src/market-day.js';
+import { forumFront, squareOf } from '../src/civic-place.js';
 import { advance, exportReplay, loadWorld, playReplay, saveWorld, stateHash, validateWorld } from '../src/sim.js';
 
 const at = (w, x, y) => w.map.tiles[y * w.map.width + x];
@@ -45,6 +47,37 @@ test('the renewed Cosa keeps its arx, forum, coastal anchorage and water guide',
   for (const type of ['forum', 'landing']) assert.equal(sites(early, type)[0].id, sites(late, type)[0].id);
   assert.ok(ownerPlots(late).length > ownerPlots(early).length);
   assert.ok(!at(early, 45, 22).road && at(late, 45, 22).road);
+});
+
+test('the Liris foundation has two dry approaches, a downstream tributary and a separate plan from 209', () => {
+  const early = startCampaign('fregellae-328'), later = startCampaign('fregellae-209');
+  const forum = sites(early, 'forum')[0], roads = connectedRoads(early.map);
+  assert.equal(squareOf(early), 'timber');
+  assert.deepEqual(forumFront(early.map, forum), [1, 0]);
+  assert.ok(sites(early, 'housing').every(t => hasRoadAccess(early.map, t.id, roads)));
+  assert.ok(sites(early, 'housing').some(t => t.x > forum.x));
+  for (const type of ['market', 'temple', 'wall', 'landing', 'comitium', 'curia', 'baths']) assert.equal(sites(early, type).length, 0, type);
+  assert.equal(sites(later, 'comitium').length, 1);
+  assert.doesNotMatch(district(early)[2], /Via Latina/);
+  assert.match(district(later)[2], /Via Latina/);
+  assert.notDeepEqual(water(early), water(later));
+  const labels = waterNames(early);
+  assert.ok(labels.some(([name, x, y]) => name === 'Trerus' && x < forum.x && y > forum.y));
+  for (const [, x, y] of labels) assert.equal(at(early, x, y).terrain, 'water');
+  assert.ok(early.map.tiles.every(t => t.terrain !== 'water' || !t.road));
+  const run = early.map.tiles.filter(t => t.y === 38 && t.terrain === 'water');
+  assert.ok(run.length > 0 && run.length <= 3 && run.at(-1).x < forum.x);
+  assert.ok(at(early, run[0].x - 1, 38).road && at(early, run.at(-1).x + 1, 38).road);
+});
+
+test('Tarracina has its own shore, with a working path from the upper town', () => {
+  const w = startCampaign('tarracina-329'), forum = sites(w, 'forum')[0], roads = connectedRoads(w.map);
+  assert.equal(squareOf(w), 'balance');
+  assert.deepEqual(forumFront(w.map, forum), [0, 1]);
+  assert.equal(district(w)[0], 'fish');
+  assert.ok(sites(w, 'landing').some(t => t.y > forum.y && hasRoadAccess(w.map, t.id, roads)));
+  for (const type of ['harbor', 'navalia', 'shipyard']) assert.equal(sites(w, type).length, 0, type);
+  assert.ok(waterNames(w).some(([name, x, y]) => name === 'Mare Tyrrhenum' && y > forum.y && at(w, x, y).terrain === 'water'));
 });
 
 test('Tarraco has an occupied lower quarter and a distinct military height in both phases', () => {

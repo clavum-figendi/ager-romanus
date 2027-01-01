@@ -27,7 +27,7 @@ const waterToward = (w, dx, dy, reach) => { const f = forumOf(w); for (let k = 1
 const hillToward = (w, dx, dy, from, reach) => { const f = forumOf(w); for (let k = from; k <= reach; k++) { const t = at(w, Math.round(f.x + dx * k), Math.round(f.y + dy * k)); if (t?.terrain === 'hill') return true; } return false; };
 
 test('every campaign town has a surveyed sheet that both rules and renderer accept', () => {
-  assert.equal(SURVEYED.length, 27);
+  assert.equal(SURVEYED.length, 29);
   for (const scenario of SURVEYED) {
     const { before, after, content } = town(scenario);
     assert.notEqual(content, catalog, `${scenario} is redrawn`);

@@ -18,7 +18,7 @@ import { validateCommand, getBuildings, ERRANDS } from './sim.js';
 import { menAgainst } from './battle.js';
 import { FROM, SACRED, feasts, posts } from './polity/registers.js';
 import { defenceOf, foeOf, targetOf, sallyCap, visibleDefence } from './settlement-world.js';
-import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, vesselOf, CARRIERS, CARAVAN_HOLD, HIRED_HOLD, CARGO, godOf, GOD_IDS, REQUESTS, PEOPLE_ACTS, MAX_GARRISON, MAX_VOYAGES, defenceParts, peopleDef, treatyAuthority, cargoValue, importCost, carrierFee, marketOf, marketCount, passage, idle, muleBusy, HAMLET_ACTS, DUES, peoplesHere, yearOf } from './realm.js';
+import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, vesselOf, CARRIERS, CARAVAN_HOLD, HIRED_HOLD, CARGO, godOf, GOD_IDS, REQUESTS, PEOPLE_ACTS, MAX_GARRISON, MAX_VOYAGES, defenceParts, peopleDef, treatyAuthority, cargoValue, importCost, carrierFee, marketOf, marketCount, listedMarket, passage, idle, muleBusy, HAMLET_ACTS, DUES, peoplesHere, yearOf } from './realm.js';
 import { goodName } from './settlement-catalog.js';
 import { publicStock } from './logistics.js';
 
@@ -92,7 +92,8 @@ export function realmPanel(w) {
 // ── Markets & carriers ────────────────────────────────────────────────────
 /** The planner's choices made valid for this world: a reachable mode, a carrier that exists, goods in stock or on offer. */
 function resolvedPlan(w) {
-  const market = Math.min(plan.market, marketCount(w) - 1), m = marketOf(w, market), modes = Object.keys(CARRIERS).filter(k => passage(w, market, k) !== null);
+  const requested = Math.min(plan.market, marketCount(w) - 1), market = listedMarket(w, requested) ? requested : 0;
+  const m = marketOf(w, market), modes = Object.keys(CARRIERS).filter(k => passage(w, market, k) !== null);
   const mode = modes.includes(plan.mode) ? plan.mode : modes[0] ?? 'sea', goods = CARGO.filter(g => publicStock(w, g) >= 10);
   const good = goods.includes(plan.good) ? plan.good : '', back = m.offers.includes(plan.back) ? plan.back : good ? '' : m.offers[0], hired = plan.carrier !== 'own';
   const hold = hired ? HIRED_HOLD[mode] : mode === 'road' ? CARAVAN_HOLD : VESSELS[CARRIERS[mode]].hold, fit = q => Math.max(10, Math.min(hold, Math.round(q / 10) * 10));
@@ -106,7 +107,7 @@ function trade(w, r) {
   const proceeds = p.quantity ? cargoValue(w, p.market, p.good, p.quantity) : 0, cost = p.back ? importCost(w, p.back, p.backQuantity) : 0, fee = p.hired ? carrierFee(w, p.market, p.quantity + p.backQuantity) : 0;
   const worth = p.back ? p.backQuantity * w.logistics.market.prices[p.back] : 0;
   const yearNow = w.startYearBCE - Math.floor(w.day / 360);
-  const markets = Object.groupBy(Array.from({ length: marketCount(w) }, (_, i) => {
+  const markets = Object.groupBy(Array.from({ length: marketCount(w) }, (_, i) => i).filter(i => listedMarket(w, i)).map(i => {
     const m = marketOf(w, i), ways = Object.keys(CARRIERS).filter(k => passage(w, i, k) !== null), rel = w.settlement.world?.relations[i], open = r.routes.includes(i);
     const card = `<button type="button" data-action="realm-market" data-market="${i}" class="rl-market${i === p.market ? ' on' : ''}${ways.length ? '' : ' shut'}" aria-pressed="${i === p.market}">
       <strong>${esc(m.name)}</strong><span class="rl-modes">${ways.map(k => ico(MODE_ICON[k], 18)).join('') || ico('warning', 16)}</span>

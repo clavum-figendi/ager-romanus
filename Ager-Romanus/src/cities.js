@@ -205,11 +205,43 @@ const SQUARES = {
     return { ...d, start: [2, 48], bounds: [-32, 32, -40, 52], paved: [0, 4, 34, 52], sights: [sight('curia', 'The council', 'Boule', -24, 42, 8, 'The decrees are in Greek, the demarch’s name first. Romans who like quiet and long hair come here to live as Greeks do (Strabo 5.4.7).'), sight('temple', 'The temple on the square', 'Hieron', 0, -34, 8, 'Garlands from the last games hang on it.'), sight(['forum', 'market'], 'The agora', 'Agora', 8, 8, 8, y < 216 ? 'Hannibal wanted this harbour more than any other in Italy, looked at the walls, and rode away (Livy 23.1).' : 'Pyrrhus had hoped for Capua, and when he could not have it he tried this city, and went away with nothing (Cassius Dio 9, in Zonaras 8.4).'), sight('granary', 'The stores', 'Horreum', 28, 44, 7, y > 217 ? 'By the treaty of 326 the city keeps its own laws. When Rome needs ships, it lends them (Livy 8.26; Polybius 1.20).' : 'Forty golden bowls went from here to Rome in the worst year of the war; the Senate thanked them and took the smallest (Livy 22.32).')] };
   }
 };
+// The Mediterranean available to a fourth-century colony. Keep the local
+// terrain and walking stops while removing the later monumental skylines.
+// This runs on a fresh plan, before it enters the year-specific cache.
+const laterQuay = new Set(['cothon', 'chains', 'stairway', 'giant', 'theatre', 'palace', 'longaltar', 'honour', 'mole']);
+function earlyQuay(name, p) {
+  p.pieces = p.pieces.filter(piece => !laterQuay.has(piece.kind));
+  p.land.cuts = [];
+  for (const piece of p.pieces) if (piece.kind === 'tenement') piece.floors = 2;
+  // Preserve each sight's activity ID and coordinates for meetings.
+  const describe = (at, title, latin, text) => Object.assign(p.sights[at], { name: title, latin, text });
+  if (name === 'Carthage') {
+    p.sights.pop(); // No glimpse of the later circular naval harbour.
+    describe(0, 'The Punic waterfront', 'Portus', 'Sailors unload beside the hill of Byrsa. Porters carry bales up to the merchants’ stores.');
+    describe(1, 'The merchants’ stalls', 'Emporium', 'A Roman can sell here under the treaty. The same freedom does not extend along the African coast (Polybius 3.24).');
+    describe(2, 'Below the citadel', 'Byrsa', 'The roofs rise towards the high ground. Traders speak Punic here and find interpreters among the crews.');
+  } else if (name === 'Syracuse') {
+    describe(1, 'The market on Ortygia', 'Agora', 'Farmers have brought wheat from the interior. The shipmasters sound out the sellers before offering a price.');
+    describe(2, 'Athena on the island', 'Athenaion', 'The columns of Athena’s temple rise above the roofs of Ortygia.');
+    describe(3, 'The naval sheds', 'Neoria', 'The crews draw hulls out of the salt water. Carpenters listen for rotten timbers as they tap along the planks.');
+  } else if (name === 'Tarentum') {
+    p.pieces = p.pieces.filter(piece => piece.kind !== 'causeway');
+    describe(0, 'The inner sea', 'Mare Parvum', 'Sheltered water reaches deep behind the peninsula. Dyers gather shellfish for the purple vats.');
+    describe(1, 'The market of Taras', 'Agora', 'Buyers tease out a lock of wool to test its fineness before taking a whole fleece.');
+    describe(2, 'The high ground', 'Akropolis', 'From the temples above the harbour the lookouts can see both seas.');
+    describe(3, 'The council house', 'Bouleuterion', 'The Tarentines choose their own magistrates. A visitor needs someone to introduce him.');
+  } else {
+    describe(1, 'The market of the Phocaeans', 'Agora', 'Greek wine goes inland in jars. Traders bring back metal in small loads.');
+    describe(3, 'The council house', 'Bouleuterion', 'Citizens meet here above the port. The sailors on the quay have a dozen different homelands.');
+  }
+}
 const memory = new Map();
 /** The plan of a great city in a year, for a visitor (`port`) or as the seat of a neighbour (`town`); null for any other place. */
 export function cityPlan(name, kind, year) {
   const own = kind === 'town' && SQUARES[name], draw = own || CITIES[name]; if (!draw) return null; const key = `${name}/${kind}/${year}`; if (memory.has(key)) return memory.get(key);
-  const p = draw(year, [...name].reduce((n, c) => n * 31 + c.charCodeAt(0) & 4095, 7)), plan = p && { ...(own ? {} : HARBOUR), pieces: p.pieces, land: p.land, sights: p.sights, great: true, crowd: p.crowd ?? 1, plain: !!p.plain, ...(p.start && { start: p.start }), ...(p.bounds && { bounds: p.bounds }), ...(p.paved && { paved: p.paved }) };
+  const p = draw(year, [...name].reduce((n, c) => n * 31 + c.charCodeAt(0) & 4095, 7));
+  if (kind === 'port' && year > 273 && ['Carthage', 'Syracuse', 'Tarentum', 'Massalia'].includes(name)) earlyQuay(name, p);
+  const plan = p && { ...(own ? {} : HARBOUR), pieces: p.pieces, land: p.land, sights: p.sights, great: true, crowd: p.crowd ?? 1, plain: !!p.plain, ...(p.start && { start: p.start }), ...(p.bounds && { bounds: p.bounds }), ...(p.paved && { paved: p.paved }) };
   if (memory.size > 8) memory.clear(); memory.set(key, plan); return plan;
 }
 export const great = name => Object.hasOwn(CITIES, name) || Object.hasOwn(SQUARES, name);

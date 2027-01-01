@@ -2,7 +2,7 @@
 // be, and while he is away nobody else holds the wall, the games or the forum for him. On the spot he can do what letters cannot.
 import { clamp, dice, lower, roll } from './kernel.js';
 import { bump } from './settlement-story.js';
-import { errandDays, passage, EMPORIA, ridingDays } from './realm.js';
+import { errandDays, passage, EMPORIA, listedMarket, ridingDays } from './realm.js';
 import { daysToRome, isNeighbour, travellerDays, wayToRome } from './neighbourhood.js';
 import { danger, WEATHER_RISK, monthOf } from './seaways.js';
 import { changePublic, produceCommodity } from './logistics.js';
@@ -32,7 +32,7 @@ export function journeyTo(w, to) {
 // Keep historic command numbers valid when replaying older journeys. The
 // journey picker itself must not sell a passage back to the current port.
 const isHomePort = (w,to) => to>=4 && to!==ROME && w.geography?.placeId === EMPORIA[to-4]?.name.toLowerCase().replaceAll(' ','-');
-export const placesToGo = w => [ROME, ...w.neighbors.keys(), ...EMPORIA.map((_, i) => i + 4)].filter(to => !isHomePort(w,to) && !(to < 4 && w.neighbors[to].name === 'Roma') && !(to >= 4 && to !== ROME && isNeighbour(w, EMPORIA[to - 4].name))).map(to => ({ to, name: homeOf(w, to), kind: kindOf(to), way: journeyTo(w, to) }));
+export const placesToGo = w => [ROME, ...w.neighbors.keys(), ...EMPORIA.map((_, i) => i + 4)].filter(to => (to === ROME || listedMarket(w, to)) && !isHomePort(w,to) && !(to < 4 && w.neighbors[to].name === 'Roma') && !(to >= 4 && to !== ROME && isNeighbour(w, EMPORIA[to - 4].name))).map(to => ({ to, name: homeOf(w, to), kind: kindOf(to), way: journeyTo(w, to) }));
 export const away = w => !!w.peers?.visit;
 /** He stands in the place today. */
 export const arrived = w => { const v = w.peers?.visit; return !!v && v.home === null && w.day >= v.arrive ? v : null; };

@@ -92,10 +92,22 @@ export const inCouncil = w => !w.constitution || !!councilId(w) || !voters(w);
 export const assembled = w => inCouncil(w) ? 'the council' : titleIn(w, voters(w));
 /** What one of the leading men is called there, and what several are. */
 export const notables = w => inCouncil(w) ? ['councillor', 'councillors'] : ['leading man', 'leading men'];
+// These foundations distinguish the colonial roll from occupation. Preserve the
+// mixed electorates of earlier campaigns and their journals.
+export function colonialRoll(w) {
+  const id = w.options?.scenario;
+  if (id !== 'tarracina-329' && id !== 'fregellae-328') return null;
+  return BY_ID.get(id).status === 'latin-colony' && !w.settlement?.realm?.municipium ? 'latin' : 'roman';
+}
+function inAssembly(w, person) {
+  const p = personOf(w, person), roll = colonialRoll(w);
+  if (!roll) return p?.citizenship !== 'none';
+  return p?.citizenship === roll && p.sex === 'm' && w.day - p.born >= 17 * YEAR && p.condition !== 'enslaved' && !p.roles.includes('roman');
+}
 /** What an actor may do in an affair: any one name in `propose`, `carryOut` or `block` may act, every name in `decide` must agree. */
 export function rights(w, person, affair) {
   const a = affairs(w)[affair], held = officesOf(w, person), has = list => list.some(x => held.includes(x));
-  const sits = x => bodyDef(w, x)?.kind === 'council' && bodyDef(w, x).filledBy !== 'own-custom' ? !!personOf(w, person)?.roles.includes('council') : ['assembly', 'meeting'].includes(bodyDef(w, x)?.kind) && personOf(w, person)?.citizenship !== 'none';
+  const sits = x => bodyDef(w, x)?.kind === 'council' && bodyDef(w, x).filledBy !== 'own-custom' ? !!personOf(w, person)?.roles.includes('council') : ['assembly', 'meeting'].includes(bodyDef(w, x)?.kind) && inAssembly(w, person);
   return {
     propose: has(a.propose) || a.propose.some(sits), carry: has(a.carryOut) || a.carryOut.some(x => ['meeting', 'assembly'].includes(bodyDef(w, x)?.kind) && sits(x)),
     alone: a.decide.length === 1 && held.includes(a.decide[0]), decides: has(a.decide), votes: table(w, affair).some(sits),

@@ -27,6 +27,9 @@ export function playableAt(name, year, day = 0) {
     (year < r.opening || year === r.opening && day >= r.opens));
   if (!row) return null;
   const { site, scenario, era, opening } = row;
+  // A Roman colonial survey would misrepresent Samnite-held Fregellae
+  // after the capture and before the Roman return (Livy 9.12, 9.28).
+  if (site.id === 'fregellae' && year <= 320 && year > 313) return null;
   // Town fates: Opimius destroyed Fregellae in 125, Cosa suffered a
   // major break around 70, and Junonia did not survive the repeal in 121.
   if (year < site.period.toBCE || site.id === 'fregellae' && year <= 125 ||

@@ -13,6 +13,7 @@ export const districts={
  ostia:['salt','Tiber mouth','Shallow pans behind the Tyrrhenian shore catch brine. A short journey inland brings salt to the river crossing.'],
  agyrium:['cloth','Sicilian uplands','Flocks graze the ridges above the Chrysas valley. Wool travels down from the hills to household looms.'],
  cosa:['fish','Lagoon shore','The promontory looks over the lagoons of Orbetello. Fish baskets must climb from the shore to the hilltop town.'],
+ tarracina:['fish','Anxur beach','Crews draw their boats up on the sand. The morning catch goes uphill in baskets while the nets dry on the beach.'],
  fregellae:['tiles','Liris crossing','At the crossing of the Via Latina, river clay and a supply of firewood make heavy kiln loads practical.'],
  'alba-fucens':['cloth','Fucine basin','Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk.'],
  paestum:['oil','Sele plain','Behind the temples and coastal plain, the better drained foothills give olive trees a foothold above the wet ground.'],
@@ -36,7 +37,14 @@ export const districts={
  equestris:['cloth','Road to Genava','The Sequani bring salt pork and heavy woollen cloaks over the mountain, and Rome buys both. Here the loads change from mule to boat.'],
  muranum:['oil','The road from the plain','Oil comes up from the plain of Thurii and cheese goes down. Both carters say that theirs is the uphill half.']
 };
-export const district=w=>districts[w.geography?.placeId]??localSurvey(w)?.district??['tiles','Local exchange','Bulky roofing tiles are costly to haul. Look for a short road between kiln and market.'];
+// The early domestic quarter has mudbrick over courses of tile. The 328
+// campaign does not assume a paved highway or an established export trade.
+const lirisLots=['tiles','Liris terrace','Builders bed flat tiles in clay beneath the mudbrick walls. Each load must climb from the river to the house plots above.'];
+export function district(w){
+ const place=w.geography?.placeId;
+ if(place==='fregellae'&&w.startYearBCE===328)return lirisLots;
+ return districts[place]??localSurvey(w)?.district??['tiles','Local exchange','Bulky roofing tiles are costly to haul. Look for a short road between kiln and market.'];
+}
 // good: [workplace, sale lot, optional part payment in kind, quantity, trade]
 const lots={
  tiles:['pottery',16,'timber',4,'Roof tiles'],amphorae:['pottery',14,'clay',14,'Transport jars'],

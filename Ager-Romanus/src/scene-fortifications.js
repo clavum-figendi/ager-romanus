@@ -11,7 +11,7 @@ export function fortifications(world, {b, put, ground, cityArt, look, economy, m
   const skin=(stone,paint)=>paint==='dark'?'door':paint==='soot'?'dark':
     ({stone:masonry,polygon,rubble:'rock',bark:'trunk',gravel:'earth'})[stone]??stone;
   if(cityArt){
-    const colour={cosa:'#b9b19d','alba-fucens':'#b3b2ab',buthrotum:'#bdb9aa',tarraco:'#b9a785'};
+    const colour={tarracina:'#c2bbb0',cosa:'#b9b19d','alba-fucens':'#b3b2ab',buthrotum:'#bdb9aa',tarraco:'#b9a785'};
     for(const [key,tint] of [['polygonal',colour[place]??'#c4bda5'],['ashlar',place==='ostia'?'#aa9572':place==='paestum'?'#d1b181':'#cbb996']]){
       const m=b.materials[key];
       (m.uniforms?.stoneTint?.value??m.color).set(tint).multiply(new Color(...look.tints.stone));

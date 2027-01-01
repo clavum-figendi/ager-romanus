@@ -5,6 +5,8 @@ export const cases=Object.freeze({
  harbor:['The price of a berth','Hire a quay steward','Feed the lighter crews','A steward sells the first berth twice','The crews ask for a common pay chest',-180],
  'wartime-218':['Orders for the coast','Supply an army transport','Feed the dock ward','The transport returns with a second order','The shipowners claim lost time',240],
  'cosa-218':['Empty farms on the hill','Send provisions to Rome','Feed the remaining settlers','The absent farmers leave dependants','Rome asks why the wagons are empty',200],
+ 'tarracina-329':['The boats lie high on the shingle','Hire oxen to haul them down','Feed the crews ashore','The drover wants the use of a well','The crews need hands before dawn',-130],
+ 'fregellae-328':['Clay for the first walls','Pay for tiles under the brickwork','Feed the clay diggers','The potter needs dry wood for the kiln','The meadow owner wants his turf back',-145],
  'fregellae-209':['Strangers at the crossing','Fund a register of land claims','Feed arriving families','The old holders challenge the survey','The newcomers ask for witnesses',-160],
  'sicily-agyrium':['A disputed measure','Send the disputed grain to the depot','Feed the reapers','A collector contests the weight','The growers fear a second assessment',260],
  'alba-fucens-303':['Snow on the pass','Hire carriers for the uplands','Feed the shepherds','The carriers want an exclusive contract','A grazing boundary is disputed',-170],

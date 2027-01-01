@@ -3,6 +3,9 @@ import {publishSociety,allocate} from '../src/society.js';
 import {societyPanel} from '../src/society-ui.js';
 import {provincialContent} from '../src/provincial-scenario.js';
 import test from 'node:test';
+import {startCampaign} from '../tools/start-campaign.mjs';
+import {populationRights} from '../src/legal-population.js';
+import {units} from '../src/polity/government.js';
 import assert from 'node:assert/strict';
 import {createWorld,advance,stateHash,saveWorld,loadWorld,exportReplay,playReplay,command} from '../src/sim.js';
 import {executeSocietyCommand,officeEligible,validateSociety} from '../src/society.js';
@@ -95,4 +98,20 @@ test('free peregrine and freed households can transact without purchasing civic 
  assert.equal(freed.legalCondition,'freed');assert.equal(freed.citizenship,'roman');
  assert.equal(command(w,{type:'society.sellPerson',group:peregrine.id,price:100}).ok,false);
  assert.equal(validateSociety(w),true);
+});
+
+test('fourth-century settlers share a civic roll across occupations and dependants are counted once',()=>{
+ for(const [scenario,roll,count] of [['tarracina-329','roman',190],['fregellae-328','latin',248]]){
+  const w=startCampaign(scenario,{seed:43}),groups=w.society.groups;
+  assert.equal(groups.reduce((n,g)=>n+g.count,0),w.population);
+  assert.equal(w.settlement.realm.house.citizenship,roll);
+  assert.equal(groups.find(g=>g.id==='g1').citizenship,roll,'tenant farmers on the colonial roll');
+  const enrolled=groups.filter(g=>populationRights(w,g).ballot);
+  assert.equal(enrolled.reduce((n,g)=>n+g.count,0),count);
+  assert.ok(enrolled.every(g=>g.citizenship===roll));
+  assert.ok(groups.some(g=>g.legalCondition==='freeborn'&&!populationRights(w,g).ballot));
+  assert.ok(groups.filter(g=>g.legalCondition==='freed').every(g=>!populationRights(w,g).office));
+  assert.ok(units(w).slice(0,4).every(unit=>unit.men===Math.floor(count/16)));
+  assert.equal(validateSociety(w),true);
+ }
 });

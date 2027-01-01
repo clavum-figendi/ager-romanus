@@ -22,7 +22,7 @@ test('every separately licensed asset in the manifest is credited to its author 
 });
 test('generated work is credited to the project as AI generated or AI-assisted',()=>{
  const html=creditsHTML(),assets=JSON.parse(read('ASSET-MANIFEST.json')).assets;
- for(const id of ['art.feasts','art.republic-scenes','audio.lyre-and-colonnade']){
+ for(const id of ['art.feasts','art.republic-scenes','art.fourth-century-colonies','audio.lyre-and-colonnade']){
   const own=assets.find(a=>a.id===id);
   assert.equal(own.license,'MIT');
   assert.match(own.generator,/^OpenAI/);

@@ -191,7 +191,7 @@ import { TOWNS, openingTerms, peoplesOf } from './towns.js';
 import { dressOf } from './gate-scenes.js';
 import { bindGallery, showTowns } from './town-gallery.js';
 import { browseYears, openings, openingPicture } from './openings-ui.js';
-import { EMPORIA } from './realm.js';
+import { EMPORIA, listedMarket, marketOf } from './realm.js';
 import { kilometres, sailingDays, portAt } from './sea-lanes.js';
 /** Distant markets under the names the atlas gives their towns. */
 const EMPORIUM_PLACES = { Carthage: 'Carthago', Rhodes: 'Rhodos', Syracuse: 'Syracusae', Gades: 'Gadeira', Athens: 'Athenae' };
@@ -714,9 +714,11 @@ function showAtlasPlace(place) {
   box.hidden = false;
   // What the town can do with this place: a neighbour on its own roads, a distant port its ships can reach, or neither.
   const town = TOWNS[world.options.scenario], origin = placeForWorld(world), realm = world.settlement?.realm, year = world.startYearBCE - Math.floor(world.day / 360);
-  const neighbour = world.neighbors.find(n => n.name === place.name), port = EMPORIA.findIndex(x => (EMPORIUM_PLACES[x.name] ?? x.name) === place.name), emporium = EMPORIA[port] ?? null;
+  const neighbour = world.neighbors.find(n => n.name === place.name), port = EMPORIA.findIndex(x => (EMPORIUM_PLACES[x.name] ?? x.name) === place.name);
+  const index = world.neighbors.length + port, hiddenPort = port >= 0 && !listedMarket(world, index);
+  const emporium = port < 0 || hiddenPort ? null : world.options.scenario === 'tarracina-329' ? marketOf(world, index) : EMPORIA[port];
   const miles = origin && !home ? Math.round(kilometres([origin.lon, origin.lat], [place.lon, place.lat]) / 1.48) : 0;
-  const sea = !home && town?.harbour ? emporium ? emporium.days[world.options.scenario] ?? emporium.days.default : sailingDays(town.harbour, portAt([place.lon, place.lat])) : 0;
+  const sea = !home && !hiddenPort && town?.harbour ? emporium ? emporium.days[world.options.scenario] ?? emporium.days.default : sailingDays(town.harbour, portAt([place.lon, place.lat])) : 0;
   const shut = emporium?.closed.find(([from, to]) => year <= from && year >= to);
   const travel = home ? '' : `<dl class="place-travel">${miles && miles <= 400 && !emporium ? `<div><dt>${ico('road', 18)}By road</dt><dd>${n(miles)} Roman miles in a straight line · about ${daysOf(Math.max(1, Math.ceil(miles * 1.25 / 20)))} on foot, ${daysOf(Math.max(1, Math.ceil(miles * 1.25 / 40)))} by mounted courier</dd></div>` : miles ? `<div><dt>${ico('milestone', 18)}Distance</dt><dd>${n(miles)} Roman miles in a straight line</dd></div>` : ''}${sea ? `<div><dt>${ico('ship', 18)}By sea</dt><dd>${daysOf(sea)} from your harbour by the sea lanes, with ordinary winds</dd></div>` : ''}</dl>`;
   const rome = place.id === 'roma' && !!realm;
@@ -3475,12 +3477,19 @@ function syncScenarioCards() {
   const era = eras[chosenEra - 1] ?? null;
   const chip = (on, what, year, role) => `<button role="radio" class="variant ${on ? 'on' : ''}" aria-checked="${on}" ${what}><strong>${e(year)}</strong><small>${e(role)}</small></button>`;
   // A town's later openings: the same place and office at another moment of its history.
-  const eraChips = laterOpenings() ? eras.map((x, i) => chip(chosenEra === i + 1, `data-era="${i + 1}"`, `${x.start} BCE`, [choices.find(r => r.era === i + 1)?.role, x.name].filter(Boolean).join(' · '))).join('') : '';
+  // A town can have both a separate foundation survey and later eras
+  // on another survey. Keep all its dates reachable from either card.
   // On a phone the pins are too close to tap: the same towns in a native list, above the map.
   $('#title-map').innerHTML = `<label class="place-select"><select id="place-select" aria-label="Town">${PLACES.filter(p => p.scenarios.some(v => options.some(o => o.value === v))).map(p => `<option value="${p.id}" ${p.id === place?.id ? 'selected' : ''}>${e(p.name)}</option>`).join('')}</select></label>${titleMapSVG(place?.id)}`;
   const known = new Set(PLACES.flatMap(p => p.scenarios));
   const others = options.filter(o => !known.has(o.value));
   const variants = place ? options.filter(o => place.scenarios.includes(o.value)) : options.filter(o => o.value === current);
+  const eraChips = laterOpenings() ? variants.map(({ value }) => {
+    const dates = TOWNS[value]?.eras;
+    if (!dates) return '';
+    const rows = value === current ? choices : openings(db, [value], { governed: hasGovernment() });
+    return dates.map((x, i) => chip(value === current && chosenEra === i + 1, `data-era="${i + 1}" data-survey="${e(value)}"`, `${x.start} BCE`, [rows.find(r => r.era === i + 1)?.role, x.name].filter(Boolean).join(' · '))).join('');
+  }).join('') : '';
   const s = db.scenarios?.[current];
   const painting = preset ? openingPicture(preset) : campaignPainting(current, place?.id, era?.start);
   const selected = label(options.find(o => o.value === current) || options[0]);
@@ -4230,7 +4239,14 @@ document.addEventListener('click', ev => {
         news.flash(world.map.tiles.find(t => BUILDINGS[t.building?.type]?.role === 'forum')?.id, pledgeStatus(world,choice).name, 'laurel');
       }
     }
-    else if (b.dataset.era) { chosenEra = Number(b.dataset.era); syncScenarioCards(); }
+    else if (b.dataset.era) {
+      const pick = $('#scenario');
+      if (b.dataset.survey && pick.value !== b.dataset.survey) {
+        pick.value = b.dataset.survey;
+        pick.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      chosenEra = Number(b.dataset.era); syncScenarioCards();
+    }
     else if (b.dataset.scenario) { chosenEra = 0; chosenFounding = null; $('#scenario').value = b.dataset.scenario; $('#scenario').dispatchEvent(new Event('change', { bubbles: true })); syncScenarioCards(); }
     else if (b.dataset.category) showCategory(b.dataset.category);
     else if (b.dataset.diagnostic) {

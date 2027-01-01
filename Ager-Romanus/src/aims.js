@@ -8,6 +8,8 @@ export const AIMS = Object.freeze({
   'ostia-218': ['A port for a war in Spain', aim('Load the fleet', 'aided', 600, 'grain', 1500), aim('Keep the porters on their feet', 'distributed', 800, 'health', 65)],
   'cosa-218': ['How much can Cosa spare?', aim('Stand by Rome', 'aided', 400, 'population', 600), aim('Keep the farms occupied', 'homes', 3, 'fed', 93)],
   'cosa-197': ['Room for a thousand new colonists', aim('Roofs for the newcomers', 'homes', 4, 'population', 850), aim('Bread for old and new', 'grain', 3000, 'fed', 93)],
+  'tarracina-329': ['Who can live on two iugera?', aim('Keep the smallholders fed', 'distributed', 600, 'fed', 92), aim('Make the beach pay', 'received', 700, 'coins', 2750)],
+  'fregellae-328': ['What will hold the Liris?', aim('Fill the settlement', 'homes', 3, 'population', 500), aim('Provision the watch', 'grain', 3800, 'council', 60)],
   'fregellae-209': ['Whose crossing is the Liris?', aim('Keep the road and the bridge', 'works', 10, 'council', 60), aim('Hold the farms through the war', 'homes', 3, 'fed', 93)],
   'fregellae-177': ['Four thousand families from the hills', aim('Houses for those who stay', 'homes', 5, 'fed', 93), aim('A town worth moving to', 'works', 12, 'people', 65)],
   'alba-303': ['A wall in the country of the Aequi', aim('Live through the winters', 'grain', 3500, 'health', 65), aim('Put up a town', 'works', 12, 'population', 650)],

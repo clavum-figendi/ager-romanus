@@ -2,6 +2,10 @@
 
 For the review of 6.7.0 at `e3c0a66c`, read the [historical corrections](docs/HISTORICAL-REVIEW.md), [streets and waterfront](docs/WORLD-REVIEW.md), [people and equipment](docs/FIGURES-REVIEW.md) and [paintings and sound](docs/MEDIA-REVIEW.md) alongside this earlier record. The review separates direct evidence, later comparisons and choices made for play. Where an earlier note describes superseded art or wording, the new reviews take precedence.
 
+## Foundations in the fourth century BCE
+
+The [comparison of Tarracina and Fregellae](docs/FOURTH-CENTURY.md) links to the individual surveys, the Roman and Latin rolls, disputed dates and the gameplay assumptions. The existing rows for Fregellae below concern the later openings.
+
 ## Peoples, neighbours and crossings
 
 I went through every opening for who lives around the town, which places are its neighbours, and how its roads get over the water. The ancient passages below were read in translation or in the original. Where only a web page was read, the page is linked. Strengths, moods and prices are the game’s throughout.

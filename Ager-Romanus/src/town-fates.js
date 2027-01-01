@@ -37,13 +37,22 @@ export const FATES = Object.freeze({
     ],
     sources: 'Livy 33.24.8–9; Rutilius Namatianus, On His Return 1.285–290; the American Academy excavations (F. E. Brown).'
   },
+  tarracina: {
+    town: 'Tarracina',
+    text: [
+      'The older Anxur had looked out over the marshes for generations when Rome sent three hundred colonists there. Seventeen years later the censor Appius Claudius began his road to Campania.',
+      'In 207 BCE Tarracina joined other maritime colonies in claiming exemption from military service. The senate excused only Ostia and Antium. A century later the road, the ridge and the shore still made Tarracina worth fighting over in the civil wars.'
+    ],
+    sources: 'Livy 4.59, 8.21, 9.29, 27.38 and Appian, Civil Wars 1.69.'
+  },
   fregellae: {
     town: 'Fregellae',
     text: [
+      'Rome sent the colony in 328 BCE. Livy tells of fighting in the streets after the disaster at the Caudine Forks. The Samnites took Fregellae, and Rome recovered it and set a strong garrison there in 313.',
       'Fregellae became the first town of the Latin name. Its spokesman answered for the eighteen loyal colonies in 209 BCE, and Samnite and Paelignian families moved there in their thousands. In 125 BCE, when the proposal to give the Latins Roman citizenship failed, it rose alone.',
       'The praetor Lucius Opimius took the town after one of its own citizens, Quintus Numitorius Pullus, betrayed it, and razed it to the ground. A new colony, Fabrateria Nova, was founded nearby the following year, and Fregellae was never rebuilt. Its houses, its sanctuary of Aesculapius and some of the earliest public baths in Italy lay untouched under the fields until they were excavated in the twentieth century.'
     ],
-    sources: 'Livy 27.10, Periochae 60; Cicero, On Ends 5.62; Velleius Paterculus 1.15.4, 2.6.4; the excavations of F. Coarelli.'
+    sources: 'Livy 8.22–23, 9.12, 9.28, 27.10, Periochae 60; Cicero, On Ends 5.62; Velleius Paterculus 1.15.4, 2.6.4; the excavations of F. Coarelli.'
   },
   'alba-fucens': {
     town: 'Alba Fucens',

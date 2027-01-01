@@ -1,8 +1,44 @@
-// Ordinary consuls of the Roman Republic, 304–27 BCE, after the Fasti Capitolini as tabulated in
+// Ordinary consuls of the Roman Republic, 330–27 BCE, after the Fasti Capitolini as tabulated in
 // T. R. S. Broughton, The Magistrates of the Roman Republic (1951–52). Suffects are listed separately (SUFFECTS); a year
-// without a pair (301, a dictator year) has no entry, and 45 has Caesar alone.
+// without a pair has no entry, and 45 has Caesar alone. The earlier extension follows Degrassi's Fasti Capitolini
+// (1954) and Livy 8–9, especially in the gap of 328–321. See docs/FOURTH-CENTURY-CIVIC.md.
+// Keep the Varronian year numbers used by the campaigns. A dictator's appointment by itself does not make a
+// dictator year. Both consuls are recorded for 322, for instance (Livy 8.38–40, Fasti Triumphales).
+export const DICTATOR_YEARS = Object.freeze([324, 309, 301]);
+export const CONSULAR_NOTES = Object.freeze({
+  329: 'Livy 8.20 dates their entry to the Kalends of Quinctilis. Aemilius received the name Privernas during his term.',
+  328: 'Livy 8.22 gives these names. The Capitol inscription is missing here and the names vary in other accounts.',
+  326: 'Livy 8.23 gives Mugillanus for Papirius and reports Cursor in other annals.',
+  323: 'Livy 8.37 reports two readings for the second consul, Aemilius and Aulius.',
+  307: 'Livy 9.44 reports that Piso omitted both this year and the next.',
+  306: 'Livy 9.44 reports that Piso omitted this year and the preceding year.',
+});
 const PRAENOMINA = { A: 'Aulus', Ap: 'Appius', C: 'Gaius', Cn: 'Gnaeus', D: 'Decimus', L: 'Lucius', M: 'Marcus', "M'": 'Manius', Mam: 'Mamercus', N: 'Numerius', P: 'Publius', Q: 'Quintus', Ser: 'Servius', Sex: 'Sextus', Sp: 'Spurius', T: 'Titus', Ti: 'Tiberius', Imp: 'Imperator' };
-const RAW = `304 P. Sempronius Sophus|P. Sulpicius Saverrio
+const RAW = `330 L. Papirius Crassus II|L. Plautius Venno
+329 L. Aemilius Mamercinus II|C. Plautius Decianus
+328 P. Plautius Proculus|P. Cornelius Scapula
+327 L. Cornelius Lentulus|Q. Publilius Philo II
+326 C. Poetelius Libo Visolus III|L. Papirius Cursor
+325 L. Furius Camillus II|D. Junius Brutus Scaeva
+323 C. Sulpicius Longus II|Q. Aulius Cerretanus
+322 Q. Fabius Maximus Rullianus|L. Fulvius Curvus
+321 T. Veturius Calvinus II|Sp. Postumius Albinus Caudinus II
+320 L. Papirius Cursor II|Q. Publilius Philo III
+319 L. Papirius Cursor III|Q. Aulius Cerretanus II
+318 L. Plautius Venno|M. Foslius Flaccinator
+317 Q. Aemilius Barbula|C. Junius Bubulcus Brutus
+316 Sp. Nautius Rutilus|M. Popillius Laenas
+315 L. Papirius Cursor IV|Q. Publilius Philo IV
+314 M. Poetelius Libo|C. Sulpicius Longus III
+313 L. Papirius Cursor V|C. Junius Bubulcus Brutus II
+312 M. Valerius Maximus|P. Decius Mus
+311 C. Junius Bubulcus Brutus III|Q. Aemilius Barbula II
+310 Q. Fabius Maximus Rullianus II|C. Marcius Rutilus
+308 P. Decius Mus II|Q. Fabius Maximus Rullianus III
+307 Ap. Claudius Caecus|L. Volumnius Flamma Violens
+306 Q. Marcius Tremulus|P. Cornelius Arvina
+305 L. Postumius Megellus|Ti. Minucius Augurinus
+304 P. Sempronius Sophus|P. Sulpicius Saverrio
 303 Ser. Cornelius Lentulus|L. Genucius Aventinensis
 302 M. Livius Denter|M. Aemilius Paullus
 300 M. Valerius Corvus V|Q. Appuleius Pansa
@@ -284,6 +320,7 @@ export const FASTI = Object.freeze(Object.fromEntries(RAW.split('\n').map(line =
 // Suffect consuls, who took the place of a consul who died, fell or abdicated during the year (Broughton, MRR).
 // Shown beside the year's pair; the ordinary consuls set the levy for the year.
 export const SUFFECTS = Object.freeze({
+  305: 'M. Fulvius Curvus Paetinus for Ti. Minucius Augurinus, who died of wounds in one account (Livy 9.44, Fasti Capitolini)',
   215: 'M. Claudius Marcellus for the fallen L. Postumius Albinus; he abdicated on a flaw in the auspices, and Q. Fabius Maximus took his place (Livy 23.31)',
   176: 'C. Valerius Laevinus for Cn. Cornelius Scipio Hispallus, who died in office (Livy 41.16–17)',
   162: 'P. Cornelius Lentulus and Cn. Domitius Ahenobarbus after both consuls abdicated on a flaw in their election (Cicero, Nat. D. 2.11)',

@@ -582,7 +582,13 @@ function strip(b, s) {
   const x = -1.13, z = -3.88 + depth / 2, front = z + depth / 2;
   const h = span(s, 3, 2.8, 3.18), rise = width * .216 * (s.steep ?? 1);
   const wall = own(s), edge = x + width / 2, passage = 4 - edge;
-  b.box(x, -.26, z, width + .13, .55, depth + .13, s.footMaterial ?? 'rubble', 'tufa');
+  if (s.tileSill) {
+    // Three thin tile courses bedded in clay below the mud brick.
+    b.box(x, -.26, z, width + .08, .55, depth + .08, 'earth', 'mud');
+    for (let j = 0; j < 3; j++) {
+      b.box(x, .065 + j * .08, z, width + .13, .055, depth + .13, 'clay', j === 1 ? '#b66043' : '#cb7853');
+    }
+  } else b.box(x, -.26, z, width + .13, .55, depth + .13, s.footMaterial ?? 'rubble', 'tufa');
   b.block(x, .29, z, width, depth, h - .29, {
     front: { gable: rise, gaps: [[.73, .02, 1.28, 2, 'plank'], slit(width - 1.35, 1.46)] },
     back: { gable: rise, gaps: [slit(1, 1.55)] },

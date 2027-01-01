@@ -5,7 +5,7 @@ import { startCampaign, scenarios } from '../tools/start-campaign.mjs';
 import { advance, command, exportReplay, loadWorld, playReplay, saveWorld, stateHash, validateCommand } from '../src/sim.js';
 import { TOWNS } from '../src/towns.js';
 import { affairs, holdersOf, inTown, HOUSE, officeDef, personOf, phaseOf, recordOf, rights, you, yourOffices } from '../src/polity/state.js';
-import { change } from '../src/polity/government.js';
+import { change, eligible } from '../src/polity/government.js';
 import { agents, openCases, slot, taken, view } from '../src/polity/desk.js';
 import { PURPOSES, standing } from '../src/polity/purposes.js';
 import { tie } from '../src/polity/people.js';
@@ -141,4 +141,42 @@ test('Placentia in 200 is plundered when nobody has kept it, and held when someb
 test('no decree, purpose or office names something the records do not know', () => {
   for (const [id, p] of Object.entries(PURPOSES)) assert.ok(p.budget >= 0 && p.days > 0 && p.name && p.text, id);
   const w = town('sicily-agyrium'); for (const [office] of Object.entries(w.constitution.offices)) assert.ok(holdersOf(w, office).length <= officeDef(w, office).seats);
+});
+
+test('a site visit changes the next hearing at each fourth-century settlement', () => {
+  for (const [scenario, kind, day, option, wait, echo] of [
+    ['fregellae-328', 'freg-ash', 26, 'trace', 84, /line of posts/],
+    ['tarracina-329', 'anxur-furrow', 23, 'turn', 104, /fig tree/],
+  ]) {
+    const w = town(scenario, { seed: 43 });
+    advance(w, day);
+    const c = openCases(w).find(k => k.kind === kind);
+    assert.equal(c.owner, you(w));
+    const decide = { type: 'polity.case', case: c.id, way: 'decide', option, person: '' };
+    assert.equal(code(w, decide), 'NOT_PRESENT');
+    order(w, { ...decide, way: 'go', option: '' });
+    order(w, decide);
+    const again = loadWorld(saveWorld(w));
+    advance(again, wait);
+    const next = openCases(again).find(k => k.kind === kind);
+    assert.equal(next.data.stage, 1);
+    assert.equal(next.data.was, option);
+    assert.match(view(again, next).text, echo);
+  }
+});
+
+test('the founders leave and earlier residents still have influence without a seat in the assembly', () => {
+  for (const scenario of ['tarracina-329', 'fregellae-328']) {
+    const w = town(scenario, { seed: 43 });
+    assert.equal(holdersOf(w, 'founders').length, 3);
+    assert.deepEqual(yourOffices(w), []);
+    change(w, recordOf(w).transitions[0], { ...ctxOf(), syncHouse() {} });
+    assert.equal(holdersOf(w, 'founders').length, 0);
+    assert.equal(holdersOf(w, 'chief-magistrate').length, 2);
+    const resident = w.people.find(p => p.interest === 'earlier' && p.sex === 'm');
+    assert.ok(resident.roles.includes('broker'));
+    assert.equal(rights(w, resident.id, 'elections').votes, false);
+    assert.equal(eligible(w, resident, 'chief-magistrate'), false);
+    assert.equal(rights(w, you(w), 'elections').votes, true);
+  }
 });

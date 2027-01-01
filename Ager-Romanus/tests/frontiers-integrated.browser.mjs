@@ -25,7 +25,7 @@ const sourceBefore=await hashes(sourceFiles),distFiles=(await tree('dist')).filt
 const html=await buildGame({candidateOnly:true});
 const candidate=resolve(out,'Frontiers-source.html');await writeFile(candidate,html);
 const expected=Object.keys(expandedContent(frontierContent(bundledContent())).scenarios).sort(),results=[],errors=[],network=[];
-assert.equal(expected.length,27);
+assert.equal(expected.length,29);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 let page;
 const closeModal=async()=>{if(await page.locator('#modal').isVisible())await page.keyboard.press('Escape');};

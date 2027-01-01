@@ -14,7 +14,7 @@ import {ico} from './icons.js';
 import {AIMS} from './signs.js';
 import {charterOf,imagined} from './founding.js';
 import {deedsFor} from './living.js';
-import {TOWNS,eraOf,townOf} from './towns.js';
+import {eraOf,townOf} from './towns.js';
 import {campaignPainting,settingPicture} from './campaign-art.js';
 import {escapeHTML as e} from './view.js';
 import {disc} from './surety.js';
@@ -23,12 +23,11 @@ const art=`<svg viewBox="0 0 960 260" role="img" aria-label="The Tiber, fields a
 const GOALS={
  cosa:[['shield','Hold the hill','Hold Cosa, a walled Latin colony above the sea in coastal Etruria.'],['fish','Work the sea','Fish, salt and ship goods along the coast when weather and freight allow.'],['grain','Feed the town','Keep households fed through good harvests and timely public works.']],
  fregellae:[['road','Hold the crossing','Keep the colony on its plateau where the Liris and Sacco meet.'],['military','Answer the dilectus','Send Rome its contingents without stripping the harvest of hands.'],['granary','Store the harvest','Link farms by road and fill the stores before the lean months.']],
- ...Object.fromEntries(Object.values(TOWNS).filter(t=>t.briefing).map(t=>[t.place,t.briefing])),
  'sicily-agyrium':[['council','Serve the town','Govern a Sicilian grain town under Roman rule, with limited powers.'],['landing','Pay the tithe','Send the lawful grain remittance to Syracuse: it needs reserves, freight and an open route.'],['grain','Protect the farmers','Shield farmers and landholders from hunger and from greedy officials.']],
  harbor:[['landing','Keep the port open','Keep Ostia’s landings working between inland estates and sea merchants.'],['water','Read the river','River levels and closures can turn a cheap journey into a costly detour.'],['granary','Fill the stores','Balance public reserves against private trade.']],
  'wartime-218':[['military','War with Carthage','Carthage is at war with Rome; the routes that feed Ostia are under strain.'],['granary','Stock up','Build reserves before demands arrive: levies take workers at harvest time.'],['council','Govern within the law','Spend, negotiate and adapt within the powers of your office.']],
 };
-const goalsFor=(w,key,s)=>{if(w.constitution)return campaignGoals(w).goals.map(g=>({icon:AIMS[g.id]?.icon??'target',title:AIMS[g.id]?.title,text:g.text+'.'}));const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Carts, carriers and watchmen follow the streets that lead to your forum.']]).map(([icon,title,text])=>({icon,title,text}));};
+const goalsFor=(w,key,s)=>{if(w.constitution)return campaignGoals(w).goals.map(g=>({icon:AIMS[g.id]?.icon??'target',title:AIMS[g.id]?.title,text:g.text+'.'}));const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(townOf(w.options.scenario)?.briefing||GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Carts, carriers and watchmen follow the streets that lead to your forum.']]).map(([icon,title,text])=>({icon,title,text}));};
 /** A later opening of a town has a name of its own: in 197 Tarraco is no longer the base of the Scipios. */
 const nameIn=(era,town,s)=>era?.name?`${town.town} · ${era.name}`:s?.name;
 export function campaignBriefing(w){

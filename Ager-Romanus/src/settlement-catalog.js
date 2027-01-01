@@ -163,6 +163,10 @@ export const PLACE_COORDINATES = Object.freeze({
   Ostia: [12.288, 41.756], Roma: [12.483, 41.893], Tibur: [12.798, 41.963], Nomentum: [12.640, 42.033], Ficulea: [12.600, 41.990],
   Laurentum: [12.393, 41.679], Lavinium: [12.481, 41.664], Fregenae: [12.196, 41.855], Ficana: [12.345, 41.787],
   Cosa: [11.285, 42.411], Rusellae: [11.165, 42.828], Vulci: [11.630, 42.419], Tarquinii: [11.791, 42.257], 'Portus Cosanus': [11.290, 42.405], Telamon: [11.155, 42.555],
+  // Pleiades representative points via docs/TARRACINA.md. Privernum is
+  // an approximate bearing towards its territory after the Roman victory.
+  Tarracina: [13.24885, 41.291169], Antium: [12.628995, 41.44795], Fundi: [13.427922, 41.357429],
+  Formiae: [13.6035325, 41.2560395], Privernum: [13.1851343, 41.4907686],
   Fregellae: [13.517, 41.553], Aquinum: [13.716, 41.523], Fabrateria: [13.333, 41.567], Frusino: [13.350, 41.640], Sora: [13.613, 41.718],
   Agyrium: [14.522, 37.656], Herbita: [14.390, 37.750], Henna: [14.279, 37.567], Catina: [15.087, 37.502], Syracuse: [15.287, 37.075],
   'Alba Fucens': [13.411, 42.080], Carsioli: [13.050, 42.100], Marruvium: [13.624, 42.004], Amiternum: [13.306, 42.401],
@@ -207,7 +211,7 @@ export const ONCE = Object.freeze(['comitium', 'curia', 'capitolium']);
 /** Towns whose forum was laid out round a stepped comitium with the council house behind it (excavated at Cosa, Alba Fucens and Fregellae): they have theirs. */
 export const COMITIUM_FORUM = Object.freeze(['cosa', 'alba-fucens', 'fregellae']);
 /** Whether the town has its one comitium, council house or capitol, built or begun, or laid out with its forum. */
-export const hasOne = (w, building) => w.map.tiles.some(t => t.building?.type === building) || ['comitium', 'curia'].includes(building) && COMITIUM_FORUM.includes(w.geography?.placeId);
+export const hasOne = (w, building) => w.map.tiles.some(t => t.building?.type === building) || ['comitium', 'curia'].includes(building) && w.options?.scenario !== 'fregellae-328' && COMITIUM_FORUM.includes(w.geography?.placeId);
 export const serviceGroup = role => SERVICE_GROUPS.find(g => g.includes(role));
 /** How far a work serves the houses round it, in parcels. */
 export const reachOf = d => d.reach ?? RADIUS[['well', 'cistern'].includes(d.role) ? 'water' : d.role] ?? 0;

@@ -5,7 +5,11 @@ import { recordFor } from './state.js';
 
 /** Works that did not stand yet, by opening. Cosa’s harbour industry belongs to the last quarter of the second century (excavation). */
 const CAMP = ['market', 'temple', 'foundry', 'pottery', 'smithy', 'weaver', 'emporium', 'shipyard', 'compitum', 'dyeworks', 'winepress', 'oilpress', 'wall', 'fishery', 'garum', 'barracks', 'cistern', 'claypit'];
+// Anxur has an existing settlement, Fregellae a first camp. Both may beach boats.
+const LATER_WORKS = ['basilica', 'theatre', 'amphitheatre', 'baths', 'macellum', 'aqueduct', 'harbor', 'warehouse', 'curia', 'comitium', 'capitolium', 'porticus', 'arch'];
 const ABSENT = Object.freeze({
+  'fregellae-328': [...LATER_WORKS, ...CAMP, 'tower'],
+  'tarracina-329': [...LATER_WORKS, ...CAMP.filter(x => !['market', 'temple', 'wall', 'fishery'].includes(x)), 'tower'],
   'cosa-197': ['fishery', 'garum', 'compitum'], 'cosa-218': ['fishery', 'garum', 'compitum'], 'alba-303': CAMP, 'alba-209': ['weaver', 'compitum'], 'placentia-218': CAMP, 'placentia-190': ['temple', 'foundry', 'compitum'], 'aquileia-181': CAMP, 'aquileia-169': ['foundry'],
   'narbo-118': CAMP, 'palma-123': CAMP, 'carthage-122': [...CAMP, 'tower'], 'puteoli-194': ['emporium', 'shipyard', 'pottery', 'compitum'], 'lugdunum-43': CAMP.filter(x => x !== 'smithy'), 'equestris-45': CAMP.filter(x => x !== 'smithy'), 'muranum-132': CAMP.filter(x => !['smithy', 'compitum', 'weaver'].includes(x)), 'luna-177': CAMP, 'copia-193': ['emporium', 'shipyard', 'dyeworks', 'compitum'], 'turris-41': CAMP, 'buthrotum-43': ['emporium', 'shipyard', 'compitum'], 'aleria-81': ['emporium', 'shipyard', 'dyeworks', 'barracks', 'compitum'], 'brundisium-244': ['emporium', 'shipyard', 'dyeworks', 'harbor', 'compitum'], 'paestum-273': ['compitum'], 'carteia-171': ['compitum'],
   'ostia-240': ['emporium'], 'ostia-240-harbour': ['emporium', 'dyeworks', 'fishery'], 'ostia-218': [],
