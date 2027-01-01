@@ -1,6 +1,8 @@
 // One race, from the rope to the palm: the scene, the reins, and what the driver needs to know.
-import { createRace, step, call, result, STEP, TRACK, TEAMS } from './race-model.js';
+import { createRace, step, call, result, TRACK, TEAMS } from './race-model.js';
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
+import { raceClock } from './race-clock.js';
+import { stageFrames } from './stage/frames.js';
 import { StageSound } from './stage/stage-sound.js';
 import { ico } from './icons.js';
 import { sceneTool } from './stage-plan.js';
@@ -41,22 +43,27 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
    <div class="race-tools">${ride ? sceneTool('view', 'eye', 'View') : ''}${sceneTool('pause', 'pause', 'Pause')}</div>
    <div class="stage-card" hidden></div>`;
   const $ = s => ui.querySelector(s), shout = $('.race-shout'), order = $('.race-order'), dots = [...ui.querySelectorAll('.race-map circle')], card = $('.stage-card');
-  let rest = 0, quiet = 0, paused = false, ended = false, finish, shown = '', leaving = false;
+  let quiet = 0, paused = false, ended = false, finish, shown = '', leaving = false;
+  const clock = raceClock(race, held, ride, performance.now()), frames = stageFrames(layer.canvas, () => scene.draw());
+  const drive = now => { if (!paused && !document.hidden) clock.advance(now); };
+  layer.onHeldChange(drive);
   const say = (text, seconds = 2.2) => { shout.textContent = text; shout.classList.remove('on'); void shout.offsetWidth; shout.classList.add('on'); quiet = seconds; };
   if (ride) {
     for (const [s, k] of [['.turn-left', 'left'], ['.turn-right', 'right'], ['.rein', 'down'], ['.whip', 'up'], ['.call', 'space']]) layer.hold($(s), k);
-    layer.onKey('space', () => { if (race.count <= 0 && !paused && call(own)) { say('You call them by name'); noise.thud?.(.3, 220); } });
+    layer.onKey('space', () => { drive(performance.now()); if (race.count <= 0 && !paused && call(own)) { say('You call them by name'); noise.thud?.(.3, 220); } });
     layer.onKey('c', () => scene.turnView());
   }
   const pause = (on = !paused) => {
     if (ended) return;
+    if (!on) clock.resume(performance.now());
     paused = on; card.hidden = !on;
     if (on) { card.innerHTML = `<h2>The race is held</h2>${ride ? help() : ''}<div class="stage-choices"><button class="cta" data-do="pause">Drive on</button><button data-do="leave">Give up the race</button></div>`; card.querySelector('button').focus(); } else layer.root.focus();
   };
   layer.onKey('escape', () => pause());
   layer.listen(ui, 'click', ev => { const act = ev.target.closest('[data-do]')?.dataset.do; if (act === 'pause') pause(); if (act === 'view') scene.turnView(); if (act === 'leave') { leaving = true; finish(4); } if (act === 'done') finish(result(race)); });
-  layer.listen(document, 'visibilitychange', () => { if (document.hidden) pause(true); });
-  layer.onSize(scene.size); layer.onSlow(scene.ease);
+  layer.listen(document, 'visibilitychange', () => { if (document.hidden) pause(true); else clock.resume(performance.now()); });
+  layer.onSize(() => { scene.size(); frames.redraw(); });
+  layer.onSlow(() => { if (!paused) scene.ease(); });
   const heard = { finish: 0 };
   function hear(event) {
     const mine = event.car === own.id;
@@ -88,13 +95,13 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
   const placed = await new Promise(done => {
     finish = done;
     window.__AGER_RACE__ = { race, scene, held, finish };
+    clock.resume(performance.now());
     layer.run(dt => {
-      if (paused) { scene.draw(); return; }
-      const hands = ride ? { steer: (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), urge: held.has('up'), rein: held.has('down') } : { auto: true };
-      for (rest += dt; rest >= STEP; rest -= STEP) step(race, hands);
+      if (paused) { frames.paint(false); return; }
+      drive(performance.now());
       for (const event of race.events.splice(0)) hear(event);
       if ((quiet -= dt) <= 0) shout.classList.remove('on');
-      scene.update(dt); scene.draw(); show();
+      scene.update(dt); frames.paint(true); show();
       noise.crowd(Math.min(1, .3 + scene.roar * .6), Math.min(1, scene.roar)); noise.gallop(own.v, dt, own.slip);
       if (race.over && !ended) {
         ended = true; music?.();
@@ -109,7 +116,7 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
     });
   });
   delete window.__AGER_RACE__;
-  music?.(); noise.close(); scene.close(); layer.close();
+  music?.(); noise.close(); frames.close(); scene.close(); layer.close();
   return { place: placed, left: leaving };
 }
 export const help = () => `<dl class="stage-keys"><dt><kbd>◀</kbd><kbd>▶</kbd></dt><dd>Towards the bank, or away from it. The horses follow the course by themselves.</dd><dt><kbd>▲</kbd></dt><dd>Whip up. It costs wind, and wind comes back only at a hand gallop.</dd><dt><kbd>▼</kbd></dt><dd>Rein in. Take the posts too fast and the car slides wide.</dd><dt><kbd>Space</kbd></dt><dd>Call the horses for a short burst. Passing a team wins you another.</dd><dt><kbd>C</kbd></dt><dd>Stand behind the car, or in it.</dd></dl>`;

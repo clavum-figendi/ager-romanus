@@ -80,3 +80,18 @@ export function blocks(plan) {
 export const freeAt = (plan, walls, x, z) => { const [a, b, c, d] = plan.bounds; return x > a && x < b && z > c && z < d && walls.every(([p, q, u, v]) => Math.abs(x - p) > u || Math.abs(z - q) > v); };
 /** The sight one stands before, the nearest first. */
 export const sightAt = (plan, x, z) => plan.sights.filter(s => Math.hypot(s.x - x, s.z - z) < s.reach).sort((a, b) => Math.hypot(a.x - x, a.z - z) / a.reach - Math.hypot(b.x - x, b.z - z) / b.reach)[0] ?? null;
+
+/** Use visible time for a held direction, including the end of a press between draws. Limit catch-up to
+ * a single stride and check collisions at most every 0.165 metres. The calendar is independent. */
+export function visitStride(held, walk, start) {
+  let last = start;
+  return now => {
+    if (!Number.isFinite(now) || now <= last) return;
+    const seconds = Math.min(.3, (now - last) / 1000);
+    last = now;
+    const ahead = Number(held.has('up')) - Number(held.has('down'));
+    const turn = Number(held.has('right')) - Number(held.has('left'));
+    const parts = Math.ceil(seconds / .05);
+    for (let i = 0; i < parts; i++) walk(seconds / parts, ahead, turn);
+  };
+}

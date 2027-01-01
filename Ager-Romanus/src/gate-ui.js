@@ -7,6 +7,7 @@ import { readSociety } from './society.js';
 import { askInstead, beside, othersToGive, refusal, shut } from './ask-instead.js';
 import { PEOPLE } from './cities.js';
 import { atTheWall } from './battle.js';
+import { visitDestination } from './visit-destination.js';
 import { arrived, away, homeOf, placesToGo, go, LINGER } from './visit.js';
 import { caseOfDecision, petitionsToYou } from './polity/desk.js';
 import { nameOf } from './polity/state.js';
@@ -116,13 +117,13 @@ function townCard(w, x, i, reports) {
 const notYours = w => [...Map.groupBy(FAVOURS.filter(([action]) => w.neighbors.every((_, neighbor) => othersToGive(w, { type: 'diplomacy', neighbor, action }))), ([action]) => refusal(w, { type: 'diplomacy', neighbor: 0, action }))]
   .map(([why, list]) => { const way = askInstead(w, { type: 'diplomacy', neighbor: 0, action: list[0][0] }); return `<div class="pl-others"><p>${ico('council', 20)} <span><b>${list.map(f => f[2]).join(', ')}.</b> ${e(beside(way, why))}</span></p>${way}</div>`; }).join('');
 /** Where you are when you are not at home, and the ways out when you are. */
-function journey(w) {
+export function journey(w) {
   const v = w.peers.visit, turn = label => `<button class="secondary" data-action="turn-home">${label}</button>`;
   if (arrived(w)) return `<p>You are at <b>${e(homeOf(w, v.to))}</b>, and may stay ${Math.max(0, v.arrive + LINGER - w.day)} more days.</p><div class="acts"><button class="cta" data-action="abroad">${ico('walk', 22)}<span>Walk there</span></button>${turn('Turn for home')}</div>`;
-  if (v) return `<p>${v.home === null ? `On the way to <b>${e(homeOf(w, v.to))}</b>: ${tally(v.arrive - w.day, 'days')}.` : `On the way home from <b>${e(homeOf(w, v.to))}</b>: ${tally(v.home - w.day, 'days')}.`} ${w.constitution ? standIn(w) : 'Your colleague has the keys. Nobody can speak, bargain or command for you.'}</p>${v.home === null ? `<div class="acts">${turn('Turn back')}</div>` : ''}`;
+  if (v) return `<p>${v.home === null ? `On the way to <b>${e(homeOf(w, v.to))}</b>: ${tally(v.arrive - w.day, 'days')}.` : `On the way home from <b>${e(homeOf(w, v.to))}</b>: ${tally(v.home - w.day, 'days')}.`} ${w.constitution ? standIn(w) : 'Your colleague has the keys. Nobody can speak, bargain or command for you.'}</p>${v.home === null ? `<div class="acts">${visitDestination(w) ? '<button class="cta" data-action="visit-road">Follow the approach</button>' : ''}${turn('Turn back')}</div>` : ''}`;
   if (w.constitution) return `<div class="acts"><button class="secondary" data-panel="journeys">${ico('route', 20)}Leave town</button></div>`;
   const roads = placesToGo(w), closed = roads.filter(r => !r.way).map(r => r.name);
-  return `<p>Go in person, by road or ship, and do on the spot what letters cannot.</p><div class="go-list">${roads.filter(r => r.way).map(r => [r, go.issue(w, { to: r.to })]).map(([r, why]) => `<button data-go="${r.to}" ${why ? `disabled title="${e(why)}"` : ''}><b>${e(r.name)}</b><small>${tally(r.way.days, 'days')} · ${tally(r.way.coins, 'coins')}</small></button>`).join('')}</div>${closed.length ? `<p class="fine">No way there now: ${e(closed.join(', '))}.${closed.length > 4 ? ' Ports overseas need an open sea route from your own harbour.' : ''}</p>` : ''}`;
+  return `<p>Go in person, by road or ship, and do on the spot what letters cannot.</p><div class="go-list">${roads.filter(r => r.way).map(r => [r, go.issue(w, { to: r.to })]).map(([r, why]) => `<button data-go="${r.to}" ${why ? `disabled title="${e(why)}"` : ''}><b>${e(r.name)}</b><small>${visitDestination(w,r.to)?'Street view · ':''}${tally(r.way.days, 'days')} · ${tally(r.way.coins, 'coins')}</small></button>`).join('')}</div>${closed.length ? `<p class="fine">No way there now: ${e(closed.join(', '))}.${closed.length > 4 ? ' Ports overseas need an open sea route from your own harbour.' : ''}</p>` : ''}`;
 }
 /** The towns next door, a card each, and what goes on between them; who has come from outside to deal; and going there oneself. */
 export function neighboursPanel(w) {

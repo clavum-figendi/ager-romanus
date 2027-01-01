@@ -1,13 +1,13 @@
 import { economy } from './economy-engine.js';
 import { agree } from './number-words.js';
 import {appointed,appraisal} from './civic-year.js';
-import { civil, dateHeading, dateText, LATIN_MONTHS } from './civil-calendar.js';
+import { civil, dateHeading, dateText, LATIN_MONTHS, renamedMonth } from './civil-calendar.js';
 import { latinNames } from './localization.js';
 import { peoplesOf } from './towns.js';
 import { electionForecast, projection } from './society.js';
 import { sitsIn } from './house.js';
 /** The months of the farmer's year, by the sun: tables of sowing and harvest use these, not the civil date. */
-// Quinctilis and Sextilis, as in every date the game gives: they became July and August under Caesar and Augustus.
+// The farmer’s tables retain the traditional names. Civil dates use the names of their year.
 const MONTH_NAMES = ['March','April','May','June','Quinctilis','Sextilis','September','October','November','December','January','February'];
 /** The twelve months of the farmer's year by the sun, from the spring; in Latin, by their Republican names. */
 export const monthNames = () => latinNames() ? LATIN_MONTHS.slice(0, 12) : MONTH_NAMES;
@@ -25,8 +25,13 @@ export function civilMonths(w, first = w.day - w.day % 360) {
 }
 /** The short name of a month of the calendar, put-in months too. */
 export const civilShort = month => monthShort()[month] ?? 'Int.';
+/** What the two renamed months are called in English, as the ten others are. */
+const RENAMED = { Iulius: 'July', Augustus: 'August' };
 /** The short name of the month in which a day falls. */
-export const monthOf = (w, day) => civilShort(civil(day, w.startYearBCE, !w.options.constitutionRevision).month);
+export function monthOf(w, day) {
+  const c = civil(day, w.startYearBCE, !w.options.constitutionRevision), renamed = renamedMonth(c.month, c.yearBCE);
+  return renamed ? (latinNames() ? renamed : RENAMED[renamed]).slice(0, 3) : civilShort(c.month);
+}
 const monthShort = () => monthNames().map(m => m.slice(0, /^(Quin|Sext)/.test(m) ? 4 : 3));
 const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 /** The forum parcel of a map, from which a place is reckoned. */

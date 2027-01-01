@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {streetPlan,frontage,STREET_TOLERANCE} from '../src/town-streets.js';
 import {stances,townWalls,wallPieces,townMask,enceinte,withinWalls} from '../src/town-circuit.js';
+import {defencesOf} from '../src/fortifications.js';
 import {roadSegments} from '../src/scene-model.js';
 import {hourly} from '../src/audio.js';
 import {dedication} from '../src/town-fates.js';
@@ -126,11 +127,12 @@ test('a finished work carries the names of the magistrates in office', () => {
 });
 test('works beside the town wall stand clear of it, and neighbours of one another', () => {
   const w = startCampaign('puteoli-194', { seed: 240, era: 1 }), { map } = w, stand = stances(map, w.geography?.placeId), at = (x, y) => map.tiles[y * map.width + x];
-  const wall = wallPieces(map, { place: w.geography?.placeId }).find(p => p.kind === 'wall' && Math.floor(p.x) === 46 && Math.floor(p.y) === 65);
-  const farm = at(46, 65); assert.equal(farm.building.type, 'farm'); assert.ok(Math.abs(65.5 - wall.y) < .47, 'the wall runs through the parcel');
-  const { turn, shift } = stand(farm, 'farm'); assert.equal(turn, 0); assert.ok(65.5 + shift[1] - wall.y >= .47 + .15 && shift[1] < .5);
+  // The Puteoli survey now places a farm along the west face.
+  const wall = wallPieces(map, defencesOf(w)).find(p => p.kind === 'wall' && Math.floor(p.x) === 41 && Math.floor(p.y) === 57);
+  const farm = at(41, 57); assert.equal(farm.building.type, 'farm'); assert.ok(Math.abs(41.5 - wall.x) < .47, 'the wall runs through the parcel');
+  const { turn, shift } = stand(farm, 'farm'); assert.equal(turn, 0); assert.ok(wall.x - (41.5 + shift[0]) >= .47 + .15 && shift[0] > -.5);
   assert.deepEqual(stand(at(44, 63), 'housing').shift, [0, 0], 'away from the wall nothing moves');
   assert.deepEqual(stand(farm, 'landing').shift, [0, 0], 'a quay stays by its water');
-  farm.building = null; at(46, 66).building = { type: 'housing', progress: 100, condition: 100 }; farm.building = { type: 'farm', progress: 100, condition: 100 };
-  assert.ok(Math.abs(stances(map, w.geography?.placeId)(farm, 'farm').shift[1] - .12) < 1e-6, 'with a house behind it there is little room to give');
+  at(40, 57).building = { type: 'housing', progress: 100, condition: 100 };
+  assert.ok(Math.abs(stances(map, w.geography?.placeId)(farm, 'farm').shift[0] + .12) < 1e-6, 'with a house behind it there is little room to give');
 });

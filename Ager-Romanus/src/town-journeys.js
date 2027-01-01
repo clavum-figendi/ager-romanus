@@ -111,18 +111,24 @@ export function localCargo(world,definitions=null,limit=8){
 // each working fishery. Positions are observational (progress along the leg), never authority.
 const QUAYS=['landing','harbor','shipyard'];
 function quayWater(map,definitions,water){
- const quay=map.tiles.filter(t=>ready(t)&&QUAYS.includes(visualFor(t.building.type,definitions)));
- for(const q of quay){const w=neighbors(q,map).find(n=>water.has(n.id));if(w)return {tile:w.id,quay:q};}
  const forum=map.tiles.find(t=>ready(t)&&visualFor(t.building.type,definitions)==='forum');if(!forum)return null;
  let best=null,gap=Infinity;for(const id of water){const t=map.tiles[id],d=Math.abs(t.x-forum.x)+Math.abs(t.y-forum.y);if(d<gap){gap=d;best=id;}}
  return best===null?null:{tile:best,quay:null};
 }
 /** Real boats for the town scene: moving cargo, moored boats and fishing boats, with their facts. */
 export function waterTraffic(world,definitions=null,limit=8){
- const map=world?.map;if(!map?.tiles?.length||!world.logistics)return [];
+ const map=world?.map;if(!map?.tiles?.length||!world.logistics||limit<=0)return [];
  const water=new Set(map.tiles.filter(t=>t.terrain==='water').map(t=>t.id));if(water.size<2)return [];
  const links=new Map([...water].map(id=>[id,neighbors(map.tiles[id],map).filter(n=>water.has(n.id)).map(n=>n.id)])),out=[],day=world.day??0;
- const dock=quayWater(map,definitions,water);
+ const docks=[],fisheries=[];
+ for(const quay of map.tiles){
+  if(!ready(quay))continue;
+  const visual=visualFor(quay.building.type,definitions);
+  if(!QUAYS.includes(visual)&&visual!=='fishery')continue;
+  const wet=neighbors(quay,map).find(t=>water.has(t.id));
+  if(wet)(visual==='fishery'?fisheries:docks).push({quay,tile:wet.id});
+ }
+ const dock=docks[0]??quayWater(map,definitions,water);
  if(dock){
   const tree=pathsFrom(links,dock.tile),edgeIds=[...tree.keys()].filter(id=>{const t=map.tiles[id];return t.x===0||t.y===0||t.x===map.width-1||t.y===map.height-1;});
   const mouth=edgeIds.reduce((best,id)=>best===null||pathTo(tree,id).length>pathTo(tree,best).length?id:best,null);
@@ -148,9 +154,17 @@ export function waterTraffic(world,definitions=null,limit=8){
     out.push({kind:'cargo',id:t.id,points:pts,progress,...pathPosition(pts,progress),facts:{vessel:t.mode==='sea'?'Coasting ship':'River barge',commodity:incoming&&t.back?t.back:t.good||t.back,quantity:incoming&&t.back?t.backQuantity:t.quantity||t.backQuantity,owner:'public',incoming,from:incoming?placeName(world,t.to):'town',to:incoming?'town':placeName(world,t.to),days:Math.max(0,t.left)}});
    }
   }
-  if(dock.quay){const t=map.tiles[dock.tile];out.push({kind:'moored',id:`moored-${dock.quay.id}`,x:t.x+.5,z:t.y+.5,heading:0,facts:{vessel:'Moored boat',building:dock.quay.building.type,tile:dock.quay.id}});}
  }
- for(const f of map.tiles.filter(t=>ready(t)&&visualFor(t.building.type,definitions)==='fishery').slice(0,4)){const w=neighbors(f,map).find(n=>water.has(n.id));if(w)out.push({kind:'fishing',id:`fishing-${f.id}`,x:w.x+.5,z:w.y+.5,heading:0,facts:{vessel:'Fishing boat',tile:f.id}});}
+ // Reserve the berths occupied by real traffic first. Two neighbouring
+ // works can share a water tile, but their hulls should never coincide.
+ const berth=(dock,kind)=>{
+  const {quay,tile}=dock,t=map.tiles[tile],x=t.x+.5,z=t.y+.5;
+  if(out.length>=limit||out.some(b=>Math.hypot(b.x-x,b.z-z)<.9))return;
+  const facts=kind==='moored'?{vessel:'Moored boat',building:quay.building.type,tile:quay.id}:{vessel:'Fishing boat',tile:quay.id};
+  out.push({kind,id:kind+'-'+quay.id,x,z,heading:Math.atan2(t.y-quay.y,quay.x-t.x),facts});
+ };
+ for(const d of docks)berth(d,'moored');
+ for(const f of fisheries.slice(0,4))berth(f,'fishing');
  return out;
 }
 

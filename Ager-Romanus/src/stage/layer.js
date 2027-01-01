@@ -20,7 +20,7 @@ export function openLayer(kind, label) {
   root.innerHTML = '<canvas aria-hidden="true"></canvas><div class="stage-shade" aria-hidden="true"></div><div class="stage-ui"></div>';
   document.body.append(root); document.body.classList.add('staged'); root.focus({ preventScroll: true });
   const canvas = root.firstChild, ui = root.lastChild, held = new Set(), taps = new Map(), stop = [];
-  let raf = 0, last = 0, tick = null, size = null, slow = null, frames = 0, spent = 0; open.add(taps);
+  let raf = 0, last = 0, tick = null, sample = null, size = null, slow = null, frames = 0, spent = 0; open.add(taps);
   const listen = (target, type, fn, options) => { target.addEventListener(type, fn, options); stop.push(() => target.removeEventListener(type, fn, options)); };
   const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now; // a picture may have been asked for before the clock was set
     if (document.hidden) return;
@@ -31,6 +31,12 @@ export function openLayer(kind, label) {
   };
   // The game's own shortcuts sleep while a scene is on.
   const names = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ' ': 'space', Escape: 'escape', c: 'c', Enter: 'enter', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
+  // Sample the previous direction before changing it. A press and release can occur between two pictures.
+  const holdKey = (key, down, ev) => {
+    if (down === held.has(key)) return;
+    if (sample && !document.hidden) sample(ev.timeStamp);
+    if (down) held.add(key); else held.delete(key);
+  };
   listen(window, 'keydown', ev => {
     const k = names[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key];
     ev.stopPropagation();
@@ -38,19 +44,21 @@ export function openLayer(kind, label) {
     if (!k || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     ev.preventDefault();
     if (!held.has(k) && !ev.repeat) taps.get(k)?.();
-    held.add(k);
+    holdKey(k, true, ev);
   }, true);
-  listen(window, 'keyup', ev => { ev.stopPropagation(); held.delete(names[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]); }, true);
+  listen(window, 'keyup', ev => { ev.stopPropagation(); holdKey(names[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key], false, ev); }, true);
+  listen(document, 'visibilitychange', () => { if (document.hidden) held.clear(); });
   listen(window, 'blur', () => held.clear()); listen(window, 'resize', () => size?.());
   return {
     root, canvas, ui, held, onKey: (k, fn) => taps.set(k, fn), onSize: fn => { size = fn; }, onSlow: fn => { slow = fn; }, listen,
+    onHeldChange(fn) { sample = fn; },
     /** A button that counts as a key for as long as it is pressed. */
     hold(button, key) {
-      const down = ev => { ev.preventDefault(); button.setPointerCapture?.(ev.pointerId); held.add(key); taps.get(key)?.(); button.classList.add('down'); }, up = () => { held.delete(key); button.classList.remove('down'); };
+      const down = ev => { ev.preventDefault(); button.setPointerCapture?.(ev.pointerId); holdKey(key, true, ev); taps.get(key)?.(); button.classList.add('down'); }, up = ev => { holdKey(key, false, ev); button.classList.remove('down'); };
       listen(button, 'pointerdown', down); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(button, t, up);
       listen(button, 'contextmenu', ev => ev.preventDefault());
     },
     run(fn) { tick = fn; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); },
-    close() { cancelAnimationFrame(raf); tick = null; for (const fn of stop) fn(); open.delete(taps); root.remove(); document.body.classList.remove('staged'); before?.focus?.({ preventScroll: true }); }
+    close() { cancelAnimationFrame(raf); tick = null; for (const fn of stop) fn(); open.delete(taps); root.remove(); if (!open.size) document.body.classList.remove('staged'); before?.focus?.({ preventScroll: true }); }
   };
 }

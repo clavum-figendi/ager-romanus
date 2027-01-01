@@ -9,6 +9,7 @@ import { sceneArtURL } from './city-sprites.js';
 import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
 import { upper } from './kernel.js';
+import { translate } from './localization.js';
 
 export function openings(db, scenarios, { later = true, governed = true } = {}) {
   const rows = [];
@@ -52,7 +53,13 @@ const bands = [
 /** Choosing a year sets the title page, including the founding ceremony. Begin still starts the game. */
 export function browseYears(rows, start, choose) {
   if (!rows.length) return;
-  rows = rows.map(r => ({ ...r, words: [r.town, years(r.year), r.role, r.title, r.region, r.text].join(' ').toLowerCase() }));
+  const fold = text => text.toLowerCase().normalize('NFD').replace(/\p{Mark}/gu, '');
+  const forms = text => [...new Set([fold(text), fold(translate(text))])];
+  const index = rows.map(r => {
+    const names = forms(r.town);
+    const detail = [years(r.year), r.role, r.title, r.region, r.text].filter(Boolean).flatMap(forms);
+    return { names, words: [...names, ...detail].join(' ') };
+  });
   const dialog = document.createElement('dialog');
   dialog.className = 'openings';
   dialog.setAttribute('aria-labelledby', 'years-name');
@@ -74,7 +81,8 @@ export function browseYears(rows, start, choose) {
     list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
     picked = i;
     const row = rows[i], b = list.querySelector(`[data-life="${i}"]`);
-    $('[data-lot]').disabled = !row;
+    detail.scrollTop = 0;
+    $('[data-lot]').disabled = shown.length < 2;
     if (!row) {
       detail.innerHTML = '<p>No opening matches. Try another year or role.</p><button class="cta" data-clear>Clear filters</button>';
       return;
@@ -82,22 +90,25 @@ export function browseYears(rows, start, choose) {
     b.setAttribute('aria-pressed', 'true');
     if (scroll) list.scrollTop = b.offsetTop - (list.clientHeight - b.offsetHeight) / 2;
     const art = openingPicture(row);
-    detail.innerHTML = `<div class="life-land">${art ? `<img alt="" src="${art}">` : ''}
+    detail.innerHTML = `<div class="life-scroll"><div class="life-land">${art ? `<img alt="" src="${art}">` : ''}
       <div><small>${e(row.region)} · ${years(row.year)}</small><h3>${e(row.town)}</h3></div></div>
       <div class="life-words"><b>${e(row.role)}</b><p>${e(row.text)}</p>
-      ${row.title ? `<i>${e(row.title)}</i>` : ''}</div>
+      ${row.title ? `<i>${e(row.title)}</i>` : ''}</div></div>
       <button class="cta" data-choose>Choose this life →</button>`;
   }
   function filter() {
-    const terms = search.value.toLowerCase().trim().split(/\s+/), test = bands[+period.value][1];
+    const terms = fold(search.value).trim().split(/\s+/), test = bands[+period.value][1];
     shown = [];
     list.innerHTML = rows.map((r, i) => {
       if (!test(r.year) || kind.value && (kind.value === 'imagined') !== !!r.founding ||
-          !terms.every(term => r.words.includes(term))) return '';
+          !terms.every(term => /^\d+$/.test(term) ? String(r.year) === term : index[i].words.includes(term))) return '';
       shown.push(i);
       return `<button data-life="${i}" aria-pressed="false"><time>${years(r.year)}</time><span>${e(r.town)}<small>${e(r.role)}</small></span></button>`;
     }).join('');
-    see(shown.includes(picked) ? picked : shown[0], true);
+    // Prefer the name of a town to a passing mention of it in another town's story.
+    const startsHere = i => index[i].names.some(name => name.startsWith(terms[0]));
+    const keep = shown.includes(picked) ? picked : shown[0];
+    see(keep === undefined || startsHere(keep) ? keep : shown.find(startsHere) ?? keep, true);
   }
   dialog.oninput = filter;
   dialog.onclick = event => {
@@ -113,6 +124,15 @@ export function browseYears(rows, start, choose) {
     }
   };
   dialog.addEventListener('keydown', ev => {
+    if (ev.isComposing) return;
+    if (ev.target === search) {
+      if (ev.key === 'Escape') { ev.preventDefault(); dialog.close(); }
+      if (ev.key === 'ArrowDown' && shown.length) {
+        ev.preventDefault();
+        list.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+      }
+      return;
+    }
     if (!['ArrowDown', 'ArrowUp'].includes(ev.key) || !ev.target.closest('.life-list')) return;
     ev.preventDefault();
     const i = shown[shown.indexOf(picked) + (ev.key === 'ArrowDown' ? 1 : -1)];

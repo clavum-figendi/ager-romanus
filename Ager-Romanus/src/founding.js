@@ -1,7 +1,8 @@
 // An imagined town: what it is, when, and how it was begun. A colony is led out (deductio) by three commissioners, who
 // settle its charter, how the surveyors orient the grid, and whether to wait for favourable auspices before the founding
 // furrow is ploughed. An older town, a post or a Greek city is entered as it stands. Applied once, at creation.
-// Citizen colonies had about 300 families with small allotments (Livy 34.45; 6 iugera at Potentia and Pisaurum, 39.44),
+// Livy 34.45.1 gives 300 settlers each at Puteoli, Volturnum and Liternum. The household count is imagined.
+// Citizens received 6 iugera at Potentia and Pisaurum (Livy 39.44),
 // Latin colonies larger lots and a class of richer colonists (Livy 35.9 and 35.40 give 20 and 40 iugera at Copia, 15 and
 // 30 at Vibo). The numbers below are scaled to the game's town of about 480 people. The government of each kind is in
 // content/constitutions, with the town it is modelled on; nothing about an imagined town is ever called attested.

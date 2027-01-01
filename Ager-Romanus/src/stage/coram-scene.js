@@ -228,11 +228,21 @@ const MOODS = Object.freeze({ moved: 'thank', glad: 'thank', calm: 'fold', sour:
  * town, `season` 0 to 3, `office` whether you sit on the chair of a magistrate.
  */
 export function createCoramScene(canvas, { world = null, seed = 240, set = 'atrium', cast, quality = 1, place = {}, season = 0, office = false, reduced = false }) {
-  const indoors = set === 'atrium' || set === 'curia', stage = openStage(canvas, LIGHT[set], quality, place), { scene, camera } = stage; stage.fine = quality;
-  if (indoors) { scene.fog.near = 60; stage.sun.shadow.normalBias = .02; stage.cover(16); } else stage.cover(26);
+  const indoors = set === 'atrium' || set === 'curia', stage = openStage(canvas, LIGHT[set], quality, place); stage.fine = quality;
+  if (indoors) { stage.scene.fog.near = 60; stage.sun.shadow.normalBias = .02; stage.cover(16); } else stage.cover(26);
   // What the bright ground throws back on faces that are turned from the sun.
   if (!indoors) glow(stage, '#ffe8cf', 8, [-.7, 1.9, .5], 5);
-  const tick = SETS[set](stage, { seed, place, season, office, walls: world ? eraOf(world).walls : 'plain' }), figures = createFigures(scene, world?.seed ?? seed, world, quality > 0), seated = indoors;
+  const tick = SETS[set](stage, { seed, place, season, office, walls: world ? eraOf(world).walls : 'plain' });
+  return directCoram(stage, { set, seed, world, cast, quality, reduced, tick });
+}
+
+/** Direct the camera and cast on a furnished stage. With motion off, the clock still runs for cues,
+ * but we only need a new picture on a change of shot, gesture, cast, portrait sheet or viewport. */
+export function directCoram(stage, { set, seed, world, cast, quality, reduced, tick }) {
+  const { scene, camera, renderer: { domElement: canvas } } = stage, seated = set === 'atrium' || set === 'curia';
+  let dirty = true;
+  const redraw = () => { dirty = true; };
+  const figures = createFigures(scene, world?.seed ?? seed, world, quality > 0, reduced ? redraw : undefined);
   const you = { ...cast.you, id: cast.you.id, pose: seated ? 'sit' : 'stand', act: 'idle', x: 0, z: 0, turn: 0, label: '', text: '' }, busy = [];
   let speaker = null, people = [];
   function enter(next) {
@@ -246,24 +256,41 @@ export function createCoramScene(canvas, { world = null, seed = 240, set = 'atri
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), toEye = new THREE.Vector3(), toAim = new THREE.Vector3(), HEAD = { x: 0, z: .15 };
   let time = 0, shot = 'room', first = true, speed = 2.1;
   function update(dt) {
-    time += dt; tick?.(time); while (busy.length && busy[0].until <= time) busy.shift().then();
-    figures.update(time * (reduced ? .25 : 1), dt, HEAD);
+    time += dt;
+    while (busy.length && busy[0].until <= time) busy.shift().then();
+    if (reduced && !dirty) return;
+    tick?.(reduced ? 0 : time);
+    figures.update(reduced ? 0 : time, reduced ? Infinity : dt, HEAD);
     // The nearer the shot, the less of it is swallowed by a narrow window: step back until the shoulders fit.
     const [e, a] = SHOTS[shot], tall = Math.max(0, 1.15 - camera.aspect), sway = reduced ? 0 : 1, back = 1 + tall * (shot === 'room' || shot === 'wide' ? .1 : .16), high = seated && (shot === 'speaker' || shot === 'close') ? -.12 : 0;
     toEye.set(e[0] * (1 - tall * .35) + sway * .05 * Math.sin(time * .21), e[1] + high + sway * .025 * Math.sin(time * .17 + 1), e[2] - (back - 1) * 2.4 + sway * .04 * Math.sin(time * .13)); toAim.set(a[0] + sway * .02 * Math.sin(time * .19 + 2), a[1] - tall * .05, a[2]);
     if (shot === 'speaker' || shot === 'close') toEye.z = Math.min(toEye.z, shot === 'close' ? 1.3 : .75); if (shot === 'you') toEye.z += tall * 1.1;
-    const k = first ? 1 : 1 - Math.exp(-dt * speed); first = false; eye.lerp(toEye, k); aim.lerp(toAim, k); camera.position.copy(eye); camera.lookAt(aim); stage.follow(0, 5);
+    const k = first || reduced ? 1 : 1 - Math.exp(-dt * speed); first = false; eye.lerp(toEye, k); aim.lerp(toAim, k); camera.position.copy(eye); camera.lookAt(aim); stage.follow(0, 5);
+    hide();
   }
   // From close by, your own shoulder must not stand in the picture.
   const hide = () => { for (const root of figures.marks) if (root.userData.person.id === you.id) root.visible = ['room', 'wide', 'you', 'leave'].includes(shot); };
+  const gesture = name => { if (speaker && speaker.act !== name) { speaker.act = name; redraw(); } };
+  canvas.addEventListener('webglcontextrestored', redraw);
   stage.size();
   return {
-    set, camera, root: scene, update: dt => { update(dt); hide(); }, draw: () => stage.draw(reduced ? 0 : time), size: stage.size, ease: stage.ease, lift: stage.lift,
-    shoot(name, cut = false) { if (!SHOTS[name]) return; const far = shot !== name; shot = name; speed = 2.1; if (cut && far) first = true; },
+    set, camera, root: scene, update,
+    draw() { if (reduced && !dirty) return; dirty = false; stage.draw(reduced ? 0 : time); },
+    size() { stage.size(); redraw(); }, lift(share) { stage.lift(share); redraw(); },
+    // Idle frames are not a measurement of the cost of rendering an animated scene.
+    ease() { if (!reduced) stage.ease(); },
+    shoot(name, cut = false) { if (!SHOTS[name] || shot === name) return; shot = name; speed = 2.1; if (cut) first = true; redraw(); },
     /** What the speaker does with his hands; an unknown one leaves him as he is. */
-    act(name) { if (speaker) speaker.act = name; }, mood(name) { if (speaker) speaker.act = MOODS[name] ?? 'fold'; },
+    act: gesture, mood(name) { gesture(MOODS[name] ?? 'fold'); },
     /** The one who has been answered goes, and the next comes forward from the door. */
-    next(cast_, then) { figures.set(people.filter(p => p.id !== speaker?.id), [[.4, 4.1], [2.2, 5.2], [2.2, 9.4], [0, 10.6], [0, 13.6]]); shot = 'leave'; busy.push({ until: time + (reduced ? .1 : 1.7), then() { enter(cast_); shot = 'room'; first = true; then?.(); } }); },
-    stats: () => ({ ...stage.renderer.info.render, people: figures.count }), close() { figures.dispose(); stage.close(); }
+    next(cast_, then) {
+      const arrive = () => { enter(cast_); shot = 'room'; first = true; redraw(); };
+      // With motion off the next words and camera cue can arrive in the very same frame.
+      if (reduced) arrive();
+      else { figures.set(people.filter(p => p.id !== speaker?.id), [[.4, 4.1], [2.2, 5.2], [2.2, 9.4], [0, 10.6], [0, 13.6]]); shot = 'leave'; }
+      busy.push({ until: time + (reduced ? .1 : 1.7), then() { if (!reduced) arrive(); then?.(); } });
+    },
+    stats: () => ({ ...stage.renderer.info.render, people: figures.count }),
+    close() { canvas.removeEventListener('webglcontextrestored', redraw); figures.dispose(); stage.close(); }
   };
 }

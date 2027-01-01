@@ -3,6 +3,7 @@
 // The notes say what each entry rests on. Where a town's own houses are not known, those of its neighbours stand in.
 import * as THREE from 'three';
 import { SURFACES, houseColours } from './forge.js';
+import { localPlan } from './house-plans.js';
 import { noise } from './scene-model.js';
 
 // Earth colours on lime, the common paints of the period: white, yellow and red ochre, rose, a grey from soot.
@@ -11,7 +12,7 @@ const ROMAN = { walls: [WHITE, WHITE, CREAM, CREAM, SAND, YELLOW, ROSE, GREY], d
 const way = (spec, base = {}) => Object.freeze({ core: 'rubble', rock: 'karst', cover: { tile: 1 }, arch: 'roman', damp: .3, steep: 1, ...ROMAN, stuff: {}, ...base, ...spec });
 const ITALIC = way({ poor: { cottage: 5, row: 2, angled: 2 }, plain: { storeyed: 3, angled: 3, row: 2, hipped: 2, tenement: 1, cottage: 1 }, rich: { atrium: 4, hipped: 2 } });
 const GREEK = way({ core: 'adobe', walls: [WHITE, WHITE, CREAM, CREAM, SAND, YELLOW, GREY, WHITE], dados: [NONE, OCHRE, RED, NONE, SOOT, NONE, OCHRE, NONE], poor: { cottage: 5, pastas: 2, row: 2 }, plain: { pastas: 6, row: 2, angled: 1, cottage: 1 }, rich: { pastas: 3, atrium: 2 } });
-const PUNIC = way({ core: 'adobe', cover: { flat: 1 }, damp: .05, walls: [WHITE, WHITE, WHITE, CREAM, CREAM, SAND, ROSE, GREY], dados: [NONE, NONE, NONE, NONE, GREY, NONE, ROSE, NONE], poor: { cottage: 4, terraced: 3 }, plain: { terraced: 4, towerhouse: 4, row: 1 }, rich: { terraced: 3, towerhouse: 2 } });
+const PUNIC = way({ core: 'adobe', cover: { flat: 1 }, damp: .05, walls: [WHITE, WHITE, WHITE, CREAM, CREAM, SAND, ROSE, GREY], dados: [NONE, NONE, NONE, NONE, GREY, NONE, ROSE, NONE], poor: { cottage: 4, terraced: 3 }, plain: { terraced: 4, cottage: 2, row: 1 }, rich: { terraced: 3, piercourt: 2 } });
 
 export const BUILDING_WAYS = Object.freeze({
   // Latium on the Tiber: soft brown tuff from up the river, mud brick on stone footings, and roofs of fired tile early on.
@@ -46,7 +47,7 @@ export const BUILDING_WAYS = Object.freeze({
   lugdunum: way({ core: 'daub', rock: 'schist', damp: 1, steep: 1.3, cover: { thatch: 6, shingle: 3, tile: 2 }, stuff: { daub: .55 }, dados: [NONE, NONE, NONE, OX, NONE, RED, NONE, NONE], poor: { longhouse: 6, cottage: 2 }, plain: { longhouse: 4, framed: 3, row: 2, cottage: 1 }, rich: { framed: 2, hipped: 2, atrium: 1 } }, ITALIC),
   // Corinth: mud brick on poros footings under pale pitched tiles, the city's own kind; half of it still in ruins in 44.
   corinth: way({ damp: .08, arch: 'corinthian', stuff: { stone: .12, adobe: .12 } }, GREEK),
-  // Carthage: pale sandstone from El Haouaria, piers of upright blocks filled with rubble, lime over all, flat roofs, tall houses near the harbour.
+  // Carthage: pale sandstone from El Haouaria, piers of upright blocks filled with rubble, lime over all, flat roofs, the towers by the harbour lost in 146.
   carthage: way({ rock: 'tuff', core: 'rubble', stuff: { stone: .1, adobe: .16 } }, PUNIC),
   // Luna: river cobbles, clay and Apuan timber in the wettest corner of the coast. The first houses had no marble in them, and no quarry to get it from.
   luna: way({ core: 'adobe', rock: 'cobble', damp: .85, steep: 1.15, cover: { tile: 6, thatch: 3, shingle: 2 }, stuff: { daub: .18, rubble: .14 }, poor: { cottage: 5, row: 3, framed: 1 }, plain: { row: 4, storeyed: 2, angled: 2, framed: 1 }, rich: { atrium: 3, hipped: 2 } }, ITALIC),
@@ -65,32 +66,63 @@ export const BUILDING_WAYS = Object.freeze({
   // Sinope: a Greek city in a rainy land of timber, which shipped its red tiles all round the Black Sea.
   sinope: way({ core: 'daub', rock: 'schist', damp: .9, steep: 1.2, cover: { tile: 8, shingle: 3 }, stuff: { wood: .16 }, arch: 'laconian', plain: { pastas: 4, framed: 3, row: 2, storeyed: 1 }, poor: { cottage: 4, framed: 2 } }, GREEK)
 });
-export const waysOf = geography => BUILDING_WAYS[geography?.placeId ?? geography?.like ?? (geography?.atlasId === 'ostia-castrum' ? 'ostia' : '')] ?? ITALIC;
+export function waysOf(geography, world) {
+  const place = geography?.placeId ?? geography?.like ?? (geography?.atlasId === 'ostia-castrum' ? 'ostia' : '');
+  const base = BUILDING_WAYS[place] ?? ITALIC;
+  if (!place || !world) return base;
+  const start = world.startYearBCE;
+  const ways = { ...base, place, start };
+  if (start > 150 && base.plain.tenement) {
+    // A later multistorey lodging block would dominate these earlier streets.
+    const {tenement, ...low} = base.plain;
+    ways.plain = low;
+  }
+  return ways;
+}
 
 const deal = (shares, draw) => { const list = Object.entries(shares); let left = draw * list.reduce((n, [, w]) => n + w, 0); for (const [name, w] of list) if ((left -= w) < 0) return name; return list.at(-1)[0]; };
 /** How many forms of one kind of house a town has: enough that no street repeats itself, few enough to draw. */
 const FORMS = { poor: 5, plain: 4, rich: 4 };
 /** The house on a parcel: its kind, its style, which of the kind's forms it is, and a key shared by all houses like it. */
 export function dwelling(ways, id, level, rank) {
-  const class_ = rank === 'family' || rank === 'stately' || level >= 3 ? 'rich' : level <= 1 ? 'poor' : 'plain', kind = deal(ways[class_], noise(id, 951)), form = Math.floor(noise(id, 952) * FORMS[class_]);
-  return style(ways, kind, form + 1);
+  const class_ = rank === 'family' || rank === 'stately' || level >= 3 ? 'rich' : level <= 1 ? 'poor' : 'plain', kind = localPlan(ways.place, ways.start, id, level, rank) ?? deal(ways[class_], noise(id, 951)), form = Math.floor(noise(id, 952) * FORMS[class_]);
+  const made = style(ways, kind, form + 1);
+  // Geometry caches can live through a restart in the same culture.
+  if (ways.place) made.key += '@' + ways.place;
+  return made;
 }
 /** Kind and form fix the walls and the roof: what one builder did, he did again. */
 function style(ways, kind, seed) {
   const r = k => noise(seed * 7 + kind.length * 13 + kind.charCodeAt(0), k), stuffs = Object.entries(ways.stuff); let left = r(961), stuff = null;
-  if (!['atrium'].includes(kind)) for (const [name, w] of stuffs) if (!stuff && (left -= w) < 0) stuff = name;
+  if (!['atrium', 'tetrastyle', 'prostas'].includes(kind)) for (const [name, w] of stuffs) if (!stuff && (left -= w) < 0) stuff = name;
   let cover = deal(ways.cover, r(962)); if (cover === 'flat' && ['atrium', 'storeyed', 'angled', 'tenement', 'pastas', 'framed'].includes(kind) || kind === 'atrium' || kind === 'pastas') cover = 'tile'; if (['terraced', 'towerhouse', 'drystone'].includes(kind)) cover = 'flat'; if (cover === 'tile' && ['longhouse', 'apsidal'].includes(kind)) cover = 'thatch';
+  if (['tetrastyle', 'prostas', 'strip'].includes(kind)) cover = 'tile';
+  if (['piercourt', 'adobeCourt'].includes(kind)) cover = 'flat';
+  if (kind === 'posthouse' && cover === 'flat') cover = 'shingle';
+  const wash = ways.walls[Math.floor(r(964) * ways.walls.length)], band = ways.dados[Math.floor(r(965) * ways.dados.length)];
+  const foot = ways.foot ?? (ways.rock === 'cobble' ? 'cobble' : ways.rock === 'tuff' ? 'tuff' : 'rubble');
   const flat = cover === 'flat', trim = ['oak', 'oak', 'deep', 'pale', '#b9835f', '#8d9a86'][Math.floor(r(963) * 6)];
-  return { key: `${kind}#${seed}`, kind, seed, style: { paint: 'white', dado: stuff ? null : 'red', stuff: stuff ?? undefined, core: ways.core, cover: flat ? 'tile' : cover, flat, arch: ways.arch, steep: ways.steep, loose: 1, trim } };
+  return { key: `${kind}#${seed}`, kind, seed, style: { paint: 'white', dado: stuff || !band ? null : 'red', stuff: stuff ?? undefined, core: ways.core, cover: flat ? 'tile' : cover, flat, arch: ways.arch, steep: ways.steep, loose: 1, trim, footMaterial: foot, wash, band } };
 }
 /** What grows between and before the houses (domus.js): built like the poorer houses of the place, in a handful of forms. */
 export const annexe = (ways, kind, id) => { const form = 1 + Math.floor(noise(id, 955) * 6), made = style(ways, 'cottage', form); return { ...made, kind, key: `${kind}#${form}` }; };
 /** The shops, farms and stores of the place, after its own manner. */
-export const premises = (ways, type, id) => style(ways, { workshop: 'workshop', granary: 'storehouse', farm: 'farmstead' }[type] ?? 'workshop', 1 + Math.floor(noise(id, 953) * 4));
+export function premises(ways, type, id) {
+  const timber = ways.place === 'lugdunum' || ways.place === 'equestris' || ways.place === 'narbo' && ways.start === 118;
+  const kind = { workshop: 'workshop', smithy: 'smithy', granary: timber ? 'raisedStore' : 'storehouse', farm: 'farmstead' }[type] ?? 'workshop';
+  const made = style(ways, kind, 1 + Math.floor(noise(id, 953) * 4));
+  if (ways.place) made.key += '@' + ways.place;
+  if (kind === 'smithy' && !made.style.flat && made.style.cover === 'thatch') made.style.cover = 'tile';
+  if (kind === 'raisedStore') {
+    made.style.cover = made.style.cover === 'thatch' ? 'thatch' : 'shingle';
+    made.style.flat = false;
+  }
+  return made;
+}
 
 /** The gods' houses: whose manner each temple follows, by place. Rome's colonists built in their own wherever they went. */
-const SHRINES = { italic: [['temple', { columns: 4 }], ['temple', { antis: true, broad: 5.6, deep: 7.6, deck: 1.1, h: 4.2 }], ['temple', { columns: 4, broad: 8.2, deck: 2.1, wall: 'white' }], ['temple', { columns: 6, broad: 8.4, wall: 'ochre', h: 4.6 }]], hellenic: [['temple', { order: 'doric', columns: 4 }], ['temple', { order: 'ionic', columns: 4, broad: 6.8, wall: 'white' }], ['temple', { order: 'doric', antis: true, broad: 5.8, deep: 7.8 }], ['temple', { columns: 4 }]], punic: [['chapel', {}], ['temple', { columns: 4, wall: 'white' }], ['chapel', { paint: 'cream' }]], gallic: [['fanum', {}], ['temple', { columns: 4 }], ['temple', { antis: true, broad: 5.6, deep: 7.4, deck: 1.1, h: 4.2 }]], iberian: [['temple', { antis: true, broad: 5.8, deep: 7.8, deck: 1, h: 4.2, wall: 'white' }], ['temple', { columns: 4, wall: 'white' }]] };
-export const temple = (ways, culture, id) => { const list = SHRINES[culture] ?? SHRINES.italic, k = Math.floor(noise(id, 957) * list.length), [name, style] = list[k]; return { key: `temple:${culture}:${k}`, name, style: { ...style, arch: ways.arch, steep: ways.steep, cover: 'tile' } }; };
+const SHRINES = { italic: [['temple', { columns: 4 }], ['temple', { antis: true, broad: 5.6, deep: 7.6, deck: 1.1, h: 4.2 }], ['temple', { columns: 4, broad: 8.2, deck: 2.1, wall: 'white' }], ['temple', { columns: 6, broad: 8.4, wall: 'ochre', h: 4.6 }]], hellenic: [['temple', { order: 'doric', columns: 4 }], ['temple', { order: 'ionic', columns: 4, broad: 6.8, wall: 'white' }], ['temple', { order: 'doric', antis: true, broad: 5.8, deep: 7.8 }], ['temple', { columns: 4 }]], punic: [['chapel', {}], ['temple', { columns: 4, wall: 'white' }], ['chapel', { paint: 'cream' }]], gallic: [['precinct', {}], ['temple', { columns: 4 }], ['temple', { antis: true, broad: 5.6, deep: 7.4, deck: 1.1, h: 4.2 }]], iberian: [['temple', { antis: true, broad: 5.8, deep: 7.8, deck: 1, h: 4.2, wall: 'white' }], ['temple', { columns: 4, wall: 'white' }]] };
+export const temple = (ways, culture, id) => { const list = SHRINES[culture] ?? SHRINES.italic, k = Math.floor(noise(id, 957) * list.length), [name, style] = list[k]; return { key: `temple:${culture}:${k}`, name, style: { ...style, arch: ways.arch, steep: ways.steep, cover: name === 'precinct' ? 'shingle' : 'tile' } }; };
 /** A plain building or a bare roof for the lesser works, cut to the size they ask for. */
 export function lesser(ways, kind, id, w, d, h) {
   const size = [w, d, h].map(v => Math.max(2, Math.round(v * 40)) / 4), form = 1 + Math.floor(noise(id, 954) * 3), made = style(ways, 'cottage', form);

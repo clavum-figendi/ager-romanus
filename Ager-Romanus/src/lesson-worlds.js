@@ -4,6 +4,7 @@ import { startCampaign } from './new-campaign.js';
 import { addDecision, advance } from './sim.js';
 import { changeGroupWealth } from './society.js';
 import { changePublic, produceCommodity } from './logistics.js';
+import { housingCapacity } from './settlement.js';
 import { raiseRaid } from './settlement-world.js';
 import { TOWNS } from './towns.js';
 import { PURPOSES } from './polity/purposes.js';
@@ -51,5 +52,18 @@ export function lessonWorld(lesson) {
 export function firstDaysWorld() {
   const w = startCampaign('cosa-218', { seed: FIRST_DAYS_SEED, era: ERAS.indexOf(197) }); chief(w);
   for (const t of w.map.tiles) if (t.building?.type === 'cistern') t.building = null;
+  // The newcomer has put a roof back on one of the abandoned houses
+  // below the arx. His household and its neighbours now need the cistern.
+  const temple = w.map.tiles.find(t => t.building?.type === 'temple' && t.terrain === 'hill');
+  if (temple) {
+    const distance = t => Math.hypot(t.x - temple.x, t.y - temple.y);
+    const home = w.map.tiles.filter(t => t.building?.type === 'housing' && !t.building.condition)
+      .sort((a, b) => distance(a) - distance(b))[0];
+    if (home) {
+      home.building.condition = 75;
+      // Recovery saves the town before the first answer, before a day can refresh it.
+      w.housing = housingCapacity(w);
+    }
+  }
   w.treasury = 480; changeTie(personOf(w, 'r4'), HOUSE, 6); w.authority = bridge(w); return w;
 }

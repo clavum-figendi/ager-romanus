@@ -37,3 +37,14 @@ test('the civic clock honours motion preferences and the photograph hour',()=>{
  clock.livingLight=false;
  assert.equal(phase(),null);
 });
+
+test('low graphics still puts faces within reach on foot, but never over the map or indoors',()=>{
+ const host={quality:'low',budget:'economy',pace:{at:{street:5}},span:1};
+ const nearby=()=>Renderer.prototype.companyRound.call(host);
+ assert.equal(nearby(),null);
+ host.walk={camera:{position:{x:8,z:14}}};
+ assert.deepEqual(nearby(),{x:8,z:14,reach:2});
+ host.indoor=true;assert.equal(nearby(),null);
+ host.indoor=false;host.quality='high';
+ assert.deepEqual(nearby(),{x:8,z:14,reach:4});
+});

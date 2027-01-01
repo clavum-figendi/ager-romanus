@@ -62,7 +62,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 **The picture**
 
 * `renderer.dirty` only when the town itself has changed; `renderer.touch()` for everything else. The other rules are in [RENDERING.md](RENDERING.md).
-* Clothes, tools and vessels belong to the Republic: plain wool with a narrow stripe at most (`stage/sculpt.js`), clay jars rather than casks, hearths rather than chimneys. A painting that shows a later age is set aside in `SCENE_INSTEAD` (`city-sprites.js`) or painted over.
+* Check the clothing, tools and vessels against the region and year. See [people](FIGURES-REVIEW.md), [streets](WORLD-REVIEW.md) and [illustrations](MEDIA-REVIEW.md). `city-sprites.js` reads the paintings directly by key. After replacing files, rebuild the media catalogue and review both the wide scenes and the square cards. `tools/paint-town-plates.py` now writes experimental street pictures next to the captures so they cannot overwrite the shipping illustrations.
 
 **Texts**
 
@@ -87,8 +87,8 @@ What is left, the most worth doing first:
 3. **Voices.** What people say in the street is written, and only their calls are heard. A few dozen lines spoken in Latin, Greek and Punic by people who can would do more than another recording of a crowd.
 4. **Faces.** Everybody in the streets has one of 14 heads, and there are 26 painted portraits: six for the houses, seven for the kin, nine for envoys, four for the rest.
 5. **Behind the counters** of the shop-houses there are only five trades: potter, smith, cobbler, carpenter, fuller.
-6. **The ground.** The same five colonies have no measured relief, so their hills are guessed and one test in `tests/relief-contracts.test.js` fails. `python3 tools/colony-relief.py` fetches it; it needs the network.
-7. **Scenes outside the walls** can still stand among hayricks and other wayside things, and the lots of the forum keep their benches when an altar is put up there.
+6. **The ground.** All 25 terrain sheets have sampled heights. Seven use interpolation between gazetteer points (`tools/gazetteer-relief.py`). Improve those at Luna, Copia, Turris, Aleria, Buthrotum, Equestris and Muranum with denser surveyed data. Ancient shorelines still need site-specific checks. See `tests/relief-contracts.test.js`.
+7. **Scenes outside the walls** can still stand among hayricks and other wayside things. In town, `forumApron` keeps fixed benches, counters and garden fences out of the assembly court. Check cramped squares for conflicts with commission stalls and player buildings. See [the street and waterfront review](WORLD-REVIEW.md).
 
 ## Checks
 

@@ -1,11 +1,12 @@
 import {hourTint,sunDirection,underHour} from './hour-tint.js';
+import {townMask} from './town-circuit.js';
 import {streetPlan} from './town-streets.js';
 import {roadSegments} from './scene-model.js';
 import {wallSurface,doricShaft} from './scene-masonry.js';
 import {floraMaterial} from './scene-flora.js';
 // Painted city art: Tuscan temple, painted tree atlas, Tiber water, furnished yards,
-// fired-clay roofs and a ground map of building shade and trampled earth. Streets are period-correct: compacted gravel
-// (glarea) until the censors of 174 BCE contracted the first silex paving (Livy 41.27).
+// fired-clay roofs and a ground map of building shade and trampled earth.
+// The circuit separates urban paving from gravel roads (Livy 41.27).
 import * as THREE from 'three';
 import {TREE,TREE_ATLAS_COLUMNS} from './city-sprites.js';
 import {AGEING,agedMaterial} from './scene-materials.js';
@@ -54,7 +55,15 @@ export function createCityArt(materials,geometries,load,budget,season,yearDay,fo
 void main(){vec4 p=modelViewMatrix*vec4(position,1.);float sway=sin(time*1.1+variation.x*17.)*.009*offset.y*offset.y;
 p.xy+=vec2(offset.x*variation.y+sway,offset.y);treeUV=uv;shade=.89+.17*variation.x;gl_Position=projectionMatrix*p;}`,
   fragmentShader:`uniform sampler2D grove;uniform float season;uniform vec3 leafTone;varying vec2 treeUV;varying float shade;
-void main(){vec4 leaf=texture2D(grove,treeUV);if(leaf.a<.38)discard;
+void main(){vec4 leaf=texture2D(grove,treeUV);// Minification loses narrow trunks before the crown. Keep a tapered
+// stem on centre at distance even on low density phone displays.
+vec2 cell=fract(treeUV*vec2(4.,2.));
+float projected=fwidth(treeUV.x)*4.;
+float trunk=.01+.009*(1.-cell.y)+min(.019,projected*.33);
+if(leaf.a<.38){
+ if(projected<.025||cell.y>.35||abs(cell.x-.5)>trunk)discard;
+ leaf.rgb=vec3(.106,.064,.035);
+}
 // The painter's evening gold is taken out of the crowns: the sun of the hour puts its own colour back.
 float tone=dot(leaf.rgb,vec3(.32,.56,.12)),crown=smoothstep(.2,.42,fract(treeUV.y*2.))*smoothstep(-.02,.05,leaf.g-leaf.r*.62);leaf.rgb=mix(leaf.rgb,vec3(.8,1.06,.4)*tone*1.05,.72*crown);
 vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.);gl_FragColor=vec4(leaf.rgb*shade*seasonal*leafTone,1.);
@@ -125,7 +134,8 @@ void main(){
   for(const {x,z,height,species,seed}of trees){
    const y=ground(x,z),size=height*(species===TREE.cypress?.25:.49);
    for(const [u,v]of corners){
-    points.push(x,y+.008,z);offsets.push((u-.5)*height,v*height);variation.push(seed,seed>.5?-1:1);
+    const root=species>=TREE.palm?.062:.033;
+    points.push(x,y-.008-height*root,z);offsets.push((u-.5)*height,v*height*(1+root));variation.push(seed,seed>.5?-1:1);
     uvs.push(((species%TREE_ATLAS_COLUMNS)+u)/TREE_ATLAS_COLUMNS,1-(Math.floor(species/TREE_ATLAS_COLUMNS)+1-v)/2);
     const sx=x+(u-.5)*size*2+.18*height,sz=z+(v-.5)*size*1.35+.14*height;shadows.push(sx,ground(sx,sz)+.016,sz);shadowUV.push(u,v);
    }
@@ -193,20 +203,29 @@ export function addTuscanTemple(put,x,ground,z,detailed=true){
  * amphorae, timber stacks, vegetable rows. */
 export function furnishYard(put,tile,role,x,y,z,shopfront=false,detailed=true){
  // The software path keeps one jar per yard to hold its triangle budget.
- let jars=0;const id=tile.id,at=(shape,m,dx,h,dz,w,sy,d,rx=0,ry=0,rz=0)=>put(shape,m,x+dx,y+h,z+dz,w,sy,d,rx,ry,rz),jar=(dx,dz,s)=>{if(detailed||!jars++)at(detailed?'jar':role==='housing'?'fieldJar':'pot','pot',dx,.024,dz,s,s,s);};
+ let jars=0;const id=tile.id,at=(shape,m,dx,h,dz,w,sy,d,rx=0,ry=0,rz=0)=>put(shape,m,x+dx,y+h,z+dz,w,sy,d,rx,ry,rz),jar=(dx,dz,s)=>{
+  if(!detailed&&jars++)return;
+  // The yard's foundation is a translucent dirt decal, not a solid floor.
+  // A low paving stone reaches through it into the slope under each jar.
+  at('box','stone',dx,-.036,dz,.16*s,.12,.16*s);
+  at(detailed?'jar':role==='housing'?'fieldJar':'pot','pot',dx,.024,dz,s,s,s);
+ };
  if(role==='housing'){
   const side=id%2===0?1:-1;
-  if(shopfront){for(const dx of [-.16,.16])for(const dz of [.26,.45])at('cylinder','timber',dx,.159,dz,.011,.27,.011);
-   for(let strip=0;strip<7;strip++)at('box',strip%3?'linen':id%2?'sage':'red',(strip-3)*.052,.303,.352,.053,.016,.23,-.09);at('box','wood',0,.092,.39,.23,.08,.10);jar(-.24,.38,.49);}
+  if(shopfront){for(const dx of [-.16,.16])for(const dz of [.38,.46])at('cylinder','timber',dx,.159,dz,.011,.27,.011);
+   for(let strip=0;strip<7;strip++)at('box',strip%3?'linen':id%2?'sage':'red',(strip-3)*.052,.303,.409,.053,.016,.17,-.09);
+   at('box','wood',0,.092,.425,.23,.08,.10);
+   for(const dx of [-.085,.085])at('box','wood',dx,.018,.425,.025,.08,.085);
+   jar(-.24,.445,.49);}
   else{at('box','stone',side*.43,.076,.10,.047,.12,.60);at('box','stone',side*.31,.078,.402,.29,.12,.045);for(let i=0;i<4;i++)at('sphere',i%2?'olive':'leaf',side*.35,.105,-.12+i*.13,.043,.06,.047);
    at('box','wood',-.16,.089,.415,.23,.026,.06);for(const dx of [-.23,-.09])at('box','stone',dx,.056,.415,.031,.055,.046);}
-  jar(side*.36,-.40,.62);jar(side*.27,-.40,.45);
+  jar(side*.345,-.44,.62);jar(side*.24,-.44,.45);
   if(detailed&&shopfront){
    // Folded cloth and small wares underneath the street awning.
-   for(let i=0;i<3;i++)at('box',['linen','red','sage'][i],-.063,.139+i*.011,.389,.072,.011,.077);
+   for(let i=0;i<3;i++)at('box',['linen','red','sage'][i],-.063,.139+i*.011,.425,.072,.011,.077);
    for(const dx of [.025,.077]){
-    at('amphora','pot',dx,.133,.388,.63,.63,.63);
-    for(const side of [-1,1])at('handle','pot',dx,.133,.388,.63,.63,.63,0,side<0?Math.PI:0);
+    at('amphora','pot',dx,.133,.425,.63,.63,.63);
+    for(const side of [-1,1])at('handle','pot',dx,.133,.425,.63,.63,.63,0,side<0?Math.PI:0);
    }
    for(const dx of [-.165,.165])at('cylinder','bronze',dx,.261,.45,.014,.017,.014);
   }
@@ -261,4 +280,16 @@ export function townGroundMap(canvas,map,definitions,batches,ground){
   ctx.strokeStyle='rgb(0,0,'+Math.round(255*(i+1)/12)+')';
   ctx.stroke();
  }
+ // Keep the RGB cross-sections. Outside the town store half alpha
+ // (not zero, as canvas would lose the colour of transparent pixels).
+ const inside=townMask(map);
+ ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();
+ for(let z=0;z<map.height;z++){
+  let start=0;
+  for(let x=0;x<=map.width;x++)if(x===map.width||inside[z*map.width+x]){
+   if(x>start)ctx.rect(start,z,x-start,1);
+   start=x+1;
+  }
+ }
+ ctx.fill();
 }

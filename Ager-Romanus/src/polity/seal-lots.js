@@ -26,7 +26,7 @@ export const OPENINGS = {
   'ostia-240': ['salt', 'The Tiber mouth', 'White as bone', '“We used to carry salt upriver on our own backs. Now I can hire a boat. Lend me a hand with the cargo.”'],
   'ostia-240-harbour': ['timber', 'The Tiber mouth', 'A second use for oak', '“A boatman’s widow is selling his timber. Those who mend river craft will pay well for oak of that length.”'],
   'ostia-218': ['grain', 'The Tiber mouth', 'A loaf for those at home', '“Every sack is going to Spain, my mother says. I found a few for the bakers here. Will you buy with me?”'],
-  'puteoli-194': ['amphorae', 'The Campanian shore', 'The potter’s price', '“Three hundred families and somebody has to carry water for them. The potter was here long before our people came.”'],
+  'puteoli-194': ['amphorae', 'The Campanian shore', 'The potter’s price', '“Three hundred settlers and somebody has to carry water for them. The potter was here long before our people came.”'],
   'puteoli-105': ['tiles', 'The harbour road', 'The mason’s brother', '“My brother has lost a bid on the wall. He can still mend roofs. He’ll take all the tiles we can get him.”'],
   'narbo-118': ['wine', 'The Atax valley', 'Wine for the road', '“There are men in Rome who wish we’d never come. The fellows upriver who buy our wine would like us to stay.”'],
   'narbo-45': ['oil', 'The Atax valley', 'The Tenth at table', '“It takes a good deal of oil to keep a veteran happy with his cabbage. Now we have the men of the Tenth.”'],

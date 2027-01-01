@@ -1,3 +1,5 @@
+import { POST_TOP } from './fortifications.js';
+import { stances } from './town-circuit.js';
 import * as THREE from 'three';
 import {signals,network} from './signals.js';
 
@@ -7,16 +9,17 @@ export function buildSignals(world,group,ground,geo,mat){
  if(!signals(world).length)return null;
  const n=network(world),batches=new Map(),flames=[];
  const gold=new THREE.MeshBasicMaterial({color:0xffe682}),ember=new THREE.MeshBasicMaterial({color:0xf05612});
- const dummy=new THREE.Object3D();
+ const dummy=new THREE.Object3D(),stand=stances(world.map,world.geography?.placeId);
  for(const t of n.posts){
   if(t.building&&t.building.type!=='tower')continue;
-  const tower=!!t.building,x=t.x+(t.road?.8:.5),z=t.y+(t.road?.8:.5),y=ground(x,z);
+  const tower=!!t.building,shift=tower?stand(t,'tower').shift:[0,0];
+  const x=t.x+(t.road&&!tower?.8:.5)+shift[0],z=t.y+(t.road&&!tower?.8:.5)+shift[1],y=ground(x,z);
   const piece=(material,u,h,v,a,b,c,rot=0,tilt=0)=>{
    dummy.position.set(x+u,y+h,z+v);dummy.scale.set(a,b,c);dummy.rotation.set(0,rot,tilt);dummy.updateMatrix();
    if(!batches.has(material))batches.set(material,[]);
    batches.get(material).push(dummy.matrix.clone());
   };
-  const top=tower?1.34:.67;
+  const top=tower?POST_TOP+.017:.657;
   if(!tower){
    for(const i of [-1,1])for(const j of [-1,1])piece(mat.wood,i*.16,.33,j*.16,.04,.74,.04);
    for(const i of [-1,1]){

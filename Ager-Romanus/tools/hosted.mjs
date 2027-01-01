@@ -3,6 +3,7 @@
 // keeps what has not changed from one release to the next. Beside the page lie what makes an app of it (manifest.webmanifest)
 // and the worker of a game that is kept on a device (sw.js, from src/service-worker.js).
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { deflateRawSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { basename, resolve } from 'node:path';
@@ -29,6 +30,25 @@ export function lift(text, put) {
   }
   return parts.join('') + text.slice(last);
 }
+// Keep every surveyed vertex and terrain sample while avoiding large
+// arrays of numeric literals in the hosted startup script. Only these
+// generated plain JSON modules use the existing engine's byte decoder.
+export const packedGeography = {
+  name: 'packed-geography',
+  setup(b) {
+    b.onLoad({ filter: /[\\/]geography[\\/](offline-geometry|regional-terrain|regional-road-candidates)\.js$/ }, async ({ path }) => {
+      const source = await readFile(path, 'utf8');
+      const match = source.match(/^export const ([A-Z_]+)\s*=\s*(.+);\s*$/m);
+      if (!match || !source.endsWith(match[0])) return;
+      const [, id, text] = match;
+      const bytes = deflateRawSync(JSON.stringify(JSON.parse(text)), { level: 9 }).toString('base64');
+      return { contents: `import {bytesOf} from '../../src/engine.js';
+        import {inflateSync} from 'fflate';
+        export const ${id}=JSON.parse(new TextDecoder().decode(inflateSync(bytesOf('${bytes}'))));` };
+    });
+  }
+};
+
 /** Writes `index.html`, `manifest.webmanifest` and `sw.js` into `into` and everything else into `into/play`. Returns the bytes of page, script and media. */
 export async function buildHosted(into = resolve(ROOT, '..')) {
   // `only`: whom a file is for, if not for everybody: a language, browsers that do not play Vorbis, or those without vectors.
@@ -55,7 +75,7 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
     });
   } };
   const loose = { name: 'loose-media', setup(b) { b.onLoad({ filter: /\.js$/ }, async ({ path }) => MEDIA_SOURCES.test(path) ? undefined : { contents: lift(await readFile(path, 'utf8'), put), loader: 'js' }); } };
-  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'esm', splitting: true, outdir: play, chunkNames: 'chunk-[hash]', charset: 'utf8', metafile: true, target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [languages, loose, sharedJson, lean.plugin] });
+  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'esm', splitting: true, outdir: play, chunkNames: 'chunk-[hash]', charset: 'utf8', metafile: true, target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [languages, packedGeography, loose, sharedJson, lean.plugin] });
   // What the page needs at once, the entry and all it imports outright, is asked for together; the rest waits for an import() in play.
   const parts = new Map(result.outputFiles.map(f => [basename(f.path), Buffer.from(f.contents)])), needs = new Map(Object.entries(result.metafile.outputs).map(([path, o]) => [basename(path), o.imports.filter(i => i.kind === 'import-statement').map(i => basename(i.path))])), first = new Set(['main.js']);
   for (const part of first) for (const next of needs.get(part)) first.add(next);

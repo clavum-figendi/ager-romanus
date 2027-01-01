@@ -110,9 +110,10 @@ test('a householder speaks of what weighs most', () => {
 
 test('a door is found in front of the walker, not behind', () => {
   const { world, definitions } = town('colony'), t = world.map.tiles.find(x => x.building?.type === 'granary');
-  const south = doorBefore(world, definitions, t.x + .5, t.y + 1.45, Math.PI);
-  assert.equal(south?.tile, t.id, 'facing north towards the granary from its south side');
-  const away = doorBefore(world, definitions, t.x + .5, t.y + 1.45, 0);
+  assert.ok(world.map.tiles[t.id - world.map.width].road, 'the north approach is a street');
+  const north = doorBefore(world, definitions, t.x + .5, t.y - .45, 0);
+  assert.equal(north?.tile, t.id, 'facing south towards the granary from its north side');
+  const away = doorBefore(world, definitions, t.x + .5, t.y - .45, Math.PI);
   assert.notEqual(away?.tile, t.id, 'with the back turned the door is not offered');
   assert.equal(doorBefore(world, definitions, -4, 2, 0), null);
   assert.equal(interiorKind(world, definitions, world.map.tiles.find(x => x.building?.type === 'forum').id), null, 'the forum is walked across, not entered');

@@ -8,6 +8,7 @@ import {alarm} from './signals.js';
 import { CITY_MEDIA } from './city-media.js';
 import { personPortrait } from './city-sprites.js';
 import { cultureOf } from './place-look.js';
+import { bordersOf } from './border-villages.js';
 import { dealings } from './border-trade-ui.js';
 import { ico, explainer } from './icons.js';
 import { disc } from './surety.js';
@@ -204,14 +205,30 @@ function arms(w, r, t) {
 const night = w => `<h3>${ico('firewatch', 22)}By night</h3><ul class="pl-list">${posts(w).night.map(p => `<li><strong>${esc(p.name)}</strong>: ${tally(p.men, 'men')}${p.until ? `, until ${dayLabel(w, p.until)}` : ''}</li>`).join('')}</ul>${w.activeLevy ? `<p class="rl-note">${tally(n(w.activeLevy), 'men')} who would stand at the wall are with the army, ${n(fromFarms(w))} of them from the farms.</p>` : ''}`;
 
 // ── Peoples ───────────────────────────────────────────────────────────────
+// Both the envoy page and an audience on the spot use the same command
+// and permissions. The latter needs a reason for every unavailable action.
+export function villageOrders(w, i) {
+  const p = w.settlement?.realm?.peoples?.[i];
+  if (!p?.strength) return [];
+  const d = peopleDef(w,i), hosts = !!w.constitution && recordOf(w).status === 'command-post';
+  const acts = PEOPLE_ACTS.map(a => { const c = { type: 'realm.people', people: i, act: a }; return { a, c, v: validateCommand(w, c) }; }).filter(({ a, v }) => !['STANCE', 'SUBJECT', 'SET', 'PARTY'].includes(v.code) && (!HAMLET_ACTS.includes(a) || p.stance !== 'hostile') && !(d.subject && ['war', 'alliance', 'demand'].includes(a)));
+  return acts.map(({a,c,v}) => {
+    const sent = (w.queue ?? []).some(item => item.type === 'errand' && item.data.command.type === c.type &&
+      item.data.command.people === i && item.data.command.act === a);
+    return {a,c,v:sent?{ok:false,message:'An envoy is already on the way with this request.'}:v,
+      label: hosts && HOSTS[a] || ACT[a][1], help: hosts && HOSTS_HELP[a] || ACT_HELP[a]};
+  });
+}
 function peoples(w, r) {
+  const sites = new Set(bordersOf(w).map(b => b.id));
   const near = peoplesHere(w);
   if (!near.length) return `<p class="rl-empty">${ico('peoples', 40)}No independent peoples border this town: its neighbours are Roman or allied communities. Threats come from brigands, pirates and war.</p>`;
   const law = treatyAuthority(w), shown = new Set();
   const hosts = !!w.constitution && recordOf(w).status === 'command-post';
   const cards = near.map(p => {
     const i = p.id, d = peopleDef(w, i), from = d.where ?? (d.from === 'sea' ? 'across the sea' : `beyond ${esc(w.neighbors[d.from].name)}`);
-    const acts = PEOPLE_ACTS.map(a => { const c = { type: 'realm.people', people: i, act: a }; return { a, c, v: validateCommand(w, c) }; }).filter(({ a, v }) => !['STANCE', 'SUBJECT', 'SET', 'PARTY'].includes(v.code) && (!HAMLET_ACTS.includes(a) || p.stance !== 'hostile') && !(d.subject && ['war', 'alliance', 'demand'].includes(a)));
+    const acts = villageOrders(w, i);
+    const visit = sites.has(i) ? `<button type="button" class="secondary visit-seat" data-action="walk-village" data-people="${i}" ${w.peers?.visit ? 'disabled title="Return from your journey first."' : ''}>${ico('walk',18)}${d.party ? 'Visit camp' : 'Visit village'}</button>` : '';
     for (const { a } of acts) shown.add(a);
     const { open = [], shut = [] } = Object.groupBy(acts, x => x.v.ok ? 'open' : 'shut');
     const named = a => hosts && HOSTS[a] || ACT[a][1], village = d.subject && p.stance !== 'hostile', due = Math.floor(p.strength * DUES[p.dues].grain / 10);
@@ -222,7 +239,7 @@ function peoples(w, r) {
       ${p.client ? `<small class="rl-meta">${ico('domus', 14)}Guest-friends of your house: a gift of ${tally(p.strength, 'coins')} a year, and their temper will not fall below 30.</small>` : ''}` : ''}
       ${p.stance === 'truce' && !d.party ? `<small class="rl-meta">Truce for ${Math.max(0, p.truceUntil - w.day)} more days</small>` : ''}${p.trade ? `<small class="rl-meta">${ico('leather', 14)}Trading hides and wool</small>` : ''}${dealings(w, p)}
       ${d.note ? `<p class="rl-meta">${esc(d.note)}</p>` : ''}
-      <div class="rl-acts">${open.map(({ a, c }) => act(w, c, ACT[a][0], named(a), a === 'war' || a === 'raid' ? 'danger-soft' : 'secondary')).join('')}</div>${shut.length ? `<details class="rl-shut"><summary>Not open to you now (${shut.length})</summary><ul>${[...Map.groupBy(shut, x => x.v.message ?? x.v.code)].map(([why, list]) => `<li><strong>${list.map(x => named(x.a)).join(', ')}</strong>: ${esc(why)}</li>`).join('')}</ul></details>` : ''}</article>`;
+      <div class="rl-acts">${visit}${open.map(({ a, c }) => act(w, c, ACT[a][0], named(a), a === 'war' || a === 'raid' ? 'danger-soft' : 'secondary')).join('')}</div>${shut.length ? `<details class="rl-shut"><summary>Not open to you now (${shut.length})</summary><ul>${[...Map.groupBy(shut, x => x.v.message ?? x.v.code)].map(([why, list]) => `<li><strong>${list.map(x => named(x.a)).join(', ')}</strong>: ${esc(why)}</li>`).join('')}</ul></details>` : ''}</article>`;
   }).join('');
   const villages = near.some(p => peopleDef(w, p.id).subject) ? hosts ? `<p class="rl-note">${ico('info', 16)}You hold a post in somebody else’s country. Its people keep their own leaders. They have agreed to feed the camp, and they can change their minds.</p>` : `<p class="rl-note">${ico('info', 16)}Villages inside the territory belong to it. They hold ager publicus and owe the town dues in kind for it, a few days’ labour a year, and obedience to its magistrate’s judgment; their men may be settled in the town as resident foreigners one household at a time. They do not vote.</p>` : '';
   const help = explainer(PEOPLE_ACTS.filter(a => shown.has(a)).map(a => [ACT[a][0], hosts && HOSTS[a] || ACT[a][1], hosts && HOSTS_HELP[a] || ACT_HELP[a]]), 'What each approach does');

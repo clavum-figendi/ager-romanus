@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { MUSIC, SOUNDS } from '../src/city-sounds.js';
 import { RecordedScore } from '../src/recorded-score.js';
-import { levelOf, playlist, SCENES, streetMusic, THEMED } from '../src/music-plan.js';
+import { CONCERT_ONLY, levelOf, playlist, SCENES, streetMusic, THEMED } from '../src/music-plan.js';
 import { AUDIO_PACK } from '../src/audio-pack-data.js';
 import { openingList } from '../tools/start-campaign.mjs';
 
@@ -24,13 +24,15 @@ test('every town of the title page has pieces of its own, and every place there 
     const list = playlist(scene, town); assert.ok(list.length >= 3 || scene === 'sea', `${town} ${scene}: ${list}`); assert.equal(new Set(list).size, list.length);
     for (const key of list) assert.ok(MUSIC.includes(key), key);
   }
-  for (const key of MUSIC) assert.ok(THEMED.some(town => SCENES.some(scene => playlist(scene, town).includes(key))), `${key} is heard somewhere`);
+  assert.deepEqual(MUSIC.filter(key => !THEMED.some(town => SCENES.some(scene => playlist(scene, town).includes(key)))).sort(), [...CONCERT_ONLY].sort());
+  for (const key of CONCERT_ONLY) assert.ok(SOUNDS[key].url, key);
   assert.deepEqual(playlist('title', 'nowhere'), playlist('title', 'italia'));
 });
 test('the pieces of a people are heard in its own country', () => {
   const all = town => new Set(SCENES.flatMap(scene => playlist(scene, town)));
   assert.ok(all('lugdunum').has('celtica') && !all('ostia').has('celtica') && !all('lugdunum').has('helen'));
-  assert.ok(all('corinth').has('seikilos') && !all('cosa').has('seikilos'));
+  assert.ok(all('corinth').has('lyre-at-dusk') && !all('cosa').has('lyre-at-dusk'));
+  assert.ok(!all('carthage').has('celtica'));
   assert.equal(playlist('title', 'carteia')[0], 'pillars', 'Carteia lies at the Pillars of Hercules');
 });
 test('the pieces sound equally loud', async () => {

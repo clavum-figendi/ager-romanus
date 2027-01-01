@@ -49,19 +49,21 @@ export const CARGO = Object.freeze(['wine', 'oil', 'cloth', 'tiles', 'amphorae',
 export const IMPORTS = Object.freeze(['wine', 'oil', 'salt', 'cloth', 'copper', 'tin', 'dye', 'amber']);
 export const HIRED_HOLD = Object.freeze({ road: 120, river: 150, sea: 150 });
 export const MAX_VOYAGES = 6;
-/** Whose a port was, by the year: [until the year BCE, inclusive, and what was so]. */
+/** Whose a port was, by the year: [until the year BCE, inclusive, and what was so].
+ * A null interval leaves the historical overview on its own, e.g. during sieges and changes of ruler. */
 const MASTERS = Object.freeze({
-  Massalia: [[50, 'A free city and Rome’s ally.'], [1, 'Caesar took its arsenal, its ships and most of its land after the siege of 49.']],
-  Carthage: [[202, 'The Punic republic, with its fleet and its empire.'], [147, 'Bound by the peace of 201: ten warships, no war without Rome’s leave, and tribute for fifty years.'], [45, 'A field of ruins, under a curse.'], [1, 'A colony of Caesar’s settlers.']],
+  Massalia: [[50, 'A free city and Rome’s ally.'], [49, null], [1, 'Caesar took its arsenal, its ships and most of its land after the siege of 49.']],
+  Carthage: [[202, 'The Punic republic, with its fleet and its empire.'], [150, 'Bound by the peace of 201: ten warships, no war without Rome’s leave, and tribute for fifty years.'], [146, null], [123, 'A field of ruins, under a curse.'], [121, null], [45, 'A field of ruins, under a curse.'], [1, 'A colony of Caesar’s settlers.']],
   Rhodes: [[168, 'A free republic that polices the sea.'], [1, 'Poorer since Rome made Delos a free port in 167–166.']],
-  Syracuse: [[215, 'Under King Hiero, Rome’s ally.'], [1, 'The seat of the Roman governor.']],
-  Tarentum: [[210, 'An ally of Rome that keeps its Greek ways.'], [1, 'Plundered by Fabius in 209, and never what it was.']],
+  Syracuse: [[264, null], [216, 'Under King Hiero, Rome’s ally.'], [211, null], [1, 'The seat of the Roman governor.']],
+  Tarentum: [[272, null], [213, 'An ally of Rome that keeps its Greek ways.'], [210, null], [1, 'Plundered by Fabius in 209, and never what it was.']],
   Gades: [[206, 'In Carthaginian hands.'], [50, 'An ally of Rome by treaty since 206.'], [1, 'Its people were made Roman citizens by Caesar in 49.']],
-  Athens: [[88, 'A free city, Rome’s friend.'], [1, 'Its walls and the Piraeus were burned by Sulla in 86.']],
+  Athens: [[197, null], [89, 'A free city, Rome’s friend.'], [86, null], [1, 'Its walls and the Piraeus were burned by Sulla in 86.']],
   Delos: [[167, 'Apollo’s island, governed by its own people.'], [1, 'Given to Athens in 167–166 as a free port.']],
-  Ephesus: [[197, 'Held by the Ptolemies.'], [190, 'Held by King Antiochus.'], [133, 'Under the kings of Pergamum.'], [1, 'In the Roman province of Asia.']],
-  Alexandria: [[1, 'The capital of the Ptolemies.']],
-  Tyre: [[201, 'Under the Ptolemies.'], [127, 'Under the Seleucid kings, since about 200.'], [1, 'Independent of the Seleucids since 126.']],
+  Ephesus: [[245, null], [198, 'Held by the Ptolemies.'], [197, null], [191, 'Held by King Antiochus.'], [188, null], [133, 'Under the kings of Pergamum.'], [129, null], [89, 'In the Roman province of Asia.'], [85, null], [1, 'In the Roman province of Asia.']],
+  Alexandria: [[31, 'The capital of the Ptolemies.']],
+  // Demetrius kept Tyre after Ipsus until about 287. Antiochus III held it from 219 until after Raphia in 217 (Polybius 5.61–62, 5.86–87).
+  Tyre: [[287, null], [220, 'Under the Ptolemies.'], [217, null], [201, 'Under the Ptolemies.'], [127, 'Under the Seleucid kings, since about 200.'], [1, 'Independent of the Seleucids since 126.']],
 });
 export { EMPORIA };
 /** What a shipmaster would say of a port in this year. */

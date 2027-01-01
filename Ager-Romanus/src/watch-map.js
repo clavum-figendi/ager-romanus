@@ -1,3 +1,4 @@
+import { defencesOf } from './fortifications.js';
 import {waterNames} from './watch-waters.js';
 import {noise} from './scene-model.js';
 import {townWalls,townMask,wallPieces} from './town-circuit.js';
@@ -95,18 +96,18 @@ export function paintWatch(canvas,w,model,state,reach){
   }
  }
  c.lineJoin='round';
- for(const {points,closed} of townWalls(map,w.geography?.placeId)){
+ for(const {points,closed} of (defencesOf(w).visible?townWalls(map,w.geography?.placeId):[])){
   c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x0+x*side,y0+y*side):c.moveTo(x0+x*side,y0+y*side));
   if(closed)c.closePath();
   for(const [color,f] of [['#28242a',.23],['#bcaa88',.15],['#fbe1aa',.046]]){
    c.lineWidth=side*f;c.strokeStyle=color;c.stroke();
   }
  }
- if(!state.wide)for(const p of wallPieces(map,{place:w.geography?.placeId})){
+ if(!state.wide)for(const p of wallPieces(map,defencesOf(w))){
   if(p.kind==='wall')continue;
   const x=x0+p.x*side,y=y0+p.y*side;
   if(x<-side||y<-side||x>W+side||y>H+side)continue;
-  c.save();c.translate(x,y);c.scale(side/60,side/60);
+  c.save();c.translate(x,y);c.rotate(Math.PI/2-p.turn);c.scale(side/60,side/60);
   for(const off of p.kind==='gate'?[-17,17]:[0]){
    c.fillStyle='#453532';c.fillRect(off-10,-9,20,19);
    c.fillStyle='#c2a383';c.fillRect(off-9,-15,18,18);

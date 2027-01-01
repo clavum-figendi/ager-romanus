@@ -180,3 +180,34 @@ test('the public store uses the existing ration order in a town without offices'
   assert.equal(command(w, store.choices[0].command).ok, true);
   assert.equal(w.ration, !before);
 });
+
+test('a hurried walk through Cosa takes every collision step between slow pictures', t => {
+  let time = 0;
+  t.mock.method(performance, 'now', () => time);
+  const world = startCampaign('cosa-218', {seed:240, era:1}), definitions = getBuildings(world);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0, 1, 100);
+  const walker = createWalk({ world, definitions, scene, materialSet: { time: { value: 0 } },
+    width: 1280, height: 800, materials: {}, ground: () => 0 });
+  t.after(() => walker.dispose());
+  assert.ok(walker.enter());
+  const door = world.map.tiles.find(t => t.building?.type === 'housing');
+  const ground = walker.ground, to = parcelApproach(world, definitions, door.id, ground, walker.info());
+  assert.ok(to && walker.routeTo(to.x, to.z, true));
+  const step = ground.step.bind(ground);
+  let count = 0;
+  t.mock.method(ground, 'step', (x,z,dx,dz) => {
+    assert.ok(Math.hypot(dx,dz) <= .381);
+    count++;
+    return step(x,z,dx,dz);
+  });
+  walker.hurry(true);
+  for (let i = 0; i < 44 && walker.guided; i++) {
+    const before = walker.info(); time += 2500; walker.update();
+    const next = walker.info();
+    assert.ok(Math.hypot(next.x - before.x, next.z - before.z) <= .951);
+    assert.ok(!ground.blocked(next.x, next.z));
+  }
+  assert.ok(count > 44);
+  assert.ok(!walker.guided);
+  assert.ok(Math.hypot(walker.info().x - to.x, walker.info().z - to.z) < .09);
+});

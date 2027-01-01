@@ -72,7 +72,16 @@ export class Soundscape {
  }
  applyMix(){
   if(!this.ctx)return;const now=this.ctx.currentTime;
-  this.master.gain.setTargetAtTime(this.mix.master*.65,now,.04);this.music.gain.setTargetAtTime(this.mix.music,now,.04);this.effects.gain.setTargetAtTime(this.mix.effects,now,.04);this.ambience.gain.setTargetAtTime(this.mix.ambience,now,.04);
+  // End a mute at true zero. Interrupt a pending ramp if the slider moves again.
+  for(const bus of ['master','music','effects','ambience']){
+   const gain=this[bus].gain,target=this.mix[bus]*(bus==='master'?.65:1);
+   const current=gain.value;
+   gain.cancelScheduledValues?.(now);
+   if(target===0&&gain.linearRampToValueAtTime){
+    gain.setValueAtTime(current,now);
+    gain.linearRampToValueAtTime(0,now+.025);
+   }else gain.setTargetAtTime(target,now,.04);
+  }
   this.syncScore();
  }
  // A title-screen preference is not a change to the player's four mixer levels.

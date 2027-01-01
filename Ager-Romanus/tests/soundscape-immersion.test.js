@@ -24,7 +24,7 @@ test('the view on screen is known and unknown views are ignored',()=>{
 });
 
 test('every track and every event clip is shipped',()=>{
- assert.equal(MUSIC.length,45);
+ assert.equal(MUSIC.length,46);
  assert.ok(Object.values(SOUNDS).every(s=>s.bus==='music'&&typeof s.title==='string'));
  for(const [name,[clip,level,rest]] of Object.entries(CUES)){assert.ok(Object.hasOwn(CLIPS,clip),name);assert.match(CLIPS[clip](),/^data:audio\/ogg;base64,T2dnUw/,clip);assert.ok(level>0&&level<=1&&rest>0,name);}
  assert.ok(MUSIC.every(key=>!Object.hasOwn(CLIPS,key)),'the score is streamed, never decoded as a clip');
@@ -59,6 +59,10 @@ test('a chronicle entry is heard for what it is',()=>{
 });
 
 test('works near the camera give the street its sounds',()=>{
+ assert.equal(districtClip('porticus','forum'),'colonnade');
+ assert.equal(districtClip('port','port'),'port');
+ assert.ok(BEDS.has('colonnade'));
+ assert.notEqual(CLIPS['foley-clay'](), CLIPS['foley-counter']());
  assert.equal(districtClip('market','market'),'market');assert.equal(districtClip('street-fountain','well'),'fountain');assert.equal(districtClip('landing','landing'),'port');
  assert.equal(districtClip('smithy','smithy'),'forge');assert.equal(districtClip('emporium','emporium'),'trade');assert.equal(districtClip('farm','farm'),'farmyard');assert.equal(districtClip('shipyard','shipyard'),'ship');assert.equal(districtClip('housing','housing'),'hearth');assert.equal(districtClip('road','road'),null);assert.equal(districtClip('wall','wall'),null);assert.equal(districtClip(undefined,undefined),null);
  for(const type of ['market','well','landing','smithy','pottery','granary','pasture','forester','housing'])assert.ok(Object.hasOwn(CLIPS,districtClip(type,type)),type);

@@ -49,6 +49,7 @@ try {
       const day = await page.evaluate(async v => {
         const [{ feastOn }, { happenings }, { getBuildings }, { localDay }] = await Promise.all(['feasts', 'happenings', 'content', 'local-weather'].map(m => import(`/src/${m}.js`)));
         const w = __AGER__.snapshot(), M = .1; w.events = []; w.decisions = []; delete w.peers;
+        if (!v.report) w.settlement.realm.sacra = 'lavish';
         for (w.day = v.day ?? 0; (v.report ? feastOn(w, w.day) : feastOn(w, w.day)?.name !== v.name) || localDay(w).rain; w.day++) if (w.day > 14600) throw Error('no dry day for ' + v.name);
         if (v.report) w.events = [{ id: 1, day: w.day, category: 'politics', severity: 'significant', title: v.report, text: '' }];
         const hour = document.querySelector('#photo-hour input'); hour.value = Math.round(v.hour * 1000); hour.dispatchEvent(new Event('input', { bubbles: true })); __AGER__.show(w);

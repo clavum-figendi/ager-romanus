@@ -30,7 +30,7 @@ const lots={
 };
 const triggers=[
  [camp,/^War is declared on Carthage$|^Defeat at the Trebia$|^Hannibal at the gates$|^A town for the exiles$|^Hannibal is over the Alps$|^The Aequi take up arms$|^The Boii attack/],
- [lots,/^More settlers than the law allows$|^The size of the lots$|^Boundary stones for the colony$|^A colony at Carthage$|^A colony on the ruins|^A colony beyond the Alps$|^Three hundred families|^New citizen colonies on the coast$|^Colonia Iulia Felix$/],
+ [lots,/^More settlers than the law allows$|^The size of the lots$|^Boundary stones for the colony$|^A colony at Carthage$|^A colony on the ruins|^A colony beyond the Alps$|^Three hundred (?:families|colonists)|^New citizen colonies on the coast$|^Colonia Iulia Felix$/],
  [grain,/^Grain is dear in Italy$|^Cheap grain at Rome$|^Free grain at Rome$/]
 ];
 const NEWS=Object.freeze({camp,survey:lots,granary:grain});

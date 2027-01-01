@@ -70,11 +70,13 @@ function terrain(world, land, cover, material, fine) {
     between(a, at(r, k - 1), at(r, k + 1)); between(b, at(r - 1, k), at(r + 1, k)); a.cross(b).normalize(); if (a.y < 0) a.negate(); normal.set([a.x, a.y, a.z], i * 3);
     covering.set(cover(position[i * 3], position[i * 3 + 2], heights[i], Math.sqrt(1 - a.y * a.y) / Math.max(.2, a.y)), i * 2);
   }
-  const group = new THREE.Group(), SECTORS = 8, shared = { position: new THREE.BufferAttribute(position, 3), normal: new THREE.BufferAttribute(normal, 3), cover: new THREE.BufferAttribute(covering, 2) };
+  // On small economy maps a side has few enough faces to draw together.
+  // Keep the near and distant belts separate for street-level culling.
+  const group = new THREE.Group(), SECTORS = !fine && around <= 96 ? 4 : 8, shared = { position: new THREE.BufferAttribute(position, 3), normal: new THREE.BufferAttribute(normal, 3), cover: new THREE.BufferAttribute(covering, 2) };
   for (let s = 0; s < SECTORS; s++) for (const [from, to] of [[0, Math.floor(rows * .45)], [Math.floor(rows * .45), rows - 1]]) {
-    const index = [], box = new THREE.Box3(); for (let r = from; r < to; r++) for (let k = Math.floor(s * around / SECTORS); k < (s + 1) * around / SECTORS; k++) {
+    const index = [], box = new THREE.Box3(); for (let r = from; r < to; r++) for (let k = Math.floor(s * around / SECTORS); k < Math.floor((s + 1) * around / SECTORS); k++) {
       const p = at(r, k), q = at(r, k + 1), t = at(r + 1, k), u = at(r + 1, k + 1); if (Math.max(heights[p], heights[q], heights[t], heights[u]) < -.35) continue;
-      index.push(p, q, t, q, u, t); for (const v of [p, u]) box.expandByPoint(a.fromArray(position, v * 3));
+      index.push(p, q, t, q, u, t); for (const v of [p, q, t, u]) box.expandByPoint(a.fromArray(position, v * 3));
     }
     if (!index.length) continue; const geometry = new THREE.BufferGeometry(); for (const [name, attribute] of Object.entries(shared)) geometry.setAttribute(name, attribute);
     geometry.setIndex(index); geometry.boundingBox = box; geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/land'; mesh.receiveShadow = true; group.add(mesh);
@@ -161,15 +163,81 @@ export function trodden(tone) {
   material.onBeforeCompile = s => { s.vertexShader = `attribute vec2 along;varying vec2 vAlong;\n${s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong=along;')}`; s.fragmentShader = `varying vec2 vAlong;\n${s.fragmentShader.replace('#include <map_fragment>', 'float across=abs(vAlong.x);diffuseColor.rgb*=1.-.22*(1.-smoothstep(.0,.14,abs(across-.45)));diffuseColor.a*=1.-smoothstep(.62,1.,across+.12*sin(vAlong.y*5.3)*sin(vAlong.y*1.7));')}`; };
   return material;
 }
+// The lane has to survive a street-level depth pass. A transparent
+// overlay can lose the close strip when another pass paints the grass.
+// Draw the worn centre in the solid pass and break up its edges in world
+// space. Keep the softer transparent material for the village yards.
+function trackSurface(tone) {
+  const material=trodden(tone);
+  material.transparent=false;
+  material.depthWrite=true;
+  material.polygonOffsetFactor=-1;
+  material.onBeforeCompile=shader=>{
+    const vary='varying vec2 vTrack;varying vec2 vSoil;\n';
+    shader.vertexShader='attribute vec2 along;'+vary+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvTrack=along;vSoil=position.xz;');
+    shader.fragmentShader=vary+`
+      float speck(vec2 xy) {
+        vec3 a=fract(xy.xyx*vec3(.1031,.0973,.1099));
+        a+=dot(a,a.yzx+33.33);
+        return fract((a.x+a.y)*a.z);
+      }
+      float dust(vec2 p) {
+        vec2 a=floor(p),f=smoothstep(0.,1.,fract(p));
+        return mix(mix(speck(a),speck(a+vec2(1.,0.)),f.x),
+                   mix(speck(a+vec2(0.,1.)),speck(a+1.),f.x),f.y);
+      }
+    `+shader.fragmentShader.replace('#include <map_fragment>',`
+       float patches=dust(vSoil*6.),grit=dust(vSoil*87.);
+       float across=abs(vTrack.x+.04*(patches-.5)+.027*sin(vTrack.y*3.7));
+       across=clamp(across,0.,1.);
+       float rut=1.-smoothstep(.02,.14,abs(across-.46));
+       float detail=1.-smoothstep(.007,.04,length(fwidth(vSoil)));
+       float sand=mix(.5,grit,detail);
+       diffuseColor.rgb*=vec3(.98,.95,.90)*(.73+.26*patches+.32*sand-.21*rut);
+       diffuseColor.rgb*=1.-.22*smoothstep(.57,.94,across);
+    `);
+  };
+  material.customProgramCacheKey=()=> 'country-road';
+  return material;
+}
 function roadMesh(lines, ground, tone) {
   const position = [], along = [], index = [];
-  for (const line of lines) { let run = 0; for (let i = 0; i < line.length; i++) {
-    const [x, z] = line[i], [px, pz] = line[Math.max(0, i - 1)], [qx, qz] = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1, nx = -(qz - pz) / l, nz = (qx - px) / l, half = .3 + i * .004; if (i) run += Math.hypot(x - px, z - pz);
-    for (const side of [-1, 1]) { const u = x + nx * half * side, v = z + nz * half * side; position.push(u, ground(u, v) + .03 + i * .0022, v); along.push(side, run); }
-    if (i) { const b = position.length / 3 - 4; index.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
-  } }
+  for (const line of lines) {
+    let run=0;
+    // Trace the two verges and the camber, with enough subdivisions for
+    // hills at walking height. Keep distant roads at map resolution.
+    const point=(x,z,nx,nz,progress)=>{
+      const half=.268+progress*.0034;
+      for(const side of [-1,0,1]){
+        const spread=side*half*(.94+.1*noise(Math.floor(run*11),side+30));
+        const u=x+nx*spread,v=z+nz*spread;
+        const lift=.01+Math.min(progress*.0008,.062)+(side?0:.005);
+        position.push(u,ground(u,v)+lift,v);
+        along.push(side,run);
+      }
+      if(run)for(let j=0;j<2;j++){
+        const b=position.length/3-6+j;
+        index.push(b,b+1,b+3,b+1,b+4,b+3);
+      }
+    };
+    const normals=line.map((_,i)=>{
+      const [p,q]=line[Math.max(0,i-1)], [x,z]=line[Math.min(line.length-1,i+1)];
+      const d=Math.hypot(x-p,z-q)||1;
+      return [(q-z)/d,(x-p)/d];
+    });
+    point(...line[0],...normals[0],0);
+    for(let i=1;i<line.length;i++){
+      const [x,z]=line[i-1],[u,v]=line[i], [a,b]=normals[i-1],[c,d]=normals[i];
+      const length=Math.hypot(u-x,v-z), n=i<=12?Math.ceil(length/.16):1;
+      for(let k=1;k<=n;k++){
+        const t=k/n;run+=length/n;
+        point(x+t*(u-x),z+t*(v-z),a+t*(c-a),b+t*(d-b),i-1+t);
+      }
+    }
+  }
   if (!index.length) return null; const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); geometry.setAttribute('along', new THREE.Float32BufferAttribute(along, 2)); geometry.setIndex(index); geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, trodden(tone)); mesh.name = 'country/roads'; mesh.renderOrder = 1; mesh.frustumCulled = false; mesh.receiveShadow = true; return mesh;
+  const mesh = new THREE.Mesh(geometry, trackSurface(tone)); mesh.name = 'country/roads'; mesh.renderOrder = 1; mesh.frustumCulled = false; mesh.receiveShadow = true; return mesh;
 }
 
 /** Whether a point lies outside every one of the border peoples' villages, with `room` to spare. */
@@ -189,7 +257,11 @@ function woods(world, land, ground, look, cover, material, many, roads, villages
   }
   if (!rows.length) return null; const corners = [[0, 0], [1, 0], [1, 1], [0, 1]], n = rows.length * 4, position = new Float32Array(n * 3), offset = new Float32Array(n * 2), variation = new Float32Array(n * 2), uv = new Float32Array(n * 2), index = new Uint32Array(rows.length * 6);
   rows.forEach(([x, y, z, height, species, seed], i) => {
-    corners.forEach(([u, v], k) => { const at = i * 4 + k; position.set([x, y - .01, z], at * 3); offset.set([(u - .5) * height, v * height], at * 2); variation.set([seed, seed > .5 ? -1 : 1], at * 2); uv.set([((species % TREE_ATLAS_COLUMNS) + u) / TREE_ATLAS_COLUMNS, 1 - (Math.floor(species / TREE_ATLAS_COLUMNS) + 1 - v) / 2], at * 2); });
+    // Hide the clear border at the foot of the atlas cells in the soil.
+    const root = species >= TREE.palm ? .062 : .033;
+    corners.forEach(([u, v], k) => {
+      const at = i * 4 + k;
+      position.set([x, y - .014 - height * root, z], at * 3); offset.set([(u - .5) * height, v * height * (1 + root)], at * 2); variation.set([seed, seed > .5 ? -1 : 1], at * 2); uv.set([((species % TREE_ATLAS_COLUMNS) + u) / TREE_ATLAS_COLUMNS, 1 - (Math.floor(species / TREE_ATLAS_COLUMNS) + 1 - v) / 2], at * 2); });
     index.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6);
   });
   const geometry = new THREE.BufferGeometry(); for (const [name, data, size] of [['position', position, 3], ['offset', offset, 2], ['variation', variation, 2], ['uv', uv, 2]]) geometry.setAttribute(name, new THREE.BufferAttribute(data, size));

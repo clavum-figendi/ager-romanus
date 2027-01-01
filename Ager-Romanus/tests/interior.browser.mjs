@@ -19,10 +19,16 @@ try {
 
   await page.locator('.scales [data-action="walk"]').click();
   await page.waitForFunction(() => __AGER__.walk() !== null);
-  // In the open street no door is offered, and Enter says where to stand.
-  const beside = d => page.evaluate(d => { for (const [dx, dz] of [[0, 1], [1, 0], [0, -1], [-1, 0], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) { const at = __AGER__.walk({ x: d.x + .5 + dx * .85, z: d.y + .5 + dz * .85, heading: Math.atan2(-dx, -dz), pitch: 0 }); if (Math.hypot(at.x - d.x - .5, at.z - d.y - .5) < 1.1) return true; } return false; }, d);
+  // The south approach lies inside the adjoining temple. Use the road north of the granary,
+  // as in the model test, and check the walker reached it before trying the door.
   const granary = doors.find(d => d.type === 'horreum');
-  assert.ok(await beside(granary), 'a place to stand by the granary');
+  const beside = await page.evaluate(({ x, y, id }) => {
+    const { map } = __AGER__.snapshot();
+    if (!map.tiles[id - map.width]?.road) return false;
+    const at = __AGER__.walk({ x: x + .5, z: y - .45, heading: 0, pitch: 0 });
+    return Math.hypot(at.x - x - .5, at.z - y + .45) < .1;
+  }, granary);
+  assert.ok(beside, 'a place to stand by the granary');
   await page.waitForFunction(() => !document.querySelector('#walk-door').hidden, null, { timeout: 5000 });
   assert.match(await page.locator('#walk-door').textContent(), /Go into the granary/);
 

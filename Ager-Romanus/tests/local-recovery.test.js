@@ -1,11 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWorld,advance,command,stateHash,saveWorld,loadWorld,inspectQueue,stepOneEvent,inspectionPending} from '../src/sim.js';
+import {createWorld,advance,command,stateHash,saveWorld,loadWorld,inspectQueue,stepOneEvent,inspectionPending,validateWorld} from '../src/sim.js';
 import {LocalRecovery} from '../src/local-recovery.js';
+import {firstDaysWorld} from '../src/lesson-worlds.js';
+import {stationNow} from '../src/first-days.js';
 import {canonicalHash} from '../src/kernel.js';
 import {startCampaign} from '../tools/start-campaign.mjs';
 const key='test';
 class Storage{constructor(){this.data=new Map();this.fail=null;}getItem(k){return this.data.get(k)??null;}setItem(k,v){if(this.fail?.(k))throw Object.assign(new Error('full'),{name:'QuotaExceededError'});this.data.set(k,v);}removeItem(k){this.data.delete(k);}}
+test('the first answer at Cosa can be saved and recovered before a single day passes',()=>{
+ const morning=firstDaysWorld();
+ validateWorld(morning);
+ assert.equal(stateHash(loadWorld(saveWorld(morning))),stateHash(morning));
+ // Use a fresh opening. The browser takes its first checkpoint inside execute().
+ const w=firstDaysWorld(),s=new Storage(),r=new LocalRecovery(s,key);
+ const visitor=w.desk.cases.find(c=>c.kind==='newcomer-water');
+ assert.equal(stationNow(w,new Set()).station.id,'door');
+ const answer={type:'polity.case',case:visitor.id,way:'decide',option:'promise',person:''};
+ assert.ok(r.execute(w,{kind:'command',command:answer}).ok);
+ const found=new LocalRecovery(s,key).recover();
+ assert.deepEqual(found.errors,[]);assert.equal(found.entries,1);
+ assert.equal(found.world.day,0);assert.equal(stateHash(found.world),stateHash(w));
+ assert.equal(found.world.constitution.told['newcomer-water'].was,'promise');
+ assert.equal(stationNow(found.world,new Set()).station.id,'thirst');
+});
 test('sorted detached queue is read only; stepping shares daily and phase hooks',()=>{
  const a=createWorld(240),b=loadWorld(saveWorld(a));const hash=stateHash(a),q=inspectQueue(a);q[0].type='bad';assert.equal(stateHash(a),hash);
  let count=0;while(a.day<365||inspectionPending(a)){stepOneEvent(a);assert.ok(++count<1000);}advance(b,a.day);assert.equal(stateHash(a),stateHash(b));

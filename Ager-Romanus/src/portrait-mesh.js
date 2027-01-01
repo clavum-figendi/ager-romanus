@@ -9,7 +9,14 @@ const sheets = new Map();
 function sheet(url) {
   let entry = sheets.get(url);
   if (entry) return entry;
-  const source = new THREE.TextureSource(), loaded = textureImage(url).then(image => { source.data = image; });
+  const source = new THREE.TextureSource(), loaded = textureImage(url).then(image => {
+    source.data = image;
+    return true;
+  }, () => {
+    // A failed fetch must neither leave a pending studio nor poison the next visit.
+    sheets.delete(url);
+    return false;
+  });
   sheets.set(url, entry = {source, loaded});
   return entry;
 }
@@ -22,12 +29,13 @@ export function sheetMap(url, onReady) {
   // a resolved promise would leave its texture empty until after the draw.
   t.source = shared.source;
   if (t.image) t.needsUpdate = true;
-  else shared.loaded.then(() => { t.needsUpdate = true; onReady?.(); });
+  else shared.loaded.then(ok => { if (ok) { t.needsUpdate = true; onReady?.(); } });
   t.anisotropy = 4;
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 export const faceMap = onReady => sheetMap(faces, onReady), shieldMap = onReady => sheetMap(shields, onReady);
+export const portraitSheetsReady = async street => (await Promise.all([sheet(faces).loaded, sheet(street).loaded])).every(Boolean);
 
 /** Settles once the sheet of surfaces has come. Pictures taken before that show bare colour. */
 export const surfacesDrawn = () => samples?.ready.then(() => new Promise(resolve => setTimeout(resolve)), () => {});

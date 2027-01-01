@@ -24,7 +24,7 @@ export const AIMS = Object.freeze({
   'aquileia-169': ['Fifteen hundred more families', aim('Lay out the new lots', 'homes', 5, 'works', 10), aim('Sell to the Alps', 'sold', 300, 'coins', 4500)],
   'tarraco-218': ['The Scipios need supplies', aim('Supply the expedition', 'aided', 500, 'received', 1200), aim('Protect the depot', 'grain', 5000, 'fed', 90)],
   'tarraco-197': ['A new province, and it is rising', aim('Feed the praetor’s army', 'aided', 500, 'received', 1200), aim('A depot that holds', 'grain', 5000, 'health', 65)],
-  'puteoli-194': ['Three hundred families and a harbour', aim('Build up the quay', 'works', 12, 'received', 1200), aim('A living for each house', 'homes', 3, 'fed', 93)],
+  'puteoli-194': ['Three hundred colonists and a harbour', aim('Build up the quay', 'works', 12, 'received', 1200), aim('A living for each house', 'homes', 3, 'fed', 93)],
   'puteoli-105': ['Little Delos', aim('Trade with everybody', 'sold', 450, 'coins', 6500), aim('Work let by contract', 'works', 14, 'council', 65)],
   'carteia-171': ['A town for the soldiers’ children', aim('A share for each', 'distributed', 800, 'people', 70), aim('Sell the salted fish', 'sold', 300, 'coins', 4500)],
   'narbo-118': ['A market on the Domitian road', aim('Provision those who pass', 'grain', 4500, 'works', 12), aim('Send wine up the river', 'sold', 350, 'coins', 5500)],

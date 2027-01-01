@@ -67,6 +67,39 @@ function stand(scene, w, d) {
 }
 
 /**
+ * Table moves and dice flights follow predetermined paths. Sample each from its own start, even if several tenths of a second
+ * pass between pictures. Time away from the tab does not count. The layer's bounded simulation step still drives the sitters.
+ */
+export function tableMotion(reduced, page = document, now = () => performance.now()) {
+  const running = new Set();
+  let hidden = page.hidden ? now() : null, away = 0;
+  const visibleTime = () => (hidden ?? now()) - away;
+  let last = visibleTime();
+  const visibility = () => {
+    if (page.hidden) hidden ??= now();
+    else if (hidden !== null) { away += now() - hidden; hidden = null; }
+  };
+  page.addEventListener('visibilitychange', visibility);
+  return {
+    animate(seconds, step) {
+      const start = visibleTime(), duration = 1000 * (reduced ? min(seconds, .12) : seconds);
+      return new Promise(done => running.add({ start, duration, step, done }));
+    },
+    advance() {
+      const at = visibleTime(), elapsed = (at - last) / 1000, moved = running.size > 0;
+      last = at;
+      for (const j of [...running]) {
+        const t = j.duration > 0 ? min(1, (at - j.start) / j.duration) : 1;
+        j.step(t);
+        if (t === 1) { running.delete(j); j.done(); }
+      }
+      return { moved, elapsed };
+    },
+    close() { page.removeEventListener('visibilitychange', visibility); running.clear(); }
+  };
+}
+
+/**
  * Opens the court and lays the table, `wide` by `deep`. `sitters` are people as interior-figures.js wants them told, each with the place `x`, `z`
  * and `turn` of his seat; `faces` and `world` are what their looks are drawn from. `things` says where cup, bowl and lamp stand.
  */
@@ -81,8 +114,8 @@ export function openTable(canvas, { quality = 1, place = {}, seed = 240, wide, d
   for (const s of sitters) stage.make(b => { b.box(0, 0, 0, .52, .4, .46, 'wood', 'oak'); b.box(0, .4, 0, .56, .06, .5, 'linen', 'red'); }, s.x - sin(s.turn) * .06, 0, s.z - cos(s.turn) * .06, s.turn);
 
   // ── The eye, and whatever is moving ──
-  const eye = V(0, 1.5, 1.2), aim = V(0, TOP, 0), views = {}, running = new Set(); let view = 'board', time = 0, drift = reduced ? 1 : 0, frame = () => stage.size();
-  const animate = (seconds, step) => new Promise(done => { running.add({ t: 0, seconds: reduced ? min(seconds, .12) : seconds, step, done }); }), wait = seconds => animate(seconds, () => {});
+  const eye = V(0, 1.5, 1.2), aim = V(0, TOP, 0), views = {}; let view = 'board', time = 0, drift = reduced ? 1 : 0, frame = () => stage.size();
+  const motion = tableMotion(reduced), { animate } = motion, wait = seconds => animate(seconds, () => {});
   const signs = new Map(), table = {
     stage, scene, camera, random, fine, figures, sitters, cup, views, eye, aim, animate, wait,
     get view() { return view; }, get time() { return time; },
@@ -107,13 +140,13 @@ export function openTable(canvas, { quality = 1, place = {}, seed = 240, wide, d
     async enter() { if (reduced) { eye.copy(views.board.eye); aim.copy(views.board.aim); return; } eye.copy(views.rival.eye).add(V(.35, .12, .3)); aim.copy(views.rival.aim); view = 'rival'; drift = .35; await wait(1.5); view = 'board'; drift = 1; await wait(1); },
     /** Moves on by `dt` seconds; tells whether anything was in motion. */
     update(dt) {
-      time += dt; const moved = running.size > 0; for (const j of [...running]) { j.t += dt; const t = min(1, j.t / j.seconds); j.step(t); if (t === 1) { running.delete(j); j.done(); } }
-      const goal = views[view], k = reduced ? 1 : 1 - Math.exp(-dt * 3.4 * drift); eye.lerp(goal.eye, k); aim.lerp(goal.aim, k); camera.position.copy(eye); if (!reduced && view === 'rival') camera.position.x += sin(time * .4) * .012; camera.lookAt(aim); figures.update(time, dt, null); return moved;
+      time += dt; const { moved, elapsed } = motion.advance();
+      const goal = views[view], k = reduced ? 1 : 1 - Math.exp(-elapsed * 3.4 * drift); eye.lerp(goal.eye, k); aim.lerp(goal.aim, k); camera.position.copy(eye); if (!reduced && view === 'rival') camera.position.x += sin(time * .4) * .012; camera.lookAt(aim); figures.update(time, dt, null); return moved;
     },
     draw() { stage.follow(0, 0); stage.draw(time); }, size: () => frame(),
     /** Less of everything on a slow machine; the eye stays where it was. */
-    ease() { stage.ease(); frame(); },
-    close() { figures.dispose(); for (const x of own) x.dispose(); stage.close(); },
+    ease() { const before = stage.sharp; stage.ease(); if (stage.sharp !== before) frame(); },
+    close() { motion.close(); figures.dispose(); for (const x of own) x.dispose(); stage.close(); },
     stats: () => stage.renderer.info.render,
     /** Before the first picture. Shadows of things a finger's breadth high: a narrow box of light, and hardly any allowance for error in it. */
     start(reach = fine ? 1.5 : 1.05) { stage.cover(reach); const { shadow } = stage.sun; Object.assign(shadow.camera, { near: 91, far: 99 }); shadow.camera.updateProjectionMatrix(); shadow.normalBias = .0002; shadow.bias = 0; shadow.radius = 1.6; stage.follow(0, 0); camera.position.copy(eye); }

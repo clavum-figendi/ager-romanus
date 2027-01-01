@@ -1,4 +1,5 @@
 // MIT renderer code. Independently implemented shaders; art data CC BY-SA 3.0.
+import {vessel} from './market-ware.js';
 import {sunDirection,underHour} from './hour-tint.js';
 import * as THREE from 'three';
 import {models,numbers,textures as encodedTextures} from './art-models.js';
@@ -7,8 +8,8 @@ import {weathered} from './art-palette.js';
 import {CITY_MEDIA} from './city-media.js';
 import {createCityArt,townGroundMap} from './city-art.js';
 import {forgeGround,houseColours,setBedrock} from './forge.js';
-import {hasDesign,houseShape,houseOf,houseSurface,madeOf,wallBlock} from './domus.js';
-import {workShape} from './works.js';
+import {hasDesign,houseShape,houseOf,compactHouse,houseSurface,madeOf,wallBlock} from './domus.js';
+import {workShape,compactWork} from './works.js';
 import {waysideDraw} from './wayside.js';
 import {thingShape,plainWork} from './scene-happenings.js';
 import {colourHouses,waysOf} from './building-ways.js';
@@ -133,7 +134,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const regionalGrass=ground?load(ground,THREE.SRGBColorSpace,true):grass;
  // Ground map (city-art townGroundMap): red = building shade, green = trampled earth; redrawn per landscape.
  const shadeCanvas=typeof document!=='undefined'?document.createElement('canvas'):null,groundShade=new THREE.Texture(shadeCanvas);if(shadeCanvas){shadeCanvas.width=shadeCanvas.height=1;}groundShade.flipY=false;maps.groundShade=groundShade;
- const groundUniforms={chance:{value:chanceMap()},roadMap:{value:gravel},paved:{value:0},sunDirection,townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)},heightOf:{value:new THREE.Vector4(48,48,28,0)},snowline:{value:9000}};let latitude=42;
+ const groundUniforms={chance:{value:chanceMap()},roadMap:{value:setts},gravelMap:{value:gravel},paved:{value:0},sunDirection,townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)},heightOf:{value:new THREE.Vector4(48,48,28,0)},snowline:{value:9000}};let latitude=42;
  // Terrain transitions use semantic neighbour boundaries, never random parcel
  // colours. The source bitmap is sampled in world space across tile edges.
  const terrainVertex=vertex.replace('attribute vec2 uv1;','attribute vec2 uv1;attribute vec4 edges;varying vec4 edgeMask;varying float slope;').replace('atlasUV=uv;','slope=1.-normal.y;edgeMask=edges;atlasUV=uv;');
@@ -154,7 +155,7 @@ float yearDay_=0.;
 #define yearDay_ yearDay
 #endif
 uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;uniform vec4 heightOf;uniform float snowline;
-uniform sampler2D roadMap;uniform float paved;
+uniform sampler2D roadMap,gravelMap;uniform float paved;float tPaving=0.;
 float tAlt=0.,tHollow=0.;
 float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 // One look into a square of chance numbers does the work of four; the ground asks some forty times for every dot.
@@ -184,9 +185,9 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  ground*=mix(vec3(1.1,1.04,.97),vec3(.64,.83,.91),clover*(1.-arid));
  // Dry country shows its soil between the turf; the soil has the colour of the place.
  if(arid>0.)ground=mix(ground,earthTone*(.86+.5*pow(lum,.42)),arid*smoothstep(.38,.74,tFbm(p*.21+3.1)));
- vec3 local=texture2D(townShade,p/townSize).rgb;
+ vec4 local=texture2D(townShade,p/townSize);
 #ifdef LAND
- local=vec3(0.);
+ local=vec4(0.);
 #endif
  ground=mix(ground,earthTone*(.79+.67*pow(lum,.42)),local.g*(.64+.32*micro));
  // Derive exposed beds from actual steepness and elevation, so stone
@@ -267,8 +268,11 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float wear=dist+.25*(micro-.5)+.21*(gravel-.5);
  float tracks=1.-smoothstep(.014,.078+fwidth(dist),abs(dist+.1*(gravel-.5)+.095*(micro-.5)-.32));
  float lane=1.-smoothstep(.52,.86,wear);
- vec3 road=GRAIN<.5&&paved>.5?vec3(.215,.205,.19):texture2D(roadMap,p*(paved>.5?1.35:1.)).rgb;
- if(paved<.5){
+ // The road runs through the gate without changing width. The cross
+ // section in local.b also describes where cart wheels have polished it.
+ tPaving=paved*smoothstep(.58,.94,local.a+.09*(gravel-.5));
+ vec3 road=texture2D(gravelMap,p).rgb;
+ {
   road=mix(road,pow(earthTone,vec3(2.1)),.36);
   road*=vec3(1.,.93,.84)*(.77+.3*gravel+.18*micro-(.12+.14*micro)*tracks-.15*dist);
   // Rounded gravel accumulates outside the cart ruts. One offset stone per cell.
@@ -281,7 +285,12 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
   road*=1.-.42*amount*(1.-smoothstep(.06,.32,length(pebble+vec2(.06,.07))));
   vec3 chip=mix(road*.75,mix(road*1.45,rockTone*rockTone,.4),smoothstep(-radius,radius,pebble.y+.4*pebble.x));
   road=mix(road,chip,amount*(1.-smoothstep(radius-.04,radius+.04+footprint,length(pebble))));
-
+ }
+ if(paved>.5){
+  vec3 slabs=GRAIN<.5?vec3(.215,.205,.19):texture2D(roadMap,p*1.35).rgb;
+  float dust=.06+.25*smoothstep(.31,.78,dist+.16*(micro-.5));
+  slabs*=mix(vec3(1.),rockTone*1.28,.38)*(.85+.16*micro+.11*gravel-.085*tracks);
+  road=mix(road,mix(slabs,earthTone*earthTone,dust),tPaving);
  }
  // Close ground grain in world coordinates. Fade before the projected
  // grain falls below a pixel, keeping distant roads free of shimmer.
@@ -409,7 +418,6 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;vec2 terrainAt=worldPoint.xz;{vec2 e
   m.customProgramCacheKey=()=>'ager-country';materials.land=m;
  }
  cityArt.updateGround=(map,definitions,batches,ground,paved=false)=>{
-  groundUniforms.roadMap.value=paved?setts:gravel;
   groundUniforms.paved.value=Number(paved);
   if(!shadeCanvas)return;groundUniforms.townSize.value.set(map.width,map.height);const {width,height}=shadeCanvas;townGroundMap(shadeCanvas,map,definitions,batches,ground);// A resized canvas cannot be uploaded into the old allocation.
   if(shadeCanvas.width!==width||shadeCanvas.height!==height)groundShade.dispose();groundShade.needsUpdate=true;};
@@ -422,7 +430,13 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;vec2 terrainAt=worldPoint.xz;{vec2 e
   /** The colours of the place (place-look.js): soil, rock, water and leaf. */
   /** The shape of a house dealt by building-ways.js, made once. */
   house:colours?({key,kind,style,seed})=>geometries[key]??=houseOf(kind,style,seed):null,
-  jar(make,profile){const g=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),26);g.userData.plain=new THREE.LatheGeometry(profile.filter((_,i)=>!(i%2)).map(([r,y])=>new THREE.Vector2(r,y)),7);return geometries[`jar-${make}`]??=g;},
+  compactHouse:colours?null:made=>geometries[made.key]??=compactHouse(made),
+  compactWork:colours?null:made=>geometries[made.key]??=compactWork(made),
+  jar(make){
+   const key='jar-'+make;
+   if(!geometries[key]){const g=vessel(make,true);g.userData.plain=vessel(make,false);geometries[key]=g;}
+   return geometries[key];
+  },
   work:({key,name,style})=>geometries[key]??=workShape(name,style),
   wayside:(name,seed,style)=>geometries[`${name}#${seed}`]??=madeOf(waysideDraw(name),style,seed),
   /** A thing put up for an occasion (scene-happenings.js), in full or as its plain twin. */

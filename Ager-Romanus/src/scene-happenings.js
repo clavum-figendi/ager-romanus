@@ -203,10 +203,12 @@ export function stageHappening(h, town) {
   const stood = (x, z) => { const [u, v] = at(x, z), t = tile(u, v); return t && t.terrain !== 'water' && !(t.building && !['forum', 'market', 'pasture', 'necropolis'].includes(t.building.type) && t.id !== h.tile) ? [u, v] : null; };
   const deck = (u, v) => { const t = tile(u, v); return t && Math.max(Math.abs(u - t.x - .5), Math.abs(v - t.y - .5)) < .45 ? DECK[t.building?.type] ?? 0 : 0; };
   const about = { happening: h }; let folk = 0;
-  const load = (a, holds) => { if (a.small) return; if (holds === 'pot') part(a, 'pot', 'pot', .072, .16, .02, .2, .2, .2); else if (holds === 'sack') part(a, 'sphere', 'crop', .03, .285, -.05, .04, .05, .034); else if (holds === 'sheaf') part(a, 'cone', 'crop', 0, .33, -.03, .06, .2, .05, 1.3); else if (holds === 'pole') part(a, 'cylinder', 'timber', .06, .22, 0, .006, .5, .006); else if (holds === 'pipes') for (const s of [-1, 1]) part(a, 'cylinder', 'timber', s * .012, .27, .07, .003, .09, .003, 1.1, 0, s * .16); };
+  const load = (a, holds) => { if (a.small) return; if (holds === 'pot') part(a, 'pot', 'pot', .072, .16, .02, .2, .2, .2).body = true; else if (holds === 'sack') part(a, 'sphere', 'crop', .03, .285, -.05, .04, .05, .034); else if (holds === 'sheaf') part(a, 'cone', 'crop', 0, .33, -.03, .06, .2, .05, 1.3); else if (holds === 'pole') part(a, 'cylinder', 'timber', .06, .22, 0, .006, .5, .006); else if (holds === 'pipes') for (const s of [-1, 1]) part(a, 'cylinder', 'timber', s * .012, .27, .07, .003, .09, .003, 1.1, 0, s * .16); };
   const DRESS = ['linen', 'ochre', 'wool', 'red', 'sage', 'tunicBlue'], stand = (kind, u, v, { as = 'man', of = null, holds = null, ...more }) => {
     if (r(folk++ + 300) > share && of === null && as !== 'citizen') return null;
     const a = actor(kind, u, v, { ...about, moving: false, human: true, ...more }), seed = Math.floor(r(folk + 100) * 997); a.seed = seed; if (as === 'hunter') a.culture = 'brigand'; const hue = { white: 'linen', dark: 'wool', gay: ['red', 'ochre', 'sage', 'tunicBlue'][seed % 4] }[a.dress];
+    // The close figure supplies a jar tied to its own skeleton.
+    a.carriesJar = holds === 'pot' && as !== 'child';
     a.small = as === 'child'; person(a, hue ?? (of === 'envoy' ? 'sage' : of === 'player' ? 'red' : of === 'captive' ? 'wool' : DRESS[seed % 6]), as === 'hunter' ? 'warrior' : as); load(a, holds); return a;
   };
   const k = {

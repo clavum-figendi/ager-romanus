@@ -8,10 +8,13 @@ test('first notch is adjustable and ten times slower; fast forward unchanged',()
  assert.equal(dayRate(1),.2); assert.equal(dayRate(1,10),.1); assert.equal(dayRate(1,0),.2);
  assert.equal(dayRate(5),10);assert.equal(dayRate(80),160);
 });
-test('individual feast illustrations, once per campaign, with a real time rest',()=>{
+test('annual feast illustrations, with a real time rest',()=>{
  const diary=new FestivalDiary(), [a,b]=FERIAE;
  assert.ok(diary.admit(a[2],0));assert.ok(!diary.admit(b[2],4000));
  assert.ok(!diary.admit(a[2],50000));assert.ok(diary.admit(b[2],50000));
+ assert.ok(diary.admit(a[2],100000,197));
+ assert.ok(!diary.admit(a[2],150000,197));
+ assert.ok(diary.admit(a[2],150000,196));
 });
 test('closely spaced interface actions share a breathing interval; alerts still sound',()=>{
  const s=new Soundscape();s.ctx={currentTime:1};s.ready=()=>true;s.sample=()=>true;

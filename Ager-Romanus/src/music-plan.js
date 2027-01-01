@@ -33,13 +33,16 @@ const TOWNS = Object.freeze({
 });
 
 /** The kinds of place: what is heard there in every country, and what each country adds. */
+// Documentary performances stay in the manual player. The stele is Imperial, and
+// the Delphic hymn postdates many starts. A playlist has no year to test.
+export const CONCERT_ONLY = Object.freeze(['seikilos', 'seikilos-sung', 'seikilos-midi', 'delphic-hymn']);
 const PLACES = Object.freeze({
   town: { common: ['governor', 'juno', 'ingenuity'], greek: ['helen'], gallic: ['cisalpine'], west: ['atlas'] },
-  street: { common: ['via', 'harvest'], italic: ['ingenuity', 'olive-courts'], greek: ['hellespont', 'seikilos-midi'], gallic: ['celtica', 'cisalpine'], west: ['every-corner', 'celtica'] },
-  house: { common: ['atrium', 'lamps-on-the-tiber'], italic: ['olive-courts', 'juno'], greek: ['seikilos', 'city-state'], gallic: ['harvest-moon', 'waters-edge'], west: ['warhorse', 'olive-courts'] },
+  street: { common: ['via', 'harvest'], italic: ['ingenuity', 'olive-courts'], greek: ['hellespont', 'olive-courts'], gallic: ['celtica', 'cisalpine'], west: ['every-corner', 'pillars'] },
+  house: { common: ['atrium', 'lamps-on-the-tiber'], italic: ['olive-courts', 'juno'], greek: ['lyre-at-dusk', 'city-state'], gallic: ['harvest-moon', 'waters-edge'], west: ['warhorse', 'olive-courts'] },
   forum: { common: ['rostra', 'honor'], italic: ['governor', 'ingenuity'], greek: ['city-state', 'helen'], gallic: ['governor', 'northern-frontier'], west: ['governor', 'atlas'] },
-  temple: { common: ['ara'], italic: ['alba-longa', 'etruscan-hills'], greek: ['delphic-hymn', 'seikilos'], gallic: ['mountain-idyll', 'alba-longa'], west: ['alba-longa', 'pillars'] },
-  tavern: { common: ['caupona', 'salt-road'], italic: ['harvest'], greek: ['seikilos-sung', 'seikilos-midi'], gallic: ['celtica', 'harvest-moon'], west: ['celtica'] },
+  temple: { common: ['ara'], italic: ['alba-longa', 'etruscan-hills'], greek: ['five-beat-paean', 'lyre-at-dusk'], gallic: ['mountain-idyll', 'alba-longa'], west: ['alba-longa', 'pillars'] },
+  tavern: { common: ['caupona', 'salt-road'], italic: ['harvest'], greek: ['lyre-at-dusk', 'olive-courts'], gallic: ['celtica', 'harvest-moon'], west: ['atlas'] },
   granary: { common: ['ager', 'salt-road'], italic: ['etruscan-hills'], greek: ['olive-courts'], gallic: ['harvest-moon'], west: ['harsh-lands'] },
   country: { common: ['ager', 'elysian'], italic: ['mountain-idyll', 'harvest'], greek: ['harvest', 'helen'], gallic: ['sunrise', 'waters-edge', 'carnyx'], west: ['pillars', 'warhorse'] },
   sea: { common: ['mare', 'mediterranean'], italic: [], greek: ['hellespont'], gallic: [], west: ['every-corner'] },
@@ -56,7 +59,7 @@ export function playlist(scene, town) {
 
 /** How loud each recording is as a whole, in LUFS, so that one piece can follow another without a leap. */
 const LOUD = Object.freeze({
-  governor: -12.5, ingenuity: -13.2, harvest: -17, juno: -16.8, helen: -13.8, celtica: -12.7, hellespont: -17.1, atlas: -13.9, honor: -16.2, mediterranean: -16.6, elysian: -14.9,
+  'lyre-at-dusk': -19, governor: -12.5, ingenuity: -13.2, harvest: -17, juno: -16.8, helen: -13.8, celtica: -12.7, hellespont: -17.1, atlas: -13.9, honor: -16.2, mediterranean: -16.6, elysian: -14.9,
   'waters-edge': -14.3, sunrise: -13.4, cisalpine: -11.5, pillars: -16.1, 'harsh-lands': -14.8, 'city-state': -13.9, warhorse: -12.9, 'every-corner': -17.4, 'harvest-moon': -15, expedition: -17.4,
   'northern-frontier': -18.5, 'salt-road': -19.7, 'olive-courts': -18.2, 'lamps-on-the-tiber': -20.2, 'etruscan-hills': -18.5, 'mountain-idyll': -17.8, 'alba-longa': -14.2, seikilos: -17.1,
   'seikilos-sung': -10.9, 'seikilos-midi': -21.8, 'delphic-hymn': -17.2, carnyx: -15.5, atrium: -19.6, via: -18.1, rostra: -18.2, ara: -19.1, caupona: -17.4, ager: -19.1, mare: -18.8,

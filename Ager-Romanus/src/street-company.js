@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Poses, bodyMaterial, troop } from './stage/sculpt.js';
 import { complexion, faceDyes, hairDyes, onStreetSheet } from './stage/heads.js';
 import { bodyRig, horseRig, choreography, amble } from './stage/creatures.js';
-import { streetShape, COVERED, BEASTS } from './stage/street-shapes.js';
+import { streetShape, hairKey, COVERED, BEASTS } from './stage/street-shapes.js';
 import { shapeQueue } from './stage/shape-queue.js';
 import { faceMap, sheetMap } from './portrait-mesh.js';
 import { STREET_MEDIA } from './street-media.js';
@@ -23,7 +23,7 @@ const DOING = { seller: 'sermo', customer: 'listen', candidate: 'contentio', pet
 const GAIT = { baiulus: ['bear', .85], saccarius: ['stoop', .72], aquaria: ['balance', .8], corbularia: ['basket', .95], senex: ['lean', .62] };
 const GRACES = 'stand walk listen sermo contentio clap acclaim cheer fist scorn haul hoe ride guard march strike bear stoop balance basket lean run sit fallen'.split(' '), FESTIVE = new Set(FESTIVE_KINDS);
 const GRAZING = new Set(['sheep', 'cattle', 'goat', 'pig']);
-const ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
+const ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'velesCap', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
 /**
  * `fine` asks for the smoother bodies; `crowd` is how many people may be shown at once; `world` gives the place its people and
  * `art` (scene-art.js) the timber and cloth of their boats and carts.
@@ -68,7 +68,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   /** What an actor is and wears is settled once: the same man keeps his hat. */
   const settled = a => {
     let it = known.get(a), sign = `${a.traffic ?? ''}/${a.loaded ?? ''}/${day?.name ?? ''}/${sky ?? ''}`; if (it?.sign === sign) return it;
-    const stock = a.stock && art?.house ? vehicleFor(manners, a) : null, ways = a.speech ? mannersFrom(manners, a.speech) : manners, people = (a.bodies ?? []).map((b, k) => { const free = a.moving !== false && a.kind !== 'seller' && !DOING[a.kind] && !a.clip && !a.stock && !a.beasts?.length && !a.military && !a.speech && !(b.y > .05), body = free && burdenFor(b.v, a.seed * 5 + k) || bodyFor(ways, b.v, a.seed * 5 + k, a.culture), kind = day && sky !== 'rain' ? body : weathered(ways, body, b.v, a.seed * 5 + k, sky); return { kind, wear: dressFor(ways, kind, a.seed * 5 + k, k), head: headFor(ways, kind, b.v, a.seed * 5 + k, greyOf(kind, a.seed * 5 + k, k)) }; });
+    const stock = a.stock && art?.house ? vehicleFor(manners, a) : null, ways = a.speech ? mannersFrom(manners, a.speech) : manners, people = (a.bodies ?? []).map((b, k) => { const free = a.moving !== false && a.kind !== 'seller' && !DOING[a.kind] && !a.clip && !a.stock && !a.beasts?.length && !a.military && !a.speech && !(b.y > .05), body = a.carriesJar ? (b.v === 'woman' ? 'aquaria' : 'baiulus') : free && burdenFor(b.v, a.seed * 5 + k) || bodyFor(ways, b.v, a.seed * 5 + k, a.culture), kind = day && sky !== 'rain' ? body : weathered(ways, body, b.v, a.seed * 5 + k, sky); return { kind, wear: dressFor(ways, kind, a.seed * 5 + k, k), head: headFor(ways, kind, b.v, a.seed * 5 + k, greyOf(kind, a.seed * 5 + k, k)) }; });
     // What the day asks for: a colour for so many in a hundred, and something on the head for so many of those who bear no arms.
     people.forEach((p, k) => {
       const chance = n => noise(a.seed * 5 + k, n) * 100, common = !a.speech && !ARMED.has(p.kind), hue = a.dress ?? (common && day ? ['white', 'gay', 'dark'].find(c => chance(881) < (day.wear[c] ?? 0)) : null); if (hue) p.wear = dyed(p.wear, hue, a.seed + k);
@@ -102,7 +102,8 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
             if (!COVERED.has(kind)) pending.offer(`whole ${head}`, distance);
             if (distance < CLOSE + 2) {
               pending.offer(`${kind}+`, distance);
-              pending.offer(`face ${head}`, distance); if (!COVERED.has(kind)) pending.offer(`hair ${head}`, distance);
+              pending.offer(`face ${head}`, distance);
+              const locks = hairKey(kind,head); if (locks) pending.offer(locks, distance);
             }
           }
           for (const { kind } of team) pending.offer(kind, distance);
@@ -133,7 +134,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
         }
         if (far < CLOSE && (counts[`face ${head}`] ?? 0) < 16 && put(`${kind}+`, row, wear)) {
           put(`face ${head}`, row, faceDyes(head, wear, faceTone ?? wear[3]));
-          if (!COVERED.has(kind)) put(`hair ${head}`, row, hairDyes(head, wear));
+          const locks = hairKey(kind,head); if (locks) put(locks, row, hairDyes(head, wear));
         } else if (put(kind, row, wear) && !COVERED.has(kind)) put(`whole ${head}`, row, wear);
       }
       const draught = stock?.team ? stock.team.map(([kind, x]) => ({ kind, x: x * adult / scale, z: 3.75 * adult / scale })) : a.beasts ?? [];

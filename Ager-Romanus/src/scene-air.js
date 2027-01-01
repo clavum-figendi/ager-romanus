@@ -448,6 +448,16 @@ export function createAir(renderer) {
   // The nine pictures of the last pass are one too many for a narrow browser: there the ground before a walker's feet has a plain grain.
   const pass = defines => new THREE.ShaderMaterial({ uniforms, defines: { ...defines, ...(deep && { DEEP: 1 }), ...(isNarrow(renderer.capabilities) && { NARROW: 1 }) }, depthTest: false, depthWrite: false, vertexShader, fragmentShader: compositeShader });
   const material = pass({}), measuring = pass({ MEASURE: 1 }), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material); quad.frustumCulled = false;
+  // WebGL may discard the canvas between presentations. When the clock is stopped, retain the graded view
+  // in the same storage used for moving light. The next presentation still draws the sky lights and lamps.
+  const reshow = new THREE.ShaderMaterial({ uniforms: { shownMap: uniforms.shownMap }, vertexShader,
+    depthTest: false, depthWrite: false, fragmentShader: `
+      varying vec2 st; uniform sampler2D shownMap;
+      void main(){gl_FragColor=vec4(texture2D(shownMap,st).rgb,1.);}` });
+  let frozen = null;
+  function fitScreen(w, h) {
+    if (shownMap.image.width !== w || shownMap.image.height !== h) { shownMap.dispose(); shownMap = screenMap(w, h); uniforms.shownMap.value = shownMap; }
+  }
   const laying = new THREE.ShaderMaterial({ uniforms: { keptImage: { value: null }, keptDepth: { value: null }, toHere: matrix(), toBetter: matrix(), rough: { value: false }, pixel: { value: new THREE.Vector2() }, grain: { value: new THREE.Vector2() } }, vertexShader: layVertex, fragmentShader: layFragment, side: THREE.DoubleSide }), sheet = new THREE.Mesh(quad.geometry, laying), nets = new Map(); sheet.frustumCulled = false;
 
   // Stars and moon are drawn over the finished picture, wherever the scene left the sky open.
@@ -630,8 +640,10 @@ export function createAir(renderer) {
     for (const [to, { falls }] of [[uniforms.relit, kept], [uniforms.relitLittle, broad]]) if (falls) to.value.fromArray(now.map((v, i) => deep || uniforms.kept.value ? v / Math.max(1e-3, falls[i]) : 1));
   }
   /** Finishes `picture`, drawn through `camera`, onto the canvas: light and air, then stars, moon and lamps. */
-  function finish(host, camera, picture, w, h) {
-    present(); from(camera, picture); uniforms.stretched.value = picture.width < w ? 1 : 0; fullScreen(material, camera); uniforms.pixel.value.set(1 / w, 1 / h);
+  function finish(host, camera, picture, w, h, keep = false, reuse = false) {
+    present(); from(camera, picture); uniforms.stretched.value = picture.width < w ? 1 : 0; fullScreen(reuse ? reshow : material, camera);
+    if (keep) { fitScreen(w, h); renderer.copyFramebufferToTexture(shownMap); }
+    uniforms.pixel.value.set(1 / w, 1 / h);
     const { autoClear } = renderer, { lamps = null, hourLight = null } = host; renderer.autoClear = false;
     try {
       camera.getWorldDirection(look);
@@ -644,15 +656,15 @@ export function createAir(renderer) {
     const on = (afoot || level.movers > 0) && uniforms.sunlight.value > .2; if (on) shadows(scene, movers, 0); uniforms.moverBias.value = on ? cast.radius * 3.2 / (movers.width * sunView.far) : 0;
   }
   /** Draws what moves into `picture` and finishes it. */
-  function moving(host, camera, picture, w, h, afoot) {
-    castMovers(host.scene, afoot); const draw = () => layer(host, camera, picture, 0), cost = deep || !uniforms.kept.value ? draw() : host.underLight(kept.light, draw); uniforms.toKept.value.copy(kept.to); relight(host); finish(host, camera, picture, w, h); return sum(stats, cost);
+  function moving(host, camera, picture, w, h, afoot, keep = false) {
+    castMovers(host.scene, afoot); const draw = () => layer(host, camera, picture, 0), cost = deep || !uniforms.kept.value ? draw() : host.underLight(kept.light, draw); uniforms.toKept.value.copy(kept.to); relight(host); finish(host, camera, picture, w, h, keep); return sum(stats, cost);
   }
   return {
     sunView, uniforms, get sky() { return sky; },
     /** How often the whole town has been drawn, and whether it is being drawn now. */
     get towns() { return towns; }, get busy() { return !!job; },
     /** Forgets the kept town: another place is to be shown, and nothing of this one may be seen in it. */
-    forget() { valid = wideReady = false; job = null; shownAt = -Infinity; cast.at = -Infinity; drawn = false; },
+    forget() { frozen = null; valid = wideReady = false; job = null; shownAt = -Infinity; cast.at = -Infinity; drawn = false; },
     /** After the chip was taken away and given back: the targets come into being again, empty, and nothing in them is taken for a picture. */
     restore() { for (const t of [frame, still, wide, live, coarse, lit, nextLit, sun, movers]) sized(t, t.width, t.height); this.forget(); },
     /** Sets the lighting to a level of pace.js; `smoothing` is its number of samples for the view in hand. The kept town is shown until the new one is there. */
@@ -690,6 +702,8 @@ export function createAir(renderer) {
       const { scene, sun: light, pace, lively = false } = host, afoot = !!host.walk, now = performance.now(), view = { focus, radius }; through = visible; present = ready;
       const { x: w, y: h } = size ? dimensions.set(size.w, size.h) : renderer.getDrawingBufferSize(dimensions); setAir(host, camera, focus, reach); uniforms.kept.value = uniforms.shown.value = 0;
       here.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); const moved = !here.equals(seen); seen.copy(here); if (moved && drawn) movedAt = now; drawn = true; const resting = now - movedAt >= SETTLE;
+      const previous = frozen;
+      frozen = null;
       if (!level.kept || whole) {
         if (!afoot) host.prepareView(camera); tag(host); job = null; sized(frame, w, h); uniforms.moverBias.value = 0;
         castShadows(scene, light, focus, radius); stats = layer(host, camera, frame, null, { first: true }); finish(host, camera, frame, w, h); towns++;
@@ -732,6 +746,17 @@ export function createAir(renderer) {
         host.prepareView(camera); tag(host); sized(coarse, Math.ceil(w * level.glide), Math.ceil(h * level.glide)); castShadows(scene, light, focus, radius, { lag: SERVES, spare: 1.3, layer: STILL });
         stats = layer(host, camera, coarse, STILL, { first: true }); return { stats: moving(host, camera, coarse, w, h, false), kind, shown: true, taken: true, owed: true };
       }
+      // A dirty map includes even a hover, a moving figure, an overlay change or a newly decoded image.
+      // Keep only settled views. Moving the eye, changing the light, resizing or leaving the map invalidates it.
+      // Animation frames are already scheduled only for dirty pictures. Avoid the copy there and during a siege.
+      const fixed = !paced && served && !lively && (host.paused || host.reducedMotion) && resting &&
+        !job && !host.feedbackUntil && !host.battlefield?.live;
+      if (fixed && !host.dirty && !change && !moved && !done && previous?.sky === skyKey && previous.time === host.animationTime &&
+          previous.photo === host.photoMode && previous.level === level && previous.air === host.air) {
+        frozen = previous;
+        finish(host, camera, live, w, h, false, true);
+        return { stats: previous.stats, kind, slice, done, shown: true, taken, owed: false };
+      }
       // Dot for dot where nothing has moved; else laid out as the present view has it, over the neighbourhood in little.
       if (served) { region.min.set(kept.left, kept.low); region.max.set(kept.left + w, kept.low + h); copy(still, live, region, corner); }
       else { renderer.setRenderTarget(live); renderer.clear(); renderer.setRenderTarget(null); lay(kept, still, camera); if (wideReady) lay(broad, wide, camera, true); }
@@ -740,15 +765,17 @@ export function createAir(renderer) {
       const calm = deep && paced && resting && served && lively && !(uniforms.wet.value > 0 && host.span < 30); if (!calm || done) shownAt = -Infinity;
       if (calm) {
         if (now - shownAt > FRESH) {
-          if (shownMap.image.width !== w || shownMap.image.height !== h) { shownMap.dispose(); shownMap = screenMap(w, h); uniforms.shownMap.value = shownMap; }
+          fitScreen(w, h);
           uniforms.moverBias.value = 0; uniforms.shown.value = -1; uniforms.toKept.value.copy(kept.to); relight(host); present(); from(camera, live); uniforms.stretched.value = 0; fullScreen(material, camera); renderer.copyFramebufferToTexture(shownMap); shownAt = now;
         }
         uniforms.shown.value = 1;
       }
-      return { stats: moving(host, camera, live, w, h, false), kind, slice, done, shown: true, taken, owed: !!job || !resting || !wideReady && paced };
+      const cost = moving(host, camera, live, w, h, false, fixed);
+      if (fixed) frozen = { sky: skyKey, time: host.animationTime, photo: host.photoMode, level, air: host.air, stats: cost };
+      return { stats: cost, kind, slice, done, shown: true, taken, owed: !!job || !resting || !wideReady && paced };
     },
     dispose() {
-      for (const t of [frame, still, wide, live, coarse, lit, nextLit, sun, movers, shownMap, uniforms.cloudMap.value, uniforms.footingMap.value, depth, material, measuring, laying, quad.geometry, starMaterial, moonMaterial, ...nets.values()]) t.dispose(); stars?.geometry.dispose();
+      for (const t of [frame, still, wide, live, coarse, lit, nextLit, sun, movers, shownMap, uniforms.cloudMap.value, uniforms.footingMap.value, depth, material, reshow, measuring, laying, quad.geometry, starMaterial, moonMaterial, ...nets.values()]) t.dispose(); stars?.geometry.dispose();
     }
   };
 }

@@ -16,7 +16,8 @@ const SUFFECT_SINCE = Object.freeze({ 215: [0, 15], 176: [5, 3], 108: [10, 1], 8
 function suffectLine(c, year) {
   if (!SUFFECTS[year]) return '';
   const place = (month, day) => (month + (year <= 153 ? 2 : 0)) % 12 * 32 + day, since = SUFFECT_SINCE[year];
-  return !since || place(c.month, c.day) >= place(...since) ? `Suffect: ${SUFFECTS[year]}` : '';
+  // The pair that entered in March still dates the first fortnight of the next March.
+  return !since || c.yearBCE < year || place(c.month, c.day) >= place(...since) ? `Suffect: ${SUFFECTS[year]}` : '';
 }
 const ARCHON = Object.freeze({
   '': (years, name) => `Archon at Athens in ${years}: ${name}`, person: (years, name) => `Archon at Athens in ${years}, perhaps: ${name}`, damage: (years, name) => `Archon at Athens in ${years}, his name broken on the stone: ${name}`,
@@ -40,7 +41,14 @@ const REACH = 420;
 /** The campaign day of a Roman date as the game writes it, or null: the one nearest to today, or in the year of the city that it names. */
 function dayOf(w, written, city) {
   const start = w.startYearBCE ?? 240, day = written.replace(/\s/g, ' '), middle = city ? w.day + (city - cityYear(civil(w.day, start))) * 360 : w.day;
-  for (let away = 0; away <= REACH; away++) for (const d of away ? [middle - away, middle + away] : [middle]) { if (d < 0) continue; const c = civil(d, start); if ((romanDay(c, true) === day || romanDay(c) === day) && (!city || cityYear(c) === city)) return d; }
+  // Earlier saves used the old names even after the decrees. Accept those spellings too.
+  const oldName = /Quinct|Sext/.test(day);
+  for (let away = 0; away <= REACH; away++) for (const d of away ? [middle - away, middle + away] : [middle]) {
+    if (d < 0) continue;
+    const c = civil(d, start);
+    if (city && cityYear(c) !== city) continue;
+    if (romanDay(c, true, oldName) === day || romanDay(c, false, oldName) === day) return d;
+  }
   return null;
 }
 /** The date written in `text` at a place in it: `{ from, to, day }`, or null. */

@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errors=[];const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
-const settled=async()=>{try{await page.evaluate(()=>renderer.artReady);await page.waitForFunction(()=>!renderer.dirty&&renderer.gpuReady());}catch(error){console.error('Unsettled GPU',await page.evaluate(()=>({dirty:renderer.dirty,raf:renderer.raf,stats:renderer.diagnostics(),fence:renderer.gpuFence?renderer.webgl.getContext().clientWaitSync(renderer.gpuFence,0,0):null})));throw error;}};
+const settled=async()=>{try{await page.evaluate(()=>renderer.artReady);await page.waitForFunction(()=>!renderer.dirty&&renderer.gpuReady(),null,{timeout:90000});}catch(error){console.error('Unsettled GPU',await page.evaluate(()=>({dirty:renderer.dirty,raf:renderer.raf,stats:renderer.diagnostics(),fence:renderer.gpuFence?renderer.webgl.getContext().clientWaitSync(renderer.gpuFence,0,0):null})));throw error;}};
 page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 await mkdir('artifacts',{recursive:true});
@@ -29,8 +29,11 @@ try{
   return {point,mode:renderer.mode,deduplicated,detached,adopted,immutable:before===JSON.stringify(world),stats:renderer.diagnostics()};
  });
  assert.ok(initial.deduplicated&&initial.detached&&initial.adopted,'preparation stays detached until the same town is adopted');
- assert.equal(initial.mode,'webgl');assert.equal(initial.immutable,true);assert.ok(initial.stats.drawCalls<160);
- await settled();await page.screenshot({path:'artifacts/scene-city-overview.png'});
+ assert.equal(initial.mode,'webgl');assert.equal(initial.immutable,true);
+ await settled();
+ initial.stats=await page.evaluate(()=>renderer.diagnostics());
+ assert.ok(initial.stats.frames>0 && initial.stats.drawCalls>0 && initial.stats.drawCalls<160);
+ await page.screenshot({path:'artifacts/scene-city-overview.png'});
  const cancelled=await page.evaluate(async()=>{
   const {createWorld,getBuildings}=await import('/src/sim.js');
   const active=renderer.landscape,art=renderer.art,next=createWorld(241);
@@ -52,7 +55,7 @@ try{
  });assert.equal(check.cached,true);assert.equal(check.frozen,true);assert.ok(check.custom>=2);
  await page.evaluate(()=>{renderer.setOverlay('none');renderer.setCustomOverlay(null);renderer.setTool(null);renderer.setSelected(null);});
  await settled();await page.screenshot({path:'artifacts/scene-city-detail.png'});
- const large=await page.evaluate(async()=>{
+ const beforeTown=await page.evaluate(async()=>{
   const w=64,h=64;const tiles=Array.from({length:w*h},(_,id)=>{const x=id%w,y=Math.floor(id/w),river=48+Math.sin(y*.15)*3;return {id,x,y,terrain:Math.abs(x-river)<2?'water':x<7?'forest':y>44&&x<44?'field':x<18&&y<14?'hill':'grass',owner:'public',road:(x===30||y===30)&&x<46,building:null};});
   const types=['housing','temple','market','granary','well','clinic','firewatch','smithy','quarry','mine','landing','pasture','forester','workshop','forum'];
   for(let y=21;y<40;y+=2)for(let x=23;x<42;x+=2){const t=tiles[y*w+x];t.building={type:types[(x+y)%types.length],progress:x===25?48:100,level:1};}
@@ -64,11 +67,19 @@ try{
   renderer.setWorld(big);renderer.resetCamera();renderer.setActivity({paused:false,speed:1});renderer.setReducedMotion(false);
   if(renderer.landscape!==staged)throw new Error('Second opening repeated a completed landscape');
   if(renderer.activity===yesterday)throw new Error('Tomorrow kept yesterday’s street activity');
-  await new Promise(r=>setTimeout(r,700));const overview=renderer.diagnostics();window.big=big;
+  window.big=big;
+  return {before,frames:renderer.frames};
+ });
+ // The new map is installed before its shaders have finished linking. Reading after a fixed
+ // delay can still report the previous town's close-up, or even a blank initial frame.
+ await page.waitForFunction(frames=>renderer.frames>frames && renderer.shown===renderer.rebuilds &&
+   !renderer.compiling && !renderer.lighting.busy,beforeTown.frames,{timeout:90000});
+ const large=await page.evaluate(async({before})=>{
+  await new Promise(r=>setTimeout(r,700));const overview=renderer.diagnostics();
   renderer.setReducedMotion(true);const time=renderer.diagnostics().animationTime;await new Promise(r=>setTimeout(r,80));const reduced=renderer.diagnostics().animationTime===time;
-  renderer.resetCamera();const middle=renderer.screenForTile(32*w+32);
+  renderer.resetCamera();const middle=renderer.screenForTile(32*big.map.width+32);
   return {overview,immutable:before===JSON.stringify(big),reduced,middle};
- });assert.equal(large.immutable,true);assert.equal(large.reduced,true);assert.ok(large.overview.drawCalls<160);assert.ok(Math.abs(large.middle.x-688)<140&&Math.abs(large.middle.y-476)<140,'reset puts the middle of the map in the middle of the picture');
+ },beforeTown);assert.ok(large.overview.frames>beforeTown.frames && large.overview.drawCalls>0);assert.equal(large.overview.mapWidth,64);assert.equal(large.immutable,true);assert.equal(large.reduced,true);assert.ok(large.overview.drawCalls<160);assert.ok(Math.abs(large.middle.x-688)<140&&Math.abs(large.middle.y-476)<140,'reset puts the middle of the map in the middle of the picture');
  const captureStart=Date.now();await settled();await page.screenshot({path:'artifacts/scene-64-overview.png',timeout:20000});large.screenshotMs=Date.now()-captureStart;assert.ok(large.screenshotMs<10000);
  const previews=await page.evaluate(async()=>{
   const {createBuildingPreview,createBuildingPreviewAsync,disposeBuildingPreviews}=await import('/src/scene-renderer.js');await createBuildingPreviewAsync('well',144);

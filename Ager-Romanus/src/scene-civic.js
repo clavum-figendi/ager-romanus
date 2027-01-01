@@ -1,30 +1,83 @@
-import {COMITIUM_FORUM} from './settlement-catalog.js';
+import {localCourt} from './scene-square.js';
+export {forumPlan} from './civic-place.js';
 // Local dimensions are in parcels, with the front facing positive z.
 // put applies the same footprint, stature and weathering as the rest of town.
-// A colonnade retained in the Greek east, with displaced drums at refounded
-// Corinth. The bays, paint and fittings are illustrative, not excavated plans.
-function stoa(at, box, rebuilt) {
- for(let i=0;i<3;i++)box('hewn',0,.054+i*.022,-.222,.95-i*.03,.024,.5-i*.04);
- box('ochre',0,.266,-.401,.88,.327,.055);
- box('red',0,.143,-.37,.88,.08,.014);
- for(let i=-3;i<=3;i++){
-  const u=i*.133;
-  at('doric','hewn',u,.11,-.06,.024,.302,.024);
-  box('marble',u,.419,-.06,.063,.016,.063);
+// The rear rooms, inner supports, painted mutules, terra-cotta covers and
+// hooked door straps can also be seen from below the eaves. Module counts
+// are compressed. The centre of the arcade remains open.
+function stoa(at, box, place, wing = false) {
+ const bays = ({corinth: 6, sinope: 5, buthrotum: 4, agyrium: 4, copia: 3, paestum: 4})[place] ?? 5;
+ const rustic = place === 'copia', width = place === 'corinth' ? 1 : .954;
+ const hue = place === 'sinope' ? 'tunicBlue' : place === 'buthrotum' ? 'ochre' : 'red';
+ const room = place === 'corinth' || place === 'sinope';
+ const paint = place === 'buthrotum' ? 'stone' : place === 'agyrium' ? 'ochre' : 'plaster';
+ const h = rustic ? .269 : bays === 4 ? .32 : .302, head = .109 + h;
+ for (let i=0;i<3;i++) box('hewn',0,.054+i*.022,-.224,width-.018*i,.024,.49-i*.035);
+ box(paint,0,.108+h/2,-.403,width-.039,h,.062);
+ box(hue,0,.146,-.369,width-.041,.079,.012);
+ box('ochre',0,.198,-.368,width-.04,.01,.009);
+ if (room) for (const x of [-.307,0,.307]) {
+  box('dark',x,.222,-.357,.135,.23,.016);
+  for (const d of [-1,1]) {
+   box('door',x+d*.03,.217,-.346,.055,.216,.009);
+   for (const y of [.145,.281]) box('bronze',x+d*.03,y,-.339,.043,.008,.006);
+  }
+  box('hewn',x,.347,-.35,.173,.025,.05);
  }
- box('hewn',0,.45,-.06,.912,.05,.081);
- box('marble',0,.49,-.06,.932,.042,.088);
- for(let i=-6;i<=6;i++)box('tunicBlue',i*.0665,.49,-.013,.023,.039,.009);
- for(const side of [-1,1]){
-  at('box','roof',0,.548,-.228+side*.116,.96,.025,.251,side*.28);
-  for(let i=-8;i<=8;i++)at('cylinder','roofDark',i*.055,.561,-.228+side*.116,.006,.248,.006,Math.PI/2+side*.28);
+ const span=place==='corinth'?1:.817;
+ for(let i=0;i<=bays;i++){
+  if(place==='corinth'&&i===bays)continue;
+  const u=span*(i/bays-.5)+(place==='corinth'?span/(2*bays):0);
+  if(rustic)box('timber',u,.109+h/2,-.061,.038,h,.038);
+  else at('doric','hewn',u,.109,-.061,.025,h,.025);
+  box('hewn',u,head+.004,-.061,.066,.018,.065);
+  box('timber',u,head+.016,-.239,.025,.022,.389);
  }
- box('marble',-.26,.085,.25,.35,.09,.17);
- if(rebuilt){
-  for(let i=0;i<3;i++)at('column','hewn',.17+i*.097,.102,.255+i*.017,.064,.09,.064,0,0,Math.PI/2);
- }else{
-  box('hewn',.29,.145,.25,.19,.21,.16);
-  box('marble',.29,.26,.25,.21,.03,.18);
+ if(place==='corinth')for(const x of [-.333,0,.333]){
+  at('column','hewn',x,.11+h/2,-.221,.015,h,.015);
+  box('hewn',x,head,-.221,.04,.028,.04);
+ }
+ box(rustic?'wood':'hewn',0,head+.032,-.065,width-.007,.043,.073);
+ box('plaster',0,head+.074,-.065,width-.005,.041,.088);
+ for(let i=0;i<bays*2+(place==='corinth'?0:1);i++){
+  const x=span*(i/(2*bays)-.5)+(place==='corinth'?span/(2*bays):0);
+  box(rustic?'ochre':'tunicBlue',x,head+.073,-.017,.024,.038,.01);
+  box('timber',x,head+.049,-.018,.031,.006,.009);
+  if(!rustic)for(const j of [-1,0,1])box('hewn',x+j*.009,head+.043,-.017,.004,.007,.008);
+ }
+ box('hewn',0,head+.099,-.218,width,.017,.473);
+ box(hue,0,head+.114,.012,width,.011,.022);
+ for (const side of [-1,1]) {
+  at('box','roof',0,head+.148,-.221+side*.121,width,.022,.256,side*.287);
+  for(let i=-9;i<=9;i++) {
+   const x=i*width/19;
+   at('cylinder','roofDark',x,head+.161,-.221+side*.121,.006,.254,.006,Math.PI/2+side*.287);
+   if(side>0)at('solid','pot',x,head+.128,.023,.009,.012,.009,Math.PI/2);
+  }
+ }
+ at('solid','roofDark',0,head+.19,-.221,.014,width,.014,0,0,Math.PI/2);
+ if (wing) return;
+ if (place==='corinth') {
+  // Drums prepared for reuse after the intervening occupation.
+  for(let i=0;i<3;i++)at('column','hewn',.174+i*.1,.102,.255+i*.017,.064,.09,.064,0,0,Math.PI/2);
+  for(const x of [-.31,-.19])box('hewn',x,.084,.255,.116,.085,.152);
+  at('solid','hewn',-.26,.156,.254,.073,.068,.073);
+ } else if (place==='sinope') {
+  for(const x of [-.31,-.23,-.15])at('amphora','pot',x,.041,.286,1.05,1.28,1.05);
+  box('wood',-.234,.106,.247,.309,.017,.019);
+  for(const x of [-.38,-.091])box('wood',x,.074,.247,.014,.071,.021);
+ } else {
+  box('hewn',-.26,.085,.25,.35,.09,.17);
+  box('hewn',-.26,.137,.25,.38,.018,.19);
+ }
+ if (place!=='corinth'){
+  box('hewn',.29,.113,.25,.176,.144,.14);
+  box('hewn',.29,.196,.25,.19,.023,.16);
+  if (place==='buthrotum'||place==='agyrium') {
+   box('hewn',.29,.313,.25,.119,.214,.046);
+   for(let k=0;k<8;k++)box('stone',.29,.378-k*.017,.274,.084-k%3*.006,.004,.003);
+   box('hewn',.29,.426,.25,.13,.016,.058);
+  } else at('forumPot','bronze',.29,.206,.25,.447,.51,.447);
  }
 }
 
@@ -49,19 +102,6 @@ function portCourt(at,box,camp) {
  for(let i=0;i<6;i++)box('hewn',-.32+i*.129,.064,.361,.116,.057+(i%3)*.021,.097);
 }
 
-/**
- * Which kind of square a town meets in. Five are drawn: a Greek square with a colonnade, a round assembly place before the
- * council house (excavated at Cosa, Alba Fucens and Fregellae), a camp's square, a market by the water, and a port court.
- * Where a government is recorded, the camp's square lasts as long as the founding or the command; otherwise ten years (inferred).
- */
-const UNSETTLED=new Set(['founding','headless','scipios','leaderless','commanders','post','gap','station']);
-export function forumPlan(place,{camp=false,years=0,phase=null}={}){
- if(['corinth','agyrium','sinope','paestum','buthrotum'].includes(place))return 'stoa';
- if(place==='carthage'||place==='carteia')return 'port';
- if(camp||(phase?UNSETTLED.has(phase):['placentia','palma','lugdunum','narbo','luna','turris','aleria','equestris'].includes(place)&&years<10))return 'camp';
- if(COMITIUM_FORUM.includes(place))return 'comitium';
- return ['aquileia','puteoli','ostia','tarraco','brundisium'].includes(place)?'landing':'shops';
-}
 /** The assembly place: a ring of steps sunk before the council house, which has one door and a porch. */
 function comitium(at,box){
  box('hewn',0,.1,-.325,.52,.14,.3);box('plaster',0,.36,-.335,.46,.4,.26);box('red',0,.2,-.332,.465,.07,.264);
@@ -101,7 +141,16 @@ function comitium(at,box){
 function campCourt(at,box){
  for(const sign of [-1,1])at('box','linen',0,.27,-.3+sign*.1,.42,.012,.3,sign*.72);
  for(const u of [-.2,.2])box('timber',u,.2,-.3,.016,.36,.016);box('timber',0,.375,-.3,.44,.014,.014);
- box('red',0,.2,-.163,.12,.24,.008);
+ for(const d of [-1,1]){
+  // Closed back and sloping sidewalls, with the entrance by the standards.
+  box('linen',d*.204,.148,-.299,.011,.213,.369);
+  box('linen',d*.147,.151,-.131,.119,.227,.013);
+  at('box','linen',d*.055,.144,-.117,.071,.202,.012,0,d*.28,d*.196);
+ }
+ box('linen',0,.15,-.469,.41,.217,.01);
+ box('linen',0,.304,-.396,.405,.094,.068);
+ box('timber',0,.369,-.296,.458,.022,.021);
+ for(const u of [-.204,.204])for(const v of [-.462,-.135])box('timber',u,.15,v,.016,.218,.016);
  for(const u of [-.36,-.31,.31,.36]){box('timber',u,.27,-.1,.012,.46,.012);box('bronze',u,.51,-.1,.035,.03,.014);box('red',u,.42,-.1,.05,.07,.006);}
  box('hewn',0,.08,.1,.14,.09,.11);box('timber',0,.135,.1,.09,.02,.07);
  for(const u of [-.44,.44])box('earth',u,.045,.1,.02,.03,.62);box('earth',0,.045,.44,.86,.03,.02);
@@ -121,11 +170,19 @@ function landingCourt(at,box){
  box('hewn',0,.085,.12,.12,.1,.1);box('marble',0,.142,.12,.14,.016,.12);
  box('wood',.1,.055,.32,.3,.02,.12);for(let i=0;i<3;i++)box('hewn',.02+i*.08,.085,.32,.045,.04,.045);
 }
-export function forumCourt(put,x,y,z,early=false,place='',camp=false,plan='shops'){
+export function forumCourt(put,x,y,z,early=false,place='',camp=false,plan='shops',wings=[]){
  const at=(g,m,u,v,w,...scale)=>put(g,m,x+u,y+v,z+w,...scale);
  const box=(m,...args)=>at('box',m,...args);
  box('forum-court',0,.033,.09,.93,.018,.75);
- if(['corinth','agyrium','sinope','paestum'].includes(place))return stoa(at,box,place==='corinth');
+ if(plan==='stoa'||plan==='agora'||place==='corinth'){
+  stoa(at,box,place);
+  for(const side of wings){
+   const bay=(g,m,u,...args)=>at(g,m,u-side,...args);
+   stoa(bay,(m,...args)=>bay('box',m,...args),place,true);
+  }
+  return;
+ }
+ if(['timber','balance','roadside','pegs','survey','benches','tribunal'].includes(plan))return localCourt(at,box,place,plan);
  if(place==='carthage'||place==='carteia')return portCourt(at,box,camp);
  if(plan==='comitium')return comitium(at,box);
  if(plan==='camp')return campCourt(at,box);
@@ -182,40 +239,6 @@ export function forumCourt(put,x,y,z,early=false,place='',camp=false,plan='shops
   at('forumPot','slipware',x,.041,.372,.32,h,.32);
   for(const side of [-1,1])at('handle','pot',x,.041,.372,1.18,h*2.08,1.18,0,side>0?0:Math.PI);
  }
-}
-
-// A wall tower of the middle Republic: a square of the same masonry as the curtain, a storey higher than the wall
-// walk, with a fighting platform behind small merlons (pinnae) and slit windows. It stands square to its wall.
-export function tower(put,x,y,z){
- const box=(m,u,v,w,...scale)=>put('box',m,x+u,y+v,z+w,...scale);
- box('hewn',0,.25,0,.36,.72,.36);
- box('hewn',0,.07,0,.4,.16,.4);
- box('hewn',0,.625,0,.4,.04,.4);
- for(const side of [-1,1]){
-  box('door',side*.181,.46,0,.008,.1,.024);
-  box('door',0,.46,side*.181,.024,.1,.008);
-  for(const u of [-.165,-.055,.055,.165]){
-   box('hewn',u,.675,side*.172,.062,.07,.05);
-   if(Math.abs(u)<.1)box('hewn',side*.172,.675,u,.05,.07,.062);
-  }
- }
-}
-// A town gate: the street passes under a round arch of cut stone between two piers, with the wall walk carried
-// across above it. Arched gates were built in Italy from the third century BCE (Falerii Novi, after 241).
-// Drawn with the wall running along z and the street along x.
-export function gate(put,x,y,z){
- const box=(m,u,v,w,...scale)=>put('box',m,x+u,y+v,z+w,...scale);
- for(const side of [-1,1]){
-  box('hewn',0,.2,side*.36,.3,.62,.2);
-  box('hewn',0,.04,side*.37,.36,.1,.26);
-  box('marble',0,.4,side*.265,.31,.03,.04);
- }
- // The arch: a lintel course with the crown cut away by two haunches.
- box('hewn',0,.585,0,.3,.17,.92);
- for(const side of [-1,1])put('box','hewn',x,y+.455,z+side*.2,.3,.07,.17,side*.6,0,0);
- box('marble',0,.495,0,.31,.03,.1);
- box('hewn',0,.685,0,.34,.035,.96);
- for(const w of [-.4,-.24,-.08,.08,.24,.4])box('hewn',.14,.735,w,.05,.07,.07);
 }
 
 // Surviving Greek sanctuaries retain their peristyles when the colony

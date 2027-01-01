@@ -96,7 +96,7 @@ export const FATES = Object.freeze({
   puteoli: {
     town: 'Puteoli',
     text: [
-      'The three hundred families held the best harbour on the bay, and within two generations Puteoli was the chief port of Italy. The satirist Lucilius called it a lesser Delos. An inscription of 105 BCE preserves, clause by clause, the contract its magistrates let for a wall and gateway in front of the temple of Serapis.',
+      'The three hundred colonists held the best harbour on the bay, and within two generations Puteoli was the chief port of Italy. The satirist Lucilius called it a lesser Delos. An inscription of 105 BCE preserves, clause by clause, the contract its magistrates let for a wall and gateway in front of the temple of Serapis.',
       'Here the grain fleet from Alexandria came in every summer, and here the volcanic sand that sets under water, the pulvis Puteolanus, was dug for the harbours of the empire. The apostle Paul landed at Puteoli on his way to Rome. Only the new harbours at the Tiber mouth, and the slow sinking of the shore, brought its trade to an end.'
     ],
     sources: 'Livy 34.45; Lucilius 123 Marx; CIL X 1781 (lex parieti faciendo); Seneca, Letters 77.1; Vitruvius 2.6; Acts 28.13.'

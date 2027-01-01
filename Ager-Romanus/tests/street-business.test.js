@@ -69,7 +69,8 @@ test('hill circuits, continuous grain walks, housing lenses and country relief',
   }
   if(id==='cosa-218'||id==='alba-fucens-303'){
    assert.ok(townWalls(w.map,place)[0].points.length>5);
-   assert.equal(wallPieces(w.map,{place}).filter(p=>p.kind==='gate').length,3);
+   // Four separate approach roads at Alba Fucens, three gates at Cosa.
+   assert.equal(wallPieces(w.map,{place}).filter(p=>p.kind==='gate').length,id==='alba-fucens-303'?4:3);
   }
   const j=breadJourney(w,getBuildings(w));
   assert.ok(j.via>0&&j.via<j.path.length-1);
@@ -89,4 +90,25 @@ test('crowded names use distinct rectangles and travel follows distance along be
  for(const m of markers)assert.ok(labelSpot(m,85,taken,500,400,true));
  for(const [i,a] of taken.entries())for(const b of taken.slice(i+1))assert.ok(a[0]>=b[2]||b[0]>=a[2]||a[1]>=b[3]||b[1]>=a[3]);
  assert.deepEqual(travelPoint([{x:0,y:0},{x:0,y:3},{x:9,y:3}],.5),{x:3,y:3});
+});
+
+test('front steps and altars stay inside each shrine plot in both rendering modes',async()=>{
+  const {compactWork,workShape,shrineFit}=await import('../src/works.js');
+  const {temple}=await import('../src/building-ways.js');
+  const seen=new Set();
+  for(const culture of ['italic','hellenic','gallic','iberian','punic']){
+    for(let id=0;id<100;id++){
+      const made=temple({steep:1,arch:false},culture,id);
+      if(seen.has(made.key))continue;
+      seen.add(made.key);
+      for(const mesh of [compactWork(made),workShape(made.name,made.style)]){
+        const {scale,offset}=shrineFit(mesh),{min,max}=mesh.boundingBox;
+        assert.ok(scale>.65 && scale<=.9,made.key);
+        assert.ok(Math.max(-min.x,max.x)*scale<.5,made.key);
+        assert.ok(min.z*scale+offset>-.5 && max.z*scale+offset<.5,made.key);
+        mesh.dispose();
+      }
+    }
+  }
+  assert.equal(seen.size,16);
 });

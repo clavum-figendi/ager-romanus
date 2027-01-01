@@ -1,7 +1,7 @@
 // Walking about a town one has travelled to, and doing there what one came for.
 import { tally } from './number-words.js';
 import { ACTS, actIssue, actWords, arrived, cargoPrice } from './visit.js';
-import { abroadPlan, landOf, sightAt } from './abroad.js';
+import { abroadPlan, landOf, sightAt, visitStride } from './abroad.js';
 import { PEOPLE } from './cities.js';
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
 import { StageSound } from './stage/stage-sound.js';
@@ -47,5 +47,14 @@ export async function runAbroad(w, { issue, settings, sound, onDone }) {
     for (const li of ui.querySelectorAll('[data-aim]')) { const [id, a] = acts.find(([k]) => k === li.dataset.aim); li.classList.toggle('done', v.done.includes(id) || id === 'board' && !!boardIssue(w, HOST)); li.classList.toggle('near', [here?.id].flat().includes(a.at)); }
   }
   noise.open(); window.__AGER_ABROAD__ = { scene, plan, held, leave };
-  layer.run(dt => { if (seated) return; const ahead = (held.has('up') ? 1 : 0) - (held.has('down') ? 1 : 0), turn = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0); scene.walk(dt, ahead, turn); if (ahead) { $('.abroad-hint')?.remove(); if ((beat += dt) > .52) { beat = 0; noise.nodes && noise.thud(.07, 260, .05); } } scene.update(dt); scene.draw(); show(); noise.crowd(plan.kind === 'rome' ? .42 : .24); });
+  const advanceWalk = visitStride(held, (dt, ahead, turn) => {
+    if (seated) return;
+    scene.walk(dt, ahead, turn);
+    if (ahead) {
+      $('.abroad-hint')?.remove();
+      if ((beat += dt) > .52) { beat = 0; noise.nodes && noise.thud(.07, 260, .05); }
+    }
+  }, performance.now());
+  layer.onHeldChange(advanceWalk);
+  layer.run(dt => { advanceWalk(performance.now()); if (seated) return; scene.update(dt); scene.draw(); show(); noise.crowd(plan.kind === 'rome' ? .42 : .24); });
 }

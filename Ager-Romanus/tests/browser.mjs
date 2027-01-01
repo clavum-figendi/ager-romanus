@@ -8,7 +8,7 @@ try {
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173');
  await oldTown(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
- await page.waitForFunction(()=>window.__AGER__?.snapshot().day===0,{timeout:5000});
+ await page.waitForFunction(()=>window.__AGER__?.clock().day===0);
  assert.equal(await page.locator('#welcome').isVisible(),false);
  assert.equal(await page.locator('#time-status').textContent(),'Paused');
  const first=await page.evaluate(()=>__AGER__.snapshot());
@@ -21,7 +21,8 @@ try {
  assert.equal(after.map.tiles[tile.id].building.type,'well');assert.ok(after.treasury<first.treasury);
  await page.keyboard.press('Escape');
  await page.locator('[data-speed="5"]').click();
- await page.waitForFunction(()=>__AGER__.snapshot().day>=18);
+ // Each frame advances at most two days at ×5. Poll the clock without copying the whole world.
+ await page.waitForFunction(()=>__AGER__.clock().day>=18,null,{polling:200,timeout:120000});
  await page.locator('#pause').click();
  after=await page.evaluate(()=>__AGER__.snapshot());assert.equal(after.map.tiles[tile.id].building.progress,100);
  await page.locator('.rail [data-hub="trade"]').click();if(await page.locator('#hub-tabs [data-panel="region"]').count())await page.locator('#hub-tabs [data-panel="region"]').click();

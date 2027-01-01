@@ -65,8 +65,8 @@ export const faceDyes = (head, wear, faceTone) => [wear[3], PAINTED_HAIR[HEADS[h
 
 // A painted face alone has no silhouette behind the temples. Keep the hair
 // clear of the brow and carry the same ears and locks through a turn.
-export function streetHair(name, cell) {
-  const key = `street/${name}/${cell}`;
+export function streetHair(name, cell, covered = false) {
+  const key = `street/${name}/${cell}/${covered}`;
   if (!TRESSES.has(key)) {
     const h = HEADS[name], wide = h.build.wide ?? 1;
     const hair = h.hair.map(m => ({...m, r:[m.r[0]*wide, m.r[1], m.r[2]*.94]}));
@@ -86,7 +86,7 @@ export function streetHair(name, cell) {
         ...both(s=>limb([s*.066,1.629,.024],[s*.049,1.553,.067],.009,.022,2,HAIR,{k:.013,fold})),
         ...both(s=>limb([s*.004,1.595,.102],[s*.032,1.582,.092],.007,.008,2,HAIR,{k:.006,fold}))];
     }
-    TRESSES.set(key, sculpt(grown([...hair,...stands], h.size ?? 1), cell));
+    TRESSES.set(key, sculpt(grown(covered ? stands : [...hair,...stands], h.size ?? 1), cell));
   }
   return TRESSES.get(key);
 }
