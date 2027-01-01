@@ -1,4 +1,4 @@
-// node_modules/fflate/esm/index.mjs
+// ../../ager-romanus/Ager-Romanus/node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -30663,7 +30663,7 @@ var constitutions_default = {
           votes: true,
           evidence: {
             label: "invented",
-            note: "Livy gives three hundred families for later coast colonies."
+            note: "Livy 34.45.1 gives three hundred settlers each for Puteoli, Volturnum and Liternum."
           }
         },
         {
@@ -31277,7 +31277,7 @@ var constitutions_default = {
           votes: true,
           evidence: {
             label: "invented",
-            note: "Livy gives three hundred families for later coast colonies."
+            note: "Livy 34.45.1 gives three hundred settlers each for Puteoli, Volturnum and Liternum."
           }
         },
         {
@@ -31900,7 +31900,7 @@ var constitutions_default = {
           votes: true,
           evidence: {
             label: "invented",
-            note: "Livy gives three hundred families for later coast colonies."
+            note: "Livy 34.45.1 gives three hundred settlers each for Puteoli, Volturnum and Liternum."
           }
         },
         {
@@ -56314,7 +56314,7 @@ var TOWNS = deepFreeze({
   },
   "aquileia-181": {
     hazards: ["quake", "flood"],
-    eras: [{ start: 169, name: "Fifteen hundred families", blurb: "The colony\u2019s envoys have told the senate that it is weak and unwalled among Istrians and Illyrians. Fifteen hundred families are enrolled to strengthen it.", peoples: [["tributary", 25], ["friendly", 30], ["friendly", 20], ["truce", 40]] }],
+    eras: [{ start: 169, name: "Fifteen hundred families", blurb: "The envoys have told the senate that the colony needs stronger defences against Istrians and Illyrians. Fifteen hundred families are enrolled to strengthen it.", peoples: [["tributary", 25], ["friendly", 30], ["friendly", 20], ["truce", 40]] }],
     harbour: { at: [13.371, 45.77], via: ["histria"] },
     town: "Aquileia",
     place: "aquileia",
@@ -56343,7 +56343,7 @@ var TOWNS = deepFreeze({
     routes: [["road", 520, 9], ["road", 480, 11], ["road", 420, 4], ["river", 1200, 6]],
     source: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+40.34",
     authority: "Livy 40.34",
-    interpretation: "Three thousand Latin colonists sent in 181 BCE to the head of the Adriatic, against Gauls and Istrians.",
+    interpretation: "In 181 BCE three thousand infantrymen, as well as centurions and cavalry, received land at the head of the Adriatic (Livy 40.34).",
     map: { town: [28, 26], ops: [
       ["sea", "s", 55, 1.5, 7, 0],
       ["rect", "water", 0, 48, 63, 50, 0],
@@ -56376,7 +56376,7 @@ var TOWNS = deepFreeze({
       icon: "tower",
       label: "right",
       tags: [["tower", "Frontier colony"], ["water", "Lagoon & river"], ["shield", "Gauls & Istrians"]],
-      blurb: "Three thousand settlers at the far edge of Italy. A river port in the lagoon, and Istrians and Alpine Gauls beyond."
+      blurb: "Three thousand foot soldiers at the far edge of Italy. A river port above the lagoon, with Istrians and Alpine Gauls beyond."
     },
     briefing: [["tower", "Guard the march", "Gauls tried to settle here only two years ago, and the Istrians raid from the east. Towers and a drill ground keep the colony safe."], ["landing", "Use the river and lagoon", "The Natiso links the town to the lagoon and the sea. Grain comes by water."], ["people", "Grow or wither", "The colony is far from Rome and short of men. In 169 BCE it will ask for more settlers."]],
     landscape: { scenery: ["snow", "camp"], name: "Aquileia \xB7 lagoon plain", landform: "Alluvial plain \xB7 lagoon shore", waterLabel: "Natiso and the lagoon", sanctuary: "River shrine", clusters: ["Lagoon farms", "Natiso meadows", "Plain grainlands", "Foothill farmsteads"], palette: { land: "#8fa476", roof: "#a3644b", water: "#6a9aa0" }, caption: "Aquileia on its river above the lagoon, with the Alpine foothills to the north." },
@@ -56509,7 +56509,7 @@ var TOWNS = deepFreeze({
     routes: [["road", 520, 2], ["sea", 1200, 2], ["road", 600, 3], ["road", 440, 2]],
     source: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+34.45",
     authority: "Livy 34.45",
-    interpretation: "A citizen colony of three hundred families founded in 194 BCE at the old Greek port of Dikaiarcheia.",
+    interpretation: "A colony of three hundred Roman citizens founded in 194 BCE at the old Greek port of Dikaiarcheia.",
     map: { town: [30, 30], ops: [
       ["sea", "s", 42, 2.5, 9, -0.08],
       ["blob", "water", 6, 30, 4, 3, 0],
@@ -56538,7 +56538,7 @@ var TOWNS = deepFreeze({
       icon: "amphora",
       label: "left",
       tags: [["amphora", "Port of trade"], ["people", "Roman citizens"], ["mountain", "Volcanic fields"]],
-      blurb: "Three hundred Roman families at an old Greek port on the bay. Their votes count at Rome, and so does their trade."
+      blurb: "Three hundred Roman citizens at an old Greek port on the bay. Their votes count at Rome, and so does their trade."
     },
     briefing: [["amphora", "Make the port pay", "Ships from Greece, Africa and the East already call here. A quay and warehouses turn passing trade into revenue."], ["people", "Vote at Rome", "The colonists are Roman citizens. Each year the propertied travel to Rome for the elections."], ["grain", "Buy your bread", "The volcanic hills grow vines and little grain. Most food comes by sea."]],
     landscape: { scenery: ["harbour"], name: "Puteoli \xB7 Phlegraean shore", landform: "Volcanic headland \xB7 bay", waterLabel: "Bay of Puteoli", sanctuary: "Harbour temple", clusters: ["Crater farms", "Shore farms", "Lake-side farms", "Hill farmsteads"], palette: { land: "#a3a072", roof: "#b4704e", water: "#4d8ea6" }, caption: "Puteoli on its headland over the bay, with crater hills and vineyards behind." },
@@ -56580,7 +56580,7 @@ var TOWNS = deepFreeze({
     routes: [["sea", 900, 4], ["road", 700, 5], ["road", 1100, 8], ["sea", 500, 2]],
     source: "https://www.perseus.tufts.edu/hopper/text?doc=Liv.+43.3",
     authority: "Livy 43.3",
-    interpretation: "In 171 BCE over four thousand sons of Roman soldiers and Spanish women asked the senate for a town; it settled them at Carteia as a Latin colony, the first outside Italy, with the old inhabitants enrolled beside them.",
+    interpretation: "In 171 BCE over four thousand sons of Roman soldiers and Spanish women asked the senate for a town. At Carteia those who wished to stay could join the new Latin colony and receive land.",
     map: { town: [30, 26], ops: [
       ["sea", "s", 44, 2.5, 7, 0.06],
       ["river", "y", 12, 0.03, 1.5, 9, 2, 0, 46],
@@ -56605,7 +56605,7 @@ var TOWNS = deepFreeze({
       ["estates", 0, 4, 62, 40]
     ] },
     title: { region: "Hispania Ulterior \xB7 Strait of Gades", at: [-5.41, 36.18], icon: "fishery", label: "right", tags: [["people", "Sons of soldiers"], ["fishery", "Tunny and fish sauce"], ["military", "Lusitanian raids"]], blurb: "Four thousand sons of Roman soldiers and Spanish mothers, given a town of their own on the strait. The first Latin colony beyond Italy." },
-    briefing: [["people", "A town for the soldiers\u2019 sons", "Your colonists have Roman fathers and Spanish mothers and, until now, no city. The Punic-speaking townsfolk already here are enrolled beside them."], ["fishery", "Live off the strait", "Tunny run past the bay every spring. Boats, salt and vats turn them into the fish sauce the whole sea buys."], ["military", "Watch the north", "Lusitanian bands raid down into the valley of the Baetis. Rome\u2019s one praetor for both Spains is far away."]],
+    briefing: [["people", "A town for the soldiers\u2019 sons", "Your colonists have Roman fathers and Spanish mothers. The people of Carteia who wish to stay may take land alongside them."], ["fishery", "Live off the strait", "Tunny run past the bay every spring. Boats, salt and vats turn them into the fish sauce the whole sea buys."], ["military", "Watch the north", "Lusitanian bands raid down into the valley of the Baetis. Rome\u2019s one praetor for both Spains is far away."]],
     landscape: { scenery: ["harbour"], name: "Carteia \xB7 Bay of Calpe", landform: "Bay shore \xB7 river mouth \xB7 the Rock", waterLabel: "Fretum Gaditanum", sanctuary: "Shrine of Hercules-Melqart", clusters: ["Bay farms", "River farms", "Marsh-edge farms", "Hill pastures"], palette: { land: "#b3a56f", roof: "#b06c48", water: "#4a8cab" }, caption: "Carteia on its low hill by the river mouth, the Rock of Calpe across the bay and Africa beyond the strait." },
     region: { bounds: [-6.4, 35.7, -4.3, 36.9], rivers: [[[-5.45, 36.5], [-5.44, 36.3], [-5.43, 36.18]], [[-5.9, 36.85], [-6, 36.7], [-6.2, 36.6]]], riverNames: [["Palmones", -5.5, 36.32]], seas: [["Fretum Gaditanum", -5.5, 35.95], ["Oceanus", -6.25, 36.2]], peaks: [["Calpe", -5.345, 36.14, 1], ["Abila", -5.3, 35.89, 1]] },
     lessons: { years: 4, goals: [["residents", 520], ["fed", 85], ["works", ["fishery", "garum"]], ["reserve", 2500]] },
@@ -56890,7 +56890,7 @@ var TOWNS = deepFreeze({
       ["farms", 40, 16, 6, 6],
       ["estates", 0, 10, 62, 40]
     ] },
-    title: { region: "Insulae Baliares \xB7 bay of Palma", at: [2.65, 39.57], icon: "landing", label: "right", tags: [["military", "Slingers"], ["landing", "An island harbour"], ["people", "Romans from Iberia"]], blurb: "Metellus has cleared the pirates\u2019 islands and left three thousand settlers from Spain on the great bay. The islanders\u2019 sling-stones break shields and helmets (Diodorus 5.18)." },
+    title: { region: "Insulae Baliares \xB7 bay of Palma", at: [2.65, 39.57], icon: "landing", label: "right", tags: [["military", "Slingers"], ["landing", "An island harbour"], ["people", "Romans from Iberia"]], blurb: "Metellus has brought three thousand Romans from Spain to the islands. The slingers here can break a shield or a helmet (Strabo 3.5.1, Diodorus 5.18)." },
     briefing: [["landing", "Make the bay a port", "Everything the town needs and everything it sells crosses the sea. A harbour first; ships to Tarraco and to Italy after."], ["military", "Win the slingers", "The islanders fought Metellus from rafts with three slings apiece. Rome will pay well for such men, if they will serve."], ["people", "Plant an Iberian Rome", "Your settlers were born in Spain to Roman fathers. The island has wine to plant, salt to rake and no Roman town but yours and Pollentia."]],
     landscape: { scenery: ["harbour"], name: "Palma \xB7 the great bay", landform: "Bay shore \xB7 plain under a mountain wall", waterLabel: "Mare Balearicum", sanctuary: "Shrine on the shore", clusters: ["Farms of the plain", "Bayside farms", "Foothill farms", "Mountain pastures"], palette: { land: "#b8a870", roof: "#b46e48", water: "#3f93a6" }, caption: "Palma on its low rise above the bay, pine hills behind and the plain running east." },
     region: { bounds: [1.9, 39.1, 3.6, 40.1], rivers: [], riverNames: [], seas: [["Mare Balearicum", 2.45, 39.28]], peaks: [] },
@@ -61136,7 +61136,7 @@ var lots = {
 };
 var triggers = [
   [camp, /^War is declared on Carthage$|^Defeat at the Trebia$|^Hannibal at the gates$|^A town for the exiles$|^Hannibal is over the Alps$|^The Aequi take up arms$|^The Boii attack/],
-  [lots, /^More settlers than the law allows$|^The size of the lots$|^Boundary stones for the colony$|^A colony at Carthage$|^A colony on the ruins|^A colony beyond the Alps$|^Three hundred families|^New citizen colonies on the coast$|^Colonia Iulia Felix$/],
+  [lots, /^More settlers than the law allows$|^The size of the lots$|^Boundary stones for the colony$|^A colony at Carthage$|^A colony on the ruins|^A colony beyond the Alps$|^Three hundred (?:families|colonists)|^New citizen colonies on the coast$|^Colonia Iulia Felix$/],
   [grain2, /^Grain is dear in Italy$|^Cheap grain at Rome$|^Free grain at Rome$/]
 ];
 var NEWS = Object.freeze({ camp, survey: lots, granary: grain2 });
@@ -61315,7 +61315,7 @@ var AIMS = Object.freeze({
   "aquileia-169": ["Fifteen hundred more families", aim("Lay out the new lots", "homes", 5, "works", 10), aim("Sell to the Alps", "sold", 300, "coins", 4500)],
   "tarraco-218": ["The Scipios need supplies", aim("Supply the expedition", "aided", 500, "received", 1200), aim("Protect the depot", "grain", 5e3, "fed", 90)],
   "tarraco-197": ["A new province, and it is rising", aim("Feed the praetor\u2019s army", "aided", 500, "received", 1200), aim("A depot that holds", "grain", 5e3, "health", 65)],
-  "puteoli-194": ["Three hundred families and a harbour", aim("Build up the quay", "works", 12, "received", 1200), aim("A living for each house", "homes", 3, "fed", 93)],
+  "puteoli-194": ["Three hundred colonists and a harbour", aim("Build up the quay", "works", 12, "received", 1200), aim("A living for each house", "homes", 3, "fed", 93)],
   "puteoli-105": ["Little Delos", aim("Trade with everybody", "sold", 450, "coins", 6500), aim("Work let by contract", "works", 14, "council", 65)],
   "carteia-171": ["A town for the soldiers\u2019 children", aim("A share for each", "distributed", 800, "people", 70), aim("Sell the salted fish", "sold", 300, "coins", 4500)],
   "narbo-118": ["A market on the Domitian road", aim("Provision those who pass", "grain", 4500, "works", 12), aim("Send wine up the river", "sold", 350, "coins", 5500)],
@@ -62281,12 +62281,19 @@ var yearLabel = (yearBCE2) => yearBCE2 > 0 ? `${yearBCE2} BCE` : `${1 - yearBCE2
 var LONG = /* @__PURE__ */ new Set([0, 2, 4, 7]);
 var ADJ = ["Martiae", "Apriles", "Maiae", "Iuniae", "Quinctiles", "Sextiles", "Septembres", "Octobres", "Novembres", "Decembres", "Ianuariae", "Februariae", "Intercalares", "Intercalares priores", "Intercalares posteriores"];
 var ABBR = ["Mart.", "Apr.", "Mai.", "Iun.", "Quinct.", "Sext.", "Sept.", "Oct.", "Nov.", "Dec.", "Ian.", "Feb.", "Interc.", "Interc. pr.", "Interc. post."];
+var renamedMonth = (month3, yearBCE2) => month3 === 4 && yearBCE2 <= 44 ? "Iulius" : month3 === 5 && yearBCE2 <= 8 ? "Augustus" : null;
 var numeral = (n2) => "X".repeat(Math.floor(n2 / 10)) + ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][n2 % 10];
 var following = (c3) => c3.month === 11 ? c3.added && !c3.julian ? INTERCALARIS : 0 : c3.month === INTERCALARIS ? 0 : c3.month === 8 && c3.added > 60 ? 13 : c3.month === 13 ? 14 : c3.month === 14 ? 9 : c3.month + 1;
-function romanDay(c3, short = false) {
+function romanDay(c3, short = false, oldNames = false) {
   const nones = LONG.has(c3.month) ? 7 : 5, ides = nones + 8;
-  const before2 = (target, mark2, m) => target - c3.day === 1 ? `pridie ${mark2} ${ABBR[m]}` : `a.d. ${numeral(target - c3.day + 1)} ${mark2} ${ABBR[m]}`;
-  const on2 = (mark2, name7) => short ? `${mark2} ${ABBR[c3.month]}` : `${name7} ${ADJ[c3.month]}`;
+  const name7 = (m) => oldNames ? null : renamedMonth(m, c3.yearBCE);
+  const brief = (m) => {
+    const renamed = name7(m);
+    return renamed ? renamed.slice(0, 3) + "." : ABBR[m];
+  };
+  const before2 = (target, mark2, m) => target - c3.day === 1 ? `pridie ${mark2} ${brief(m)}` : `a.d. ${numeral(target - c3.day + 1)} ${mark2} ${brief(m)}`;
+  const adj2 = name7(c3.month)?.replace(/us$/, "ae") ?? ADJ[c3.month];
+  const on2 = (mark2, name8) => short ? `${mark2} ${brief(c3.month)}` : `${name8} ${adj2}`;
   if (c3.day === 1) return on2("Kal.", "Kalendae");
   if (c3.day === nones) return on2("Non.", "Nonae");
   if (c3.day === ides) return on2("Id.", "Idus");
@@ -62833,7 +62840,7 @@ var CHRONICLE_SOURCES = freeze2({
 });
 var anchors = {
   sardinia: ["polybius", "1.88", "Sardinia, Rome and Carthage", "Polybius describes the coercive acquisition of Sardinia and calls it unjust (3.28); he does not mention Corsica."],
-  janus: ["plutarch", "Numa 20", "Rome, shrine of Janus", "Livy 1.19 explains the shrine but does not establish the closure in 235 BCE. Plutarch recalls the post-First-Punic-War closure; the assigned year is conventional chronology."],
+  janus: ["livy", "1.19.2\u20133", "Rome, shrine of Janus", "Livy names T. Manlius as consul after the First Punic War. This clue alone does not establish which consulship he meant. The game follows the usual date of 235 BCE."],
   "flaminius-land": ["polybius", "2.21", "Ager Gallicus, Adriatic Italy", "Polybius is hostile to Flaminius\u2019s popular politics; local settler choices in this game are invented."],
   illyria: ["polybius", "2.8\u201312", "Adriatic and Illyria", "Roman justification and the portrayal of Teuta reflect a hostile narrative."],
   "illyria-peace": ["polybius", "2.12", "Illyria and Rome", "Peace terms do not establish a quantified improvement in every Adriatic trade route."],
@@ -62894,13 +62901,13 @@ var anchors = {
   aegates: ["polybius", "1.60\u201363", "Aegates Islands and Sicily", "The battle and treaty are compressed into one report."],
   "paestum-paterae": ["livy", "22.36.9", "Paestum and Rome", "The gift is attested; the support changes are invented."],
   "tarentum-betrayed": ["livy", "25.8\u201311", "Tarentum", "The betrayal is attested; effects on Brundisium are invented."],
-  "paestum-ships": ["livy", "26.39.5", "Paestum, Velia and Rhegium", "The ships are attested; the grain petition stands in for naval service and is a game device."],
+  "paestum-ships": ["livy", "26.39.1\u20135", "Paestum, Velia and Rhegium", "The ships are attested; the grain petition stands in for naval service and is a game device."],
   "boii-rise": ["polybius", "3.40; compare Livy 21.25", "Placentia, Cremona and Mutina", "The attack on the commissioners is attested; the route closure is invented."],
   "hasdrubal-siege": ["livy", "27.39.11\u201314", "Placentia", "The siege is attested briefly; its local consequences are invented."],
   "placentia-sacked": ["livy", "31.10.2\u20133", "Placentia", "The sack is attested; Livy\u2019s survivor count is approximate. Route closure and support changes are invented."],
   "placentia-colonists": ["livy", "37.46.9\u201347.2", "Placentia and Cremona", "New colonists are attested; the forty settlers offered in game are a scaled abstraction."],
   "brundisium-crossing": ["livy", "31.14.1\u20133", "Brundisium and Macedonia", "The crossing is attested; the requisition is a game device."],
-  "istrian-war": ["livy", "41.1\u20134", "Lacus Timavi near Aquileia", "Livy\u2019s account of the panic is moralising; the route closure is invented."],
+  "istrian-war": ["livy", "41.1\u20134", "Istria", "Livy\u2019s account of the panic is moralising; the route closure is invented."],
   "istria-subdued": ["livy", "41.11", "Istria, Nesactium", "The fall of Nesactium is attested; local support changes are invented."],
   "aquileia-envoys": ["livy", "43.1.5\u20136", "Aquileia and Rome", "The complaint is attested; the support change is invented."],
   "aquileia-families": ["livy", "43.17.1", "Aquileia", "Fifteen hundred families are attested; the forty settlers offered in game are a scaled abstraction."],
@@ -62909,7 +62916,7 @@ var anchors = {
   "scipios-fall": ["livy", "25.32\u201336", "Upper Baetis, Hispania", "The defeats are attested; effects on the base are invented."],
   "africanus-lands": ["livy", "26.19.10\u201320.6", "Emporiae and Tarraco", "The landing and wintering are attested; the support changes are invented."],
   "new-carthage": ["livy", "26.42\u201346", "Carthago Nova", "Livy\u2019s account of the assault is embellished; the support changes are invented."],
-  "puteoli-founded": ["livy", "34.45.1", "Puteoli and four other citizen colonies", "The foundation is attested; the game date within the year is invented."],
+  "puteoli-founded": ["livy", "34.45.1\u20132", "Puteoli and four other citizen colonies", "The foundation is attested; the game date within the year is invented."],
   verres: ["cicero", "In Verrem 2.1\u20132.5", "Sicily", "The prosecution\u2019s portrait is partisan; the grain petition is a game device."],
   spartacus: ["cicero", "In Verrem 2.5.5\u20137", "Italy and Sicily", "Cicero disputes Verres\u2019 claim to have protected Sicily; local effects are invented."],
   apronius: ["cicero", "In Verrem 2.3.67\u201374", "Agyrium", "Cicero\u2019s account of Agyrium is a prosecutor\u2019s case; quantities are his."],
@@ -62977,7 +62984,7 @@ var anchors = {
   "rubria-repealed": ["appian", "Punica 136; Civil Wars 1.24", "Carthage, Africa", "That the settlers kept their land rests on the agrarian law of 111 BCE (CIL I\xB2 585); the legal standing of the settlement afterwards is debated."],
   cirta: ["sallust", "Jugurtha 26", "Cirta, Numidia", "Sallust writes seventy years later with a moral purpose; the closing of the colony\u2019s routes is invented."],
   "african-lots": ["appian", "Civil Wars 1.27", "Italy and Africa", "Appian\u2019s three laws are undated and compressed; the African clauses are known from the fragmentary agrarian law of 111 BCE (CIL I\xB2 585)."],
-  "palma-founded": ["strabo", "3.5.1", "Balearic islands", "Strabo gives the founder, the hides and the three thousand settlers; the legal status of the two towns at their founding is debated."],
+  "palma-founded": ["strabo", "3.5.1", "Balearic islands", "Strabo gives the total for the islands. He does not assign three thousand to Palma or date the settlement."],
   "balearic-triumph": ["livy", "Periocha 60; Fasti Triumphales", "Rome", "The triumph is recorded for 121 BCE; the local effect is invented."],
   "balearic-slingers": ["sallust", "Jugurtha 105", "Numidia", "Sallust names Balearic slingers in Sulla\u2019s escort; that they were levied through Palma is invented."],
   "sinope-colony": ["strabo", "12.3.11", "Sinope, Pontus", "The date rests on the colonial era of the city\u2019s coins, usually reckoned from 45 BCE; Strabo attests the sharing of city and land."],
@@ -63051,6 +63058,24 @@ var anchors = {
   "no-tributum": ["plutarch", "Aemilius 38; compare Pliny NH 33.56", "Roman citizen tributum", "The citizen tributum was suspended; provincial taxes went on."]
 };
 freeze2(anchors);
+var RECONSTRUCTED = /* @__PURE__ */ new Set([
+  "denarius",
+  "silver-269",
+  "palma-founded",
+  "sinope-colony",
+  "turris-founded",
+  "equestris-founded",
+  "raurica-founded",
+  "aleria-founded",
+  "popilian-road",
+  "janus",
+  "carsioli",
+  "via-scauri",
+  "attica-agrippa",
+  "populonium-siege",
+  "messalla-firewood",
+  "popillius-returns"
+]);
 function chronicleClaim(entry2) {
   const anchor = Object.hasOwn(anchors, entry2?.id) ? anchors[entry2.id] : null;
   if (!anchor) throw new Error("Unknown chronicle claim");
@@ -63060,7 +63085,7 @@ function chronicleClaim(entry2) {
     version: CHRONICLE_EVIDENCE_VERSION,
     eventId: entry2.id,
     statement: entry2.text,
-    classification: entry2.id === "denarius" ? "scholarly-reconstruction" : "attested-event-with-modelled-placement",
+    classification: RECONSTRUCTED.has(entry2.id) ? "scholarly-reconstruction" : "attested-event-with-modelled-placement",
     chronology: { yearBCE: entry2.yearBCE, precision: "year-level-conventional", gameOffset: entry2.at, offsetClassification: "invented-within-year-placement" },
     geography,
     citations: [{ source: source2, passage: passage3, mode: "paraphrase-reference", supports: "Historical anchor; the numbers and the game day are the game\u2019s" }],
@@ -63838,6 +63863,14 @@ function surveyGround(w, pooled) {
   }
 }
 
+// src/surveyed-temples.js
+var SURVEYED_GREEK_TEMPLES = Object.freeze({ "paestum-273": [[48, 38], [48, 51], [48, 53]], "corinth-44": [[48, 43]] });
+
+// src/fortifications.js
+var NO_RING = /* @__PURE__ */ new Set(["carthage", "turris", "equestris", "muranum"]);
+var hasCircuit = (place5) => !NO_RING.has(place5);
+var GATE_HALF = 0.48;
+
 // src/town-streets.js
 var STREET_TOLERANCE = 0.75;
 var STEPS2 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -64170,7 +64203,8 @@ function insideCircuit(map, t, margin = 0) {
 var TOLERANCE = 1.3;
 var STAND_OFF = 0.14;
 var enceinte = (map) => once(map, "ground", (mask) => enclosed(map, mask));
-function enclosed(map, mask) {
+var drawnGround = (map, place5) => once(map, `drawn ${place5}`, (mask) => enclosed(map, mask, true, place5));
+function enclosed(map, mask, fitted = false, place5) {
   const { width: W2, height: H, tiles: tiles2 } = map, R = 2;
   const dry = (i) => tiles2[i].terrain !== "water";
   const grown = new Uint8Array(W2 * H), out = new Uint8Array(W2 * H);
@@ -64234,28 +64268,24 @@ function enclosed(map, mask) {
           }
         }
       }
+      const spur = (i) => {
+        const x = i % W2, y = (i - x) / W2;
+        return street2(i) && !STEPS8.some(([u, v]) => x + u >= 0 && x + u < W2 && y + v >= 0 && y + v < H && ring[i + u + v * W2] && !street2(i + u + v * W2));
+      };
       let built2 = 0;
-      for (let i = 0; i < W2 * H; i++) built2 += mask[i];
-      if (size <= Math.max(built2 * 6, 400) && size >= 16) {
+      for (let i = 0; i < W2 * H; i++) {
+        built2 += mask[i];
+        if (fitted && ring[i] && spur(i)) {
+          ring[i] = 0;
+          size--;
+        }
+      }
+      const min = fitted && place5 === "placentia" ? 25 * 21 : fitted && place5 === "narbo" ? 25 * 17 : 400;
+      if (size <= Math.max(built2 * 6, min) && size >= 16) {
         let held = 0;
         for (let i = 0; i < W2 * H; i++) held += mask[i] & ring[i];
         if (held * 5 >= built2 * 3) out.fill(0);
-        for (let i = 0; i < W2 * H; i++) if (ring[i]) {
-          if (!street2(i)) {
-            out[i] = 1;
-            continue;
-          }
-          const x = i % W2, y = (i - x) / W2;
-          let touches = false;
-          for (let v = y - 1; v <= y + 1 && !touches; v++) for (let u = x - 1; u <= x + 1; u++) {
-            const j = v * W2 + u;
-            if (u >= 0 && v >= 0 && u < W2 && v < H && ring[j] && !street2(j)) {
-              touches = true;
-              break;
-            }
-          }
-          if (touches) out[i] = 1;
-        }
+        for (let i = 0; i < W2 * H; i++) if (ring[i] && (fitted || !spur(i))) out[i] = 1;
       }
     }
   }
@@ -64366,12 +64396,14 @@ function straightened(points2, closed) {
   runs.forEach((r, i) => out.push(...meet(runs[(i + runs.length - 1) % runs.length].line, r.line, r.at)));
   return out;
 }
-function hillCircuit(map, place5, points2) {
+function hillCircuit(map, place5, points2, fitted) {
   if (!["cosa", "alba-fucens"].includes(place5) || points2.length < 3) return points2;
   const xs = points2.map((p2) => p2[0]), ys = points2.map((p2) => p2[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   if (x1 - x0 < 6 || y1 - y0 < 6) return points2;
   const rim = points2.slice();
+  const alba = fitted && place5 === "alba-fucens" && map.width === 96 && map.tiles[46 * 96 + 46]?.building?.type === "forum" && x0 < 40 && x1 > 46 && y0 < 46 && y1 > 50;
+  if (alba) rim.push([35.5, 55.5]);
   for (const side2 of [-1, 1]) for (const axis of [0, 1]) {
     const left3 = axis ? y0 : x0, right = axis ? y1 : x1;
     const edge = axis ? side2 < 0 ? x0 : x1 : side2 < 0 ? y0 : y1;
@@ -64379,6 +64411,7 @@ function hillCircuit(map, place5, points2) {
     for (const t of map.tiles) {
       const u = (axis ? t.y : t.x) + 0.5, v = (axis ? t.x : t.y) + 0.5, d = (v - edge) * side2;
       if (d < 0.4 || d > (place5 === "cosa" ? 3 : 4) || u < left3 + 1 || u > right - 1 || t.terrain === "water" || t.building || t.road) continue;
+      if (alba && axis && side2 < 0 && STEPS8.some(([dx, dy]) => map.tiles[t.id + dy * map.width + dx]?.road)) continue;
       const score = (t.elevation ?? 0) + (t.terrain === "hill" ? 6 : 0) + d - Math.abs(u - (left3 + right) / 2) * 0.2;
       if (score > best2) {
         best2 = score;
@@ -64402,10 +64435,9 @@ function hillCircuit(map, place5, points2) {
   };
   return [...arc(rim), ...arc(rim.reverse())];
 }
-var UNWALLED = /* @__PURE__ */ new Set(["carthage", "turris", "equestris", "muranum"]);
-var townWalls = (map, place5) => UNWALLED.has(place5) ? [] : once(map, `walls ${place5}`, () => traced(map, place5));
-function traced(map, place5) {
-  const { width: W2, height: H, tiles: tiles2 } = map, mask = enceinte(map), out = /* @__PURE__ */ new Map(), into = /* @__PURE__ */ new Map(), key2 = (x, y) => y * (W2 + 1) + x;
+var townWalls = (map, place5, fitted = true) => !hasCircuit(place5) ? [] : once(map, `walls ${place5} ${fitted}`, () => traced(map, place5, fitted));
+function traced(map, place5, fitted) {
+  const { width: W2, height: H, tiles: tiles2 } = map, mask = fitted ? drawnGround(map, place5) : enceinte(map), out = /* @__PURE__ */ new Map(), into = /* @__PURE__ */ new Map(), key2 = (x, y) => y * (W2 + 1) + x;
   const edge = (x0, y0, x1, y1) => {
     const k = key2(x0, y0);
     if (!out.has(k)) out.set(k, []);
@@ -64442,7 +64474,7 @@ function traced(map, place5) {
   for (const [k, ends] of out) while (ends.length && !into.get(k)) runs.push({ points: straighten(trace([k % (W2 + 1), Math.floor(k / (W2 + 1))]), false), closed: false });
   for (const [k, ends] of out) while (ends.length) {
     const loop = trace([k % (W2 + 1), Math.floor(k / (W2 + 1))]);
-    runs.push({ points: hillCircuit(map, place5, straighten(loop.slice(0, -1), true)), closed: true });
+    runs.push({ points: hillCircuit(map, place5, straighten(loop.slice(0, -1), true), fitted), closed: true });
   }
   return runs.filter((r) => r.points.length > 1 && (r.closed || r.points.reduce((n2, p2, i) => i ? n2 + Math.hypot(p2[0] - r.points[i - 1][0], p2[1] - r.points[i - 1][1]) : 0, 0) > 2.5));
 }
@@ -64457,14 +64489,32 @@ function crossings(a, b, lines2) {
   out.sort((m, n2) => m - n2);
   return out.filter((d, i) => !i || d - out[i - 1] > 1.6);
 }
-var wallPieces = (map, { towers = true, place: place5 } = {}) => once(map, `pieces ${towers} ${place5}`, () => pieced(map, towers, place5));
-function pieced(map, towers, place5) {
+var wallPieces = (map, { towers = true, place: place5, spacing = 9, fitted = false, visible = true } = {}) => visible ? once(map, `pieces ${towers} ${place5} ${spacing} ${fitted}`, () => pieced(map, towers, place5, spacing, fitted)) : [];
+function wallSpans(len, gates, fitted) {
+  const spans2 = [];
+  const add = (a2, b) => {
+    if (b - a2 < 1e-6) return;
+    const count5 = Math.max(1, Math.round((b - a2) / 0.5));
+    for (let i = 0; i < count5; i++) {
+      const x = a2 + (b - a2) * i / count5, y = a2 + (b - a2) * (i + 1) / count5;
+      if (fitted || !gates.some((g2) => Math.abs(g2 - (x + y) / 2) < 0.46)) spans2.push([x, y]);
+    }
+  };
+  let a = 0;
+  if (fitted) for (const gate2 of [...gates].sort((a2, b) => a2 - b)) {
+    add(a, gate2 - GATE_HALF);
+    a = gate2 + GATE_HALF;
+  }
+  add(a, len);
+  return spans2;
+}
+function pieced(map, towers, place5, spacing, fitted) {
   const { width: W2, height: H, tiles: tiles2 } = map, pieces = [], tile = (x, y) => x >= 0 && y >= 0 && x < W2 && y < H ? tiles2[Math.floor(y) * W2 + Math.floor(x)] : null;
   const wet = (x, y) => (tile(x, y)?.terrain ?? "water") === "water", lines2 = streetPlan(map).lines;
   const tower = (x, y, turn2) => {
     if (towers && !wet(x, y) && !pieces.some((p2) => p2.kind !== "wall" && Math.hypot(p2.x - x, p2.y - y) < 1.4)) pieces.push({ kind: "tower", x, y, turn: turn2 });
   };
-  for (const { points: points2, closed } of townWalls(map, place5)) {
+  for (const { points: points2, closed } of townWalls(map, place5, fitted)) {
     const n2 = points2.length, faces2 = closed ? n2 : n2 - 1;
     const gates = [];
     for (let i = 0; i < faces2; i++) {
@@ -64480,16 +64530,16 @@ function pieced(map, towers, place5) {
     for (let i = 0; i < faces2; i++) {
       const a = points2[i], b = points2[(i + 1) % n2], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
       if (len < 1e-6) continue;
-      const turn2 = Math.atan2(dx, dy), count5 = Math.max(1, Math.round(len / 0.5));
-      for (let k = 0; k < count5; k++) {
-        const d0 = len * k / count5, d1 = len * (k + 1) / count5, mid = (d0 + d1) / 2, x = a[0] + dx * mid / len, y = a[1] + dy * mid / len;
-        if (wet(x, y) || gates[i].some((g2) => Math.abs(g2 - mid) < 0.46)) continue;
+      const turn2 = Math.atan2(dx, dy);
+      for (const [d0, d1] of wallSpans(len, gates[i], fitted)) {
+        const mid = (d0 + d1) / 2, x = a[0] + dx * mid / len, y = a[1] + dy * mid / len;
+        if (wet(x, y)) continue;
         pieces.push({ kind: "wall", x, y, a: [a[0] + dx * d0 / len, a[1] + dy * d0 / len], b: [a[0] + dx * d1 / len, a[1] + dy * d1 / len], turn: turn2 });
       }
       const before2 = points2[(i + n2 - 1) % n2], bx = a[0] - before2[0], by = a[1] - before2[1], bl = Math.hypot(bx, by);
       const corner = (closed || i > 0) && bl > 1e-6 ? Math.acos(Math.max(-1, Math.min(1, (bx * dx + by * dy) / (bl * len)))) : closed ? 0 : Math.PI;
       if (corner > 0.26) tower(a[0], a[1], turn2);
-      const spans2 = Math.floor(len / 9);
+      const spans2 = Math.floor(len / spacing);
       for (let k = 1; k <= spans2; k++) {
         const d = len * k / (spans2 + 1);
         if (!gates[i].some((g2) => Math.abs(g2 - d) < 1.5)) tower(a[0] + dx * d / len, a[1] + dy * d / len, turn2);
@@ -70833,7 +70883,7 @@ var ERA = [
   era("lex-hortensia", 287, 90, "politics", "The plebs withdraw to the Janiculum", "After a secession over debt the dictator Hortensius makes the decisions of the plebs binding on the whole people (Livy, Periochae 11).", { effects: { support: [2, -2, 0] } }),
   era("pyrrhus", 280, 90, "war", "King Pyrrhus lands in Italy", "Called in by Tarentum, Pyrrhus of Epirus brings elephants to Italy and beats a consular army at Heraclea (Plutarch, Pyrrhus 13\u201317).", { war: "War with Pyrrhus", effects: { support: [-3, -2, -2], closeRoutes: 40 }, petition: "requisition" }),
   era("beneventum", 275, 150, "peace", "Pyrrhus leaves Italy", "Curius Dentatus checks the king near Beneventum; Pyrrhus sails home to Epirus (Plutarch, Pyrrhus 25\u201326).", { war: null, effects: { support: [4, 3, 2] } }),
-  era("silver-269", 269, 90, "politics", "Rome strikes silver", "For the first time the Roman people coin silver (Pliny, Natural History 33.44)."),
+  era("silver-269", 269, 90, "politics", "Rome strikes silver", "Pliny dates the striking of silver to this consulship, five years before the First Punic War. The dating of the first Roman silver coins is disputed (Natural History 33.44)."),
   era("regulus", 255, 120, "war", "Regulus taken in Africa", "The consul who carried the war to Carthage is beaten and captured; the fleet that rescues the survivors is wrecked off Camarina (Polybius 1.33\u201337).", { effects: { support: [-3, -2, -2] } }),
   era("drepana", 249, 150, "war", "A fleet lost at Drepana", "Claudius Pulcher attacks the Carthaginian harbour and loses most of his ships (Polybius 1.49\u201351).", { effects: { support: [-2, -2, -3] } }),
   era("delos", 166, 90, "politics", "Delos a free port", "Rome hands Delos to Athens and frees it of harbour dues; Italian traders make the island the market of the Aegean (Polybius 30.20, 30.31)."),
@@ -70868,7 +70918,7 @@ var ERA = [
   era("sextus-defeated", 36, 210, "politics", "The grain ships sail again", "Agrippa destroys the fleet of Sextus Pompeius off Sicily and the blockade of Italy ends (Appian, Civil Wars 5.118\u2013122).", { effects: { seas: true, support: [3, 2, 1] } }),
   era("actium", 31, 200, "politics", "Actium", "Octavian and Agrippa defeat Antony and Cleopatra at sea off Actium (Plutarch, Antony 65\u201368)."),
   era("egypt", 30, 150, "peace", "Egypt a Roman province", "Alexandria falls, Antony and Cleopatra die, and the grain of Egypt goes to Rome (Plutarch, Antony 74\u201386).", { effects: { support: [3, 3, 2] } }),
-  { id: "carteia-founded", places: ["carteia-171"], yearBCE: 171, at: 30, kind: "politics", title: "A colony for soldiers\u2019 sons", text: "More than four thousand sons of Roman soldiers and Spanish women petition the senate. They are settled at Carteia as a Latin colony, and the old inhabitants are enrolled beside them (Livy 43.3).", effects: { support: [2, 2, 1] } },
+  { id: "carteia-founded", places: ["carteia-171"], yearBCE: 171, at: 30, kind: "politics", title: "A colony for soldiers\u2019 sons", text: "Over four thousand sons of Roman soldiers and Spanish women petition the senate. At Carteia the inhabitants who wish to stay may join them in the new Latin colony and receive land (Livy 43.3).", effects: { support: [2, 2, 1] } },
   { id: "spain-envoys", places: ["carteia-171"], yearBCE: 171, at: 150, kind: "politics", title: "Spain accuses its governors", text: "Envoys of both Spanish provinces kneel in the senate and charge former governors with extortion; Cato is among the advocates named for them (Livy 43.2).", effects: { support: [1, 0, 0] } },
   { id: "viriathus", places: ["carteia-171"], yearBCE: 147, at: 90, kind: "war", title: "Viriathus", text: "A Lusitanian who escaped Galba\u2019s treachery, once a shepherd and a bandit, traps and takes the praetor Vetilius in the south (Livy, Periochae 52; Appian, Iberica 61\u201363).", effects: { closeRoutes: 40, support: [-2, -2, 0] } },
   { id: "viriathus-killed", places: ["carteia-171"], yearBCE: 139, at: 120, kind: "peace", title: "Viriathus murdered", text: "Three of his own friends, sent to treat with Servilius Caepio and bribed by him, kill Viriathus asleep in his tent (Appian, Iberica 74; Livy, Periochae 54).", effects: { support: [1, 2, 0] } },
@@ -70920,22 +70970,22 @@ var LOCAL_CHRONICLE = Object.freeze([
   { id: "aegates", places: ["alba-fucens-303", "paestum-273", "brundisium-244"], yearBCE: 241, at: 70, kind: "peace", war: null, title: "Victory off the Aegates Islands", text: "Lutatius Catulus destroys the Carthaginian relief fleet; Carthage gives up Sicily and pays an indemnity (Polybius 1.60\u201363).", effects: { seas: true, support: [4, 3, 2] } },
   { id: "paestum-paterae", places: ["paestum-273"], yearBCE: 216, at: 60, kind: "politics", title: "Golden bowls from Paestum", text: "In the year of Cannae, before the battle, envoys from Paestum bring golden bowls to the senate. They are thanked, as the Neapolitans were; the gold is not taken (Livy 22.36).", effects: { support: [2, 3, 2] } },
   { id: "tarentum-betrayed", places: ["brundisium-244"], yearBCE: 212, at: 30, kind: "war", title: "Tarentum betrayed to Hannibal", text: "Young Tarentines open the gates to Hannibal; the Roman garrison holds only the citadel (Livy 25.8\u201311).", effects: { closeRoutes: 30, support: [-2, -1, 0] } },
-  { id: "paestum-ships", places: ["paestum-273"], yearBCE: 210, at: 120, kind: "war", title: "Ships for the siege of Tarentum", text: "Paestum, Velia and Rhegium send ships to the fleet blockading the citadel of Tarentum (Livy 26.39).", petition: "requisition" },
+  { id: "paestum-ships", places: ["paestum-273"], yearBCE: 210, at: 120, kind: "war", title: "Ships for the relief of Tarentum", text: "Paestum, Velia and Rhegium send ships to escort supplies from Sicily to the Roman garrison in the citadel of Tarentum (Livy 26.39).", petition: "requisition" },
   { id: "boii-rise", places: ["placentia-218"], yearBCE: 218, at: 60, kind: "war", title: "The Boii attack the commissioners", text: "Angered by the new colonies, the Boii call in the Insubres, overrun the allotted land and shut the three land commissioners up in Mutina (Polybius 3.40; Livy 21.25).", effects: { closeRoutes: 40, support: [-3, -2, -1] } },
   { id: "hasdrubal-siege", places: ["placentia-218"], yearBCE: 207, at: 120, kind: "war", title: "Hasdrubal before Placentia", text: "Hannibal\u2019s brother comes over the Alps and lays siege to Placentia, then moves on south (Livy 27.39).", effects: { closeRoutes: 40, support: [-2, -1, 0] } },
   { id: "placentia-sacked", places: ["placentia-218"], yearBCE: 200, at: 90, kind: "war", title: "Gauls sack Placentia", text: "Insubres, Cenomani and Boii led by the Carthaginian Hamilcar sack and burn Placentia; barely two thousand escape (Livy 31.10).", effects: { closeRoutes: 60, support: [-5, -4, -2] } },
   { id: "placentia-colonists", places: ["placentia-218"], yearBCE: 190, at: 120, kind: "politics", title: "New settlers for Placentia", text: "The senate enrols new colonists for Placentia and Cremona, emptied by war and disease (Livy 37.46\u201347).", petition: "colonists" },
   { id: "brundisium-crossing", places: ["brundisium-244"], yearBCE: 200, at: 200, kind: "war", title: "The army crosses to Macedonia", text: "Sulpicius Galba sails from Brundisium with his legions for the war against Philip (Livy 31.14).", petition: "requisition" },
-  { id: "istrian-war", places: ["aquileia-181"], yearBCE: 178, at: 90, kind: "war", war: "Istrian War", title: "The Istrians surprise the camp", text: "Istrians storm the consul\u2019s camp by the Timavus at dawn; the soldiers rally and retake it (Livy 41.1\u20134).", effects: { closeRoutes: 40, support: [-2, -2, 0] } },
+  { id: "istrian-war", places: ["aquileia-181"], yearBCE: 178, at: 90, kind: "war", war: "Istrian War", title: "The Istrians surprise the camp", text: "The consul marches on from the Timavus. At dawn the Istrians seize his new camp five miles inland. The soldiers rally and retake it (Livy 41.1\u20134).", effects: { closeRoutes: 40, support: [-2, -2, 0] } },
   { id: "istria-subdued", places: ["aquileia-181"], yearBCE: 177, at: 150, kind: "peace", war: null, title: "Istria subdued", text: "Nesactium falls and the Istrian king takes his own life; the march is quiet (Livy 41.11).", effects: { support: [3, 2, 1] } },
-  { id: "aquileia-envoys", places: ["aquileia-181"], yearBCE: 171, at: 60, kind: "politics", title: "Aquileia asks for help", text: "Envoys tell the senate the colony is new and weak, unwalled among hostile Istrians and Illyrians (Livy 43.1).", effects: { support: [-2, 0, 0] } },
+  { id: "aquileia-envoys", places: ["aquileia-181"], yearBCE: 171, at: 60, kind: "politics", title: "Aquileia asks for help", text: "The envoys tell the senate that the young colony is weak and poorly fortified among hostile Istrians and Illyrians (Livy 43.1).", effects: { support: [-2, 0, 0] } },
   { id: "aquileia-families", places: ["aquileia-181"], yearBCE: 169, at: 120, kind: "politics", title: "Fifteen hundred families more", text: "At Aquileia\u2019s request the senate enrols fifteen hundred more families for the colony (Livy 43.17).", petition: "colonists" },
   { id: "ebro-victory", places: ["tarraco-218"], yearBCE: 217, at: 120, kind: "war", title: "Victory at the mouth of the Ebro", text: "Gnaeus Scipio\u2019s fleet surprises the Carthaginian squadron and takes twenty-five ships (Polybius 3.95\u201396; Livy 22.19\u201320).", effects: { seas: true, support: [3, 2, 1] } },
   { id: "publius-arrives", places: ["tarraco-218"], yearBCE: 217, at: 210, kind: "war", title: "Publius Scipio arrives", text: "The consul of 218 joins his brother with thirty warships and eight thousand men; the base must feed them (Livy 22.22).", petition: "requisition" },
   { id: "scipios-fall", places: ["tarraco-218"], yearBCE: 211, at: 150, kind: "war", title: "Both Scipios killed", text: "Deserted by their Celtiberian allies, Publius and Gnaeus Scipio are defeated and killed within a month (Livy 25.32\u201336).", effects: { closeRoutes: 40, support: [-5, -4, -3] } },
   { id: "africanus-lands", places: ["tarraco-218"], yearBCE: 210, at: 270, kind: "politics", title: "The young Scipio lands", text: "Publius Scipio, son of the fallen consul, lands at Emporiae and winters at Tarraco, gathering the allies (Livy 26.19\u201320).", effects: { support: [4, 3, 2] } },
   { id: "new-carthage", places: ["tarraco-218"], yearBCE: 209, at: 90, kind: "peace", title: "New Carthage taken", text: "Scipio storms Carthage\u2019s capital in Spain with its arsenal, hostages and silver (Livy 26.42\u201346).", effects: { support: [3, 3, 2] } },
-  { id: "puteoli-founded", places: ["puteoli-194"], yearBCE: 194, at: 30, kind: "politics", title: "Three hundred families settle", text: "Citizen colonies of three hundred are planted at Puteoli, Volturnum, Liternum, Salernum and Buxentum (Livy 34.45).", effects: { support: [2, 2, 1] } },
+  { id: "puteoli-founded", places: ["puteoli-194"], yearBCE: 194, at: 30, kind: "politics", title: "Three hundred colonists settle", text: "Rome sends three hundred men each to Puteoli, Volturnum and Liternum. Citizen colonies also go to Salernum and Buxentum (Livy 34.45).", effects: { support: [2, 2, 1] } },
   { id: "verres", places: ["sicily-agyrium"], yearBCE: 73, at: 30, kind: "politics", title: "C. Verres governs Sicily", text: "A new praetor arrives at Syracuse. His three years will become a byword for extortion (Cicero, Verrines).", petition: "frumentum" },
   { id: "spartacus", places: ["sicily-agyrium"], yearBCE: 73, at: 120, kind: "war", war: "Slave war of Spartacus", title: "Spartacus in Italy", text: "Gladiators break out at Capua and an army of the enslaved grows; Sicily watches its own estates (Cicero, Verrines 2.5.5\u20137).", effects: { support: [-2, -2, 0] } },
   { id: "apronius", places: ["sicily-agyrium"], yearBCE: 72, at: 120, kind: "politics", title: "Apronius at Agyrium", text: "Verres\u2019 tithe collector Apronius demands far more than the legal tenth from Agyrium\u2019s farmers (Cicero, Verrines 2.3.67\u201374).", effects: { support: [-5, -3, 0] }, petition: "frumentum" },
@@ -71089,7 +71139,7 @@ var DEEDS = Object.freeze([
   { id: "alba-six-thousand", place: "alba-fucens-303", icon: "people", title: "Six thousand colonists", text: "Reach 800 residents. Rome enrolled six thousand settlers for Alba in 303 BCE (Livy 10.1).", points: 4, test: { population: 800 } },
   { id: "paestum-temples", place: "paestum-273", icon: "temple", title: "The old gods kept", text: "Keep three temples working and the priests\u2019 support at 75 for three years. The Greek temples of Poseidonia stayed in use under the colony.", points: 3, test: { day: 1080, working: ["temple", 3], support: [2, 75] } },
   { id: "paestum-paterae", place: "paestum-273", icon: "coins", title: "Golden bowls for Rome", text: "Hold 6,000 coins. In 216 the Paestans sent golden bowls to the senate (Livy 22.36).", points: 3, test: { treasury: 6e3 } },
-  { id: "paestum-ships", place: "paestum-273", icon: "harbor", title: "Ships for the fleet", text: "Send grain to the legions twice. In 210 BCE Paestum sent ships to the fleet besieging Tarentum (Livy 26.39).", points: 3, test: { served: 2 } },
+  { id: "paestum-ships", place: "paestum-273", icon: "harbor", title: "Ships for the fleet", text: "Send grain to the legions twice. In 210 BCE Paestum sent ships to escort supplies to Tarentum (Livy 26.39).", points: 3, test: { served: 2 } },
   { id: "placentia-holds", place: "placentia-218", icon: "shield", title: "The colony holds", text: "Keep 500 residents through three years of war. Placentia held out against Hasdrubal in 207 BCE (Livy 27.39).", points: 4, test: { day: 1080, population: 500 } },
   { id: "placentia-river", place: "placentia-218", icon: "landing", title: "Grain up the Po", text: "Bring 600 grain in by river and keep the landing in repair.", points: 3, test: { imported: 600, working: ["landing", 1] } },
   { id: "placentia-refounded", place: "placentia-218", icon: "people", title: "Colonists again", text: "Reach 800 residents. New settlers were sent to Placentia and Cremona in 190 BCE (Livy 37.46\u201347).", points: 3, test: { population: 800 } },
@@ -71104,7 +71154,7 @@ var DEEDS = Object.freeze([
   { id: "tarraco-trade", place: "tarraco-218", icon: "amphora", title: "Iberian grain", text: "Buy 800 grain from the neighbouring peoples and from overseas.", points: 3, test: { imported: 800 } },
   { id: "puteoli-quay", place: "puteoli-194", icon: "harbor", title: "A port of trade", text: "Keep a stone quay and a warehouse working.", points: 3, test: { working: ["harbor", 1], store: ["warehouse", 1] } },
   { id: "puteoli-wealth", place: "puteoli-194", icon: "coins", title: "Little Delos", text: "Hold 12,000 coins. Puteoli grew into Italy\u2019s great port for the eastern trade.", points: 4, test: { treasury: 12e3 } },
-  { id: "puteoli-growth", place: "puteoli-194", icon: "people", title: "Beyond three hundred", text: "Reach 700 residents from the colony\u2019s three hundred founding families (Livy 34.45).", points: 3, test: { population: 700 } },
+  { id: "puteoli-growth", place: "puteoli-194", icon: "people", title: "Beyond three hundred", text: "Grow the settlement of three hundred colonists to 700 residents (Livy 34.45).", points: 3, test: { population: 700 } },
   { id: "agy-ploughmen", place: "sicily-agyrium", icon: "farm", title: "The ploughmen stay", text: "Keep 150 tenant cultivators through Verres\u2019s governorship, to 70 BCE. Cicero says Agyrium\u2019s 250 farmers fell to 80 (Verrines 2.3.120).", points: 4 },
   { id: "agy-heracles", place: "sicily-agyrium", icon: "temple", title: "Heracles and Iolaus", text: "Keep a temple standing and the priests\u2019 support at 75. Diodorus describes Agyrium\u2019s cults of Heracles and Iolaus (4.24).", points: 3 },
   { id: "agy-frumentum", place: "sicily-agyrium", icon: "landing", title: "The tithe to Syracuse", text: "Deliver the full year\u2019s grain remittance to Syracuse; it needs reserves, freight and an open route.", points: 3 }
@@ -76878,17 +76928,18 @@ var IMPORTS = Object.freeze(["wine", "oil", "salt", "cloth", "copper", "tin", "d
 var HIRED_HOLD = Object.freeze({ road: 120, river: 150, sea: 150 });
 var MAX_VOYAGES = 6;
 var MASTERS = Object.freeze({
-  Massalia: [[50, "A free city and Rome\u2019s ally."], [1, "Caesar took its arsenal, its ships and most of its land after the siege of 49."]],
-  Carthage: [[202, "The Punic republic, with its fleet and its empire."], [147, "Bound by the peace of 201: ten warships, no war without Rome\u2019s leave, and tribute for fifty years."], [45, "A field of ruins, under a curse."], [1, "A colony of Caesar\u2019s settlers."]],
+  Massalia: [[50, "A free city and Rome\u2019s ally."], [49, null], [1, "Caesar took its arsenal, its ships and most of its land after the siege of 49."]],
+  Carthage: [[202, "The Punic republic, with its fleet and its empire."], [150, "Bound by the peace of 201: ten warships, no war without Rome\u2019s leave, and tribute for fifty years."], [146, null], [123, "A field of ruins, under a curse."], [121, null], [45, "A field of ruins, under a curse."], [1, "A colony of Caesar\u2019s settlers."]],
   Rhodes: [[168, "A free republic that polices the sea."], [1, "Poorer since Rome made Delos a free port in 167\u2013166."]],
-  Syracuse: [[215, "Under King Hiero, Rome\u2019s ally."], [1, "The seat of the Roman governor."]],
-  Tarentum: [[210, "An ally of Rome that keeps its Greek ways."], [1, "Plundered by Fabius in 209, and never what it was."]],
+  Syracuse: [[264, null], [216, "Under King Hiero, Rome\u2019s ally."], [211, null], [1, "The seat of the Roman governor."]],
+  Tarentum: [[272, null], [213, "An ally of Rome that keeps its Greek ways."], [210, null], [1, "Plundered by Fabius in 209, and never what it was."]],
   Gades: [[206, "In Carthaginian hands."], [50, "An ally of Rome by treaty since 206."], [1, "Its people were made Roman citizens by Caesar in 49."]],
-  Athens: [[88, "A free city, Rome\u2019s friend."], [1, "Its walls and the Piraeus were burned by Sulla in 86."]],
+  Athens: [[197, null], [89, "A free city, Rome\u2019s friend."], [86, null], [1, "Its walls and the Piraeus were burned by Sulla in 86."]],
   Delos: [[167, "Apollo\u2019s island, governed by its own people."], [1, "Given to Athens in 167\u2013166 as a free port."]],
-  Ephesus: [[197, "Held by the Ptolemies."], [190, "Held by King Antiochus."], [133, "Under the kings of Pergamum."], [1, "In the Roman province of Asia."]],
-  Alexandria: [[1, "The capital of the Ptolemies."]],
-  Tyre: [[201, "Under the Ptolemies."], [127, "Under the Seleucid kings, since about 200."], [1, "Independent of the Seleucids since 126."]]
+  Ephesus: [[245, null], [198, "Held by the Ptolemies."], [197, null], [191, "Held by King Antiochus."], [188, null], [133, "Under the kings of Pergamum."], [129, null], [89, "In the Roman province of Asia."], [85, null], [1, "In the Roman province of Asia."]],
+  Alexandria: [[31, "The capital of the Ptolemies."]],
+  // Demetrius kept Tyre after Ipsus until about 287. Antiochus III held it from 219 until after Raphia in 217 (Polybius 5.61–62, 5.86–87).
+  Tyre: [[287, null], [220, "Under the Ptolemies."], [217, null], [201, "Under the Ptolemies."], [127, "Under the Seleucid kings, since about 200."], [1, "Independent of the Seleucids since 126."]]
 });
 var portNote = (e2, year3) => {
   const now = MASTERS[e2.name]?.find(([until]) => year3 >= until)?.[1];
@@ -85782,7 +85833,7 @@ var OPENINGS2 = {
   "ostia-240": ["salt", "The Tiber mouth", "White as bone", "\u201CWe used to carry salt upriver on our own backs. Now I can hire a boat. Lend me a hand with the cargo.\u201D"],
   "ostia-240-harbour": ["timber", "The Tiber mouth", "A second use for oak", "\u201CA boatman\u2019s widow is selling his timber. Those who mend river craft will pay well for oak of that length.\u201D"],
   "ostia-218": ["grain", "The Tiber mouth", "A loaf for those at home", "\u201CEvery sack is going to Spain, my mother says. I found a few for the bakers here. Will you buy with me?\u201D"],
-  "puteoli-194": ["amphorae", "The Campanian shore", "The potter\u2019s price", "\u201CThree hundred families and somebody has to carry water for them. The potter was here long before our people came.\u201D"],
+  "puteoli-194": ["amphorae", "The Campanian shore", "The potter\u2019s price", "\u201CThree hundred settlers and somebody has to carry water for them. The potter was here long before our people came.\u201D"],
   "puteoli-105": ["tiles", "The harbour road", "The mason\u2019s brother", "\u201CMy brother has lost a bid on the wall. He can still mend roofs. He\u2019ll take all the tiles we can get him.\u201D"],
   "narbo-118": ["wine", "The Atax valley", "Wine for the road", "\u201CThere are men in Rome who wish we\u2019d never come. The fellows upriver who buy our wine would like us to stay.\u201D"],
   "narbo-45": ["oil", "The Atax valley", "The Tenth at table", "\u201CIt takes a good deal of oil to keep a veteran happy with his cabbage. Now we have the men of the Tenth.\u201D"],
