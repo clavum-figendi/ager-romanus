@@ -7,6 +7,20 @@ const independent = new Set([
   'society','street-news','towns-trades','typography','walk-stick'
 ].map(name => name + '.browser.mjs'));
 
+// Outer process limits only. Each page, action and timing assertion keeps
+// its own deadline. A full playthrough of several board games and a pass
+// through every interior at both detail levels can each outlast ten minutes
+// on software WebGL even when every individual action finishes on time.
+const minutes = new Map([
+  ['client-flows.browser.mjs', 15],
+  ['every-opening.browser.mjs', 30],
+  ['all-campaigns-offline.browser.mjs', 30],
+  ['frontiers-integrated.browser.mjs', 40],
+  ['board-games.browser.mjs', 40],
+  ['every-town-drawn.browser.mjs', 90],
+]);
+export const checkTimeoutMs = file => (minutes.get(file) ?? 10) * 60_000;
+
 export async function scheduleChecks(scripts, run, jobs = 1) {
   if (!Number.isInteger(jobs) || jobs < 1 || jobs > 4) {
     throw Error('AGER_BROWSER_JOBS must be an integer from 1 to 4');
