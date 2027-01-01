@@ -14,6 +14,9 @@ export const JOBS = {
   board: reply,
   rehearse(w) { const before = lastFought(); advance(w, 1); const now = lastFought(); return now === before ? null : now; },
 };
-if (typeof document === 'undefined' && typeof self !== 'undefined' && typeof self.postMessage === 'function') self.onmessage = ({ data: { id, job, world } }) => {
-  try { self.postMessage({ id, result: JOBS[job](world) }); } catch (err) { self.postMessage({ id, error: String(err?.message ?? err) }); }
-};
+if (typeof document === 'undefined' && typeof self !== 'undefined' && typeof self.postMessage === 'function') {
+  self.onmessage = ({ data: { id, job, world } }) => {
+    try { self.postMessage({ id, result: JOBS[job](world) }); } catch (err) { self.postMessage({ id, error: String(err?.message ?? err) }); }
+  };
+  self.postMessage({}); // it is there
+}

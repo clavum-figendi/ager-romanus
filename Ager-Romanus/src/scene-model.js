@@ -6,20 +6,28 @@ import {SURVEYED_GREEK_TEMPLES} from './surveyed-temples.js';
 import {streetPlan} from './town-streets.js';
 import {localCulture} from './place-look.js';
 // Pure presentation helpers. Never read or advance the simulation RNG.
-import { TOWNS } from './towns.js';
+import { TOWNS, openingDay } from './towns.js';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const renderBudget=(quality,software)=>quality==='ultra'?'high':quality==='low'||software?'economy':'high';
+/** Whether a browser that hides the chip allows less than WebGL 2 promises of every one, by the renderer's `capabilities`: too little for the rich surfaces. */
+export const isNarrow=({maxVaryings,maxTextures})=>maxVaryings<15||maxTextures<16;
+/**
+ * How richly the town is made. Its rich surfaces need the whole of a chip (`narrow`: isNarrow), and so many programs that a
+ * phone's browser which builds them one after the other (`serial`: Firefox) is long about it: there they are for whoever asks
+ * for them.
+ */
+export const renderBudget=(quality,{software=false,narrow=false,serial=false}={})=>!narrow&&(quality==='ultra'||quality!=='low'&&!software&&!serial)?'high':'economy';
 /** How much of the open grass carries a wild tree: `noise(id,71)` above these. In the town more of it than outside, and a tall one above `tall`. */
 export const WILD=Object.freeze({town:.74,country:.9,tall:.955});
 export function noise(a,b=0){let n=Math.imul(a|0,374761393)^Math.imul(b|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;}
 /** Legacy sky for earlier campaigns. The rules know one outlook for the whole year (world.weather: fair, dry,
  * rain or storm); the wet days within that year are drawn here from the seed, in spells of three days, and summers are
- * nearly dry. A wet year has more such days and a stormy year more storms among them; the clear days of a dry year's summer are 'dry'. */
+ * nearly dry. A wet year has more such days and a stormy year more storms among them; the clear days of a dry year's summer are 'dry'.
+ * The day a campaign opens on is always clear. */
 const WET_DAYS={fair:[.14,.03,.2,.24],dry:[.05,0,.08,.12],rain:[.3,.08,.38,.42],storm:[.3,.1,.4,.42]};
 export function skyOf(world){
  if(world?.options?.settlementRevision==='settlement-v6')return localDay(world).sky;
  const outlook=Object.hasOwn(WET_DAYS,world?.weather)?world.weather:'fair',day=Number(world?.day)||0,season=Math.floor(((day%360)+360)%360/90),chance=WET_DAYS[outlook][season],r=noise(Math.floor(day/3),(world?.seed|0)+977);
- if(r>=chance)return outlook==='dry'&&season===1?'dry':'fair';
+ if(r>=chance||day===openingDay(world))return outlook==='dry'&&season===1?'dry':'fair';
  return r<chance*(outlook==='storm'?.4:.08)?'storm':'rain';
 }
 export const visualFor=(type,definitions)=>definitions?.[type]?.visual||type;

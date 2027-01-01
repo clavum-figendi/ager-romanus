@@ -779,7 +779,7 @@ export const townOf = id => Object.hasOwn(TOWNS, id) ? TOWNS[id] : null;
  */
 export const openingTerms = (scenario, era = 0) => { const town = townOf(scenario), opens = (era ? town?.eras?.[era - 1] : town)?.opens; return opens ? { opens } : {}; };
 /** The day a campaign opened on. */
-export const openingDay = w => w.options.opens ?? 0;
+export const openingDay = w => w.options?.opens ?? 0;
 /** The days a campaign has run. */
 export const daysPlayed = w => w.day - openingDay(w);
 const peopleLists = new Map();

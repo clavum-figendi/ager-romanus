@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {sunDirection} from './hour-tint.js';
 
 // World-space joints stay the same size across short and long wall segments.
 // A perturbed Voronoi diagram gives fitted polygonal courses on the limestone
@@ -6,7 +7,7 @@ import * as THREE from 'three';
 export function wallSurface(polygonal){
  return new THREE.ShaderMaterial({
   defines:{POLYGONAL:Number(polygonal)},
-  uniforms:{stoneTint:{value:new THREE.Color('#c8b99b')},sunDirection:{value:new THREE.Vector3(-.6,.8,.4).normalize()}},
+  uniforms:{stoneTint:{value:new THREE.Color('#c8b99b')},sunDirection},
   vertexShader:`
    varying vec3 site;
    void main(){

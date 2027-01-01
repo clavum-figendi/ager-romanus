@@ -32,7 +32,7 @@ export function journeyTo(w, to) {
 // Keep historic command numbers valid when replaying older journeys. The
 // journey picker itself must not sell a passage back to the current port.
 const isHomePort = (w,to) => to>=4 && to!==ROME && w.geography?.placeId === EMPORIA[to-4]?.name.toLowerCase().replaceAll(' ','-');
-export const placesToGo = w => [ROME, ...w.neighbors.keys(), ...EMPORIA.keys().map(i => i + 4)].filter(to => !isHomePort(w,to) && !(to < 4 && w.neighbors[to].name === 'Roma') && !(to >= 4 && to !== ROME && isNeighbour(w, EMPORIA[to - 4].name))).map(to => ({ to, name: homeOf(w, to), kind: kindOf(to), way: journeyTo(w, to) }));
+export const placesToGo = w => [ROME, ...w.neighbors.keys(), ...EMPORIA.map((_, i) => i + 4)].filter(to => !isHomePort(w,to) && !(to < 4 && w.neighbors[to].name === 'Roma') && !(to >= 4 && to !== ROME && isNeighbour(w, EMPORIA[to - 4].name))).map(to => ({ to, name: homeOf(w, to), kind: kindOf(to), way: journeyTo(w, to) }));
 export const away = w => !!w.peers?.visit;
 /** He stands in the place today. */
 export const arrived = w => { const v = w.peers?.visit; return !!v && v.home === null && w.day >= v.arrive ? v : null; };

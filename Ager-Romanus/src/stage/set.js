@@ -11,7 +11,7 @@ import { workShape } from '../works.js';
 import { cast } from './sculpt.js';
 import { bodyRig, person, CLIPS } from './creatures.js';
 import { mannersOf } from '../local-life.js';
-import { noise as draw } from '../scene-model.js';
+import { isNarrow, noise as draw } from '../scene-model.js';
 
 export const noise = `
 float h21(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -80,6 +80,7 @@ export function sizeStageBuffer(renderer, w, h, ratio) {
 /** A renderer, a scene under the sky, and the sun. `quality` 0 (phone) to 2; `place` is what `landscapeOf` tells of the town. */
 export function openStage(canvas, light, quality, place = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality > 0, powerPreference: 'high-performance' });
+  if (isNarrow(renderer.capabilities)) { renderer.dispose(); renderer.forceContextLoss(); throw new Error('This browser allows too little of the chip'); }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), toSun = new THREE.Vector3(...light.sun).normalize();

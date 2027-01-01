@@ -49,7 +49,7 @@ function acquire() {
   const cached = spare?.deref();
   spare = null;
   if (cached) return cached;
-  module ??= moduleOf(bytes);
+  module ??= moduleOf(bytes, 'combat');
   return new WebAssembly.Instance(module).exports;
 }
 // Words: dimensions, gate count, plane offset, gates, then plan or goals.

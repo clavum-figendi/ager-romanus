@@ -1,4 +1,4 @@
-import {underHour} from './hour-tint.js';
+import {hourTint,sunDirection,underHour} from './hour-tint.js';
 import {townMask} from './town-circuit.js';
 import {streetPlan} from './town-streets.js';
 import {roadSegments} from './scene-model.js';
@@ -22,7 +22,7 @@ void main(){surfaceUV=uv;vec4 p=vec4(position,1.);vec3 n=normal;
 #endif
 daylight=.74+.39*max(0.,dot(normalize(mat3(modelMatrix)*n),sunDirection));gl_Position=projectionMatrix*modelViewMatrix*p;}`;
 const surfaceMaterial=(budget,map,tint='#ffffff')=>budget==='economy'
- ?new THREE.ShaderMaterial({uniforms:{sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},surface:{value:map},tint:{value:new THREE.Color(tint)}},vertexShader:daylitVertex,fragmentShader:`varying vec2 surfaceUV;varying float daylight;uniform sampler2D surface;uniform vec3 tint;
+ ?new THREE.ShaderMaterial({uniforms:{sunDirection,surface:{value:map},tint:{value:new THREE.Color(tint)}},vertexShader:daylitVertex,fragmentShader:`varying vec2 surfaceUV;varying float daylight;uniform sampler2D surface;uniform vec3 tint;
 void main(){gl_FragColor=vec4(texture2D(surface,surfaceUV).rgb*tint*daylight,1.);
 #include <colorspace_fragment>
 }`})
@@ -50,11 +50,11 @@ export function createCityArt(materials,geometries,load,budget,season,yearDay,fo
  pediment.setAttribute('uv',new THREE.Float32BufferAttribute(triangles.flatMap(([x,y])=>[x+.5,y]),2));
  pediment.computeVertexNormals();geometries.pediment=pediment;
  // Billboard trees are batched; their feet stay on the terrain as the camera turns.
- materials.paintedTrees=underHour(new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season,leafTone:{value:new THREE.Vector3(1,1,1)},airBeam:airLight.airBeam},side:THREE.DoubleSide,
+ materials.paintedTrees=underHour(new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season,leafTone:{value:new THREE.Vector3(1,1,1)}},side:THREE.DoubleSide,
   vertexShader:`attribute vec2 offset;attribute vec2 variation;varying vec2 treeUV;varying float shade;uniform float time;
 void main(){vec4 p=modelViewMatrix*vec4(position,1.);float sway=sin(time*1.1+variation.x*17.)*.009*offset.y*offset.y;
 p.xy+=vec2(offset.x*variation.y+sway,offset.y);treeUV=uv;shade=.89+.17*variation.x;gl_Position=projectionMatrix*p;}`,
-  fragmentShader:`uniform sampler2D grove;uniform float season;uniform vec3 leafTone,airBeam;varying vec2 treeUV;varying float shade;
+  fragmentShader:`uniform sampler2D grove;uniform float season;uniform vec3 leafTone;varying vec2 treeUV;varying float shade;
 void main(){vec4 leaf=texture2D(grove,treeUV);// Minification loses narrow trunks before the crown. Keep a tapered
 // stem on centre at distance even on low density phone displays.
 vec2 cell=fract(treeUV*vec2(4.,2.));
@@ -66,7 +66,7 @@ if(leaf.a<.38){
 }
 // The painter's evening gold is taken out of the crowns: the sun of the hour puts its own colour back.
 float tone=dot(leaf.rgb,vec3(.32,.56,.12)),crown=smoothstep(.2,.42,fract(treeUV.y*2.))*smoothstep(-.02,.05,leaf.g-leaf.r*.62);leaf.rgb=mix(leaf.rgb,vec3(.8,1.06,.4)*tone*1.05,.72*crown);
-vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.);gl_FragColor=vec4(leaf.rgb*shade*seasonal*leafTone*mix(vec3(.4),vec3(1.),clamp(airBeam/1.35,0.,1.)),1.);
+vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.);gl_FragColor=vec4(leaf.rgb*shade*seasonal*leafTone,1.);
 #include <colorspace_fragment>
 }`}));
  materials.treeShade=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide,
@@ -78,10 +78,10 @@ vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.
  // River and sea: depth from the shore grid deepens the colour, foam and caustics lie along the bank, and the surface mirrors
  // the sky of the hour the more the flatter it is looked over. One water: `salt` runs from the river's (0) to the sea's (1),
  // and a river carries the soil of its country (`silt`, and how much).
- const waters={time,tone:{value:new THREE.Vector3(1,1,1)},freshTone:{value:new THREE.Vector3(1,1,1)},silt:{value:new THREE.Vector4()},...airLight};
+ const waters={time,tone:{value:new THREE.Vector3(1,1,1)},freshTone:{value:new THREE.Vector3(1,1,1)},silt:{value:new THREE.Vector4()},hourTint,...airLight};
  for(const kind of ['water','sea'])materials[kind]=new THREE.ShaderMaterial({uniforms:waters,
   vertexShader:'attribute float shore,bankHeight,salt;varying float depth,bed,sea;varying vec3 place;void main(){depth=shore;bed=bankHeight;sea=salt;place=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying float depth,bed,sea;varying vec3 place;uniform float time;uniform vec3 tone,freshTone,airSun,airZenith,airHorizon,airBeam;uniform vec4 silt;
+  fragmentShader:`varying float depth,bed,sea;varying vec3 place;uniform float time;uniform vec3 tone,freshTone,hourTint,airSun,airZenith,airHorizon,airBeam;uniform vec4 silt;
 float hash(vec2 v){v=fract(v*vec2(.1031,.1030));v+=dot(v,v.yx+33.33);return fract((v.x+v.y)*v.x);}
 float flowNoise(vec2 p){vec2 c=floor(p),v=fract(p);v=v*v*(3.-2.*v);return mix(mix(hash(c),hash(c+vec2(1.,0.)),v.x),mix(hash(c+vec2(0.,1.)),hash(c+1.),v.x),v.y);}
 // Height and slope of the ripples: noise and its gradient, so that the mirror breaks where the light does.
@@ -113,7 +113,7 @@ void main(){
  float face=max(dot(n,toEye),0.),fresnel=.02+.98*pow(1.-clamp(face+.055*rough*smoothstep(20.,300.,distance),0.,1.),5.);
  vec3 r=reflect(-toEye,n);r.y=abs(r.y)+.02;
  vec3 sky=mix(airHorizon,airZenith,pow(clamp(r.y,0.,1.),.42));
- c=mix(c*mix(vec3(.24,.26,.32),vec3(1.),clamp(airBeam*.8+.02,0.,1.)),sky,clamp(fresnel,0.,.94));
+ c=mix(c*hourTint,sky,clamp(fresnel,0.,.94));
  float beam=max(dot(normalize(r),airSun),0.),sparkle=pow(beam,mix(420.,90.,smoothstep(5.,220.,distance)))*smoothstep(.0,.08,airSun.y+.05);
  c+=airBeam*(sparkle*mix(2.6,1.15,smoothstep(5.,220.,distance))+.05*pow(beam,14.))*smoothstep(-.05,.35,shore);
  float crest=smoothstep(.66,.84,s2.x)*smoothstep(.6,.8,s1.x)*lod*smoothstep(.5,.8,wide+.3*gust);

@@ -111,7 +111,7 @@ npm run test:browser:report   # every page and scene, to the end, failures liste
 ## A release
 
 ```sh
-npm run build:rust                    # only after a change in rust/
+npm run build:rust                    # only after a change in rust/, and once more with -- --plain
 npm run stage -- major.minor.patch    # numbers, credits, offline page, server, hosted page; every copy checked byte for byte
 npm run package                       # source, server and web archives in dist/
 ```

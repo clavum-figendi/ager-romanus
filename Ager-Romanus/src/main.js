@@ -288,7 +288,7 @@ async function keepWhole() {
   if (!keeps()) return;
   const megabytes = bytes => Math.round(bytes / 1e6); keepHalted = false;
   try {
-    const first = await keepGame([currentLanguage(), lacksVorbis() && 'mp3'], (here, all) => showKept(`${megabytes(here)} of ${megabytes(all)} MB`));
+    const first = await keepGame([currentLanguage(), lacksVorbis() && 'mp3', globalThis.AGER_PLAIN && 'plain'], (here, all) => showKept(`${megabytes(here)} of ${megabytes(all)} MB`));
     showKept('Ready'); if (first) notify('The whole game is on this device now. It opens and plays without a network.', false, 'offline');
   } catch (err) {
     if (err.name === 'AbortError') return; // the player, or a newer call, put an end to it
@@ -749,7 +749,7 @@ document.documentElement.style.setProperty('--harbour', `url("${CITY_MEDIA['osti
 // The title page covers the town: build its scene only when a term of office begins.
 renderer.setVisible?.(false);
 renderer.setReducedMotion(settings.reducedMotion);
-renderer.setLivingLight?.(settings.livingLight !== false);
+renderer.setLivingLight?.(settings.livingLight !== false); renderer.setBrightness?.(settings.brightness);
 if (settings.look === 'drag') renderer.lookSense = 1;
 atlas.setReducedMotion(settings.reducedMotion);
 rural.setVisible(false); rural.setReducedMotion(settings.reducedMotion);
@@ -1075,8 +1075,11 @@ function livePanel() {
   return started && !remote.view && !lessonOf(world) && livePage(panel);
 }
 const businessDialogs = 'dialog.hearing[open],dialog.civic-story[open],dialog.bargain[open],dialog.audience-plan[open],dialog.seal-scene[open],#inquest[open]';
+// The loop asks at every turn what lies over the map: it looks through these lists, which the browser keeps, and not through the page.
+const dialogs = document.getElementsByTagName('dialog'), stages = document.getElementsByClassName('stage');
+const isUp = (which = '*') => Array.prototype.some.call(dialogs, d => d.open && d.matches(which));
 function reading() {
-  return livePanel() || visit.at || matters.talking || rounds.active || !!$('#answer-card,#walk-audience [data-business-clock]') || !!$(businessDialogs);
+  return livePanel() || visit.at || matters.talking || rounds.active || !!$('#answer-card') || !!$('#walk-audience').querySelector('[data-business-clock]') || isUp(businessDialogs);
 }
 function calendarRate() {
   return quiet ? dayRate(5) : reading() ? readingRate : dayRate(speed, settings.daySeconds);
@@ -1747,7 +1750,7 @@ function updateLandmarks(quick = false) {
   for (const b of nav.children) {
     const enemy = b === foe, p = enemy ? renderer.screenForPoint(at.x, at.z) : renderer.screenForTile(Number(b.dataset.landmark)), box = p && footed(p.x, p.y - (enemy ? 96 : rise), 42, 42);
     const forum = !enemy && BUILDINGS[world.map.tiles[Number(b.dataset.landmark)]?.building?.type]?.role === 'forum';
-    b.hidden = !box || (far || !!tool) && !enemy && !forum || !within(box, innerWidth, innerHeight) || (enemy ? bars : placed).some(q => overlaps(q, box));
+    b.hidden = !box || (far || !!tool) && !enemy && !forum || !within(box, renderer.width, renderer.height) || (enemy ? bars : placed).some(q => overlaps(q, box));
     if (box) b.style.translate = `${Math.round(p.x)}px ${Math.round(box[3])}px`;
     if (!b.hidden && !enemy) placed.push(box);
     if (!b.hidden && enemy) enemyBox = box;
@@ -2641,6 +2644,7 @@ function simpleSettings() {
    ${toggle('comitia-setting','Election day','sella',settings.comitia!==false,'Stop on the day of the vote and hear the count read out')}
    <label class="opt" data-tip="On foot, with a mouse button or a finger held">${ico('walk', 30)}<span>Looking on foot</span><select id="look-setting"><option value="turn">Turn the head</option><option value="drag" ${settings.look === 'drag' ? 'selected' : ''}>Drag the scene</option></select></label>
    <label class="opt" data-tip="Adaptive measures how long this device needs for a picture and draws as finely as it can keep up with. Full asks for everything, whatever it costs.">${ico('landscape', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive${q === 'auto' && renderer.pace ? ` · now ${['full', 'high', 'medium', 'light', 'lightest'][renderer.pace.level]}` : ''}</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
+   <label class="opt" data-tip="For a dim screen, or one in the sun">${ico('eye', 30)}<span>Brightness of the map</span><select id="brightness-setting">${[[1, 'Natural'], [1.35, 'Brighter'], [1.8, 'Brightest']].map(([v, name]) => `<option value="${v}" ${v === (settings.brightness ?? 1) ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
    ${toggle('light-setting', 'The Roman day', 'fair', settings.livingLight !== false, 'The sun crosses the sky through the twelve hours; lamps are lit at night. Off keeps a fixed afternoon')}
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
    <label class="opt" data-tip="How much is explained: in the first days at every step, later only when something new comes up">${ico('howto', 30)}<span>Hints</span><select id="hints-setting" aria-label="Hints">${Object.entries(LEVELS).map(([id, l]) => `<option value="${id}" ${id === levelOf(settings) ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>
@@ -3125,9 +3129,11 @@ function hourOfSound() {
   return { night: h.night ? 1 : 0, dawn: !h.night && h.index <= 1, warm: day >= 45 && day < 225 };
 }
 // The Roman hour beside the sundial. It follows the light of the town view and is hidden under the fixed afternoon.
-let hourShown = '';
+let hourShown = '', hourOf;
 function updateHour(force = false) {
-  const el = $('#hora'), dial = $('#pause'), h = started && viewLevel === 'city' ? renderer.hourInfo?.() : null;
+  // It moves with the picture and no oftener: Firefox lays the whole page out anew for each of its steps.
+  const picture = started && viewLevel === 'city' && (renderer.frames ?? 0); if (!force && picture === hourOf) return; hourOf = picture;
+  const el = $('#hora'), dial = $('#pause'), h = picture === false ? null : renderer.hourInfo?.();
   if (el.hidden !== !h) el.hidden = !h;
   dial.classList.toggle('hour', !!h);
   if (!h) { hourShown = ''; return; }
@@ -4343,6 +4349,7 @@ document.addEventListener('change', ev => {
   else if (el.id === 'look-setting') { settings.look = el.value; renderer.lookSense = el.value === 'drag' ? 1 : -1; persistSettings(); }
   else if (el.id === 'coram-setting') { settings.coram = el.checked; persistSettings(); updateHUD(); }
   else if (el.id === 'comitia-setting') { settings.comitia = el.checked; persistSettings(); }
+  else if (el.id === 'brightness-setting') { settings.brightness = Number(el.value); renderer.setBrightness?.(settings.brightness); persistSettings(); }
   else if (el.id === 'light-setting') { settings.livingLight = el.checked; renderer.setLivingLight?.(el.checked); persistSettings(); updateHour(true); }
   else if (el.id === 'motion-setting') {
     settings.reducedMotion = el.checked;
@@ -4570,7 +4577,7 @@ function overhear(now) {
   const on = started && !vista && !panel && !tool && viewLevel === 'city' && oneWorld() && (walking() || !paused) && settings.streetVoices !== false && !document.hidden && !remote.view && !indoors() && !visit.at && !rounds.active && !walkabout.active && !lessonOf(world) && !firstDaysStill(world) && !battleLive() && !document.body.classList.contains('photo');
   if (!on && !voices.now) return;
   const foot = on && walking() ? renderer.walkInfo?.() : null, view = foot ? null : on ? renderer.getViewContext?.() : null;
-  voices.tick(now, world, renderer, { on: on && !$('dialog[open], .stage') && !foot?.raised, afoot: !!foot, at: foot ?? view?.center, span: view?.span ?? 0, night: (renderer.hourInfo?.()?.night ?? 0) > .6, sky: skyOf(world) });
+  voices.tick(now, world, renderer, { on: on && !isUp() && !stages.length && !foot?.raised, afoot: !!foot, at: foot ?? view?.center, span: view?.span ?? 0, night: (renderer.hourInfo?.()?.night ?? 0) > .6, sky: skyOf(world) });
 }
 /** The works within earshot of the camera, as the soundscape wants them: nearer and closer-in is louder; far out, nothing. */
 // Whether the town's water is the sea (it reaches the edge of the map on a broad front) or a river; kept per map.

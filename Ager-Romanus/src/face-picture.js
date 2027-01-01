@@ -7,6 +7,7 @@ import { mannersOf } from './local-life.js';
 import { STREET_MEDIA } from './street-media.js';
 import { guise, guiseOf } from './guise.js';
 import { personOf } from './polity/state.js';
+import { candid } from './candid.js';
 
 const SIZE = 192;
 const kept = new Map(), queue = [];
@@ -84,6 +85,7 @@ function show(el, url) { el.style.backgroundImage = `url(${url})`; el.classList.
 const due = new WeakMap(); let sight = null;
 function want(el, key, draw) {
   if (kept.has(key)) return show(el, kept.get(key));
+  if (!candid()) return;
   sight ??= new IntersectionObserver(places => { for (const { target, isIntersecting } of places) if (isIntersecting) { sight.unobserve(target); queue.push(due.get(target)); } if (queue.length) work(); }, { rootMargin: '60px' });
   due.set(el, { el, key, draw }); sight.observe(el);
 }

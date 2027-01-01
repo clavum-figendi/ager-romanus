@@ -78,9 +78,17 @@ export function skyAt(latitude, day, phase, moon = null) {
   // The grade applied to the finished picture: rose at dawn, gold at evening, blue at night.
   const tone = dawn ? [1.04, .97, .98] : [1.07, .98, .87];
   // A moonless night is deeper and bluer than a moonlit one, though never so dark that the town cannot be read.
-  const grade = mix3(mix3([1, 1, 1], tone, low * (1 - night)), mix3([.46, .56, .92], [.56, .67, 1], moonlight), night);
+  const grade = mix3(mix3([1, 1, 1], tone, low * (1 - night)), mix3([.62, .7, .92], [.7, .79, 1], moonlight), night);
   return { phase: p, isDay, hourAngle, elevation, direction, night, low: low * (1 - night), dawn, sunColor, sunPower, fill, fillColor, grade, lamps: smooth(.25, .85, night), clouds: 1 - night * .7, sun, moonlight, moon: luna ? { direction: luna.direction, elevation: luna.elevation, elongation: moon.elongation, illumination: moon.illumination } : null };
 }
+
+/**
+ * How far the eye opens to a light, as a factor on the finished picture. `light` is what falls on open ground beside a fine
+ * spring afternoon (1): an eye grows used to dawn, to rain and to night, though never wholly, so that a town can be read at
+ * every hour and a night is still a night: less so in the street, where lamps burn. From `span` parcels up the country is a
+ * map, and is shown lighter than it lies there.
+ */
+export const opening = (light, span = 0, street = false) => clamp(Math.max(light, 1e-3) ** (street ? -.45 : -.62), .9, 7) * mix(1, 1.5, smooth(40, 150, span));
 
 /** The Roman reckoning of a phase of the light: an hour of the day or a watch of the night. */
 export function romanHour(latitude, day, phase) {

@@ -16,7 +16,7 @@ import {NATIVE,familyName,homeName,inPublic,singleNames,slaveName,tongueName} fr
 // A snapshot is invalidated by turnover and never retained by saves or clones.
 const balanced = new WeakMap();
 let engine;
-export const householdCore = () => engine ??= engineOf(bytes);
+export const householdCore = () => engine ??= engineOf(bytes, 'households');
 function census(w, mode, extra, stratum=0, births=0, deaths=0) {
   householdCore();
   const r=w.civic.roll, groups=w.society.groups.slice(), ids=new Map(groups.map((g,i)=>[g.id,i]));

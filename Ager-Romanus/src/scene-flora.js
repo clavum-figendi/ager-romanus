@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import {growFlora} from './landscape-engine.js';
-import {airLight} from './scene-air.js';
 
 /** How high the corn stands by the day of the year, as a share of a full crop: sown in November, green in spring, gold for the June harvest, stubble till the plough. */
 export const CORN=`float cornHigh(float yearDay){float day=mod(yearDay+120.,360.);return step(18.,day)*(day<250.?.162+.838*smoothstep(20.,205.,day):.296);}
@@ -8,10 +7,10 @@ export const CORN=`float cornHigh(float yearDay){float day=mod(yearDay+120.,360.
 /** One material for all that grows. Its dye is kept as a square root, for most leaves are dark. */
 export function floraMaterial(time,season,yearDay,leafTone){
  return new THREE.ShaderMaterial({
-  uniforms:{time,season,yearDay,leafTone,clearing:{value:new THREE.Vector3()},airBeam:airLight.airBeam},side:THREE.DoubleSide,
+  uniforms:{time,season,yearDay,leafTone,clearing:{value:new THREE.Vector3()}},side:THREE.DoubleSide,
   vertexShader:`${CORN}
    uniform float time,season,yearDay;
-   uniform vec3 leafTone,clearing,airBeam;
+   uniform vec3 leafTone,clearing;
    attribute vec2 growth;
    attribute vec4 dye;
    varying vec3 pigment,localPoint;
@@ -28,9 +27,8 @@ export function floraMaterial(time,season,yearDay,leafTone){
     // Grain greens up in spring and dries before the summer harvest.
     vec3 grain=season<.5?vec3(.49,.93,.43):season<1.5?vec3(1.):vec3(.61,.54,.56);
     pigment=color*(green>1.5?grain:mix(vec3(1.),leafTone*tint,min(green,1.)));
-    // Mediterranean leaves are dull and leathery: less mint, more olive; and no brighter than the sun of the hour makes them.
+    // Mediterranean leaves are dull and leathery: less mint, more olive.
     if(green>0.&&green<=1.001)pigment=mix(vec3(dot(pigment,vec3(.3,.59,.11))),pigment,.82)*vec3(1.,.86,.66);
-    pigment*=mix(vec3(.5),vec3(1.),clamp(airBeam/1.35,0.,1.));
     // Round the eye finer grass and corn stand in the place of these tufts (turf.js).
     if(corn==0.||green>1.1&&distance(p.xz,clearing.xy)<clearing.z)p.y-=.6;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);

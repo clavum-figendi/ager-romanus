@@ -4,7 +4,7 @@ import bytes from './wasm/landscape.js';
 import {lookFor} from './place-look.js';
 let engine,compiled;
 function instance(){
-  return new WebAssembly.Instance(compiled??=moduleOf(bytes)).exports;
+  return new WebAssembly.Instance(compiled??=moduleOf(bytes,'landscape')).exports;
 }
 function core(){
   return engine??=instance();

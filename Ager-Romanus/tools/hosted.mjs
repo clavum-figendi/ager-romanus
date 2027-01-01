@@ -11,11 +11,14 @@ import { build, transform } from 'esbuild';
 import { assembleHTML, leanStyles } from './build.mjs';
 import { backgroundScript, leanMedia, MEDIA_SOURCES } from './lean-media.mjs';
 import { sharedJson } from './shared-json.mjs';
+import PLAIN from '../src/wasm/plain.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), LEAST = 6000;
 const BAR = '\n#newer-version{position:fixed;inset:auto 0 0;z-index:9999;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:#1f1813;color:#e9dcc3;text-align:center;border-top:1px solid #a5793f}#newer-version button{min-height:44px;margin-left:.5rem;padding:0 1rem}\n';
 const EXTENSION = Object.freeze({ 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'font/woff2': 'woff2', 'application/json': 'json' });
 const name = (bytes, mime) => `${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}.${EXTENSION[mime] ?? 'bin'}`;
+/** Does `act` where WebAssembly has no vectors: Firefox on 32-bit phones takes engines that were built without them. */
+const withoutVectors = act => `self.WebAssembly&&!WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))&&${act};`;
 /** Every embedded file of a source text, found in one pass and handed to `put`, which answers with an address. */
 export function lift(text, put) {
   const parts = []; let last = 0;
@@ -48,7 +51,7 @@ export const packedGeography = {
 
 /** Writes `index.html`, `manifest.webmanifest` and `sw.js` into `into` and everything else into `into/play`. Returns the bytes of page, script and media. */
 export async function buildHosted(into = resolve(ROOT, '..')) {
-  // `only`: whom a file is for, if not for everybody: a language, or browsers that do not play Vorbis.
+  // `only`: whom a file is for, if not for everybody: a language, browsers that do not play Vorbis, or those without vectors.
   const play = resolve(into, 'play'), files = new Map(), only = new Map(), put = (mime, base64) => { const bytes = Buffer.from(base64, 'base64'), file = name(bytes, mime); files.set(file, bytes); return `play/${file}`; };
   // The hosted game loads only one encoding per clip on browsers without Vorbis.
   const { clips } = JSON.parse(await readFile(resolve(ROOT, 'assets/situations/intake.json'), 'utf8'));
@@ -78,8 +81,10 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
   for (const part of first) for (const next of needs.get(part)) first.add(next);
   const app = name(parts.get('main.js'), 'js').replace(/bin$/, 'js'), size = [...first].reduce((n, part) => n + parts.get(part).length, 0); for (const [part, bytes] of parts) files.set(part === 'main.js' ? app : part, bytes); first.delete('main.js');
   const [html, sheet, newest, { version }] = await Promise.all([readFile(resolve(ROOT, 'index.html'), 'utf8'), readFile(resolve(ROOT, 'styles.css'), 'utf8'), readFile(resolve(ROOT, 'tools/hosted-page.js'), 'utf8'), readFile(resolve(ROOT, 'package.json'), 'utf8').then(JSON.parse)]);
-  const helper = await backgroundScript(ROOT), background = name(helper, 'js').replace(/bin$/, 'js'); files.set(background, helper);
-  const shapes = await backgroundScript(ROOT, 'stage/shape-worker'), sculpt = name(shapes, 'js').replace(/bin$/, 'js'); files.set(sculpt, shapes);
+  const engines = Buffer.from(`self.AGER_PLAIN=${JSON.stringify(PLAIN)}`), plain = name(engines, 'js').replace(/bin$/, 'js'); files.set(plain, engines); only.set(plain, 'plain');
+  const worker = async entry => Buffer.concat([Buffer.from(withoutVectors(`importScripts("${plain}")`)), await backgroundScript(ROOT, entry)]);
+  const helper = await worker('background'), background = name(helper, 'js').replace(/bin$/, 'js'); files.set(background, helper);
+  const shapes = await worker('stage/shape-worker'), sculpt = name(shapes, 'js').replace(/bin$/, 'js'); files.set(sculpt, shapes);
   let css = sheet; for (const [, path] of sheet.matchAll(/url\(["']?(assets\/[\w./-]+)["']?\)/g)) { const bytes = await readFile(resolve(ROOT, path)), file = name(bytes, path.endsWith('.woff2') ? 'font/woff2' : `image/${path.split('.').at(-1)}`); files.set(file, bytes); css = css.replaceAll(path, `play/${file}`); }
   const head = (await transform(newest.replace('BUILD', app.slice(0, 16)), { minify: true, target: 'es2022' })).code.trim(); files.set('version.json', Buffer.from(JSON.stringify({ version, build: app.slice(0, 16) }) + '\n'));
   const icons = await Promise.all(['icon-192', 'icon-512', 'icon-maskable-512'].map(async icon => { const side = icon.split('-').at(-1); return { src: put('image/png', await readFile(resolve(ROOT, `assets/app/${icon}.png`), 'base64')), sizes: `${side}x${side}`, type: 'image/png', purpose: icon.includes('maskable') ? 'maskable' : 'any' }; }));
@@ -88,7 +93,7 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
   // What a game kept on a device is made of (src/kept-game.js): each file, its bytes and whom it is for, if not for everybody.
   const parcel = [...files].filter(([file]) => file !== 'version.json').map(([file, { length }]) => only.has(file) ? [file, length, only.get(file)] : [file, length]), weight = Math.round(parcel.reduce((sum, [, bytes, mark]) => mark ? sum : sum + bytes, 0) / 1e6);
   const list = put('application/json', Buffer.from(JSON.stringify(parcel)).toString('base64'));
-  const page = assembleHTML(html.replace(/<html/, `<html data-background="play/${background}" data-sculpt="play/${sculpt}" data-files="${list}" data-weight="${weight}"`).replace('</title>', () => `</title>\n<link rel="manifest" href="manifest.webmanifest">\n<script>${head}</script>`), await leanStyles(css + BAR), '', '').replace(/<script><\/script>/, () => `${[...first].map(part => `<link rel="modulepreload" href="play/${part}">`).join('')}<script type="module" src="play/${app}"></script>`);
+  const page = assembleHTML(html.replace(/<html/, `<html data-background="play/${background}" data-sculpt="play/${sculpt}" data-files="${list}" data-weight="${weight}"`).replace('</title>', () => `</title>\n<link rel="manifest" href="manifest.webmanifest">\n<script>${head}${withoutVectors(`document.write('<script src="play/${plain}"><\\/script>')`)}</script>`), await leanStyles(css + BAR), '', '').replace(/<script><\/script>/, () => `${[...first].map(part => `<link rel="modulepreload" href="play/${part}">`).join('')}<script type="module" src="play/${app}"></script>`);
   await mkdir(play, { recursive: true });
   await Promise.all((await readdir(play)).filter(f => !files.has(f) && f !== 'CREDITS.md').map(f => rm(resolve(play, f), { recursive: true })));
   await Promise.all([...files].map(([f, bytes]) => writeFile(resolve(play, f), bytes))); await writeFile(resolve(into, 'index.html'), page);
