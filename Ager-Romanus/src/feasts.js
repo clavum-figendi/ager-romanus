@@ -2,7 +2,7 @@
 // (house.js FERIAE). The others here are kept in the houses, the workshops and the quarters whether anybody pays or not; they cost nothing and
 // change nothing. A Greek city has its own: Agyrium's are described by Diodorus, who was born there. Read from the calendar, never written.
 import { civil } from './civil-calendar.js';
-import { FERIAE, feria, greekCity } from './house.js';
+import { FERIAE, feria, feriaOn, greekCity } from './house.js';
 
 /** What is done on each day, and who says so. */
 export const FERIA_RITES = Object.freeze({
@@ -55,13 +55,22 @@ export function feastOn(w, day) {
   const greek = greekCity(w), c = civil(day, w.startYearBCE, !w.options.constitutionRevision), name = greek ? GREEK.find(f => f[0] === c.month && f[1] === c.day)?.[2] : feria(w, day)?.[2] ?? QUIET.find(f => f[0] === c.month && f[1] === c.day)?.[2]; if (!name) return null;
   const [scene, where, days, sound, wear] = LOOKS[name]; return { name, title: name.replace(/^t/, 'T'), text: FERIA_RITES[name], scene, where, days, sound, wear, day, art: 'feast-' + name.replace(/^the /, '').replace(/ /g, '-').toLowerCase() };
 }
+// A rite may fall due without being kept. Keep the calendar distinct from the street.
+export function keptFeast(w, day) {
+  const feast = feastOn(w, day);
+  // A free town has no council budget. Its rites are part of the scenery.
+  if (!feast || !VOTED.has(feast.name) || !w.settlement?.realm) return feast;
+  if (!feriaOn(w, day) || w.events?.some(x => x.day === day && x.title === feast.title + ' unkept')) return null;
+  return feast;
+}
 const LONGEST = Math.max(...FEAST_NAMES.map(n => LOOKS[n][2])), known = new WeakMap();
 /** The feast that is going on, the newest first, looked for once a day. */
 export function feastNow(w) {
   if (!w.options) return null;
-  const had = known.get(w.map); if (had?.day === w.day && had.start === w.startYearBCE) return had.feast;
-  let feast = null; for (let back = 0; back < LONGEST && back <= w.day && !feast; back++) { const f = feastOn(w, w.day - back); if (f && back < f.days) feast = f; }
-  if (w.map) known.set(w.map, { day: w.day, start: w.startYearBCE, feast }); return feast;
+  const had = known.get(w.map), plan = w.settlement?.realm?.sacra, latest = w.events?.[0];
+  if (had?.day === w.day && had.start === w.startYearBCE && had.plan === plan && had.latest === latest) return had.feast;
+  let feast = null; for (let back = 0; back < LONGEST && back <= w.day && !feast; back++) { const f = keptFeast(w, w.day - back); if (f && back < f.days) feast = f; }
+  if (w.map) known.set(w.map, { day: w.day, start: w.startYearBCE, plan, latest, feast }); return feast;
 }
 /** Those of the rules, for whoever asks which are paid for. */
 export const VOTED = new Set(FERIAE.map(f => f[2]));

@@ -43,3 +43,18 @@ test('the hosted game is a small page, its script, scenes fetched when they are 
     const weight = parcel.reduce((sum, [, bytes, mark]) => mark ? sum : sum + bytes, 0) / 1e6; assert.ok(page.includes(`data-weight="${Math.round(weight)}"`) && weight < 120, `${weight} MB`); assert.match(await readFile(join(into, 'sw.js'), 'utf8'), /addEventListener\("fetch"/);
   } finally { await rm(into, { recursive: true, force: true }); }
 });
+
+test('hosted geography preserves every terrain value, vertex and road attribute', async () => {
+  const { packedGeography } = await import('../tools/hosted.mjs');
+  const { build } = await import('esbuild');
+  const { fileURLToPath } = await import('node:url');
+  for (const file of ['offline-geometry', 'regional-terrain', 'regional-road-candidates']) {
+    const url = new URL('../content/geography/' + file + '.js', import.meta.url);
+    const packed = await build({entryPoints:[fileURLToPath(url)], bundle:true, format:'esm',
+      minify:true, write:false, plugins:[packedGeography]});
+    const bytes = packed.outputFiles[0].contents;
+    assert.ok(bytes.length < (await stat(url)).size, file);
+    const actual = await import('data:text/javascript;base64,' + Buffer.from(bytes).toString('base64'));
+    assert.equal(JSON.stringify(actual), JSON.stringify(await import(url)), file);
+  }
+});

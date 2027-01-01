@@ -30,7 +30,7 @@ export const CHRONICLE_SOURCES = freeze({
 // independently collated against its manuscript tradition.
 const anchors = {
   sardinia: ['polybius', '1.88', 'Sardinia, Rome and Carthage', 'Polybius describes the coercive acquisition of Sardinia and calls it unjust (3.28); he does not mention Corsica.'],
-  janus: ['plutarch', 'Numa 20', 'Rome, shrine of Janus', 'Livy 1.19 explains the shrine but does not establish the closure in 235 BCE. Plutarch recalls the post-First-Punic-War closure; the assigned year is conventional chronology.'],
+  janus: ['livy', '1.19.2–3', 'Rome, shrine of Janus', 'Livy names T. Manlius as consul after the First Punic War. This clue alone does not establish which consulship he meant. The game follows the usual date of 235 BCE.'],
   'flaminius-land': ['polybius', '2.21', 'Ager Gallicus, Adriatic Italy', 'Polybius is hostile to Flaminius’s popular politics; local settler choices in this game are invented.'],
   illyria: ['polybius', '2.8–12', 'Adriatic and Illyria', 'Roman justification and the portrayal of Teuta reflect a hostile narrative.'],
   'illyria-peace': ['polybius', '2.12', 'Illyria and Rome', 'Peace terms do not establish a quantified improvement in every Adriatic trade route.'],
@@ -91,13 +91,13 @@ const anchors = {
   aegates: ['polybius', '1.60–63', 'Aegates Islands and Sicily', 'The battle and treaty are compressed into one report.'],
   'paestum-paterae': ['livy', '22.36.9', 'Paestum and Rome', 'The gift is attested; the support changes are invented.'],
   'tarentum-betrayed': ['livy', '25.8–11', 'Tarentum', 'The betrayal is attested; effects on Brundisium are invented.'],
-  'paestum-ships': ['livy', '26.39.5', 'Paestum, Velia and Rhegium', 'The ships are attested; the grain petition stands in for naval service and is a game device.'],
+  'paestum-ships': ['livy', '26.39.1–5', 'Paestum, Velia and Rhegium', 'The ships are attested; the grain petition stands in for naval service and is a game device.'],
   'boii-rise': ['polybius', '3.40; compare Livy 21.25', 'Placentia, Cremona and Mutina', 'The attack on the commissioners is attested; the route closure is invented.'],
   'hasdrubal-siege': ['livy', '27.39.11–14', 'Placentia', 'The siege is attested briefly; its local consequences are invented.'],
   'placentia-sacked': ['livy', '31.10.2–3', 'Placentia', 'The sack is attested; Livy’s survivor count is approximate. Route closure and support changes are invented.'],
   'placentia-colonists': ['livy', '37.46.9–47.2', 'Placentia and Cremona', 'New colonists are attested; the forty settlers offered in game are a scaled abstraction.'],
   'brundisium-crossing': ['livy', '31.14.1–3', 'Brundisium and Macedonia', 'The crossing is attested; the requisition is a game device.'],
-  'istrian-war': ['livy', '41.1–4', 'Lacus Timavi near Aquileia', 'Livy’s account of the panic is moralising; the route closure is invented.'],
+  'istrian-war': ['livy', '41.1–4', 'Istria', 'Livy’s account of the panic is moralising; the route closure is invented.'],
   'istria-subdued': ['livy', '41.11', 'Istria, Nesactium', 'The fall of Nesactium is attested; local support changes are invented.'],
   'aquileia-envoys': ['livy', '43.1.5–6', 'Aquileia and Rome', 'The complaint is attested; the support change is invented.'],
   'aquileia-families': ['livy', '43.17.1', 'Aquileia', 'Fifteen hundred families are attested; the forty settlers offered in game are a scaled abstraction.'],
@@ -106,7 +106,7 @@ const anchors = {
   'scipios-fall': ['livy', '25.32–36', 'Upper Baetis, Hispania', 'The defeats are attested; effects on the base are invented.'],
   'africanus-lands': ['livy', '26.19.10–20.6', 'Emporiae and Tarraco', 'The landing and wintering are attested; the support changes are invented.'],
   'new-carthage': ['livy', '26.42–46', 'Carthago Nova', 'Livy’s account of the assault is embellished; the support changes are invented.'],
-  'puteoli-founded': ['livy', '34.45.1', 'Puteoli and four other citizen colonies', 'The foundation is attested; the game date within the year is invented.'],
+  'puteoli-founded': ['livy', '34.45.1–2', 'Puteoli and four other citizen colonies', 'The foundation is attested; the game date within the year is invented.'],
   verres: ['cicero', 'In Verrem 2.1–2.5', 'Sicily', 'The prosecution’s portrait is partisan; the grain petition is a game device.'],
   spartacus: ['cicero', 'In Verrem 2.5.5–7', 'Italy and Sicily', 'Cicero disputes Verres’ claim to have protected Sicily; local effects are invented.'],
   apronius: ['cicero', 'In Verrem 2.3.67–74', 'Agyrium', 'Cicero’s account of Agyrium is a prosecutor’s case; quantities are his.'],
@@ -174,7 +174,7 @@ const anchors = {
   'rubria-repealed': ['appian', 'Punica 136; Civil Wars 1.24', 'Carthage, Africa', 'That the settlers kept their land rests on the agrarian law of 111 BCE (CIL I² 585); the legal standing of the settlement afterwards is debated.'],
   cirta: ['sallust', 'Jugurtha 26', 'Cirta, Numidia', 'Sallust writes seventy years later with a moral purpose; the closing of the colony’s routes is invented.'],
   'african-lots': ['appian', 'Civil Wars 1.27', 'Italy and Africa', 'Appian’s three laws are undated and compressed; the African clauses are known from the fragmentary agrarian law of 111 BCE (CIL I² 585).'],
-  'palma-founded': ['strabo', '3.5.1', 'Balearic islands', 'Strabo gives the founder, the hides and the three thousand settlers; the legal status of the two towns at their founding is debated.'],
+  'palma-founded': ['strabo', '3.5.1', 'Balearic islands', 'Strabo gives the total for the islands. He does not assign three thousand to Palma or date the settlement.'],
   'balearic-triumph': ['livy', 'Periocha 60; Fasti Triumphales', 'Rome', 'The triumph is recorded for 121 BCE; the local effect is invented.'],
   'balearic-slingers': ['sallust', 'Jugurtha 105', 'Numidia', 'Sallust names Balearic slingers in Sulla’s escort; that they were levied through Palma is invented.'],
   'sinope-colony': ['strabo', '12.3.11', 'Sinope, Pontus', 'The date rests on the colonial era of the city’s coins, usually reckoned from 45 BCE; Strabo attests the sharing of city and land.'],
@@ -249,6 +249,12 @@ const anchors = {
 };
 freeze(anchors);
 
+// The existence of a later colony or a road does not date its foundation.
+// These reports depend on a reconstruction even at the scale of the year.
+const RECONSTRUCTED = new Set(['denarius', 'silver-269', 'palma-founded', 'sinope-colony',
+  'turris-founded', 'equestris-founded', 'raurica-founded', 'aleria-founded', 'popilian-road',
+  'janus', 'carsioli', 'via-scauri', 'attica-agrippa', 'populonium-siege', 'messalla-firewood', 'popillius-returns']);
+
 /** Data-only claim usable from existing chronicle entries without changing them. */
 export function chronicleClaim(entry) {
   const anchor = Object.hasOwn(anchors, entry?.id) ? anchors[entry.id] : null;
@@ -257,7 +263,7 @@ export function chronicleClaim(entry) {
   return freeze({
     id: `chronicle:${entry.id}:v1`, version: CHRONICLE_EVIDENCE_VERSION, eventId: entry.id,
     statement: entry.text,
-    classification: entry.id === 'denarius' ? 'scholarly-reconstruction' : 'attested-event-with-modelled-placement',
+    classification: RECONSTRUCTED.has(entry.id) ? 'scholarly-reconstruction' : 'attested-event-with-modelled-placement',
     chronology: { yearBCE: entry.yearBCE, precision: 'year-level-conventional', gameOffset: entry.at, offsetClassification: 'invented-within-year-placement' },
     geography, citations: [{ source, passage, mode: 'paraphrase-reference', supports: 'Historical anchor; the numbers and the game day are the game’s' }],
     limitations,

@@ -1,3 +1,4 @@
+import {defencesOf} from './fortifications.js';
 import {functioning} from './built.js';
 import {streetMarks} from './street-business.js';
 import {localDay} from './local-weather.js';
@@ -28,6 +29,7 @@ export function sceneSignature(world,definitions){
  if(!world?.map)return '';
  const m=world.map;let h=2166136261;
  const feed=s=>{for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}};
+ feed(`${world.startYearBCE}/${world.constitution?.phase||''}/${world.options?.scenario||''}`);
  if(world.civic)feed(JSON.stringify(streetMarks(world))+Math.min(8,Math.floor(world.day/360)));
  feed(`${m.width}/${m.height}/${world.geography?.atlasId||''}/${world.geography?.placeId||''}/${Math.floor((world.day||0)/90)}/${snowDepth(world)}/${Math.floor(townYears(world)/10)}/${+pavedStreets(world)}/${world.options?.climate||''}/${(world.logistics?.crops??[]).map(c=>c.crop[0]).join('')}/${(world.settlement?.groves??[]).map(g=>g.estate+g.crop[0]).join('')}`);
  // Mix the common unbuilt parcel directly, avoiding a formatted string for every tile each tick.
@@ -62,9 +64,11 @@ export function placementHint(tile,type,map,definitions){
  const visual=visualFor(type,definitions),role=definitions?.[type]?.role||visual;
  if(role==='bridge')return tile.terrain==='water'&&!tile.road&&!tile.building?'eligible':'blocked';
  if(tile.owner!=='public'||tile.terrain==='water'||(tile.building&&!(role==='road'&&!tile.road)))return 'blocked';
+ if(definitions?.[type]?.terrain&&tile.terrain!==definitions[type].terrain)return 'blocked';
  if(['mine','quarry'].includes(role)&&tile.terrain!=='hill')return 'blocked';
  if(role==='forester'&&tile.terrain!=='forest')return 'blocked';
- if(role==='landing'&&!neighbors(tile,map).some(t=>t.terrain==='water'))return 'blocked';
+ const beside=definitions?.[type]?.adjacentTerrain??(['landing','harbor','shipyard','fishery'].includes(role)?'water':null);
+ if(beside&&!neighbors(tile,map).some(t=>t.terrain===beside))return 'blocked';
  return 'eligible';
 }
 // How old the town and each building look. Presentation only: read from the world, never stored.
@@ -81,6 +85,9 @@ const CIVIC = new Set(['temple', 'forum', 'basilica', 'wall', 'gate', 'granary',
 /** Years the town had stood when the campaign opened. */
 export function foundedYearsBefore(w) {
   if (w.options?.scenario === 'italian-allied-town') return ALLIED_AGE;
+  // The Caesarian scheme began afresh. Junonia's law had been repealed
+  // in 121 BCE, and the survey already depicts the ruins separately.
+  if (w.geography?.placeId === 'carthage' && w.startYearBCE === 44) return 0;
   const founded = FOUNDED[w.geography?.placeId];
   return founded ? Math.max(0, founded - w.startYearBCE) : 0;
 }
@@ -98,7 +105,9 @@ export function wearStage(w, t, visual) {
   const stage = age < 4 ? 0 : age < 15 ? 1 : age < 40 ? 2 : age < 80 ? 3 : 4;
   return Math.min(4, stage + (c < 30 ? 2 : c < 55 ? 1 : 0));
 }
-/** Streets are compacted gravel until the censors of 174 BCE contracted the first silex paving (Livy 41.27). A village lets no contracts for paving. */
+/** Livy 41.27 distinguishes stone in Rome from gravel outside in the
+ * contracts of 174 BCE. Specific roads had stone before that (10.47).
+ * Use 174 as a convention for established towns, not a date for every road. */
 const PAVING_YEAR_BCE=174;
 /** How many houses round the forum are shown as the houses of the landed families. */
 const STATELY_HOUSES=12;
@@ -133,7 +142,14 @@ export function houseTradition(geography, tile, level) {
 
 /** The comfort a house is drawn at: its own, or the least its standing allows. */
 export const houseLevel=(tile,standing)=>Math.max(tile.building.level??1,{family:4,stately:3}[standing]??1);
-export const pavedStreets=w=>!TOWNS[w?.options?.scenario]?.named&&(w?.startYearBCE??240)-Math.floor((w?.day??0)/360)<=PAVING_YEAR_BCE;
+export function pavedStreets(w){
+ const years=Math.floor((w?.day??0)/360),place=w?.geography?.placeId;
+ if(TOWNS[w?.options?.scenario]?.named||(w?.startYearBCE??240)-years>PAVING_YEAR_BCE)return false;
+ // Give a new settlement a decade of gravel. Sinope, Buthrotum and
+ // Carteia inherit streets. Even Caesar's new Carthage starts in tents.
+ if(place==='carthage')return years>=10;
+ return ['sinope','buthrotum','carteia'].includes(place)||townYears(w)>=10;
+}
 // The Greek temples that stood before the Romans came: Paestum's three Doric temples (the "Basilica" and the temples of
 // Hera and Athena, sixth and fifth centuries) and the archaic temple of Apollo that survived the sack of Corinth. Parcels
 // are the town plan's (towns.js), centred in the larger campaign map.
@@ -152,14 +168,8 @@ export function greekTemples(world) {
   // A surveyed sheet (1.64) sets the same temples on its own ground.
   return new Set([...list.map(([x, y]) => (y + pad) * map.width + x + pad), ...surveyed.map(([x, y]) => y * map.width + x)].filter(id => map.tiles[id]?.building?.type === 'temple'));
 }
-// How each town's walls were built. Cosa and Alba Fucens have circuits of polygonal limestone blocks fitted without
-// mortar (third century). At Tarraco the lower courses are huge rough blocks and the upper ashlar, of the second century;
-// one tower carries the relief of Minerva and the oldest Latin inscription in Spain (the Torre de Minerva). The Greek
-// walls of Buthrotum are of many-sided blocks, two and three centuries older than the colony. Elsewhere, squared ashlar.
-const MASONRY = Object.freeze({ 'cosa-218': 'polygonal', 'alba-fucens-303': 'polygonal', 'tarraco-218': 'cyclopean', 'buthrotum-43': 'polygonal' });
-// A camp’s bank and stakes, until the year BCE when stone took their place. At Luna both the bank and the year are invented.
-const RAMPART = Object.freeze({ 'tarraco-218': 200, 'luna-177': 167 });
-export const masonryOf = world => { const id = world?.options?.scenario; return Object.hasOwn(RAMPART, id) && world.startYearBCE - Math.floor((world.day ?? 0) / 360) > RAMPART[id] ? 'rampart' : MASONRY[id] ?? 'ashlar'; };
+// Shared by the town, the country view, the stage and the walking camera.
+export const masonryOf = world => defencesOf(world).style.masonry;
 /** The tower that carries a relief: Minerva's at Tarraco, the first of the circuit. */
 export const reliefTower = world => masonryOf(world) === 'cyclopean';
 /**

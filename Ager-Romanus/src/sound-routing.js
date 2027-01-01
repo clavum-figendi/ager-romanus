@@ -42,7 +42,7 @@ export const SELECT = Object.freeze({
   by: Object.freeze({
     'care-house': 'cloth', 'clay-cutting': 'tile', 'soaking-vats': 'water', 'salting-fish': 'jar', leaves: 'stone', 'assembly-recorded': 'wax', flock: 'cloth', hearth: 'bolt', forge: 'bronze',
     pottery: 'tile', sanctuary: 'bronze', fountain: 'water', market: 'coin', loom: 'cloth', millstone: 'stone', 'street-watch': 'bronze', port: 'wood', farmyard: 'cloth', carpenter: 'wood',
-    'press-beam': 'jar', courtyard: 'scroll', trade: 'seal', ship: 'wood'
+    'press-beam': 'jar', courtyard: 'scroll', colonnade: 'scroll', trade: 'seal', ship: 'wood'
   })
 });
 

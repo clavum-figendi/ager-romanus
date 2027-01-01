@@ -7,7 +7,7 @@ import {hasGames} from './games.js';
 import { battleLinks, battleLive, battleOrder, runBattle } from './battle-ui.js';
 import { atTheWall } from './battle.js';
 import { runAbroad } from './abroad-ui.js';
-import { bargain, receive, gateButtons, neighboursPanel, abroadLink } from './gate-ui.js';
+import { bargain, receive, gateButtons, neighboursPanel, abroadLink, journey } from './gate-ui.js';
 import {showGames,gamesLink,gamesCard} from './games-ui.js';
 import {showChallenge} from './board-ui.js';
 import {runContio,contioLink,contioCard} from './contio-ui.js';
@@ -96,7 +96,7 @@ import { StreetVoices } from './street-voices.js';
 import { saying } from './street-talk.js';
 import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
 import { languages, languageOptions, speakerOf } from './languages.js';
-import { ahead, yearLabel } from './civil-calendar.js';
+import { ahead, civil, yearLabel } from './civil-calendar.js';
 import { dateLinesOf, dateUnder } from './date-lines.js';
 import { dateLabel as calendarDate, fullDate, season, number as n, escapeHTML as e, shown as readable, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
 import { panelContent } from './panels.js';
@@ -132,7 +132,7 @@ import { answersSince } from './polity/answers.js';
 import { faceHTML, paintFaces, schedulePortraits } from './face-picture.js';
 import { createVisit } from './visit-ui.js';
 import { WorldMatters } from './world-matters.js';
-import { controlBoxes, footed, overlaps, unchanged, within } from './map-chrome.js';
+import { controlBoxes, footed, overlaps, spareLandmark, unchanged, within } from './map-chrome.js';
 import { createWalkabout } from './walkabout-ui.js';
 import { createRounds } from './rounds-ui.js';
 import { coramLive, runCoram } from './coram-ui.js';
@@ -141,7 +141,7 @@ import { raidStage } from './polity/raids.js';
 import { newsSince, headline, forecast, seasonalOutlook, priority, roomAdvice, ownerPlots } from './town-feedback.js';
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
-import { colleagueOf, feriaOn } from './house.js';
+import { colleagueOf } from './house.js';
 import { createCards } from './about-ui.js';
 import { LOOSE_PAGES, REPLACED, TAB_GROUPS, TOWN_HUBS, hubsOf, titleOf } from './pages.js';
 import { changedHTML, fillTerms, stockHTML } from './outcome-ui.js';
@@ -153,7 +153,8 @@ import { traceOf, traces } from './traces.js';
 import * as asks from './polity/asking.js';
 import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, counsel, steward, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, districtHTML } from './polity-ui.js';
 import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } from './polity/index.js';
-import { placesToGo } from './visit.js';
+import { placesToGo, arrived } from './visit.js';
+import { visitDestination } from './visit-destination.js';
 import { foundingCeremony } from './founding-ui.js';
 import { IMAGINED_SPAN, imagined, LAND_REVISION } from './founding.js';
 import { LESSONS, lessonOf, campaignGoals, closingDay } from './lessons.js';
@@ -210,7 +211,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const STORAGE = 'ager-romanus.save.v1', SETTINGS = 'ager-romanus.settings.v1';
 import {dayRate,paces,FestivalDiary} from './quiet-town.js';
-import {feastOn,VOTED} from './feasts.js';
+import { keptFeast } from './feasts.js';
 import {lastPoll} from './election-day.js';
 import {dedication,dedicationAt} from './town-fates.js';
 import {comitiaPanel,comitiaSteps} from './election-day-ui.js';
@@ -555,7 +556,11 @@ function countryHeard() {
 }
 const landNames = new LandNames($('#land-names'), renderer, (item, aside) => {
  // What stands at the edge of the picture leads to the village; the name over the village, to what the town and its people have to do with each other.
- if (item.people !== undefined) { if (aside) showRural({ kind: 'people', id: item.people }); else openPanel('realm:peoples'); }
+ if (item.people !== undefined) { if (aside) showRural({ kind: 'people', id: item.people });
+   else {
+     openPanel('realm:peoples');
+     $('#modal [data-action="walk-village"][data-people="'+item.people+'"]')?.scrollIntoView({block:'nearest'});
+   } }
  else if (item.select) showRural(item.select);
  else if (item.neighbour !== undefined) openPanel('region');
  else if (item.kind === 'town' || item.kind === 'peak') notify(`${item.name}: ${item.note}.`, false, 'region');
@@ -630,6 +635,9 @@ function markScale() {
   const { classList } = document.body, wide = overCountry(); if (classList.contains('over-country') === wide) return;
   classList.toggle('over-country', wide); if (viewLevel !== 'city') return;
   $('.rural-finder').hidden = !wide; $('.works').hidden = wide; $('[data-action="country-relief"]').hidden = true; if (wide) fillRuralFinder(); updateHUD(); lastDistrict = 0;
+  // The finder replaces the works and moves the goals and messages. Use
+  // the new controls now, before placing the first country labels.
+  bars = unchanged(bars, controlBoxes());
 }
 function selectRural(s) {
   if (!started || viewLevel !== 'hinterland' && !(oneWorld() && viewLevel === 'city')) return;
@@ -963,8 +971,9 @@ const paintingOf = (plate, scene) => sceneArtURL(scene) ?? PLATES[plate] ?? plat
 /** The painting a report is illustrated with in the chronicle, or null. */
 const pictureOf = event => paintingOf(...occasionOf(event) ?? [null, sightOf(event)]);
 /** A picture card for an occasion: the painting, the title and the account of it; opens the chronicle. */
-function festivalCard(title,text,scene,opens) {
-  if(settings.feastCards===false || !diary.admit(title,performance.now())) return;
+function festivalCard(title,text,scene,opens,year=null) {
+  if(settings.feastCards===false || !diary.admit(title,performance.now(),year)) return;
+  $('#feast-card')?.remove();
   const card=document.createElement('div'), picture=sceneArtURL(scene);
   card.id='feast-card';card.className='toast';card.dataset.ui='';
   card.innerHTML=`<button class="feast-open" data-panel="${e(opens)}">${picture?`<img alt="" src="${picture}">`:''}<span><strong>${e(title)}</strong><small>${e(bare(text).text)}</small></span></button><button aria-label="Dismiss festival" class="feast-close">${ico('close',22)}</button>`;
@@ -973,7 +982,8 @@ function festivalCard(title,text,scene,opens) {
 }
 function showScene(event, plate, scene, opens = 'chronicle') {
   if(plate==='festival-procession' && event.severity!=='urgent' && opens!=='council') {
-    festivalCard(event.title,event.text,scene,opens);return;
+    const year = civil(event.day ?? world.day, world.startYearBCE, !world.options.constitutionRevision).yearBCE;
+    festivalCard(event.title,event.text,scene,opens,year);return;
   }
   const box = $('#toasts'), t = document.createElement('button'), wide = sceneArtURL(scene), picture = paintingOf(plate, scene);
   t.className = `toast scene${wide ? ' lavish' : ''}`; t.dataset.panel = opens; t.dataset.day = world.day; t.dataset.shown = performance.now();
@@ -1320,10 +1330,10 @@ function paintHUD(redraw, effects) {
     const previous=feastDay; feastDay=world.day;
     if(!panel && !lessonOf(world) && settings.feastCards!==false && event?.severity!=='urgent') {
       for(let d=world.day;d>Math.max(previous,world.day-32);d--){
-        const feast=feastOn(world,d);
-        // Those the town votes money for are announced when it has paid; what is kept at home needs nobody's vote.
-        if(!feast || VOTED.has(feast.name) && (!feriaOn(world,d) || world.events.some(x=>x.day===d && x.title.endsWith(' unkept'))))continue;
-        festivalCard(feast.title,feast.text,feast.art,'realm:gods');
+        const feast=keptFeast(world,d);
+        if(!feast)continue;
+        const year = civil(d, world.startYearBCE, !world.options.constitutionRevision).yearBCE;
+        festivalCard(feast.title,feast.text,feast.art,world.settlement?.realm ? 'realm:gods' : 'almanac',year);
         break;
       }
     }
@@ -1732,22 +1742,45 @@ function updateLandmarks(quick = false) {
   const rise = across?.[0] && across[1] ? Math.min(70, 14 + Math.hypot(across[1].x - across[0].x, across[1].y - across[0].y)) : 70;
   if (!quick) bars = unchanged(bars, controlBoxes());
   const placed = [...bars, ...matters.boxes], taken = placed.length, far = overCountry();
+  if (shiftedPin) { shiftedPin.button.classList.remove('shifted'); shiftedPin = null; }
+  let enemyBox = null;
   for (const b of nav.children) {
     const enemy = b === foe, p = enemy ? renderer.screenForPoint(at.x, at.z) : renderer.screenForTile(Number(b.dataset.landmark)), box = p && footed(p.x, p.y - (enemy ? 96 : rise), 42, 42);
     const forum = !enemy && BUILDINGS[world.map.tiles[Number(b.dataset.landmark)]?.building?.type]?.role === 'forum';
     b.hidden = !box || (far || !!tool) && !enemy && !forum || !within(box, innerWidth, innerHeight) || (enemy ? bars : placed).some(q => overlaps(q, box));
     if (box) b.style.translate = `${Math.round(p.x)}px ${Math.round(box[3])}px`;
     if (!b.hidden && !enemy) placed.push(box);
+    if (!b.hidden && enemy) enemyBox = box;
+  }
+  // Keep the ordinary placement whenever any civic marker fits. Otherwise
+  // try one nearby position, in the same order of precedence as the pins.
+  if (!tool && !far && placed.length === taken) {
+    const reserved = enemyBox ? [...placed, enemyBox] : placed;
+    for (const button of nav.children) {
+      if (!button.dataset.landmark) continue;
+      const point = renderer.screenForTile(Number(button.dataset.landmark));
+      const shift = spareLandmark(point, rise, innerWidth, innerHeight, reserved);
+      if (!shift) continue;
+      shiftedPin = { button, ...shift };
+      button.hidden = false;
+      button.classList.add('shifted');
+      button.style.setProperty('--pin-angle', shift.angle + 'rad');
+      button.style.setProperty('--pin-stem', shift.stem + 'px');
+      button.style.translate = `${Math.round(point.x + shift.dx)}px ${Math.round(shift.box[3])}px`;
+      placed.push(shift.box);
+      break;
+    }
   }
   badges = unchanged(badges, placed.slice(taken));
   landmarkRise = rise;
 }
 /** Moves the badges that are shown along with the picture. Which are shown, and how high they stand, is settled by `updateLandmarks` now and then. */
-let landmarkRise = 70;
+let landmarkRise = 70, shiftedPin = null;
 function moveLandmarks() {
   for (const b of $('#city-landmarks').children) {
     if (b.hidden || !b.dataset.landmark) continue;
-    const p = renderer.screenForTile(Number(b.dataset.landmark)); if (p) b.style.translate = `${Math.round(p.x)}px ${Math.round(p.y - landmarkRise)}px`;
+    const p = renderer.screenForTile(Number(b.dataset.landmark)), shift = shiftedPin?.button === b ? shiftedPin : null;
+    if (p) b.style.translate = `${Math.round(p.x + (shift?.dx ?? 0))}px ${Math.round(p.y - landmarkRise + (shift?.dy ?? 0))}px`;
   }
 }
 /** Everything that is pinned to the town moves when the town does, in the same picture and no oftener. */
@@ -2189,7 +2222,7 @@ function routeCase(cmd) {
   }
   return issue(cmd);
 }
-function issue(cmd) {
+function issue(cmd, inPerson = false) {
   if (!started) { notify('Begin a campaign first.', true); return { ok: false }; }
   if (remote.view) {
     remote.request('/command', cmd).then(() => refreshRemote()).then(() => notify('Accepted by the shared server.', false, 'network')).catch(err => notify(err.message, true));
@@ -2199,7 +2232,8 @@ function issue(cmd) {
   commandRevision++; roadUndo = null; cancelRoadPlan();
   const heard = spoken, label = pressed?.innerText?.split('\n')[0].replace(/\s+/g, ' ').trim().replace(/[.:]$/, '') ?? '';
   // Business at a distance goes by messenger and is done when he arrives.
-  const carried = ERRANDS.includes(cmd.type) && world.options.settlementRevision === SETTLEMENT_REVISION;
+  const present = inPerson === true && cmd.type === 'realm.people' && !world.peers?.visit && !!$('.stage.on-visit');
+  const carried = !present && ERRANDS.includes(cmd.type) && world.options.settlementRevision === SETTLEMENT_REVISION;
   const decision = cmd.type === 'decide' ? world.decisions.find(d => d.id === cmd.id) : null;
   const before = { ...moveSnapshot(world), event: world.events[0]?.id ?? -1 }, was = told() ? snapshot(world) : null, result = command(world, carried ? { type: 'errand', command: cmd } : cmd);
   if (result.ok && carried) notify(`${errandName(world, cmd)} · ${errandsOf(world).find(x => x.sent === world.day && x.command.type === cmd.type).due - world.day} days`, false, 'route');
@@ -2231,9 +2265,17 @@ function issue(cmd) {
     // The next leaf of a hearing carries its own account. A second answer card
     // under the native dialog would intercept the first click back in town.
     // Whoever is heard at the door leads on to a scene of his own.
+    if (cmd.type === 'visit.go' && renderer.enterWalk && !occupied() && visitDestination(world)) {
+      // The journey is booked first. Looking at the road cannot advance
+      // time, move the magistrate again or charge another fare.
+      const departure = world.peers.visit, campaign = world;
+      queueMicrotask(() => {
+        if (world===campaign && world.peers.visit===departure && !$('.stage,dialog[open]')) openJourney();
+      });
+    }
     const scene = sceneAfter(world, cmd);
     if (scene) leadOn(scene, cmd.case);
-    else if (!['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event, was ? changedHTML(world, since(world, was)) : '')) showMoves(cmd, moves, result.said);
+    else if (!present && !['polity.hearing', 'polity.inquest'].includes(cmd.type) && !answer(cmd, before.event, was ? changedHTML(world, since(world, was)) : '')) showMoves(cmd, moves, result.said);
     // Whoever gave the order may say it better: only when nobody has spoken is it confirmed here.
     setTimeout(() => { if (spoken === heard && !$('#answer-card,.stage,dialog[open]') && !visit.at && !(cmd.way === 'go' && rounds.hearing === cmd.case)) notify(doneWords(world, cmd, label)); });
     if (panel && ['import','convoy'].includes(cmd.type) && news.trips.length) {
@@ -2832,7 +2874,7 @@ function renderPanelBody() {
 /** A screen of the governed town, redrawn in place: the focus stays where it was. */
 function renderPolity(body) {
   const at = document.activeElement, field = body.contains(at) && at.name, caret = field && at.selectionStart;
-  body.innerHTML = panel === 'journeys' ? leavingPanel(world, placesToGo(world)) : panel === 'phase' ? phasePanel(world) : panel === 'fate' ? fatePanel(world) : polityPanel(world, panel, { ...polityState, pageTitle }) + (panel === 'desk' && !remote.view ? inquestBanner : '');
+  body.innerHTML = panel === 'journeys' ? (world.peers?.visit ? `<div class="peers">${journey(world)}</div>` : leavingPanel(world, placesToGo(world))) : panel === 'phase' ? phasePanel(world) : panel === 'fate' ? fatePanel(world) : polityPanel(world, panel, { ...polityState, pageTitle }) + (panel === 'desk' && !remote.view ? inquestBanner : '');
   if (panel === 'day' && !remote.view && !lessonOf(world)) {
     const rounds = renderer.enterWalk && partOpen('rounds') ? `<button type="button" class="rounds-link" data-action="rounds"><img alt="" src="${sceneArtURL('market-day')}">${ico('walk', 28)}<span><strong>Make the rounds</strong><small>Meet people in the streets</small></span>${ico('forward', 18)}</button>` : '', hearing = hearingLink(world);
     if (rounds || hearing) body.querySelector('.pl-parts').insertAdjacentHTML('afterend', `<div class="day-scenes">${hearing}${rounds}</div>`);
@@ -3594,6 +3636,43 @@ function meet(open) {
   if (panel && !livePanel()) closePanel();
   quiet = false; sound.cue('open'); open(world); updateHUD();
 }
+/** Local audiences are held on the border map. Journeys to another town
+ * still pass through visit.go, arrival, and the ordinary visit.home order. */
+let openingVisit = false;
+async function openJourney(people) {
+  if (openingVisit || battleLive() || $('.stage') || !mayStage()) return;
+  if (pendingScene) return whenCityReady(() => openJourney(people));
+  const local = Number.isInteger(people), target = local ? null : visitDestination(world);
+  const inbound = !local && !!arrived(world);
+  if (local && world.peers?.visit) return notify('Return from your journey first.',true);
+  if (!local && (!world.peers?.visit || world.peers.visit.home!==null)) return;
+  if ((!renderer.enterWalk || !target && !local) && inbound) return openStage('abroad');
+  if (!renderer.enterWalk) return notify('The street view needs the 3D town. Choose a 3D quality under Settings → Detail.',true);
+  if (local && !renderer.villages?.seats.some(s=>s.id===people && s.active)) return notify('There is no settlement here today.',true);
+  if (panel) closePanel();
+  if (walking()) toggleWalk(false);
+  if (tool) clearTool();
+  if (viewLevel!=='city') setViewLevel('city');
+  halt(); closeAnswer(); updateHUD(); sound.cue('open');
+  const campaign=world, options=stageTools();
+  openingVisit=true;
+  try {
+    const {visitStreet}=await import('./visit-street.js');
+    if (campaign!==world || !started || $('.stage,dialog[open]')) return;
+    const opened=await visitStreet(world,{
+      ...options, issue:c=>issue(c,local),
+      onDone:()=>{ updateHUD(true); $('#world')?.focus({preventScroll:true}); }
+    },{people,target,inbound});
+    if (!opened) {
+      if (inbound) openStage('abroad');
+      else notify('The approach is unavailable. Your campaign is still open.',true);
+    }
+  } catch (error) {
+    console.warn('Street visit failed',error);
+    if (inbound && !$('.stage')) openStage('abroad');
+    else notify('The street view could not open.',true);
+  } finally { openingVisit=false; }
+}
 /** The games and the speech take the whole window: the town rests until they are over. */
 function openStage(name) {
   if (!mayStage(occupied() || (hasGames(world) ? '' : 'This town has no ground for it.'))) return;
@@ -3869,7 +3948,9 @@ async function action(name, el = null) {
     }
     case 'private-hearing': openHearing(); break;
     case 'story': openStory(); break;
-    case 'games': case 'contio': case 'abroad': openStage(name); break;
+    case 'walk-village': await openJourney(Number(el.dataset.people)); break;
+    case 'visit-road': case 'abroad': await openJourney(); break;
+    case 'games': case 'contio': openStage(name); break;
     case 'battle': case 'pursue': case 'stand-line': openBattle(name); break;
     case 'mend-gate': case 'ransom': battleOrder(name, el, issue); updateHUD(true); break;
     case 'turn-home': issue({ type: 'visit.home' }); renderPanel(); break;
@@ -4602,8 +4683,9 @@ function frame(time) {
     // Whatever is written over the country moves with it, in the same picture: first the faces, then the badges and the names that leave them room.
     const town = viewLevel === 'city', one = oneWorld(), { rig, camera } = renderer, plain = town && !panel && !tool && !document.body.classList.contains('photo');
     const at = `${one ? `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}` : `${camera.x.toFixed(1)}/${camera.y.toFixed(1)}/${camera.zoom.toFixed(3)}`}/${renderer.width}/${renderer.height}`;
+    if (town && at !== viewSeen && overCountry() !== document.body.classList.contains('over-country')) markScale();
     matters.place(plain && !walking() && !visit.at && !walkabout.active, at, bars); traceMarks.place(plain && !walking() && !visit.at && !walkabout.active, at, bars);
-    if (town && at !== viewSeen) { viewSeen = at; updateLandmarks(true); if (overCountry() !== document.body.classList.contains('over-country')) markScale(); }
+    if (town && at !== viewSeen) { viewSeen = at; updateLandmarks(true); }
     if (one) { landNames.setWorld(world); landNames.place(plain && !indoors() && (!walking() || !!renderer.walkInfo?.()?.raised), [bars, matters.boxes, badges, news.boxes]); }
   }
   // In the 3D town rain falls in the picture itself; over the drawn town, on a sheet of its own.

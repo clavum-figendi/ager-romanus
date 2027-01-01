@@ -37,6 +37,21 @@ test('a feast lasts as many days as it did, the newest is the one that is kept, 
   for (const [after, name] of [[0, 'the Parentalia'], [8, 'the Parentalia'], [9, undefined]]) { w.day = first.day + after; assert.equal(feastNow(w)?.name, name, `${after} days`); }
   w.day = 0; assert.equal(stateHash(w), hash); assert.equal(feastNow({ map: {}, day: 1 }), null, 'a world without a calendar has no feasts');
 });
+test('a cancelled sacrifice gives the street neither festive dress nor sound, even after a same-day report', () => {
+  const w = startCampaign('cosa-218'), f = year(w).get('the Consualia');
+  w.day = f.day;
+  w.settlement.realm.sacra = 'lavish';
+  assert.equal(feastNow(w)?.name, f.name);
+  w.events.unshift({day: w.day, title: f.title + ' unkept'});
+  assert.equal(feastNow(w), null);
+  assert.equal(feastOn(w, w.day).name, f.name);
+  w.events.shift();
+  w.settlement.realm.sacra = 'lean';
+  assert.equal(feastNow(w), null);
+  const town = free('cosa-218');
+  town.day = year(town).get('the Consualia').day;
+  assert.equal(feastNow(town)?.name, f.name);
+});
 test('what is worn is tied to the head or the neck, and a dye leaves the rest of the dress alone', () => {
   for (const kind of FESTIVE_KINDS) { const g = festive(kind), bones = new Set(g.attributes.bone?.array ?? g.attributes.skin?.array ?? []); assert.ok(g.attributes.position.count > 20, kind); assert.ok(!bones.size || [...bones].every(b => Number.isFinite(b)), kind); g.dispose(); }
   const wear = ['#111111', '#222222', '#333333', '#444444'], white = dyed(wear, 'white', 7); assert.notEqual(white[0], wear[0]); assert.deepEqual(white.slice(2), wear.slice(2)); assert.equal(dyed(wear, null, 7), wear);

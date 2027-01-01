@@ -133,6 +133,9 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
   const uniforms = { poses: { value: poses.texture } };
   const portrait=street&&!!map;
   const extra=portrait ? 'varying vec3 vThroat, vScalp;\n' : street && cloth ? 'varying float vStyle;\n' : '';
+  // On street figures -1 is mail, -2 is solid metal. Within the second
+  // dye, 2.4 marks a checked cloak and 2.48 a painted shield (no weave).
+  const fittings = street && cloth && !portrait;
   // Whether a tunic has stripes, and how broad, follows from the wearer's colours: the same for one person wherever he is met.
   const detail=portrait ? 'vThroat=wearA;vScalp=wearB;' : street && cloth ?
     'vStyle=floor(4.*fract(dot(wearA,vec3(3.,7.,13.))+dot(wearB,vec3(11.,5.,17.))));' : '';
@@ -159,30 +162,46 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
         diffuseColor.rgb=mix(diffuseColor.rgb,bare,skinMask)*(1.-.17*chin);
        ` : ''}`)
       // Whatever is dyed in the fifth slot is metal, and skin at work shines a little.
-      .replace('#include <roughnessmap_fragment>', armour ? 'float metal=step(4.5,vDye.a),roughnessFactor=mix(mix(roughness,.56,step(3.5,vDye.a)),.3,metal);' : '#include <roughnessmap_fragment>').replace('#include <metalnessmap_fragment>', armour ? 'float metalnessFactor=metal*.88;' : '#include <metalnessmap_fragment>')
+      .replace('#include <roughnessmap_fragment>', armour ? 'float metal=step(4.5,vDye.a),roughnessFactor=mix(mix(roughness,.56,step(3.5,vDye.a)),.3,metal);' :
+        fittings ? 'float metal=1.-step(-.5,vDye.a),roughnessFactor=mix(roughness,.41,metal);' : '#include <roughnessmap_fragment>')
+      .replace('#include <metalnessmap_fragment>', armour ? 'float metalnessFactor=metal*.88;' :
+        fittings ? 'float metalnessFactor=metal*.33;' : '#include <metalnessmap_fragment>')
       .replace('#include <normal_fragment_maps>', cloth ? `#include <normal_fragment_maps>
-       if(vDye.a>.5&&vDye.a<2.5){
+       if(vDye.a>.5&&vDye.a<2.44){
         // Folds hang from the shoulder and the belt; near the eye the weave shows.
         float near=1.-smoothstep(9.,30.,length(vViewPosition)),turn=atan(vRest.x,vRest.z);
         float hang=cos(turn*17.+sin(vRest.y*5.)*1.3)*.5+cos(turn*29.+vRest.y*7.)*.3;
         normal=normalize(normal+normalize(cross(normal,vec3(0.,1.,0.))+1e-4)*hang*${street ? .19 : .34}*near);
         diffuseColor.rgb*=1.-.13*near*(.5-.5*hang);
         ${street ? `
-        // Wool as the Republic wore it: plain, with a narrow stripe from either shoulder on some tunics (vStyle) and the closer
-        // border of the loom at cuff, collar and hem, which the fraction of the dye marks. No gold and no woven figures: those are
-        // five centuries younger. The dark fleeces of people at work show a border of their own wool, the paler ones madder.
+        // Some tunics have a narrow shoulder stripe. The cuff, neck and
+        // hem are marked in the fractional part of the dye by the tailor.
         float y=vRest.y, dy=max(fwidth(y),.0001), textile=1.-smoothstep(.009,.058,dy);
         float selvedge=smoothstep(.04,.22,fract(vDye.a+.01)), axis=abs(vRest.x)+.0035*sin(46.*y+turn*3.);
         float width=.003+.002*vStyle, aa=clamp(fwidth(axis),.00055,.025);
         float clavus=(1.-smoothstep(width-aa,width+aa,abs(axis-.093)))*step(.5,vStyle)*smoothstep(1.07,1.11,y)*(1.-smoothstep(.138,.18,axis))*(1.-step(1.5,vDye.a));
         float pale=smoothstep(.14,.45,vDye.g);
         vec3 yarn=mix(vDye.rgb*1.7+.012,vec3(.195,.029,.022),pale);
-        diffuseColor.rgb=mix(diffuseColor.rgb,yarn,max(selvedge*.62,clavus*.86*pale)*textile);
+        if(vDye.a>2.36){
+          // Diodorus 5.30.1. Two yarns cross in small, unequal bands.
+          // Use rest coordinates so that the cloth moves with its wearer.
+          vec2 uv=vec2(turn*1.59155, y*(8.+vStyle)+.042*sin(11.*turn));
+          vec2 pixel=abs(fwidth(uv));
+          vec2 line=abs(fract(uv)-.5);
+          vec2 broad=1.-smoothstep(.105-pixel,.105+pixel+.0001,line);
+          vec2 fine=1.-smoothstep(.025-pixel,.025+pixel+.0001,abs(line-.20));
+          float amount=dot(broad,vec2(.31))+dot(fine,vec2(.17));
+          vec3 flax=mix(vec3(.57,.39,.20),vec3(.085,.045,.027),step(1.5,vStyle));
+          diffuseColor.rgb=mix(diffuseColor.rgb,flax,amount*(1.-smoothstep(.06,.32,max(pixel.x,pixel.y))));
+        }else{
+          diffuseColor.rgb=mix(diffuseColor.rgb,yarn,max(selvedge*.62,clavus*.86*pale)*textile);
+        }
         float weave=sin(y*920.)*sin(turn*153.)+.42*sin(turn*250.+.4*sin(y*13.));
-        diffuseColor.rgb*=1.+.072*weave*(1.-smoothstep(.0014,.006,dy));
+        float thread=max(dy,.18*fwidth(turn));
+        diffuseColor.rgb*=1.+.072*weave*(1.-smoothstep(.0014,.006,thread));
         ` : `float weave=sin(vRest.y*900.)*sin(turn*420.);diffuseColor.rgb*=1.+.035*weave*(1.-smoothstep(1.5,5.,length(vViewPosition)));`}
        }
-       ${street ? `else if(vDye.a<-.5){
+       ${street ? `else if(vDye.a<-.5&&vDye.a>-1.5){
          // Alternating rows of iron rings, fading to grey below a pixel.
          float row=vRest.y*117.;
          vec2 link=vec2(atan(vRest.x,vRest.z)*12.7324+.5*mod(floor(row),2.),row);

@@ -1,3 +1,4 @@
+import {forumFront} from './civic-place.js';
 import {stockExchange, merchantInfo} from './scene-exchange.js';
 import {calledIn,identity,testimony,minor,tongueAt} from './residents.js';
 import {placeKind,remark,talkToday} from './street-talk.js';
@@ -161,10 +162,10 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   // Draped tunic to the knee (a stola to the ankle for women), belt, shoulders and neck.
   const hem=woman?.03:.125;part(a,'tunic',dress,0,(.3+hem)/2*k,0,(woman?.07:.058)*k,(.3-hem)*k,.046*k);
   part(a,'cylinder',soldier?'bronze':'leather',0,.212*k,0,.043*k,.008*k,.034*k);part(a,'sphere',dress,0,.283*k,0,.052*k,.024*k,.03*k);part(a,'cylinder','skin',0,.312*k,0,.011*k,.02*k,.011*k);
-  // A palla for women or a toga for citizens on business, pinned at the shoulder with a bronze fibula.
+  // A palla or the folded wool of a toga drawn over the shoulder.
   a.woman=woman;
   const mantle=woman?(a.seed%2?'red':'sage'):v==='citizen'?'toga':null;
-  if(mantle){part(a,'sphere',mantle,0,.27*k,-.008*k,.055*k,.036*k,.038*k);part(a,'box',mantle,.011*k,.235*k,.03*k,.02*k,.115*k,.01*k,0,0,-.53);part(a,'sphere','bronze',-.03*k,.288*k,.026*k,.007*k,.007*k,.005*k);}
+  if(mantle){part(a,'sphere',mantle,0,.27*k,-.008*k,.055*k,.036*k,.038*k);part(a,'box',mantle,.011*k,.235*k,.03*k,.02*k,.115*k,.01*k,0,0,-.53);}
   for(const s of [-1,1]){
    const swing=soldier?0:s;
    hung('sphere',dress,s*.047,.281,0,.019,.024,.022,swing,.008,s*.2);
@@ -267,8 +268,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   if(woman){part(a,'sphere',HAIR[a.seed%4],0,.348*k,-.028*k,.014*k,.014*k,.014*k);if(a.seed%3===0)part(a,'sphere',a.seed%2?'red':'linen',0,.362,-.005,.033,.02,.034);}
   else if(a.seed%5===0)part(a,'cylinder','crop',0,.379*k,0,.056*k,.008,.056*k);
-  if(v!=='child'&&a.seed%6===2)part(a,'pot','pot',.046,.3,-.012,.34,.34,.34,0,0,.5);
-  else if(woman&&a.seed%4===1)part(a,'pot','crop',0,.384,0,.4,.16,.4);
+  if(!a.carriesJar&&v!=='child'&&a.seed%6===2)part(a,'pot','pot',.046,.3,-.012,.34,.34,.34,0,0,.5);
+  else if(!a.carriesJar&&woman&&a.seed%4===1)part(a,'pot','crop',0,.384,0,.4,.16,.4);
   return v;
  };
  // Cattle and sheep, and the mules and oxen that work: a barrel, a head carried low, four legs, ears, muzzle and tail.
@@ -353,16 +354,22 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  // Men and mules going to a site with timber and stone, as long as it is building.
  const forumTile=map.tiles.find(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='forum'),sites=forumTile?map.tiles.filter(t=>t.building&&t.building.progress<100&&visualFor(t.building.type,definitions)!=='annex').slice(0,quality==='low'?3:8):[];
  for(const t of sites)for(let i=0;i<3;i++){
-  const a=actor('builder',forumTile.x+.5,forumTile.y+.5,{from:forumTile,to:t,slot:i});
+  const a=actor('builder',forumTile.x+.5,forumTile.y+.5,{from:forumTile,to:t,slot:i,carriesJar:i===0});
   if(i===1){beast(a,'mule');for(const s of [-1,1])part(a,'box','timber',s*.1,.26,0,.04,.04,.3);const from=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(from)){p.z+=.3;p.x+=.1;}}
-  else{person(a,i?'wool':'ochre','man');part(a,i?'box':'pot',i?'timber':'pot',.045,.3,0,i?.03:.55,i?.03:.55,i?.34:.55,0,0,i?0:.5);}
+  else{
+   person(a,i?'wool':'ochre','man');
+   if(i)part(a,'box','timber',.045,.3,0,.03,.03,.34);
+   else part(a,'pot','pot',.045,.3,0,.55,.55,.55,0,0,.5).body=true;
+  }
  }
  // Travellers on the road out of town as they leave and come home: messengers riding, caravans of pack mules, men of the
  // levy marching in file; and a delegation waiting at the forum. Fixed hidden slots keep the instance budget flat.
  const rider=a=>{beast(a,'mule');const from=a.parts.length;person(a,'red','man');for(const p of a.parts.slice(from)){p.y+=.13;if(p.limb)p.limb=0;}};
  const train=a=>{beast(a,'mule');for(const s of [-1,1])part(a,'box','linen',s*.09,.27,0,.05,.07,.18);const from=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(from))p.z+=.3;beast(a,'mule',0,-.42);part(a,'box','linen',0,.3,-.42,.16,.06,.16);};
  const roadSlots=[['envoy',quality==='low'?1:2,rider],['caravan',quality==='low'?1:2,train],['voters',quality==='low'?2:6,a=>person(a,'linen','citizen')],['levy',quality==='low'?2:8,a=>person(a,'red','soldier')],['funeral',quality==='low'?2:8,(a,i)=>person(a,i%4===0?'linen':'dark',i%4===0?'citizen':null)],['wedding',quality==='low'?2:8,(a,i)=>person(a,i===1?'ochre':i%3?'linen':'sage',i===1?'woman':null)]].flatMap(([kind,n,make])=>Array.from({length:n},(_,i)=>{const a=actor(kind,0,0,{visible:false,slot:i,moving:true});make(a,i);return a;}));
- const delegation=forumTile?[0,1,2].map(i=>{const a=actor('delegate',forumTile.x+.5+(i-1)*.16,forumTile.y+1.12,{visible:false,face:Math.PI,moving:false});if(i===1){beast(a,'mule');}else person(a,i?'sage':'red','citizen');return a;}):[];
+ const [fx,fz]=forumTile?forumFront(map,forumTile):[0,1],turnOut=Math.atan2(fx,fz);
+ const beforeForum=(u,v)=>[forumTile.x+.5+u*fz+v*fx,forumTile.y+.5-u*fx+v*fz];
+ const delegation=forumTile?[0,1,2].map(i=>{const a=actor('delegate',...beforeForum((i-1)*.16,.62),{visible:false,face:turnOut+Math.PI,moving:false});if(i===1){beast(a,'mule');}else person(a,i?'sage':'red','citizen');return a;}):[];
  function setErrands(next){
   const near=nearTown(next,ERRAND_SHOWN).filter(t=>t.mode==='road'),of=kinds=>near.filter(t=>kinds.includes(t.kind)),pools={envoy:of(['envoy']),caravan:of(['caravan','cargo']),voters:of(['voters']),levy:of(['soldiers']),funeral:of(['funeral']),wedding:of(['wedding'])};
   for(const a of roadSlots){const file=['voters','levy','funeral','wedding'].includes(a.kind),t=file?pools[a.kind][0]:pools[a.kind][a.slot];a.trav=t??null;a.visible=!!t&&road.length>1&&(!file||a.slot<Math.min(8,Math.max(1,Math.ceil(t.count/6))));a.inbound=!!t&&!t.out;}
@@ -441,7 +448,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  // A festival dresses the sanctuary and forum: garlands, banners, incense and a crowd.
  if((world.festivalUntil??0)>(world.day??0)){
   for(const t of map.tiles.filter(t=>['temple','forum'].includes(visualFor(t.building?.type,definitions)))){
-   for(let i=0;i<8;i++){const ang=i/8*Math.PI*2,a=actor('reveller',t.x+.5+Math.cos(ang)*.85,t.y+.5+Math.sin(ang)*.85,{cx:t.x+.5,cz:t.y+.5,r:.85,phase:ang});person(a,['linen','red','sage','toga','tunicBlue','ochre'][i%6]);}
+   const [cx,cz]=t===forumTile?beforeForum(0,1.38):[t.x+.5,t.y+.5],r=t===forumTile?.7:.85;
+   for(let i=0;i<8;i++){const ang=i/8*Math.PI*2,a=actor('reveller',cx+Math.cos(ang)*r,cz+Math.sin(ang)*r,{cx,cz,r,phase:ang});person(a,['linen','red','sage','toga','tunicBlue','ochre'][i%6]);}
    for(const [dx,dz] of [[-.48,-.48],[.48,-.48],[-.48,.48],[.48,.48]]){const a=actor('banner',t.x+.5+dx,t.y+.5+dz);part(a,'cylinder','timber',0,.35,0,.01,.7,.01);part(a,'box',(dx>0)===(dz>0)?'red':'gold',.06,.6,0,.12,.16,.008);part(a,'sphere','leaf',0,.72,0,.05,.03,.05);}
    const incense=actor('smoke',t.x+.5,t.y+.5,{base:.4});for(let i=0;i<4;i++)part(incense,'sphere','smoke',0,i*.13,0,.05,.04,.05);
   }
@@ -520,8 +528,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  let air=weatherAt(world);
  if(forumTile&&world.civic){
   // One for each petition that waits, up to five.
-  for(let i=0;i<(quality==='low'?1:5);i++)person(actor('petitioner',forumTile.x+.18-i*.11,forumTile.y+1.08+(i%2)*.1,{moving:false,face:.3+i*.12,slot:i}),['sage','ochre','linen','red','wool'][i],i%2?'man':'woman');
-  person(actor('candidate',forumTile.x+.82,forumTile.y+1.08,{moving:false,face:-.3}),'linen','citizen');
+  for(let i=0;i<(quality==='low'?1:5);i++)person(actor('petitioner',...beforeForum(-.32-i*.11,.58+(i%2)*.1),{moving:false,face:turnOut+.3+i*.12,slot:i}),['sage','ochre','linen','red','wool'][i],i%2?'man':'woman');
+  person(actor('candidate',...beforeForum(.32,.58),{moving:false,face:turnOut-.3}),'linen','citizen');
  }
  const changeOffers=stockExchange(stalls,world,actor,person,part);
  // A quote finds the route across the town. Compute it once on first
@@ -630,7 +638,12 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    }
    // On foot nobody is made out beyond the reach of sight, nor behind the walker, save those whose shadow falls past him.
    const eye=activity.sight;
-   if(eye&&!a.plume&&!a.culled){const dx=x-eye.x,dz=z-eye.z;a.culled=dx*dx+dz*dz>eye.reach*eye.reach||dx*eye.dx+dz*eye.dz<-3;}
+   if(eye&&!a.plume&&!a.culled){const dx=x-eye.x,dz=z-eye.z;const d2=dx*dx+dz*dz;
+    // A walker can meet a moving traveller, including right at a spawn.
+    // Withdraw the mount and rider together while they straddle the lens.
+    const personal=a.beasts?.length ? .19 : a.stock ? .24 : .079;
+    a.culled=d2>eye.reach*eye.reach||dx*eye.dx+dz*eye.dz<-3||
+      (eye.height<.38 && (a.bodies||a.beasts||a.stock) && d2<personal*personal);}
    // After dark the streets and fields empty: people are indoors, carts are stabled, hens roost. The watch, fires and ships remain.
    a.asleep=dark&&ABED.has(a.kind)&&!a.wakes;
    const from=activity.afoot;

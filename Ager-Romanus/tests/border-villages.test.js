@@ -9,6 +9,7 @@ import { shapeLand } from '../src/landform.js';
 import { LandNames, peopleNames } from '../src/land-names.js';
 import { overlaps } from '../src/map-chrome.js';
 import { lookFor } from '../src/place-look.js';
+import { createWorld } from '../src/sim.js';
 import { TOWNS, peoplesOf } from '../src/towns.js';
 import { scenarios, startCampaign } from '../tools/start-campaign.mjs';
 
@@ -47,6 +48,25 @@ test('a people that comes to market is on the road from its village that day, an
   assert.equal(away(3).length, 0); w.day = 80; w.settlement.realm.guests = [{ people: guest.id, first: 80, day: 80, visits: 1, took: { good: 'salt', quantity: 5 }, brought: [{ good: 'wool', quantity: 5 }] }];
   const mean = list => list.reduce((n, v) => n + v, 0) / list.length, first = away(3), later = away(9); assert.equal(first.length, 9); assert.ok(mean(later) < mean(first)); w.day = 81; assert.ok(mean(away(9)) > mean(away(3))); w.day = 82; assert.equal(away(3).length, 0); assert.equal(life.counts().guests, 0); life.dispose(); v.dispose();
 });
+test('the small map batches both belts of each side without dropping or clipping coastal faces', () => {
+  const w = createWorld(240), land = shapeLand(w), country = buildCountry(w, land, lookFor(w.geography), {}, { rich: false });
+  const point = new THREE.Vector3(), triangles = new Set();
+  let meshes = 0;
+  country.group.traverse(mesh => {
+    if (mesh.name !== 'country/land') return;
+    meshes++;
+    const { boundingBox, attributes, index } = mesh.geometry;
+    for (const i of index.array) assert.ok(boundingBox.containsPoint(point.fromBufferAttribute(attributes.position, i)));
+    for (let i = 0; i < index.count; i += 3) {
+      const key = index.array.subarray(i, i + 3).join(',');
+      assert.ok(!triangles.has(key), key);
+      triangles.add(key);
+    }
+  });
+  assert.equal(meshes, 8);
+  assert.equal(triangles.size, 2804);
+  country.dispose();
+});
 test('what stands in the country stands on the ground as it is drawn', () => {
   const { w, land, look, roads } = started('muranum-132');
   for (const rich of [true, false]) {
@@ -64,4 +84,34 @@ test('names say how each people stands to the town, and at a narrow picture’s 
   const bar = [0, 0, 390, 230], clear = aside(0, -90, [bar]); assert.ok(!overlaps(bar, clear.box) && clear.box[1] < 260);
   // A face or a mark that stands there already is stepped round, along the edge.
   const face = [280, 380, 390, 440], round = aside(90, 0, [face]); assert.ok(!overlaps(face, round.box) && round.box[2] > 380);
+});
+
+test('an edge arrow keeps its action if a message clears before the click, then becomes a name on arrival', () => {
+  let click, action;
+  const layer = { addEventListener(type, fn) { if (type === 'click') click = fn; } };
+  const element = {
+    hidden: true, dataset: { name: 'people/0' }, style: { setProperty() {} },
+    classList: { toggle(k, on) { this[k] = on; }, contains(k) { return !!this[k]; } },
+    closest() { return this; }
+  };
+  const view = {
+    width: 390, height: 844, span: 170, yaw: 0, eye: { position: { x: 0, y: 160, z: 0 } },
+    rig: { state: { x: 0, z: 0, yaw: 0, pitch: .6 } },
+    screenFor: () => ({ x: 195, y: 260, z: 0 })
+  };
+  const names = new LandNames(layer, view, (item, aside) => { action = aside ? 'fly' : 'read'; });
+  names.items.push({ element, key: 'people/0', kind: 'people', x: 66, y: 1, z: 0, wide: 100, near: 28, far: 400 });
+  names.place(true, [[[0, 100, 390, 396]]]);
+  assert.ok(!element.hidden && element.classList.contains('aside'));
+  const first = element.style.transform;
+  names.place(true, [[]]);
+  click({ target: element });
+  assert.equal(action, 'fly');
+  assert.equal(element.style.transform, first);
+  view.eye.position.x = view.rig.state.x = 66;
+  view.span = 40;
+  names.place(true, [[]]);
+  assert.ok(!element.hidden && !element.classList.contains('aside'));
+  click({ target: element });
+  assert.equal(action, 'read');
 });

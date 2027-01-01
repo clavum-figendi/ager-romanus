@@ -1,3 +1,4 @@
+import { civicSide } from './civic-place.js';
 import { tally } from './number-words.js';
 // The drawing board for the surveyed town plans (surveyed-towns.js): a 96×96 sheet of parcels with the tools to lay
 // out a coast, rivers, lagoons, hills, woods, centuriated fields, a gridded town, roads and the works of a colony.
@@ -6,6 +7,7 @@ import { tally } from './number-words.js';
 // parcels. Neither core runs it afterwards, so saves, replays and the Rust core see only data.
 export const SIZE = 96;
 const LAND = ['grass', 'field', 'forest', 'hill', 'water'], GRASS = 0, FIELD = 1, FOREST = 2, HILL = 3, WATER = 4;
+const PRECINCT = 2; // held through both setup passes as unbuilt sacred ground
 const hash = (x, y, k) => { let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(k | 0, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const smooth = t => t * t * (3 - 2 * t);
 /** Smooth value noise in 0–1 with features about `scale` parcels across. */
@@ -31,7 +33,7 @@ const FORUM_SIDE = ['temple', 'capitolium', 'market', 'granary', 'basilica', 'cu
 const GATE_SIDE = ['pottery', 'tannery', 'dyeworks', 'foundry', 'barracks', 'tower', 'wall', 'stabulum', 'necropolis', 'claypit'];
 
 /** A blank sheet. `seed` varies the irregular edges from town to town. */
-export function sheet(seed) {
+export function sheet(seed, scenario = null) {
   const land = new Uint8Array(SIZE * SIZE), road = new Uint8Array(SIZE * SIZE), work = new Array(SIZE * SIZE).fill(null), held = new Uint8Array(SIZE * SIZE), urban = new Uint8Array(SIZE * SIZE);
   const allotted = new Uint8Array(SIZE * SIZE); // lots given to families who have not built yet
   const estate = new Uint8Array(SIZE * SIZE); // estate number + 1 where an estate stands
@@ -115,11 +117,12 @@ export function sheet(seed) {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) blocks.push({ c, r, x: x + c * (bw + 1) + 1, y: y + r * (bh + 1) + 1 });
       const fb = blocks.find(b => b.c === forum[0] && b.r === forum[1]), fx = fb.x + (bw >> 1), fy = fb.y + (bh >> 1);
       const square = (u, v) => u >= fb.x && u < fb.x + bw && v >= fb.y && v < fb.y + bh;
-      // The forum must touch a street: every work is counted as joined to the town by the streets that start beside it
-      // (connectedRoads). In a block three lots deep the hall stands a lot back from every street, so a paved way is
-      // laid from its door across the square to the street on the south.
-      if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inside(fx + a, fy + b) && road[id(fx + a, fy + b)]))
-        for (let v = fy + 1; square(fx, v) && inside(fx, v) && land[id(fx, v)] !== WATER; v++) road[id(fx, v)] = 1;
+      // Make the approach from the side of the town's principal business.
+      // A clipped block or a street already abutting the hall needs no stub.
+      const [du, dv] = civicSide(scenario, 'forum') ?? [0, 1];
+      if (!s.byRoad(fx, fy)) {
+        for (let u = fx + du, v = fy + dv; square(u, v) && inside(u, v) && land[id(u, v)] !== WATER; u += du, v += dv) road[id(u, v)] = 1;
+      }
       const t = { x0: x, y0: y, x1, y1, bw, bh, cols, rows, blocks, forum: [fx, fy], square, shape: ok, cx: (x + x1) / 2, cy: (y + y1) / 2, lots: lots.filter(([u, v]) => !square(u, v)) };
       // A lot fronts a street when a street parcel is beside it.
       t.fronts = t.lots.filter(([u, v]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inside(u + a, v + b) && road[id(u + a, v + b)]));
@@ -141,6 +144,11 @@ export function sheet(seed) {
     },
     /** Keeps parcels clear of everything else set out: the rest of a work larger than one parcel. */
     hold(...points) { for (const [x, y] of points) held[id(x, y)] = 1; return s; },
+    /** Keep the temple approaches open even when the dated opening adds ruins or new buildings. */
+    precinct(...points) {
+      for (const [x, y] of points) if (s.free(x, y)) held[id(x, y)] = PRECINCT;
+      return s;
+    },
     free: (x, y) => inside(x, y) && !held[id(x, y)] && !work[id(x, y)] && !road[id(x, y)] && !estate[id(x, y)] && land[id(x, y)] !== WATER,
     /** The free land parcel nearest to a point that passes `test`, or null. */
     nearest(px, py, test = () => true, reach = 40) {
@@ -174,10 +182,17 @@ export function sheet(seed) {
       }
       if (t) {
         const [fx, fy] = t.forum, near = (a, b) => Math.hypot(a[0] - fx, a[1] - fy) - Math.hypot(b[0] - fx, b[1] - fy) || a[1] - b[1] || a[0] - b[0];
-        // Public buildings face the forum across its streets; the first temple stands at its head, on the axis.
-        if (left.temple) { const head = [fx, t.blocks.find(b => t.square(b.x, b.y)).y - 2]; if (lot(...head) && s.free(...head)) place('temple', head, lot); }
-        const facing = t.lots.filter(([u, v]) => s.free(u, v) && Math.max(Math.abs(u - fx), Math.abs(v - fy)) <= Math.max(t.bw, t.bh) + 1).sort(near);
-        for (const type of FORUM_SIDE) while (left[type] && facing.length) { const p = facing.shift(); if (s.free(...p) && take(type)) s.put(p[0], p[1], type); }
+        // Keep public works on street fronts. Look first towards the
+        // approaches and the waterside of this particular survey. A corner
+        // or steep site may have only one available side.
+        const facing = t.lots.filter(([u, v]) => s.free(u, v) && Math.max(Math.abs(u - fx), Math.abs(v - fy)) <= Math.max(t.bw, t.bh) + 1);
+        for (const type of FORUM_SIDE) {
+          if (!left[type]) continue;
+          const [dx, dy] = civicSide(scenario, type) ?? (type === 'temple' ? [0, -1] : [0, 0]);
+          const score = ([u, v]) => Math.hypot(u - fx - dx * 2.5, v - fy - dy * 2.5) + (s.byRoad(u, v) ? 0 : 8);
+          facing.sort((a, b) => score(a) - score(b) || near(a, b));
+          while (left[type] && facing.length) { const p = facing.shift(); if (s.free(...p) && take(type)) s.put(p[0], p[1], type); }
+        }
         // Trades and services in the middle of the blocks nearest the forum, where a block has a middle; else on its fronts.
         const inner = t.lots.filter(p => !t.fronts.includes(p)).sort(near), trades = Object.keys(left).filter(k => left[k] && !['housing', 'farm', 'pasture', 'compitum', 'forester', 'quarry', 'mine', 'winepress', 'oilpress', ...SHORE_WORKS, ...GATE_SIDE, 'emporium', 'warehouse'].includes(k)).sort();
         const spots = [...inner, ...t.fronts.slice().sort(near).filter((_, i) => i % 5 === 3)];
@@ -243,6 +258,7 @@ export function sheet(seed) {
       const out = [];
       each((x, y, i) => {
         if (estate[i]) { out.push({ terrain: 'field', owner: 'private', road: false, building: null, estate: estate[i] - 1 }); return; }
+        if (held[i] === PRECINCT) { out.push({ terrain: LAND[land[i]], owner: 'sacred', road: false, building: null }); return; }
         const b = work[i], terrain = LAND[land[i]];
         out.push({ terrain, owner: b === 'housing' || b === 'farm' || allotted[i] || (!b && own[i] && terrain === 'field') ? 'private' : b === 'temple' ? 'sacred' : 'public', road: !!road[i] && !b, building: terrain === 'water' ? null : b });
       });

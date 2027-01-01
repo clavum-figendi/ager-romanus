@@ -4,7 +4,8 @@
 import { noise, townYears, visualFor, WILD } from './scene-model.js';
 import { functioning } from './built.js';
 import { exchangePlan } from './scene-exchange.js';
-import { forumFront, gardensOf } from './town-fabric.js';
+import { forumFront, forumApron, gardensOf } from './town-fabric.js';
+import { defencesOf } from './fortifications.js';
 import { stances, townMask, wallPieces } from './town-circuit.js';
 import { foodSummary } from './food-summary.js';
 import { lastGames, lastPlay } from './games.js';
@@ -103,13 +104,14 @@ function placesOf(w, defs) {
   for (const t of tiles) if (stands(t)) { const v = visualFor(t.building.type, defs); if (!by.has(v)) by.set(v, []); by.get(v).push(t); }
   const heart = by.get('forum')?.[0] ?? [...by.values()].flat()[0] ?? tiles[(H >> 1) * W + (W >> 1)], far = t => Math.hypot(t.x - heart.x, t.y - heart.y), nearest = list => list.reduce((a, b) => !a || far(b) < far(a) ? b : a, null);
   const role = Object.fromEntries(Object.entries(ROLES).map(([k, kinds]) => [k, nearest(by.get(kinds.find(v => by.has(v))) ?? []) ?? null]));
-  const gates = wallPieces(map, { place }).filter(p => p.kind === 'gate').map(p => tiles[Math.min(H - 1, Math.max(0, Math.floor(p.y))) * W + Math.min(W - 1, Math.max(0, Math.floor(p.x)))]);
+  const gates = wallPieces(map, defencesOf(w)).filter(p => p.kind === 'gate').map(p => tiles[Math.min(H - 1, Math.max(0, Math.floor(p.y))) * W + Math.min(W - 1, Math.max(0, Math.floor(p.x)))]);
   // An open town has no gate: its people are met where the road leaves the last houses.
   const verge = tiles.filter(t => t.road && !mask[t.id] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => mask[(t.y + y) * W + t.x + x])), wet = t => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at(t.x + x, t.y + y)?.terrain === 'water');
   const banks = tiles.filter(t => t.terrain !== 'water' && !t.building && !t.road && wet(t)), sea = banks.filter(t => t.ground === 'shore' || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at(t.x + x, t.y + y)?.ground === 'sea'));
   // The lots of the square with market counters on them are taken, and so are those of the traders (scene-architecture.js, scene-exchange.js).
   const forum = by.get('forum')?.[0], traders = exchangePlan(w, forum), gardens = gardensOf(w, defs);
-  const square = kind => t => !!forum && t.id % 3 === kind && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) <= 1, counters = square(1), benched = t => square(0)(t) || square(2)(t);
+  const apron = forumApron(map, forum);
+  const square = kind => t => !!forum && !apron(t) && t.id % 3 === kind && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) <= 1, counters = square(1), benched = t => square(0)(t) || square(2)(t);
   const open = t => !!t && !t.building && !t.road && t.terrain === 'grass' && t.ground !== 'marsh' && !counters(t) && !traders.has(t.id);
   // What goes on at a house goes on before its door, so there has to be room there.
   const door = doorsOf(w, defs), homes = (by.get('housing') ?? []).filter(t => { const { x, z, turn } = door(t), yard = at(Math.floor(x + Math.sin(turn)), Math.floor(z + Math.cos(turn))); return yard && !yard.building && yard.terrain !== 'water'; });

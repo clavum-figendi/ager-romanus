@@ -8,9 +8,14 @@ import { townKey } from '../src/sound-routing.js';
 
 test('the seven latest places have a picture of their own for each of their eight openings, and five of them a plate', () => {
   const seen = new Set();
-  // Nobody has painted these two yet: each opens with one of the painted scenes of the road, which no other opening shows.
-  for (const [id, scene] of [['equestris-45', 'embassy-ford'], ['muranum-132', 'embassy-baggage']]) {
-    const { place } = TOWNS[id], picture = campaignPainting(id, place); assert.equal(picture, CITY_MEDIA['scene-' + scene]); assert.equal(PLATES[place], undefined); assert.equal(townKey(place), 'ar-town-' + place); seen.add(picture);
+  for (const id of ['equestris-45', 'muranum-132']) {
+    const { place } = TOWNS[id], picture = campaignPainting(id, place);
+    assert.ok(picture?.startsWith('data:image/webp;base64,'));
+    assert.equal(picture, CITY_MEDIA['scene-' + id]);
+    assert.equal(campaignPainting(null, place), picture);
+    assert.equal(PLATES[place], undefined);
+    assert.equal(townKey(place), 'ar-town-' + place);
+    seen.add(picture);
   }
   for (const id of ['luna-177', 'copia-193', 'turris-41', 'aleria-81', 'buthrotum-43']) {
     const { place, start, eras = [] } = TOWNS[id];

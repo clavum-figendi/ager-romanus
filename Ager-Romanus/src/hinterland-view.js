@@ -1,3 +1,4 @@
+import { defencesOf } from './fortifications.js';
 import { translate } from './localization.js';
 import {CountryRelief} from './country-relief.js';
 import {miniature,drawMiniature} from './map-studio.js';
@@ -170,8 +171,8 @@ export class HinterlandView{
    c.fillStyle=house?'#d07a5a':civic?'#fff8e4':'#bcae8c';c.fillRect(x+k*.1,y+h*.1,k*.8,h*.32);
    c.strokeStyle=house?'#7d3a28':'#6f6044';c.lineWidth=1;c.strokeRect(x+k*.1,y+h*.1,k*.8,h*.8);
   }
-  for(const {points,closed} of townWalls(map,this.world.geography?.placeId)){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y)));if(closed)c.closePath();c.lineJoin='round';c.strokeStyle='#76654a';c.lineWidth=Math.max(4,k*.5);c.stroke();c.strokeStyle='#d3c196';c.lineWidth=Math.max(1.5,k*.2);c.stroke();}
-  for(const p of wallPieces(map,{place:this.world.geography?.placeId}))if(p.kind==='tower'&&p.x>=x0-2&&p.x<=x1+3&&p.y>=y0-2&&p.y<=y1+3){const r=Math.max(3,k*.42);c.fillStyle='#7d6c4c';c.fillRect(X(p.x)-r,Y(p.y)-r*1.3,r*2,r*2.2);c.fillStyle='#dccb9f';c.fillRect(X(p.x)-r,Y(p.y)-r*1.3,r*2,r*.7);}
+  for(const {points,closed} of (defencesOf(this.world).visible?townWalls(map,this.world.geography?.placeId):[])){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y)));if(closed)c.closePath();c.lineJoin='round';c.strokeStyle='#76654a';c.lineWidth=Math.max(4,k*.5);c.stroke();c.strokeStyle='#d3c196';c.lineWidth=Math.max(1.5,k*.2);c.stroke();}
+  for(const p of wallPieces(map,defencesOf(this.world)))if(p.kind==='tower'&&p.x>=x0-2&&p.x<=x1+3&&p.y>=y0-2&&p.y<=y1+3){const r=Math.max(3,k*.42);c.fillStyle='#7d6c4c';c.fillRect(X(p.x)-r,Y(p.y)-r*1.3,r*2,r*2.2);c.fillStyle='#dccb9f';c.fillRect(X(p.x)-r,Y(p.y)-r*1.3,r*2,r*.7);}
   const ty=Y(y0)-16;c.font=`bold ${Math.min(22,28/this.scale)}px Ager Serif, Palatino, Georgia`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='#f3e8c8';lettering(c,'strokeText',town.name,town.x,ty);c.fillStyle='#2f2416';lettering(c,'fillText',town.name,town.x,ty);
   return true;
  }

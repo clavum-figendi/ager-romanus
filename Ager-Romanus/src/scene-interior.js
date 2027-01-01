@@ -20,7 +20,8 @@ import { createFigures } from './interior-figures.js';
 import { wearSurface, squared } from './forge.js';
 import { WALLS, Y, age, grain, mottle, rng, sheet } from './painted-walls.js';
 import { waysOf } from './building-ways.js';
-import { JARS, CLOTHS, mannersOf } from './local-life.js';
+import { vessel } from './market-ware.js';
+import { CLOTHS, mannersOf } from './local-life.js';
 
 /** Eye height in metres, and the paces of a walk and a hurry indoors. */
 const EYE = 1.56, WALK = 1.5, RUN = 2.7, TURN = 1.8;
@@ -142,8 +143,8 @@ function createKit(era, seed, host = null) {
     tints.red = CLOTHS[manners.culture].flat()[Math.floor(r() * CLOTHS[manners.culture].flat().length)]; if (tints.red === '#ffffff') tints.red = '#a04a39';
     for (const [name, surface] of Object.entries(STUFF)) { M[name].color.set(tints[name] ?? '#ffffff'); forged(M[name], surface, { relief: surface === 'wood' ? .55 : 1 }); }
   }
-  const smooth = forge ? 1.8 : 1, bushy = forge ? host.geometries?.bush : null, local = manners.jars;
-  const geo = g => keep(g);
+  const smooth = forge ? 1.8 : 1, bushy = forge ? host.geometries?.bush : null, local = manners.jars.filter(make => make !== 'storage' && make !== 'water');
+  const geo = g => keep(g), vessels = new Map();
   const mesh = (g, m, x = 0, y = 0, z = 0, shadow = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; return o; };
   const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const g = geo(new THREE.BoxGeometry(w, h, d)); if (forge) squared(g, w, h, d); return mesh(g, m, x, y + h / 2, z); };
   const cyl = (rt, rb, h, m, x = 0, y = 0, z = 0, seg = 14) => mesh(geo(new THREE.CylinderGeometry(rt, rb, h, Math.round(seg * smooth))), m, x, y + h / 2, z);
@@ -152,8 +153,6 @@ function createKit(era, seed, host = null) {
   const group = (...kids) => { const g = new THREE.Group(); for (const k of kids) if (k) g.add(k); return g; };
   // Jars, by their profiles. The Greco-Italic amphora is squat and top-shaped; the Dressel 1 that follows it about 140 BCE is tall and heavy.
   const PROFILE = {
-    grecoitalic: [[0, 0], [.035, .02], [.05, .12], [.14, .34], [.165, .5], [.15, .62], [.07, .72], [.055, .86], [.075, .9], [.075, .93], [.05, .93]],
-    dressel: [[0, 0], [.035, .03], [.05, .16], [.125, .36], [.14, .66], [.12, .8], [.062, .9], [.055, 1.08], [.078, 1.12], [.078, 1.17], [.052, 1.17]],
     dolium: [[0, 0], [.22, .02], [.42, .28], [.5, .58], [.44, .86], [.3, .98], [.3, 1.04], [.36, 1.06], [.36, 1.1], [.26, 1.1]],
     urna: [[0, 0], [.1, .01], [.2, .14], [.22, .3], [.14, .42], [.1, .5], [.14, .54], [.1, .54]],
     bowl: [[0, 0], [.035, .005], [.04, .02], [.085, .05], [.09, .06], [.08, .055]],
@@ -169,7 +168,7 @@ function createKit(era, seed, host = null) {
   const jar = (name, m) => lathe(PROFILE[name], m);
   const handles = (o, y0, y1, rad, m) => { for (const s of [-1, 1]) { const h = mesh(geo(new THREE.TorusGeometry((y1 - y0) / 2, .012, 5, 10, Math.PI)), m, s * rad, (y0 + y1) / 2, 0); h.rotation.z = -s * Math.PI / 2; o.add(h); } return o; };
   const flame = (x, y, z, size = .05) => { const f = mesh(geo(new THREE.ConeGeometry(size * .5, size * 2, 6)), M.flame, x, y + size, z, false); f.userData.flame = true; return f; };
-  return { r, M, local, forged: !!forge, mesh, box, cyl, lathe, ball, group, jar, handles, flame, geo, keep, dispose() { for (const x of owned) x.dispose?.(); } };
+  return { r, M, local, vessels, forged: !!forge, mesh, box, cyl, lathe, ball, group, jar, handles, flame, geo, keep, dispose() { for (const x of owned) x.dispose?.(); } };
 }
 
 /** Somebody under a blanket: the head on the bolster and the length of him. */
@@ -245,9 +244,14 @@ function furnish(kit, p, era) {
     case 'figtree': { const g = group(cyl(.07, .11, 1.5, M.bark, 0, 0, 0, 7)); for (let i = 0; i < 5; i++) { const a = i * 1.26 + .4, b = cyl(.03, .05, 1.1, M.bark, 0, 0, 0, 5); b.position.set(Math.cos(a) * .3, 1.75, Math.sin(a) * .3); b.rotation.z = -Math.cos(a) * .7; b.rotation.x = Math.sin(a) * .7; g.add(b); g.add(ball(.62 + r() * .2, i % 2 ? M.leaf : M.darkLeaf, Math.cos(a) * .75, 2.25 + r() * .5, Math.sin(a) * .75, .72)); } g.add(ball(.8, M.leaf, 0, 2.8, 0, .7)); return g; }
     case 'beds': { const g = group(), w = p.w ?? 3, d = p.d ?? 2, rows = Math.max(2, Math.round(d / .75)); for (let j = 0; j < rows; j++) { const z = -d / 2 + (j + .5) * d / rows; const bed = box(w, .12, d / rows * .62, M.soil, 0, 0, z); bed.castShadow = false; g.add(bed); const n = Math.round(w / .42); for (let i = 0; i < n; i++) { const x = -w / 2 + (i + .5) * w / n, kind = j % 3; if (kind === 0) g.add(ball(.15, M.leaf, x, .2, z, .8)); else if (kind === 1) { for (let k = 0; k < 3; k++) { const leaf = cyl(.004, .014, .34, M.darkLeaf, x + (k - 1) * .04, .1, z, 4); leaf.rotation.z = (k - 1) * .25; g.add(leaf); } } else g.add(ball(.1, M.darkLeaf, x, .17, z, 1.25)); } } return g; }
     case 'dolium': { const g = group(jar('dolium', M.coarse)); if (p.small) g.scale.setScalar(.72); if (p.fallen) { g.rotation.z = 1.45; g.position.y = .34; return group(g); } g.add(cyl(.3, .3, .03, M.timber, 0, 1.1, 0, 14)); return g; }
-    case 'amphora': if (M.wall && kit.forged) { const make = kit.local[Math.floor(r() * kit.local.length)], squat = make === 'storage' || make === 'water', k = squat ? .72 : 1.02, g = kit.lathe(JARS[make].map(([a, b]) => [a * k, b * k]), M.terracotta, 22); if (!squat) handles(g, .74 * k, .97 * k, .075 * k, M.terracotta); if (p.lean) g.rotation.x = -.2; return group(g); }
-    // falls through to the plain jar
-    { const tall = era.amphora === 'dressel', g = handles(jar(tall ? 'dressel' : 'grecoitalic', M.terracotta), tall ? .88 : .7, tall ? 1.12 : .9, .07, M.terracotta); if (p.lean) { g.rotation.x = -.2; g.position.y = .01; } return group(g); }
+    case 'amphora': {
+      const make = kit.local[Math.floor(r() * kit.local.length)] ?? era.amphora;
+      if (!kit.vessels.has(make)) kit.vessels.set(make, geo(vessel(make, kit.forged)));
+      const g = mesh(kit.vessels.get(make), M.terracotta);
+      g.scale.setScalar(make === 'dressel' ? 1.17 : make === 'grecoitalic' ? .93 : 1.02);
+      if (p.lean) { g.rotation.x = -.2; g.position.y = .01; }
+      return group(g);
+    }
     case 'waterjar': return group(handles(jar('urna', M.coarse), .3, .5, .15, M.coarse), jar('cup', M.coarse).translateX(.3));
     case 'quern': { const g = group(cyl(.24, .26, .12, M.lava, 0, .1, 0), cyl(.23, .23, .12, M.lava, 0, .23, 0), box(.5, .1, .5, M.timber, 0, 0, 0)); const h = cyl(.014, .014, .22, M.timber, .19, .35, 0, 5); g.add(h, ball(.06, M.grainHeap, 0, .345, 0, .5)); return g; }
     case 'saddlequern': { const g = group(kit.lathe([[0, 0], [.16, 0], [.2, .1], [.22, .34], [.17, .34], [.12, .12], [0, .1]], M.tufa, 12)); const pestle = cyl(.03, .045, .7, M.paleTimber, .06, .1, 0, 7); pestle.rotation.z = -.22; g.add(pestle); const slab = box(.5, .09, .3, M.lava, .55, 0, .1); slab.rotation.z = .08; g.add(slab); const rub = cyl(.06, .06, .3, M.lava, .5, .11, .1, 8); rub.rotation.x = Math.PI / 2; rub.position.y = .16; g.add(rub); return g; }

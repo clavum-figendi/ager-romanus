@@ -71,7 +71,7 @@ void main(){
   c=vec3(.714,.635,.478)*(.80+.24*mid+.2*(clod-.5)+.14*(fine-.5)+.08*(grain-.5));c=mixed(c,mix(vec3(.80,.75,.64),vec3(.57,.52,.44),fract(v.y*13.)),stone*.85);c=mixed(c,vec3(.55,.455,.32),smoothstep(.52,.75,broad)*.4);
  }else if(layer<6.5){ // Glarea: rammed gravel, round stones of many sizes in grit
   h=.22+.2*(fine-.5);c=vec3(.66,.585,.45)*(.78+.24*mid+.26*(grain-.5));
-  for(float i=0.;i<3.;i++){vec3 v=V(p+i*.37,13.*pow(1.9,i),.9);float keep=step(.35-.05*i,v.y),dome=1.-v.z*v.z*1.9,m=keep*smoothstep(.05,.13,v.x)*step(0.,dome);
+  for(float i=0.;i<3.;i++){vec3 v=V(p+i*.37,floor(13.*pow(1.9,i)+.5),.9);float keep=step(.35-.05*i,v.y),dome=1.-v.z*v.z*1.9,m=keep*smoothstep(.05,.13,v.x)*step(0.,dome);
    float tone=fract(v.y*29.);vec3 s=mix(vec3(.80,.755,.66),mix(vec3(.55,.51,.45),vec3(.70,.57,.43),step(.5,fract(v.y*7.))),tone)*(.84+.24*(fine-.5)+.1*dome);
    float top=.3+(.5-.13*i)*max(dome,0.);m*=step(h,top);c=mixed(c,s,m);h=mix(h,top,m);}
  }else if(layer<7.5){ // Turf: blades in crossing layers over thatch, clover and bare soil
@@ -85,7 +85,7 @@ void main(){
   h=(.24+.52*pow(dome,.6)+.12*(v.y-.5)+.07*(fine-.5)-.10*smoothstep(.7,.85,F(p+v.y,50.,3.)))*joint;c=mix(vec3(.43,.42,.405),vec3(.545,.525,.49),v.y)*(.82+.18*mid+.16*(fine-.5)+.12*dome);c=mixed(vec3(.40,.35,.27)*(.7+.5*grain),c,joint);
  }else if(layer<9.5){ // A plain weave of uneven thread
   vec2 q=p*96.;vec2 i=floor(q),f=fract(q)-.5;float over=mod(i.x+i.y,2.);float t=over>.5?f.x:f.y,l=over>.5?f.y:f.x,own=H(vec2(over>.5?i.x:i.y,over));
-  float thread=sqrt(max(0.,1.-pow(t/(.42+.1*own),2.)))*(1.-.5*l*l*4.*.5);h=.2+.7*thread;c=vec3(.875,.82,.69)*(.72+.27*thread+.12*(own-.5)+.1*(broad-.5));
+  float warp=t/(.42+.1*own);float thread=sqrt(max(0.,1.-warp*warp))*(1.-.5*l*l*4.*.5);h=.2+.7*thread;c=vec3(.875,.82,.69)*(.72+.27*thread+.12*(own-.5)+.1*(broad-.5));
  }else if(layer<10.5){ // White limestone and marble, faintly veined
   float warp=F(p+.1,5.),vein=abs(F(p+.35*vec2(warp,mid),6.)-.5);h=.6+.07*(fine-.5)-.10*smoothstep(.70,.86,F(p+.6,44.,3.));c=vec3(.93,.905,.845)*(.93+.08*mid+.05*(fine-.5));c=mixed(c,vec3(.72,.70,.66),(1.-smoothstep(.0,.045,vein))*.5);c=mixed(c,vec3(.82,.76,.64),smoothstep(.55,.8,broad)*.35);
  }else if(layer<11.5){ // Fieldstones in mortar
@@ -103,7 +103,7 @@ void main(){
   float solid=smoothstep(.66,.86,rib)*smoothstep(.0,.05,cut),pock=smoothstep(.6,.8,F(p+.4,40.,3.));vec3 lime=vec3(.80,.77,.69)*(.74+.26*mid+.3*(fine-.5));lime=mixed(lime,vec3(.55,.55,.50),smoothstep(.48,.72,F(p+.8,9.))*.6);
   h=.2+.16*(fine-.5)+.1*(mid-.5);c=vec3(.60,.53,.39)*(.72+.34*mid+.22*(grain-.5));
   float top=.36+.5*solid+.18*(mid-.5)+.12*(fine-.5)-.16*pock,m=smoothstep(.12,.45,solid);c=mixed(c,lime*(1.-.24*pock),m);h=mix(h,top,m);
-  for(float i=0.;i<4.;i++){vec3 v=V(p+i*.29+.012*vec2(mid,fine),11.*pow(1.7,i),.95);float keep=step(.62-.08*i,v.y),slab=smoothstep(.03,.16,v.x),t=.3+(.34-.06*i)*slab*(.7+.5*fract(v.y*41.))+.06*(fine-.5),k=keep*smoothstep(.02,.07,v.x)*step(h,t);
+  for(float i=0.;i<4.;i++){vec3 v=V(p+i*.29+.012*vec2(mid,fine),floor(11.*pow(1.7,i)+.5),.95);float keep=step(.62-.08*i,v.y),slab=smoothstep(.03,.16,v.x),t=.3+(.34-.06*i)*slab*(.7+.5*fract(v.y*41.))+.06*(fine-.5),k=keep*smoothstep(.02,.07,v.x)*step(h,t);
    c=mixed(c,mix(lime,vec3(.66,.60,.50),fract(v.y*17.))*(.80+.3*fract(v.y*29.)),k);h=mix(h,t,k);}
  }else if(layer<17.5){ // Sun-dried brick in mud mortar, its edges washed soft by the rain
   vec4 b=courses(p+.004*vec2(mid,fine),26.,7.,.22);float edge=smoothstep(.0012,.011+.005*mid,b.x),straw=smoothstep(.78,.9,N(vec2(p.x*90.,p.y*260.),90.)),hole=smoothstep(.76,.9,F(p+b.y,40.,3.));
@@ -316,7 +316,7 @@ void lay(inout Sod under,Sod over,float amount){float k=smoothstep(.36,.64,amoun
   color: `{
  vec2 p=terrainWorld.xz,dx=dFdx(p),dy=dFdy(p);float trod=max(smoothstep(.12,.72,tMix.y),1.-smoothstep(.02,.06,terrainWorld.y));
  Sod g=sod(tMix.w>.5?1:0,p,dx,dy);
- if(trod>.02)lay(g,sod(2,p,dx,dy),trod);if(tMix.z>.02)lay(g,sod(3,p,dx,dy),tMix.z*.86);if(tMix.x>.02)lay(g,sod(paved>.5?5:4,p,dx,dy),tMix.x);
+ if(trod>.02)lay(g,sod(2,p,dx,dy),trod);if(tMix.z>.02)lay(g,sod(3,p,dx,dy),tMix.z*.86);if(tMix.x>.02)lay(g,sod(tPaving>.5?5:4,p,dx,dy),tMix.x);
  float dry=smoothstep(.0,.03,terrainWorld.y);diffuseColor.rgb*=mix(vec3(1.),g.tone,mix(.4,.92,dry));tSlope=g.slope;
 }`,
   normal: 'normal=normalize(normal-(viewMatrix*vec4(tSlope.x,0.,tSlope.y,0.)).xyz);'

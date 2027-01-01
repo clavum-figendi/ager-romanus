@@ -58,7 +58,7 @@ const SURVEYED = new Map(Object.entries({
 /** `[road, year BCE, stations]` where no survey is at hand; a second year where a road was carried on later than it was begun. */
 const STATIONS = [
   ['appia', 312, '13.427 41.359, 13.5 41.31, 13.61 41.26, 13.746 41.252, 13.77 41.24, 13.85 41.15, 14.21 41.11, 14.26 41.085'],
-  ['appia', 244, '14.26 41.085, 14.39 41.03, 14.64 41.06, 14.78 41.13, 15.01 41.05, 15.82 40.96, 16.42 40.82, 17.324 40.5, 17.3 40.468, 17.24 40.47, 17.392 40.478, 17.44 40.5, 17.64 40.5, 17.78 40.54, 17.943 40.639'],
+  ['appia', 244, '14.26 41.085, 14.39 41.03, 14.64 41.06, 14.78 41.13, 15.01 41.05, 15.82 40.96, 16.42 40.82, 17.328 40.5, 17.3 40.468, 17.24 40.47, 17.392 40.478, 17.44 40.5, 17.64 40.5, 17.78 40.54, 17.943 40.639'],
   ['minucia', 221, '17.943 40.639, 17.82 40.7, 17.7 40.76, 17.526 40.814, 17.438 40.838, 17.39 40.89, 17.2 40.97, 16.87 41.06'],
   ['latina', OLD, '13.351 41.646, 13.45 41.59, 13.5389 41.5367, 13.7 41.49, 13.83 41.49, 14.02 41.36, 14.07 41.25, 14.13 41.2, 14.21 41.11'],
   ['valeria', 307, '13.387 42.082, 13.4112 42.0799, 13.54 42.075, 13.63 42.06, 13.7 42.07, 13.84 42.12'],
@@ -66,7 +66,12 @@ const STATIONS = [
   ['aurelia', 241, '11.14 42.64, 11.05 42.72, 10.87 42.87, 10.646 42.974, 10.6 42.97, 10.536 43.068, 10.568 43.156, 10.488 43.34, 10.458 43.358'],
   ['aurelia', 144, '10.458 43.358, 10.43 43.5, 10.4 43.72'],
   ['scauri', 109, '10.4 43.72, 10.25 43.87, 10.14 44.03, 10.017 44.064, 9.85 44.15, 9.4 44.27, 9.304 44.342, 8.93 44.41, 8.73 44.442, 8.434 44.29, 8.43 44.27'],
-  ['aemilia', 187, '11.34 44.49, 10.93 44.65, 10.63 44.7, 10.33 44.8, 10.06 44.87, 9.93 44.93, 9.6977 45.0526'],
+  // The survey ends at Narnia. Follow Strabo 5.2.10 through Carsulae, Mevania and Nuceria,
+  // then the Metaurus valley to Fanum. These are schematic bends, not a survey of the pass.
+  ['flaminia', 220, '12.51605 42.51749, 12.536 42.58, 12.557 42.638, 12.516 42.72, 12.55 42.812, 12.608 42.87, 12.61 42.936, 12.69 42.97, 12.735 42.994, 12.77 43.03, 12.787 43.113, 12.784 43.225, 12.743 43.306, 12.716 43.351, 12.695 43.43, 12.646 43.461, 12.642 43.51, 12.65 43.548, 12.636 43.61, 12.71 43.633, 12.74 43.65, 12.78 43.69, 12.844 43.70, 12.95 43.76, 13.013 43.841, 12.956 43.876, 12.909 43.904, 12.856 43.934, 12.782 43.956, 12.722 43.962, 12.65 44.0, 12.568 44.06'],
+  // Lepidus joined the Flaminia at Ariminum (Livy 39.2.10). For the intervening towns
+  // compare Strabo 5.1.11, whose account of the two road builders is confused.
+  ['aemilia', 187, '12.568 44.06, 12.4 44.088, 12.244 44.139, 12.041 44.223, 11.883 44.286, 11.714 44.355, 11.513 44.433, 11.34 44.49, 10.925 44.645, 10.63 44.7, 10.33 44.8, 10.06 44.87, 9.93 44.93, 9.6977 45.0526'],
   ['postumia', 148, '8.93 44.41, 8.87 44.7, 8.87 44.9, 9.01 44.99, 9.13 45.01, 9.6977 45.0526, 10.02 45.135, 10.44 45.13, 11 45.44, 11.55 45.55, 12.49 45.78, 12.7 45.82, 12.98 45.95, 13.2 45.85, 13.3709 45.7696'],
   ['annia', 131, '11.88 45.41, 12.4 45.55, 12.6 45.65, 12.84 45.755, 13.02 45.8, 13.21 45.83, 13.34 45.8, 13.3709 45.7696'],
   ['popilia', 132, '14.26 41.085, 14.53 40.93, 14.64 40.74, 14.77 40.68, 15.05 40.62, 15.25 40.58, 15.42 40.56, 15.5 40.51, 15.66 40.34, 15.78 40.2, 15.86 40.08, 16.04 39.95, 16.065 39.875, 16.137 39.843, 16.22 39.76, 16.27 39.62, 16.25 39.29, 16.21 39.18, 16.27 39.05, 16.27 38.84, 16.13 38.67, 16.04 38.47, 15.75 38.24, 15.68 38.11'],
@@ -80,7 +85,26 @@ const STATIONS = [
   ['diolkos', OLD, '22.96 37.952, 22.985 37.945, 23.007 37.93'],
   ['agrippa', 39, '4.8195 45.7589, 4.87 45.52, 4.81 45.2, 4.8 44.93'], ['agrippa', 39, '4.8195 45.7589, 4.72 45.94, 4.74 46.15, 4.83 46.31, 4.85 46.78'], ['agrippa', 39, '4.8195 45.7589, 4.23 45.74, 4 45.8, 3.1 45.8']
 ].map(([id, since, line]) => ({ id, since, surveyed: false, line: line.split(', ').map(p => p.split(' ').map(Number)) }));
-const LINES = [...REGIONAL_ROAD_CANDIDATES.flatMap(r => { const id = SURVEYED.get(r.name) ?? SURVEYED.get(String(r.id)); return id ? r.lines.map(line => ({ id, since: ROADS[id][1], surveyed: true, line })) : []; }), ...STATIONS];
+function surveyLines(r) {
+  const id = SURVEYED.get(r.name) ?? SURVEYED.get(String(r.id));
+  if (!id) return [];
+  const survey = { id, since: ROADS[id][1], surveyed: true };
+  return r.lines.flatMap(line => {
+    // The atlas smooths away a cape near Castrum Novum. Keep the survey on either side,
+    // and mark only the short inland join as schematic. Never edit the source geometry.
+    if (id === 'aurelia') {
+      const east = line.findIndex(([x, y]) => x === 11.86824 && y === 42.0368);
+      const west = line.findIndex(([x, y]) => x === 11.83332 && y === 42.03541);
+      if (east >= 0 && west > east) return [
+        { ...survey, line: line.slice(0, east + 1) },
+        { ...survey, surveyed: false, line: [line[east], [11.845, 42.036], line[west]] },
+        { ...survey, line: line.slice(west) }
+      ];
+    }
+    return [{ ...survey, line }];
+  });
+}
+const LINES = [...REGIONAL_ROAD_CANDIDATES.flatMap(surveyLines), ...STATIONS];
 
 const years = new Map();
 /** The named roads there are in a year BCE: `{ id, name, surveyed, lines }`, each line a list of `[lon, lat]`. A road that is partly surveyed comes twice. */

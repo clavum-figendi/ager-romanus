@@ -53,6 +53,8 @@ test('every scene can be put up, with people on dry land, and fewer of them on a
   const titles = { crier: 'New consuls at Rome', camp: null, circus: null, play: null, assembly: null, poll: null, meeting: null }, named = new Set(Object.keys(titles)), pieces = new Set();
   const art = { house: true, materials: { edifice: skin }, thing: name => { pieces.add(name); return shape; } };
   const latin = campaign(), greek = campaign('sicily-agyrium'); bare(latin[0]);
+  // Pay even for the rites omitted by a town on its customary budget.
+  latin[0].settlement.realm.sacra = 'lavish';
   // The day of the year on which a feast is kept, in a town of its people.
   const dayOf = (town, scene) => { for (let d = 0; d < 380; d++) if (feastOn(town, d)?.scene === scene) return d; return -1; };
   for (const [i, scene] of Object.keys(SCENES).filter(s => !GATE.has(s)).entries()) {

@@ -1,3 +1,4 @@
+import { defencesOf } from '../fortifications.js';
 // The open-air stage of the great scenes: a sky with a sun in it, the light it throws, the country round about, and the
 // means to put up buildings and plant trees in it after the manner of the place. Nothing here knows the rules of a race or a speech.
 import * as THREE from 'three';
@@ -70,6 +71,12 @@ function finisher(renderer, camera, toSun, light) {
     close() { target.depthTexture.dispose(); target.dispose(); material.dispose(); plate.geometry.dispose(); }
   };
 }
+/** Reassigning either canvas dimension clears even an unchanged picture. Change both and the pixel ratio in a single resize. */
+export function sizeStageBuffer(renderer, w, h, ratio) {
+  const size = renderer.getSize(new THREE.Vector2());
+  if (size.x !== w || size.y !== h || renderer.getPixelRatio() !== ratio) renderer.setDrawingBufferSize(w, h, ratio);
+}
+
 /** A renderer, a scene under the sky, and the sun. `quality` 0 (phone) to 2; `place` is what `landscapeOf` tells of the town. */
 export function openStage(canvas, light, quality, place = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality > 0, powerPreference: 'high-performance' });
@@ -105,7 +112,7 @@ export function openStage(canvas, light, quality, place = {}) {
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 190 });
   scene.add(sun, sun.target);
   const camera = new THREE.PerspectiveCamera(50, 1, .12, 1200);
-  const forge = forgeSurfaces(renderer, [256, 512, 1024][quality]), ways = waysOf(place.geography), look = lookFor(place.geography), leaves = [leafMaterial(), leafMaterial(true)];
+  const forge = forgeSurfaces(renderer, [256, 512, 1024][quality]), ways = waysOf(place.geography, place), look = lookFor(place.geography), leaves = [leafMaterial(), leafMaterial(true)];
   const fabric = houseSurface({ value: forge.texture }, placeColours(place.geography, look)); fabric.side = THREE.DoubleSide;
   let finish = quality ? finisher(renderer, camera, toSun, light) : null;
   // A phone that took the chip away and gave it back has lost what was painted on it.
@@ -146,8 +153,7 @@ export function openStage(canvas, light, quality, place = {}) {
     lift(share) { stage.raised = share; stage.size(); },
     size() {
       const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, ratio = Math.min(devicePixelRatio || 1, [1.25, 1.5, 2][quality]) * stage.sharp;
-      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-      renderer.setSize(w, h, false); camera.aspect = w / h;
+      sizeStageBuffer(renderer, w, h, ratio); camera.aspect = w / h;
       // A tall phone sees as much of the course to either side as a small window does.
       camera.fov = camera.aspect > 1 ? 50 : Math.min(74, 2 * Math.atan(Math.tan(25 * Math.PI / 180) * Math.min(1.7, 1 / camera.aspect)) * 180 / Math.PI);
       if (stage.raised) camera.setViewOffset(w, h, 0, h * stage.raised, w, h); else camera.clearViewOffset();
@@ -229,11 +235,19 @@ export function country(stage, { relief = .4, sea = false, plain = false }, ligh
   for (let i = 0; i < 16; i++) { const a = i / 16 * TURN * 2 + draw(i, 55) * .3, r = .03 + .16 * draw(i, 56), { y } = rise(a, r); if (y > 0) farms.push([at(Math.cos(a) * (inner + r * span), y - .5, Math.sin(a) * (inner + r * span), draw(i, 57) * 6.28), life(i + 400, 2)]); }
   if (farms.length) { const made = [dwelling(stage.ways, 71, 1), dwelling(stage.ways, 83, 2)]; made.forEach((m, k) => { const mine = farms.filter((_, i) => i % 2 === k); if (mine.length) stage.raise(houseOf(m.kind, m.style, m.seed), mine, { far: true, shadow: false }); }); }
 }
-/** The town wall seen from outside, facing +z and `length` metres long, with a gate in the middle and a tower every forty metres. */
+/** The same local wall and gateway when a scene is staged outside town. */
 export function townside(stage, x, z, turn, length) {
-  const style = { stuff: stage.ways.foot === 'polygon' ? 'polygon' : 'stone' }, here = at(x, 0, z, turn), side = -Math.PI / 2, runs = [], towers = [];
-  for (const e of [-1, 1]) for (let i = 0; 11.4 + i * 10 < length / 2; i++) { runs.push([here.clone().multiply(at(e * (11.4 + i * 10), 0, 0, side))]); if (i % 4 === 3) towers.push([here.clone().multiply(at(e * (16.4 + i * 10), 0, 1, side))]); }
-  stage.raise(workShape('curtain', style), runs); stage.raise(workShape('bastion', style), towers); stage.raise(workShape('gatehouse', style), [[here.clone().multiply(at(0, 0, 0, side))]]);
+  const fort = defencesOf({geography:{placeId:stage.manner.place},startYearBCE:stage.manner.year});
+  if (!fort.visible) return;
+  const here = at(x, 0, z, turn), side = -Math.PI / 2, runs = [], towers = [];
+  for (const e of [-1, 1]) for (let i = 0; 9.8 + i * 10 < length / 2; i++) {
+    runs.push([here.clone().multiply(at(e * (9.8 + i * 10), 0, 0, side))]);
+    if (fort.towers && i % fort.spacing === Math.floor(fort.spacing/2))
+      towers.push([here.clone().multiply(at(e * (14.8 + i * 10), 0, 1, side))]);
+  }
+  stage.raise(workShape('curtain', fort.style), runs);
+  if(towers.length)stage.raise(workShape('bastion', fort.style), towers);
+  stage.raise(workShape('gatehouse', fort.style), [[here.clone().multiply(at(0, 0, 0, side))]]);
 }
 /** Figures of bronze as one shape: [body, gesture, x, y, size, z, turn]. */
 export function statue(figures, quality) {

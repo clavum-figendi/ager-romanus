@@ -6,7 +6,7 @@
 
 import { EVIDENCE_PROFILE, evidenceProfileOf, cropCalendarOf, cropName, MEDITERRANEAN_CALENDAR, inCalendarWindow, CALENDAR_SOURCES } from './crop-calendars.js';
 import { harvestDayOf } from './living.js';
-import { cityYear, civil, gregorianDate, romanDay, LATIN_MONTHS } from './civil-calendar.js';
+import { cityYear, civil, gregorianDate, romanDay, latinMonth } from './civil-calendar.js';
 
 export const MONTHS = [
   { icon: 'spring', work: 'Prune and tie the vines; sow spring barley and millet; plough the fallow.', feast: 'Matronalia (1st), the Salii dance for Mars', tags: ['vines', 'sowing'] },
@@ -26,7 +26,7 @@ export const MONTHS = [
 /** The date for the almanac: `month` is the month of the farmer's year by the sun (it picks the season's work); `auc` is the year of the city, `gregorian` the modern date; everything else is the civil date. */
 export function almanacDate(dayIndex, startYearBCE = 240) {
   const c = civil(dayIndex, startYearBCE), gregorian = gregorianDate(dayIndex, startYearBCE);
-  return { month: Math.floor((dayIndex % 360) / 30), day: c.day, civil: c, latin: LATIN_MONTHS[c.month], roman: romanDay(c), gregorian, yearLabel: gregorian.text.slice(gregorian.short.length + 1), auc: cityYear(c) };
+  return { month: Math.floor((dayIndex % 360) / 30), day: c.day, civil: c, latin: latinMonth(c), roman: romanDay(c), gregorian, yearLabel: gregorian.text.slice(gregorian.short.length + 1), auc: cityYear(c) };
 }
 
 /** Read-only observation API: sources live outside the save and content hash. */

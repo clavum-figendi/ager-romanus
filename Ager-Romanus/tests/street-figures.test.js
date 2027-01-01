@@ -100,3 +100,102 @@ test('a dressed crowd fits the previous draw and triangle budgets and uploads on
     assert.equal(scene.children.length,0);
   }
 });
+
+test('a drawn sword follows the fist from guard to a strike and the grip remains behind the boss',()=>{
+  const rig=bodyRig(), g=streetShape('pirata+',true), {tie,position,dye}=g.attributes;
+  // The palm and the two ends of the grip must move as one, including
+  // when the whole body is turned. The previous blade missed it by 20 cm.
+  for(const clip of ['guard','march','strike']){
+    rig.write(CLIPS[clip](.25),new Float32Array(11*12),0);
+    const palm=new THREE.Vector3(-.532,.961,.015).applyMatrix4(rig.at[6]);
+    const wrist=new THREE.Vector3(.532,.961,.015).applyMatrix4(rig.at[4]);
+    let near=Infinity, far=0, handle=Infinity;
+    const point=new THREE.Vector3();
+    for(let i=0;i<position.count;i++){
+      const bone=tie.getX(i);
+      if(bone===6 && dye.getW(i)===-2){
+        const d=point.fromBufferAttribute(position,i).applyMatrix4(rig.at[6]).distanceTo(palm);
+        near=Math.min(near,d); far=Math.max(far,d);
+      }
+      if(bone===4 && dye.getW(i)===0){
+        const d=point.fromBufferAttribute(position,i).applyMatrix4(rig.at[4]).distanceTo(wrist);
+        handle=Math.min(handle,d);
+      }
+    }
+    assert.ok(near<.10 && far>.60 && far<.64,clip);
+    assert.ok(handle<.065,clip);
+  }
+  g.dispose();
+});
+
+test('the smaller and larger cuts separate hide, metal, checked wool and a plain toga',()=>{
+  for(const fine of [false,true]){
+    const has=(kind,slot)=>{
+      const g=streetShape(kind+'+',fine);
+      const found=g.attributes.dye.array.some((v,i)=>i%4===3&&Math.abs(v-slot)<.0001);
+      g.dispose();return found;
+    };
+    assert.ok(has('hastatus',-2) && has('hastatus',2.48));
+    assert.ok(has('bracatus',2.4));
+    assert.ok(!has('toga',2.32) && has('himation',2.32));
+  }
+});
+
+test('a cap or helmet conceals the scalp without shaving the wearer',async()=>{
+  const { hairKey }=await import('../src/stage/street-shapes.js');
+  assert.equal(hairKey('rusticus','crop'),null);
+  for(const name of ['beard','greybeard']){
+    const bare=streetShape(hairKey('tunica',name),true);
+    const capped=streetShape(hairKey('velesCap',name),true);
+    bare.computeBoundingBox();capped.computeBoundingBox();
+    assert.ok(bare.boundingBox.max.y>1.7 && capped.boundingBox.max.y<1.66);
+    assert.ok(capped.boundingBox.min.y<1.55);
+  }
+});
+
+test('the light infantry can have either head covering',async()=>{
+  const {bodyFor,mannersOf}=await import('../src/local-life.js');
+  const m=mannersOf({startYearBCE:168});
+  const army=new Set(Array.from({length:500},(_,s)=>bodyFor(m,'soldier',s)));
+  assert.ok(army.has('velesCap') && army.has('veles'));
+});
+
+test('the foot of the water jar sits over the ring and its two lifting handles clear the vessel',()=>{
+  for(const fine of [false,true]){
+    const g=streetShape('aquaria+',fine), {position,tie}=g.attributes;
+    let base=0, left=0, right=0;
+    for(let i=0;i<position.count;i++){
+      if(tie.getX(i)!==2)continue;
+      const y=position.getY(i), x=position.getX(i);
+      if(Math.abs(y-1.805)<.0001 && Math.abs(x)>.045)base++;
+      if(y>2 && x<-.14)left++;
+      if(y>2 && x>.14)right++;
+    }
+    assert.ok(base && left && right);
+    g.dispose();
+  }
+});
+
+test('a porter retires the map jar and carries the close one on the shoulder',async()=>{
+  const {stageHappening}=await import('../src/scene-happenings.js');
+  const actors=[];
+  stageHappening({scene:'porters',x:4,z:5,turn:0,seed:2},{
+    actor(kind,x,z,extra){
+      const a={kind,x,z,...extra,parts:[],near:true,matrix:new THREE.Matrix4()};
+      actors.push(a);return a;
+    },
+    person(a,color,v){a.bodies=[{v,color,x:0,y:0,z:0}];},
+    part(a,shape){const part={shape};a.parts.push(part);return part;},
+    tile:()=>({terrain:'grass'}), ground:()=>0, put(){}
+  });
+  const carrying=actors.filter(a=>a.carriesJar);
+  assert.equal(carrying.length,2);
+  for(const a of carrying){
+    assert.deepEqual(a.parts,[{shape:'pot',body:true}]);
+    a.moving=true;
+  }
+  const company=createCompany(new THREE.Group(),false);
+  company.update(carrying,new THREE.Vector3(0,.15,.23),1);
+  assert.equal(company.counts['baiulus+'],2);
+  company.dispose();
+});

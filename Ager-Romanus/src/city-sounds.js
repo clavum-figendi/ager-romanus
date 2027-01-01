@@ -8,8 +8,9 @@ import {SITUATION_CLIPS} from './sound-routing.js';
 import {CALL_CLIPS,fieldCalls} from './street-calls.js';
 const recording=key=>TOWN_RECORDINGS[key]??CITY_MEDIA[key];
 const CITY_SCORE={
- 'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
- 'seikilos-sung':'Epitaph of Seikilos · Marcus Harvey','seikilos-midi':'Epitaph of Seikilos · Chinasaur','delphic-hymn':'First Delphic Hymn','carnyx':'Carnyx',
+ 'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos · 1st–2nd c. CE',
+ 'seikilos-sung':'Epitaph of Seikilos · Marcus Harvey · 1st–2nd c. CE','seikilos-midi':'Epitaph of Seikilos · Chinasaur · 1st–2nd c. CE',
+ 'delphic-hymn':'First Delphic Hymn · c. 128 BCE','lyre-at-dusk':'Lyre at Dusk','carnyx':'Carnyx',
  'alba-longa':'Alba Longa Burns','etruscan-hills':'Travertine Steps','mountain-idyll':'Mountain Idyll',
  atrium:'The Open Court',via:'Stepping Stones',rostra:'The Speaker’s Step',ara:'Incense',caupona:'Dice and Must',ager:'Furrow and Fallow',mare:'The Coasting Ship',
  'five-beat-paean':'Paean in Fives','three-pipes':'Three Pipes','two-horns':'Two Horns',macra:'Mist on the Macra',pelodes:'Pelodes at Dusk'
@@ -22,9 +23,10 @@ export const MUSIC=Object.freeze(Object.keys(SOUNDS));
 const civic=['alarm-recorded','assembly-recorded','rain-recorded'];
 const field=Object.fromEntries(Object.keys(FIELD_RECORDINGS).map(key=>[key,()=>FIELD_RECORDINGS[key]]));
 const imported=Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus!=='music').map(([key,v])=>[key,()=>v.url]));
-const stageClips = ['spectators', 'cheer', 'wheels', 'hoof', 'wreck', 'counter', 'shield'];
-export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));
+const stageClips = ['spectators', 'cheer', 'wheels', 'hoof', 'wreck', 'counter', 'clay', 'shield'];
+export const BEDS=Object.freeze(new Set(['colonnade','waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));
 export const CLIPS=Object.freeze({
+ colonnade:()=>CITY_MEDIA.colonnade,
  'street-cart':()=>STREET_MEDIA.cart,'street-doves':()=>STREET_MEDIA.doves,'street-clay':()=>STREET_MEDIA.ceramic,
  ...field,...imported,...SITUATION_CLIPS,...CALL_CLIPS,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
  ...Object.fromEntries(stageClips.map(key=>['foley-'+key,()=>CITY_MEDIA['foley-'+key]])),
@@ -60,9 +62,9 @@ export function eventCue(event){
  return listed?listed[1]:event.severity==='urgent'||event.severity==='significant'?'news':null;
 }
 /** The clip a building gives the street when the camera is near: by its type or the look it borrows. */
-const DISTRICT=[[/macellum|emporium|warehouse|horrea/,'trade'],[/market|tavern|forum/,'market'],[/shipyard|navalia/,'ship'],[/farm|villa|vineyard|olive|orchard|field|threshing/,'farmyard'],[/well|fountain|cistern|aqueduct|baths/,'fountain'],[/landing|harbou?r|quay|shipyard|port|fishery|saltworks/,'port'],[/smithy|foundry|forge|mine/,'forge'],[/pottery|kiln|brick/,'pottery'],[/mill|bakery|granary/,'millstone'],[/pasture|stabulum|fold/,'flock'],[/forester|carpenter|sawyer|quarry/,'carpenter'],[/ludus|basilica|curia|porticus|theatre|amphitheatre/,'courtyard'],[/housing/,'hearth']];
+const DISTRICT=[[/macellum|emporium|warehouse|horrea/,'trade'],[/market|tavern|forum/,'market'],[/shipyard|navalia/,'ship'],[/farm|villa|vineyard|olive|orchard|field|threshing/,'farmyard'],[/well|fountain|cistern|aqueduct|baths/,'fountain'],[/landing|harbou?r|quay|shipyard|\bport\b|fishery|saltworks/,'port'],[/smithy|foundry|forge|mine/,'forge'],[/pottery|kiln|brick/,'pottery'],[/mill|bakery|granary/,'millstone'],[/pasture|stabulum|fold/,'flock'],[/forester|carpenter|sawyer|quarry/,'carpenter'],[/ludus|basilica|curia|theatre|amphitheatre/,'courtyard'],[/housing/,'hearth']];
 const LOCAL_CLIPS=new Map(Object.entries({
- temple:'sanctuary',capitolium:'sanctuary',clinic:'care-house',firewatch:'street-watch',tower:'street-watch',barracks:'street-watch',
+ porticus:'colonnade',temple:'sanctuary',capitolium:'sanctuary',clinic:'care-house',firewatch:'street-watch',tower:'street-watch',barracks:'street-watch',
  armoury:'forge',claypit:'clay-cutting',winepress:'press-beam',oilpress:'press-beam',weaver:'loom',
  tannery:'soaking-vats',dyeworks:'soaking-vats',garum:'salting-fish',necropolis:'leaves',compitum:'sanctuary',shrine:'sanctuary',comitium:'assembly-recorded'
 }));

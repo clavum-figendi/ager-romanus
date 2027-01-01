@@ -13,7 +13,7 @@ import { STREET_MEDIA } from './street-media.js';
 import { blink } from './stage/face-mesh.js';
 import { Poses, bodyMaterial, troop, without } from './stage/sculpt.js';
 import { HEADS, PAINTED_HAIR, complexion, faceDyes, hairDyes, onStreetSheet } from './stage/heads.js';
-import { COVERED, streetShape } from './stage/street-shapes.js';
+import { hairKey, streetShape } from './stage/street-shapes.js';
 import { bodyRig, CLIPS } from './stage/creatures.js';
 import { mannersOf, dressFor, headFor } from './local-life.js';
 
@@ -66,10 +66,10 @@ const MANNERS = Object.freeze({ speak: 1, plead: 1, press: 1, count: 1, fold: 1,
 const TOOLS = { stir: [.5, .012, '#8a6a44', true], write: [.13, .004, '#a8823a', false], work: [.34, .014, '#7d5c3a', false] };
 
 /** Builds and animates the people of one interior. `scene` receives them; everything made is released by dispose. */
-export function createFigures(scene, seed = 0, world = null, fine = true) {
+export function createFigures(scene, seed = 0, world = null, fine = true, onReady) {
   const owned = [], figures = new Map(), shapes = new Map(), manner = mannersOf(world), keep = x => { owned.push(x); return x; };
   const poses = new Poses(bodyRig(), ROOM), cloth = bodyMaterial(poses, { street: true }), free = Array.from({ length: ROOM }, (_, i) => i);
-  const [face, streetFace] = [faceMap(), sheetMap(STREET_MEDIA.portraits)].map(map => bodyMaterial(poses, { map: keep(map), roughness: .74, cloth: false, street: true }));
+  const [face, streetFace] = [faceMap(onReady), sheetMap(STREET_MEDIA.portraits, onReady)].map(map => bodyMaterial(poses, { map: keep(map), roughness: .74, cloth: false, street: true }));
   keep(poses.texture); for (const { material, depth } of [cloth, face, streetFace]) { keep(material); keep(depth); }
   const shapeOf = (key, make) => { if (!shapes.has(key)) shapes.set(key, keep(make())); return shapes.get(key); }, silent = o => { o.raycast = () => {}; return o; };
 
@@ -77,7 +77,8 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
     const { kind, wear, faceTone, head: name, height, phase } = figureStyle(seed, manner, p), seated = p.pose === 'sit', dressed = `${kind}+`, whole = () => streetShape(dressed, fine);
     const root = new THREE.Group(), row = free.pop() ?? 0, still = new THREE.Matrix4(), body = silent(troop(p.arm ? shapeOf(dressed + '/arm', () => without(whole(), 6)) : shapeOf(dressed, whole), cloth, 1));
     // Each has a head of his own, for his eyes close when they will.
-    const head = silent(troop(streetShape(`face ${name}`, fine), onStreetSheet(name) ? streetFace : face, 1)), hair = COVERED.has(kind) ? null : silent(troop(streetShape(`hair ${name}`, fine), cloth, 1));
+    const head = silent(troop(streetShape(`face ${name}`, fine), onStreetSheet(name) ? streetFace : face, 1));
+    const locks = hairKey(kind, name), hair = locks ? silent(troop(streetShape(locks, fine), cloth, 1)) : null;
     for (const o of hair ? [body, head, hair] : [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }
     body.userData.dress(0, ...wear); head.userData.dress(0, ...faceDyes(name, wear, faceTone)); hair?.userData.dress(0, ...hairDyes(name, wear));
     // A plain post stands for the figure where the pointer looks for it.
@@ -94,9 +95,10 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
     return { person: p, root, head, tool, row, phase, seated, leaving: null, look: 0, tilt: 0 };
   }
 
-  function pose(f, t, eye) {
+  function pose(f, t, eye, still) {
     const p = f.person, u = t + f.phase, walking = !!f.leaving, act = p.moves ?? (Object.hasOwn(ACTS, p.act) ? ACTS[p.act] : null), idle = walking || !act;
-    blink(f.head.geometry, max(0, 1 - Math.abs(u % 4.7 - 2.3) / .1));
+    // A still portrait should never hold a blink for the rest of the conversation.
+    blink(f.head.geometry, still ? 0 : max(0, 1 - Math.abs(u % 4.7 - 2.3) / .1));
     const drawn = walking ? CLIPS.walk(u * 1.18 % 1) : { ...CLIPS[f.seated ? 'sit' : p.dress === 'toga' ? 'listen' : 'stand'](u * .11 % 1), ...(idle ? {} : act(u)) };
     if (f.seated && !walking) for (const k of ['move', 7, 8, 9, 10]) drawn[k] = SEAT[k];
     // The head: to the visitor when one is near and can be seen without turning round, else to the work.
@@ -106,7 +108,7 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
       let a = Math.atan2(dx, dz) - f.root.rotation.y; a = Math.atan2(sin(a), cos(a));
       if (d < 4.5 && Math.abs(a) < 1.35 && (d < 2.4 || idle)) { want = a * .85; tilt *= Object.hasOwn(MANNERS, p.act) ? .8 : .3; }
     }
-    f.look = ease(f.look, want, .08); f.tilt = ease(f.tilt, tilt, .08); drawn[2] = [f.tilt, f.look, 0]; poses.set(f.row, drawn);
+    f.look = still ? want : ease(f.look, want, .08); f.tilt = still ? tilt : ease(f.tilt, tilt, .08); drawn[2] = [f.tilt, f.look, 0]; poses.set(f.row, drawn);
     if (f.tool) { f.tool.visible = !walking; f.tool.matrix.copy(poses.rig.at[6]); f.tool.matrixWorldNeedsUpdate = true; }
   }
   const drop = (id, f) => { scene.remove(f.root); free.push(f.row); figures.delete(id); };
@@ -154,7 +156,7 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
           }
           if (f.leaving.at === path.length) { drop(id, f); continue; }
         }
-        pose(f, t, eye);
+        pose(f, t, eye, dt === Infinity);
       }
     },
     /** The person nearest a point and within reach, who is not on the way out. */

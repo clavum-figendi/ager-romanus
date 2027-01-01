@@ -68,6 +68,13 @@ const KEEPERS = {
   })
 };
 
+/** Resolve a destination or a second tap on a stone with only one move. Reserve stones (-1) are never lifted. */
+export function tappedMove(from, chosen, q) {
+  const source = chosen ?? -1, options = from.get(source);
+  const target = options?.find(([p]) => p === q) ?? (q === chosen && options?.length === 1 ? options[0] : null);
+  return target ? { move: target[1], held: source >= 0 ? source : null } : null;
+}
+
 /**
  * One game, from the first stone to the last word. `rival` is { id, name, sex } of a person in the world `w`, or a stranger with `age` and `high` besides;
  * `again` lets the player take moves back and play once more. Resolves with 'won', 'lost', 'drawn' or 'left'.
@@ -78,7 +85,14 @@ export async function playBoard({ game, level = 'normal', stones: number, rival,
     lore, w, faces, settings, sound, rivals: [{ ...rival, looks, known }], keys: keysHTML(game), held: 'The stones stay where they are', wait: 'The board is brought out',
     tools: `${again && game !== 'scripta' ? sceneTool('undo', 'undo', 'Take back', 'disabled title="Nothing to take back yet"') : ''}${game === 'scripta' ? sceneTool('way', 'road', 'The way', 'aria-pressed="false"') : ''}`,
     build: async (canvas, quality, reduced) => (await import('./stage/board-scene.js')).createBoardScene(canvas, { game, stones: count, quality, place, seed, rival: { guise: looks, seed: faces, world: w }, reduced }),
-    strike: (noise, what, strength) => { if (what === 'stone') noise.knock(.1 + .1 * strength, game === 'lapilli' ? 1700 : 2300, .045); else if (what === 'die') noise.knock(.05 + .1 * strength, 3100, .035); else noise.knock(.09, 1500, .05); }
+    effects: ['counter', 'clay'],
+    strike: (noise, what, strength) => {
+      if (what === 'stone') {
+        const level = .1 + .1 * strength, small = game === 'lapilli';
+        if (!noise.strike('clay', level * 1.6, small ? .92 : 1.08)) noise.knock(level, small ? 1700 : 2300, .045);
+      } else if (what === 'die') noise.knock(.05 + .1 * strength, 3100, .035);
+      else noise.knock(.09, 1500, .05);
+    }
   }); if (!sit) return 'unseen';
   const { layer, canvas, scene, noise, card, reduced, $, say, buttons, help, ended } = sit, left = () => sit.left;
   let state, stones, past = [], last = [], chosen = null, hover = -1, cursor = null, busy = true, round = 0, throwNow = null, rest = false, turns = 0, way = false; const score = [0, 0];
@@ -107,9 +121,9 @@ export async function playBoard({ game, level = 'normal', stones: number, rival,
   /** A place was touched, by finger, mouse or key. */
   function touch(q) {
     if (busy || sit.over) return; const t = taps(), taken = t.take.find(([p]) => p === q); if (taken) { choose(null); return void move(taken[1]); }
-    const from = chosen ?? (sourceless(t) ? -1 : null), goal_ = from === null ? null : t.from.get(from)?.find(([p]) => p === q); if (goal_) { if (chosen !== null && chosen >= 0) scene.release(topAt(chosen).id); chosen = null; return void move(goal_[1]); }
-    // Touching a chosen stone again plays its only move, or puts it down.
-    if (q === chosen) { const only = t.from.get(q); if (only?.length === 1) { scene.release(topAt(q).id); chosen = null; return void move(only[0][1]); } return choose(null); }
+    const action = tappedMove(t.from, chosen, q);
+    if (action) { if (action.held !== null) scene.release(topAt(action.held).id); chosen = null; return void move(action.move); }
+    if (q === chosen) return choose(null);
     if (t.from.has(q)) return choose(q); const was = chosen; choose(null); refuse(q, was);
   }
   /** Why nothing happens: said once, in a line. */

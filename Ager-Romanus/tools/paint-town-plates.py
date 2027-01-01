@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
-OUT, ART = ASSETS / 'plates', ASSETS / 'city/art'
+OUT = ASSETS / 'plates'
 WIDE = (720, 400)  # the size of a scene
 SIZE, HORIZON = 627, 288  # plate edge, and the row where the far country meets the near
 
@@ -114,7 +114,8 @@ def street(name, captures):
     lab = cv2.cvtColor(cv2.resize(shot, WIDE, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2LAB)
     level = lab[..., 0].mean()
     lab[..., 0] = cv2.LUT(lab[..., 0], (255 * (np.arange(256) / 255) ** np.clip(np.log(.5) / np.log(level / 255), .55, 1.1)).astype(np.uint8))
-    cv2.imwrite(str(ART / f'scene-{name}.webp'), brushwork(cv2.cvtColor(lab, cv2.COLOR_LAB2BGR), np.random.default_rng(sum(map(ord, name)))), [cv2.IMWRITE_WEBP_QUALITY, 74])
+    # Keep these comparisons beside the captures. The shipping illustrations are independent paintings.
+    cv2.imwrite(str(captures / f'scene-{name}.webp'), brushwork(cv2.cvtColor(lab, cv2.COLOR_LAB2BGR), np.random.default_rng(sum(map(ord, name)))), [cv2.IMWRITE_WEBP_QUALITY, 74])
     print('painted', name)
 
 

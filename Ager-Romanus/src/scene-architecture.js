@@ -1,19 +1,24 @@
+import {shrineFit} from './works.js';
+import {playhouse,balneum,drawBasins} from './scene-public.js';
+import {fortifications} from './scene-fortifications.js';
+import {squareOf,southStoa,templeCourt} from './civic-place.js';
+import {waterfront} from './shore-works.js';
 import {townOf} from './towns.js';
-import {exchangePlan, raiseCounter} from './scene-exchange.js';
+import {exchangePlan, raiseCounter, STALL_FLOOR} from './scene-exchange.js';
 import {streetMarks} from './street-business.js';
 import {naturalGroundMesh} from './natural-terrain.js';
 import {annexe,waysOf,dwelling,premises,temple,lesser,life} from './building-ways.js';
-import {fabricOf,gardensOf} from './town-fabric.js';
+import {fabricOf,gardensOf,forumApron} from './town-fabric.js';
 import {gravesOf,strew} from './wayside.js';
-import {JARS,CLOTHS,mannersOf} from './local-life.js';
-import {forumCourt,forumPlan,tower,gate,doricTemple} from './scene-civic.js';
+import {CLOTHS,mannersOf} from './local-life.js';
+import {forumCourt,doricTemple} from './scene-civic.js';
 import {plantLandscape,streamFlora} from './scene-flora.js';
 import * as THREE from 'three';
 import {value} from './landform.js';
 import {localTrees,lookFor,treeFor} from './place-look.js';
-import {stances,townMask,townWalls,wallPieces,withinWalls} from './town-circuit.js';
+import {stances,townMask,withinWalls} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
-import {scaffoldStage,houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,templeOrder,masonryOf,reliefTower,WILD} from './scene-model.js';
+import {scaffoldStage,houseTradition,noise,heightAt,visualFor,neighbors,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,templeOrder,WILD} from './scene-model.js';
 import {coastGrid,addTuscanTemple,furnishYard} from './city-art.js';
 import {TREE} from './city-sprites.js';
 import {Batches,agedMaterial} from './scene-materials.js';
@@ -35,7 +40,7 @@ export function bakeStaticBatches(group){
  return complete(bakeSteps(group));
 }
 function* bakeSteps(group){
- const ownedMaterials=[],windMaterials=new Map(),matrix=new THREE.Matrix4(),turned=new THREE.Matrix3();
+ const ownedMaterials=[],windMaterials=new Map(),dyedMaterials=new Map(),matrix=new THREE.Matrix4(),turned=new THREE.Matrix3();
  for(const mesh of [...group.children]){
   if(!mesh.isInstancedMesh)continue;
   yield;
@@ -44,6 +49,9 @@ function* bakeSteps(group){
   const p=position.array,v=normal?.array,at=out.position,nt=out.normal,rest=Object.entries(source.attributes).filter(([key])=>key!=='position'&&key!=='normal').map(([key,a])=>[out[key],a.array]);
   const index=source.index?.array,perIndex=index?.length??count,indices=count*mesh.count<65536?new Uint16Array(perIndex*mesh.count):new Uint32Array(perIndex*mesh.count);
   const wind=mesh.material.uniforms?.effect?.value===1?new Float32Array(count*mesh.count*4):null;
+  // Software static batches have no instanceColor after this pass. Carry
+  // the economy shader's local dye with each vertex of a coloured strip.
+  const dyes=mesh.instanceColor&&mesh.material.uniforms?.effect?new Float32Array(count*mesh.count*3):null;
   // Written straight into the joined arrays: a copy of the shape for each of some thousand instances stood the town still.
   for(let i=0;i<mesh.count;i++){
    if(i&&i%256===0)yield;
@@ -61,6 +69,10 @@ function* bakeSteps(group){
    }
    for(const [to,from]of rest)to.set(from,i*from.length);
    for(let j=0,k=i*perIndex;j<perIndex;j++,k++)indices[k]=first+(index?index[j]:j);
+   if(dyes){
+    const rgb=mesh.instanceColor.array;
+    for(let j=0,k=first*3;j<count;j++,k+=3){dyes[k]=rgb[i*3];dyes[k+1]=rgb[i*3+1];dyes[k+2]=rgb[i*3+2];}
+   }
    if(wind)for(let j=0,k=first*4;j<count;j++,k+=4){const y=p[j*3+1],amount=.018*Math.max(y,0);wind[k]=m[0]*amount;wind[k+1]=m[1]*amount;wind[k+2]=m[2]*amount;wind[k+3]=y*3;}
   }
   for(const [key,a]of Object.entries(source.attributes))g.setAttribute(key,new THREE.BufferAttribute(out[key],a.itemSize,a.normalized));
@@ -73,6 +85,14 @@ function* bakeSteps(group){
     windMaterials.set(material,m);ownedMaterials.push(m);
    }
    material=windMaterials.get(material);
+  }
+  if(dyes){
+   g.setAttribute('color',new THREE.BufferAttribute(dyes,3));
+   if(!dyedMaterials.has(material)){
+    const m=material.clone();m.uniforms=material.uniforms;m.vertexColors=true;
+    dyedMaterials.set(material,m);ownedMaterials.push(m);
+   }
+   material=dyedMaterials.get(material);
   }
   g.computeBoundingBox();g.computeBoundingSphere();const replacement=new THREE.Mesh(g,material);
   replacement.name=mesh.name;replacement.castShadow=mesh.castShadow;replacement.receiveShadow=mesh.receiveShadow;replacement.renderOrder=mesh.renderOrder;
@@ -101,15 +121,19 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  // The four designs of house are dealt out by lot, so that a street of even-numbered parcels is not all of one kind.
  const regionalModel=(type,id)=>art&&artModelFor(type,type==='housing'?Math.floor(noise(id,29)*4096):id,art.culture);
  // Where the finer houses are drawn, what stands on a lot follows the place, the household's means and the lot's own draw.
- const ways=art?.house?waysOf(world.geography):null;
- const manners=ways?mannersOf(world):null;
- if(ways){
-  // Jars are of the makes that reached the place, in the clays they were thrown from.
-  const add=b.add,clay=manners.clays.map(c=>{const k=new THREE.Color(c),base=b.materials.pot.color;return k.setRGB(k.r/base.r,k.g/base.g,k.b/base.b);});
+ const tradition=waysOf(world.geography,world),ways=art?.house?tradition:null;
+ const modest=!ways&&art?.compactHouse&&world.geography, square=squareOf(world);
+ const manners=mannersOf(world),cargo=manners.jars.filter(make=>make!=='water'&&make!=='storage');
+ {
+  // Give the local clay a range of firing colours. Multiply it into the
+  // material's tint in both renderers, leaving its surface detail intact.
+  const base=b.materials.pot?.color??b.materials.pot?.uniforms?.tint?.value??new THREE.Color('#bd7953');
+  const add=b.add,clay=manners.clays.map(c=>{const k=new THREE.Color(c);return k.setRGB(k.r/base.r,k.g/base.g,k.b/base.b);});
   b.add=function(shape,m,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,color=null){
-   if(shape!=='jar'||m!=='pot')return add.call(b,shape,m,x,y,z,sx,sy,sz,rx,ry,rz,color);
+   if(m==='pot'&&shape.startsWith('trade-'))color=clay[Math.floor(noise(Math.round(x*97),Math.round(z*89))*clay.length)];
+   if(!ways||shape!=='jar'||m!=='pot')return add.call(b,shape,m,x,y,z,sx,sy,sz,rx,ry,rz,color);
    const n=k=>noise(Math.round(x*97),Math.round(z*89)+k),make=manners.jars[Math.floor(n(1)*n(2)*manners.jars.length*1.6)%manners.jars.length],squat=make==='storage'||make==='water',size=.24*(squat?.95:1.18)*(.86+.28*n(3)),wide=size*(squat?1:.82);
-   b.geometries[`jar-${make}`]??=art.jar(make,JARS[make]);
+   b.geometries[`jar-${make}`]??=art.jar(make);
    return add.call(b,`jar-${make}`,m,x,y,z,sx*wide,sy*size,sz*wide,rx,ry+n(4)*6,rz,clay[Math.floor(n(5)*clay.length)]);
   };
  }
@@ -186,6 +210,20 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   roof(x,z,y+h+.04,w,d,.11,variant%2?'roof':'roofDark');
   for(const s of [-1,1])box('wood',x+s*w*.42,y+h*.5,z+d/2+.018,.022,h,.022);
  };
+ // Two rails for each row of pointed transport jars. The potter dries
+ // a single batch. The emporium stores consignments from several sources.
+ const rack=(seed,x,y,z,rows,drying=false)=>{
+  const depth=.09*rows;
+  for(const side of [-1,1])box('timber',x+side*.174,y+.045,z,.022,.09,depth+.023);
+  box('timber',x,y+.083,z,.433,.014,depth+.023);
+  for(let row=0;row<=rows;row++)box('wood',x,y+.104,z-depth/2+.09*row,.435,.041,.011);
+  for(let i=0;i<rows*4;i++){
+   const u=x-.1575+i%4*.105,v=z-depth/2+.045+Math.floor(i/4)*.09,h=.105+.01*noise(seed,i);
+   const form=cargo[(seed+(drying?0:i))%cargo.length];
+   b.add('trade-'+form,'pot',u,y+.09,v,h,h,h,0,noise(seed,i+5)*Math.PI);
+   if(!drying)b.add('solid','leather',u,y+.09+h,v,.009,.004,.009);
+  }
+ };
  const richStalls=!economy||map.tiles.filter(t=>t.building?.type==='market').length<=6;
  // Market furniture is compressed vertically, so restore the jars' aspect ratio.
  const jar=(x,y,z,size)=>{
@@ -228,7 +266,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  const fence=(x,z,y)=>{for(const a of [-.44,.44]){for(let i=0;i<5;i++)post(x-.44+i*.22,y,z+a,.22,.017);for(const yy of [.09,.18])box('wood',x,y+yy,z+a,.9,.018,.018);}for(const a of [-.44,.44])for(const yy of [.09,.18])box('wood',x+a,y+yy,z,.018,.018,.9);};
  const age=townYears(world),homeAt=(x,z)=>{const n=x>=0&&z>=0&&x<map.width&&z<map.height?map.tiles[z*map.width+x]:null;return n?.building?.progress===100&&n.building.condition>0&&visualFor(n.building.type,definitions)==='housing'?frontOf(n):null;};
  const inside=ways||cityArt&&world.civic?townMask(map):null,standing=housingStanding(map,definitions),forumTile=map.tiles.find(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='forum');
- const stalls=exchangePlan(world,forumTile);
+ const wings=southStoa(world,forumTile),stalls=exchangePlan(world,forumTile),apron=forumApron(map,forumTile);
  // Of the gardens in the town those that are drawn: the walker is told of their fences.
  const gardens=inside?gardensOf(world,definitions):new Map(),lots=new Map(),kept=t=>{const lot=gardens.get(t.id);if(lot)lots.set(t.id,lot);return !!lot;};
  // On smaller devices keep the kitchen plots close to the centre. Rails and
@@ -261,6 +299,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   pot(x+.32,z+.3,y,.45);for(let i=0;i<3;i++)b.add('cylinder','trunk',x+.3,y+.03+i*.035,z-.05+i*.02,.02,.26,.02,Math.PI/2,i*.2);
   if(!economy)for(let i=0;i<3;i++)sphere('shrub',x-.3+i*.2,y+.035,z-.2+noise(t.id,841+i)*.1,.06,.04,.06);
  };
+ const forts=fortifications(world,{b,put,ground,cityArt,look,economy,marks,noise});
  const drawBuilding=(t,type)=>{
   const x=t.x+.5,z=t.y+.5,y=ground(x,z),p=scaffoldStage(t.building.progress);visualCounts[type]=(visualCounts[type]||0)+1;
   if(type==='road')return;
@@ -307,6 +346,16 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    }
    return;
   }
+  if(modest&&['housing','workshop','smithy','granary','farm'].includes(type)){
+   // The same lots and forms as the textured renderer. Wear is encoded
+   // in the full shader only. A compact mesh already carries dyed vertices.
+   const home=type==='housing',made=home?dwelling(tradition,t.id,level,rank):premises(tradition,type,t.id);
+   const size=home?([.9,.9,.96,1,1.03][level]??1):1;
+   b.geometries[made.key]??=art.compactHouse(made);
+   artCounts[made.key]=(artCounts[made.key]||0)+1;
+   b.add(made.key,'edifice',x,y+.012,z,size,size*(home?.92+.16*noise(t.id,985):1.07),size,0,frontOf(t)*Math.PI/2);
+   return;
+  }
   if(!ways&&(rank==='hut'&&level===1||local==='timber')&&p===100){hut(t,x,z,y);return;}
   if(!ways&&local==='terrace'){
    const h=level===2?.54:.37;
@@ -346,11 +395,11 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    for(const dx of [-.33,-.11,.11,.33])post(x+dx,y,z+.45,.32,.019,'plaster');
    box('stone',x,y+.33,z+.42,.8,.04,.13);
   }
-  const model=regionalModel(type,t.id);
+  const model=regionalModel(type,t.id)??(ways&&['granary','smithy','workshop'].includes(type)?type:null);
   if(model){
    // Cardinal deterministic variation preserves the validated one-parcel bounds.
    // The shell is the actual actor mesh, not a newly invented geometric stand-in.
-   const home=type==='housing',turn=home?frontOf(t)*Math.PI/2:(Math.floor(t.id/4)%2)*Math.PI/2;
+   const home=type==='housing',turn=home||ways?frontOf(t)*Math.PI/2:(Math.floor(t.id/4)%2)*Math.PI/2;
    const scale=artScaleFor(type);
    if(!ways)b.add('artFoundation','artFoundation',x,y+.023,z,.96,1,.96);
    if(cityArt&&type==='housing'&&quality!=='low'&&noise(t.id,719)>(ways?.8:.47)){
@@ -359,8 +408,10 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
     tree(x+side*.417,z-.36,.38+noise(t.id,97)*.28,kind);
    }
    if(cityArt&&!ways)furnishYard(put,t,type,x,y,z,type==='housing'&&level>=2&&streetFront(t),!economy);
-   // A richer house is a larger house, never a stretched one: Roman houses grew outward round their courts.
-   const grow=home?[.9,.9,.96,1,1.04][level]*(rank==='family'?1.06:1):1;
+   // The old shells reach .44 from the centre before scaling. Leave a strip for
+   // furniture on every side, even when the front of the house turns a quarter.
+   const base=home?[.9,.9,.96,1,1.04][level]*(rank==='family'?1.06:1):1;
+   const grow=home&&cityArt&&!ways ? .68+(base-.9)*.43 : base;
    artCounts[model]=(artCounts[model]||0)+1;
    if(ways){
     // Nobody measured twice: each house is a little longer, lower or more askew than its neighbour of the same form.
@@ -379,6 +430,9 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   if(type==='farm'){house(x-.2,z-.21,y,.37,.36,.3,t.id);pot(x+.2,z+.25,y,.65);return;}
   if(type==='pasture'){fence(x,z,y);house(x-.23,z-.24,y,.32,.3,.24,1);return;}
   box(type==='forum'?'hewn':'earth',x,y+.014,z,.95,.028,.95);
+  if(type==='well'&&world.geography?.placeId==='corinth'&&map.width===96&&t.x===52&&t.y===43){
+   drawBasins(put,x,y,z);return;
+  }
   if(type==='well'){
    b.add('drum','stone',x,y+.16,z,.23,.32,.23);b.add('cylinder','dark',x,y+.327,z,.16,.008,.16);b.add('ring','stone',x,y+.34,z,.8,.8,.8);
    for(const dx of [-.28,.28])post(x+dx,y,z,.72,.025);box('wood',x,y+.7,z,.65,.04,.04);b.add('cylinder','wood',x,y+.66,z,.04,.3,.04,0,0,Math.PI/2);roof(x,z,y+.75,.67,.46,.12);
@@ -415,9 +469,11 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    box('marble',x,y+.665,z,.82,.05,.86);box('ochre',x,y+.705,z,.84,.03,.88);
    roof(x,z,y+.72,.84,.9,.16,'roofDark');return;
   }
-  if(type==='temple'&&ways){
-   const made=temple(ways,art.culture,t.id);b.geometries[made.key]??=art.work(made);
-   b.add(made.key,'edifice',x,y,z-.03,.9,.9,.9,0,0,0,coat);return;
+  if(type==='temple'&&(ways||modest&&art.compactWork)){
+   const made=temple(tradition,art.culture,t.id);
+   b.geometries[made.key]??=ways?art.work(made):art.compactWork(made);
+   const {scale,offset}=shrineFit(b.geometries[made.key]);
+   b.add(made.key,'edifice',x,y,z+offset,scale,scale,scale,0,0,0,coat);return;
   }
   if(type==='temple'){
    if(cityArt){addTuscanTemple(put,x,y,z,!!botanical||!economy);return;}
@@ -436,7 +492,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    box('marble',x+.32,y+.05,z+.42,.12,.1,.08);sphere('red',x+.32,y+.11,z+.42,.025,.012,.02);pot(x-.34,z+.43,y,.6);return;
   }
   if(type==='forum'&&cityArt){
-   forumCourt(put,x,y,z,!pavedStreets(world),world.geography?.placeId,camp,forumPlan(world.geography?.placeId,{camp,years:Math.floor((world.day??0)/360),phase:world.constitution?.phase}));
+   forumCourt(put,x,y,z,!pavedStreets(world),world.geography?.placeId,camp,square,t===forumTile?wings:[]);
    return;
   }
   if(type==='forum'){
@@ -473,50 +529,23 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
      box('timber',x+.31,y+.049,z+.34+.042*side,.267,.062,.013);
      box('timber',x+.31+.13*side,y+.049,z+.34,.014,.062,.094);
     }
-    for(let i=0;i<4;i++)jar(x+.216+i*.063,y+.025,z+.34,.91+.04*(i%2));
+    // Painted fine ware stands alone. The row in the rack is transport ware.
+    for(let i=0;i<4;i++){
+     const h=.112+.009*(i%2);
+     b.add('trade-'+cargo[i%cargo.length],'pot',x+.216+i*.063,y+.025,z+.34,h,h/.52,h,0,i*.47);
+    }
    }else for(let k=0;k<3;k++)pot(x+.24+k*.08,z+.36,y,.43);
    box('wood',x-.36,y+.06,z+.4,.14,.12,.08);for(let j=0;j<3;j++)sphere('wool',x-.4+j*.04,y+.14,z+.4,.03,.03,.03);return;
   }
-  // Waterfront and military works. The quay side faces the nearest water parcel.
-  if(['harbor','shipyard','fishery'].includes(type)){
-   const n=[[1,0],[-1,0],[0,1],[0,-1]].find(([dx,dz])=>map.tiles[(t.y+dz)*map.width+t.x+dx]?.terrain==='water')||[0,1],[wx,wz]=n,ry=Math.atan2(wx,wz),at=(u,v)=>[x+u*Math.cos(ry)+v*Math.sin(ry),z-u*Math.sin(ry)+v*Math.cos(ry)];
-   const blk=(m,u,yy,v,w,h,d)=>{const [px,pz]=at(u,v);box(m,px,y+yy,pz,w,h,d,ry);};
-   if(type==='harbor'){
-    // Concrete mole running out over the water, bollards, a treadwheel crane and amphorae.
-    blk('stone',0,.06,.05,.92,.13,.9);blk('stone',0,.02,.62,.5,.1,.5);for(let i=0;i<6;i++)blk('rock',-.4+i*.16,.14,.46,.08,.04,.08);
-    for(const u of [-.3,.3]){const [px,pz]=at(u,.78);b.add('cylinder','dark',px,y+.15,pz,.035,.12,.035);}
-    const [cx,cz]=at(-.25,-.2);post(cx,y+.12,cz,.75,.03);const [tx,tz]=at(-.25,.35);beam('timber',[cx,y+.85,cz],[tx,y+.7,tz],.022);beam('linen',[tx,y+.7,tz],[tx,y+.3,tz],.005);b.add('cylinder','wood',cx,y+.32,cz,.17,.06,.17,Math.PI/2,ry,0);
-    for(let i=0;i<7;i++){const [px,pz]=at(.12+(i%4)*.09,-.25+Math.floor(i/4)*.12);b.add(JAR,'pot',px,y+.12+Math.floor(i/4)*.03,pz,.6,.65,.6);}
-    const [sx,sz]=at(.2,.95);b.add('box','wood',sx,-.02,sz,.22,.08,.6,0,ry);post(sx,-.02,sz,.55,.015);b.add('box','linen',sx,.32,sz,.02,.3,.32,0,ry);
-    return;
-   }
-   if(type==='shipyard'){
-    // A slipway with a hull on the stocks under an open ship-shed.
-    blk('earth',0,.01,.1,.9,.02,.95);for(let i=0;i<5;i++)blk('wood',0,.03,-.35+i*.2,.6,.03,.05);
-    for(let i=0;i<7;i++){const v=-.3+i*.1,w=.42-Math.abs(i-3)*.07;blk('wood',0,.12,v,w,.14,.09);}
-    blk('wood',0,.2,-.35,.06,.2,.06);blk('timber',0,.36,-.36,.04,.18,.04);
-    for(const u of [-.42,.42])for(const v of [-.35,.05,.42]){const [px,pz]=at(u,v);post(px,y,pz,.62,.025);}
-    {const [rx,rz]=at(0,.03);roof(rx,rz,y+.6,.9,.9,.22,'roofDark');}
-    for(let i=0;i<3;i++){const [px,pz]=at(-.32+i*.06,-.46);b.add('cylinder','trunk',px,y+.05+i*.04,pz,.04,.5,.04,0,ry,Math.PI/2);}
-    return;
-   }
-   // Fish-salting works: plastered vats, drying racks and nets.
-   for(let i=0;i<3;i++)for(let j=0;j<2;j++){blk('plaster',-.28+i*.28,.07,-.18+j*.3,.24,.14,.24);blk('water',-.28+i*.28,.145,-.18+j*.3,.18,.01,.18);}
-   for(const u of [-.38,.38]){const [px,pz]=at(u,.4);post(px,y,pz,.42,.018);}
-   {const [ax,az]=at(-.38,.4),[bx,bz]=at(.38,.4);beam('timber',[ax,y+.4,az],[bx,y+.4,bz],.012);for(let i=0;i<6;i++){const [px,pz]=at(-.3+i*.12,.4);b.add('cone','iron',px,y+.33,pz,.025,.11,.012,Math.PI,0,0);}}
-   {const [nx,nz]=at(.3,-.42);b.add('box','linen',nx,y+.02,nz,.3,.02,.2,0,ry+.3);}
+  // Choose the same berth as town-journeys, never a wrapped neighbour.
+  if(['landing','harbor','shipyard','fishery'].includes(type)){
+   const wet=neighbors(t,map).find(n=>n.terrain==='water');
+   const bearing=wet?Math.atan2(wet.x-t.x,wet.y-t.y):0;
+   b.framed(x,z,bearing,0,0,()=>waterfront(type,x,y,z,cargo,{b,box,post,beam,roof,economy}));
    return;
   }
   if(type==='tower'){
-   // Square stone tower with a crenellated top, timber hoarding and a standard.
-   box('stone',x,y+.5,z,.48,1,.48);box('rock',x,y+.04,z,.6,.08,.6);
-   box('stone',x,y+.986,z,.53,.04,.53);
-   for(const side of [-1,1]){
-    for(const u of [-.21,-.07,.07,.21])box('stone',x+u,y+1.057,z+side*.222,.081,.106,.06);
-    for(const u of [-.07,.07])box('stone',x+side*.222,y+1.057,z+u,.06,.106,.081);
-   }
-   for(const dz of [-.12,.12])box('dark',x+.245,y+.62,z+dz,.01,.14,.05);box('dark',x,y+.12,z+.245,.14,.22,.01);
-   post(x,y+1,z,.55,.012,'timber');box('red',x+.11,y+1.43,z,.2,.13,.01);
+   forts.watch(x,y,z);
    return;
   }
   if(type==='barracks'){
@@ -526,7 +555,10 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    for(let i=0;i<4;i++)post(x-.2+i*.15,y,z-.14,.32,.018,'plaster');
    for(let i=0;i<3;i++){b.add('cylinder','timber',x+.2+i*.05,y+.2,z+.33,.008,.4,.008,0,0,.12);b.add('cone','iron',x+.2+i*.05+.025,y+.42,z+.33,.012,.05,.012);}
    for(let i=0;i<3;i++)b.add('cylinder','red',x-.05+i*.1,y+.11,z+.38,.05,.02,.07,Math.PI/2,0,0);
-   post(x+.32,y,z+.05,.6,.012,'timber');box('gold',x+.32,y+.62,z+.05,.08,.08,.01);box('red',x+.32,y+.5,z+.05,.1,.12,.01);
+   // Spears, oval practice shields and a simple crossbar standard.
+   post(x+.32,y,z+.05,.41,.008,'timber');
+   box('wood',x+.32,y+.384,z+.05,.135,.012,.014);
+   box('red',x+.32,y+.326,z+.059,.114,.106,.007);
    return;
   }
   // Towns & trades works.
@@ -552,17 +584,15 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    for(const dz of [-.4,.4])box('wood',x+.27,y+.07,z+dz,.36,.12,.02);box('wood',x+.45,y+.07,z,.02,.12,.8);
    box('stone',x+.27,y+.05,z-.26,.24,.1,.08);b.add('sphere','wheat',x+.3,y+.06,z+.2,.12,.1,.12);return;
   }
-  if(type==='baths'){
-   box('plaster',x,y+.2,z-.08,.88,.4,.66);box('stone',x,y+.03,z-.08,.92,.06,.7);b.add('sphere','plaster',x+.18,y+.42,z-.1,.26,.18,.26);
-   roof(x-.22,z-.1,y+.42,.44,.6,.14,'roof');box('stone',x-.32,y+.55,z-.32,.08,.3,.08);box('water',x,y+.025,z+.36,.66,.01,.18);
-   for(let i=0;i<4;i++)b.add('column','marble',x-.3+i*.2,y+.17,z+.27,.02,.3,.02);return;
-  }
+  if(type==='baths'){balneum(put,x,y,z);return;}
   if(type==='theatre'){
-   // Buthrotum’s is Greek, and lies in the hill. The model has its true size, which is more than two parcels.
-   if(ways&&world.geography?.placeId==='buthrotum'){b.geometries['cavea#1']??=art.wayside('cavea',1,{core:ways.core});b.add('cavea#1','edifice',x,y,z+.14,.205,.23,.205,0,0,0,life(t.id,wear,t.building.condition??100,.3));return;}
-   for(let k=0;k<5;k++){const rad=.46-k*.065,n=9;for(let i=0;i<n;i++){const a=Math.PI*(i+.5)/n,xx=x+Math.cos(a)*rad,zz=z+.2-Math.sin(a)*rad;box(k%2?'stone':'plaster',xx,y+.03+k*.06,zz,.13,.06+k*.12,.08,a-Math.PI/2);}}
-   box('stone',x,y+.03,z+.28,.8,.06,.18);box('plaster',x,y+.22,z+.4,.84,.38,.06);for(let i=0;i<5;i++)b.add('column','marble',x-.36+i*.18,y+.25,z+.34,.018,.38,.018);
-   box('red',x,y+.42,z+.37,.84,.025,.02);return;
+   const place=world.geography?.placeId, carved=!!ways&&place==='buthrotum';
+   if(carved){
+    b.geometries['cavea#1']??=art.wayside('cavea',1,{core:ways.core});
+    b.add('cavea#1','edifice',x,y+.026,z+.09,.197,.322,.197,0,0,0,life(t.id,wear,t.building.condition??100,.3));
+   }
+   playhouse(put,x,y,z,place,carved);
+   return;
   }
   if(type==='warehouse'){
    box('plaster',x,y+.24,z,.9,.48,.74);box('stone',x,y+.03,z,.94,.06,.78);roof(x,z,y+.5,.9,.74,.2,'roofDark');
@@ -614,9 +644,23 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    box('stone',x,y+.11,z+.22,.14,.14,.11);box('marble',x,y+.185,z+.22,.17,.015,.14);pot(x+.3,z+.32,y,.45);tree(x-.34,z+.34,.42,true);return;
   }
   if(type==='comitium'){
-   // Round stepped assembly place (Cosa, Paestum, Fregellae) with the curia behind.
-   for(let k=0;k<4;k++){const rad=.38-k*.075,n=14;for(let i=0;i<n;i++){const a=Math.PI*2*(i+.5)/n,xx=x+Math.cos(a)*rad,zz=z+.08+Math.sin(a)*rad;box(k%2?'stone':'plaster',xx,y+.11-k*.025,zz,.17-k*.02,.22-k*.05,.08,-a);}}
-   box('earth',x,y+.012,z+.08,.16,.02,.16);box('plaster',x,y+.2,z-.4,.56,.4,.16);roof(x,z-.4,y+.4,.6,.2,.1,'roof');box('door',x,y+.13,z-.317,.12,.22,.01);return;
+   // Radial joints, with a break in front and behind for the speaker.
+   const separate=map.tiles.some(u=>u.building?.type==='curia');
+   for(let k=0;k<4;k++){
+    const rad=.178+k*.064,n=24,h=.055+k*.032;
+    for(let i=0;i<n;i++){
+     const a=Math.PI*2*(i+.5)/n;
+     if(Math.abs(Math.cos(a))<.17)continue;
+     box(i%5?'hewn':'stone',x+Math.cos(a)*rad,y+h*.5,z+.036+Math.sin(a)*rad,2*rad*Math.tan(Math.PI/n),h,.065,Math.PI/2-a);
+    }
+   }
+   box('hewn',x,y+.05,z-.135,.178,.099,.083);
+   if(!separate){
+    box('plaster',x,y+.188,z-.386,.432,.376,.136);
+    box('door',x,y+.134,z-.314,.104,.231,.012);
+    roof(x,z-.386,y+.376,.469,.156,.056,'roof');
+   }
+   return;
   }
   if(type==='basilica'){
    // A long roofed hall with a clerestory and a colonnade on the forum side.
@@ -682,16 +726,14 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    for(const dx of [-.18,.18])box('dark',x+dx,y+.45,z+.302,.08,.1,.01);return;
   }
   if(type==='wall'){
-   // A stretch of polygonal circuit with a crenellated gate and two flanking bastions.
-   for(const dx of [-.3,.3]){box('stone',x+dx,y+.22,z,.28,.44,.22);for(let i=0;i<3;i++)box('stone',x+dx-.09+i*.09,y+.47,z,.05,.06,.22);}
-   box('stone',x,y+.42,z,.34,.12,.22);box('dark',x,y+.17,z+.012,.18,.32,.2);
-   for(const dx of [-.46,.46])box('stone',x+dx,y+.3,z,.1,.6,.3);return;
+   forts.gate(x,y,z);
+   return;
   }
   if(type==='emporium'){
-   // A long store behind a portico, amphorae stacked on the quay and a loading crane.
+   // A long store behind a portico, amphorae racked on the quay and a loading crane.
    box('stone',x,y+.02,z,.94,.04,.9);box('plaster',x,y+.2,z-.18,.88,.36,.46);roof(x,z-.18,y+.38,.92,.5,.12,'roofDark');
    for(let i=0;i<7;i++)b.add('column','marble',x-.39+i*.13,y+.16,z+.08,.02,.28,.02);box('roof',x,y+.31,z+.13,.9,.02,.14);
-   for(let i=0;i<8;i++)b.add(JAR,'pot',x-.36+(i%4)*.11,y+(i<4?0:.1),z+.34,.5,.55,.5);
+   rack(t.id,x-.186,y+.04,z+.34,2);
    post(x+.36,y,z+.3,.5,.015);beam('timber',[x+.36,y+.5,z+.3],[x+.2,y+.42,z+.4],.01);return;
   }
   if(type==='necropolis'){
@@ -706,14 +748,22 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    post(x+.32,y,z-.3,.4,.02);beam('timber',[x+.32,y+.4,z-.3],[x+.05,y+.32,z-.1],.012);b.add('cylinder','wood',x+.36,y+.05,z+.1,.07,.1,.07);return;
   }
   if(type==='pottery'){
-   house(x-.18,z-.16,y,.5,.5,.38,t.id);b.add('sphere','earth',x+.26,y+.16,z-.08,.24,.22,.24);box('dark',x+.26,y+.08,z+.13,.1,.1,.02);box('stone',x+.26,y+.38,z-.1,.05,.12,.05);
-   for(let i=0;i<8;i++)b.add(JAR,'pot',x-.36+(i%4)*.11,y+(i<4?0:.1),z+.36+(i<4?0:-.02),.55,.62,.55);return;
+   house(x-.18,z-.16,y,.5,.5,.38,t.id);
+   // Low domed kiln, flue, stoke hole and a pile of brushwood.
+   b.add('sphere','earth',x+.253,y+.15,z-.088,.219,.213,.219);
+   for(const [m,r,h]of [['pot',.06,.36],['ash',.041,.387]])b.add('cylinder',m,x+.253,y+h,z-.088,r,.052,r);
+   box('dark',x+.253,y+.08,z+.125,.091,.117,.03);
+   for(const side of [-1,1])box('stone',x+.253+side*.063,y+.08,z+.141,.035,.133,.088);
+   box('hewn',x+.253,y+.155,z+.14,.166,.032,.086);
+   for(let i=0;i<7;i++)beam('trunk',[x+.207,y+.039+i%3*.018,z+.329+i*.013],[x+.405,y+.032+i%3*.02,z+.286+i*.015],.012);
+   rack(t.id,x-.186,y,z+.284,2,true);
+   return;
   }
   if(type==='winepress'||type==='oilpress'){
    house(x-.12,z-.16,y,.62,.5,.4,t.id);post(x+.36,y,z-.3,.5,.03);beam('timber',[x+.36,y+.42,z-.3],[x+.32,y+.2,z+.32],.03);
    box('stone',x+.3,y+.06,z+.22,.26,.12,.26);b.add('cylinder',type==='winepress'?'red':'olive',x+.3,y+.125,z+.22,.09,.008,.09);
    if(type==='oilpress'){b.add('cylinder','stone',x-.28,y+.07,z+.32,.16,.14,.16);b.add('cylinder','stone',x-.28,y+.12,z+.32,.07,.08,.07,Math.PI/2,0,0);olive(x+.38,z+.4,.5);}
-   else for(let i=0;i<4;i++)b.add(JAR,'pot',x-.36+i*.1,y,z+.38,.55,.6,.55);return;
+   else rack(t.id,x-.186,y,z+.38,1);return;
   }
   if(type==='weaver'){
    house(x-.1,z-.12,y,.66,.56,.44,t.id);awning(x-.1,z+.24,y+.42,.66,.3,false);
@@ -723,14 +773,6 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    box('earth',x,y+.01,z,.92,.02,.92);for(let i=0;i<3;i++)for(let j=0;j<3;j++){box('stone',x-.29+i*.29,y+.025,z-.29+j*.29,.26,.03,.26);box((i+j)%2?'water':'linen',x-.29+i*.29,y+.042,z-.29+j*.29,.21,.006,.21);}
    for(const dx of [-.15,.18])b.add('cone','linen',x+dx,y+.12,z+.4,.08,.16,.08);return;
   }
-  if(type==='landing'){
-   for(let i=0;i<10;i++)box('wood',x-.42+i*.093,y+.07,z,.084,.1,.9);
-   for(const dx of [-.4,.4])for(const dz of [-.4,.4])post(x+dx,y-.1,z+dz,.39,.035);
-   for(let i=0;i<4;i++)pot(x-.25+i*.15,z-.16,y+.12,.7);
-   // A simple lifting crane and sacks of grain waiting for carts.
-   post(x+.3,y+.12,z+.25,.6,.025);beam('timber',[x+.3,y+.7,z+.25],[x-.05,y+.55,z+.25],.018);beam('linen',[x-.05,y+.55,z+.25],[x-.05,y+.25,z+.25],.004);b.add(JAR,'pot',x-.05,y+.17,z+.25,.5,.5,.5);
-   for(let i=0;i<3;i++)sphere('linen',x-.3+i*.09,y+.17,z+.3,.05,.055,.04);for(const dz of [-.3,0,.3])b.add('cylinder','wood',x+.43,y+.16,z+dz,.025,.1,.025);return;
-  }
   if(type==='quarry'||type==='mine'){
    for(let i=0;i<4;i++)box('stone',x-.1+i*.07,y+.06+i*.07,z-.25+i*.17,.72-i*.09,.12,.17);
    if(type==='mine'){box('dark',x,y+.2,z+.26,.32,.38,.1);for(const dx of [-.18,.18])post(x+dx,y,z+.32,.46,.03);box('wood',x,y+.45,z+.32,.44,.05,.06);}
@@ -738,7 +780,16 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    for(let i=0;i<6;i++)box('rock',x-.4+noise(t.id,i)*.8,y+.05,z+.35+noise(t.id,i+10)*.13,.09,.1,.08,noise(i)*3);return;
   }
   if(['firewatch','watch','watchtower'].includes(type)){
-   house(x,z,y,.4,.4,.72,1);for(const dx of [-.25,.25])for(const dz of [-.25,.25])post(x+dx,y+.7,z+dz,.39,.025);box('wood',x,y+.77,z,.6,.06,.6);roof(x,z,y+1.1,.64,.64,.18);post(x+.22,y+1.2,z,.4,.012);box('red',x+.34,y+1.5,z,.22,.12,.012);return;
+   // A low lookout on stout posts, with an accessible stair and water.
+   for(const dx of [-.184,.184])for(const dz of [-.183,.183])post(x+dx,y,z+dz,.67,.019);
+   for(const dz of [-.18,.18])box('timber',x,y+.365,z+dz,.438,.034,.031);
+   box('wood',x,y+.393,z,.45,.023,.45);
+   for(const dx of [-.19,.19])box('wood',x+dx,y+.481,z,.018,.018,.402);
+   for(const dx of [-.047,.047])beam('timber',[x+dx,y,z+.295],[x+dx,y+.434,z+.215],.008);
+   for(let k=1;k<8;k++)box('wood',x,y+k*.053,z+.294-k*.01,.113,.009,.017);
+   roof(x,z,y+.669,.445,.445,.105);
+   pot(x-.125,z+.318,y,.67);
+   return;
   }
   if(type==='granary'){
    // A horreum: the floor stands on stone piers clear of the damp and the mice, the walls are buttressed against the
@@ -780,10 +831,10 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
     // Ivy climbs the side wall of old houses; a weed takes root at the foot of the most ancient.
     if(wear>=3){for(let i=0;i<2*wear-4;i++)sphere('ivy',wallX,y+.07+i*.07,z+.16-i*.07+noise(t.id,812+i)*.04,.022,.07+noise(t.id,815+i)*.04,.06);
      if(wear===4&&!economy)sphere('shrub',x-side*.3,y+.04,z-.43,.07,.05,.06);}
-    if(!(cityArt&&regionalModel(type,t.id)))houseLife(t,x,z,y,side);
+    if(!modest&&!(cityArt&&regionalModel(type,t.id)))houseLife(t,x,z,y,side);
    }
    // Honorific statues accumulate in the forum, one a generation.
-   if(type==='forum')for(let i=0;i<Math.min(3,Math.floor(townYears(world)/25));i++){const sx=x-.42+i*.12;box('marble',sx,y+.07,z+.08,.07,.14,.07);b.add('cylinder','bronze',sx,y+.2,z+.08,.016,.12,.014);sphere('bronze',sx,y+.28,z+.08,.018,.02,.018);}
+   if(type==='forum'&&!cityArt)for(let i=0;i<Math.min(3,Math.floor(townYears(world)/25));i++){const sx=x-.42+i*.12;box('marble',sx,y+.07,z+.08,.07,.14,.07);b.add('cylinder','bronze',sx,y+.2,z+.08,.016,.12,.014);sphere('bronze',sx,y+.28,z+.08,.018,.02,.018);}
   }
   wear=1;coat=null;
  };
@@ -802,7 +853,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  // Size follows standing. Every primitive of a design is scaled about its parcel: large works (Towns & trades v2)
  // fill a 2×2 block; temples, council houses and towers stand taller than the houses round them; shrines, wells and
  // stalls are small; houses differ lot by lot and grow a storey with each level.
- const STATURE={temple:[1,1.09],curia:[1,1.18],basilica:[1,1.12],granary:[1,1.12],tower:[.94,1.3],forum:[1,.88],comitium:[1,1.05],emporium:[1,1.1],harbor:[1,1.08],barracks:[1,1.06],
+ const STATURE={temple:[1,1.09],curia:[1,1.18],basilica:[1,1.12],granary:[1,1.12],tower:[1,1],wall:[1,1],forum:[1,.88],comitium:[1,1.05],emporium:[1,1.1],barracks:[1,1.06],
   shrine:[.78,.82],well:[.53,.39],fountain:[.9,.9],tavern:[.92,.94],bakery:[.94,.96],market:[1,.52],macellum:[1,1.06],necropolis:[.94,.9]};
  const stature=(t,visual)=>visual==='housing'?[1,.97+noise(t.id,831)*.06]:STATURE[visual]??[.94+noise(t.id,832)*.06,.92+noise(t.id,833)*.16];
  const scaled=(t,visual,cx,cz,wide,tall)=>{
@@ -884,7 +935,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  };
  if(ways&&quality!=='low'){
   const walled=withinWalls(map,world.geography?.placeId);
-  strew(map,world.geography?.placeId,t=>!stalls.has(t.id)&&!t.building&&!t.road&&!walled[t.id]&&t.terrain!=='water'&&t.terrain!=='field'&&lie(t,.45)<(t.terrain==='hill'?.2:.14)&&!(forumTile&&Math.hypot(t.x-forumTile.x,t.y-forumTile.y)<4),wayside);
+  strew(map,world.geography?.placeId,t=>t.owner!=='sacred'&&!stalls.has(t.id)&&!t.building&&!t.road&&!walled[t.id]&&t.terrain!=='water'&&t.terrain!=='field'&&lie(t,.45)<(t.terrain==='hill'?.2:.14)&&!(forumTile&&Math.hypot(t.x-forumTile.x,t.y-forumTile.y)<4),wayside);
  }
  for(const t of map.tiles){
   if(!(t.id%64)||t.building)yield;
@@ -896,12 +947,31 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   // Shore parcels carry a water sheet too, so the coast follows the sloping bank, not the parcel grid.
   if(t.terrain!=='water'){let wet=null;for(let dz=-1;dz<=1&&!wet;dz++)for(let dx=-1;dx<=1;dx++){const n=t.x+dx>=0&&t.x+dx<map.width?map.tiles[(t.y+dz)*map.width+t.x+dx]:null;if(n?.terrain==='water'){wet=n;break;}}if(wet)surface(coast(wet)?'sea':'water',t,-.012);}
   const x=t.x+.5,z=t.y+.5,y=ground(x,z),r=noise(t.id,71);
-  if(t.building){const visual=visualFor(t.building.type,definitions),civic=['forum','temple','granary','market','landing'].includes(visual),starts=civic?new Map([...b.entries].map(([k,v])=>[k,v.length])):null;if(visual==='annex')continue;{const large=definitions?.[t.building.type]?.footprint===2,{turn,shift}=stand(t,visual,large),half=large?1:.5;b.framed(t.x+half,t.y+half,turn,shift[0],shift[1],()=>{if(large)largeWork(t,visual);else if(t.building.progress===100&&t.building.condition!==0&&!['farm','pasture','road','wall','landing','fishery','shipyard'].includes(visual))sizedWork(t,visual);else building(t,visual);});}if(civic){const bounds=new THREE.Box3();for(const [key,entries]of b.entries){const g=b.geometries[key.split('/')[0]];if(!g.boundingBox)g.computeBoundingBox();for(const entry of entries.slice(starts.get(key)||0))bounds.union(g.boundingBox.clone().applyMatrix4(entry.matrix));}landmarkBounds.push({id:t.id,visual,bounds});}continue;}
+  if(t.building){const visual=visualFor(t.building.type,definitions),civic=['forum','temple','granary','market','landing'].includes(visual),starts=civic?new Map([...b.entries].map(([k,v])=>[k,v.length])):null;if(visual==='annex')continue;{const large=definitions?.[t.building.type]?.footprint===2,{turn,shift}=stand(t,visual,large),half=large?1:.5;b.framed(t.x+half,t.y+half,turn,shift[0],shift[1],()=>{if(large)largeWork(t,visual);else if(t.building.progress===100&&t.building.condition!==0&&!['farm','pasture','road','wall','landing','harbor','fishery','shipyard'].includes(visual))sizedWork(t,visual);else building(t,visual);});}if(civic){const bounds=new THREE.Box3();for(const [key,entries]of b.entries){const g=b.geometries[key.split('/')[0]];if(!g.boundingBox)g.computeBoundingBox();for(const entry of entries.slice(starts.get(key)||0))bounds.union(g.boundingBox.clone().applyMatrix4(entry.matrix));}landmarkBounds.push({id:t.id,visual,bounds});}continue;}
   if(t.road||strewn.has(t.id))continue;
   const stall=stalls.get(t.id);
   if(stall){
    if(art)b.add('artFoundation',pavedStreets(world)?'artRoadPaved':'artRoad',x,y+.012,z,1,1,1);
-   raiseCounter(b,stall,y+.012,economy);
+   // The seller's board is off centre. Use the same anchor as its
+   // changing wares, including on a steep parcel.
+   raiseCounter(b,stall,ground(stall.x,stall.z)+STALL_FLOOR,economy);
+   continue;
+  }
+  const sacred=templeCourt(map,world.geography?.placeId,t);
+  if(sacred){
+   if(art)b.add('artFoundation','artRoad',x,y+.009,z,1,1,1);
+   if(sacred.altar){
+    // A low sacrificial table in the open, keeping a way past each end.
+    const u=x-sacred.dx*.148;
+    box('hewn',u,y+.034,z,.247,.047,.463);
+    box('hewn',u,y+.066,z,.195,.018,.401);
+    box('stone',u,y+.108,z,.151,.075,.366);
+    box('red',u,y+.144,z,.16,.012,.376);
+    box('hewn',u,y+.163,z,.187,.026,.401);
+    box('ash',u,y+.177,z,.107,.008,.215);
+    for(const side of [-1,1])box('hewn',u,y+.187,z+side*.172,.174,.03,.042);
+    b.add('solid','bronze',u,y+.184,z+.123,.026,.015,.026);
+   }
    continue;
   }
   if(t.ground==='marsh'){for(let i=0;i<(economy?2:5);i++)b.add('tuft','reed',t.x+.1+noise(t.id,i+50)*.8,y+.1,t.y+.1+noise(t.id,i+60)*.8,.035,.24,.035,0,0,(noise(t.id,i+70)-.5)*.4);continue;}
@@ -921,9 +991,10 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    if(crop==='grapes'){for(let i=0;i<(large?4:9);i++){const n=large?2:3,xx=t.x+.5+((i%n)-(n-1)/2)*.6/n*1.4,zz=t.y+.5+(Math.floor(i/n)-(n-1)/2)*.6/n*1.4;post(xx,y,zz,.16,.008);sphere(i%2?'leaf':'leafLight',xx,y+.13,zz,.09,.06,.07);}}
    else if(crop==='olives'){for(const [ox,oz] of large?[[-.2,-.18],[.22,.2]]:[[-.24,-.24],[.24,-.2],[-.2,.24],[.24,.24]])olive(x+ox,z+oz,.34+noise(t.id,ox>0?41:42)*.1);}
    else if(!botanical&&!cityArt)for(let i=0;i<(large?1:6);i++){const xx=t.x+.1+(i%4)*.24,zz=t.y+.1+Math.floor(i/4)*.33;b.add('cone','crop',xx,y+.11,zz,.025,.23,.025,0,0,.08);}
-  }else if(t.terrain==='grass'&&forumTile&&Math.max(Math.abs(t.x-forumTile.x),Math.abs(t.y-forumTile.y))<=1){
+  }else if(t.terrain==='grass'&&forumTile&&(apron(t)||Math.max(Math.abs(t.x-forumTile.x),Math.abs(t.y-forumTile.y))<=1)){
    // The open lots on the forum are its square: benches, and awnings on market day.
    if(art)b.add('artFoundation',pavedStreets(world)?'artRoadPaved':'artRoad',x,y+.012,z,1,1,1);else box('stone',x,y+.01,z,1,.02,1);
+   if(apron(t)||t.y===forumTile.y&&wings.includes(t.x-forumTile.x))continue;
    if(t.id%3===0){
     for(const side of [-1,1]){
      for(const offset of [-.021,.021])box('wood',x,y+.068,z+.26*side+offset,.41,.017,.038);
@@ -973,7 +1044,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   }
  }
  // A temple or forum's own court is the visible paving where streets cross its parcel.
- const streetMaterial=pavedStreets(world)?'artRoadPaved':'artRoad';
+ const streetStone=pavedStreets(world)?townMask(map):null;
  yield;
  for(const seg of roadSegments(map)){
   if(cityArt&&seg.tile.building?.progress===100&&['temple','forum'].includes(visualFor(seg.tile.building.type,definitions)))continue;
@@ -988,76 +1059,11 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   // On uneven terrain the ground shader carries the road. Marsh and
   // sand have separate materials and retain the short gravel overlay.
   if(cityArt&&['grass','rock','wheat'].includes(cover(seg.tile)))continue;
-  if(art)b.add('artFoundation',streetMaterial,x+dx/2,y+.006,z+dz/2,.55,1,len+.32,0,ry);
+  if(art)b.add('artFoundation',streetStone?.[seg.tile.id]?'artRoadPaved':'artRoad',x+dx/2,y+.006,z+dz/2,.55,1,len+.32,0,ry);
   else{box('earth',x+dx/2,y,z+dz/2,.39,.027,len+.13,ry);for(const offset of [-.11,.11])box('bank',x+dx/2+Math.cos(ry)*offset,y+.016,z+dz/2-Math.sin(ry)*offset,.025,.004,len+.08,ry);}
  }
- // Town walls. Latin colonies were walled towns: Cosa's polygonal limestone circuit with square towers (c. 273 BCE)
- // along the brow of its hill, Fregellae on its plateau, the Ostia castrum. The trace follows the edge of the built town
- // (townWalls), runs out to a landing close by and stops at the shore; a gate stands wherever a street passes through.
- const scenario=world.options?.scenario;
- if(scenario&&scenario!=='sicily-agyrium'){
-  // Junonia had only its boundary stones. Wolves were said to have pulled them up (Appian, Civil Wars 1.24).
-  if(world.geography?.placeId==='carthage')for(const {points} of townWalls(map))for(const [i,[px,pz]] of points.entries()){
-   const y=ground(px,pz),lean=(noise(i,91)-.5)*.5;
-   put('box','stone',px,y+.13,pz,.13,.3,.09,noise(i,17)*3,lean,lean*.6);
-  }
-  const masonry=masonryOf(world);
-  const blocks=cityArt?(masonry==='polygonal'?'polygonal':'ashlar'):'stone';
-  const wallPut=(g,m,...args)=>put(g,m==='stone'?blocks:m,...args);
-  if(cityArt)for(const key of ['polygonal','ashlar']){
-   const tint=art.materials[key].uniforms?.stoneTint.value??art.materials[key].color;
-   tint.set(key==='polygonal'?'#c4bda5':world.geography?.placeId==='ostia'?'#aa9572':'#cbb996');
-   tint.multiply(new THREE.Color(...look.tints.stone));
-  }
-  let relief=reliefTower(world);
-  // The Ostia castrum had four gates and, as far as its excavated circuit shows, no towers.
-  const castrum=world.geography?.placeId==='ostia'&&(world.startYearBCE??240)-Math.floor((world.day??0)/360)>63;
-  yield;
-  for(const p of wallPieces(map,{towers:!castrum&&masonry!=='rampart',place:world.geography?.placeId})){
-   yield;
-   const y=ground(p.x,p.y);
-   if(masonry==='rampart'){
-    b.framed(p.x,p.y,p.turn,0,0,()=>{
-     if(p.kind==='gate'){
-      for(const side of [-1,1])box('timber',p.x,y+.205,p.y+side*.37,.1,.41,.105);
-      box('wood',p.x,y+.41,p.y,.105,.06,.92);
-      return;
-     }
-     const length=Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1]);
-     box('earth',p.x,y+.052,p.y,.29,.19,length+.012);
-     box('timber',p.x,y+.19,p.y,.055,.16,length+.012);
-     const n=Math.ceil(length/.06);
-     for(let j=0;j<n;j++)post(p.x,y+.2,p.y+length*((j+.5)/n-.5),.135+.038*noise(j,912),.029);
-    });
-    continue;
-   }
-   if(p.kind==='gate'){
-    if(marks.barred)for(const d of [-.31,.31]){
-     const xx=p.x+Math.cos(p.turn)*d,zz=p.y-Math.sin(p.turn)*d;
-     box('wood',xx,y+.72,zz,.019,1.44,.019);
-     box('red',xx,y+1.31,zz,.16,.19,.018,p.turn);
-     box('bronze',xx,y+1.22,zz,.17,.02,.02,p.turn);
-    }
-    b.framed(p.x,p.y,p.turn,0,0,()=>gate(wallPut,p.x,y,p.y));continue;}
-   // Tarraco's lower courses of great rough blocks show as a darker, broader footing.
-   if(masonry==='cyclopean')b.framed(p.x,p.y,p.turn,0,0,()=>box(cityArt?'polygonal':'earth',p.x,y+.1,p.y,p.kind==='tower'?.4:.2,.2,p.kind==='tower'?.4:Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1])+.02));
-   if(p.kind==='tower'){
-    b.framed(p.x,p.y,p.turn,0,0,()=>{
-     if(relief){relief=false;box('marble',p.x+.186,y+.42,p.y,.01,.18,.14);}
-     if(cityArt&&quality!=='low')tower(wallPut,p.x,y,p.y);
-     else{box('stone',p.x,y+.3,p.y,.34,.62,.34);box('stone',p.x,y+.625,p.y,.38,.04,.38);for(const [ox,oz] of [[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]])box('stone',p.x+ox,y+.675,p.y+oz,.06,.06,.06);}
-    });
-    continue;
-   }
-   // The curtain: squared blocks with a wall walk behind a parapet of small merlons on the outer face (local +x).
-   const seg=Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1])+.02;
-   b.framed(p.x,p.y,p.turn,0,0,()=>{
-    box(blocks,p.x,y+.17,p.y,.17,.52,seg);box('stone',p.x,y+.44,p.y,.2,.025,seg);
-    box('stone',p.x+.07,y+.475,p.y,.045,.045,seg);
-    if(quality!=='low')for(const w of [-.25,.25])box('stone',p.x+.07,y+.525,p.y+w*seg,.045,.055,seg*.26);
-   });
-  }
- }
+ // The country view and the street use the same local defence drawings.
+ if(world.options?.scenario)yield* forts.circuit();
  // Exposed earth cut around the edge; the city rests on land, not a floating grid.
  // Small changes at street level, on the same grade as the walking camera.
  if(world.civic){
@@ -1087,7 +1093,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
     for(const h of [.065,.14])box('timber',x,y+h,z-.46,.86,.016,.015);
     for(const d of [-.28,0,.28])sphere('leaf',x+d,y+.07,z-.39,.1,.066,.07);
    }
-   if(!v&&!t.road&&!walled[t.id]&&t.terrain==='grass'&&!strewn.has(t.id)&&noise(t.id,71)<=.9&&lie(t,.45)<.14&&[-1,1,-map.width,map.width].some(d=>map.tiles[t.id+d]?.road&&Math.abs(map.tiles[t.id+d].x-t.x)<=1))edges.push(t);
+   if(!v&&t.owner!=='sacred'&&!t.road&&!walled[t.id]&&t.terrain==='grass'&&!strewn.has(t.id)&&!apron(t)&&!stalls.has(t.id)&&noise(t.id,71)<=.9&&lie(t,.45)<.14&&[-1,1,-map.width,map.width].some(d=>map.tiles[t.id+d]?.road&&Math.abs(map.tiles[t.id+d].x-t.x)<=1))edges.push(t);
    if(t.building?.progress!==100||v==='annex')continue;
    if(v==='housing'&&t.id%7===2){
     for(const d of [-.32,.32])box('timber',x+d,y+.2,z+.43,.015,.4,.015);
@@ -1181,6 +1187,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  yield;
  if(drifts)ownedMaterials.push(drifts.material);
  const salt=townOf(world.options?.scenario)?.coastal!==false;
+ forts.clearTrees(trees);
  if(botanical)plantLandscape(group,trees,map,ground,art.materials.flora,cropOf,economy||large,salt);
  else cityArt?.batchTrees(group,trees,ground);
  const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy,salt):null;

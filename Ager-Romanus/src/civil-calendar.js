@@ -48,15 +48,24 @@ const LONG = new Set([0, 2, 4, 7]); // March, May, Quinctilis, October keep None
 
 const ADJ = ['Martiae', 'Apriles', 'Maiae', 'Iuniae', 'Quinctiles', 'Sextiles', 'Septembres', 'Octobres', 'Novembres', 'Decembres', 'Ianuariae', 'Februariae', 'Intercalares', 'Intercalares priores', 'Intercalares posteriores'];
 const ABBR = ['Mart.', 'Apr.', 'Mai.', 'Iun.', 'Quinct.', 'Sext.', 'Sept.', 'Oct.', 'Nov.', 'Dec.', 'Ian.', 'Feb.', 'Interc.', 'Interc. pr.', 'Interc. post.'];
+// Censorinus 22 dates both changes by the consuls. Cicero still writes Quintilis when
+// protesting the new Iulius in July 44 (Att. 16.1.1). We use the official forms for dates.
+export const renamedMonth = (month, yearBCE) => month === 4 && yearBCE <= 44 ? 'Iulius'
+  : month === 5 && yearBCE <= 8 ? 'Augustus' : null;
+export const latinMonth = c => renamedMonth(c.month, c.yearBCE) ?? LATIN_MONTHS[c.month];
 export const numeral = n => 'X'.repeat(Math.floor(n / 10)) + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n % 10];
 /** The month that follows in this civil year: the intercalary month after a shortened February, Caesar's two after November 46. */
 const following = c => c.month === 11 ? (c.added && !c.julian ? INTERCALARIS : 0) : c.month === INTERCALARIS ? 0 : c.month === 8 && c.added > 60 ? 13 : c.month === 13 ? 14 : c.month === 14 ? 9 : c.month + 1;
 
 /** A civil date counted inclusively to the next Kalends, Nones or Ides, as the Romans wrote it. `short` abbreviates the three named days as well, the form that fits any sentence: Kal. Mart., Id. Mart. */
-export function romanDay(c, short = false) {
+export function romanDay(c, short = false, oldNames = false) {
   const nones = LONG.has(c.month) ? 7 : 5, ides = nones + 8;
-  const before = (target, mark, m) => (target - c.day === 1 ? `pridie ${mark} ${ABBR[m]}` : `a.d. ${numeral(target - c.day + 1)} ${mark} ${ABBR[m]}`);
-  const on = (mark, name) => short ? `${mark} ${ABBR[c.month]}` : `${name} ${ADJ[c.month]}`;
+  // Inclusive counts sometimes name next month (e.g. pridie Kal. Iul. in June).
+  const name = m => oldNames ? null : renamedMonth(m, c.yearBCE);
+  const brief = m => { const renamed = name(m); return renamed ? renamed.slice(0, 3) + '.' : ABBR[m]; };
+  const before = (target, mark, m) => (target - c.day === 1 ? `pridie ${mark} ${brief(m)}` : `a.d. ${numeral(target - c.day + 1)} ${mark} ${brief(m)}`);
+  const adj = name(c.month)?.replace(/us$/, 'ae') ?? ADJ[c.month];
+  const on = (mark, name) => short ? `${mark} ${brief(c.month)}` : `${name} ${adj}`;
   if (c.day === 1) return on('Kal.', 'Kalendae');
   if (c.day === nones) return on('Non.', 'Nonae');
   if (c.day === ides) return on('Id.', 'Idus');

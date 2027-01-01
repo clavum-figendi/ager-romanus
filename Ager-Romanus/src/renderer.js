@@ -1,3 +1,6 @@
+import {squareOf} from './civic-place.js';
+import { bankAt, defencesOf } from './fortifications.js';
+import {localPlan} from './house-plans.js';
 import {drawShore,roadFrame,countryScene,layerClasses,foodShare,canvasPick,initialCamera,zoomCamera} from './landscape-engine.js';
 import {signals,network} from './signals.js';
 import {paintNaturalGround} from './natural-terrain.js';
@@ -13,7 +16,7 @@ import {civicFrame} from './city-framing.js';
  */
 import {localTrees,lookFor,DEFAULT_LOOK} from './place-look.js';
 import {PALETTE,weathered} from './art-palette.js';
-import {scaffoldStage,houseTradition,housingStanding,houseLevel,wearStage,sceneSignature,pavedStreets,greekTemples,snowDepth,masonryOf,reliefTower} from './scene-model.js';
+import {scaffoldStage,houseTradition,housingStanding,houseLevel,wearStage,sceneSignature,pavedStreets,greekTemples,snowDepth,reliefTower} from './scene-model.js';
 import {TREE,loadCanvasArt,drawIllustratedTree,drawCivicSprite} from './city-sprites.js';
 import {wallPieces,townMask} from './town-circuit.js';
 // Weathering stage of the building being painted; walls and roofs share the 3D town's curve.
@@ -63,6 +66,7 @@ function shadow(ctx,x,y,w=.7,d=.7,height=24) {
   const p=[P(x,y),P(x+w,y),P(x+w,y+d),P(x,y+d)];
   polygon(ctx,[p[0],p[1],{x:p[1].x+height*.55,y:p[1].y+height*.32},{x:p[2].x+height*.55,y:p[2].y+height*.32},{x:p[3].x+height*.55,y:p[3].y+height*.32},p[3]],'rgba(61,62,34,.20)');
 }
+const WOOD={top:'#ac885e',light:'#906c45',dark:'#644731',edge:'#bf9a71'};
 const STONE={top:'#f1dfb6',light:'#dfc899',dark:'#b69f75',edge:'#f5e9ca'};
 function box(ctx,x,y,w,d,h,colors=STONE,z=0) {
   const a=P(x,y,z),b=P(x+w,y,z),c=P(x+w,y+d,z),e=P(x,y+d,z);
@@ -428,6 +432,55 @@ function greekTemple(ctx,x,y) {
   roof(ctx,x+.08,y+.08,.84,.8,33.5,8,1);
   const a=P(x+.92,y+.09,33.5),b=P(x+.92,y+.88,33.5),c=P(x+.92,y+.485,41);polygon(ctx,[a,b,c],'#efdcb1','#c2a37c',.7);
 }
+// At icon scale a civic silhouette and the place to gather must remain
+// distinct, even when WebGL is unavailable. North points to map -y.
+function localSquare(ctx,x,y,plan) {
+  if (!plan || plan==='shops') return false;
+  const timber={top:'#c89a67',light:'#9a6943',dark:'#63452e'};
+  const pole=(u,v,h=20)=>line(ctx,[P(x+u,y+v),P(x+u,y+v,h)],'#795032',1.75);
+  parcel(ctx,x+.035,y+.035,.93,.93,'#d1b88f');
+  if(plan==='comitium') {
+    house(ctx,x+.23,y+.07,.53,.3,22,1);
+    const c=P(x+.5,y+.68);
+    for (let i=0;i<3;i++)ellipse(ctx,c.x,c.y,16-i*3,8-i*1.5,i===2?'#bd9a69':i?'#dbc39d':'#f2deb9','#b89b72');
+  } else if(plan==='tribunal'||plan==='benches') {
+    box(ctx,x+.18,y+.14,.66,.33,7,timber);
+    for(const d of [.14,.62]) for(let j=0;j<3;j++) box(ctx,x+d,y+.54+j*.13,.25,.06,4,timber);
+  } else if(plan==='pegs'||plan==='survey'||plan==='camp') {
+    for(const u of [.16,.84])for(const v of [.11,.54])pole(u,v);
+    for(let i=0;i<6;i++) {
+      const u=x+.11+i*.13;
+      polygon(ctx,[P(u,y+.07,21),P(u+.133,y+.07,21),P(u+.133,y+.59,17),P(u,y+.59,17)],i%3?'#f1dbac':'#aa553b');
+    }
+    box(ctx,x+.34,y+.42,.31,.13,8,timber);
+    pole(.75,.8,17);
+    line(ctx,[P(x+.62,y+.8,16),P(x+.88,y+.8,16)],'#916733',1.25);
+    if(plan==='camp')polygon(ctx,[P(x+.65,y+.8,15),P(x+.85,y+.8,15),P(x+.85,y+.8,7),P(x+.65,y+.8,7)],'#ac472f');
+  } else if(plan==='landing') {
+    for(const u of [.09,.68]) {
+      for(const v of [.15,.51,.82])pole(u,v,14);
+      roof(ctx,x+u-.04,y+.08,.26,.82,14,5,1);
+      amphora(ctx,x+u+.12,y+.84);
+    }
+  } else if(plan==='port') {
+    box(ctx,x+.05,y+.1,.9,.34,22,WASHES[1]);
+    for(const d of [.16,.42,.68])door(ctx,x+d,y+.45,.14,14);
+    for(const d of [.2,.36,.52])amphora(ctx,x+d,y+.76);
+  } else {
+    const greek=plan==='agora'||plan==='stoa', stops=greek?6:3;
+    box(ctx,x+.07,y+.08,.86,.13,19,WASHES[2]);
+    for(let i=0;i<stops;i++) {
+      const d=.12+i*.76/(stops-1);
+      if(greek)column(ctx,x+d,y+.39,19);else pole(d,.39,20);
+    }
+    box(ctx,x+.065,y+.365,.88,.05,2,greek?STONE:timber,19);
+    roof(ctx,x+.03,y+.05,.94,.41,21,greek?5:8,greek?0:2);
+    box(ctx,x+.28,y+.64,.44,.12,6,greek?STONE:timber);
+    amphora(ctx,x+.77,y+.68);
+  }
+  return true;
+}
+
 function forum(ctx,x,y) {
   parcel(ctx,x+.02,y+.04,.96,.93,'#d8c69b');
   for(let i=1;i<6;i++) {
@@ -471,16 +524,21 @@ function granary(ctx,x,y) {
   dolium(ctx,x+.28,y+.94);dolium(ctx,x+.43,y+.94,2.8);
 }
 function tower(ctx,x,y,watch=false) {
-  shadow(ctx,x+.27,y+.25,.48,.47,51);
-  box(ctx,x+.27,y+.25,.48,.47,32,{top:'#e6d2ac',light:'#d8c59f',dark:'#af9874',edge:'#efddb7'});
-  door(ctx,x+.42,y+.72,.14,13);door(ctx,x+.75,y+.42,.08,6,'east','#746449',22);
-  box(ctx,x+.22,y+.20,.58,.57,3,STONE,32);
-  for(const u of [.27,.75])for(const v of [.25,.72])column(ctx,x+u,y+v,12,35);
-  roof(ctx,x+.18,y+.16,.66,.64,47,9,1);
-  if(watch) {
-    const p=P(x+.64,y+.4,56);line(ctx,[p,{x:p.x,y:p.y-14}],'#8b7655',1.2);
-    polygon(ctx,[{x:p.x,y:p.y-14},{x:p.x+12,y:p.y-12},{x:p.x+9,y:p.y-6},{x:p.x,y:p.y-8}],'#b8613e');
+  const base=watch?30:33;
+  shadow(ctx,x+.27,y+.25,.48,.47,base+5);
+  if(watch){
+    box(ctx,x+.27,y+.25,.48,.47,4,STONE);
+    for(const u of [.3,.68])for(const v of [.28,.65])box(ctx,x+u,y+v,.045,.045,base-4,WOOD,4);
+    for(let i=0;i<10;i++)line(ctx,[P(x+.45,y+.71,3+i*2.7),P(x+.55,y+.71,3+i*2.7)],'#614d36',1.6);
+    for(const u of [.45,.55])line(ctx,[P(x+u,y+.71,0),P(x+u,y+.71,base)],'#876345',1.6);
+  }else{
+    box(ctx,x+.27,y+.25,.48,.47,base,STONE);
+    door(ctx,x+.42,y+.72,.14,13);door(ctx,x+.75,y+.42,.08,6,'east','#746449',22);
   }
+  const material=watch?WOOD:STONE;
+  box(ctx,x+.26,y+.24,.5,.49,1,material,base);
+  for(const u of [.26,.71])box(ctx,x+u,y+.24,.05,.49,4,material,base+1);
+  for(const v of [.24,.68])box(ctx,x+.31,y+v,.4,.05,4,material,base+1);
 }
 function quarry(ctx,x,y,mine=false) {
   parcel(ctx,x+.04,y+.04,.92,.92,mine?'#a09a7d':'#c6bd9c');
@@ -527,10 +585,87 @@ function scaffolding(ctx,tile) {
   for(let i=0;i<3;i++)box(ctx,x+.1+i*.14,y+.99,.12,.045,2,{top:'#d3b47b',light:'#a88c57',dark:'#a08756'});
   const q=P(x+.17,y+.13,40);line(ctx,[q,{x:q.x,y:q.y-11}],'#96764c',1);polygon(ctx,[{x:q.x,y:q.y-11},{x:q.x+13,y:q.y-9},{x:q.x+11,y:q.y-3},{x:q.x,y:q.y-4}],'#e3b65c');
 }
+// Keep the principal lines of local houses at the scale of a painted parcel.
+// The drawing shares the selection seed with dwelling(), without loading 3D.
+function localHouse(ctx,tile,level,r) {
+  const {x,y,geography,startYearBCE,standing,id}=tile;
+  const place=geography?.placeId??geography?.like;
+  const form=localPlan(place,startYearBCE,id,level,standing);
+  if(!form)return false;
+  const wash=WASHES[r%WASHES.length],clay=ROOFS[r%ROOFS.length];
+  const p=(u,v,h)=>P(x+u,y+v,h);
+  const slope=(a,b,c,d,fill)=>{
+    polygon(ctx,[a,b,c,d],fill);
+    for(let i=1;i<8;i++)line(ctx,[mix(a,b,i/8),mix(d,c,i/8)],'rgba(255,215,172,.42)',.64);
+  };
+  if(form==='strip'){
+    const h=16+r%3;
+    shadow(ctx,x+.11,y+.1,.75,.64,h);
+    box(ctx,x+.11,y+.1,.5,.64,h,wash);
+    dado(ctx,x+.11,y+.1,.5,.64,h,r);
+    door(ctx,x+.19,y+.74,.13,11);door(ctx,x+.46,y+.74,.05,3,'south','#524638',8);
+    for(const a of [.14,.42,.71])line(ctx,[p(.87,a),p(.87,a,11)],'#65452e',1.3);
+    slope(p(.61,.1,14),p(.61,.74,14),p(.91,.74,11),p(.91,.1,11),clay[0]);
+    const a=p(.36,.066,h+6),b=p(.36,.78,h+6);
+    polygon(ctx,[p(.11,.74,h),p(.61,.74,h),p(.36,.74,h+6)],wash.light);
+    slope(a,b,p(.074,.78,h),p(.074,.066,h),clay[1]);
+    slope(a,b,p(.646,.78,h),p(.646,.066,h),clay[0]);
+    line(ctx,[a,b],clay[2],1.7);
+    amphora(ctx,x+.67,y+.85,'#ae6846',.81);
+  }else if(form==='posthouse'){
+    hut(ctx,x,y,id);
+    const timber={top:'#d3af73',light:'#b4935d',dark:'#7a573a'};
+    for(const u of [.69,.88])for(const v of [.16,.32])line(ctx,[p(u,v),p(u,v,7)],'#705235',1);
+    box(ctx,x+.67,y+.13,.23,.22,5,timber,5);
+    polygon(ctx,[p(.63,.1,10),p(.94,.1,10),p(.94,.23,14),p(.63,.23,14)],'#93754d');
+    slope(p(.63,.23,14),p(.94,.23,14),p(.94,.38,10),p(.63,.38,10),'#b79059');
+  }else if(form==='prostas'){
+    parcel(ctx,x+.07,y+.07,.86,.86,'#cfb993');
+    house(ctx,x+.1,y+.095,.8,.34,18,r);
+    box(ctx,x+.11,y+.43,.04,.38,8,wash);
+    for (const u of [.24,.46])column(ctx,x+u,y+.61,12);
+    slope(p(.1,.4,16),p(.61,.4,16),p(.61,.64,12),p(.1,.64,12),clay[1]);
+    house(ctx,x+.61,y+.445,.29,.35,13,r+1);
+    const rim=p(.42,.754,2);ellipse(ctx,rim.x,rim.y,2.8,1.45,'#ebd8af');
+    ellipse(ctx,rim.x,rim.y,1.85,.85,'#725435');
+    box(ctx,x+.085,y+.85,.83,.045,9,wash);door(ctx,x+.27,y+.9,.12,8);
+    line(ctx,[p(.08,.88,9),p(.92,.88,9)],clay[0],1);
+  }else if(form==='piercourt'||form==='adobeCourt'||form==='terraced'||form==='cottage'&&place==='carthage'){
+    const white=form==='adobeCourt'?WASHES[2]:WASHES[1];
+    const flat=(u,v,w,d,h)=>{
+      box(ctx,x+u,y+v,w,d,h,white);
+      parcel(ctx,x+u+.023,y+v+.023,w-.046,d-.046,'#d2b382',null,0,h);
+      for(const q of [0,d-.025])box(ctx,x+u,y+v+q,w,.025,1.65,white,h);
+      for(const q of [0,w-.025])box(ctx,x+u+q,y+v,.025,d,1.65,white,h);
+    };
+    if(form==='cottage'){flat(.12,.12,.76,.52,14);door(ctx,x+.32,y+.64,.12,10);amphora(ctx,x+.74,y+.79);return true;}
+    const h=form==='adobeCourt'?16:r%2?25:19;
+    flat(.08,.09,.83,.28,h);door(ctx,x+.27,y+.37,.1,9);
+    if(h>20)for(const u of [.32,.68])door(ctx,x+u,y+.37,.05,3,'south','#735238',14);
+    flat(.08,.37,.28,.26,12);
+    if(form==='piercourt')for(const v of [.39,.58])line(ctx,[p(.36,v),p(.36,v,12)],'#b2906f',1.8);
+    flat(.08,.63,.83,.29,12);
+    door(ctx,x+.61,y+.92,.11,9);
+    line(ctx,[p(.47,.92,12),p(.47,.98,12)],'#bb724b',1.45);
+    if(form==='adobeCourt'){
+      for(const u of [.15,.38])for(const v of [.69,.85])line(ctx,[p(u,v,12),p(u,v,21)],'#775634',1);
+      slope(p(.12,.65,21),p(.43,.65,21),p(.43,.89,21),p(.12,.89,21),'#ae824e');
+    }
+  }else if(form==='tetrastyle'||form==='atrium'){
+    domus(ctx,x+.08,y+.08,.84,.84,19,r,{shops:!!tile.shopfront,fine:true,seed:id});
+  }else if(form==='cottage'||form==='hipped'||form==='angled'){
+    house(ctx,x+.12,y+.09,.76,.5,16,r);
+    if(form==='angled')house(ctx,x+.12,y+.55,.32,.34,11,r+1);
+    amphora(ctx,x+.74,y+.79);
+  }else return false;
+  return true;
+}
+
 function drawBuilding(ctx,tile) {
   const {x,y}=tile,b=tile.building,type=b.type,r=Math.floor(noise(x,y)*9);
   if(b.progress!==undefined&&b.progress<100){scaffolding(ctx,tile);return;}
   if(tile.greek&&b.progress===100){greekTemple(ctx,x,y);return;}
+  if(type==='forum'&&b.condition!==0&&localSquare(ctx,x,y,tile.plan))return;
   if(b.condition!==0&&drawCivicSprite(ctx,type,P(x+.5,y+.5),WEAR))return;
   if(type==='farm')return; // Crops are illustrated in the terrain pass, even on grass parcels.
   if(type==='road')return;
@@ -549,6 +684,7 @@ function drawBuilding(ctx,tile) {
     case 'well':well(ctx,x,y);break;
     case 'market':market(ctx,x,y);break;
     case 'granary':granary(ctx,x,y);break;
+    case 'tower':tower(ctx,x,y);break;
     case 'firewatch':case 'watch':case 'watchtower':tower(ctx,x,y,true);break;
     case 'clinic':
       house(ctx,x+.09,y+.09,.78,.56,20,2);parcel(ctx,x+.16,y+.70,.6,.18,'#a6ad72');
@@ -569,8 +705,17 @@ function drawBuilding(ctx,tile) {
     case 'cistern':box(ctx,x+.18,y+.18,.64,.64,7);parcel(ctx,x+.26,y+.26,.48,.48,'#6f97a3','#4f7480',1,7);for(const u of [.24,.76])column(ctx,x+u,y+.22,14,7);amphora(ctx,x+.86,y+.88);break;
     case 'bakery':house(ctx,x+.08,y+.1,.56,.62,20,r,true);for(const v of [.32,.68]){const p=P(x+.8,y+v,6);polygon(ctx,[{x:p.x-6,y:p.y+6},{x:p.x+6,y:p.y+6},{x:p.x+3,y:p.y-4},{x:p.x+6,y:p.y-14},{x:p.x-6,y:p.y-14},{x:p.x-3,y:p.y-4}],'#a39478','#7f725a');}ellipse(ctx,P(x+.3,y+.86).x,P(x+.3,y+.86).y-4,8,5,'#b0805a');break;
     case 'tavern':house(ctx,x+.1,y+.1,.7,.52,20,r);polygon(ctx,[P(x+.1,y+.66,14),P(x+.8,y+.66,14),P(x+.8,y+.86,8),P(x+.1,y+.86,8)],'#c7553e');box(ctx,x+.2,y+.7,.46,.1,7,{top:'#e8d6ae',light:'#cdb487',dark:'#a99069'});for(let i=0;i<3;i++)amphora(ctx,x+.25+i*.16,y+.76,'#b06a43',.7);break;
-    case 'baths':box(ctx,x+.07,y+.1,.86,.6,17);roof(ctx,x+.07,y+.1,.5,.6,17,9,r);{const p=P(x+.76,y+.4,17);ellipse(ctx,p.x,p.y,15,9,'#d9c7a0');ellipse(ctx,p.x,p.y-5,10,6,'#e8dab8');}box(ctx,x+.12,y+.74,.2,.14,26,{top:'#9b8a70',light:'#8c7c64',dark:'#756752'});parcel(ctx,x+.38,y+.74,.5,.16,'#7aa4ad');break;
-    case 'theatre':for(let k=0;k<5;k++){const rad=.46-k*.07,z=k*5,pts=[];for(let i=0;i<=12;i++){const a=Math.PI*i/12;pts.push(P(x+.5+Math.cos(a)*rad,y+.62-Math.sin(a)*rad,z));}for(let i=12;i>=0;i--){const a=Math.PI*i/12;pts.push(P(x+.5+Math.cos(a)*(rad-.07),y+.62-Math.sin(a)*(rad-.07),z+5));}polygon(ctx,pts,k%2?'#d8c69c':'#e6d5ad','#b49d72',.6);}box(ctx,x+.06,y+.66,.88,.14,16,{top:'#d7c39a',light:'#c4ab80',dark:'#a38c64'});for(let i=0;i<5;i++)column(ctx,x+.12+i*.19,y+.68,14,16);break;
+    case 'baths':
+      for(const [u,d,h] of [[.08,.74,13],[.54,.4,10]]){box(ctx,x+u,y+.08,.39,d,h);roof(ctx,x+u-.015,y+.06,.42,d+.04,h,6,0);}
+      box(ctx,x+.55,y+.55,.37,.31,3,STONE);parcel(ctx,x+.59,y+.59,.29,.23,'#7aa4ad',null,1,3);break;
+    case 'theatre':
+      for(let k=0;k<7;k++){
+        const rad=.47-k*.044,z=(7-k)*1.9,pts=[];
+        for(let i=0;i<=24;i++){const a=Math.PI*i/24;pts.push(P(x+.5+Math.cos(a)*rad,y+.54-Math.sin(a)*rad,z));}
+        for(let i=24;i>=0;i--){const a=Math.PI*i/24;pts.push(P(x+.5+Math.cos(a)*(rad-.044),y+.54-Math.sin(a)*(rad-.044),z));}
+        polygon(ctx,pts,k%2?'#d8c69c':'#e6d5ad','#b49d72',.6);
+      }
+      box(ctx,x+.16,y+.78,.68,.15,8,WASHES[2]);roof(ctx,x+.14,y+.76,.72,.19,8,3,1);break;
     case 'warehouse':box(ctx,x+.06,y+.14,.88,.66,20,{top:'#d9c49a',light:'#c5a97c',dark:'#a68b61'});roof(ctx,x+.06,y+.14,.88,.66,20,12,r);for(let i=0;i<4;i++)door(ctx,x+.14+i*.2,y+.8,.1,9);break;
     case 'bridge':{
       // Stone piers and a plank deck from bank to bank.
@@ -620,7 +765,7 @@ function drawBuilding(ctx,tile) {
     case 'armoury':house(ctx,x+.08,y+.1,.62,.56,20,r,true);box(ctx,x+.74,y+.14,.14,.14,30,{top:'#8d7f68',light:'#9b8a70',dark:'#756752'});for(let i=0;i<5;i++)line(ctx,[P(x+.14+i*.08,y+.86),P(x+.14+i*.08,y+.86,22)],'#6b4a2a',1.6);for(let i=0;i<3;i++){const p=P(x+.62+i*.12,y+.84,6);ellipse(ctx,p.x,p.y,6,8,'#a3362a');}break;
     case 'garum':parcel(ctx,x+.06,y+.06,.88,.88,'#d6c39b');for(let i=0;i<3;i++)for(let j=0;j<3;j++)box(ctx,x+.1+i*.28,y+.08+j*.24,.24,.18,5,{top:'#9c4b3a',light:'#dcc8a0',dark:'#bba67e'});for(let i=0;i<4;i++)amphora(ctx,x+.2+i*.18,y+.92,'#c8865a',.7);break;
     case 'curia':box(ctx,x+.16,y+.14,.68,.72,6);box(ctx,x+.2,y+.18,.6,.6,26,STONE,6);roof(ctx,x+.2,y+.18,.6,.6,32,12,r);door(ctx,x+.44,y+.78,.12,14,'south','#8a6a32',6);break;
-    case 'wall':{const W={top:'#cfc2a2',light:'#bfae8a',dark:'#9f8f6e'};box(ctx,x,y+.36,1,.28,20,W);for(let i=0;i<5;i++)box(ctx,x+.04+i*.2,y+.36,.1,.28,6,W,20);door(ctx,x+.4,y+.64,.2,14);}break;
+    case 'wall':wallGate(ctx,{x:x+.5,y:y+.5,turn:-Math.PI/2});break;
     case 'emporium':box(ctx,x+.04,y+.08,.92,.5,18,{top:'#d9c49a',light:'#c5a97c',dark:'#a68b61'});roof(ctx,x+.04,y+.08,.92,.5,18,10,r);for(let i=0;i<7;i++)column(ctx,x+.08+i*.14,y+.64,14);for(let i=0;i<8;i++)amphora(ctx,x+.12+(i%4)*.2,y+.78+Math.floor(i/4)*.1,'#c8865a',.7);break;
     case 'necropolis':for(const [u,v,h] of [[.2,.25,10],[.5,.2,14],[.78,.28,9],[.25,.7,12],[.7,.7,11]])box(ctx,x+u-.08,y+v-.08,.16,.16,h);box(ctx,x+.44,y+.44,.14,.14,26,{top:'#e9dcbc',light:'#d9c79f',dark:'#b9a47c'});cypress(ctx,x+.12,y+.9,.6);cypress(ctx,x+.9,y+.12,.55);break;
     case 'claypit':parcel(ctx,x+.12,y+.12,.76,.76,'#a5714c');parcel(ctx,x+.22,y+.22,.56,.56,'#8a5a3a');for(let i=0;i<4;i++){const p=P(x+.2+i*.18,y+.86);ellipse(ctx,p.x,p.y-3,7,4,'#b98458');}line(ctx,[P(x+.3,y+.4),P(x+.3,y+.4,16)],'#8b7046',2);break;
@@ -634,7 +779,9 @@ function drawBuilding(ctx,tile) {
         // a domus whose colonnaded garden lies behind the atrium.
         const level=houseLevel(tile,tile.standing),shops=!!tile.shopfront;
         const local=houseTradition(tile.geography,tile,level);
-        if((tile.standing==='hut'&&level===1)||local==='timber')hut(ctx,x,y,tile.id);
+        if(type==='housing'&&tile.camp&&(b.level??1)===1&&!b.started)hut(ctx,x,y,tile.id);
+        else if(type==='housing'&&localHouse(ctx,tile,level,r))break;
+        else if((tile.standing==='hut'&&level===1)||local==='timber')hut(ctx,x,y,tile.id);
         else if(local==='terrace'){
           const white=WASHES[1],h=level===2?22:15;
           parcel(ctx,x+.05,y+.05,.9,.9,'#d8bb89');
@@ -1015,9 +1162,19 @@ function masonryFace(ctx,F,h,masonry,seed) {
     course(base,h,3,.12);
   } else course(0,h,4,.12);
 }
-function wallRun(ctx,{a,b,masonry='ashlar'}) {
-  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len*.07,ny=dx/len*.07,h=17;
+function wallGate(ctx,{x,y,turn,bank=false,masonry='ashlar'}) {
+  const n=Math.sin(turn),c=Math.cos(turn),h=bank?5:masonry==='rampart'?14:17;
+  for(const side of [-1,1])box(ctx,x+side*n*.364-.116,y+side*c*.364-.116,.232,.232,h,masonry==='rampart'?WOOD:WALL);
+  if(!bank)line(ctx,[P(x-n*.48,y-c*.48,h),P(x+n*.48,y+c*.48,h)],'#65432c',3.1);
+}
+function wallRun(ctx,{a,b,masonry='ashlar',bank=false}) {
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len*.07,ny=dx/len*.07,h=bank?4:17;
   const at=(p,s,z)=>P(p[0]+nx*s,p[1]+ny*s,z),face=(s,color)=>polygon(ctx,[at(a,s,0),at(b,s,0),at(b,s,h),at(a,s,h)],color);
+  if(bank){
+    face(-1,'#74614b');face(1,'#a88a63');
+    polygon(ctx,[at(a,-1,h),at(b,-1,h),at(b,1,h),at(a,1,h)],'#b9a077');
+    return;
+  }
   if(masonry==='rampart'){
     face(-1,'#513728');face(1,'#8d6541');
     const n=Math.ceil(len*6);
@@ -1039,7 +1196,7 @@ function wallTower(ctx,{x,y,masonry='ashlar',relief=false}) {
   if(relief){const p=P(x,y+.17,18);polygon(ctx,[{x:p.x-6,y:p.y-8},{x:p.x+2,y:p.y-4},{x:p.x+2,y:p.y+6},{x:p.x-6,y:p.y+2}],'#efe3c2','#8d7a55',.8);ellipse(ctx,p.x-2,p.y-4,1.6,2,'#a9946a');line(ctx,[{x:p.x-2,y:p.y-2},{x:p.x-2,y:p.y+3}],'#8d7a55',1);ellipse(ctx,p.x,p.y+1,1.8,2.2,'#b59f73');}
   for(const [ox,oy] of [[-.17,-.17],[.07,-.17],[-.17,.07],[.07,.07]])box(ctx,x+ox,y+oy,.1,.1,4,WALL,27);
 }
-const DECOR={tree:(ctx,i)=>{const height=43*i.size;if(i.species>=TREE.palm&&drawIllustratedTree(ctx,P(i.x,i.y),i.species,height))return;return i.species===TREE.cypress||i.species===TREE.fir?cypress(ctx,i.x,i.y,i.size):olive(ctx,i.x,i.y,i.size,[5,0,1,3][i.species]??3);},olive:(ctx,i)=>olive(ctx,i.x,i.y,i.size,i.seed),cypress:(ctx,i)=>cypress(ctx,i.x,i.y,i.size),rock:(ctx,i)=>rock(ctx,i.x,i.y,i.size),shrub:(ctx,i)=>shrub(ctx,i.x,i.y,i.size),hortus:(ctx,i)=>field(ctx,i.tile,i.season,'garden'),wall:wallRun,tower:wallTower};
+const DECOR={tree:(ctx,i)=>{const height=43*i.size;if(i.species>=TREE.palm&&drawIllustratedTree(ctx,P(i.x,i.y),i.species,height))return;return i.species===TREE.cypress||i.species===TREE.fir?cypress(ctx,i.x,i.y,i.size):olive(ctx,i.x,i.y,i.size,[5,0,1,3][i.species]??3);},olive:(ctx,i)=>olive(ctx,i.x,i.y,i.size,i.seed),cypress:(ctx,i)=>cypress(ctx,i.x,i.y,i.size),rock:(ctx,i)=>rock(ctx,i.x,i.y,i.size),shrub:(ctx,i)=>shrub(ctx,i.x,i.y,i.size),hortus:(ctx,i)=>field(ctx,i.tile,i.season,'garden'),wall:wallRun,tower:wallTower,gate:wallGate};
 
 export class Renderer {
   constructor(canvas,{onSelect=()=>{},onHover=()=>{}}={}) {
@@ -1178,7 +1335,14 @@ export class Renderer {
     this.items=decorations(map,biomeOf(this.world),Math.floor((this.world.day||0)/90)%4,townMask(map));this.greek=greekTemples(this.world);
     for(const t of map.tiles)if(t.building)this.items.push({depth:t.x+t.y+(this.definitions?.[t.building.type]?.footprint===2?3.05:1.05),kind:'building',tile:t,x:t.x,y:t.y});
     const scenario=this.world.options?.scenario;
-    if(scenario&&scenario!=='sicily-agyrium'){const masonry=masonryOf(this.world);let relief=reliefTower(this.world);for(const p of wallPieces(map,{towers:masonry!=='rampart'&&!(this.world.geography?.placeId==='ostia'&&this.world.startYearBCE-Math.floor(this.world.day/360)>63),place:this.world.geography?.placeId})){if(p.kind==='gate')continue;this.items.push({...p,masonry,relief:p.kind==='tower'&&relief,depth:p.x+p.y+(p.kind==='tower'?.1:.05)});if(p.kind==='tower')relief=false;}}
+    if(scenario){
+      const policy=defencesOf(this.world),{style}=policy;
+      let relief=reliefTower(this.world);
+      for(const p of wallPieces(map,policy)){
+        this.items.push({...p,masonry:style.stuff==='polygon'?'polygonal':style.masonry,bank:bankAt(style,p.turn),relief:p.kind==='tower'&&relief,depth:p.x+p.y+(p.kind==='tower'?.1:.05)});
+        if(p.kind==='tower')relief=false;
+      }
+    }
     this.items.sort((a,b)=>a.depth-b.depth||a.x-b.x);
     // When zoomed in, only the detail canvas is visible. Defer the full
     // map raster until a pan or zoom actually requests that backing image.
@@ -1206,8 +1370,9 @@ export class Renderer {
         if(visual==='annex')continue;
         WEAR=t.building.progress===100&&t.building.condition!==0?wearStage(this.world,t,visual||t.building.type):1;
         if(this.definitions?.[t.building.type]?.footprint===2){const o=P(t.x,t.y);ctx.save();ctx.translate(o.x,o.y);ctx.scale(2,2);ctx.translate(-o.x,-o.y);drawBuilding(ctx,{...t,building:{...t.building,type:visual}});ctx.restore();}
+        else if((visual||t.building.type)==='forum')drawBuilding(ctx,{...t,plan:squareOf(this.world),building:{...t.building,type:'forum'}});
         else if(this.greek.has(t.id))drawBuilding(ctx,{...t,greek:true});
-        else drawBuilding(ctx,visual||t.building.type==='housing'?{...t,standing:this.standing.get(t.id),geography:this.world.geography,shopfront:!!map.tiles[(t.y+1)*map.width+t.x]?.road&&t.y+1<map.height,joinEast:t.x+1<map.width&&map.tiles[t.id+1].building?.type==='housing'&&map.tiles[t.id+1].building.progress===100&&this.standing.get(t.id+1)!=='hut',building:visual?{...t.building,type:visual}:t.building}:t);
+        else drawBuilding(ctx,visual||t.building.type==='housing'?{...t,standing:this.standing.get(t.id),geography:this.world.geography,startYearBCE:this.world.startYearBCE,camp:this.world.geography?.placeId==='carthage'&&[122,44].includes(this.world.startYearBCE)&&this.world.day<3600,shopfront:!!map.tiles[(t.y+1)*map.width+t.x]?.road&&t.y+1<map.height,joinEast:t.x+1<map.width&&map.tiles[t.id+1].building?.type==='housing'&&map.tiles[t.id+1].building.progress===100&&this.standing.get(t.id+1)!=='hut',building:visual?{...t.building,type:visual}:t.building}:t);
         WEAR=1;
       }
       else DECOR[item.kind](ctx,item);

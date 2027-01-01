@@ -11,7 +11,7 @@ import { lastGames, lastPlay } from './games.js';
 import { NATIVE } from './onomastics.js';
 import { escapeHTML as e, season } from './view.js';
 
-const ever = () => true, between = (from, to) => c => c.year <= from && c.year >= to, since = year => c => c.year <= year;
+const ever = () => true, between = (from, to) => c => !c.counterfactual && c.year <= from && c.year >= to, since = year => c => c.year <= year;
 const [spring, summer, autumn, winter] = ['Spring', 'Summer', 'Autumn', 'Winter'].map(s => c => c.season === s);
 
 /** `[in English, in its own words, where it stands, when it may be said]`: proverbs at any time, a poet's own line from his year on. */
@@ -25,9 +25,9 @@ export const SAYINGS = Object.freeze([
   ['Think what a wise beast the little mouse is. It never trusts its life to one hole.', 'Mus pusillus quam sit sapiens bestia, aetatem qui non cubili uni umquam committit suam.', 'Plautus, Truculentus 868–869', ever],
   ['Nobody is wise enough by himself.', 'Nemo solus satis sapit.', 'Plautus, Miles gloriosus 885', ever],
   ['A word is enough to the wise.', 'Dictum sapienti sat est.', 'Plautus, Persa 729', ever],
-  ['Speak of the wolf.', 'Lupus in fabula.', 'Terentius, Adelphoe 537', ever],
-  ['Without Ceres and Liber, Venus is cold.', 'Sine Cerere et Libero friget Venus.', 'Terentius, Eunuchus 732', ever],
-  ['Fortune helps the brave.', 'Fortes fortuna adiuvat.', 'Terentius, Phormio 203', ever],
+  ['Speak of the wolf.', 'Lupus in fabula.', 'Terentius, Adelphoe 537', since(160)],
+  ['Without Ceres and Liber, Venus is cold.', 'Sine Cerere et Libero friget Venus.', 'Terentius, Eunuchus 732', since(161)],
+  ['Fortune helps the brave.', 'Fortes fortuna adiuvat.', 'Terentius, Phormio 203', since(161)],
   ['Old age is an illness by itself.', 'Senectus ipsast morbus.', 'Terentius, Phormio 575', since(161)],
   ['I am a man. Whatever people do concerns me.', 'Homo sum: humani nil a me alienum puto.', 'Terentius, Heautontimorumenos 77', since(163)],
   ['As long as one may live, there is hope.', 'Modo liceat vivere, est spes.', 'Terentius, Heautontimorumenos 981', since(163)],
@@ -60,6 +60,19 @@ export const GREEK_SAYINGS = Object.freeze([
 
 /** `[when, who (m, f or either), line, what fills its places]`. A line for the hour outweighs the talk of any day. */
 export const REMARKS = Object.freeze([
+  // Local voices are invented. For the slings and the pigment trade see Strabo 3.5.1 and 12.2.10.
+  [c => c.place === 'palma', '', 'My son has three slings. I have one pot left.'],
+  [c => c.place === 'corinth', '', 'A sailor asked me which way to the sea. I asked him which sea.'],
+  [c => c.place === 'aquileia', '', 'I rubbed the amber on my sleeve. It picked up every shred of wool.'],
+  [c => c.place === 'cosa', '', 'They pay us by the jar. Nobody pays us for the climb up from the lagoon.'],
+  [c => c.place === 'lugdunum', '', 'At dawn the two rivers are different colours. You can see the seam from up here.'],
+  [c => c.place === 'muranum', '', 'I know whose flock is coming through the pass. One of his bells is cracked.'],
+  [c => c.place === 'carteia', '', 'The wind has turned. Now the whole bay knows what the dyers are boiling.'],
+  [c => c.place === 'equestris', '', 'When the lake is still I can count the snowy peaks twice.'],
+  [c => c.place === 'paestum', '', 'The old temple casts a fine shadow. The goats know to the hour where it falls.'],
+  [c => c.place === 'placentia', '', 'The ferryman takes a coin for me and another for the pig. The pig can swim.'],
+  [c => c.place === 'agyrium', '', 'The tithe collector has two measures. You can guess which one he brings to the threshing floor.'],
+  [c => c.place === 'sinope', '', 'The red earth gets into everything. Even the bread bears the mark of Sinope.'],
   [c => c.price > 125, '', 'Wheat costs more than it did at the last market. It is the same wheat.'],
   [c => c.price > 125, '', 'I buy by the handful now, and he looks at the hand.'],
   [c => c.price < 82, 'f', 'Wheat is so cheap that my husband has begun to eat.'],
@@ -166,7 +179,7 @@ export function talkOf(w, { sky = 'fair', night = false } = {}) {
   const year = consularYear(civil(w.day, w.startYearBCE)), greek = greekCity(w), today = feastNow(w)?.name ?? null, next = [1, 2, 3, 4, 5, 6, 7, 8].map(n => feastOn(w, w.day + n)?.name).find(Boolean) ?? null, play = lastPlay(w), games = lastGames(w), office = w.society?.offices?.find(o => o.id === w.society.primaryOffice);
   const names = y => w.historyMode === 'counterfactual' || greek ? null : FASTI[y]?.slice(0, 2).map(n => n.replace(/ [IVX]+$/, '')), recorded = names(year), before = names(year + 6);
   return {
-    year, greek, season: season(w.day), sky, night, price: w.price ?? 100, hungry: !!w.cohorts?.length && foodSummary(w) < 92, sick: !!w.settlement?.world?.epidemic, fire: !!w.fires?.length, danger: !!w.settlement?.world?.threats?.length, vote: !!office && office.nextElection >= w.day && office.nextElection - w.day < 24,
+    year, greek, place: w.geography?.placeId, counterfactual: w.historyMode === 'counterfactual', season: season(w.day), sky, night, price: w.price ?? 100, hungry: !!w.cohorts?.length && foodSummary(w) < 92, sick: !!w.settlement?.world?.epidemic, fire: !!w.fires?.length, danger: !!w.settlement?.world?.threats?.length, vote: !!office && office.nextElection >= w.day && office.nextElection - w.day < 24,
     feast: !!today || w.festivalUntil > w.day, feastName: today, coming: today ? null : next, market: w.day % NUNDINAE === 0, line: play && w.day - play.day < 60 ? play.play.moments.find(m => m[4])[4][0].split(/(?<=[.!?—]) /)[0].replace(/[—.]$/, '').trim() : null,
     races: games?.command.show === 'circus' && w.day - games.day < 60, consuls: before?.length === 2 ? before : null, nowConsuls: recorded?.length === 2 ? recorded : null, neighbour: w.neighbors?.length ? w.neighbors[Math.floor(w.day / 30) % w.neighbors.length].name : null, native: greek ? null : NATIVE[w.geography?.placeId] ?? null
   };

@@ -52,7 +52,7 @@ export function paintedSquare(canvas, { seed, quality, place, play }) {
  * yet, a square of the same country is built for the occasion. `turnout` is the crowd as a share of an ordinary one and
  * `mood` what households, council and priests already think, from -1 to 1.
  */
-export function createContioScene(canvas, { seed = 240, quality = 1, place = {}, reduced = false, play = null, host = null, turnout = 1, mood = [0, 0, 0] } = {}) {
+export function createContioScene(canvas, { seed = 240, quality = 1, place = {}, reduced = false, play = null, host = null, turnout = 1, mood = [0, 0, 0], onPortrait } = {}) {
   const real = host && realForum(host), stage = real || paintedSquare(canvas, { seed, quality, place, play }), { scene, camera, manner } = stage, cloths = CLOTHS[manner.culture], random = seeded(seed + 5);
   // ── The platform ──
   stage.make(platform(UP, !play));
@@ -69,7 +69,8 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
   add(new THREE.LatheGeometry([[0, 0], [.05, 0], [.07, .05], [.055, .1], [0, .1]].map(p => new THREE.Vector2(...p)), 14), cup, 2.7, UP + .75, -2.6); add(new THREE.LatheGeometry([[0, .01], [.1, .01], [.19, .1], [.2, .12], [.18, .11], [.09, .03], [0, .03]].map(p => new THREE.Vector2(...p)), 20), bronze, 3.1, UP + .75, -2.55);
   // ── The people ──
   const moves = choreography(MOVES), poses = new Poses(bodyRig(), moves.rows + 4); moves.fill(poses);
-  const cloth = bodyMaterial(poses), faces = faceMap(), face = bodyMaterial(poses, { map: faces, roughness: .72, cloth: false }), souls = [], spots = [];
+  const still = reduced && play && !real;
+  const cloth = bodyMaterial(poses), faces = faceMap(onPortrait), face = bodyMaterial(poses, { map: faces, roughness: .72, cloth: false }), souls = [], spots = [];
   if (!real) face.material.color.setScalar(1.5);
   // The walker's own pass draws the shadows from depth alone: the bodies keep their poses in it.
   if (real) for (const skin of [cloth, face]) skin.material.allowOverride = false;
@@ -150,14 +151,14 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
     time += dt; state.sway = Math.max(0, state.sway - dt); state.charge = Math.max(0, state.charge - dt);
     for (const s of souls) {
       s.at += dt * s.pace * (state.sway > 0 ? 2.4 : 1);
-      if (s.at >= 1) { s.at %= 1; s.clip = react(s); }
+      if (still || s.at >= 1) { s.at %= 1; s.clip = react(s); }
       const row = moves.row(s.clip, reduced ? .1 : s.at);
       s.mesh.userData.rows.setX(s.i, row); s.mesh.userData.rows.needsUpdate = true;
       if (s.head) { const { rows } = portraits[s.head[0]].userData; rows.setX(s.head[1], row); rows.needsUpdate = true; }
     }
     if (play) cast.forEach((m, i) => { m.clip = state.acts?.[i] ?? 'stand'; if ((m.clip === 'fallen') !== m.down) m.lie(!m.down); });
     else { cast[0].clip = state.voice ?? (state.sway > 0 ? 'stand' : 'listen'); cast[1].clip = state.charge > 0 ? 'fist' : state.voice ? 'listen' : 'stand'; }
-    for (const m of cast) { m.at = (m.at + dt * (m.clip === 'fist' ? .7 : .4)) % 1; poses.set(m.row, CLIPS[m.clip](m.at)); }
+    for (const m of cast) { m.at = (m.at + dt * (m.clip === 'fist' ? .7 : .4)) % 1; poses.set(m.row, CLIPS[m.clip](still ? .3 : m.at)); }
     // Over the speaker's shoulder; at the crowd; at the man who interrupts.
     const slow = reduced ? 0 : time, tall = Math.max(0, 1 - camera.aspect);
     if (shot === 'stage') { toEye.set(3.4 - Math.sin(slow * .13) * .8, 2.5, 7.4 + tall * 3); toLook.set(-.1, 2.5, -2.4); }
@@ -166,7 +167,7 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
     else if (shot === 'rival') { toEye.set(1.7, 2.5, -.7); toLook.set(4.4, .95 - tall * .2, 2.5); }
     else if (shot === 'face') { toEye.set(2.2, 1.95 + tall * .3, 5.2); toLook.set(-.2, 2.2 - tall * .35, -1.3); }
     else { toEye.set(1.5 - tall * .5 + Math.sin(slow * .16) * .14, 3.75 + tall * .3, -4.3 - tall * 1.2); toLook.set(-.3 + Math.sin(slow * .09) * .5, 1.35 - tall * .6, 6); }
-    const k = first ? 1 : 1 - Math.exp(-dt * 2.6); first = false;
+    const k = first || still ? 1 : 1 - Math.exp(-dt * 2.6); first = false;
     eye.lerp(toEye, k); aim.lerp(toLook, k); stage.view(eye, aim);
   }
   stage.size();

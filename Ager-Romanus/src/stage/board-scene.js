@@ -88,7 +88,10 @@ export function createBoardScene(canvas, { game, stones: count = 16, quality = 1
 
   // ── The board and its stones ──
   const ground = new THREE.Group(), drawn = plan(board, DRAWN[game], fine).map(keep); ground.position.y = TOP; scene.add(ground);
-  ground.add(block({ w: board.w, h: board.h, d: board.d, drawn, ...{ latrunculi: { stuff: STUFF.wood('vec3(.60,.40,.215)', 'vec3(.36,.205,.10)', 5.5), cut: .00045, coat: .5 }, scripta: { stuff: STUFF.marble(), cut: .0011, edge: .005, coat: .12 }, lapilli: { stuff: STUFF.tile(), cut: .0012, edge: .005 } }[game] }));
+  const slab = block({ w: board.w, h: board.h, d: board.d, drawn, ...{ latrunculi: { stuff: STUFF.wood('vec3(.60,.40,.215)', 'vec3(.36,.205,.10)', 5.5), cut: .00045, coat: .5 }, scripta: { stuff: STUFF.marble(), cut: .0011, edge: .005, coat: .12 }, lapilli: { stuff: STUFF.tile(), cut: .0012, edge: .005 } }[game] });
+  // In the opaque pass the painted slab can hide the wood, and both can hide the procedural sky.
+  // Transparent marks, reflected light and labels still follow the whole opaque pass.
+  slab.renderOrder = -1; ground.add(slab); stage.sky.renderOrder = 1;
   const pebble = game === 'lapilli', shape = pebble ? pebbleShape(fine) : counterShape(fine), high = (pebble ? .8 : .565) * board.stone, stones = SIDES.map(s => { const m = new THREE.InstancedMesh(shape, stoneSkin(s, pebble, stage.toSun), 24); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < 24; i++) m.setColorAt(i, new THREE.Color().setScalar(.88 + random() * .2)); ground.add(m); return m; });
   // Light gathered by the dark stones and thrown on the board behind them.
   const spill = document.createElement('canvas'); spill.width = spill.height = 64; { const g = spill.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(90,170,255,.9)'); r.addColorStop(.4, 'rgba(50,120,220,.34)'); r.addColorStop(1, 'rgba(20,60,140,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }
@@ -100,8 +103,11 @@ export function createBoardScene(canvas, { game, stones: count = 16, quality = 1
     const [x, z] = board.place(p); return V(x, board.h + level * high, z);
   }
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), flip = new THREE.Quaternion(), S = V(1, 1, 1).multiplyScalar(board.stone), sunward = stage.toSun.clone().setY(0).normalize();
+  // A cup or die in flight need not upload every counter again.
+  let stonesChanged = false;
   /** Brings the instances up to where the stones are now. */
   function lay() {
+    stonesChanged = false;
     const n = [0, 0]; for (const s of pieces.values()) {
       const i = n[s.side]++; s.index = i; q4.setFromAxisAngle(UP, s.turn); flip.setFromAxisAngle(s.axis, s.over * PI); q4.premultiply(flip); const p = V(0, s.over ? sin(s.over * PI) * board.stone + (s.over > .5 ? high : 0) : 0, 0).add(s.at); stones[s.side].setMatrixAt(i, m4.compose(p, q4, S));
       if (s.side && caustic) { const low = p.y < board.h + .03 && !s.over; m4.compose(V(p.x, low ? p.y + .0006 : -1, p.z).addScaledVector(sunward, -board.stone * 1.12), q4.setFromAxisAngle(UP, 0), V(1, 1, 1).multiplyScalar(board.stone * 2.3)); caustic.setMatrixAt(i, m4); }
@@ -138,8 +144,8 @@ export function createBoardScene(canvas, { game, stones: count = 16, quality = 1
     async show(list, { via = {}, pace = 1 } = {}) {
       const all = []; for (const s of list) {
         const p = pieces.get(s.id), to = lies(s.at, s.level), stops = (via[s.id] ?? []).map(q => lies(q)).concat(to); if (!p) { pieces.set(s.id, { ...s, at: to, turn: random() * TAU, over: 0, axis: V(1, 0, 0) }); continue; }
-        if (p.at.distanceToSquared(to) > 1e-8) all.push((async () => { for (const stop of stops) { const from = p.at.clone(), far = from.distanceTo(stop), rise = .016 + min(.05, far * .3); await animate((.2 + min(.34, far * 1.1)) / pace, t => { const e = smooth(t); p.at.lerpVectors(from, stop, e); p.at.y += sin(t * PI) * rise; }); p.at.copy(stop); struck('stone', .5 + far); } })());
-        const over = s.tied ? 1 : 0; if (p.over !== over) all.push((async () => { await wait(.22 / pace); const from = p.over; p.axis.set(random() - .5, 0, random() - .5).normalize(); await animate(.34 / pace, t => { p.over = from + (over - from) * smooth(t); }); p.over = over; struck('stone', .35); })());
+        if (p.at.distanceToSquared(to) > 1e-8) all.push((async () => { for (const stop of stops) { const from = p.at.clone(), far = from.distanceTo(stop), rise = .016 + min(.05, far * .3); await animate((.2 + min(.34, far * 1.1)) / pace, t => { const e = smooth(t); p.at.lerpVectors(from, stop, e); p.at.y += sin(t * PI) * rise; stonesChanged = true; }); p.at.copy(stop); struck('stone', .5 + far); } })());
+        const over = s.tied ? 1 : 0; if (p.over !== over) all.push((async () => { await wait(.22 / pace); const from = p.over; p.axis.set(random() - .5, 0, random() - .5).normalize(); await animate(.34 / pace, t => { p.over = from + (over - from) * smooth(t); stonesChanged = true; }); p.over = over; struck('stone', .35); })());
       }
       const ids = new Set(list.map(s => s.id)); for (const id of pieces.keys()) if (!ids.has(id)) pieces.delete(id); await Promise.all(all); lay();
     },
@@ -174,7 +180,7 @@ export function createBoardScene(canvas, { game, stones: count = 16, quality = 1
     act(what) { sitter.act = what; },
     clear(top, bottom) { clear = [top, bottom]; table.size(); },
     update(dt) {
-      if (table.update(dt)) lay(); if (heads?.visible) follow(); const beat = .78 + .22 * sin(table.time * 4); marks.pick.material.opacity = .5 + .4 * beat * (reduced ? 0 : 1); marks.goal.material.opacity = .55 + .25 * beat; marks.take.material.opacity = .6 + .4 * beat;
+      table.update(dt); if (stonesChanged) lay(); if (heads?.visible) follow(); const beat = .78 + .22 * sin(table.time * 4); marks.pick.material.opacity = .5 + .4 * beat * (reduced ? 0 : 1); marks.goal.material.opacity = .55 + .25 * beat; marks.take.material.opacity = .6 + .4 * beat;
     },
     /** Before the first picture. */
     start() { table.start(); if (cup) cup.position.set(upright ? -.24 : .42, TOP, upright ? .3 : .06); }

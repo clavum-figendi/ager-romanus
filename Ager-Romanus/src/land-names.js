@@ -88,17 +88,32 @@ export class LandNames {
   place(show, taken = []) {
     const r = this.renderer, eye = r.eye?.position; if (!eye || !this.items.length) return;
     const span = r.walk ? 10 : r.span, seen = show ? `${eye.x.toFixed(2)}/${eye.y.toFixed(2)}/${eye.z.toFixed(2)}/${(r.walk ? r.walk.info().heading : r.yaw).toFixed(3)}/${r.width}/${r.height}` : 'off';
-    if (seen === this.seen && (!show || taken.every((list, i) => list === this.taken[i]))) return; this.seen = seen; this.taken = taken; this.layer.hidden = !show; if (!show) return;
+    const still = seen === this.seen;
+    if (still && (!show || (taken.length === this.taken.length && taken.every((list, i) => list === this.taken[i])))) return;
+    this.seen = seen; this.taken = taken; this.layer.hidden = !show;
+    if (!show) return;
     const placed = taken.flat();
     for (const i of this.items) {
       const b = i.element, people = i.kind === 'people', loose = people || i.kind === 'hamlet'; let on = span >= i.near && span <= i.far;
       if (on) {
         const p = r.screenFor(i.x, i.y, i.z), wide = i.wide ??= people ? 42 + Math.max(translate(i.name).length * 8, translate(i.note).length * 6) : 9 + translate(i.name).length * (i.kind === 'sea' ? 13 : 8), tall = loose ? 40 : i.note ? 30 : 18; let box = null, beyond = null;
-        if (p.z < 1) for (const [u, v] of loose ? ABOUT : HERE) {
+        // A moving message may uncover the village between the moment a
+        // player sees its arrow and the click. Keep that arrow's destination
+        // and, where possible, its position until the camera moves.
+        if (people && still && i.arrow && !b.hidden) {
+          beyond = placed.some(q => overlaps(q, i.arrow.box)) ? this.aside(i, wide, tall, placed) : i.arrow;
+        }
+        if (!beyond && p.z < 1) for (const [u, v] of loose ? ABOUT : HERE) {
           const at = footed(p.x + u * wide, p.y + v * tall, wide, tall); if (!within(at, r.width, r.height) || placed.some(q => overlaps(q, at))) continue;
           box = at; break;
         }
-        if (people) { beyond = box ? null : this.aside(i, wide, tall, placed); box ??= beyond?.box; b.classList.toggle('aside', !!beyond); if (beyond) b.style.setProperty('--way', `${beyond.way.toFixed(2)}rad`); }
+        if (people) {
+          if (!box) beyond ??= this.aside(i, wide, tall, placed);
+          i.arrow = beyond;
+          box ??= beyond?.box;
+          b.classList.toggle('aside', !!beyond);
+          if (beyond) b.style.setProperty('--way', `${beyond.way.toFixed(2)}rad`);
+        }
         on = !!box && (people || i.kind === 'sea' || !this.hidden(eye, i));
         if (on) { placed.push(box); b.style.transform = `translate(${(box[0] + wide / 2).toFixed(1)}px,${box[3].toFixed(1)}px) translate(-50%,-100%)`; b.style.opacity = String(clamp(Math.min((span / i.near - .9) * 6, (1.08 - span / i.far) * 8), .2, 1)); }
       }

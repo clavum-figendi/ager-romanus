@@ -1,7 +1,8 @@
 // The larger and smaller things that stand in a landscape besides houses: temples, halls, circuits, wagons, ships and tents,
 // made with the same tools as the houses (domus.js). Metres, facing +z; ships lie along z with their bows to +z.
 import * as THREE from 'three';
-import { Builder } from './domus.js';
+import { curtain, bastion, gatehouse } from './fort-models.js';
+import { Builder, compactGeometry } from './domus.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 /**
@@ -34,30 +35,48 @@ function chapel(b, { paint = 'white' } = {}) {
   for (const e of [-1, 1]) { b.box(e * 1.7, 0, -.1, .8, .3, .8, 'hewn', 'tufa'); b.turned(e * 1.7, .3, -.1, [[.27, 0], [.24, 2.7], [.3, 2.8], [.42, 3.05], [.42, 3.15], [.2, 3.2], [.26, 3.5], [0, 3.75]], 'plaster', 'white', b.fine ? 14 : 6); }
   b.box(0, 0, 1.6, 1.3, .9, .9, 'hewn', 'white'); b.box(0, .9, 1.6, 1.5, .12, 1.1, 'hewn', 'tufa'); for (let i = 0; i < 7; i++) b.box(-3.6 + (i % 2) * .5, .06, -2.8 + i * .85, .3, .55 + (i * 7 % 4) * .14, .2, 'hewn', 'tufa'); b.turned(3, .06, 2, [[.4, 0], [.42, .6], [.32, .62], [.3, .2]], 'hewn', 'white', 12);
 }
-/** The square Gallic temple: a tall cell with a walk round it under a lower roof. */
-function fanum(b, { paint = 'white' } = {}) {
-  b.box(0, 0, 0, 8.4, .35, 8.4, 'rubble', 'tufa'); b.block(0, .35, 0, 3.8, 3.8, 6.6, { front: { gaps: [[1.2, .02, 1.4, 2.6, 'door'], [1.5, 5.2, .7, .7, 'window']] }, left: { gaps: [[1.5, 5.2, .7, .7, 'window']] }, right: { gaps: [[1.5, 5.2, .7, .7, 'window']] }, back: { gaps: [[1.5, 5.2, .7, .7, 'window']] } }, { paint, dado: 'red' });
-  for (const a of [0, 1, 2, 3]) b.within(0, 0, 0, a * Math.PI / 2, w => { for (let i = 0; i < 5; i++) if (a || i !== 2) w.post(-3.8 + i * 1.9, .35, 3.8, .13, 2.5, 'wood', 'oak'); w.box(0, 2.85, 3.8, 8, .2, .22, 'wood', 'oak', { grain: 1, under: true }); w.tiles([-4.2, 2.75, 4.2], [4.2, 2.75, 4.2], [1.95, 4.35, 1.95], [-1.95, 4.35, 1.95]); const t = 6.95; w.tiles([-2.4, t - .15, 2.4], [2.4, t - .15, 2.4], [.02, t + 2, 0], [-.02, t + 2, 0]); });
-  b.box(0, 0, 4.7, 1.8, .18, .8, 'hewn', 'tufa'); b.box(2.7, 0, 4.7, .9, 1, .7, 'hewn', 'white');
+/** A timber enclosure with a separate roofed cell and an open forecourt.
+ * The enclosed sanctuaries of later Iron Age Gaul are a regional parallel.
+ * No upper storey or surrounding provincial Roman ambulatory is assumed. */
+function precinct(b) {
+  b.cover = 'shingle';
+  b.box(0, -.16, 0, 8.6, .21, 8.6, 'earth', 'pale');
+  for (let side = 0; side < 4; side++) b.within(0, 0, 0, side * Math.PI / 2, w => {
+    // The threshold breaks one run. Shared corner posts belong to one side.
+    for (let i = 0; i < 8; i++) {
+      if (!side && i === 4) continue;
+      const x = (i - 4) * 1.03, gate = !side && (i === 3 || i === 5);
+      w.box(x, -.13, 4.12, .19, gate ? 2.63 : 1.86, .19, 'wood', 'oak');
+      if (!side && i === 3) continue;
+      for (const y of [.26, 1.38]) w.box(x + .515, y, 4.06, 1, .15, .1, 'wood', 'deep', { grain: 1 });
+      const count = b.fine ? 5 : 2;
+      for (let j = 0; j < count; j++) {
+        const u = x + .12 + (j + .5) * .79 / count;
+        w.box(u, .07, 4.13, .72 / count, 1.45 + .046 * (j % 3), .085, 'wood', j % 2 ? 'oak' : 'pale');
+      }
+    }
+  });
+  b.box(0, 2.43, 4.12, 2.78, .24, .25, 'wood', 'deep', {grain: 1, under: true});
+  b.box(0, -.12, -1.49, 4.56, .4, 3.85, 'rubble', 'tufa');
+  b.block(0, .28, -1.49, 4.3, 3.58, 2.44, {
+    front: { gaps: [[1.36, .02, 1.58, 2.09, 'plank']] },
+    right: { gable: 1.56 }, left: { gable: 1.56 }
+  }, { stuff: 'daub', paint: 'white', dado: null });
+  for (const z of [-3.28, .3]) {
+    for (const x of [-2.15, -1.26, 1.26, 2.15]) b.box(x, .28, z, .17, 2.4, .18, 'wood', 'oak');
+    b.box(0, 2.53, z, 4.52, .19, .25, 'wood', 'deep', { grain: 1 });
+  }
+  b.gabled(0, 2.73, -1.49, 4.3, 3.58, 1.56, .52);
+  b.box(0, 0, .59, 2.11, .17, .48, 'hewn', 'tufa');
+  b.box(1.58, .05, 1.86, .91, .64, .76, 'rubble', 'tufa');
+  b.box(1.58, .69, 1.86, 1, .12, .86, 'hewn', 'white');
+  b.turned(1.58, .81, 1.86, [[.12, 0], [.21, .11], [.18, .11], [.09, .04]], 'clay', 'clay');
 }
 /** A basilica or a market: a long roofed hall behind a colonnade. */
 function hall(b, { paint = 'white' } = {}) {
   const W = 9, D = 5; b.box(0, 0, 0, W + .6, .4, 8.4, 'stone', 'tufa'); b.block(0, .4, -1.2, W, D, 4.6, { front: { gaps: [[1, .02, 1.5, 2.6, 'door'], [3.75, .02, 1.5, 2.6, 'door'], [6.5, .02, 1.5, 2.6, 'door']] }, back: { gaps: [1.4, 4.2, 7].map(x => [x, 2.6, .6, .8, 'window']) } }, { paint, dado: 'red' });
   for (let i = 0; i < 7; i++) b.column(-W / 2 + .3 + i * (W - .6) / 6, .4, 3.6, .2, 3.3); b.box(0, 3.7, 3.6, W + .1, .26, .36, 'wood', 'oak', { grain: 1, under: true }); b.within(0, 4.05, 2.4, 0, w => w.lean(0, 0, 0, W, 2.2, .7, .35, .15));
   for (const x of [-W / 2, W / 2]) b.within(x, 5, -1.2 + (x > 0 ? D / 2 : -D / 2), x > 0 ? Math.PI / 2 : -Math.PI / 2, w => w.wall(D, .01, { paint, dado: null, gable: 1.1 })); b.gabled(0, 5.05, -1.2, W, D, 1.1);
-}
-/** Ten metres of curtain with its walk and merlons; +x is the outside. */
-function curtain(b, { timber = false, stuff = 'stone' } = {}) {
-  if (timber) { b.box(0, 0, 0, 3, 1.8, 10, 'earth', 'pale'); for (let i = 0; i < 26; i++) b.turned(.9, 1.6, -4.8 + i * .385, [[.19, 0], [.18, 1.9 + (i * 7 % 5) * .06], [0, 2.4]], 'bark', 'white', b.fine ? 7 : 4); return; }
-  b.box(0, 0, 0, 2.1, 5.6, 10, stuff, 'tufa'); b.box(.1, 5.6, 0, 2.5, .22, 10, 'hewn', 'tufa'); b.box(.95, 5.8, 0, .55, .7, 10, 'stone', 'tufa'); for (let i = 0; i < 6; i++) b.box(.95, 6.5, -4.2 + i * 1.68, .55, .75, .95, 'stone', 'tufa');
-}
-function bastion(b, { stuff = 'stone' } = {}) {
-  b.box(0, 0, 0, 5, 8.2, 5, stuff, 'tufa'); b.box(0, 8.2, 0, 5.5, .3, 5.5, 'hewn', 'tufa'); for (const a of [0, 1, 2, 3]) b.within(0, 8.5, 0, a * Math.PI / 2, w => { w.box(0, 0, 2.45, 5.4, .5, .5, 'stone', 'tufa'); for (let i = 0; i < 4; i++) w.box(-2.2 + i * 1.47, .5, 2.45, .8, .75, .5, 'stone', 'tufa'); w.box(0, -3, 2.52, .35, 1.1, .1, 'plaster', 'dark'); });
-}
-/** A street gate: two towers and the arch between; the road runs along x. */
-function gatehouse(b, { stuff = 'stone' } = {}) {
-  for (const s of [-1, 1]) b.within(0, 0, s * 4.4, 0, w => { w.box(0, 0, 0, 4.6, 8.4, 3.6, stuff, 'tufa'); w.box(0, 8.4, 0, 5, .3, 4, 'hewn', 'tufa'); for (const x of [-2.1, -.7, .7, 2.1]) for (const z of [-1.7, 1.7]) w.box(x, 8.7, z, .8, 1, .5, 'stone', 'tufa'); });
-  b.box(0, 4.4, 0, 3, 2.6, 5.4, 'stone', 'tufa', { under: true }); for (let i = 0; i < 3; i++) b.box(1.1, 7, -1.8 + i * 1.8, .5, .9, 1, 'stone', 'tufa'); for (const s of [-1, 1]) b.within(-.4, 0, s * 2.1, s * .9, w => w.box(-1.1, 0, 0, 2.2, 4.2, .16, 'wood', 'oak'));
 }
 const stack = b => b.turned(0, 0, 0, [[1.3, 0], [1.6, .8], [1.45, 2], [.7, 3.2], [0, 3.8]], 'thatch', 'straw', b.fine ? 14 : 7);
 const well = b => { b.turned(0, 0, 0, [[.95, 0], [.95, .85], [.7, .85], [.7, .3]], 'rubble', 'tufa'); for (const x of [-1, 1]) b.box(x, 0, 0, .16, 2.4, .16, 'wood', 'oak'); b.box(0, 2.3, 0, 2.5, .15, .15, 'wood', 'oak', { grain: 1 }); };
@@ -145,9 +164,27 @@ function cart(b, { solid = true, sides = 'boards', four = false, load = 'sacks',
   if (sides === 'boards') for (const e of [-1, 1]) b.box(e * W / 2, y, 0, .06, high, L, 'wood', 'oak', { grain: 1 }); else if (sides === 'wicker') for (const [x, z, w, d] of [[-W / 2, 0, .07, L], [W / 2, 0, .07, L], [0, -L / 2, W, .07], [0, L / 2, W, .07]]) b.box(x, y, z, w, high * 1.35, d, 'thatch', '#a8926a'); else for (const e of [-1, 1]) for (const z of [-L * .42, 0, L * .42]) b.post(e * W * .47, y, z, .035, high * 1.5, 'wood', 'pale');
   if (solid) { spar(b, [0, y - .05, L / 2 - .1], [0, 1.12, 4.5], .055); spar(b, [-.95, 1.32, 4.3], [.95, 1.32, 4.3], .05); } else for (const e of [-1, 1]) spar(b, [e * .5, y - .05, L / 2 - .1], [e * .42, 1.05, 4.1], .04); cargo(b, load, 0, y, 0, W - .1, L - .3);
 }
-const DESIGNS = { temple, chapel, fanum, hall, curtain, bastion, gatehouse, stack, well, drystone, tent, bridge, merchantman, galley, wagon, coaster, barge, smack, cart };
+const DESIGNS = { temple, chapel, precinct, hall, curtain, bastion, gatehouse, stack, well, drystone, tent, bridge, merchantman, galley, wagon, coaster, barge, smack, cart };
 /** The finished shape of a work, with its plain twin in `userData.plain`. */
 export function workShape(name, style = {}) {
   const [fine, plain] = [true, false].map(detail => { const b = new Builder(detail, style); DESIGNS[name](b, style); return b.geometry(); });
   fine.userData.plain = plain; return fine;
+}
+
+/** The same civic design in the static software pass. */
+export function compactWork({ name, style = {} }) {
+  const b = new Builder(false, style);
+  b.compact = true;
+  DESIGNS[name](b, style);
+  return compactGeometry(b.geometry());
+}
+
+/** Fit the whole sacred precinct before it turns to face its street. The
+ * front stair and freestanding altar extend beyond the roof projection.
+ * Apply a single scale so the steps and columns keep their proportions. */
+export function shrineFit(geometry) {
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox;
+  const scale = Math.min(.9, .98 / (max.z - min.z), .49 / Math.max(-min.x, max.x));
+  return { scale, offset: Math.max(-.49 - min.z * scale, Math.min(-.03, .49 - max.z * scale)) };
 }

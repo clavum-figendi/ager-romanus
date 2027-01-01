@@ -1,3 +1,4 @@
+import {marketWare} from './market-ware.js';
 import {hourTint} from './hour-tint.js';
 import { faceMap, shieldMap, sampleMap } from './portrait-mesh.js';
 import { headGeometry } from './stage/face-mesh.js';
@@ -127,7 +128,7 @@ function slipware(){
   c.fillStyle=i%2?'rgba(75,35,16,.09)':'rgba(255,217,161,.08)';
   c.fillRect(noise(i,1)*512,noise(i,2)*256,noise(i,3)*18,1);
  }
- const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+ const t=new THREE.CanvasTexture(canvas);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
 }
 export function createMaterials(quality,renderer=null){
  const maps={},materials={},time={value:0};
@@ -147,11 +148,18 @@ export function createMaterials(quality,renderer=null){
   materials.armour=new THREE.MeshStandardMaterial({map:maps.hammered,roughness:.48,metalness:.28});
   materials.baldric=new THREE.MeshStandardMaterial({map:maps.leather,roughness:.85});
  }
- const economyVertex=`uniform vec3 sunDirection;uniform float presentationTime; uniform float effect; varying vec2 vUV; varying float vLight; varying vec3 vLeaf; varying float vFace;
+ const economyVertex=`uniform vec3 sunDirection;uniform float presentationTime; uniform float effect; varying vec2 vUV; varying float vLight; varying vec3 vLeaf,vDye; varying float vFace;
  void main(){vec3 p=position;vUV=uv;float e=effect;
   if(e>1.5)p.y+=sin(p.x*8.+presentationTime*.9)*.009+cos(p.z*9.-presentationTime*.6)*.009;
   else if(e>.5)p.x+=sin(presentationTime*1.2+p.y*3.)*.018*max(p.y,0.);
   vec3 n=normal;vec4 point=vec4(p,1.);
+  #ifdef USE_INSTANCING_COLOR
+   vDye=instanceColor;
+  #elif defined(USE_COLOR)
+   vDye=color;
+  #else
+   vDye=vec3(1.);
+  #endif
   #ifdef USE_INSTANCING
    mat3 im=mat3(instanceMatrix);n/=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));n=im*n;point=instanceMatrix*point;
   #endif
@@ -161,8 +169,8 @@ export function createMaterials(quality,renderer=null){
    vLeaf=point.xyz;vFace=dot(normalize(mat3(viewMatrix)*n),normalize(-mv.xyz));vLight*=.72+.34*n.y;
   #endif
  }`;
- const economyFragment=`uniform sampler2D surfaceMap;uniform vec3 tint;uniform float opacity;varying vec2 vUV;varying float vLight;varying vec3 vLeaf;varying float vFace;
- void main(){vec2 uv=vUV;vec3 color=tint;
+ const economyFragment=`uniform sampler2D surfaceMap;uniform vec3 tint;uniform float opacity;varying vec2 vUV;varying float vLight;varying vec3 vLeaf,vDye;varying float vFace;
+ void main(){vec2 uv=vUV;vec3 color=tint*vDye;
   #ifdef LEAFY
    // Leaves, and weathered stone: small patches of light and dark, and an outline that breaks up instead of a disc.
    vec3 at=floor(vLeaf*46.);float leaf=fract(sin(dot(at,vec3(12.9898,78.233,37.719)))*43758.5453);
@@ -222,7 +230,7 @@ export function createMaterials(quality,renderer=null){
  materials.figure=figureMaterial();
  materials.figure.side=THREE.DoubleSide;
  // Awnings are single sheets of cloth, and the walker stands under them.
- for(const name of ['linen','red','sage','ochre'])materials[name].side=THREE.DoubleSide;
+ for(const name of ['linen','red','sage','ochre','purple','tunicBlue'])materials[name].side=THREE.DoubleSide;
  materials.cloth=figureMaterial();
  materials.cloth.defines={CLOTH:1};
  materials.cloth.uniforms.weave={value:maps.weave};
@@ -356,15 +364,20 @@ export function createGeometries(detail='economy'){
  sail.computeVertexNormals();
  // A canvas strip between the raised back rail and the front cord.
  // The turned-down edge is integral to the strip and shadows its counter.
- const awning=new THREE.PlaneGeometry(1,1,hi?6:1,hi?18:6);
- const cloth=awning.attributes.position;
- for(let i=0;i<cloth.count;i++){
-  const x=cloth.getX(i),v=.5-cloth.getY(i),u=Math.min(1,v*1.2);
-  const fold=Math.cos(x*6.283)*.013;
-  const droop=Math.max(0,v-5/6);
-  cloth.setXYZ(i,x,.1-.14*u-.081*Math.sin(Math.PI*u)-droop*(.66+fold*7)-fold,u-.5);
- }
- awning.computeVertexNormals();
+ const canvas=(rows,cols)=>{
+  const sheet=new THREE.PlaneGeometry(1,1,cols,rows),cloth=sheet.attributes.position;
+  for(let i=0;i<cloth.count;i++){
+   const x=cloth.getX(i),v=.5-cloth.getY(i),u=Math.min(1,v*1.2);
+   const fold=Math.cos(x*6.283)*.011;
+   const droop=Math.max(0,v-5/6);
+   cloth.setXYZ(i,x,.1-.14*u-.081*Math.sin(Math.PI*u)-droop*(.66+fold*4)-fold,u-.5);
+  }
+  sheet.computeVertexNormals();
+  return sheet;
+ };
+ // Only four public stalls stand at eye level in the square. Give them
+ // curved valances without multiplying the cost across every workshop.
+ const awning=hi?canvas(24,8):canvas(6,2),stallCloth=hi?awning:canvas(12,6);
  // An open transport jar with a rolled lip and recessed throat.
  const profile=[[.009,0],[.012,.014],[.029,.061],[.03,.074],[.026,.084],
   [.011,.094],[.011,.108],[.014,.11],[.014,.114],[.008,.114],[.008,.091],[0,.089]];
@@ -403,7 +416,7 @@ export function createGeometries(detail='economy'){
   // Beyond a street's length the plain twins stand in for the turned and leafy shapes (tiers.js).
   sphere.userData.plain=new THREE.IcosahedronGeometry(1,1);column.userData.plain=new THREE.CylinderGeometry(1,1,1,8,1,false);jar.userData.plain=new THREE.LatheGeometry([[.02,0],[.074,.055],[.088,.13],[.034,.2],[.045,.24]].map(([r,y])=>new THREE.Vector2(r,y)),7);
  }
- return {...heads,fieldJar,bush:hi?leafyBush(foliage):foliage,boulder:hi?fieldstone():sphere,tuft:tussock(tussock(null,4),13),forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:squared(new THREE.BoxGeometry(1,1,1)),drum:new THREE.CylinderGeometry(1,1,1,hi?28:8),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+ return {...heads,...marketWare(hi),fieldJar,bush:hi?leafyBush(foliage):foliage,boulder:hi?fieldstone():sphere,tuft:tussock(tussock(null,4),13),forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,stallCloth,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:squared(new THREE.BoxGeometry(1,1,1)),drum:new THREE.CylinderGeometry(1,1,1,hi?28:8),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 /** The shapes of figures seen from high up, where a man is a dozen dots tall: rounded still, with a fifth of the faces. */
 export function farGeometries(){

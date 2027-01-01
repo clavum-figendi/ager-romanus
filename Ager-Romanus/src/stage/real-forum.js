@@ -23,13 +23,13 @@ export function realForum(host) {
   // The people are called together towards noon, whatever the hour on the map: they look north at the hall, and want the sun high.
   host.setHour(.49);
   host.setActivity({ paused: false, speed: 1 });
-  const scene = new THREE.Group(), fine = host.budget === 'high', walls = walkGround(w.map, host.definitions, { place: w.geography?.placeId }), fresh = [];
+  const scene = new THREE.Group(), fine = host.budget === 'high', walls = walkGround(w.map, host.definitions, { world:w,place:w.geography?.placeId }), fresh = [];
   scene.position.set(x0, foot, z0); scene.rotation.y = turn; scene.scale.setScalar(METRE); scene.updateMatrixWorld(); host.scene.add(scene);
   // What the pale stone of the platform and the hall throws back on the faces turned to it.
   const glow = new THREE.DirectionalLight('#ffe9c8', 1.5); glow.position.set(0, 7, -9); glow.target.position.set(0, 0, 9); scene.add(glow, glow.target);
   const c = Math.cos(turn), s = Math.sin(turn), spot = (x, z) => [x0 + (x * c + z * s) * METRE, z0 + (z * c - x * s) * METRE], eyeAt = new THREE.Vector3(), aimAt = new THREE.Vector3();
   const stage = {
-    real: true, scene, camera: host.walker.camera, manner: mannersOf(w), ways: waysOf(w.geography), look: lookFor(w.geography), hues: CLOTHS[mannersOf(w).culture],
+    real: true, scene, camera: host.walker.camera, manner: mannersOf(w), ways: waysOf(w.geography, w), look: lookFor(w.geography), hues: CLOTHS[mannersOf(w).culture],
     /** How far the ground lies above or below the foot of the platform. */
     rise(x, z) { return (host.ground(...spot(x, z)) - foot) / METRE; },
     /** Whether a man can stand there: not in a house or a wall, a stall or a bench of the square. */

@@ -16,6 +16,7 @@ import { civil, civilYear, yearLabel } from './civil-calendar.js';
 import { monthlyUpkeep } from './civic-costs.js';
 import { accountsToDate, chart } from './panels.js';
 import { ROME } from './visit.js';
+import { visitDestination } from './visit-destination.js';
 import { placeId } from './places.js';
 import { monthOf, harbourOf, WEATHER_RISK } from './seaways.js';
 import { source, supply } from './polity/dealers.js';
@@ -379,7 +380,7 @@ function countryPanel(w) {
 // ── Leaving, ending, changing ──
 /** Before you leave: who holds what, and what falls due. */
 export function leavingPanel(w, places) {
-  return `<div class="pl"><p class="pl-lead">While you are away you decide nothing here. Whoever is named below does.</p><div class="pl-places">${places.filter(p => p.way).map(p => { const l = leaving(w, p.way.days * 2 + 8), risk = p.way.danger ?? null; return `<details class="pl-other"><summary>${ico(p.way.legs?.some(x => x.mode === 'sea') ? 'ship' : 'caravan', 24)}<b>${e(p.name)}</b> <span>${days(p.way.days)} there · ${tally(p.way.coins, 'coins')}</span>${risk?.percent > 20 ? ` <span class="risk">${risk.percent}% danger</span>` : ''}</summary>
+  return `<div class="pl"><p class="pl-lead">While you are away you decide nothing here. Whoever is named below does.</p><div class="pl-places">${places.filter(p => p.way).map(p => { const l = leaving(w, p.way.days * 2 + 8), risk = p.way.danger ?? null; return `<details class="pl-other"><summary>${ico(p.way.legs?.some(x => x.mode === 'sea') ? 'ship' : 'caravan', 24)}<b>${e(p.name)}</b> <span>${visitDestination(w,p.to)?'Street view · ':''}${days(p.way.days)} there · ${tally(p.way.coins, 'coins')}</span>${risk?.percent > 20 ? ` <span class="risk">${risk.percent}% danger</span>` : ''}</summary>
       <ol class="pl-legs">${(p.way.legs ?? []).map(x => `<li>${{ road: 'By road', sea: 'By sea', river: 'By river' }[x.mode]}${x.name === 'the road' ? '' : `: ${e(x.name)}`}, ${days(x.days)}</li>`).join('')}</ol>${risk ? `<p>The worst of it is ${e(risk.worst)}, for ${risk.cause}.</p>` : ''}
       <p>You could be back about ${date(w, l.back)}. ${l.held.length ? l.held.map(h => `${e(h.office)}: ${h.name ? `<b>${e(h.name)}</b> acts alone` : '<b>nobody</b> acts'}`).join('. ') + '.' : 'You hold no office.'}</p>${l.due.length ? `<p>Falls due meanwhile: ${l.due.map(c => e(view(w, c)?.title ?? '')).join('; ')}.</p>` : '<p>Nothing of yours falls due meanwhile.</p>'}${l.votes.length ? `<p>The town votes meanwhile for ${l.votes.map(e).join(', ').toLowerCase()}.</p>` : ''}${l.mandates.length ? '' : '<p>Nobody has instructions from you.</p>'}${order(w, { type: 'visit.go', to: placeId(w, p.to) }, `Leave for ${e(p.name)}`, { kind: 'cta plain', hint: 'Your family pays for the journey' })}</details>`; }).join('')}</div>
     ${places.some(p => p.to === ROME) ? '<p class="fine-print">To be heard in the senate you need letters from the town (a decree for envoys), a friend to bring you in, and time to wait.</p>' : ''}</div>`;

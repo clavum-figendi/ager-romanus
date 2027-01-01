@@ -1,3 +1,4 @@
+import { southStoa, squareOf, templeCourt } from './civic-place.js';
 // Where a person on foot can go. Presentation only: it reads the map and changes nothing.
 //
 // The street-level view (scene-walk.js) walks the town as it is drawn, not as it is stored. Houses stand
@@ -5,8 +6,9 @@
 // walls are the long straight faces of town-circuit.js and can be passed only at a gate; water is crossed
 // only by a street or a bridge. Open works (the forum, a market, pasture, groves, a threshing floor, the
 // tombs along the road) can be walked across.
+import { defencesOf, towerAdvance, gatesBarred, gateStatus } from './fortifications.js';
 import { streetPlan } from './town-streets.js';
-import { stances, townWalls, wallPieces, withinWalls } from './town-circuit.js';
+import { stances, townWalls, wallPieces, withinWalls, gateAssignments } from './town-circuit.js';
 
 /** A walker's half-width in parcels: about a quarter of a pace either side. */
 export const BODY = .06;
@@ -15,23 +17,64 @@ const OPEN = new Set(['road', 'bridge', 'forum', 'market', 'pasture', 'vineyard'
 const visualOf = (type, definitions) => definitions?.[type]?.visual || type;
 const street = t => !!t && (t.road || t.building?.type === 'road' || t.building?.type === 'bridge');
 
-/** The solid things of a town: turned boxes for buildings and wall faces, discs for towers. */
-export function obstacles(map, definitions = null, { towers = true,place, fences = [] } = {}) {
+/** The solid things of a town: turned boxes for buildings, wall faces, piers and towers. */
+export function obstacles(map, definitions = null, { world, fight, towers, place, fences = [] } = {}) {
+  const fort = world ? defencesOf(world) : {place, towers};
+  place ??= fort.place;
+  const depth=fort.style?.massive ? .237 : .15, projection=.025+towerAdvance(fort.style??{})*.1;
   const out = [...fences], stand = stances(map, place);
   for (const t of map.tiles) {
-    const b = t.building; if (!b) continue;
+    const b = t.building;
+    if (!b) {
+      const court = templeCourt(map, place, t);
+      if (court?.altar) out.push({x:t.x+.5-court.dx*.148, z:t.y+.5, hx:.1235, hz:.2315, turn:0, tile:t.id});
+      continue;
+    }
     const visual = visualOf(b.type, definitions);
-    // The forum is an open square, but the hall at its middle is walked round.
+    // Keep the open address and the street free. The rear wall, side bays and scales stand where drawn.
     const large = definitions?.[b.type]?.footprint === 2, half = large ? 1 : .5, { turn, shift } = stand(t, visual, large), at = { x: t.x + half + shift[0], z: t.y + half + shift[1], turn, tile: t.id };
-    if (visual === 'forum' && (b.progress ?? 100) >= 100) { out.push({ ...at, hx: large ? .5 : .27, hz: large ? .5 : .27 }); continue; }
+    if (visual === 'forum' && (b.progress ?? 100) >= 100) {
+      if (!world || large) { out.push({ ...at, hx: large ? .5 : .27, hz: large ? .5 : .27 }); continue; }
+      if (b.condition === 0) continue;
+      const box = (u, v, hx, hz) => out.push({ ...at, hx, hz,
+        x: at.x + Math.cos(turn) * u + Math.sin(turn) * v,
+        z: at.z - Math.sin(turn) * u + Math.cos(turn) * v });
+      const plan = squareOf(world);
+      if (plan === 'landing') {
+        for (const sign of [-1, 1]) box(sign * .335, -.01, .11, .36);
+        box(0, -.2, .13, .03);
+      } else if (plan === 'comitium') box(0, -.282, .263, .198);
+      else if (['tribunal', 'benches'].includes(plan)) box(0, -.258, .34, .15);
+      else if (plan === 'camp') box(0, -.29, .217, .185);
+      else if (plan === 'pegs' || plan === 'survey') {
+        box(0, -.226, .348, .195);
+        box(.28, .174, .044, .042);
+      } else {
+        box(0, -.253, plan === 'roadside' ? .314 : .455, .211);
+        for (const side of southStoa(world, t)) box(-side, -.253, .482, .211);
+      }
+      continue;
+    }
+    if (visual === 'wall' && (b.progress ?? 100) >= 100 && b.condition !== 0) {
+      for (const side of [-1,1]) out.push({...at, x: at.x + Math.cos(turn)*side*.352, z: at.z - Math.sin(turn)*side*.352, hx:.128, hz:depth});
+      continue;
+    }
     if (OPEN.has(visual)) continue;
-    const reach = large ? .9 : visual === 'well' || visual === 'shrine' ? .16 : .47; out.push({ ...at, hx: reach, hz: reach });
+    if (visual === 'well' && place === 'corinth' && map.width === 96 && t.x === 52 && t.y === 43) {
+      out.push({...at, hx:.25, hz:.19});
+      continue;
+    }
+    const reach = large ? .9 : visual === 'tower' ? .25 : visual === 'well' || visual === 'shrine' ? .16 : .47; out.push({ ...at, hx: reach, hz: reach });
   }
-  for (const p of wallPieces(map, { towers,place })) {
-    if (p.kind === 'tower') out.push({ x: p.x, z: p.y, r: .34 });
-    else if (p.kind === 'wall') out.push({ x: p.x, z: p.y, hx: .15, hz: Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) / 2 + .02, turn: p.turn });
-    // A gate is an arch over the street: its two piers stand either side of the roadway.
-    else for (const side of [-1, 1]) out.push({ x: p.x + Math.sin(p.turn) * .4 * side, z: p.y + Math.cos(p.turn) * .4 * side, r: .13 });
+  if (fight || gatesBarred(world)) {
+    for (const [gate, ids] of gateAssignments(map,fort)) if (gateStatus(world,fight,ids)==='shut')
+      out.push({x:gate.x,z:gate.y,hx:.022,hz:.25,turn:gate.turn});
+  }
+  for (const p of wallPieces(map, fort)) {
+    if (p.kind === 'tower') out.push({ x: p.x + Math.cos(p.turn)*projection, z: p.y - Math.sin(p.turn)*projection, hx: .218, hz: .215, turn: p.turn });
+    else if (p.kind === 'wall') out.push({ x: p.x, z: p.y, hx: depth, hz: Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) / 2 + .02, turn: p.turn });
+    // A pair of piers with the open leaves lying back against them.
+    else for (const side of [-1, 1]) out.push({ x: p.x + Math.sin(p.turn) * .352 * side, z: p.y + Math.cos(p.turn) * .352 * side, hx:depth, hz:.128, turn:p.turn });
   }
   return out;
 }
@@ -52,9 +95,21 @@ export function walkGround(map, definitions = null, options = {}) {
     }
     if (o.turn !== undefined) { o.c = Math.cos(o.turn); o.s = Math.sin(o.turn); }
   }
+  // A visit extends only the road on which the party travels. No other
+  // edge of the civic map opens. Keep the ordinary grid at its original size.
+  const lane=options.lane;
+  function onLane(x,z,r) {
+    if(!lane||r>=.3)return false;
+    for(let i=1;i<lane.length;i++){
+      const [a,b]=lane[i-1], [u,v]=lane[i], dx=u-a,dz=v-b;
+      const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)));
+      if((x-a-t*dx)**2+(z-b-t*dz)**2<(.3-r)**2)return true;
+    }
+    return false;
+  }
   const tileAt = (x, z) => x >= 0 && z >= 0 && x < W && z < H ? tiles[Math.floor(z) * W + Math.floor(x)] : null;
   function blocked(x, z, body = BODY) {
-    if (!(x >= .2 && z >= .2 && x <= W - .2 && z <= H - .2)) return true;
+    if (!(x >= .2 && z >= .2 && x <= W - .2 && z <= H - .2)) return !onLane(x,z,body);
     const t = tileAt(x, z); if (!t || (t.terrain === 'water' && !street(t))) return true;
     const near = cells.get(Math.floor(z) * 4096 + Math.floor(x)); if (!near) return false;
     for (const o of near) {
@@ -66,6 +121,27 @@ export function walkGround(map, definitions = null, options = {}) {
     }
     return false;
   }
+  if(lane){
+    const xs=lane.map(p=>p[0]),zs=lane.map(p=>p[1]);
+    const x0=Math.min(0,Math.floor(Math.min(...xs)-1)),z0=Math.min(0,Math.floor(Math.min(...zs)-1));
+    return pathGrid(blocked,solid,Math.max(W,Math.ceil(Math.max(...xs)+1))-x0,Math.max(H,Math.ceil(Math.max(...zs)+1))-z0,x0,z0);
+  }
+  return pathGrid(blocked, solid, W, H);
+}
+
+// A hamlet is on the relief outside the civic grid. Work in a small window
+// centred on it even if both coordinates are negative. The finer mesh lets
+// a person pass between a stall and a post without cutting through either.
+export function villageGround(seat) {
+  const span = Math.ceil(seat.radius + 1.35), x0 = Math.floor(seat.x - span), z0 = Math.floor(seat.y - span);
+  const blocked = (x,z,r = BODY) => {
+    if (!(Math.hypot(x-seat.x,z-seat.y) <= span-r) || !seat.active) return true;
+    return seat.blocked(x,z,r) || !(seat.ground(x,z) > .015);
+  };
+  return pathGrid(blocked, [], span * 2 + 1, span * 2 + 1, x0, z0, 8);
+}
+
+function pathGrid(blocked, solid, W, H, x0 = 0, z0 = 0, N = 4) {
   function step(x, z, dx, dz) {
     // Short strides, so that nothing thin is stepped through.
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .04)); dx /= n; dz /= n;
@@ -79,7 +155,7 @@ export function walkGround(map, definitions = null, options = {}) {
   }
   function nearest(x, z) {
     if (!blocked(x, z)) return [x, z];
-    x = Math.max(.3, Math.min(W - .3, x)); z = Math.max(.3, Math.min(H - .3, z));
+    x = Math.max(x0+.3, Math.min(x0+W-.3, x)); z = Math.max(z0+.3, Math.min(z0+H-.3, z));
     if (!blocked(x, z)) return [x, z];
     for (let r = .15; r < Math.max(W, H); r += .15)for (let k = 0, n = Math.ceil(r * 24); k < n; k++) {
       const a = k / n * 2 * Math.PI, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r;
@@ -90,9 +166,9 @@ export function walkGround(map, definitions = null, options = {}) {
   const clear = (a, b, body = BODY * 1.5) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .08); for (let i = 1; i < n; i++)if (blocked(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, body)) return false; return true; };
   // Routes are found on a grid of four nodes to the parcel side, then pulled straight wherever the way is clear. The nodes lie
   // on the middle lines of the parcels, where a garden has its way in and a gate its arch.
-  const N = 4, GW = W * N, GH = H * N; let free = null;
-  const node = p => Math.min(GH - 1, Math.max(0, Math.round(p[1] * N))) * GW + Math.min(GW - 1, Math.max(0, Math.round(p[0] * N)));
-  const centre = i => [i % GW / N, Math.floor(i / GW) / N];
+  const GW = W * N, GH = H * N; let free = null;
+  const node = p => Math.min(GH - 1, Math.max(0, Math.round((p[1] - z0) * N))) * GW + Math.min(GW - 1, Math.max(0, Math.round((p[0] - x0) * N)));
+  const centre = i => [x0 + i % GW / N, z0 + Math.floor(i / GW) / N];
   function route(from, to, limit = 60000) {
     const goal = nearest(to[0], to[1]); if (!goal || blocked(from[0], from[1], 0) && !nearest(from[0], from[1])) return null;
     if (clear(from, goal)) return [from, goal];
@@ -175,7 +251,7 @@ export function standingAt(world, definitions, x, z) {
     const visual = visualOf(t.building.type, definitions), d = Math.hypot(t.x + .5 - x, t.y + .5 - z) - (visual === 'housing' ? -.6 : visual === 'farm' ? -.2 : 0);
     if (d < 2.2 && (!best || d < best.d)) best = { d, t, visual };
   }
-  const on = street(tile) ? (tile.terrain === 'water' ? 'On the bridge' : inside ? 'In the street' : 'On the road') : tile.terrain === 'field' ? 'In the fields' : tile.terrain === 'forest' ? 'In the wood' : tile.terrain === 'hill' ? 'On the hillside' : inside ? townWalls(map, world.geography?.placeId).length ? 'On open ground within the walls' : 'On open ground in the town' : 'On open ground';
+  const on = street(tile) ? (tile.terrain === 'water' ? 'On the bridge' : inside ? 'In the street' : 'On the road') : tile.terrain === 'field' ? 'In the fields' : tile.terrain === 'forest' ? 'In the wood' : tile.terrain === 'hill' ? 'On the hillside' : inside ? defencesOf(world).visible && townWalls(map, world.geography?.placeId).length ? 'On open ground within the walls' : 'On open ground in the town' : 'On open ground';
   if (!best) return inside ? on : `${on}, outside the town`;
   const name = String(nameOf(best.t)).toLowerCase(), near = best.visual === 'forum' && best.d < .8 ? 'In the forum' : best.visual === 'housing' ? `${on}, among the houses` : `${on}, by ${best.visual === 'forum' ? 'the forum' : `${article(name)} ${name}`}`;
   return near;

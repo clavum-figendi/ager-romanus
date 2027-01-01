@@ -1,4 +1,4 @@
-import {feastNow} from './feasts.js';
+import {feastNow, VOTED} from './feasts.js';
 import {weatherAt} from './scene-weather.js';
 import {layerClasses,foodShare} from './landscape-engine.js';
 import {hourTint} from './hour-tint.js';
@@ -26,7 +26,6 @@ import {createTurf} from './turf.js';
 import {civicFrame} from './city-framing.js';
 import {Renderer as CanvasRenderer} from './renderer.js';
 import {nearTown} from './travellers.js';
-import {feriaOn} from './house.js';
 import {clamp,renderBudget,sceneSignature,terrainHeights,placementHint,visualFor,snowDepth,skyOf} from './scene-model.js';
 import {localCulture,localGround,lookFor} from './place-look.js';
 import {createMaterials,createGeometries,farGeometries,paintGrain} from './scene-materials.js';
@@ -89,7 +88,11 @@ function fallback(canvas,options,reason){
  const applyMotion=()=>setReduced(reduced||paused||!visible);
  r.setReducedMotion=v=>{reduced=!!v;applyMotion();};r.setActivity=({paused:p=false}={})=>{paused=!!p;applyMotion();};
  r.setVisible=v=>{r.visible=visible=!!v;applyMotion();};r.feedback=()=>{};r.touch=()=>{r.dirty=true;};
- const setWorld=r.setWorld.bind(r);r.setWorld=w=>{setWorld(w);r.military=w?.map?cityPicture(w,r.definitions,r.military):null;r.travellers=w?.map?nearTown(w,2):[];r.festival=w?.settlement?.realm?feriaOn(w,w.day)?.[2]??null:null;};
+ const setWorld=r.setWorld.bind(r);r.setWorld=w=>{
+  setWorld(w);r.military=w?.map?cityPicture(w,r.definitions,r.military):null;r.travellers=w?.map?nearTown(w,2):[];
+  const feast=w?.options&&feastNow(w);
+  r.festival=VOTED.has(feast?.name)?feast.name:null;
+ };
  r.focusTile=id=>{if(!Number.isSafeInteger(id)||!r.world?.map.tiles[id])return false;const p=r.screenForTile(id);r.camera.x+=r.width*.5-p.x;r.camera.y+=r.height*.5-p.y;r.dirty=true;return true;};
  r.focusCivic=()=>{if(!r.world)return;const f=civicFrame(r.world.map,r.width,r.height,r.definitions);r.camera.zoom=Math.min(2.8,r.height/(36*f.span));const p=r.screenForTile(Math.floor(f.center.z)*r.world.map.width+Math.floor(f.center.x));r.camera.x+=r.width*.5-p.x;r.camera.y+=r.height*.5-p.y;r.dirty=true;};
  r.diagnostics=()=>({mode:'canvas',fallbackReason:reason,destroyed:r.destroyed});r.destroy=()=>{disposeBuildingPreviews();destroy();};return r;
@@ -559,8 +562,10 @@ export class Renderer{
  retire(part){if(!part)return;this.retired.push(part);if(this.retired.length>12)this.retired.shift().dispose();}
  /** Where, and how far round, people are shown as bodies and not as figures: about the walker, or about the middle of a close view. */
  companyRound(){
-  if(this.quality==='low'||this.indoor)return null;
-  if(this.walk)return{x:this.walk.camera.position.x,z:this.walk.camera.position.z,reach:Math.min(this.budget==='economy'?4:COMPANY_REACH,this.pace.at.street)};
+  if(this.indoor)return null;
+  // Even in low mode a merchant within arm's reach needs a face. Use the
+  // smaller meshes in a short radius, keeping the overhead map unchanged.
+  if(this.walk)return{x:this.walk.camera.position.x,z:this.walk.camera.position.z,reach:Math.min(this.quality==='low'?2:this.budget==='economy'?4:COMPANY_REACH,this.pace.at.street)};
   return this.budget==='high'&&this.span<this.pace.at.bodies?{x:this.target.x,z:this.target.z,reach:2+this.span*Math.max(1,.62*this.width/this.height)}:null;
  }
  closeFigures(){return this.quality!=='low'&&(this.walk?this.budget!=='economy':this.span<this.pace.at.figures);}
@@ -611,7 +616,11 @@ export class Renderer{
  getViewContext(){if(this.walk){const at=this.walk.info(),a=at.heading;return {center:{x:at.x,z:at.z},span:9,right:{x:-Math.cos(a),z:Math.sin(a)},mapWidth:this.world?.map.width||0,mapHeight:this.world?.map.height||0,afoot:true};}return {center:{x:this.target.x,z:this.target.z},span:this.span,right:{x:Math.cos(this.yaw),z:-Math.sin(this.yaw)},mapWidth:this.world?.map.width||0,mapHeight:this.world?.map.height||0};}
  setPlanPreview(cells){if(cells!==null&&(!Array.isArray(cells)||cells.length>256||cells.some(c=>!Number.isSafeInteger(c.id)||c.id<0||typeof c.valid!=='boolean')))throw new Error('Invalid plan preview');this.planPreview=cells===null?null:cells.map(({id,valid})=>({id,valid}));this.updatePlanPreview();}
  updatePlanPreview(){if(this.planMesh){this.scene.remove(this.planMesh);this.planMesh.dispose();this.planMesh=null;}if(!this.world?.map)return;const cells=(this.planPreview||[]).filter(c=>this.world.map.tiles[c.id]);if(cells.length){const mesh=new THREE.InstancedMesh(this.geometries.box,this.overlayMaterial,cells.length),d=new THREE.Object3D();cells.forEach((c,i)=>{const t=this.world.map.tiles[c.id];d.position.set(t.x+.5,this.ground(t.x+.5,t.y+.5)+.07,t.y+.5);d.scale.set(.88,.016,.88);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);mesh.setColorAt(i,new THREE.Color(c.valid?'#7bdaa3':'#e36a51'));});mesh.renderOrder=15;this.scene.add(mesh);this.planMesh=mesh;}this.touch();}
- ground(x,z){return this.land?this.land.at(x,z):0;}
+ ground(x,z){
+  const map=this.world?.map;
+  if(this.walk&&map&&(x<0||z<0||x>=map.width||z>=map.height)&&this.villages?.ground)return this.villages.ground(x,z);
+  return this.land?this.land.at(x,z):0;
+ }
  setTool(type){this.tool=type??null;this.canvas.style.cursor=this.tool?'crosshair':'grab';this.updateMarkers();}
  setSelected(id){this.selected=id??null;this.updateMarkers();}
  setReducedMotion(value){this.reducedMotion=!!value;this.lastFrame=null;this.lightKey=null;this.applyLight();this.dirty=true;}
@@ -653,7 +662,9 @@ export class Renderer{
    this.activity.update(this.animationTime,this.walk?this.walk.survey:this.camera);
   }
   if(!round){if(this.company)this.company.group.visible=false;return;}
-  const home=this.world?.geography?.placeId;if(this.company&&(this.companyArt!==this.art||this.companyHome!==home)){this.company.dispose();this.company=null;}
+  // A second start in the same town can be centuries apart from the first.
+  const year=(this.world?.startYearBCE??240)-Math.floor((this.world?.day??0)/360);
+  const home=this.world?.geography?.placeId+'/'+year;if(this.company&&(this.companyArt!==this.art||this.companyHome!==home)){this.company.dispose();this.company=null;}
   if(!this.company){this.companyArt=this.art;this.companyHome=home;this.company=createCompany(this.scene,this.budget!=='economy',120,{world:this.world,art:this.art,redraw:()=>{if(!this.destroyed)this.touch();}});}
   this.company.group.visible=true;
   // From the map a face is made out only when the view is brought right down to the street.
@@ -765,6 +776,7 @@ export class Renderer{
   if(this.destroyed||this.contextLost||!this.gpuReady())return;
   if(!this.world?.map){this.sizeBuffer();this.webgl.clear();this._dirty=false;return;}
   const start=performance.now();this.tune();
+  this.villages?.update?.(this.walk?.camera??this.camera,this.animationTime,this.reducedMotion);
   // Paused, nothing else will ask for the light of a new day.
   const seen=this.paint({change:this.change===1&&!this.lively?2:this.change,paced});if(seen.stats)this.sceneStats=seen.stats;
   const gl=this.webgl.getContext();this.gpuFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();this.renderSamples.push(performance.now()-start);if(this.renderSamples.length>120)this.renderSamples.shift();

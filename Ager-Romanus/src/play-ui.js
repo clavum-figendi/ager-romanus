@@ -1,6 +1,7 @@
 // An afternoon at the play: the players on the magistrate's own platform, a few moments of a real piece with a line or two in its own
 // words (repertoire.js), and the town's laughter or silence.
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
+import { stageFrames } from './stage/frames.js';
 import { StageSound } from './stage/stage-sound.js';
 import { anyField, landscapeOf } from './stage/landscape.js';
 import { assembly } from './contio-ui.js';
@@ -19,16 +20,22 @@ export async function runPlay(w, { play, turn, aimed = '' }, { settings, sound, 
   const moments = [...play.moments, [`${heading}. ${story.replace('{who}', aimed)}`, acts, shot, temper]];
   ui.innerHTML = '<p class="stage-wait">The pipe is tuning<small>Carpenters are still on the stage</small></p>';
   await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
-  let scene;
-  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w ? w.seed + w.day : Math.floor(Math.random() * 1e6), quality: stageQuality(settings), place: w ? landscapeOf(w) : anyField(), reduced: settings.reducedMotion, play, host, ...w ? assembly(w) : {} }); layer.root.classList.toggle('live', scene.real); }
+  let scene, frames;
+  const redraw = () => frames?.redraw();
+  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w ? w.seed + w.day : Math.floor(Math.random() * 1e6), quality: stageQuality(settings), place: w ? landscapeOf(w) : anyField(), reduced: settings.reducedMotion, play, host, onPortrait: redraw, ...w ? assembly(w) : {} }); layer.root.classList.toggle('live', scene.real); }
   catch (err) { console.warn(cannotStage, err); layer.close(); return; }
-  layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(.09); noise.open(); const music = sound?.enterScene?.(play.kind);
+  // A standalone play with motion off needs one still per line. The town's own forum
+  // uses its live renderer and continues to run normally.
+  if (settings.reducedMotion && !scene.real) frames = stageFrames(layer.canvas, () => { scene.update(0); scene.draw(); });
+  layer.onSize(() => { scene.size(); redraw(); });
+  if (!frames) layer.onSlow(scene.ease);
+  scene.lift(.09); noise.open(); const music = sound?.enterScene?.(play.kind);
   await new Promise(done => {
     let i = -1;
     const next = () => {
       if (++i === moments.length) return done();
       const [text, does, where, mood, say] = moments[i], last = i === moments.length - 1, warm = mood[0] + mood[1] > .7;
-      scene.state.acts = does; scene.state.mood = mood; scene.shoot(where); scene.sway(warm ? 7 : 0); if (last) scene.thin(stay);
+      scene.state.acts = does; scene.state.mood = mood; scene.shoot(where); scene.sway(warm ? 7 : 0); if (last) scene.thin(stay); redraw();
       noise.crowd(warm ? .8 : .12, warm ? .35 : 0);
       ui.innerHTML = `<div class="contio-page"><div class="contio-say">${i ? '' : `<p class="stage-kicker"><span translate="no">${e(play.genre)}</span> · <span>${e(play.author)}</span></p><h2>${e(play.english)}</h2>`}<p class="spoken"><span class="ok">${e(text)}</span></p>${lineHTML(say, play.greek)}<button class="cta" data-next>${last ? 'Applaud' : 'Keep watching'}</button></div></div>`;
       ui.querySelector('button').focus();
@@ -37,8 +44,8 @@ export async function runPlay(w, { play, turn, aimed = '' }, { settings, sound, 
     layer.onKey('escape', done);
     window.__AGER_PLAY__ = { scene, next };
     next();
-    layer.run(dt => { scene.update(dt); scene.draw(); });
+    layer.run(dt => { if (frames) frames.paint(false); else { scene.update(dt); scene.draw(); } });
   });
   delete window.__AGER_PLAY__;
-  music?.(); noise.close(); scene.close(); layer.close();
+  music?.(); noise.close(); frames?.close(); scene.close(); layer.close();
 }

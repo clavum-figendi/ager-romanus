@@ -18,7 +18,7 @@ export const CREDITS = Object.freeze([
   ['Illustrations', [
     item('Six street portraits, shop emblems and woven borders', OWN, MIT, 'Original AI-generated artwork made with OpenAI image generation.'),
     item('Ostia at dawn, painted towns, field weather, signal fires, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow', OWN, MIT, 'AI generated for this game, then cut, scaled and encoded for it.'),
-    item('The pictures of the feasts and of the news in the streets', 'Ager Romanus contributors, with buildings and ground by Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Photographs of the game’s own towns on those days, worked into brushwork. No image generator had a part in them.', WILDFIRE),
+    item('The pictures of the feasts and of the news in the streets, Cosa in 197, Equestris, Muranum and twelve scenes of working and civic life', OWN, MIT, 'New illustrations made with OpenAI image generation. The former pictures based on 0 A.D. remain under CC BY-SA 3.0 in earlier releases.'),
     item('Roman, Greek, Punic, Gallic and Iberian civilian buildings and regional ground textures', 'Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.', WILDFIRE),
   ]],
   ['Typefaces', [
@@ -36,6 +36,7 @@ export const CREDITS = Object.freeze([
     item('Epitaph of Seikilos, MIDI', 'Chinasaur', PUBLIC, 'Rendered with a synthesized plucked instrument.', 'https://commons.wikimedia.org/wiki/File:Seikilos.mid'),
     item('First Delphic Hymn, MIDI', 'Rnabet, revised by Codell', PUBLIC, 'Rendered with synthesized plucked instruments.', 'https://commons.wikimedia.org/wiki/File:1st_delphic_hymn.mid'),
     item('Carnyx', 'Kabuto 7', BY_SA, 'Re-encoded as Ogg Vorbis.', 'https://commons.wikimedia.org/wiki/File:Carnyx.ogg'),
+    item('Lyre at Dusk, a colonnade and a clay counter on wood', OWN, MIT, 'Original music and sounds generated with OpenAI Sound for this game. The melody is invented.'),
     item('“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”', OWN, MIT, 'Original compositions for paired strings, pipe and frame drum. Rendered with tools/render-town.py.'),
     item('“Septenarii” and “Anapaests”, for the plays', OWN, MIT, 'Two reed pipes and a foot-clapper, synthesised in code with tools/render-stage-music.py. The rhythms are those of comic and tragic verse. The tunes are invented, for none survives.'),
     item('“The Open Court”, “Stepping Stones”, “The Speaker’s Step”, “Incense”, “Dice and Must”, “Furrow and Fallow” and “The Coasting Ship”', OWN, MIT, 'Original compositions for house, street, forum, temple, tavern, country and sea: lyre, double pipe, frame drum, bronze and horn, synthesised in code.'),
