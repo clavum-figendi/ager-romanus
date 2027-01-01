@@ -40,3 +40,9 @@ At Fregellae a cart or a pack train can carry goods to the four neighbouring mar
 * The early waterfront scenes retain the relative positions of the hills, harbours and markets of the later reconstructions. The paired basins and circular dockyard of Carthage described in Appian's account of the final siege, the royal palace and long altar of Hiero II at Syracuse and the colossal bronze at Taras would give a misleading impression of what was secure for the 320s. The early views omit them. Quays, houses, crews and merchandise remain illustrative.
 
 The cargo planner, personal visits, private shipping ventures, grain dealers and atlas use the same limit on direct routes. Existing scenario and port numbers remain stable for recorded voyages. See `tests/fourth-century-trade.test.js` for date boundaries and checks on the four early port scenes.
+
+## Feeding the watch
+
+A plentiful harvest on private farms can coexist with an empty public store. Under the colonial government the watch draws rations from the public store. The steward estimates household hunger from the jars, estates and farms. The two measures can diverge for years.
+
+At war the officers of this foundation can now put a purchase of local surplus to a vote when the reserve falls below four measures per resident and the price is below 160. These are the existing game thresholds for a low reserve and a cheap market. The vote, funding, delivery by the official in charge, payment to sellers and protection of seed grain still apply. A decision can fail. The stock threshold and wartime priority are balance choices. Livy 9.12 supplies evidence for danger at Fregellae, with no figures for a garrison's monthly ration or the colony's finances.
