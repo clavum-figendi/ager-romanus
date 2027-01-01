@@ -20693,6 +20693,7 @@ export default {
   "The warehouses": "I magazzini",
   "The war’s opening and Thermopylae are compressed into one assigned day.": "L’inizio della guerra e la battaglia delle Termopili sono concentrati in un’unica giornata convenzionale.",
   "The watch": "La guardia",
+  "The watch eats from the public granary. Buy grain while it is cheap or the men may go home.": "Le razioni delle sentinelle vengono dal granaio pubblico. Compra il grano finché costa poco o gli uomini potrebbero tornarsene a casa.",
   "The watch finds his old crook against a tree.": "La guardia trova il suo vecchio bastone contro un albero.",
   "The watch has its order": "Le guardie hanno ricevuto gli ordini",
   "The watch has its order: {0}.": "Le guardie hanno ricevuto l’ordine di {0}.",

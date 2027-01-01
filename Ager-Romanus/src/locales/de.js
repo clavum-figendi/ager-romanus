@@ -20693,6 +20693,7 @@ export default {
   "The warehouses": "Die Lagerhäuser",
   "The war’s opening and Thermopylae are compressed into one assigned day.": "Im Spiel fallen der Kriegsbeginn und die Schlacht bei den Thermopylen auf denselben Tag.",
   "The watch": "Die Wache",
+  "The watch eats from the public granary. Buy grain while it is cheap or the men may go home.": "Die Wache erhält ihre Rationen aus dem öffentlichen Speicher. Kaufe Getreide, solange es günstig ist, sonst gehen die Männer womöglich nach Hause.",
   "The watch finds his old crook against a tree.": "Die Wache findet seinen alten Hirtenstab an einem Baum.",
   "The watch has its order": "Die Wache hat ihren Auftrag",
   "The watch has its order: {0}.": "Die Wache hat ihren Auftrag: {0}.",

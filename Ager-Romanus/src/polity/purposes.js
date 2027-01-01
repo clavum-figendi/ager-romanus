@@ -18,9 +18,10 @@ const lowReserve = w => w.grain < w.population * 4;
 // The Liris watch draws public rations even when private stores cover all
 // household needs. In war, let officers propose buying local surplus at the
 // usual reserve threshold. They still need a vote, money and willing sellers.
+export const provisioningWatch = w => w.constitution?.id === 'fregellae-328' && w.living?.war && w.price < 160 && lowReserve(w);
 function stockNeed(w) {
   if (w.price >= 160) return 0;
-  if (w.constitution.id === 'fregellae-328' && w.living?.war && lowReserve(w)) return 22;
+  if (provisioningWatch(w)) return 22;
   return pressing(w) ? 18 : 0;
 }
 /** Another well for so many people who have no water near. */

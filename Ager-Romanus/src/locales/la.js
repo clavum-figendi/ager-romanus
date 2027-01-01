@@ -20693,6 +20693,7 @@ export default {
   "The warehouses": "Horrea",
   "The war’s opening and Thermopylae are compressed into one assigned day.": "Belli initium et pugnam ad Thermopylas in unum diem contulimus.",
   "The watch": "Vigiliae",
+  "The watch eats from the public granary. Buy grain while it is cheap or the men may go home.": "Vigiles e publico horreo aluntur. Eme frumentum dum vile est, ne domum redeant.",
   "The watch finds his old crook against a tree.": "Vigiles pedum eius vetus arbori adplicatum inveniunt.",
   "The watch has its order": "Vigiles mandata acceperunt",
   "The watch has its order: {0}.": "Vigilibus mandatum est ut {0}.",

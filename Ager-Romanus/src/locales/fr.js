@@ -20693,6 +20693,7 @@ export default {
   "The warehouses": "Les entrepôts",
   "The war’s opening and Thermopylae are compressed into one assigned day.": "Le jeu regroupe le début de la guerre et la bataille des Thermopyles en une seule journée.",
   "The watch": "La garde",
+  "The watch eats from the public granary. Buy grain while it is cheap or the men may go home.": "Les hommes de garde tirent leurs rations du grenier public. Achetez du blé tant qu’il est bon marché ou ils risquent de rentrer chez eux.",
   "The watch finds his old crook against a tree.": "Le guet trouve sa vieille houlette contre un arbre.",
   "The watch has its order": "La garde a reçu ses ordres",
   "The watch has its order: {0}.": "La garde a reçu ses ordres : {0}.",

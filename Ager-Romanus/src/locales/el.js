@@ -20693,6 +20693,7 @@ export default {
   "The warehouses": "Οι αποθήκες",
   "The war’s opening and Thermopylae are compressed into one assigned day.": "Η αρχή του πολέμου και οι Θερμοπύλες τοποθετούνται συμβατικά την ίδια μέρα.",
   "The watch": "Η φρουρά",
+  "The watch eats from the public granary. Buy grain while it is cheap or the men may go home.": "Η φρουρά παίρνει το σιτηρέσιό της από τη δημόσια σιταποθήκη. Αγόρασε σιτάρι όσο είναι φθηνό, αλλιώς οι άνδρες μπορεί να γυρίσουν στα σπίτια τους.",
   "The watch finds his old crook against a tree.": "Η φρουρά βρίσκει την παλιά του γκλίτσα ακουμπισμένη σε ένα δέντρο.",
   "The watch has its order": "Η φρουρά έλαβε εντολή",
   "The watch has its order: {0}.": "Η φρουρά έλαβε την εντολή «{0}».",

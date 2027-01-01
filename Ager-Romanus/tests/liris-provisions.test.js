@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { POLICIES } from '../tools/compare-policies.mjs';
-import { advance, validateWorld, stateHash, saveWorld, loadWorld } from '../src/sim.js';
+import { advance, validateWorld, validateCommand, stateHash, saveWorld, loadWorld } from '../src/sim.js';
+import { watchProvision, steps } from '../src/polity/position.js';
 import { PURPOSES } from '../src/polity/purposes.js';
 
 test('a thin public reserve on the Liris calls for a vote only in war and at a low price', () => {
@@ -24,6 +25,26 @@ test('a thin public reserve on the Liris calls for a vote only in war and at a l
     w.constitution.gap = { day: w.day, press: 22 };
     assert.equal(need(), 18, 'ordinary bread reckoning still applies');
   }
+});
+
+test('the steward warns a player with cheap grain nearby, without ordering or drawing from the chest', () => {
+  const w = startCampaign('fregellae-328', { seed: 329 });
+  Object.assign(w, { grain: w.population, price: 85, treasury: 450 });
+  for (const group of w.society.groups) group.food = 100;
+  assert.equal(watchProvision(w), null);
+  w.living.war = 'Second Samnite War';
+  const before = stateHash(w);
+  const offer = watchProvision(w);
+  assert.ok(offer.command);
+  assert.equal(offer.command.purpose, 'stock');
+  assert.equal(offer.command.budget, 150);
+  assert.equal(validateCommand(w, offer.command).ok, true);
+  assert.deepEqual(steps(w).find(s => s.id === 'stores').command, offer.command);
+  assert.equal(stateHash(w), before);
+  w.treasury = 100;
+  assert.equal(watchProvision(w).panel, 'books');
+  w.constitution.gap = { day: w.day + 1, press: 20 };
+  assert.equal(watchProvision(w), null);
 });
 
 test('the watch at Fregellae can eat from a paid stock decree even when households have enough', () => {
