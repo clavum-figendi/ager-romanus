@@ -56,6 +56,17 @@ test('the recordings of towns and occasions lie beside the page and are fetched 
   assert.deepEqual(asked,[],'nothing is fetched at the start');assert.equal(await R['ar-town-ostia'],'data:audio/ogg;base64,'+payload);await R['ar-town-ostia'];assert.deepEqual(asked,['Ager%20Romanus%20sounds.js'],'and once for all of them');
  }finally{delete globalThis.document;delete globalThis.agerSounds;await rm(root,{recursive:true,force:true});}
 });
+test('the shipped colony pictures and shore recording stay lazy after packing', async () => {
+ const root=join(import.meta.dirname,'..'),lean=leanMedia({root,full:true});
+ const out=await build({stdin:{contents:"export { CITY_MEDIA } from './src/city-media.js'; export { SITUATION_RECORDINGS } from './src/situation-recordings.js';",resolveDir:root},bundle:true,format:'esm',write:false,plugins:[lean.plugin]});
+ // A module import has no document here. Neither image reads nor an attempt
+ // to append the sound script should occur before the first property access.
+ const {CITY_MEDIA,SITUATION_RECORDINGS}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
+ for(const key of ['scene-tarracina-329','scene-fregellae-328'])
+  assert.equal(typeof Object.getOwnPropertyDescriptor(CITY_MEDIA,key)?.get, 'function', key);
+ assert.equal(typeof Object.getOwnPropertyDescriptor(SITUATION_RECORDINGS,'ar-town-tarracina')?.get,'function');
+});
+
 test('later music lies beside the page, and the pieces of the first score inside it',async()=>{
  const root=await mkdtemp(join(tmpdir(),'ager-later-')),entry=join(root,'audio-pack-data.js'),other=Buffer.alloc(2048,5).toString('base64');
  try{

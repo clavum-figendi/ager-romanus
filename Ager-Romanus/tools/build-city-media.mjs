@@ -8,8 +8,10 @@ for(const dir of ['art','audio'])for(const name of (await readdir(resolve(root,'
  out[basename(name,extname(name))]=`data:${mime};base64,${(await readFile(resolve(root,'assets/city',dir,name))).toString('base64')}`;
 }
 // Keep new scenes on separate lines so adding one does not replace the 55 MB catalogue in patches.
+// The offline packer turns each URL into a getter. Copy descriptors so
+// importing the catalogue never forces the new paintings to be decoded.
 const extra = ['scene-fregellae-328','scene-tarracina-329'].map(key => {
- const line = 'Object.assign(CITY_MEDIA,' + JSON.stringify({[key]:out[key]}) + ');';
+ const line = 'Object.defineProperties(CITY_MEDIA,Object.getOwnPropertyDescriptors(' + JSON.stringify({[key]:out[key]}) + '));';
  delete out[key];
  return line;
 });
