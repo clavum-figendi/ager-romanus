@@ -17,6 +17,8 @@ export function villageTradition(def) {
   const dress = ['italic', 'hellenic', 'gallic', 'iberian', 'punic'].includes(c) ? c : 'italic';
   const way = (plan, homes, fence, craft) => ({ plan, homes, fence, dress, craft });
   if (def.party) return way('camp', ['tent', 'tent', 'shelter'], 'stakes', 'camp');
+  if (def.name === 'Privernates') return way('yards', ['timber', 'tile', 'shelter'], 'stakes', 'flock');
+  if (def.name === 'Antiates') return way('street', ['tile', 'timber', 'tile'], null, 'loom');
   if (/^Numid|^Gaetuli/.test(def.name)) return way('yards', ['keel', 'keel', 'shelter'], null, 'flock');
   if (/Baliares/.test(def.name)) return way('yards', ['stone', 'round', 'stone'], 'stones', 'flock');
   if (/Volcae|Atacini/.test(def.name)) return way('street', ['block', 'hall', 'block'], 'stones', 'loom');

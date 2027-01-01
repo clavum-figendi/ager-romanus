@@ -34,3 +34,9 @@ node tools/build-landforms.mjs tarracina
 ```
 
 The coastal fit selected 38 metres per parcel near the centre with no horizontal offset. The game exaggerates relief and compresses distance, levels house lots for play, and draws the working shore and marshes schematically. The fit measures alignment with the modern terrain model. It says nothing about the precision of a shoreline in 329. The course of the Amasenus through the lowlands remains especially uncertain.
+
+## At the gate on market day
+
+The three visiting communities reach Anxur overland. Mountain pasture and woodland inform the wool and timber. The traders of Fundi offer wine and fish from the lake country. Privernum also brings wine. Pliny, *Natural History* 3.59 and 14.65, locates the lake of Fundi and names wines from both districts. Strabo, *Geography* 5.3.5–6, describes the pasture, woods and vines of Latium. Both writers are much later than the campaign. These passages help identify resources. They cannot identify the loads carried in 329 or the goods sought in exchange. The Antiates come by road after the naval settlement described by Livy 8.14.
+
+The countryside shows clusters of dependants and trading households. The open courts towards Fundi, pens on the way to Privernum and workshops along a track towards Antium illustrate possible uses of the ground. They are small encounters on the route, with no claim to reproduce the plans of the three towns.

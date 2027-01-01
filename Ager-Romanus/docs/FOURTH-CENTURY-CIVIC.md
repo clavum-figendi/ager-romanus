@@ -15,6 +15,12 @@ Two colonial foundations pose different questions. At Anxur, can a settler keep 
 
 Livy wrote centuries after these events. The dates follow the conventional annalistic chronology. A reported grievance is evidence for a competing account. It cannot establish title to an individual plot. Later testimony helps frame the choices without recovering a founding charter.
 
+## The cost of a call for men at Fregellae
+
+No surviving text gives a muster list, rate of pay or division of supply costs for the foundation in 328. [Polybius 6.21](https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0543.tlg001.perseus-eng2:6.21/) describes allied communities sending men with a commander and paymaster. [6.39](https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0543.tlg001.perseus-eng2:6.39/) distinguishes the allies’ free grain allowance from deductions made from Roman pay. These are later comparisons. The governed campaign charges the town’s treasury alone. The simulation without government also takes grain from public stores. In both modes the annual call, the amounts scaled to population and the scenes at the muster are inventions for play. The coin counter expresses a cost in game units.
+
+In [Livy 27.9–10](https://www.thelatinlibrary.com/livy/liv.27.shtml#9) Marcus Sextilius of Fregellae speaks for the eighteen colonies willing to supply Rome in 209. The twelve that refused faced exceptional demands in 204. [Livy 29.15.5–10](https://www.thelatinlibrary.com/livy/liv.29.shtml#15) relates the double infantry demand to their highest levy since Hannibal entered Italy and also mentions cavalry, taxation and the census. The game doubles the next ordinary cost after a deferral. This penalty borrows the idea of a heavier demand from a crisis more than a century later. It cannot establish the terms of a fourth-century charter.
+
 ## How to review the campaigns
 
 - Begin as a private settler. Visit the first case in person to inspect the ground. At Anxur, try the turn by the fig tree. At Fregellae, follow the line of post holes. Each choice changes what the neighbours bring back. The follow-up survives saving and loading.

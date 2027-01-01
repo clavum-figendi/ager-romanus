@@ -38,6 +38,10 @@ Livy wrote roughly three centuries after the foundations. His account preserves 
 
 The four-year campaign goals leave room to continue playing. The sources describe the capture of Fregellae. Its fate in a continuing game depends on how people defend it. The simulation has no separate reconstruction of Samnite government or a securely dated second grid for 313. Visitors from other campaigns cannot enter a Roman colony there in the interval 320–314. After the reported return the earlier survey is a proxy until the later one is available. The two older openings retain their original plots, works and four-day journey to Rome.
 
+## A journey to Rome
+
+The beaks of the ships taken at Antium already decorate the speakers’ platform ([Livy 8.14](https://www.thelatinlibrary.com/livy/liv.8.shtml)). The north stalls acquire Samnite shields only after Papirius’ victory, placed here in the disputed year 309. Livy connects their display with processions. The small shrine of Concord follows Flavius’ dedication in 304 ([Livy 9.40, 9.46](https://www.thelatinlibrary.com/livy/liv.9.shtml)). The great temple of Quirinus appears in 293 ([Livy 10.46](https://www.thelatinlibrary.com/livy/liv.10.shtml)). The early plan leaves the assembly ground open. The circular steps and longer rows of statues enter with the game's later urban model in 273. The skyline stays low until 218, when [Livy 21.62](https://www.thelatinlibrary.com/livy/liv.21.shtml) mentions a third storey. These last two thresholds are visual conventions. Neither the original shape of the Comitium nor the date of Rome's first tall houses is certain.
+
 ## How to read the images and sound
 
 The two opening paintings are original interpretations made with OpenAI image generation. At Tarracina the view looks west across reed beds to Circeii. At Fregellae the surveyors are setting out a line in the fields. Their faces, clothes, tools, individual buildings and placement within the view are illustrative. Look to the surveyed game maps for the intended terrain and relative positions.
