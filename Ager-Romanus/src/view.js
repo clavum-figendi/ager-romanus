@@ -25,10 +25,12 @@ export function civilMonths(w, first = w.day - w.day % 360) {
 }
 /** The short name of a month of the calendar, put-in months too. */
 export const civilShort = month => monthShort()[month] ?? 'Int.';
+/** What the two renamed months are called in English, as the ten others are. */
+const RENAMED = { Iulius: 'July', Augustus: 'August' };
 /** The short name of the month in which a day falls. */
 export function monthOf(w, day) {
-  const c = civil(day, w.startYearBCE, !w.options.constitutionRevision);
-  return renamedMonth(c.month, c.yearBCE)?.slice(0, 3) ?? civilShort(c.month);
+  const c = civil(day, w.startYearBCE, !w.options.constitutionRevision), renamed = renamedMonth(c.month, c.yearBCE);
+  return renamed ? (latinNames() ? renamed : RENAMED[renamed]).slice(0, 3) : civilShort(c.month);
 }
 const monthShort = () => monthNames().map(m => m.slice(0, /^(Quin|Sext)/.test(m) ? 4 : 3));
 const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];

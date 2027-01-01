@@ -108,8 +108,8 @@ test('R29: Caesar’s months have their true lengths, and begin with January 45'
 });
 test('R30: before 222 the consuls probably entered office on 1 May', () => { const w = startCampaign('colony'); assert.equal(consularEntry(w, 240), 61); assert.equal(consularEntry(startCampaign('cosa-218'), 218), 15); });
 test('R31: a port is described as it stood in the year', () => {
-  assert.match(portNote(port('Tyre'), 218), /Ptolemies/); assert.match(portNote(port('Tyre'), 180), /Seleucid/); assert.match(portNote(port('Tyre'), 100), /Independent/); assert.match(portNote(port('Carthage'), 100), /ruins/);
-  const w = startCampaign('cosa-218'); assert.match(marketOf(w, w.neighbors.length + EMPORIA.indexOf(port('Tyre'))).note, /Ptolemies/);
+  assert.match(portNote(port('Tyre'), 240), /Ptolemies/); assert.match(portNote(port('Tyre'), 180), /Seleucid/); assert.match(portNote(port('Tyre'), 100), /Independent/); assert.match(portNote(port('Carthage'), 100), /ruins/);
+  const w = startCampaign('colony'); assert.match(marketOf(w, w.neighbors.length + EMPORIA.indexOf(port('Tyre'))).note, /Ptolemies/);
 });
 test('R32: Babbius does not appear forty years early, Annius is no settler, and Lepidus shares the order for Lugdunum', () => {
   for (const [s, wrong] of [['corinth-44', /Babbius/], ['aquileia-181', /Annius/]]) { const w = startCampaign(s); assert.equal(w.settlement.realm.houses.some(h => wrong.test(h.name)) || w.people.some(p => wrong.test(p.name) && p.id.startsWith('r')), false, s); }

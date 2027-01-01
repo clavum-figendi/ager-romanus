@@ -9,6 +9,7 @@ import { landBetween } from '../src/hinterland-geo.js';
 import { roadsFrom, romanRoads } from '../src/roman-roads.js';
 import { REMARKS, SAYINGS } from '../src/street-talk.js';
 import { EMPORIA, portNote } from '../src/realm.js';
+import { monthOf } from '../src/view.js';
 
 const findDay = (start, year, month, date) => {
   for (let i = 0; i < 800; i++) {
@@ -28,6 +29,12 @@ test('month decrees reach the long forms, inclusive counts and old written dates
   for (const name of ['Kalendae Quinctiles', 'Kalendae Iuliae', 'Kal. Iul.', 'Kal. Quinct.']) {
     assert.equal(dateAt({ day: 122, startYearBCE: 44 }, name, 1)?.day, 121, name);
   }
+});
+
+test('the short month takes its new name with the decree, as an English month like the ten others', () => {
+  const w = start => ({ startYearBCE: start, options: { constitutionRevision: 1 } });
+  assert.equal(monthOf(w(45), 121), 'Quin'); assert.equal(monthOf(w(44), 121), 'Jul');
+  assert.equal(monthOf(w(9), findDay(9, 9, 5, 1)), 'Sext'); assert.equal(monthOf(w(8), findDay(8, 8, 5, 1)), 'Aug');
 });
 
 test('the suffect of 176 still dates the first fortnight of March 175', () => {
@@ -77,6 +84,10 @@ test('port status waits for the alliance and drops away during occupation', () =
   assert.equal(extra('Tarentum', 211), '');
   assert.equal(extra('Carthage', 122), '');
   assert.equal(extra('Alexandria', 30), '');
+  // Demetrius held Tyre until about 287, Antiochus III from 219 until after Raphia, and Massalia stood a siege in 49.
+  for (const year of [295, 287, 219, 218, 217]) assert.equal(extra('Tyre', year), '', `Tyre in ${year}`);
+  for (const year of [286, 220, 216, 201]) assert.match(extra('Tyre', year), /Ptolemies/, `Tyre in ${year}`);
+  assert.equal(extra('Massalia', 49), ''); assert.match(extra('Massalia', 50), /ally/); assert.match(extra('Massalia', 48), /Caesar/);
 });
 
 test('local jokes stay local, historical anecdotes respect the campaign mode and Terence waits for his play', () => {

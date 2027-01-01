@@ -14,11 +14,12 @@ import { destinationWorld } from './visit-destination.js';
 import { visitRoad, countryLane, joinLane } from './visit-road.js';
 import { EYE } from './scene-walk.js';
 
-const roads = mode => mode === 'sea' ? 'landing' : mode === 'river' ? 'river landing' : 'road';
+// What a journey is called under the name of the place, and where its road ends. Whole messages: each language has its own words for them.
+const WAYS = {sea:['landing','To the landing'],river:['river landing','To the river landing'],road:['road','To the outskirts']};
 const button = (id, label, attrs = '') => `<button type="button" data-stop="${id}" ${attrs}>${e(label)}</button>`;
 const dist = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
 const near = (eye,point) => point && dist(eye,point) <= 1.5;
-const ACTIONS = {curia:'Council',temple:'Sanctuary',quay:'Landing',forum:'Square',market:'Market',granary:'Storehouse'};
+const WALKS = {curia:'Walk to the council',temple:'Walk to the sanctuary',quay:'Walk to the landing',forum:'Walk to the square',market:'Walk to the market',granary:'Walk to the storehouse'};
 
 // The approach to a public building can be on any side of the street.
 // When a town has no separate council house its council meets in the square.
@@ -37,7 +38,7 @@ export function visitStops(world, ground, types) {
       const spot = ground.nearest(t.x+.5,t.y+.5);
       if (!spot) continue;
       const [x,z] = spot;
-      best = {x,z, heading:Math.atan2(site.x+.5-x,site.y+.5-z), title:ACTIONS[site===forum?'forum':type]};
+      best = {x,z, heading:Math.atan2(site.x+.5-x,site.y+.5-z), walk:WALKS[site===forum?'forum':type]};
       break;
     }
     if (best) stops.set(type,best);
@@ -47,7 +48,7 @@ export function visitStops(world, ground, types) {
 
 // Look towards the real object from the lane. A destination stays on the
 // street even if another building or a pair of speakers occupies the front.
-const landmarks = {
+export const landmarks = {
   loom:['At the loom','Clay weights hold the hanging threads taut as the weaver works across them.'],
   pots:['The potter’s stall','The vessels stand together under cover, within easy reach of the lane.'],
   camp:['The spears','The shafts lean against a crossbar near the tents.'],
@@ -55,7 +56,7 @@ const landmarks = {
   kiln:['The hearth','The low clay dome holds the heat of a fire long after the embers fade.'],
   grain:['The grain store','A timber floor stands clear of the damp earth. Look for the flat stones on the posts.'],
   tent:['Under canvas','Sloping sides and light poles let the party carry its shelter away.'],
-  shelter:['The shelter','Look along the ridge and down to the edges where the covering meets the ground.'],
+  shelter:['The thatched shelter','Look along the ridge and down to the edges where the covering meets the ground.'],
   keel:['The curved roof','The arch of the roof gives this dwelling the shape of an overturned boat.'],
   round:['A circular house','The stones form a continuous curve beneath the spreading eaves.'],
   hall:['The gable','The roof is carried on a timber frame. Follow the posts from the sill to the eaves.'],
@@ -119,7 +120,7 @@ export async function visitStreet(w, {host, settings, issue, sound, onDone}, {pe
     if (local) {
       if(host.walk)host.leaveWalk();
       host.setActivity(activity);host.setView(previous);
-    } else scene?.destroy({loseContext:true});
+    } else { scene?.destroy({loseContext:true,previews:false}); delete window.__AGER_VISIT__; }
     clearTimeout(timer);layer.close();if(notify)onDone?.();
   };
   layer.onKey('escape',()=>{
@@ -127,7 +128,7 @@ export async function visitStreet(w, {host, settings, issue, sound, onDone}, {pe
     else if(drawer)show(false);
     else end();
   });
-  ui.innerHTML=`<p class="stage-wait">${e(name)}<small>Finding the approach…</small>${button('leave','Back')}</p>`;
+  ui.innerHTML=`<p class="stage-wait">${e(name)}<small>Finding the approach…</small>${button('leave','Cancel')}</p>`;
   layer.listen(ui,'click',ev=>{if(ev.target.closest('[data-stop="leave"]'))end()});
   try {
     if(local) {
@@ -140,9 +141,15 @@ export async function visitStreet(w, {host, settings, issue, sound, onDone}, {pe
       if (ended) return true;
       const view=destinationWorld(w,target);
       if (!view) { end(false); return false; }
-      scene=new Renderer(layer.canvas,{quality:host.quality,level:settings.graphicsLevel});
+      // As rich as the town at home: `host.quality` knows only whether it is the light one.
+      scene=new Renderer(layer.canvas,{quality:settings.graphicsQuality||'auto',level:settings.graphicsLevel});
       if (!scene.enterWalk) { end(false); return false; }
       scene.setReducedMotion(!!settings.reducedMotion);
+      // The traveller arrives at the hour that it is at home, sees as brightly as he does there and looks about in the same way.
+      const hour=host.lightPhase();
+      if(hour!==null)scene.setHour(hour);
+      scene.setBrightness(host.brightness);scene.lookSense=host.lookSense;
+      window.__AGER_VISIT__=scene;
       // Load the destination landform as well as the common models.
       // Use the same staged builder and geometry as an actual opening.
       const definitions=getBuildings(view);
@@ -195,16 +202,17 @@ export async function visitStreet(w, {host, settings, issue, sound, onDone}, {pe
     scene.walkPose({pitch:0,height:EYE,...spot});
     alignHeight(false);
   };
-  const head = seat ? seat.def.party ? 'Border camp' : 'Border village' : inbound ? 'Arrival · '+roads(target.mode) : 'Departure · '+roads(target.mode);
+  const [way,toEnd] = seat ? [] : WAYS[target.mode] ?? WAYS.road;
+  const head = seat ? seat.def.party ? 'Border camp' : 'Border village' : (inbound ? 'Arrival · ' : 'Departure · ')+way;
   const sub = () => seat ? standingWord(seat.def,seat.p) : target.year+' BCE';
-  const top = seat ? name : inbound ? name : (target.origin?.name || 'Home')+' to '+name;
+  const top = seat || inbound || !target.origin ? name : target.origin.name+' → '+name;
   ui.innerHTML=`<header class="way-title"><small>${e(head)}</small><h2>${e(top)}</h2><p></p></header>
-    <div class="way-exit">${inbound?button('home','Set out for home'):''}${button('leave',seat?'Back to town':inbound?'To your lodging':'Continue journey')}</div>
+    <div class="way-exit">${inbound?button('home','Set out for home'):''}${button('leave',seat?'Back to the town':inbound?'To your lodging':'Continue journey')}</div>
     <div class="way-message" role="status" hidden></div>
     <section class="way-talk" aria-label="Local business" hidden></section>
     <div class="way-pad" aria-label="Walk"><button type="button" aria-label="Turn left">↶</button><button type="button" aria-label="Walk forward">↑</button><button type="button" aria-label="Turn right">↷</button><button type="button" aria-label="Walk back">↓</button></div>
     <div class="way-buttons">${seat?button('entry','Meeting place')+(views.length?button('tour','Explore'):''):''}
-    ${road?button('guide','Follow road')+button('arrive',inbound?'To the square':'To the '+(target.mode==='road'?'outskirts':roads(target.mode))):''}
+    ${road?button('guide','Follow road')+button('arrive',inbound?'To the square':toEnd):''}
     ${seat||inbound?button('talk',seat?'Meet the people':'Business here','aria-expanded="false"'):''}
     ${button('height','Look out','aria-pressed="false"')}</div>
     <p class="way-hint">Arrow keys or WASD to walk · Drag to look · Tap the ground to move</p>`;
@@ -232,7 +240,7 @@ export async function visitStreet(w, {host, settings, issue, sound, onDone}, {pe
       const point=stops.get(a.at), travel=point&&!near(eye,point);
       return `<div class="way-act">${button('order-'+a.key,a.label,a.why||travel?'disabled':'')}
         <p>${e(a.why||a.help||'')}</p>
-        ${travel?button('find-'+a.key,'Walk to '+point.title.toLowerCase())+button('skip-'+a.key,'Go straight there'):''}</div>`;
+        ${travel?button('find-'+a.key,point.walk)+button('skip-'+a.key,'Go straight there'):''}</div>`;
     }).join('')}`;
   };
   const keys={left:'turn-left',right:'turn-right',up:'forward',down:'back'};
@@ -292,7 +300,7 @@ export async function visitStreet(w, {host, settings, issue, sound, onDone}, {pe
       if(verb==='find'&&point){
         scene.selectUnit(null);
         show(false);focus=point;
-        if(!walk.routeTo(point.x,point.z,true)){focus=null;say('No clear path. Choose Go straight there.');}
+        if(!walk.routeTo(point.x,point.z,true)){focus=null;say('No clear path. Choose “Go straight there”.');}
         else walk.hurry(true);
       } else if (verb==='skip'&&point){move(point);show();}
       else if(verb==='order'&&!a.why&&(!point||near(at(),point))){
@@ -329,7 +337,7 @@ export async function visitStreet(w, {host, settings, issue, sound, onDone}, {pe
     }
     if(focus&&!walk.guided){
       if(near(at(),focus))face(focus);
-      else if(focus.text){move(focus);face(focus);}else say('The path is blocked. Choose Go straight there.');
+      else if(focus.text){move(focus);face(focus);}else say('The path is blocked. Choose “Go straight there”.');
       focus=null;
     }
     const position=at();

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Builder, compactGeometry } from './domus.js';
 import { SURFACES } from './forge.js';
+import { underHour } from './hour-tint.js';
 import { noise } from './scene-model.js';
 import { HALF } from './village-plan.js';
 const TAU = Math.PI * 2;
@@ -87,8 +88,10 @@ export function villageShadows(group,seat) {
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   g.setAttribute('shade',new THREE.Float32BufferAttribute(alpha,1));
   g.setIndex(indices);
-  const m=new THREE.MeshBasicMaterial({color:'#4b301b',transparent:true,depthWrite:false,side:THREE.DoubleSide});
+  // Painted, not lit: without the light of the hour it would glow brown on the dark ground at night.
+  const m=underHour(new THREE.MeshBasicMaterial({color:'#4b301b',transparent:true,depthWrite:false,side:THREE.DoubleSide})), hour=m.onBeforeCompile;
   m.onBeforeCompile=s=>{
+    hour(s);
     s.vertexShader='attribute float shade;varying float vFloor;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFloor=shade;');
     s.fragmentShader='varying float vFloor;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.a*=vFloor;');
   };

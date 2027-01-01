@@ -1,5 +1,34 @@
 # Ager Romanus · Changelog
 
+## 6.8.0 · To the frontier on foot
+
+**Go and see for yourself**
+
+* **A village or a camp of the border peoples can be walked.** “Visit village” on the page of a people leads among its houses, which are built in its manner. “Explore” goes from the loom or the potter to a dwelling, the hearth and the grain store, and says what to look at. What is said there in person holds at once; an envoy still takes his days.
+* **A journey to another town of the game is seen from the road.** Whoever leaves for one may follow the way out of his own. On arrival the town visited stands there as it was in that year, and each matter is done where it is heard: in the council, at the sanctuary, in the market, at the landing or by the stores.
+* **A raid comes to the gates that are drawn.** Ladder, axe, sentries and splinters are where the wall and its doors are seen, a shut gate keeps a walker out, and “Stand here” posts men by the drawn place. The fight itself is reckoned as before.
+
+**The towns as the sources have them**
+
+* **Numbers and deeds.** Puteoli, Volturnum and Liternum have three hundred settlers each (Livy 34.45), Aquileia three thousand foot with their centurions and horse (40.34), Mutina, Parma and Luna two thousand each. At Carteia those who wish to stay may join the colony (43.3). The ships of Paestum escort supplies to the garrison in the citadel of Tarentum (26.39), where the report had the Romans blockading their own men. Palma, the silver of 269 and the closing of Janus are marked as reconstructions.
+* **Roads and dates.** The Via Flaminia runs to Ariminum, and the Aemilia from there to Placentia. Quinctilis is Iulius from 44 and Sextilis is Augustus from 8. The suffect consul of 176 keeps the year until the Ides of March. A port names its ruler only for the years in which he is known to have held it.
+* **Walls of their time.** Cosa and Alba Fucens have their fitted limestone, Paestum its old circuit, Tarraco timber and then stone, and a new colony in the north a bank and a palisade. Gates have a lintel on piers, the watch a low platform. The square temple of the Gauls with its gallery, a form of the provinces, gives way to a timber precinct.
+* **Streets, squares and the waterfront.** A young settlement keeps its gravel. The assembly has room before the hall. Stalls and jars differ by region, and the quays face the water that the ships use. Many plans of the openings follow the ground of their towns more closely; a campaign that is under way keeps the plan it has.
+
+**Pictures, people and sound**
+
+* Sixty-four paintings are new, among them the feasts and the news of the streets, and two were added. A feast is shown only where the rite was kept.
+* People in the street have cloth that wraps round them and hands that hold what they carry. In the simple town they have faces, too, once you walk among them.
+* “Lyre at Dusk”, a colonnade and a clay counter on wood are new. The song of Seikilos and the Delphic hymn are later than most campaigns: they are played when chosen by name, with their dates.
+
+**Put right on the way**
+
+* After a visit the town at home kept the sun of the place visited: on a night at home the paving shone white. Each town now has its own light, and the town visited has the hour, the brightness and the detail of home.
+* The visits and the villages were in English in every language. They have their words in French, German, Spanish, Italian, Latin and Greek.
+* In short labels the two renamed months were Latin in every language. They are July and August there, also on the charts of the crop year.
+* Tyre is not called Ptolemaic while Demetrius held it, before about 287, nor from 219 to 217 under Antiochus III. Massalia has no ruler named in the year of its siege.
+* The soft shadows under the houses of a village no longer glow at night.
+
 ## 6.7.1 · A steady light
 
 **The map on phones**

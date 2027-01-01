@@ -1762,7 +1762,7 @@ function updateLandmarks(quick = false) {
     for (const button of nav.children) {
       if (!button.dataset.landmark) continue;
       const point = renderer.screenForTile(Number(button.dataset.landmark));
-      const shift = spareLandmark(point, rise, innerWidth, innerHeight, reserved);
+      const shift = spareLandmark(point, rise, renderer.width, renderer.height, reserved);
       if (!shift) continue;
       shiftedPin = { button, ...shift };
       button.hidden = false;

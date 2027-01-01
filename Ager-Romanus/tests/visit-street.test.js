@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { languages } from '../src/languages.js';
+import { translator } from '../src/translator.js';
 import { startCampaign } from '../src/new-campaign.js';
 import { advance, command, getBuildings, loadWorld, saveWorld, stateHash, exportReplay, playReplay } from '../src/sim.js';
 import { villageGround, walkGround } from '../src/walk-path.js';
 import { visitDestination, destinationWorld } from '../src/visit-destination.js';
-import { visitStops } from '../src/visit-street.js';
+import { landmarks, visitStops } from '../src/visit-street.js';
 import { villageOrders } from '../src/realm-ui.js';
 import { placesToGo } from '../src/visit.js';
 import { placeId } from '../src/places.js';
@@ -101,4 +104,25 @@ test('a press in a host town between draws counts once, with bounded collision s
   at(8900);
   assert.ok(Math.abs(forward + .11) < 1e-8);
   assert.ok(Math.abs(rotation + .35) < 1e-8);
+});
+
+test('a walked visit has words in the six languages: its labels, its hints and what a village shows', async () => {
+  const files = ['visit-street', 'gate-ui', 'realm-ui', 'main', 'scene-walk'];
+  const source = (await Promise.all(files.map(name => readFile(new URL(`../src/${name}.js`, import.meta.url), 'utf8')))).join('\n');
+  // Whole messages, as they stand in the sources: a label glued from pieces has no translation.
+  const labels = ['Border camp', 'Border village', 'Arrival', 'Departure', 'landing', 'river landing', 'road', 'Cancel', 'Set out for home', 'Back to the town', 'To your lodging',
+    'Continue journey', 'Meeting place', 'Explore', 'Follow road', 'Restart road', 'Stop walking', 'To the square', 'To the outskirts', 'To the landing', 'To the river landing',
+    'Meet the people', 'Business here', 'Local business', 'Look out', 'Street level', 'Close', 'Walk', 'Turn left', 'Turn right', 'Walk forward', 'Walk back',
+    'Walk to the council', 'Walk to the sanctuary', 'Walk to the landing', 'Walk to the square', 'Walk to the market', 'Walk to the storehouse', 'Go straight there',
+    'Arrow keys or WASD to walk', 'Drag to look', 'Tap the ground to move', 'Finding the approach…', 'Speak here in person. Orders take effect now.',
+    'Visit the place where each matter is heard.', 'No clear path. Choose “Go straight there”.', 'The path is blocked. Choose “Go straight there”.', 'Play a game with your host',
+    'Visit camp', 'Visit village', 'Return from your journey first.', 'An envoy is already on the way with this request.', 'Follow the approach', 'Street view',
+    'There is no settlement here today.', 'The approach is unavailable. Your campaign is still open.', 'The street view could not open.', 'On the country road'];
+  assert.deepEqual(labels.filter(text => !source.includes(text)), [], 'no longer shown');
+  const messages = [...labels, ...Object.values(landmarks).flat()];
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const say = translator(code, (await load()).default);
+    assert.deepEqual(messages.filter(text => say(text) === text), [], code);
+  }
 });
