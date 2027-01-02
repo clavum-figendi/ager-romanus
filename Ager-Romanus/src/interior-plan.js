@@ -42,6 +42,11 @@ export function eraOf(world) {
   return {
     year, culture,
     walls: year <= 80 ? 'second' : year <= 200 || early ? 'first' : 'plain',
+    // Pictures set into the painted architecture come with the last years of the Second Style: harbours, shores,
+    // shrines and groves (Vitruvius 7.5.2), and fruit on a ledge as at Oplontis.
+    pictures: year <= 50,
+    // Round the basin white tesserae are set into red mortar until about 100 BCE, as at Fregellae; black fill the ground after.
+    border: year <= 100 ? 'tessellated' : 'inlaid',
     amphora: year <= 140 ? 'dressel' : 'grecoitalic',
     mill: year <= 200 ? 'rotary' : 'saddle',
     // Cooking moved from the atrium to a kitchen at the back as houses grew; the old hearth stayed as the Lar's place.

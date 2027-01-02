@@ -64,13 +64,13 @@
     },
     {
       "id": "art.frescoes",
-      "source": "Roman painted plaster panels",
+      "source": "Three painted plaster panels: a shore with a shrine, a grove with deer and fruit on a ledge",
       "author": "Ager Romanus contributors; AI generated",
       "generator": "OpenAI image generation",
       "license": "MIT",
       "acquisitionDate": "2027-01-02",
       "originalLocation": "assets/street/frescoes.webp",
-      "modifications": "Encoded as WebP.",
+      "modifications": "A fourth panel, a garden with birds on a black ground, removed as a manner later than the game. The two peaches of the still life repainted as quinces. The three panels set in a row and encoded as WebP.",
       "redistributionPermission": true,
       "attributionRequired": false
     },

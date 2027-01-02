@@ -35,6 +35,19 @@ The mapping runs from `FERIA_RITES` and `LOOKS` in `src/feasts.js` to the 25 `sc
 
 The 26 `scene-event-*` pictures represent possible events, including the aftermath of war, lending, construction, schooling, maritime loss, weather and migration. The characters and compositions are invented. A cloak or facial type cannot establish origin, freedom or citizenship. A school scene should never be read as a literacy estimate. The pictures avoid modern shopfronts and legible invented inscriptions. Review fingers, knots, balances, masks, hulls, implement contact and grain species before using any crop for close study.
 
+## Pictures on a painted wall (6.9.0)
+
+The sheet of painted panels for the houses was reviewed against the years of the game, which end in 41 BCE. A wall of the Second Style is painted architecture at first, as in the House of the Griffins at Rome. Pictures set into that architecture belong to its last phase, from about 50 BCE. Vitruvius 7.5.2 lists what the painters of covered walks showed: harbours, headlands, shores, rivers, springs, shrines, groves, hills, flocks and herdsmen. Fruit and vessels on a ledge are painted in the villa at Oplontis in the same years.
+
+| Panel | Decision | What remains uncertain |
+|---|---|---|
+| A shore with a ship and a shrine | Kept, for houses from about 50 BCE. | The deep, clear view is a modern one. The Odyssey landscapes from the Esquiline are hazier. |
+| A doe and fawn by a column with a vase | Kept, as a grove with a sacred marker. | Most such scenes are a generation later. |
+| A basket of grapes, a cup and fruit on a ledge | Kept. The two peaches are repainted as quinces. Pliny, *Natural History* 15.44–45, treats the peach as a newcomer to Italy in his own day. | The silver cup and the bird are illustrative. |
+| Kingfishers and pomegranates on a black ground | Removed. Gardens on dark grounds are a manner of the next generation, as at Prima Porta and Boscotrecase. | |
+
+Round the basin of an atrium the border is of white tesserae set into red mortar until about 100 BCE, as in the houses of Fregellae, and of black and white tesserae after. The date of the change is a convention. Both manners overlap in the excavated houses.
+
 ## Sound and implementation
 
 * **Lyre at Dusk** is a new 57-second instrumental cue on the Greek house, temple and tavern rotations. Both composition and rendering are modern. Ancient string instruments provide a reference for colour. There is no claim for an ancient melody, tuning or performance.

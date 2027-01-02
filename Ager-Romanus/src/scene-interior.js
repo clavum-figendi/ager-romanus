@@ -56,9 +56,10 @@ const FLOORS = {
   thatch(g, w, h, r) { g.fillStyle = '#7d6a3c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const x = r() * w, y = r() * h; g.strokeStyle = `rgba(${130 + r() * 80},${105 + r() * 70},${45 + r() * 40},.6)`; g.lineWidth = .8 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 6, y + 16 + r() * 26); g.stroke(); } for (let y = 0; y < h; y += h / 6) { g.fillStyle = 'rgba(30,20,8,.5)'; g.fillRect(0, y, w, 5); } mottle(g, w, h, r, 40, ['#1c1408'], .3, [20, 90]); },
   street(g, w, h, r) { g.fillStyle = '#9a8a6c'; g.fillRect(0, 0, w, h); mottle(g, w, h, r, 120, ['#7c6d52', '#b6a685', '#6c5f48'], .22, [10, 80]); for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(${160 + r() * 50},${150 + r() * 45},${125 + r() * 40},.6)`; g.beginPath(); g.ellipse(r() * w, r() * h, 1 + r() * 3.2, 1 + r() * 2.4, r() * 3, 0, 7); g.fill(); } grain(g, w, h, r, 5000, .09); }
 };
-// Small black and white tesserae turn in a continuous key around the basin.
+// Small tesserae turn in a continuous key around the basin. Until about 100 BCE the white ones alone are
+// set into the red mortar of crushed tile, as in the houses of Fregellae; after that black ones fill the ground.
 // Keep the crushed red tile visible through the joints.
-function tesserae(g, w, h, r) {
+function tesserae(g, w, h, r, inlaid) {
   g.fillStyle = '#84503c';
   g.fillRect(0, 0, w, h);
   const step = h / 16;
@@ -68,6 +69,7 @@ function tesserae(g, w, h, r) {
       x === 0 && j > 3 && j <= 9 || x === 9 && j > 3 && j <= 12 ||
       j === 9 && x < 7 || x === 6 && j >= 6 && j < 9 || j === 6 && x >= 3 && x <= 6;
     const white = j === 1 || j === 14 || key;
+    if (inlaid && !white) continue;
     const c = white ? 178 + 54 * r() : 35 + 28 * r();
     g.save();
     g.translate((i + .5) * step, (j + .5) * step);
@@ -181,7 +183,7 @@ function createKit(era, seed, host = null) {
     },
     border() {
       if (!border) {
-        const map = keep(sheet(768, 256, (g, w, h) => tesserae(g, w, h, rng(seed)), true, false));
+        const map = keep(sheet(768, 256, (g, w, h) => tesserae(g, w, h, rng(seed), era.border === 'inlaid'), true, false));
         border = solid('#ffffff', { map, roughness: .57, bumpMap: map, bumpScale: .0016, side: THREE.DoubleSide });
       }
       return border;
@@ -440,11 +442,11 @@ function build(plan, kit, scene) {
     const o = new THREE.Mesh(g, material); o.castShadow = shadow; o.receiveShadow = true; root.add(o); return o;
   };
   // A stretch of wall. Along x (fixed z) or along z (fixed x); the sheet is 4 m wide and 6 m high.
-  let panel = plan.tile & 3;
+  let panel = plan.tile % 3;
   const wall = (axis, fixed, u0, u1, y0, y1, material, inward = 0) => {
     const P = (u, y) => axis === 'x' ? [u, y, fixed] : [fixed, y, u], uv = (u, y) => [u / 4, y / 6];
     quad(P(u0, y0), P(u1, y0), P(u1, y1), P(u0, y1), material, [uv(u0, y0), uv(u1, y0), uv(u1, y1), uv(u0, y1)]);
-    // One complete Second Style panel per unbroken bay. The odd metres
+    // One picture of the three on the sheet per unbroken bay. The odd metres
     // are the centres of the painted frames on the four-metre wall sheet.
     if (!inward || y0 > 1.4 || y1 < 2.7) return;
     const mid = 2 * Math.round((u0 + u1 - 2) / 4) + 1;
@@ -452,10 +454,9 @@ function build(plan, kit, scene) {
     const turn = axis === 'x' ? inward : -inward;
     fixed += inward * .008;
     const a = mid - turn * .622, b = mid + turn * .622;
-    const u = (panel & 1) * .5 + .004, v = (panel & 2) * .25 + .004;
-    panel++;
+    const u = (panel++ % 3) / 3 + .003;
     quad(P(a, 1.43), P(b, 1.43), P(b, 2.674), P(a, 2.674), M.fresco(),
-      [[u,v],[u+.492,v],[u+.492,v+.492],[u,v+.492]], false);
+      [[u,.008],[u+.3273,.008],[u+.3273,.992],[u,.992]], false);
   };
   const bounds = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, top: 0 };
   for (const room of plan.rooms) {
@@ -471,7 +472,7 @@ function build(plan, kit, scene) {
     // A room built against a taller one leaves the taller wall standing above it; that part is the neighbour's to draw.
     // Each room draws its own faces a finger's breadth inside its lines, so that two rooms never share a surface.
     const e = .012, tall = side => room.tall?.[side] ?? H, face = side => room.tall?.[side] ? M.wall(room.tallWalls ?? 'rough') : wm;
-    const decorated = room.walls === 'second' && plan.type === 'domus' && room.id !== 'fauces';
+    const decorated = room.walls === 'second' && plan.era.pictures && plan.type === 'domus' && room.id !== 'fauces';
     for (const [u0, u1, y0, y1] of wallPieces(x0, x1, tall('z0'), cuts.z0)) wall('x', z0 + e, u0, u1, y0, y1, face('z0'), decorated ? 1 : 0);
     for (const [u0, u1, y0, y1] of wallPieces(x0, x1, tall('z1'), cuts.z1)) wall('x', z1 - e, u0, u1, y0, y1, face('z1'), decorated ? -1 : 0);
     for (const [u0, u1, y0, y1] of wallPieces(z0, z1, tall('x0'), cuts.x0)) wall('z', x0 + e, u0, u1, y0, y1, face('x0'), decorated ? 1 : 0);
