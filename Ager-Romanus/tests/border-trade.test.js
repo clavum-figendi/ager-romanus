@@ -44,7 +44,7 @@ test('all three neighbours of Anxur can barter by land with distinct cargoes', (
     assert.ok(g.brought.every(x => brings.includes(x.good)));
     cargo.set(def.name, brings.join('/'));
   }
-  assert.deepEqual([...cargo.keys()].sort(), ['Antiates', 'Privernates', 'men of Fundi']);
+  assert.deepEqual([...cargo.keys()].sort(), ['Antiates', 'Fundani', 'Privernates']);
   assert.equal(new Set(cargo.values()).size, 3);
   for (const [k, b] of Object.entries(commodityBalance(w))) assert.equal(b.error, 0, k);
 });

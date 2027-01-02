@@ -7,7 +7,6 @@ import {encounterFrame,watchStrength,watchResult} from './encounter.js';
 // difficulty and strict information. Everything changes through the monthly step, journaled
 // petitions or settlement commands.
 import { clamp, roll } from './kernel.js';
-import { tally } from './number-words.js';
 import { bump, working } from './settlement-story.js';
 import { resolveLivingDecision, livingDecisionIssue } from './living.js';
 import { publishHealth } from './settlement.js';
@@ -74,10 +73,12 @@ const LIRIS_CALLS = [
   'Rome wants men. The potter sets down a row of cups for the men who will walk out together.',
   'A messenger from Rome asks for men. By the gate a father is showing his son how to bind a split spear shaft.',
 ];
-const lirisCost = ({ grain, coins }) => (grain ? tally(grain, 'measures of grain') + ' and ' : '') + tally(coins, 'coins');
+// Whole sentences, so that every language can say them. A governed town pays in coin alone.
+const lirisShare = ({ grain, coins }) => grain ? `The town’s share comes to ${grain} measures of grain and ${coins} coins.` : `The town’s share comes to ${coins} coins.`;
+const lirisSpent = ({ grain, coins }) => grain ? `The town has spent ${grain} measures of grain and ${coins} coins to send its men.` : `The town has spent ${coins} coins to send its men.`;
 function lirisCall(w) {
   const opening = LIRIS_CALLS[Math.floor(w.day / YEAR) % LIRIS_CALLS.length];
-  return `${opening} The town’s share comes to ${lirisCost(contingent(w))}${w.settlement.world.arrears ? ', twice the usual amount because we fell behind' : ''}.`;
+  return `${opening} ${lirisShare(contingent(w))}${w.settlement.world.arrears ? ' That is twice the usual amount, because we fell behind.' : ''}`;
 }
 const LIRIS_ANSWERS = {
   supply: 'The town meets the cost of sending its men.',
@@ -105,7 +106,7 @@ export const WORLD_PETITIONS = Object.freeze({
       const q = contingent(w); w.grain -= q.grain; w.stats.grainLedger.aid += q.grain; w.stats.grainExported += q.grain; w.treasury -= q.coins; w.settlement.world.arrears = 0;
       if (w.settlement.story) { w.settlement.story.people[0].favour = clamp(w.settlement.story.people[0].favour + 5, 0, 100); w.settlement.story.career.points++; }
       bump(w, [-1, 2, 0]);
-      const report = lirisMuster(w, 'contingent') ? `The town has spent ${lirisCost(q)} to send its men.` : w.constitution ? `The paymaster has ${q.coins} coins in his box and signs for them.` : `${q.grain} grain and ${q.coins} coins leave with the colony’s soldiers.`;
+      const report = lirisMuster(w, 'contingent') ? lirisSpent(q) : w.constitution ? `The paymaster has ${q.coins} coins in his box and signs for them.` : `${q.grain} grain and ${q.coins} coins leave with the colony’s soldiers.`;
       ctx.report?.('politics', 'The contingent marches', report, 'info');
     } }),
     c('defer', 'Plead hardship', 'In 209 BCE twelve colonies refused and were made to pay double in 204 (Livy 27.9; 29.15).', { effect: (w, ctx) => {

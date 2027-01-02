@@ -6,7 +6,7 @@ export const ATLAS_PLACES = [
     "lat": 41.7535758,
     "lon": 12.2893574,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Ostia Antica",
@@ -27,7 +27,7 @@ export const ATLAS_PLACES = [
       "modern",
       "roman"
     ],
-    "notes": "Representative point in modern WGS84; not the position of an ancient shoreline or a surveyed town boundary. Display window is the supported campaign interval, not a foundation date. Castrum exists by the chosen 240 BCE start; dating is discussed separately in OSTIA_CITY_MAP."
+    "notes": "Representative point in modern WGS84; not the position of an ancient shoreline or a surveyed town boundary. Display window is the supported campaign interval, not a foundation date. Castrum exists by the chosen 240 BCE start; dating is discussed separately in OSTIA_CITY_MAP. Shown from 329 BCE: Livy 8.12.2 has the Antiates raid the land of Ostia in 340, and the fort is dated within the fourth century."
   },
   {
     "id": "roma",

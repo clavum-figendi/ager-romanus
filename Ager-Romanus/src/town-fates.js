@@ -41,9 +41,10 @@ export const FATES = Object.freeze({
     town: 'Tarracina',
     text: [
       'The older Anxur had looked out over the marshes for generations when Rome sent three hundred colonists there. Seventeen years later the censor Appius Claudius began his road to Campania.',
-      'In 207 BCE Tarracina joined other maritime colonies in claiming exemption from military service. The senate excused only Ostia and Antium. A century later the road, the ridge and the shore still made Tarracina worth fighting over in the civil wars.'
+      'In 207 BCE Tarracina joined other maritime colonies in claiming exemption from military service. The senate excused only Ostia and Antium. In 179 the censor Marcus Aemilius Lepidus built a mole at the harbour, and was blamed for spending public money beside his own estates.',
+      'In 69 CE the town was stormed in the war between Vitellius and Vespasian. Under Trajan the rock of Pisco Montano was cut away, and the Appian Way ran along the shore instead of climbing over the heights.'
     ],
-    sources: 'Livy 4.59, 8.21, 9.29, 27.38 and Appian, Civil Wars 1.69.'
+    sources: 'Livy 4.59, 8.21, 9.29, 27.38, 40.51; Tacitus, Histories 3.76–77; the depth marks cut into the rock of Pisco Montano.'
   },
   fregellae: {
     town: 'Fregellae',

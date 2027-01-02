@@ -4,7 +4,7 @@ For the review of 6.7.0 at `e3c0a66c`, read the [historical corrections](docs/HI
 
 ## Foundations in the fourth century BCE
 
-The [comparison of Tarracina and Fregellae](docs/FOURTH-CENTURY.md) links to the individual surveys, the Roman and Latin rolls, disputed dates and the gameplay assumptions. The existing rows for Fregellae below concern the later openings.
+The [comparison of Tarracina and Fregellae](docs/FOURTH-CENTURY.md) links to the individual surveys, the Roman and Latin rolls, disputed dates, the news each town hears of its neighbours, the map of the powers and the gameplay assumptions. The existing rows for Fregellae below concern the later openings. For the pictures on painted walls and the border round the basin, see [paintings and sound](docs/MEDIA-REVIEW.md).
 
 ## Peoples, neighbours and crossings
 

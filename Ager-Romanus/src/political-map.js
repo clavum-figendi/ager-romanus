@@ -85,17 +85,27 @@ const MARIUS = [roman('Roman Republic', ...PROVINCES, ASIA, NARBONENSIS, CILICIA
 const CAESAR = [roman('Roman Republic', ...PROVINCES, ASIA, GAUL_ALL, CILICIA, CYRENAICA, BITHYNIA, PONTUS, SYRIA, LEVANT, CRETE, CYPRUS), P('Numidia', 'kingdom', [4.0, 34.6], NUMIDIA_BIG),
     P('Mauretania', 'kingdom', [-5.0, 34.3], MAURETANIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Galatia', 'kingdom', [33.1, 39.5], GALATIA), P('Cappadocia', 'kingdom', [35.6, 38.7], CAPPADOCIA), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT)];
 
-/** Eras, newest last; an era applies from its `from` year BCE down to the next era's start. */
-export const POLITICAL_ERAS = Object.freeze([
-  // Livy 8.14, 8.19–23. A zone of Roman alliances on the coast, with
-  // the disputed valley between it and Samnium left uncoloured. Broad
-  // regional names in the east span Alexander’s death and the Successors.
-  { from: Infinity, label: 'The Mediterranean c. 330 BCE', realms: [
+// The west and the Aegean from the colonies of 329 and 328 until the Successors call themselves kings.
+const BEFORE_THE_KINGS = [
     P('Rome and its allies', 'rome', [12.78, 41.78], [[11.97, 42.08], [12.45, 42.2], [12.97, 41.97], [13.34, 41.72], [13.36, 41.42], [13.62, 41.36], [14.2, 41.21], [14.38, 41.02], [14.1, 40.92], [13.69, 41.18], [12.94, 41.12], [12.3, 41.57]]),
     P('Samnites', 'peoples', [14.6, 41.55], SAMNIUM), P('Etruscan cities', 'peoples', [11.3, 43.1], ETRURIA),
     P('Greek cities & Italic peoples', 'greek', [16.3, 39.6], SOUTH_ITALY), P('Gauls', 'peoples', [10.0, 45.3], CISALPINE), P('Carthage', 'carthage', [9.6, 34.8], AFRICA, SICILY_WEST, SARD_CORS),
-    P('Sicilian cities', 'greek', [14.6, 37.4], SICILY_EAST), P('Macedon', 'macedon', [22.4, 40.9], MACEDON), P('Greek cities', 'greek', [22.2, 37.7], GREECE), P('Epirus', 'greek', [20.4, 39.6], EPIRUS),
-    P('Numidians', 'peoples', [3.0, 34.8], NUMIDIA), P('Moors', 'peoples', [-5.0, 34.3], MAURETANIA)] },
+    P('Sicilian cities', 'greek', [14.6, 37.4], SICILY_EAST), P('Greek cities', 'greek', [22.2, 37.7], GREECE), P('Epirus', 'greek', [20.4, 39.6], EPIRUS),
+    P('Bithynians', 'peoples', [30.6, 40.8], BITHYNIA), P('Numidians', 'peoples', [3.0, 34.8], NUMIDIA), P('Moors', 'peoples', [-5.0, 34.3], MAURETANIA)];
+
+/** Eras, newest last; an era applies from its `from` year BCE down to the next era's start. */
+export const POLITICAL_ERAS = Object.freeze([
+  // Livy 8.14, 8.19–23. A zone of Roman alliances on the coast, with the disputed valley between it and
+  // Samnium left uncoloured. In the east Alexander holds Asia Minor, Syria and Egypt by 331 (Arrian 1–3),
+  // while Cyrene treats with him and Bithynia and Cappadocia stay under their own rulers.
+  { from: Infinity, label: 'The Mediterranean c. 330 BCE', realms: [...BEFORE_THE_KINGS,
+    P('Macedon', 'macedon', [22.4, 40.9], MACEDON, THRACE), P('Alexander’s conquests', 'macedon', [31.0, 38.3], ASIA, CILICIA, SYRIA, LEVANT, EGYPT, CYPRUS),
+    P('Cyrene', 'greek', [22.3, 31.3], CYRENAICA), P('Cappadocia', 'kingdom', [35.6, 38.7], CAPPADOCIA)] },
+  // From Alexander’s death to the year his generals took the name of kings: a view of about 315, when Antigonus
+  // held Asia from the Hellespont to Gaza and Seleucus was beyond this map (Diodorus 18.3, 19.57–59, 20.53).
+  { from: 323, label: 'The Successors, 323–305 BCE', realms: [...BEFORE_THE_KINGS,
+    P('Macedon', 'macedon', [22.4, 40.9], MACEDON), P('Lysimachus', 'kingdom', [26.0, 42.6], THRACE),
+    P('Antigonus', 'seleucid', [31.0, 38.3], ASIA, CILICIA, SYRIA, LEVANT, CAPPADOCIA), P('Ptolemy', 'ptolemaic', [29.5, 30.3], EGYPT, CYRENAICA, CYPRUS)] },
   { from: 304, label: 'The Mediterranean c. 300 BCE', realms: [
     P('Rome and the Latins', 'rome', [12.9, 41.75], ROME_303), P('Samnites', 'peoples', [14.6, 41.55], SAMNIUM), P('Etruscan cities', 'peoples', [11.3, 43.1], ETRURIA),
     P('Greek cities & Lucanians', 'greek', [16.3, 39.6], SOUTH_ITALY), P('Gauls', 'peoples', [10.0, 45.3], CISALPINE), P('Carthage', 'carthage', [9.6, 34.8], AFRICA, SICILY_WEST, SARD_CORS),

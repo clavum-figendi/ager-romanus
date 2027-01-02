@@ -52,7 +52,7 @@ const KIND = Object.freeze(Object.fromEntries(Object.entries({
   gallic: 'Aedui|Allobroges|Atacini|Helvetii|Ruteni|Segusiavi|Sequani|Volcae Arecomici|Volcae Tectosages', padane: 'Anares|Boii|Cenomani|Insubres', ligurian: 'Apuan Ligurians|Friniate Ligurians|Ligurians', alpine: 'Carni|Raeti|Veragri',
   illyrian: 'Iapydes|Illyrians|Istri', lagoon: 'Veneti of the lagoons', balearic: 'Baliares|Baliares of the hills', ebusitan: 'Ebusitani', iberian: 'Bergistani|Cessetani|Ilergetes|Lacetani|Lusitani', baetic: 'Turdetani', strait: 'Bastuli',
   punic: 'Carthaginians|Libyphoenices', numidian: 'Gaetuli|Numidae|Numidians', moorish: 'Mauri', sardinian: 'Balari|Corsi', corsican: 'Macrini|Old Alerians|Syrbi', apennine: 'Aequi|Hernici|Marsi|Paeligni|Picentini|Samnites|Vestini|Volsci',
-  privernate: 'Privernates', fundan: 'men of Fundi', antiate: 'Antiates',
+  privernate: 'Privernates', fundan: 'Fundani', antiate: 'Antiates',
   lucanian: 'Lucanians', bruttian: 'Bruttians', apulian: 'Messapians|Sallentini', campanian: 'Campanians', etruscan: 'Etruscans of the Albegna|Pisans',
   greek: 'Corcyraeans|Greeks of Emporion|Greeks of Neapolis|Greeks of Poseidonia|Greeks of Thurii|Greeks of the Corinthia|Sicyonians', epirote: 'Chaonians|Greeks of Buthrotum|Thesprotians', pontic: 'Bosporans|Sinopeis', paphlagonian: 'Paphlagones', galatian: 'Galatae'
 }).flatMap(([kind, names]) => names.split('|').map(name => [name, kind]))));

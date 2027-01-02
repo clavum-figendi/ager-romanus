@@ -37,7 +37,16 @@ test('one pin, two plans and three dates at Fregellae', () => {
   assert.match(planNote(later), /Via Latina/);
   assert.notEqual(campaignBriefing(first).plate, campaignBriefing(later).plate);
   assert.match(politicalEra(329).label, /330/);
+  const powers = year => politicalEra(year).realms.map(r => r.name);
   assert.doesNotMatch(JSON.stringify(politicalEra(328)), /Ptolemy|Seleucus|Lysimachus/);
+  // Alexander holds the east while he lives; his generals divide it, and Seleucus is not yet on this map.
+  assert.ok(powers(329).includes('Alexander’s conquests') && powers(324).includes('Alexander’s conquests'));
+  assert.equal(politicalEra(323), politicalEra(305));
+  assert.match(politicalEra(315).label, /Successors/);
+  for (const name of ['Antigonus', 'Ptolemy', 'Lysimachus', 'Rome and its allies', 'Samnites']) assert.ok(powers(315).includes(name), name);
+  assert.ok(!powers(315).includes('Seleucus') && !powers(315).includes('Alexander’s conquests'));
+  assert.equal(powers(329)[0], powers(315)[0]);
+  assert.match(politicalEra(304).label, /300/);
   assert.match(politicalEra(303).label, /300/);
 });
 
@@ -53,6 +62,18 @@ test('the maritime levy dispute and a new survey have separate dated sources', (
     assert.ok(news.some(e => e.id === 'second-samnite-peace' && e.war === null));
   }
   assert.ok(localChronicle(coast).some(e => e.id === 'anxur-service' && e.yearBCE === 207));
+  // Each town hears of its own neighbours: the islands and the coast road at Tarracina, the valley at Fregellae.
+  const ids = w => localChronicle(w).map(e => e.id);
+  for (const id of ['ufentine-tribe', 'pontiae-colony', 'duoviri-navales', 'coast-colonies']) assert.ok(ids(coast).includes(id) && !ids(river).includes(id), id);
+  for (const id of ['interamna-colony', 'hernici-war', 'sora-colony', 'pyrrhus-liris']) assert.ok(ids(river).includes(id) && !ids(coast).includes(id), id);
+  for (const w of [coast, river]) {
+    const years = localChronicle(w).map(e => e.yearBCE);
+    assert.deepEqual(years, years.toSorted((a, b) => b - a));
+    assert.ok(ids(w).includes('ausones-betrayed'));
+    assert.ok(ids(w).indexOf('pyrrhus') < ids(w).indexOf('beneventum'));
+  }
+  assert.ok(ids(river).indexOf('pyrrhus') < ids(river).indexOf('pyrrhus-liris'));
+  assert.equal(chronicleClaim(localChronicle(river).find(e => e.id === 'pyrrhus-liris')).citations[0].source, 'florus');
   assert.ok(armiesOf(315, 120).some(a => a.label.includes('Samnite')));
 });
 
@@ -85,4 +106,27 @@ for (const scenario of ['tarracina-329', 'fregellae-328']) test(scenario + ' —
   assert.notEqual(w.constitution.phase, 'founding');
   assert.equal(validateWorld(w), true);
   assert.equal(stateHash(loadWorld(saveWorld(w))), stateHash(w));
+});
+
+test('what the two foundations say is said whole in all six languages', async () => {
+  const { TOWNS } = await import('../src/towns.js'), { FATES } = await import('../src/town-fates.js'), { AIMS } = await import('../src/aims.js'), { CHRONICLE_SOURCES } = await import('../src/chronicle-evidence.js');
+  const said = new Set();
+  for (const id of ['tarracina-329', 'fregellae-328']) {
+    const t = TOWNS[id], w = startCampaign(id), fate = FATES[t.place];
+    for (const text of [t.town, t.name, t.geography, t.interpretation, t.officeName, t.folk, t.title?.region, t.title?.blurb, ...(t.title?.tags ?? []).map(tag => tag[1]), ...t.briefing.flatMap(b => b.slice(1)),
+      t.landscape.name, t.landscape.landform, t.landscape.sanctuary, t.landscape.caption, ...t.landscape.clusters, ...t.peoples.flatMap(p => [p.name, p.where, p.note, ...(p.turns ?? []).flatMap(turn => [turn.title, turn.text])]),
+      ...fate.text, fate.sources, ...deedsFor(w).flatMap(d => [d.title, d.text]), AIMS[id][0], ...AIMS[id].slice(1).map(aim => aim.title)]) if (text) said.add(text);
+    for (const e of localChronicle(w)) {
+      const claim = chronicleClaim(e), source = CHRONICLE_SOURCES[claim.citations[0].source];
+      for (const text of [e.title, e.text, claim.geography, claim.limitations, claim.citations[0].passage, source.title, source.date, source.limitations]) said.add(text);
+    }
+  }
+  assert.ok(said.size > 200, String(said.size));
+  for (const code of ['de', 'el', 'es', 'fr', 'it', 'la']) {
+    const { default: catalog } = await import(`../src/locales/${code}.js`), fields = new Set(Object.keys(catalog).filter(key => key.includes(' · ')).flatMap(key => key.split(' · ')));
+    // A passage is figures alone, and a place of one word may have the same name in every language. The towns have their own.
+    const known = text => Object.hasOwn(catalog, text) || fields.has(text) || /^[\d.,;–\s]+$/.test(text);
+    assert.deepEqual([...said].filter(text => text.includes(' ') && !known(text) && !text.split(' · ').every(known)), [], code);
+    for (const town of ['Tarracina', 'Fregellae']) assert.ok(Object.hasOwn(catalog, town), `${town} in ${code}`);
+  }
 });

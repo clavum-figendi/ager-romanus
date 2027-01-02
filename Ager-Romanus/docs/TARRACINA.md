@@ -35,6 +35,12 @@ node tools/build-landforms.mjs tarracina
 
 The coastal fit selected 38 metres per parcel near the centre with no horizontal offset. The game exaggerates relief and compresses distance, levels house lots for play, and draws the working shore and marshes schematically. The fit measures alignment with the modern terrain model. It says nothing about the precision of a shoreline in 329. The course of the Amasenus through the lowlands remains especially uncertain.
 
+## After the opening years
+
+The card of the town’s later history names the refusal of 207 ([Livy 27.38](https://www.thelatinlibrary.com/livy/liv.27.shtml)), the mole that the censor M. Aemilius Lepidus built in 179 beside his own estates ([Livy 40.51](https://www.thelatinlibrary.com/livy/liv.40.shtml)), the storming of the town in 69 CE (Tacitus, *Histories* 3.76–77) and the cutting of the Pisco Montano under Trajan, which took the Appian Way along the shore. An earlier draft cited Appian, *Civil Wars* 1.69 for fighting here. That passage names Antium, Aricia and Lanuvium, and Tarracina is absent from it.
+
+The regional map draws the Ufens beside the Amasenus and the lake of Fundi east of the ridge. Their courses across the plain are schematic.
+
 ## At the gate on market day
 
 The three visiting communities reach Anxur overland. Mountain pasture and woodland inform the wool and timber. The traders of Fundi offer wine and fish from the lake country. Privernum also brings wine. Pliny, *Natural History* 3.59 and 14.65, locates the lake of Fundi and names wines from both districts. Strabo, *Geography* 5.3.5–6, describes the pasture, woods and vines of Latium. Both writers are much later than the campaign. These passages help identify resources. They cannot identify the loads carried in 329 or the goods sought in exchange. The Antiates come by road after the naval settlement described by Livy 8.14.
