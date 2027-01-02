@@ -115,11 +115,27 @@ export function tailoredBody(kind, fine) {
   g.computeVertexNormals();
   const pieces=streetFittings(kind, fine);
   if(flags & (CLOAK|ROBE)) pieces.push(wrap(kind,fine));
+  // Pin a curved buckle to each ankle strap. It travels with the shin,
+  // under the greave, and stays on the foot throughout the stride.
+  if (fine && hem > .09) for (const side of [-1,1]) {
+    const bone = side > 0 ? 8 : 10;
+    pieces.push(part(new THREE.TorusGeometry(.011,.0019,4,10),bone,['#b4844a',-2],
+      placed(.132*side,.105,-.006,-.12,side*Math.PI/2,0,1.22,.78,1)),
+      part(new THREE.CylinderGeometry(.0014,.0014,.016,5),bone,['#b4844a',-2],
+        placed(.133*side,.105,-.004,Math.PI/2)));
+  }
   if(flags&BELT) {
     // Brass plate, leather tongue and a punched stud.
-    pieces.push(part(new THREE.BoxGeometry(.061,.039,.011),0,['#b98343'],placed(0,1.055,.129)),
+    pieces.push(part(new THREE.BoxGeometry(.061,.039,.011),0,['#b98343',-2],placed(0,1.055,.129)),
       part(new THREE.BoxGeometry(.046,.025,.009),0,['#602e16'],placed(.003,1.055,.135)),
-      part(new THREE.SphereGeometry(.006,7,5),0,['#dca95e'],placed(.008,1.055,.14)));
+      part(new THREE.SphereGeometry(.006,7,5),0,['#dca95e',-2],placed(.008,1.055,.14)));
+  }
+  if (fine && (flags & BELT)) {
+    for (const side of [-1,1]) for (const i of [1,2,3]) {
+      const a = side*(.17+.18*i);
+      pieces.push(part(new THREE.SphereGeometry(.004,6,4),0,['#c8914f',-2],
+        placed(.17*(flags & DRESS ? .91 : 1)*Math.sin(a),1.055+.004*Math.sin(a),.13*Math.cos(a),0,a,0,1,1,.56)));
+    }
   }
   if (['sagatus','bracatus'].includes(kind)) {
     // A plain bow fibula set through both folds over the shoulder.

@@ -1,6 +1,16 @@
-# Ager Romanus · 6.8.0
+# Ager Romanus · 6.9.0
 
-**A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
+**A small town of the Roman Republic, and your life in it.**
+
+## Under the stone pines
+
+![Two people watching the boats at Ostia](Ager-Romanus/assets/landscape/ostia.webp)
+
+To play this branch, run `python3 -m http.server 8000` at the repository root and open [the local game](http://localhost:8000). The [public game](https://clavum-figendi.github.io/ager-romanus/) follows the main branch.
+
+For the finest detail, choose **Full** under **Detail** in Settings and reopen the game. Press **F** to walk in town and **P** to take a picture. Try walking from the market to the water, or stepping inside a house in the rain.
+
+To rebuild the standalone edition, run `npm ci` and `npm run build` in `Ager-Romanus` with Node 22 or later. Open `dist/Ager Romanus.html` there.
 
 ![Sinope on its isthmus, between the harbour and the open sea](previews/sinope.jpg)
 

@@ -14,6 +14,45 @@ export const KEPT = Object.freeze({ 'ar-town-': 1, 'ar-score-': 1, 'ar-detail-':
 /** One steady bed for the town governed. The factors multiply, so a stormy night is quieter than either. */
 export const TOWN = Object.freeze({ gain: .4, crossfade: 3, ease: .8, night: .5, scene: .5, rain: .6, storm: .15, roofed: .4 });
 
+// The foreground is a single stereo loop. The town stays audible behind it.
+// Keep the current source when two districts have nearly equal strength.
+const DISTRICT_BEDS = new Map([
+  ['port', 'local-quay'], ['ship', 'local-quay'], ['waves', 'local-quay'],
+  ['market', 'local-forum'], ['trade', 'local-forum'],
+  ['birds', 'local-grove'], ['leaves', 'local-grove'], ['songbirds', 'local-grove']
+]);
+const OPEN_GROUND = .35;
+export function localBed({ view, inTown, fighting, roofed, weather, hour, district }, camera, inside, previous) {
+  if (fighting || (view !== 'city' && view !== 'hinterland')) return null;
+  const wet = weather === 'rain' || weather === 'storm';
+  if (inside) {
+    if (roofed && wet) return { key: 'local-rainroof', level: weather === 'storm' ? .92 : .66, pan: 0 };
+    const fire = inside.plan?.props?.find(p => p.type === 'hearth' && p.lit);
+    if (!fire) return null;
+    const dx = fire.x - inside.x, dz = fire.z - inside.z, d = Math.hypot(dx, dz);
+    if (d >= 8) return null;
+    const lateral = -dx * Math.cos(inside.heading) + dz * Math.sin(inside.heading);
+    return { key: 'local-hearth', level: 1.1 * (1 - d / 8) ** 2, pan: .64 * lateral / Math.max(d, 1) };
+  }
+  if (roofed || wet || (view === 'city' && (!inTown || !camera))) return null;
+  const night = hour?.night > .6;
+  let best = null, strength = 0;
+  for (const { clip, near, pan } of district) {
+    const key = DISTRICT_BEDS.get(clip);
+    if (!key || (night && key !== 'local-quay')) continue;
+    const terrain = view === 'city' && (clip === 'waves' || key === 'local-grove');
+    const proximity = Math.min(1, terrain ? near / OPEN_GROUND : near);
+    const score = proximity + (previous === key ? .12 : 0);
+    if (score <= Math.max(.4, strength)) continue;
+    strength = score;
+    best = { key, level: (camera?.afoot ? 1 : .75) * proximity ** 2, pan: .53 * Math.max(-1, Math.min(1, pan)) };
+  }
+  if (best) return best;
+  if (night && hour.warm) return { key: 'local-night', level: .32, pan: 0 };
+  if (hour?.dawn) return { key: 'local-grove', level: .55, pan: 0 };
+  return null;
+}
+
 /**
  * Situations with music of their own, the most pressing first. `dwell`: how long one must last before its piece begins; `fresh`: how late
  * it may still begin; `rest`: how long before the piece may be heard again.
@@ -66,7 +105,7 @@ export function earshot(map, context, clipOf, seen = () => true) {
     const b = t.building, dx = t.x + .5 - center.x, dz = t.y + .5 - center.z, d = Math.hypot(dx, dz); if (d > reach) continue;
     const site = b && b.progress < 100, close = (1 - d / reach) * zoom, pan = (dx * right.x + dz * right.z) / reach, offer = (clip, near) => { const old = heard.get(clip); if (!old || near > old.near) heard.set(clip, { clip, near, pan }); };
     const call = tileCall(t), clip = site ? null : clipOf(t); if (call) offer(call, close * (site ? .8 : .62)); if (!clip) continue;
-    offer(clip, close * (clip === 'hearth' ? .5 : b ? 1 : .35));
+    offer(clip, close * (clip === 'hearth' ? .5 : b ? 1 : OPEN_GROUND));
     if (b && span < DETAIL.leaveSpan && close >= DETAIL.leaveNear && detailKey(clip) && seen(t.id)) works.push({ tile: t.id, clip, close, near: heard.get(clip).near, pan });
   }
   return { district: [...heard.values()].sort((a, b) => b.near - a.near).slice(0, 8), works };

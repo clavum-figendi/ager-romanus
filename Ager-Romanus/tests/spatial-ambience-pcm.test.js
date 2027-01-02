@@ -14,6 +14,46 @@ test('real PCM softens distant ambience, preserves stereo location and fades edg
    await route.fulfill({contentType:'text/javascript',body:await readFile(new URL('..'+path,import.meta.url))});
   });
   await page.goto('http://audio.test/');
+  const foley=await page.evaluate(async()=>{
+   const {Soundscape}=await import('/src/audio.js');
+   const {FOLEY_MEDIA}=await import('/src/foley-media.js');
+   const c=new OfflineAudioContext(2,48000,48000),s=new Soundscape();
+   s.ctx=c;s.ready=()=>true;s.ambience=c.createGain();s.ambience.connect(c.destination);
+   const clips=[];
+   for(const key of Object.keys(FOLEY_MEDIA)){
+    const b=await s.clip(key),steps=key.startsWith('sandals-'),pcm=b.getChannelData(0);
+    const peaks=[];
+    for(let i=0;i<(steps?6:1);i++){
+     const cut=steps?pcm.subarray(i*19200,(i+1)*19200):pcm;
+     peaks.push(cut.reduce((n,x)=>Math.max(n,Math.abs(x)),0));
+    }
+    clips.push({key,steps,duration:b.duration,channels:b.numberOfChannels,peaks});
+   }
+   const camera={afoot:true,center:{x:4,z:3},right:{x:1,z:0},span:9};
+   const look=(clip,pan)=>s.setAmbience({camera,inTown:true,paused:false,district:[{clip,near:.9,pan}]});
+   look('market',-.8);await s.clip('local-forum');
+   const first=s.local.beds.get('local-forum').source;
+   look('port',.9);await s.clip('local-quay');
+   const crossing=s.local.beds.size;
+   look('market',.3);
+   const same=s.local.beds.get('local-forum').source===first;
+   s.setAmbience({paused:true});
+   s.random=()=>0;
+   const sequence=[];
+   for(let i=0;i<7;i++){s.footfall('stone');sequence.push(s.lastTake.get('sandals-stone'));}
+   await s.clip('sandals-stone');
+   const out=await c.startRendering(),left=out.getChannelData(0),right=out.getChannelData(1);
+   return {clips,crossing,same,stopped:!s.local.beds.size,sequence,played:left.some((v,i)=>v!==right[i]),tail:left.subarray(21000).some(v=>v!==0)};
+  });
+  for(const {key,steps,duration,channels,peaks} of foley.clips){
+   assert.equal(channels,steps?1:2,key);
+   assert.ok(steps?Math.abs(duration-2.4)<.01:duration>18,key);
+   assert.ok(peaks.every(x=>x>.02&&x<1),key);
+  }
+  assert.equal(foley.crossing,2);
+  assert.ok(foley.same&&foley.stopped);
+  assert.deepEqual(foley.sequence,[0,1,2,3,4,5,0]);
+  assert.ok(foley.played&&!foley.tail,'individual steps stop before the next sample in the bank');
   const measurements=await page.evaluate(async()=>{
    const {Soundscape}=await import('/src/audio.js');
    async function render(near,pan=0,muted=false){

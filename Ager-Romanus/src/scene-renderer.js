@@ -4,7 +4,7 @@ import {layerClasses,foodShare} from './landscape-engine.js';
 import {byDay,hourTint,sunDirection} from './hour-tint.js';
 import {patrol} from './street-business.js';
 import {signals,network} from './signals.js';
-import {pixelDensity,solarDirection,latitudeOf,ADULT_HEIGHT} from './scene-scale.js';
+import {pixelDensity,printSize,solarDirection,latitudeOf,ADULT_HEIGHT} from './scene-scale.js';
 import {skyAt,romanHour,hourNote,DAY_SECONDS} from './roman-day.js';
 import {createLamps,lampSites} from './scene-lamps.js';
 import {createAir,falling} from './scene-air.js';
@@ -720,9 +720,16 @@ export class Renderer{
  /** The interior being walked, or null in the street and on the map. */
  interiorInfo(){return this.indoor?{...this.indoor.info().indoors,plan:this.indoor.plan}:null;}
  /** Photo mode hides selection, hover, placement ghost and the unit ring. */
- drawPicture(){
+ drawPicture(print=false){
   if(this.destroyed||this.contextLost)throw new Error('View unavailable');
-  this.paint({change:2,whole:true});
+  const compact=this.resolution!=='ultra'&&(this.budget==='economy'||this.pace.level>1||globalThis.matchMedia?.('(pointer:coarse)').matches);
+  const size=print&&printSize(this.width,this.height,this.webgl.capabilities.maxTextureSize,compact);
+  const enlarge=size&&size.w>this.canvas.width;
+  if(enlarge)this.pendingSize=size;
+  // Leave the fresh buffer available to toBlob in the caller's task. The next frame takes
+  // back the normal playing size, even if a device failed to allocate the larger target.
+  try{this.paint({change:2,whole:true});}
+  finally{if(enlarge){this.resize();this.dirty=true;}}
  }
  /** The client's own ruling on a parcel for the work in hand; without one the marker falls back to the plain hint. */
  setPlacementTest(test){this.placementTest=test;}

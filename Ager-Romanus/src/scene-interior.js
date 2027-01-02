@@ -15,7 +15,8 @@ import { skyColours } from './scene-air.js';
 import { latitudeOf } from './scene-scale.js';
 import { skyOf, clamp } from './scene-model.js';
 import { localDay } from './local-weather.js';
-import { sampleMap } from './portrait-mesh.js';
+import { sampleMap, sheetMap } from './portrait-mesh.js';
+import { STREET_MEDIA } from './street-media.js';
 import { createFigures } from './interior-figures.js';
 import { wearSurface, squared } from './forge.js';
 import { WALLS, Y, age, grain, mottle, rng, sheet } from './painted-walls.js';
@@ -55,6 +56,63 @@ const FLOORS = {
   thatch(g, w, h, r) { g.fillStyle = '#7d6a3c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const x = r() * w, y = r() * h; g.strokeStyle = `rgba(${130 + r() * 80},${105 + r() * 70},${45 + r() * 40},.6)`; g.lineWidth = .8 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 6, y + 16 + r() * 26); g.stroke(); } for (let y = 0; y < h; y += h / 6) { g.fillStyle = 'rgba(30,20,8,.5)'; g.fillRect(0, y, w, 5); } mottle(g, w, h, r, 40, ['#1c1408'], .3, [20, 90]); },
   street(g, w, h, r) { g.fillStyle = '#9a8a6c'; g.fillRect(0, 0, w, h); mottle(g, w, h, r, 120, ['#7c6d52', '#b6a685', '#6c5f48'], .22, [10, 80]); for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(${160 + r() * 50},${150 + r() * 45},${125 + r() * 40},.6)`; g.beginPath(); g.ellipse(r() * w, r() * h, 1 + r() * 3.2, 1 + r() * 2.4, r() * 3, 0, 7); g.fill(); } grain(g, w, h, r, 5000, .09); }
 };
+// Small black and white tesserae turn in a continuous key around the basin.
+// Keep the crushed red tile visible through the joints.
+function tesserae(g, w, h, r) {
+  g.fillStyle = '#84503c';
+  g.fillRect(0, 0, w, h);
+  const step = h / 16;
+  for (let j = 0; j < 16; j++) for (let i = 0; i < w / step; i++) {
+    const x = i % 12;
+    const key = j === 3 && x < 10 || j === 12 && x >= 2 ||
+      x === 0 && j > 3 && j <= 9 || x === 9 && j > 3 && j <= 12 ||
+      j === 9 && x < 7 || x === 6 && j >= 6 && j < 9 || j === 6 && x >= 3 && x <= 6;
+    const white = j === 1 || j === 14 || key;
+    const c = white ? 178 + 54 * r() : 35 + 28 * r();
+    g.save();
+    g.translate((i + .5) * step, (j + .5) * step);
+    g.rotate((r() - .5) * .19);
+    g.fillStyle = 'rgb(' + (c + 9) + ',' + c + ',' + (c - 8) + ')';
+    g.fillRect(-.46 * step, -.46 * step, .93 * step, .93 * step);
+    g.restore();
+  }
+  grain(g, w, h, r, 2400, .22);
+}
+
+// Reflect the actual roof opening in the rain basin. A reflected ray that
+// meets its timber frame returns the shadow of the eaves instead of the sky.
+function poolMaterial(hole) {
+  const water = new THREE.MeshStandardMaterial({
+    color: '#44605b', roughness: .13, transparent: true, opacity: .58, depthWrite: false
+  });
+  if (!hole) return water;
+  const uniforms = {
+    poolFrame: { value: new THREE.Vector4((hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2, (hole.x1 - hole.x0) / 2, (hole.z1 - hole.z0) / 2) },
+    poolHeight: { value: hole.y },
+    poolTime: { value: 0 }, poolSky: { value: new THREE.Vector3() }
+  };
+  water.userData.pool = uniforms;
+  water.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = 'varying vec3 poolPoint;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\npoolPoint=(modelMatrix*vec4(position,1.)).xyz;');
+    shader.fragmentShader = `varying vec3 poolPoint;uniform vec4 poolFrame;
+      uniform vec3 poolSky;uniform float poolHeight,poolTime;\n` +
+      shader.fragmentShader.replace('#include <opaque_fragment>', `
+      vec2 pos=poolPoint.xz-poolFrame.xy;
+      vec2 ripple=.011*sin(pos*vec2(17.,22.)+poolTime*1.2)+.006*sin(pos.yx*vec2(13.,27.)-poolTime*.85);
+      vec3 eye=normalize(poolPoint-cameraPosition),surface=normalize(vec3(ripple.x,1.,ripple.y));
+      vec3 ray=reflect(eye,surface);
+      vec2 hit=abs(pos+ray.xz*(poolHeight-poolPoint.y)/max(.01,ray.y))-poolFrame.zw;
+      float frame=1.-smoothstep(-.04,.045,max(hit.x,hit.y));
+      float sheen=.045+.955*pow(clamp(1.+dot(eye,surface),0.,1.),5.);
+      outgoingLight+=poolSky*frame*(.16+2.1*sheen);
+      diffuseColor.a+=.35*sheen;
+      #include <opaque_fragment>`);
+  };
+  return water;
+}
+
 function fabric(g, w, h, r) { g.fillStyle = '#d9cfb8'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 3) { g.fillStyle = `rgba(90,70,40,${.08 + r() * .1})`; g.fillRect(x, 0, 1, h); } for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(255,250,235,${.06 + r() * .1})`; g.fillRect(0, y, w, 1); } for (const y of [h * .14, h * .2, h * .86]) { g.fillStyle = '#7d2a22'; g.fillRect(0, y, w, h * .025); } }
 
 // ---- the kit ---------------------------------------------------------------------------------------------------
@@ -109,7 +167,25 @@ function createKit(era, seed, host = null) {
     grain(g, w, h, r, 5000); age(g, w, h);
   };
   const wallTex = {}, floorTex = {};
+  let panels, border, disposed = false;
   const M = {
+    fresco() {
+      if (panels) return panels;
+      const map = keep(sheetMap(STREET_MEDIA.frescoes, () => {
+        if (disposed) return;
+        panels.visible = true;
+        host?.touch();
+      }));
+      panels = forged(solid('#ffffff', { map, visible: !!map.image }), 'plaster', { painted: true, relief: .38 });
+      return panels;
+    },
+    border() {
+      if (!border) {
+        const map = keep(sheet(768, 256, (g, w, h) => tesserae(g, w, h, rng(seed)), true, false));
+        border = solid('#ffffff', { map, roughness: .57, bumpMap: map, bumpScale: .0016, side: THREE.DoubleSide });
+      }
+      return border;
+    },
     wall(style) {
       const key = WALLS[style] ? style : 'plain';
       return wallTex[key] ??= keep(forge && (key === 'garden' || key === 'wattle')
@@ -130,7 +206,7 @@ function createKit(era, seed, host = null) {
     wax: solid('#2a2018', { roughness: .5 }), papyrus: solid('#d8c79a'), clay: solid('#8b8378', { roughness: .95 }), paint: solid('#c8a24a', { roughness: .8 }), skin: solid('#c98b5f', { roughness: .8 }),
     ember: keep(new THREE.MeshStandardMaterial({ color: '#2a0d04', emissive: '#ff6a1c', emissiveIntensity: 2.2, roughness: 1 })), ash: solid('#5c5852', { roughness: 1 }),
     flame: keep(new THREE.MeshBasicMaterial({ color: '#ffb44a', transparent: true, opacity: .9, depthWrite: false })),
-    water: keep(new THREE.MeshStandardMaterial({ color: '#1f3b3a', roughness: .08, metalness: .35, transparent: true, opacity: .86 })),
+    water: keep(poolMaterial()),
     dark: keep(new THREE.MeshBasicMaterial({ color: '#050404' })),
     slit: keep(new THREE.MeshBasicMaterial({ color: '#ffffff' })),
     cloth: keep(new THREE.MeshStandardMaterial({ map: tex('fabric', fabric, 256, 256), roughness: 1, side: THREE.DoubleSide })),
@@ -168,7 +244,7 @@ function createKit(era, seed, host = null) {
   const jar = (name, m) => lathe(PROFILE[name], m);
   const handles = (o, y0, y1, rad, m) => { for (const s of [-1, 1]) { const h = mesh(geo(new THREE.TorusGeometry((y1 - y0) / 2, .012, 5, 10, Math.PI)), m, s * rad, (y0 + y1) / 2, 0); h.rotation.z = -s * Math.PI / 2; o.add(h); } return o; };
   const flame = (x, y, z, size = .05) => { const f = mesh(geo(new THREE.ConeGeometry(size * .5, size * 2, 6)), M.flame, x, y + size, z, false); f.userData.flame = true; return f; };
-  return { r, M, local, vessels, forged: !!forge, mesh, box, cyl, lathe, ball, group, jar, handles, flame, geo, keep, dispose() { for (const x of owned) x.dispose?.(); } };
+  return { r, M, local, vessels, forged: !!forge, mesh, box, cyl, lathe, ball, group, jar, handles, flame, geo, keep, dispose() { disposed = true; for (const x of owned) x.dispose?.(); } };
 }
 
 /** Somebody under a blanket: the head on the bolster and the length of him. */
@@ -364,9 +440,22 @@ function build(plan, kit, scene) {
     const o = new THREE.Mesh(g, material); o.castShadow = shadow; o.receiveShadow = true; root.add(o); return o;
   };
   // A stretch of wall. Along x (fixed z) or along z (fixed x); the sheet is 4 m wide and 6 m high.
-  const wall = (axis, fixed, u0, u1, y0, y1, material) => {
+  let panel = plan.tile & 3;
+  const wall = (axis, fixed, u0, u1, y0, y1, material, inward = 0) => {
     const P = (u, y) => axis === 'x' ? [u, y, fixed] : [fixed, y, u], uv = (u, y) => [u / 4, y / 6];
     quad(P(u0, y0), P(u1, y0), P(u1, y1), P(u0, y1), material, [uv(u0, y0), uv(u1, y0), uv(u1, y1), uv(u0, y1)]);
+    // One complete Second Style panel per unbroken bay. The odd metres
+    // are the centres of the painted frames on the four-metre wall sheet.
+    if (!inward || y0 > 1.4 || y1 < 2.7) return;
+    const mid = 2 * Math.round((u0 + u1 - 2) / 4) + 1;
+    if (mid - .7 < u0 || mid + .7 > u1) return;
+    const turn = axis === 'x' ? inward : -inward;
+    fixed += inward * .008;
+    const a = mid - turn * .622, b = mid + turn * .622;
+    const u = (panel & 1) * .5 + .004, v = (panel & 2) * .25 + .004;
+    panel++;
+    quad(P(a, 1.43), P(b, 1.43), P(b, 2.674), P(a, 2.674), M.fresco(),
+      [[u,v],[u+.492,v],[u+.492,v+.492],[u,v+.492]], false);
   };
   const bounds = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, top: 0 };
   for (const room of plan.rooms) {
@@ -382,10 +471,11 @@ function build(plan, kit, scene) {
     // A room built against a taller one leaves the taller wall standing above it; that part is the neighbour's to draw.
     // Each room draws its own faces a finger's breadth inside its lines, so that two rooms never share a surface.
     const e = .012, tall = side => room.tall?.[side] ?? H, face = side => room.tall?.[side] ? M.wall(room.tallWalls ?? 'rough') : wm;
-    for (const [u0, u1, y0, y1] of wallPieces(x0, x1, tall('z0'), cuts.z0)) wall('x', z0 + e, u0, u1, y0, y1, face('z0'));
-    for (const [u0, u1, y0, y1] of wallPieces(x0, x1, tall('z1'), cuts.z1)) wall('x', z1 - e, u0, u1, y0, y1, face('z1'));
-    for (const [u0, u1, y0, y1] of wallPieces(z0, z1, tall('x0'), cuts.x0)) wall('z', x0 + e, u0, u1, y0, y1, face('x0'));
-    for (const [u0, u1, y0, y1] of wallPieces(z0, z1, tall('x1'), cuts.x1)) wall('z', x1 - e, u0, u1, y0, y1, face('x1'));
+    const decorated = room.walls === 'second' && plan.type === 'domus' && room.id !== 'fauces';
+    for (const [u0, u1, y0, y1] of wallPieces(x0, x1, tall('z0'), cuts.z0)) wall('x', z0 + e, u0, u1, y0, y1, face('z0'), decorated ? 1 : 0);
+    for (const [u0, u1, y0, y1] of wallPieces(x0, x1, tall('z1'), cuts.z1)) wall('x', z1 - e, u0, u1, y0, y1, face('z1'), decorated ? -1 : 0);
+    for (const [u0, u1, y0, y1] of wallPieces(z0, z1, tall('x0'), cuts.x0)) wall('z', x0 + e, u0, u1, y0, y1, face('x0'), decorated ? 1 : 0);
+    for (const [u0, u1, y0, y1] of wallPieces(z0, z1, tall('x1'), cuts.x1)) wall('z', x1 - e, u0, u1, y0, y1, face('x1'), decorated ? -1 : 0);
     // The floor, laid round the basin if there is one.
     const basin = plan.props.find(p => p.type === 'impluvium' && p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1), fm = M.floor(room.floor);
     const slab = (a0, a1, b0, b1, y = 0, material = fm) => { if (a1 - a0 < .01 || b1 - b0 < .01) return; quad([a0, y, b0], [a0, y, b1], [a1, y, b1], [a1, y, b0], material, [[a0 / 2, b0 / 2], [a0 / 2, b1 / 2], [a1 / 2, b1 / 2], [a1 / 2, b0 / 2]], false); };
@@ -449,7 +539,17 @@ function build(plan, kit, scene) {
       quad([bx0, y, bz0], [bx0, y, bz1], [bx1, y, bz1], [bx1, y, bz0], M.floor('slabs'), [[0, 0], [0, 1.4], [1.1, 1.4], [1.1, 0]], false);
       for (const [a, b] of [[[bx0, bz0], [bx1, bz0]], [[bx1, bz0], [bx1, bz1]], [[bx1, bz1], [bx0, bz1]], [[bx0, bz1], [bx0, bz0]]]) quad([a[0], y, a[1]], [b[0], y, b[1]], [b[0], 0, b[1]], [a[0], 0, a[1]], t, [[0, 0], [1, 0], [1, .2], [0, .2]], false);
       const rim = .2; root.add(box(p.w + rim * 2, .07, rim, t, p.x, 0, bz0 - rim / 2), box(p.w + rim * 2, .07, rim, t, p.x, 0, bz1 + rim / 2), box(rim, .07, p.d, t, bx0 - rim / 2, 0, p.z), box(rim, .07, p.d, t, bx1 + rim / 2, 0, p.z));
-      const water = mesh(geo(new THREE.PlaneGeometry(p.w, p.d)), M.water, p.x, -.1, p.z, false); water.rotation.x = -Math.PI / 2; root.add(water); waters.push({ mesh: water, x: p.x, z: p.z, w: p.w, d: p.d });
+      if (plan.era.walls !== 'plain') {
+        const ring = pad => [[bx0-pad, bz0-pad], [bx1+pad, bz0-pad], [bx1+pad, bz1+pad], [bx0-pad, bz1+pad]];
+        const inner = ring(rim), outer = ring(rim + .34), edge = a => [a[0], .003, a[1]];
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          const repeat = Math.round(((i % 2 ? p.d : p.w) + 2 * rim) / (.34 * 3));
+          quad(edge(inner[i]), edge(inner[j]), edge(outer[j]), edge(outer[i]), M.border(),
+            [[0,0],[repeat,0],[repeat,1],[0,1]], false);
+        }
+      }
+      const water = mesh(geo(new THREE.PlaneGeometry(p.w, p.d)), kit.keep(poolMaterial(shafts[0])), p.x, -.1, p.z, false); water.rotation.x = -Math.PI / 2; root.add(water); waters.push({ mesh: water, x: p.x, z: p.z, w: p.w, d: p.d });
       const mark = new THREE.Mesh(geo(new THREE.BoxGeometry(p.w, .3, p.d)), M.dark); mark.position.set(p.x, -.1, p.z); mark.visible = false; mark.userData = { label: p.label, text: p.text }; root.add(mark); labelled.push(mark);
       continue;
     }
@@ -469,6 +569,47 @@ function build(plan, kit, scene) {
   }
   scene.add(root);
   return { root, labelled, lights, flames, smokes, shafts, waters, portals, bounds };
+}
+
+// A sheared unit box follows the patch of sunlight from the opening to the
+// floor. Draw only its far surface and measure how much dust lies between it
+// and the eye. This also works when the eye steps into the beam.
+function sunbeam(hole) {
+  const { x0, x1, z0, z1, y } = hole;
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      origin: { value: new THREE.Vector3(x0, 0, z0) },
+      span: { value: new THREE.Vector3(x1 - x0, y, z1 - z0) },
+      drift: { value: new THREE.Vector2() }, strength: { value: 0 }
+    },
+    side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform vec3 origin,span;uniform vec2 drift;
+      varying vec3 p,eye,ray;
+      void main(){
+        p=position+.5;
+        vec3 point=origin+span*p;
+        point.xz+=drift*(1.-p.y);
+        ray=cameraPosition-point;
+        eye=(cameraPosition-origin)/span;
+        eye.xz-=drift*(1.-eye.y)/span.xz;
+        gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
+      }`,
+    fragmentShader: `uniform float strength;
+      varying vec3 p,eye,ray;
+      void main(){
+        vec3 v=eye-p;
+        vec3 exitDistance=abs(step(0.,v)-p)/max(abs(v),vec3(.00001));
+        float f=min(1.,min(exitDistance.x,min(exitDistance.y,exitDistance.z)));
+        vec3 mid=abs(p+v*(.5*f)-.5);
+        float soft=1.-smoothstep(.39,.5,max(mid.x,mid.z));
+        float amount=min(.08,length(ray)*f*.017)*soft*strength;
+        gl_FragColor=vec4(1.,.88,.68,amount);
+      }`
+  });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(), material);
+  beam.frustumCulled = false;
+  beam.userData.hole = hole;
+  return beam;
 }
 
 const skyShader = {
@@ -543,7 +684,7 @@ export function createInterior(host) {
       // Under the roof opening: the shaft of light with the dust in it, and the rain when it rains.
       const hole = made.shafts[0];
       if (hole) {
-        shaft = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xfff1d0, transparent: true, opacity: .07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); shaft.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(72), 3)); shaft.frustumCulled = false; shaft.userData.hole = hole; scene.add(shaft);
+        shaft = sunbeam(hole); scene.add(shaft);
         const n = economy ? 90 : 220, seeds = new Float32Array(n * 3); for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random();
         motes = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xfff2d4, size: .022, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true })); motes.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); motes.userData.seeds = seeds; motes.frustumCulled = false; scene.add(motes);
       }
@@ -646,13 +787,13 @@ export function createInterior(host) {
       for (const p of lamps) { const flick = .86 + .14 * Math.sin(t * (9 + p.userData.seed % 3) + p.userData.seed) * Math.sin(t * 5.3 + p.userData.seed * 2); p.intensity = p.userData.base * flick * (p.userData.fire ? 1 : dusk); }
       for (const f of made.flames) { if (f.userData.slit) { f.material.color.setRGB(...colours.horizon.map(v => v * (day + .03) * .9)); continue; } const k = .85 + .25 * Math.sin(t * 11 + f.position.x * 40) * Math.sin(t * 7.1 + f.position.z * 31); f.scale.set(1, k, 1); f.visible = f.parent?.userData?.fire || f.parent?.parent?.userData?.fire || dusk > .05 || f.parent?.userData?.lightAt === undefined; }
       skyUniforms.zenith.value.set(...colours.zenith); skyUniforms.horizon.value.set(...colours.horizon); skyUniforms.glow.value.set(...colours.glow); skyUniforms.sunDir.value.set(s[0], s[1], s[2]).normalize(); skyUniforms.night.value = hour.night; skyUniforms.cover.value = colours.cover; skyUniforms.sunlight.value = colours.sunlight;
-      // The shaft under the opening: the beam where the sun strikes in, drawn as its lit edges.
+      // Dust and light share the same displacement across the floor.
       if (shaft) {
         const hole = shaft.userData.hole, lit = sunlight > .3 && up > .22 && !overcast; shaft.visible = motes.visible = lit;
         if (lit) {
-          const k = hole.y / s[1], ox = -s[0] * k, oz = -s[2] * k, top = [[hole.x0, hole.z0], [hole.x1, hole.z0], [hole.x1, hole.z1], [hole.x0, hole.z1]], pos = shaft.geometry.attributes.position.array; let n = 0;
-          for (let i = 0; i < 4; i++) { const a = top[i], c = top[(i + 1) % 4]; for (const v of [[a[0], hole.y, a[1]], [c[0], hole.y, c[1]], [c[0] + ox, 0, c[1] + oz], [a[0], hole.y, a[1]], [c[0] + ox, 0, c[1] + oz], [a[0] + ox, 0, a[1] + oz]]) { pos[n++] = v[0]; pos[n++] = v[1]; pos[n++] = v[2]; } }
-          shaft.geometry.attributes.position.needsUpdate = true; shaft.material.opacity = .028 * sunlight;
+          const k = hole.y / s[1], ox = -s[0] * k, oz = -s[2] * k;
+          shaft.material.uniforms.drift.value.set(ox, oz);
+          shaft.material.uniforms.strength.value = sunlight;
           const seeds = motes.userData.seeds, mp = motes.geometry.attributes.position.array;
           for (let i = 0; i < seeds.length / 3; i++) { const u = seeds[i * 3], v = seeds[i * 3 + 1], q = (seeds[i * 3 + 2] + t * (.012 + u * .01)) % 1, y = hole.y * (1 - q), f = 1 - y / hole.y; mp[i * 3] = mix(hole.x0, hole.x1, u) + ox * f + Math.sin(t * .4 + i) * .06; mp[i * 3 + 1] = y; mp[i * 3 + 2] = mix(hole.z0, hole.z1, v) + oz * f + Math.cos(t * .33 + i * 1.7) * .06; }
           motes.geometry.attributes.position.needsUpdate = true; motes.material.opacity = .5 * sunlight;
@@ -669,7 +810,13 @@ export function createInterior(host) {
         for (const ring of rings) { ring.visible = overcast && !rain.userData.snowing; if (!ring.visible) continue; const u = (ring.userData.phase + t * .9) % 1, cycle = Math.floor(ring.userData.phase * 5 + t * .9), w0 = ring.userData.water; const hx = Math.sin(cycle * 12.9898 + ring.userData.phase * 78.2) * 43758.5453, hz = Math.sin(cycle * 4.1414 + ring.userData.phase * 39.3) * 24634.6345; ring.position.set(w0.x + ((hx - Math.floor(hx)) - .5) * (w0.w - .5), -.09, w0.z + ((hz - Math.floor(hz)) - .5) * (w0.d - .5)); ring.scale.setScalar(.05 + u * .32); ring.material.opacity = (1 - u) * .5 * (day * .8 + .2); }
       }
       if (smoke) { const { seeds, per } = smoke.userData, pos = smoke.geometry.attributes.position.array; made.smokes.forEach((sm, j) => { for (let i = 0; i < per; i++) { const k = j * per + i, q = (seeds[k] + t * (sm.thin ? .09 : .14)) % 1; pos[k * 3] = sm.x + Math.sin(q * 5 + k) * .12 * q * (sm.thin ? .5 : 1.6); pos[k * 3 + 1] = sm.y + q * (sm.thin ? 1.6 : 2.6); pos[k * 3 + 2] = sm.z + Math.cos(q * 4 + k * 2) * .12 * q * (sm.thin ? .5 : 1.6); } }); smoke.geometry.attributes.position.needsUpdate = true; }
-      for (const w0 of made.waters) w0.mesh.position.y = -.1 + Math.sin(t * .8) * .003;
+      for (const w0 of made.waters) {
+        const pool = w0.mesh.material.userData.pool;
+        if (pool) {
+          pool.poolTime.value = t;
+          pool.poolSky.value.copy(skyUniforms.zenith.value).multiplyScalar(skyGain);
+        }
+      }
       // The eye opens in a dark room and narrows in the garden.
       const roofed = state.room ? state.room.roof !== 'open' : true, want = roofed ? mix(1.9, 1.25, clamp(sunlight + day * .3, 0, 1)) * (hour.night > .5 ? 1.9 : 1) : mix(2.2, .82, day);
       exposure += (want - exposure) * .06; postUniforms.exposure.value = exposure;

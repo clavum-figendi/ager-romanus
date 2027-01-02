@@ -1,6 +1,7 @@
 // The people and horses of the two great scenes. Lengths in metres, y up, facing +z. Horses stand about 1.42 m at the withers,
 // as the bones of Republican Italy have them; race teams carry a yoke on the middle pair and traces on the outer two.
 import * as THREE from 'three';
+import { animalFeatures } from './animal-features.js';
 import { freightJar, marketBasket, waterJar } from './wares.js';
 import { cutaway, folds, limb, mass, part, placed, ripple, Rig, sculpt, weld } from './sculpt.js';
 
@@ -17,7 +18,7 @@ const HORSE = [
   [0, [0, 1.24, -.74]]
 ];
 export const horseRig = () => new Rig(HORSE);
-export function horseShape(cell = .036) {
+export function horseShape(cell = .036, breed) {
   const coat = ['#ffffff', 1], hair = ['#ffffff', 2], hoof = ['#3a3029', 0], sock = ['#ffffff', 3], muzzle = ['#8a7a72', 1];
   const legs = [1, -1].flatMap(s => {
     const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .13;
@@ -37,11 +38,11 @@ export function horseShape(cell = .036) {
     limb([0, 1.16, .56], [0, 1.62, .9], .2, .105, 1, coat, { k: .14, flat: .72 }), limb([0, 1.34, .5], [0, 1.7, .88], .11, .06, 1, coat, { k: .1, flat: .7 }),
     limb([0, 1.44, .5], [0, 1.8, .92], .055, .045, 1, hair, { k: .03, flat: .5, fold: crest }), limb([0, 1.8, .95], [0, 1.76, 1.05], .035, .02, 2, hair, { k: .025 }),
     mass([0, 1.66, 1.0], [.092, .125, .13], 2, coat, { k: .08 }), limb([0, 1.64, 1.03], [0, 1.41, 1.27], .088, .054, 2, coat, { k: .06, flat: .82 }), mass([0, 1.39, 1.29], [.05, .055, .058], 2, muzzle, { k: .04 }),
-    ...[1, -1].flatMap(s => [limb([s * .055, 1.76, .95], [s * .068, 1.86, .965], .03, .008, 2, coat, { k: .02 }), mass([s * .075, 1.65, 1.065], [.014, .017, .02], 2, ['#120c08', 0], { k: .008 }), mass([s * .03, 1.4, 1.33], [.012, .014, .01], 2, ['#2a1d18', 0], { k: .01 })]),
     // Race horses' tails were tied up, so that they should not catch in the reins (Hippiatrica; circus reliefs).
     limb([0, 1.26, -.76], [0, 1.1, -.93], .055, .06, 15, hair, { k: .04 }), limb([0, 1.1, -.93], [0, .78, -.94], .062, .018, 15, hair, { k: .04, fold: ripple(.008, [[90, 30]]) }),
     ...legs
   ], cell),
+  ...animalFeatures('horse', cell, breed),
   // Collar, girth, headstall and bit.
   part(new THREE.TorusGeometry(.2, .018, 5, 22), 0, [LEATHER], placed(0, 1.17, .52, .62, 0, 0, 1.12, 1.5, 1.4)), part(new THREE.TorusGeometry(.278, .014, 5, 26), 0, [LEATHER], placed(0, 1.1, .24, 0, 0, 0, 1.0, 1.1, 1.6)),
   part(new THREE.TorusGeometry(.082, .009, 4, 14), 2, [LEATHER], placed(0, 1.545, 1.13, -.78, 0, 0, .95, 1.08, 1)), part(new THREE.TorusGeometry(.104, .009, 4, 14), 2, [LEATHER], placed(0, 1.69, 1.0, -.45, 0, 0, .92, 1.22, 1)),
@@ -49,66 +50,65 @@ export function horseShape(cell = .036) {
 }
 /** Draught oxen and cows of the old grey-dun breeds, modelled on the horse's bones so that they walk by the same poses. */
 export function oxShape(cell = .045) {
-  const coat = ['#ffffff', 1], dark = ['#ffffff', 2], horn = ['#e8dcc0', 0], hoof = ['#2e2620', 0], muzzle = ['#5b4a40', 0];
-  return sculpt([
+  const coat = ['#ffffff', 1], dark = ['#ffffff', 2], hoof = ['#2e2620', 0], muzzle = ['#5b4a40', 0];
+  return weld(sculpt([
     mass([0, 1.02, .06], [.31, .33, .56], 0, coat, { k: .12 }), mass([0, 1.08, -.34], [.28, .29, .4], 0, coat, { k: .12 }), mass([0, 1.1, .44], [.27, .32, .3], 0, dark, { k: .14 }), mass([0, 1.36, .36], [.13, .12, .26], 0, dark, { k: .14 }), mass([0, .82, -.02], [.27, .2, .46], 0, coat, { k: .1 }),
     limb([0, 1.18, .6], [0, 1.34, .96], .2, .13, 1, dark, { k: .14, flat: .75 }), limb([0, .98, .66], [0, 1.14, .96], .07, .05, 1, dark, { k: .1, flat: .4 }),
     mass([0, 1.4, 1.02], [.125, .13, .15], 2, dark, { k: .07 }), limb([0, 1.37, 1.06], [0, 1.16, 1.32], .11, .075, 2, coat, { k: .06 }), mass([0, 1.13, 1.35], [.082, .066, .06], 2, muzzle, { k: .03 }),
     ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .16; return [
-      limb([s * .09, 1.5, 1.0], [s * .27, 1.58, 1.04], .034, .026, 2, horn, { k: .02 }), limb([s * .27, 1.58, 1.04], [s * .35, 1.78, 1.12], .026, .008, 2, horn, { k: .015 }), limb([s * .12, 1.42, .98], [s * .26, 1.38, .94], .038, .018, 2, coat, { k: .03, flat: 1.6 }), mass([s * .09, 1.37, 1.15], [.017, .02, .022], 2, ['#120c08', 0], { k: .008 }), mass([s * .038, 1.14, 1.4], [.016, .012, .01], 2, ['#1c1512', 0], { k: .008 }),
       limb([x * .9, 1.0, .46], [x, .58, .5], .15, .07, f, dark, { k: .1 }), mass([x, .55, .51], [.062, .07, .064], f + 1, coat), limb([x, .52, .505], [x, .2, .5], .046, .04, f + 1, coat), limb([x, .2, .5], [x, .1, .53], .045, .048, f + 2, coat, { k: .03 }), limb([x, .08, .535], [x, .03, .55], .052, .064, f + 2, hoof, { k: .012, hem: .005 }),
       mass([x * .9, 1.0, -.56], [.15, .28, .23], h, coat, { k: .12 }), limb([x, .82, -.52], [x, .56, -.62], .13, .066, h, coat, { k: .08 }), mass([x, .54, -.63], [.052, .07, .066], h + 1, coat), limb([x, .5, -.62], [x, .2, -.6], .046, .04, h + 1, coat), limb([x, .2, -.595], [x, .1, -.565], .044, .048, h + 2, coat, { k: .03 }), limb([x, .08, -.56], [x, .03, -.545], .05, .062, h + 2, hoof, { k: .012, hem: .005 })]; }),
     limb([0, 1.3, -.74], [0, .7, -.84], .035, .018, 15, coat, { k: .03 }), mass([0, .6, -.85], [.04, .11, .04], 15, ['#2a211c', 0], { k: .03 })
-  ], cell);
+  ], cell), ...animalFeatures('ox', cell));
 }
 /** A long-tailed sheep, modelled at a horse's size and drawn at half of it. */
 export function sheepShape(cell = .06) {
-  const wool = ['#ffffff', 1], face = ['#ffffff', 2], hoof = ['#2e2620', 0], curl = ripple(.022, [[34, 11], [0, 31, 9], [7, 0, 33]]);
-  return sculpt([
+  const wool = ['#ffffff', 1.2], face = ['#ffffff', 2], hoof = ['#2e2620', 0], curl = ripple(.022, [[34, 11], [0, 31, 9], [7, 0, 33]]);
+  return weld(sculpt([
     mass([0, 1.02, .02], [.36, .36, .62], 0, wool, { k: .1, fold: curl }), mass([0, 1.06, .46], [.31, .33, .28], 0, wool, { k: .12, fold: curl }), mass([0, 1.04, -.5], [.33, .33, .28], 0, wool, { k: .12, fold: curl }),
     limb([0, 1.16, .62], [0, 1.44, .9], .24, .16, 1, wool, { k: .12, fold: curl }), mass([0, 1.52, 1.0], [.115, .13, .15], 2, face, { k: .06 }), limb([0, 1.5, 1.04], [0, 1.3, 1.3], .1, .062, 2, face, { k: .05 }), mass([0, 1.66, .94], [.12, .07, .12], 2, wool, { k: .05, fold: curl }),
-    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .17; return [limb([s * .1, 1.55, .98], [s * .29, 1.46, .95], .045, .02, 2, face, { k: .03 }), mass([s * .085, 1.52, 1.12], [.02, .022, .022], 2, ['#0e0a08', 0], { k: .008 }), limb([x, .8, .46], [x, .52, .5], .09, .055, f, face, { k: .06 }), limb([x, .52, .5], [x, .12, .51], .05, .045, f + 1, face), limb([x, .12, .51], [x, .03, .54], .05, .06, f + 2, hoof, { k: .02, hem: .005 }), limb([x, .82, -.52], [x, .52, -.6], .11, .058, h, face, { k: .06 }), limb([x, .52, -.6], [x, .12, -.59], .05, .045, h + 1, face), limb([x, .12, -.59], [x, .03, -.56], .05, .06, h + 2, hoof, { k: .02, hem: .005 })]; }),
+    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .17; return [limb([x, .8, .46], [x, .52, .5], .09, .055, f, face, { k: .06 }), limb([x, .52, .5], [x, .12, .51], .05, .045, f + 1, face), limb([x, .12, .51], [x, .03, .54], .05, .06, f + 2, hoof, { k: .02, hem: .005 }), limb([x, .82, -.52], [x, .52, -.6], .11, .058, h, face, { k: .06 }), limb([x, .52, -.6], [x, .12, -.59], .05, .045, h + 1, face), limb([x, .12, -.59], [x, .03, -.56], .05, .06, h + 2, hoof, { k: .02, hem: .005 })]; }),
     limb([0, 1.14, -.76], [0, .62, -.88], .09, .05, 15, wool, { k: .06, fold: curl })
-  ], cell);
+  ], cell), ...animalFeatures('sheep', cell));
 }
 /** A goat, modelled like the sheep at a horse's size: lean, bearded, with swept horns and a short tail held up. */
 export function goatShape(cell = .06) {
-  const coat = ['#ffffff', 1], dark = ['#ffffff', 2], horn = ['#6a5c4a', 0], hoof = ['#2e2620', 0], shag = ripple(.012, [[9, 46], [0, 0, 38]]);
-  return sculpt([
+  const coat = ['#ffffff', 1], dark = ['#ffffff', 2], hoof = ['#2e2620', 0], shag = ripple(.012, [[9, 46], [0, 0, 38]]);
+  return weld(sculpt([
     mass([0, 1.06, .02], [.27, .32, .56], 0, coat, { k: .1, fold: shag }), mass([0, 1.1, .42], [.24, .3, .26], 0, coat, { k: .12, fold: shag }), mass([0, 1.1, -.46], [.25, .28, .26], 0, coat, { k: .12, fold: shag }), limb([0, 1.38, .3], [0, 1.36, -.5], .05, .05, 0, dark, { k: .06 }),
     limb([0, 1.22, .6], [0, 1.68, .88], .16, .1, 1, coat, { k: .12, flat: .75 }), mass([0, 1.76, .96], [.095, .115, .14], 2, coat, { k: .06 }), limb([0, 1.74, 1.0], [0, 1.52, 1.28], .085, .05, 2, dark, { k: .05 }), limb([0, 1.5, 1.18], [0, 1.26, 1.16], .035, .012, 2, dark, { k: .03 }),
-    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .14; return [limb([s * .05, 1.86, .92], [s * .1, 2.12, .72], .036, .026, 2, horn, { k: .015 }), limb([s * .1, 2.12, .72], [s * .16, 2.08, .46], .026, .008, 2, horn, { k: .01 }), limb([s * .09, 1.76, .92], [s * .28, 1.7, .9], .034, .014, 2, coat, { k: .02 }), mass([s * .075, 1.74, 1.08], [.018, .02, .02], 2, ['#0e0a08', 0], { k: .008 }), limb([x, .86, .44], [x, .54, .5], .085, .046, f, coat, { k: .06 }), limb([x, .54, .5], [x, .1, .52], .036, .03, f + 1, dark), limb([x, .1, .52], [x, .03, .54], .038, .042, f + 2, hoof, { k: .01, hem: .005 }), limb([x, .9, -.5], [x, .56, -.6], .1, .05, h, coat, { k: .06 }), limb([x, .56, -.6], [x, .1, -.56], .038, .032, h + 1, dark), limb([x, .1, -.555], [x, .03, -.54], .038, .042, h + 2, hoof, { k: .01, hem: .005 })]; }),
+    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .14; return [limb([x, .86, .44], [x, .54, .5], .085, .046, f, coat, { k: .06 }), limb([x, .54, .5], [x, .1, .52], .036, .03, f + 1, dark), limb([x, .1, .52], [x, .03, .54], .038, .042, f + 2, hoof, { k: .01, hem: .005 }), limb([x, .9, -.5], [x, .56, -.6], .1, .05, h, coat, { k: .06 }), limb([x, .56, -.6], [x, .1, -.56], .038, .032, h + 1, dark), limb([x, .1, -.555], [x, .03, -.54], .038, .042, h + 2, hoof, { k: .01, hem: .005 })]; }),
     limb([0, 1.28, -.7], [0, 1.5, -.82], .05, .025, 15, dark, { k: .04 })
-  ], cell);
+  ], cell), ...animalFeatures('goat', cell));
 }
 /** A herdsman's dog, drawn at two fifths of its modelled size. */
-export function dogShape(cell = .055) {
+export function dogShape(cell = .055, breed) {
   const coat = ['#ffffff', 1], pale = ['#ffffff', 2];
-  return sculpt([
+  return weld(sculpt([
     mass([0, 1.02, .3], [.25, .32, .36], 0, coat, { k: .12 }), mass([0, 1.08, -.3], [.19, .23, .42], 0, coat, { k: .14 }), limb([0, 1.18, .54], [0, 1.52, .84], .19, .14, 1, coat, { k: .12 }), mass([0, 1.58, .96], [.135, .13, .17], 2, coat, { k: .07 }), limb([0, 1.53, 1.05], [0, 1.45, 1.36], .085, .055, 2, pale, { k: .05 }), mass([0, 1.48, 1.41], [.032, .028, .024], 2, ['#120c08', 0], { k: .01 }),
-    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .13; return [limb([s * .09, 1.67, .9], [s * .17, 1.78, .84], .045, .015, 2, coat, { k: .02 }), mass([s * .06, 1.6, 1.1], [.018, .02, .018], 2, ['#0e0a08', 0], { k: .008 }), limb([x, .84, .42], [x, .5, .48], .085, .052, f, coat, { k: .06 }), limb([x, .5, .48], [x, .1, .5], .045, .036, f + 1, pale), limb([x, .06, .5], [x, .04, .58], .045, .04, f + 2, pale, { k: .02 }), limb([x, .92, -.52], [x, .54, -.58], .11, .055, h, coat, { k: .07 }), limb([x, .54, -.58], [x, .1, -.6], .042, .036, h + 1, pale), limb([x, .06, -.59], [x, .04, -.51], .045, .04, h + 2, pale, { k: .02 })]; }),
+    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .13; return [limb([x, .84, .42], [x, .5, .48], .085, .052, f, coat, { k: .06 }), limb([x, .5, .48], [x, .1, .5], .045, .036, f + 1, pale), limb([x, .06, .5], [x, .04, .58], .045, .04, f + 2, pale, { k: .02 }), limb([x, .92, -.52], [x, .54, -.58], .11, .055, h, coat, { k: .07 }), limb([x, .54, -.58], [x, .1, -.6], .042, .036, h + 1, pale), limb([x, .06, -.59], [x, .04, -.51], .045, .04, h + 2, pale, { k: .02 })]; }),
     limb([0, 1.18, -.7], [0, 1.24, -1.14], .055, .025, 15, coat, { k: .04 })
-  ], cell);
+  ], cell), ...animalFeatures('dog', cell, breed));
 }
 /** A pig of the old kind, long in the snout and bristled along the back, on the horse's bones like the others. */
 export function pigShape(cell = .055) {
   const hide = ['#ffffff', 1], bristle = ['#ffffff', 2], hoof = ['#2e2620', 0], snout = ['#b98a78', 0], coarse = ripple(.01, [[0, 7, 52], [31, 0, 9]]);
-  return sculpt([
+  return weld(sculpt([
     mass([0, .92, .02], [.34, .37, .66], 0, hide, { k: .1, fold: coarse }), mass([0, .95, .46], [.31, .35, .3], 0, hide, { k: .12, fold: coarse }), mass([0, .94, -.48], [.33, .35, .3], 0, hide, { k: .12, fold: coarse }), limb([0, 1.26, .5], [0, 1.24, -.5], .06, .05, 0, bristle, { k: .05 }),
     limb([0, 1.0, .6], [0, 1.08, .9], .29, .22, 1, hide, { k: .12, fold: coarse }), mass([0, 1.1, 1.02], [.2, .21, .22], 2, hide, { k: .08 }), limb([0, 1.05, 1.14], [0, .92, 1.48], .13, .085, 2, hide, { k: .06 }), limb([0, .915, 1.48], [0, .905, 1.53], .09, .092, 2, snout, { k: .02 }),
-    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .18; return [limb([s * .13, 1.25, .98], [s * .24, 1.12, 1.18], .07, .03, 2, hide, { k: .03, flat: .45 }), mass([s * .11, 1.13, 1.2], [.018, .02, .02], 2, ['#0e0a08', 0], { k: .008 }), limb([x, .72, .44], [x, .42, .48], .11, .07, f, hide, { k: .07 }), limb([x, .42, .48], [x, .1, .5], .058, .048, f + 1, hide), limb([x, .1, .5], [x, .03, .53], .05, .055, f + 2, hoof, { k: .015, hem: .005 }), limb([x, .74, -.5], [x, .42, -.57], .14, .075, h, hide, { k: .07 }), limb([x, .42, -.57], [x, .1, -.57], .058, .048, h + 1, hide), limb([x, .1, -.57], [x, .03, -.54], .05, .055, h + 2, hoof, { k: .015, hem: .005 })]; }),
+    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .18; return [limb([x, .72, .44], [x, .42, .48], .11, .07, f, hide, { k: .07 }), limb([x, .42, .48], [x, .1, .5], .058, .048, f + 1, hide), limb([x, .1, .5], [x, .03, .53], .05, .055, f + 2, hoof, { k: .015, hem: .005 }), limb([x, .74, -.5], [x, .42, -.57], .14, .075, h, hide, { k: .07 }), limb([x, .42, -.57], [x, .1, -.57], .058, .048, h + 1, hide), limb([x, .1, -.57], [x, .03, -.54], .05, .055, h + 2, hoof, { k: .015, hem: .005 })]; }),
     limb([0, 1.08, -.76], [.05, .98, -.86], .026, .02, 15, hide, { k: .03 }), limb([.05, .98, -.86], [-.03, .92, -.9], .02, .014, 15, hide, { k: .02 })
-  ], cell);
+  ], cell), ...animalFeatures('pig', cell));
 }
 /** A hen or a goose, standing on the fore legs of the same bones: `neck` is how long it is, and the colours of bill and feet go with it. */
 const fowl = (cell, { neck, bill, foot, comb }) => {
-  const down = ['#ffffff', 1], wing = ['#ffffff', 2], throat = ['#ffffff', 3], horn = [bill, 0], shank = [foot, 0], barbs = ripple(.012, [[0, 12, 44], [38, 0, 8]]), top = 1.2 + neck, face = .97;
-  return sculpt([
+  const down = ['#ffffff', 1.3], wing = ['#ffffff', 2.3], throat = ['#ffffff', 3.3], horn = [bill, 0], shank = [foot, 0], barbs = ripple(.012, [[0, 12, 44], [38, 0, 8]]), top = 1.2 + neck, face = .97;
+  return weld(sculpt([
     mass([0, 1.06, .34], [.29, .3, .46], 0, down, { k: .1, fold: barbs }), mass([0, 1.02, .62], [.23, .26, .22], 0, down, { k: .1, fold: barbs }), limb([0, 1.16, .0], [0, comb ? 1.52 : 1.2, comb ? -.32 : -.36], .15, .07, 15, wing, { k: .1, flat: .55, fold: barbs }),
     limb([0, 1.18, .66], [0, top, face - .04], comb ? .17 : .13, .085, 1, throat, { k: .1, fold: barbs }), mass([0, top + .05, face], [.09, .1, .12], 2, throat, { k: .04 }), limb([0, top + .03, face + .08], [0, top - .01, face + (comb ? .22 : .28)], .04, comb ? .012 : .03, 2, horn, { k: .015, flat: comb ? 1 : 1.6 }),
     ...(comb ? [limb([0, top + .15, face - .05], [0, top + .13, face + .1], .035, .024, 2, ['#b3261f', 0], { k: .02, flat: .5 }), mass([0, top - .06, face + .1], [.02, .045, .03], 2, ['#b3261f', 0], { k: .015 })] : []),
-    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, x = s * .13; return [mass([s * .24, 1.08, .26], [.075, .21, .36], 0, wing, { k: .04, fold: barbs }), mass([s * .07, top + .07, face + .05], [.014, .016, .016], 2, ['#0e0a08', 0], { k: .006 }), limb([x, .86, .42], [x, .56, .44], .1, .045, f, down, { k: .06 }), limb([x, .56, .44], [x, .1, .47], .03, .026, f + 1, shank), ...[-.09, 0, .09].map(t => limb([x, .05, .47], [x + t, .03, .63 - Math.abs(t) * .4], .026, .016, f + 2, shank, { k: .012 })), limb([x, .05, .47], [x, .03, .36], .022, .014, f + 2, shank, { k: .012 })]; })
-  ], cell);
+    ...[1, -1].flatMap(s => { const f = s > 0 ? 3 : 6, x = s * .13; return [mass([s * .24, 1.08, .26], [.075, .21, .36], 0, wing, { k: .04, fold: barbs }), limb([x, .86, .42], [x, .56, .44], .1, .045, f, down, { k: .06 }), limb([x, .56, .44], [x, .1, .47], .03, .026, f + 1, shank), ...[-.09, 0, .09].map(t => limb([x, .05, .47], [x + t, .03, .63 - Math.abs(t) * .4], .026, .016, f + 2, shank, { k: .012 })), limb([x, .05, .47], [x, .03, .36], .022, .014, f + 2, shank, { k: .012 })]; })
+  ], cell), ...animalFeatures(comb ? 'hen' : 'goose', cell));
 };
 export const henShape = (cell = .04) => fowl(cell, { neck: .44, bill: '#c9963c', foot: '#c79a45', comb: true });
 export const gooseShape = (cell = .04) => fowl(cell, { neck: .86, bill: '#d9853a', foot: '#cf7a33', comb: false });
@@ -203,18 +203,30 @@ function sculpted(kind, cell, bare) {
     ...[1.02, 1.07, 1.12, 1.17, 1.22, 1.27, 1.32].map((y, i) => part(new THREE.TorusGeometry(.17 - Math.abs(i - 5) * .004, .013, 5, 20), i < 2 ? 0 : 1, [LEATHER], placed(0, y, 0, Math.PI / 2, 0, 0, 1.06, .72, 1))),
     part(new THREE.TorusGeometry(.05, .008, 4, 10, 2.2), 0, [IRON], placed(-.17, .98, .08, 0, 1.2, 0)));
 }
+// Preserve the plan of the shield while it bends and turns in the hand.
+function shieldBlank(face, bone, dye, matrix) {
+  const { position, uv } = face.attributes;
+  for (let i = 0; i < position.count; i++) uv.setXY(i,position.getX(i),position.getY(i));
+  const g = part(face,bone,dye,matrix);
+  g.setAttribute('uv',uv);
+  return g;
+}
+
 /** A bent shield, modelled facing +z. Polybius 6.23 specifies the two
  * iron-bound ends and the boss, not an all-round gold border. */
 function shield(tall, wide, bend, bone, at) {
   const roman = bend>.1, pieces = [], n = bone === 4 ? 40 : 24;
   const add = (g, hue, m = new THREE.Matrix4()) => pieces.push(part(g,bone,hue,at.clone().multiply(m)));
-  const face = new THREE.SphereGeometry(1,n,16), p = face.attributes.position;
+  const face = new THREE.SphereGeometry(1,n,bone===4?28:16), p = face.attributes.position;
   for(let i=0;i<p.count;i++) {
     const x=p.getX(i);
+    face.attributes.uv.setXY(i,x,p.getY(i));
     p.setXYZ(i,x*wide,p.getY(i)*tall,p.getZ(i)*.022-x*x*bend);
   }
   face.computeVertexNormals();
-  add(face,['#ffffff',2.48]);
+  const blank = part(face,bone,['#ffffff',2.48],at);
+  blank.setAttribute('uv',face.attributes.uv);
+  pieces.push(blank);
   const band = (radius,thick,hue,offset=0,arc=Math.PI*2) => {
     const strip = new THREE.TorusGeometry(radius,thick,5,Math.ceil(n*arc/(Math.PI*2)),arc).rotateZ(offset);
     const v=strip.attributes.position;
@@ -248,7 +260,8 @@ function blade(tilt = 0, length = .52) {
   return [
     add(new THREE.BoxGeometry(.049,length,.022),[LEATHER],-length/2),
     add(new THREE.CylinderGeometry(.015,.016,.123,8),['#d6c6a2'],.061),
-    add(new THREE.SphereGeometry(.024,8,6),['#916438'],.132),
+    add(new THREE.SphereGeometry(.024,8,6),['#916438',-2],.132),
+    ...[.024,.047,.07,.093].map(y=>add(new THREE.TorusGeometry(.0155,.0017,4,9).rotateX(Math.PI/2),['#6b4934'],y)),
     add(new THREE.BoxGeometry(.073,.024,.033),['#88562f'],0),
     ...[-length+.009,-.055].map(y=>add(new THREE.BoxGeometry(.054,.017,.025),[BRONZE,-2],y))
   ];
@@ -262,13 +275,14 @@ function drawnSword(bone, at) {
   const point = new THREE.ConeGeometry(.024,.09,4).scale(1,1,.32);
   return [
     add(new THREE.CylinderGeometry(.014,.014,.14,8),[LEATHER],0),
-    add(new THREE.SphereGeometry(.023,8,6),['#b07f4f'],-.076),
+    add(new THREE.SphereGeometry(.023,8,6),['#b07f4f',-2],-.076),
+    ...[-.041,-.016,.009,.034].map(y=>add(new THREE.TorusGeometry(.014,.0017,4,9).rotateX(Math.PI/2),['#b07f4f',-2],y)),
     add(new THREE.BoxGeometry(.076,.025,.035),['#875e35'],.074),
     add(edge,['#c2bfb1',-2],.308), add(point,['#c2bfb1',-2],.578)
   ];
 }
 
-const pole = (bone, x, z, long, head) => [part(new THREE.CylinderGeometry(.013, .015, long, 6), bone, ['#8a6a44'], placed(x, long / 2 + .02, z)), part(new THREE.CylinderGeometry(.006, .008, head, 5), bone, [IRON], placed(x, long + head / 2, z)), part(new THREE.ConeGeometry(.02, .1, 6), bone, [IRON], placed(x, long + head + .04, z, 0, 0, 0, 1, 1, .45))];
+const pole = (bone, x, z, long, head) => [part(new THREE.CylinderGeometry(.013, .015, long, 6), bone, ['#8a6a44'], placed(x, long / 2 + .02, z)), part(new THREE.CylinderGeometry(.006, .008, head, 5), bone, [IRON,-2], placed(x, long + head / 2, z)), part(new THREE.ConeGeometry(.02, .1, 6), bone, [IRON,-2], placed(x, long + head + .04, z, 0, 0, 0, 1, 1, .45))];
 /** Polybius 6.23: the hastatus with mail or breastplate, oval scutum, javelin and Spanish sword; and the men he met. */
 function armed(kind, cell, bare) {
   const roman = kind !== 'bellator', trouser = ['#ffffff', 1], shirt = roman ? ['#6f7074', 0] : SKIN, at = placed(.17, roman ? .98 : 1.0, .36, 0, .5, 0);
@@ -283,14 +297,14 @@ function equipment(kind, at, kit = distantKit) {
   const extra = [part(new THREE.TorusGeometry(.156, .014, 5, 22), 0, [LEATHER], placed(0, 1.04, 0, Math.PI / 2, 0, 0, 1.24, 1.06, 1.6)), ...kit.shield(roman ? .58 : .62, roman ? .36 : .3, roman ? .13 : .03, 1, at), ...kit.pole(1, -.34, .3, roman ? 1.42 : 1.95, roman ? .5 : .12),
     ...blade(0,.62)];
   if (roman) {
-    extra.push(...helm(kind === 'miles'), part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), 8, [BRONZE], placed(.1, .31, .008)));
+    extra.push(...helm(kind === 'miles'), part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), 8, [BRONZE,-2], placed(.1, .31, .008)));
   } else extra.push(part(new THREE.TorusGeometry(.073, .012, 6, 16, 5.4), 1, ['#d8a93f'], placed(0, 1.485, .012, Math.PI / 2 - .3, 0, -1.2, 1, 1.05, 1)));
   return extra;
 }
 const skirt = (from, to, r0, r1, dye, n = 13, hem = to + .08) => limb([0, from, 0], [0, to, .005], r0, r1, 0, dye, { k: .05, flat: 1.1, hem, fold: pleat(n, .012, 1) });
 const belt = (dye = [LEATHER]) => part(new THREE.TorusGeometry(.152, .011, 6, 26), 0, dye, placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.1, .985, 1.7));
 const brim = (y, wide, high, dye) => part(new THREE.LatheGeometry([[wide, -.02], [wide * .98, -.012], [.112, .01], [.105, .05], [.085, high], [.04, high + .02], [0, high + .025]].map(p => new THREE.Vector2(...p)), 22), 2, dye, placed(0, y, -.008, -.06));
-const disc = (r, bend, bone, at, dye = ['#ffffff', 2.48]) => [part(new THREE.SphereGeometry(1, 22, 12), bone, dye, at.clone().multiply(placed(0, 0, 0, 0, 0, 0, r, r, bend))), part(new THREE.TorusGeometry(r, .012, 5, 36), bone, [BRONZE,-2], at), part(new THREE.SphereGeometry(.055, 12, 8), bone, [IRON,-2], at.clone().multiply(placed(0, 0, bend * .8)))];
+const disc = (r, bend, bone, at, dye = ['#ffffff', 2.48]) => [shieldBlank(new THREE.SphereGeometry(1, 30, 18), bone, dye, at.clone().multiply(placed(0, 0, 0, 0, 0, 0, r, r, bend))), part(new THREE.TorusGeometry(r, .012, 5, 36), bone, [BRONZE,-2], at), part(new THREE.SphereGeometry(.055, 12, 8), bone, [IRON,-2], at.clone().multiply(placed(0, 0, bend * .8)))];
 const pileus = (y, tall, dye) => part(new THREE.LatheGeometry([[.108, 0], [.106, .03], [.085, tall * .55], [.04, tall * .92], [0, tall]].map(p => new THREE.Vector2(...p)), 16), 2, dye, placed(0, y, -.01, -.08));
 const mantle = (low, wide) => limb([0, 1.42, -.035], [0, low, -.04], .16, wide, 1, CLOAK, { k: .04, flat: 1.14, hem: low + .1, fold: folds(pleat(9, .012, 1.4), cutaway(.03, .9)) });
 /** Breeches bound at the ankle under a long-sleeved coat. */
@@ -335,7 +349,7 @@ const FOLK = {
 const fittings = {
   rusticus: () => [brim(1.735, .235, .1, ['#c9ab68'])],
   punicus: () => [pileus(1.7, .13, ['#ffffff', 2])],
-  hastatus: (kit = distantKit) => [...kit.shield(.58, .36, .13, 1, placed(.17, .98, .36, 0, .5, 0)), ...kit.pole(1, -.34, .3, 1.42, .5), ...blade(), part(new THREE.BoxGeometry(.2, .2, .018), 1, [BRONZE,-2], placed(0, 1.32, .125, -.06)), ...[1, -1].map(s => part(new THREE.BoxGeometry(.018, .3, .012), 1, [LEATHER], placed(s * .1, 1.33, .1, -.1, 0, s * .35))), ...helm(true), part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), 8, [BRONZE], placed(.1, .31, .008))],
+  hastatus: (kit = distantKit) => [...kit.shield(.58, .36, .13, 1, placed(.17, .98, .36, 0, .5, 0)), ...kit.pole(1, -.34, .3, 1.42, .5), ...blade(), part(new THREE.BoxGeometry(.2, .2, .018), 1, [BRONZE,-2], placed(0, 1.32, .125, -.06)), ...[1, -1].map(s => part(new THREE.BoxGeometry(.018, .3, .012), 1, [LEATHER], placed(s * .1, 1.33, .1, -.1, 0, s * .35))), ...helm(true), part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), 8, [BRONZE,-2], placed(.1, .31, .008))],
   veles: (kit = distantKit) => [...kit.disc(.445, .07, 1, placed(.2, 1.0, .3, 0, .5, 0)), ...blade(), ...kit.pole(1, -.34, .28, 1.02, .19), ...kit.pole(1, -.31, .33, .98, .19)],
   velesCap: (kit = distantKit) => [...fittings.veles(kit), pileus(1.694,.107,['#6a4931'])],
   baiulus: (_, fine) => freightJar(fine),
@@ -343,9 +357,9 @@ const fittings = {
   corbularia: (_, fine) => marketBasket(fine),
   senex: () => [part(new THREE.CylinderGeometry(.013,.017,1.04,8),0,['#7a5c3a'],placed(-.261,.56,.349,.088)),
     part(new THREE.SphereGeometry(.021,8,5),0,['#805a34'],placed(-.261,1.073,.394))],
-  italicus: (kit = distantKit) => [part(new THREE.TorusGeometry(.158, .03, 5, 22), 0, [BRONZE], placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.9)), ...[[-.055, 1.37], [.055, 1.37], [0, 1.27]].map(([x, y]) => part(new THREE.SphereGeometry(.06, 12, 8), 1, [BRONZE], placed(x, y, .115, 0, 0, 0, 1, 1, .35))), ...kit.shield(.62, .33, .07, 1, placed(.17, 1, .36, 0, .5, 0)), ...kit.pole(1, -.34, .3, 1.95, .12), ...helm(true), ...[1, -1].map(s => part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), s > 0 ? 8 : 10, [BRONZE], placed(s * .1, .31, .008)))],
+  italicus: (kit = distantKit) => [part(new THREE.TorusGeometry(.158, .03, 5, 22), 0, [BRONZE], placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.9)), ...[[-.055, 1.37], [.055, 1.37], [0, 1.27]].map(([x, y]) => part(new THREE.SphereGeometry(.06, 12, 8), 1, [BRONZE,-2], placed(x, y, .115, 0, 0, 0, 1, 1, .35))), ...kit.shield(.62, .33, .07, 1, placed(.17, 1, .36, 0, .5, 0)), ...kit.pole(1, -.34, .3, 1.95, .12), ...helm(true), ...[1, -1].map(s => part(new THREE.CylinderGeometry(.047, .038, .34, 10, 1, true, -1.8, 3.6), s > 0 ? 8 : 10, [BRONZE,-2], placed(s * .1, .31, .008)))],
   iberus: (kit = distantKit) => [...kit.disc(.3, .09, 1, placed(.24, 1.05, .32, 0, .5, 0)), ...blade(.28), ...kit.pole(1, -.34, .3, 1.5, .4), pileus(1.69, .12, ['#6a5238']), part(new THREE.TorusGeometry(.16, .009, 5, 18, 3.1), 2, ['#3a2a1c'], placed(0, 1.7, -.02, 0, Math.PI / 2, 0, .9, .85, 1))],
-  libycus: (kit = distantKit) => [part(new THREE.TorusGeometry(.158, .014, 5, 22), 0, ['#8e2f24'], placed(0, 1.08, 0, Math.PI / 2, 0, 0, 1.24, 1.08, 1.8)), ...kit.disc(.46, .1, 1, placed(.18, 1.02, .34, 0, .5, 0)), ...kit.pole(1, -.34, .3, 2.1, .16), ...blade(), pileus(1.68, .21, [BRONZE])],
+  libycus: (kit = distantKit) => [part(new THREE.TorusGeometry(.158, .014, 5, 22), 0, ['#8e2f24'], placed(0, 1.08, 0, Math.PI / 2, 0, 0, 1.24, 1.08, 1.8)), ...kit.disc(.46, .1, 1, placed(.18, 1.02, .34, 0, .5, 0)), ...kit.pole(1, -.34, .3, 2.1, .16), ...blade(), pileus(1.68, .21, [BRONZE,-2])],
   pirata: (kit = distantKit) => [part(new THREE.TorusGeometry(.105, .02, 6, 20), 2, ['#ffffff', 2], placed(0, 1.72, -.015, Math.PI / 2 - .12, 0, 0, .95, 1.1, 1.2)), part(new THREE.TorusGeometry(.158, .026, 5, 22), 0, ['#ffffff', 2], placed(0, 1.06, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.6)), ...kit.disc(.27, .05, 1, placed(.24, 1.05, .32, 0, .5, 0), ['#7a5a3a']), ...kit.sword()],
 };
 const swordAt = () => placed(-.159,1.143,.39,.35,0,.37);
@@ -391,6 +405,14 @@ function helm(feathers) {
   const b=bowl.attributes.position;
   for(let i=0;i<b.count;i++) if(b.getY(i)<.012 && b.getZ(i)<-.04) b.setXYZ(i,b.getX(i)*1.05,b.getY(i)-.02,b.getZ(i)*1.35);
   bowl.computeVertexNormals();
+  // Tangents at the two sides of the lathe seam meet over the brow.
+  const n = bowl.attributes.normal, merged = new THREE.Vector3(), other = new THREE.Vector3();
+  const rows = bowl.parameters.points.length, last = n.count-rows;
+  for (let i = 0; i < rows; i++) {
+    merged.fromBufferAttribute(n,i).add(other.fromBufferAttribute(n,last+i)).normalize();
+    n.setXYZ(i,merged.x,merged.y,merged.z);
+    n.setXYZ(last+i,merged.x,merged.y,merged.z);
+  }
   const bronze=[BRONZE,-2], edge=['#c8994f',-2];
   const parts=[part(bowl,2,bronze,placed(0,1.688,-.002))];
   for(const y of [1.711,1.719]) parts.push(part(new THREE.TorusGeometry(.11,.0028,5,24),2,edge,placed(0,y,-.002,Math.PI/2)));

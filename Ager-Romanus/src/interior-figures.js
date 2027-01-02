@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { faceMap, sheetMap } from './portrait-mesh.js';
 import { STREET_MEDIA } from './street-media.js';
-import { blink } from './stage/face-mesh.js';
+import { blink, expression } from './stage/face-mesh.js';
 import { Poses, bodyMaterial, troop, without } from './stage/sculpt.js';
 import { HEADS, PAINTED_HAIR, complexion, faceDyes, hairDyes, onStreetSheet } from './stage/heads.js';
 import { hairKey, streetShape } from './stage/street-shapes.js';
@@ -45,7 +45,7 @@ const ACTS = {
   work: u => { const blow = max(0, sin(u * 3.2)); return { 1: [.22, 0, 0], 2: [.24, 0, 0], 3: [-.75, 0, -.08], 4: [-.95, .2, 0], 5: [-.85 - .55 * blow, 0, .05], 6: [-.85 - .3 * blow, 0, 0] }; },
   pray: u => ({ 1: [-.05, 0, 0], 2: [-.26, 0, 0], 3: [-1.75 + .03 * sin(u * .8), 0, .5], 4: [-.75, 0, 0], 5: [-1.75 + .03 * sin(u * .8), 0, -.5], 6: [-.75, 0, 0] }),
   // On his heels over the nuts, one hand on a knee, the other rolling.
-  play: u => { const roll = max(0, sin(u * 1.4)) ** 3; return { move: [0, -.6, -.06], 0: [.12, 0, 0], 1: [.42, .05 * sin(u * .7), 0], 2: [.12, 0, 0], 3: [-.75, 0, -.1], 4: [-.7, 0, 0], 5: [-1.0 - .3 * roll, 0, .05], 6: [-.25 - .25 * roll, 0, 0], 7: [-2.05, 0, .28], 8: [2.35, 0, 0], 9: [-2.05, 0, -.28], 10: [2.35, 0, 0] }; },
+  play: u => { const roll = max(0, sin(u * 1.4)) ** 3; return { move: [0, -.567, -.06], 0: [.12, 0, 0], 1: [.42, .05 * sin(u * .7), 0], 2: [.12, 0, 0], 3: [-.75, 0, -.1], 4: [-.7, 0, 0], 5: [-1.0 - .3 * roll, 0, .05], 6: [-.25 - .25 * roll, 0, 0], 7: [-2.05, 0, .28], 8: [1.93, 0, 0], 9: [-2.05, 0, -.28], 10: [1.93, 0, 0] }; },
   // Before a magistrate: explaining, asking, pressing, counting on the fingers, waiting with the hands folded; and how an answer is taken.
   speak: u => { const k = sin(u * 2.3), j = sin(u * 1.1 + 1); return { 1: [.05 + .03 * k, .05 * j, 0], 2: [.02 + .05 * k, .07 * j, .02 * k], 3: [-.42 + .06 * j, 0, -.04], 4: [-1.15 + .16 * k, .28, 0], 5: [-.72 - .14 * k, 0, -.1 + .08 * j], 6: [-1.12 + .3 * sin(u * 2.3 + .9), .12, 0] }; },
   plead: u => { const k = sin(u * 1.7); return { 1: [.17 + .03 * k, 0, 0], 2: [-.09 + .04 * k, .05 * sin(u * .9), .06], 3: [-.72 + .06 * k, 0, -.1], 4: [-.92 + .1 * k, -.12, 0], 5: [-.72 + .06 * sin(u * 1.7 + .4), 0, .1], 6: [-.92 + .1 * sin(u * 1.7 + .4), .12, 0] }; },
@@ -61,9 +61,22 @@ const ACTS = {
   dice: u => { const shake = max(0, sin(u * 1.1)) ** 6; return { 1: [.14, 0, 0], 2: [.2, 0, 0], 3: [-.45, 0, .1], 4: [-1.2, 0, 0], 5: [-.85 - .25 * shake, 0, 0], 6: [-.95 + .3 * sin(u * 22) * shake, 0, 0] }; }
 };
 /** Gestures of talk, in which the head keeps its own nodding. */
-const MANNERS = Object.freeze({ speak: 1, plead: 1, press: 1, count: 1, fold: 1, thank: 1, sour: 1 });
+const MANNERS = Object.freeze({ speak: .1, plead: .52, press: -.8, count: .18, fold: 0, thank: 1, sour: -1 });
 /** What the right hand holds: length, radius, colour, and whether it is an extension of the arm or lies across the palm. */
 const TOOLS = { stir: [.5, .012, '#8a6a44', true], write: [.13, .004, '#a8823a', false], work: [.34, .014, '#7d5c3a', false] };
+
+// A hanging tunic leaves a loose panel at centre front and back. In a
+// deep squat that panel must bridge the knees or it falls through the floor.
+// Adjust the instance, keeping the shared pattern for the walk to the door.
+function gather(hem, pattern) {
+  const { position, tie } = hem.attributes;
+  for (let i = 0; i < tie.count; i++) {
+    if (tie.getX(i) !== 0 || tie.getY(i) < 7 || position.getY(i) > .82) continue;
+    const shin = tie.getY(i) % 2 === 0 ? 1 : 0;
+    tie.setXYZ(i,9+shin,7+shin,THREE.MathUtils.smoothstep(position.getX(i),-.12,.12));
+  }
+  return () => { tie.copyArray(pattern.attributes.tie.array); tie.needsUpdate = true; };
+}
 
 /** Builds and animates the people of one interior. `scene` receives them; everything made is released by dispose. */
 export function createFigures(scene, seed = 0, world = null, fine = true, onReady) {
@@ -75,9 +88,12 @@ export function createFigures(scene, seed = 0, world = null, fine = true, onRead
 
   function build(p) {
     const { kind, wear, faceTone, head: name, height, phase } = figureStyle(seed, manner, p), seated = p.pose === 'sit', dressed = `${kind}+`, whole = () => streetShape(dressed, fine);
-    const root = new THREE.Group(), row = free.pop() ?? 0, still = new THREE.Matrix4(), body = silent(troop(p.arm ? shapeOf(dressed + '/arm', () => without(whole(), 6)) : shapeOf(dressed, whole), cloth, 1));
+    const root = new THREE.Group(), row = free.pop() ?? 0, still = new THREE.Matrix4(), pattern = p.arm ? shapeOf(dressed + '/arm', () => without(whole(), 6)) : shapeOf(dressed, whole);
+    const body = silent(troop(pattern, cloth, 1));
+    const loosen = seated || p.act === 'play' ? gather(body.geometry,pattern) : null;
     // Each has a head of his own, for his eyes close when they will.
     const head = silent(troop(streetShape(`face ${name}`, fine), onStreetSheet(name) ? streetFace : face, 1));
+    head.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
     const locks = hairKey(kind, name), hair = locks ? silent(troop(streetShape(locks, fine), cloth, 1)) : null;
     for (const o of hair ? [body, head, hair] : [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }
     body.userData.dress(0, ...wear); head.userData.dress(0, ...faceDyes(name, wear, faceTone)); hair?.userData.dress(0, ...hairDyes(name, wear));
@@ -92,13 +108,17 @@ export function createFigures(scene, seed = 0, world = null, fine = true, onRead
       root.add(tool);
     }
     root.scale.setScalar(height); root.position.set(p.x, 0, p.z); root.rotation.y = p.turn; root.userData = { label: p.label, text: p.text, person: p };
-    return { person: p, root, head, tool, row, phase, seated, leaving: null, look: 0, tilt: 0 };
+    return { person: p, root, head, tool, row, phase, seated, loosen, leaving: null, look: 0, tilt: 0 };
   }
 
   function pose(f, t, eye, still) {
     const p = f.person, u = t + f.phase, walking = !!f.leaving, act = p.moves ?? (Object.hasOwn(ACTS, p.act) ? ACTS[p.act] : null), idle = walking || !act;
     // A still portrait should never hold a blink for the rest of the conversation.
     blink(f.head.geometry, still ? 0 : max(0, 1 - Math.abs(u % 4.7 - 2.3) / .1));
+    const feeling = !walking && Object.hasOwn(MANNERS,p.act) ? MANNERS[p.act] : 0;
+    // Uneven syllables and pauses, independent of the frame rate.
+    const jaw = still || !feeling ? 0 : max(0,.29+.42*sin(18*u)+.27*sin(29*u))*max(0,sin(2.2*u)+.35);
+    expression(f.head.geometry,jaw,still ? 0 : feeling);
     const drawn = walking ? CLIPS.walk(u * 1.18 % 1) : { ...CLIPS[f.seated ? 'sit' : p.dress === 'toga' ? 'listen' : 'stand'](u * .11 % 1), ...(idle ? {} : act(u)) };
     if (f.seated && !walking) for (const k of ['move', 7, 8, 9, 10]) drawn[k] = SEAT[k];
     // The head: to the visitor when one is near and can be seen without turning round, else to the work.
@@ -124,7 +144,10 @@ export function createFigures(scene, seed = 0, world = null, fine = true, onRead
      */
     set(people, wayOut = [[0, .2]]) {
       const wanted = new Set(people.map(p => p.id));
-      for (const [id, f] of figures) if (!wanted.has(id) && !f.leaving) f.leaving = { path: wayOut.map(q => [...q]), at: 0 };
+      for (const [id, f] of figures) if (!wanted.has(id) && !f.leaving) {
+        f.loosen?.();
+        f.leaving = { path: wayOut.map(q => [...q]), at: 0 };
+      }
       for (const p of people) {
         const old = figures.get(p.id);
         if (old && !old.leaving && old.person.x === p.x && old.person.z === p.z && old.person.pose === p.pose && old.person.act === p.act) { old.person = p; old.root.userData = { label: p.label, text: p.text, person: p }; continue; }

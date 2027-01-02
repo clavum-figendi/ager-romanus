@@ -22,6 +22,6 @@ export function streetShape(key, fine) {
     return streetHair(head, fine ? .009 : .013, covered === 'covered');
   }
   if (key.endsWith('+')) return tailoredBody(key.slice(0, -1), fine);
-  if (BEASTS[key]) return BEASTS[key][0](fine ? .042 : .06);
+  if (BEASTS[key]) return BEASTS[key][0](fine ? .042 : .06, key);
   return person(key, fine ? .05 : .075, !COVERED.has(key));
 }

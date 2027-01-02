@@ -43,3 +43,15 @@ test('all six heads keep UVs in their own portrait cell and reverse the blink', 
     }
   }
 });
+
+test('a crouching child gathers the tunic over the knees and releases it on standing',()=>{
+  const scene=new Scene(), people=createFigures(scene);
+  const child={id:'child',role:'child',age:5,x:0,z:0,turn:0,act:'play'};
+  try {
+    people.set([child,{...child,id:'other',act:'wait',x:1}]);
+    const [squatting,standing]=scene.children.map(g=>g.children[0].geometry.attributes.tie.array);
+    assert.notDeepEqual(squatting,standing);
+    people.set([],[[0,3]]);
+    assert.deepEqual(squatting,standing);
+  } finally { people.dispose(); }
+});

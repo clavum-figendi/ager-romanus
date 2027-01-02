@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { noise } from './scene-model.js';
 import { madeOf } from './domus.js';
+import { finishGLSL } from './architectural-finish.js';
 import { workShape, spar } from './works.js';
 import { waysideDraw } from './wayside.js';
 import { altar, awning, benches, booth, counter, front, meta, platform } from './stage/furnishings.js';
@@ -73,10 +74,23 @@ const THINGS = {
 };
 const WORKS = new Set(['tent', 'cart', 'wagon', 'coaster', 'smack', 'stack']);
 /** For machines without forged surfaces: the builder's own colours, which are stored as their square roots. */
-export function plainWork() {
+export function plainWork(finish = null) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
-  material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor.rgb*vColor.rgb*.62;'); };
-  material.customProgramCacheKey = () => 'happenings/plain'; return material;
+  // Movable furnishings share this material without the baked mapping.
+  material.defaultAttributeValues = { workUV: [0, 0, 0] };
+  material.onBeforeCompile = s => {
+    let colour = 'diffuseColor.rgb*=vColor.rgb*vColor.rgb*.62;';
+    if (finish) {
+      Object.assign(s.uniforms, finish);
+      s.vertexShader = 'attribute vec3 workUV; varying vec3 vWork;\n' +
+        s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWork=vec3(workUV.xy/16384.,workUV.z);');
+      s.fragmentShader = 'varying vec3 vWork;\n' + finishGLSL + s.fragmentShader;
+      colour += 'diffuseColor.rgb*=finishColour(vWork.xy,int(vWork.z+.5)-1,.85);';
+    }
+    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', colour);
+  };
+  material.customProgramCacheKey = () => finish ? 'happenings/finished' : 'happenings/plain';
+  return material;
 }
 /** The shape of a thing by name, with its plain twin for machines that need it. */
 export const thingShape = (name, style, seed) => WORKS.has(name) ? workShape(name, style) : madeOf(THINGS[name] ?? waysideDraw(name), style, seed);

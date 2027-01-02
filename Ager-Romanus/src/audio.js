@@ -4,7 +4,7 @@
 // Effects and ambience have their own levels, and either can be turned to nothing.
 import {RecordedScore} from './recorded-score.js';
 import {CLIPS,CUES,BEDS} from './city-sounds.js';
-import {DETAIL,IN_TOWN_BED,KEPT,SELECT,TOWN,CloseLook,detailKey,selectKey,townKey} from './sound-routing.js';
+import {DETAIL,IN_TOWN_BED,KEPT,SELECT,TOWN,CloseLook,detailKey,localBed,selectKey,townKey} from './sound-routing.js';
 import {SituationScore} from './situation-score.js';
 import {TownBed} from './town-bed.js';
 import {CALLS,callKey} from './street-calls.js';
@@ -34,6 +34,8 @@ export async function loadClip(ctx,primary,mp3){
  return null;
 }
 const RAIN={rain:.27,storm:.43};
+const STEPS={earth:'sandals-earth',stone:'sandals-stone',grass:'sandals-grass',boards:'sandals-boards'};
+const STEP_DURATION=.4, STEP_TAKES=6;
 const SCORES={
  title:{beat:.88,notes:[0,7,12,15,12,7,5,3],bass:[0,-5,-7,-2]},
  city:{beat:.62,notes:[0,7,12,10,7,3,5,7,0,7,15,12,10,7,5,3],bass:[0,-5,-2,-7]},
@@ -58,8 +60,9 @@ export class Soundscape {
   this.preview=null;this.ambienceEpoch=0;this.ambientVoices=new Map();
   this.clips=new Map();this.lastCue=new Map();this.lastTake=new Map();this.paused=true;this.weather='fair';this.district=[];this.lastStreet=null;this.nextStreet=0;this.nextThunder=0;this.rain=null;this.random=Math.random;
   this.voices=new Set();this.beds=new Set();this.place=null;this.buffers=new Map();this.beat=0;this.nextBeat=0;this.destroyed=false;this.score=null;
-  const bank={load:key=>this.clip(key),drop:key=>this.clips.delete(key)};
-  this.town=new TownBed({...bank,random:()=>this.random()});this.situations=new SituationScore(bank);
+  const bank={load:key=>this.clip(key),drop:key=>this.clips.delete(key),random:()=>this.random()};
+  this.town=new TownBed(bank);this.situations=new SituationScore(bank);
+  this.local=new TownBed({...bank,crossfade:1.15});this.foreground=null;this.foot=1;
   this.inTown=false;this.fighting=false;this.roofed=false;this.closeLook=new CloseLook();this.nearby=[];this.detail=null;this.detailAfter=0;this.lastStreetTurn=-Infinity;
  }
  setMix(values){
@@ -92,6 +95,7 @@ export class Soundscape {
  // Clear short clips (including pending decodes), never the score or its playback timer.
  stopSamples(){
   this.stopAudition();this.sampleEpoch++;
+  this.local.stop();this.foreground=null;
   for(const source of this.samples){try{source.stop();}catch{}this.voices.delete(source);}
   this.samples.clear();this.beds.clear();this.ambientVoices.clear();this.detail=null;
  }
@@ -99,6 +103,7 @@ export class Soundscape {
  // Do not swallow a confirmation or a warning on the effects bus.
  stopAmbience(){
   this.ambienceEpoch++;
+  this.local.stop();this.foreground=null;
   for(const [source,gain] of this.ambientVoices){
    const t=this.ctx.currentTime;
    try{
@@ -112,7 +117,7 @@ export class Soundscape {
  /** The town governed, or null on the title screen: decides which town's own bed of sounds lies under the rest. */
  setPlace(place){
   place=place||null;
-  if(place!==this.place){this.situations.forget();this.closeLook.clear();}
+  if(place!==this.place){this.situations.forget();this.closeLook.clear();this.local.stop();this.foreground=null;}
   this.place=place;this.syncTown();
  }
  /** Where the player is, for the music: a kind of place (music-plan.js SCENES) and the town it belongs to. */
@@ -217,17 +222,19 @@ export class Soundscape {
   return ok;
  }
  /** Plays a clip once on a bus ('effects' or 'ambience'); returns whether it was started. */
- async sample(key,{bus='effects',level=1,pan=0,near=1,tactile=false,preview=null,detail=null,delay=0}={}){
+ async sample(key,{bus='effects',level=1,pan=0,near=1,tactile=false,preview=null,detail=null,delay=0,step=null}={}){
   const bed=!preview&&BEDS.has(key);
+  // A player can still walk while the calendar stands. Never replay a late step after a slow download.
+  const deadline=step===null?0:this.ctx.currentTime+.12;
   const allowed=()=>preview ? this.preview===preview&&this.ready()&&this.canAudition(bus) : this.ready()&&(!bed||!this.beds.size)&&(!detail||this.detail===detail)&&
-   (bus==='effects'?this.effectsEnabled:bus==='ambience'&&this.mix.ambience>0&&!this.paused&&this.view!=='title');
+   (bus==='effects'?this.effectsEnabled:bus==='ambience'&&this.mix.ambience>0&&this.view!=='title'&&(step===null?!this.paused:this.view==='city'&&this.ctx.currentTime<=deadline));
   if(!allowed())return false;
   const generation=this.generation,epoch=this.sampleEpoch,ambient=this.ambienceEpoch,buffer=await this.clip(key);
   if(!preview&&bus==='ambience'&&ambient!==this.ambienceEpoch)return false;
   if(!buffer||generation!==this.generation||epoch!==this.sampleEpoch||!allowed())return false;
   const c=this.ctx,source=c.createBufferSource(),g=c.createGain(),panner=c.createStereoPanner();source.buffer=buffer;level=Math.max(0,Math.min(1,level));g.gain.value=level;panner.pan.value=Math.max(-1,Math.min(1,pan));
   if(bed)this.beds.add(key);
-  const duration=preview?Math.min(buffer.duration,2.4):buffer.duration;
+  const duration=step!==null?STEP_DURATION:preview?Math.min(buffer.duration,2.4):buffer.duration;
   // Air absorbs brightness with distance. Gentle clip edges keep incidental sound unobtrusive.
   const filter=(bus==='ambience'||tactile)&&c.createBiquadFilter?c.createBiquadFilter():null;
   if(filter){
@@ -247,15 +254,21 @@ export class Soundscape {
    if(detail&&this.detail===detail)this.detail=null;
    if(this.samples.delete(source)&&bed)this.beds.delete(key);
   };
-  if(preview)source.start(0,0,duration);else if(delay)source.start(c.currentTime+delay);else source.start();
+  if(step!==null)source.start(0,step*duration,duration);else if(preview)source.start(0,0,duration);else if(delay)source.start(c.currentTime+delay);else source.start();
   return true;
+ }
+ /** Pick from all other takes without rejection sampling. */
+ nextTake(name,count){
+  if(count===1)return 0;
+  const last=this.lastTake.get(name),take=last===undefined?Math.floor(this.random()*count):(last+1+Math.floor(this.random()*(count-1)))%count;
+  this.lastTake.set(name,take);return take;
  }
  /** A clip once, or a family of single sounds in its own time: the strokes of a saw, a ewe and another that answers. No take follows itself. */
  strokes(name,options){
   const family=CALLS[name];if(!family)return this.sample(name,options);
   const [least,most]=family.run??[1,1],[gap,wide]=family.gap??[0,0],strokes=least+Math.floor(this.random()*(most-least+1)),begun=[];
   for(let i=0,at=0;i<strokes;i++,at+=gap+this.random()*(wide-gap)){
-   const last=this.lastTake.get(name)??-1,take=family.takes===1?0:(last+1+Math.floor(this.random()*(family.takes-1)))%family.takes;this.lastTake.set(name,take);
+   const take=this.nextTake(name,family.takes);
    begun.push(this.sample(callKey(name,take),{...options,level:options.level*family.trim*(.82+.18*this.random()),delay:at}));
   }
   return begun[0];
@@ -306,29 +319,23 @@ export class Soundscape {
  setSituations(found){this.situations.setWorld(found);}
  /** The player's own choice of music ends what a situation is playing; no choice lets the music follow the place again. */
  chooseScore(key){if(!this.score)return;this.situations.stop(this.ctx);this.score.choose(key);this.score.release();}
- /**
-  * One footfall of the player on foot: a short soft thud shaped for the ground under it (earth, stone, boards).
-  * Made, not recorded: a burst of filtered noise is all a step in soft shoes is, and it is kept under the ambience.
-  */
+ /** One sample bank per surface, with six individual impacts and a slight shift of weight from foot to foot. */
  footfall(surface='earth',level=1){
-  if(!this.ready()||this.mix.ambience<=0||this.view==='title')return false;
-  const c=this.ctx,now=c.currentTime;
-  if(!this.stepNoise){const n=Math.floor(c.sampleRate*.2),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){const white=this.random()*2-1;last=(last+.045*white)/1.045;d[i]=last*9+white*.12;}this.stepNoise=b;}
-  const tone={earth:[360,.9,.05,.11],stone:[1150,1.6,.036,.07],boards:[620,3.2,.05,.13],grass:[520,.7,.04,.1]}[surface]??[360,.9,.05,.11];
-  const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
-  src.buffer=this.stepNoise;src.playbackRate.value=.85+this.random()*.3;filter.type='lowpass';filter.frequency.value=tone[0]*(.9+this.random()*.2);filter.Q.value=tone[1];
-  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(tone[2]*level*(.8+this.random()*.4),now+.008);gain.gain.exponentialRampToValueAtTime(.0004,now+tone[3]);
-  src.connect(filter);filter.connect(gain);gain.connect(this.ambience);src.start(now,this.random()*.05,tone[3]+.03);src.onended=()=>{try{gain.disconnect();}catch{}};
+  if(!this.ready()||this.mix.ambience<=0||this.view!=='city')return false;
+  const key=Object.hasOwn(STEPS,surface)?STEPS[surface]:STEPS.earth;
+  const step=this.nextTake(key,STEP_TAKES);this.foot=-this.foot;
+  this.sample(key,{bus:'ambience',step,tactile:true,pan:.12*this.foot,level:level*(.47+.08*this.random())});
   return true;
  }
  /** The town as it is heard: whether time runs, the weather, and the buildings near the camera as [{clip,pan,near}] (near 0..1). */
- setAmbience({paused=this.paused,weather=this.weather,district=this.district,hour=this.hour,inTown=this.inTown,fighting=this.fighting,roofed=this.roofed,camera=null,works=[],nearby=[]}={}){
+ setAmbience({paused=this.paused,weather=this.weather,district=this.district,hour=this.hour,inTown=this.inTown,fighting=this.fighting,roofed=this.roofed,camera=null,inside=null,works=[],nearby=[]}={}){
   if(paused&&!this.paused)this.stopAmbience();
   // The hour of the town's light, when it turns: {night 0..1, dawn, warm}. Null under the fixed afternoon.
   this.hour=hour&&Number.isFinite(hour.night)?{night:hour.night,dawn:!!hour.dawn,warm:!!hour.warm}:null;
   this.paused=!!paused;this.weather=typeof weather==='string'?weather:'fair';this.district=Array.isArray(district)?district.filter(d=>d&&(Object.hasOwn(CLIPS,d.clip)||Object.hasOwn(CALLS,d.clip))&&Number.isFinite(d.pan)&&Number.isFinite(d.near)).slice(0,8):[];
   // `inTown`: the town governed is before the player, not a neighbour's. A fight is heard though the calendar stands.
   this.inTown=!!inTown;this.fighting=!!fighting;this.roofed=!!roofed;
+  this.foreground=this.paused?null:localBed(this,camera,inside,this.local.key);
   this.nearby=camera?.afoot&&!this.paused&&!this.night&&!roofed&&!fighting&&this.weather!=='storm'?nearby:[];
   if(this.ctx){
    const now=this.ctx.currentTime;
@@ -345,9 +352,11 @@ export class Soundscape {
  /** The bed of the town: silent while time stands, lower by night, in rain and under a scene, and all but gone in a storm. */
  syncTown(){
   if(!this.ready())return;
+  const local=this.mix.ambience>0&&!this.situations.inScene?this.foreground:null;
+  if(local||this.local.key)this.local.play(this.ctx,this.ambience,local?.key??null,local?.level??0,local?.pan??0);
   const key=this.inTown&&this.view==='city'&&this.mix.ambience>0?townKey(this.place):null;if(!key&&!this.town.key)return;
   const level=!key||this.paused&&!this.fighting?0:(this.night?TOWN.night:1)*(this.situations.inScene?TOWN.scene:1)*(TOWN[this.weather]??1)*(this.roofed?TOWN.roofed:1);
-  this.town.play(this.ctx,this.ambience,key,level);
+  this.town.play(this.ctx,this.ambience,key,level*(this.local.sounding ? .63 : 1));
  }
  /** Leaves off the close-up, sounding or still being decoded. */
  dropDetail(){
@@ -371,7 +380,7 @@ export class Soundscape {
   return true;
  }
  syncRain(){
-  const level=this.ready()&&!this.paused&&this.view!=='title'&&this.mix.ambience>0?RAIN[this.weather]??0:0;
+  const level=this.ready()&&!this.paused&&this.view!=='title'&&this.mix.ambience>0?(RAIN[this.weather]??0)*(this.roofed ? .25 : 1):0;
   if(!level&&this.rain&&!this.rain.source){this.stopRain();return;}
   if(!level){if(this.rain){this.rain.level.gain.setTargetAtTime(0,this.ctx.currentTime,.6);if(!this.rain.ending)this.rain.ending=setTimeout(()=>this.stopRain(),2500);}return;}
   if(this.rain){clearTimeout(this.rain.ending);this.rain.ending=null;this.rain.level.gain.setTargetAtTime(level,this.ctx.currentTime,1.2);return;}
@@ -408,7 +417,8 @@ export class Soundscape {
   if(now<this.nextStreet||!['city','hinterland'].includes(this.view)||!this.district.length)return;
   this.nextStreet=now+(this.view==='hinterland'?13:9)+this.random()*12;this.lastStreetTurn=now;
   // Let the rain fill the distance. Leave space between calls from a solitary source.
-  const audible=hourly(this.district,this.hour,this.view).filter(d=>d.near>0&&!(this.town.sounding&&IN_TOWN_BED.has(d.clip))&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-24&&(!this.beds.size||!BEDS.has(d.clip))&&
+  const bedPlaying=this.beds.size||this.local.sounding;
+  const audible=hourly(this.district,this.hour,this.view).filter(d=>d.near>0&&!(this.town.sounding&&IN_TOWN_BED.has(d.clip))&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-24&&(!bedPlaying||!BEDS.has(d.clip))&&
    (this.weather!=='rain'||(!BEDS.has(d.clip)&&d.near>.55)));
   if(!audible.length)return;
   const others=audible.filter(d=>d.clip!==this.lastStreet);

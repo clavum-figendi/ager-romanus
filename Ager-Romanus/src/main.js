@@ -745,7 +745,6 @@ const extensions = new ExtensionController({
   refreshPanel: () => { if (panel === 'extensions') renderPanel(); },
 });
 renderer.setDefinitions(BUILDINGS);
-document.documentElement.style.setProperty('--harbour', `url("${CITY_MEDIA['ostia-harbour']}")`);
 // The title page covers the town: build its scene only when a term of office begins.
 renderer.setVisible?.(false);
 renderer.setReducedMotion(settings.reducedMotion);
@@ -911,7 +910,7 @@ renderBuildTray();
   const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); if (rail.offsetHeight > rail.offsetWidth) root.setProperty('--rail', `${rail.offsetWidth}px`); });
   for (const el of [goals, knock, rail]) hang.observe(el);
 }
-const minimap = new CityMinimap($('#city-minimap'), { getWorld: () => world, focus: id => { if (!started) return; clearTool(); setViewLevel('city'); renderer.focusTile?.(id); selectTile(id); }, pan: id => { if (started) renderer.focusTile?.(id); } });
+const minimap = new CityMinimap($('#city-minimap'), { getWorld: () => world, relief: () => renderer.heights, focus: id => { if (!started) return; clearTool(); setViewLevel('city'); renderer.focusTile?.(id); selectTile(id); }, pan: id => { if (started) renderer.focusTile?.(id); } });
 roadInput = new RoadInput(renderer.canvas, {
   active: () => started && viewLevel === 'city' && !panel && roadMode && !remote.view && !remote.joining && !remote.token,
   pick: event => { const r = renderer.canvas.getBoundingClientRect(), p = { x: event.clientX - r.left, y: event.clientY - r.top }; return renderer.pick ? renderer.pick(p) : canvasPick(p.x, p.y, world.map, renderer.camera); },
@@ -3195,7 +3194,7 @@ async function savePicture() {
   status.textContent = 'Preparing picture…';
   try {
     // WebGL discards its buffer after presentation. Copy in the same task as the draw.
-    if (map === renderer) renderer.drawPicture();
+    if (map === renderer) renderer.drawPicture(true);
     const blob = await new Promise(resolve => (map.picture?.() ?? map.canvas).toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Empty picture');
     downloadBlob(blob, name);
@@ -3501,7 +3500,8 @@ function syncScenarioCards() {
   setup.innerHTML = s?.initial ? `<span>${ico('coin',20)} ${tally(n((s.initial.treasury ?? 3200)-(modern?ECONOMY_FUND:0)), 'coins')}</span> <span>${ico('grain',20)} ${n(s.initial.grain ?? 4800)} grain</span> <span>before difficulty adjustments</span>` : '';
   const welcome = $('#welcome');
   welcome.classList.toggle('dawn', current === 'colony');
-  welcome.style.setProperty('--harbour', `url("${painting ?? CITY_MEDIA['ostia-harbour']}")`);
+  if (painting) welcome.style.setProperty('--harbour', `url("${painting}")`);
+  else welcome.style.removeProperty('--harbour');
   const region = (preset?.region || place?.region || s?.geography || '').split(' · ')[0];
   const office = `${ico(hasGovernment() ? 'laurel' : SCENARIO_ICON[current] || place?.icon || 'city', 26)}${e(role)}`;
   if (!started) tuneMusic();
@@ -4703,11 +4703,11 @@ function frame(time) {
   if (signalsVisible && !panel && time - signalFrame > (renderer.onPicture ? 250 : 48)) pinLabels();
   overhear(time / 1000);
   if (started && !document.hidden && time - lastDistrict > 400) {
-    const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, scale = scaleNow(), inCity = scale === 'city', { district, works } = inCity ? districtSounds(context) : { district: overCountry() ? countryHeard() : scale === 'hinterland' ? ruralSounds(rural) : [], works: [] };
+    const context = renderer.getViewContext?.(), inside = indoors(), roofed = !!inside?.roofed, scale = scaleNow(), inCity = scale === 'city', { district, works } = inCity ? districtSounds(context) : { district: overCountry() ? countryHeard() : scale === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);
     updateLandmarks(); matters.refresh(commandRevision, !!visit.at || walkabout.active || viewLevel !== 'city'); matters.check(); traceMarks.refresh(commandRevision); paintKnock();
-    const nearby = inCity && !indoors() && !remote.view ? streetSources(world.map, context, renderer.activity?.actors) : [];
-    sound.setAmbience({ nearby, paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
+    const nearby = inCity && !inside && !remote.view ? streetSources(world.map, context, renderer.activity?.actors) : [];
+    sound.setAmbience({ nearby, paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, inside, camera: inside ? null : context, works });
     sound.setSituations(soundSituations()); tuneMusic();
     lastDistrict = time;
   }

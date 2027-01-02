@@ -3,7 +3,7 @@
 import { ATLAS_CREDITS } from './atlas-data.js';
 import { escapeHTML as e } from './view.js';
 
-export const RELEASE = '6.8.0';
+export const RELEASE = '6.9.0';
 const CC_ZERO = ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'];
 const MIT = ['MIT', 'https://opensource.org/license/mit'], BY_SA = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
   OFL = ['SIL OFL 1.1', 'https://openfontlicense.org/'], PUBLIC = ['Public domain', ''], WILDFIRE = 'https://www.wildfiregames.com/', OWN = 'Ager Romanus contributors';
@@ -16,6 +16,7 @@ export const CREDITS = Object.freeze([
     item('Design, rules, program and text; interface icons, 3D models and drawn landscapes', OWN, MIT, '© 2026. Written with AI assistance.'),
   ]],
   ['Illustrations', [
+    item('The Ostia waterfront, limestone, meadow, basalt paving, dressed stone and painted plaster', OWN, MIT, 'Original artwork made with OpenAI image generation.'),
     item('Six street portraits, shop emblems and woven borders', OWN, MIT, 'Original AI-generated artwork made with OpenAI image generation.'),
     item('Ostia at dawn, painted towns, field weather, signal fires, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow', OWN, MIT, 'AI generated for this game, then cut, scaled and encoded for it.'),
     item('The pictures of the feasts and of the news in the streets, Cosa in 197, Equestris, Muranum and twelve scenes of working and civic life', OWN, MIT, 'New illustrations made with OpenAI image generation. The former pictures based on 0 A.D. remain under CC BY-SA 3.0 in earlier releases.'),
@@ -26,6 +27,7 @@ export const CREDITS = Object.freeze([
     item('Cabin, for controls and figures', 'The Cabin Project Authors', OFL, 'Latin subset, unmodified.', 'https://github.com/impallari/Cabin'),
   ]],
   ['Music and sound', [
+    item('Night insects, dawn in the grove, market, quayside, hearth, rain on the roof and sandals on four surfaces', OWN, MIT, 'Original effects made with OpenAI Sound, edited and mixed for the game.'),
     item('Ballots, courtyard, spectators, cheers, racing wheels, hoofbeats, breaking wood, game pieces and shields', OWN, MIT, 'Original effects generated with OpenAI Sound, edited and mixed for the game.'),
     item('Passing cart, courtyard doves and handling pottery', OWN, MIT, 'Original AI-generated sound effects made with OpenAI Sound.'),
     item('“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building', 'Wildfire Games, from 0 A.D.', BY_SA, '© 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate.', WILDFIRE),

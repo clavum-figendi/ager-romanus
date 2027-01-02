@@ -237,7 +237,7 @@ p.more .text-button, .more-body .text-button, .more-body .secondary { color: var
 
 /* ── Chart room (minimap) ────────────────────────────────────────────── */
 .chart-room { position: absolute; left: 12px; bottom: 12px; padding: 8px; display: flex; gap: 6px; align-items: flex-end; }
-#city-minimap { width: 150px; height: 150px; border-radius: 9px; image-rendering: pixelated; box-shadow: inset 0 0 0 1px #000, 0 0 0 1px #c99a4566; cursor: crosshair; display: block; }
+#city-minimap { width: 150px; height: 150px; border-radius: 9px; image-rendering: auto; box-shadow: inset 0 0 0 1px #000, 0 0 0 1px #c99a4566; cursor: crosshair; display: block; }
 .chart-tools { display: grid; gap: 2px; }
 .chart-tools button { width: 44px; height: 44px; }
 .chart-tools svg { width: 22px; height: 22px; }
@@ -2665,7 +2665,12 @@ body:not(.playing) .toasts { z-index: 1200; top: 24px; }
   --landscape:var(--harbour);
   display:block; padding:0; color:var(--ivory); background:#110f0c;
 }
-#welcome.dawn { --landscape:url("assets/plates/ostia-dawn.webp"); }
+:root { --ostia:url("assets/landscape/ostia.webp"); --harbour:var(--ostia); }
+#welcome.dawn { --landscape:var(--ostia); }
+#boot { background:linear-gradient(0deg,#100c09df,#140f0caf 44%,#100c09bb),var(--ostia) center 40% / cover,#1c1712; }
+.boot-inner { text-shadow:0 2px 12px #110b06; }
+.boot-inner .boot-title { color:#fff0cc; letter-spacing:.065em; }
+.boot-inner .boot-line { color:#f8e9c9; opacity:1; }
 #welcome .welcome-inner {
   display:flex; flex-direction:column; justify-content:space-between; position:relative;
   margin:0; width:100%; min-height:100%; padding:0 var(--margin);
