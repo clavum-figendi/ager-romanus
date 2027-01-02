@@ -3,6 +3,15 @@ import { OSTIA } from './seaways.js';
 import { sailingDays } from './sea-lanes.js';
 import { TOWNS } from './towns.js';
 
+// The foundation campaigns open before the later wars, provincial
+// governments and royal trade networks described in the port gazetteer.
+export const earlyPortNotes = Object.freeze({
+  Massalia: 'The Phocaean port lies east of the Rhône mouths. Tin changes hands on the long journey south through Gaul.',
+  Carthage: 'Rome’s treaty allows a Roman to trade in the city itself. Different terms hold along the African coast (Polybius 3.24).',
+  Syracuse: 'Grain comes down from the Sicilian interior to the Great Harbour. Shipwrights need timber and iron.',
+  Tarentum: 'The Greek city of Taras lies between two seas. Dyers along the sheltered shore work with wool and purple shellfish.',
+});
+
 const emporium = (name, at, via, offers, seeks, closed, note) => ({ name, at, via, offers, seeks, closed, note,
   days: Object.freeze({ default: sailingDays(OSTIA, { at, via }), ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.harbour).map(([id, t]) => [id, sailingDays(t.harbour, { at, via })])) }) });
 /**

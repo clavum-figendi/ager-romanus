@@ -23,6 +23,7 @@ const PRAENESTINE = words('Anicius Aptronius Camelius Cordius Dindius Fabricius 
 /** Families known at a town or in its district, and the wider lists its settlers are likely to have come from. */
 const FAMILIES = Object.freeze({
   ostia: [words('Lucilius Cartilius Acilius Egrilius Nasennius Paetinius Cuperius Livius Caesius'), PRAENESTINE], cosa: [words('Sestius Fulvius Titinius Tongilius Tuccius Domitius Lucretius'), PRAENESTINE],
+  tarracina: [[], PRAENESTINE],
   fregellae: [words('Papirius Sextilius Numitorius Coponius'), PRAENESTINE], 'alba-fucens': [words('Staiedius Salviedius Anaiedius Poppaedius Attiedius Cantovius Vettius Herennius Novius'), PRAENESTINE],
   paestum: [words('Digitius Numonius Megonius Egnatius Mineius Cocceius Sextilius Ceppius'), CAMPANIAN], placentia: [words('Tinca Calventius Mommeius Virtius Attielius Betutius Vibullius Coelius'), []],
   brundisium: [words('Pacuvius Rammius Laenius Tuccius Blattius'), CAMPANIAN], aquileia: [words('Barbius Caesernius Aratrius Cantius Dindius Gavillius Lusius Statius Tullius'), PRAENESTINE],
@@ -81,7 +82,7 @@ const PORTS = Object.freeze({
 });
 
 /** Whose names the earlier inhabitants of each place bear. */
-export const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'messapic', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek', luna: 'etruscan', copia: 'greek', turris: 'punic', buthrotum: 'greek', aleria: 'etruscan', equestris: 'gallic', muranum: 'oscan' });
+export const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', tarracina: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'messapic', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek', luna: 'etruscan', copia: 'greek', turris: 'punic', buthrotum: 'greek', aleria: 'etruscan', equestris: 'gallic', muranum: 'oscan' });
 
 /** What is spoken at the towns round about. A place without an entry is Latin or Roman. */
 const SPOKEN = Object.freeze({ greek: ['Massalia', 'Emporiae', 'Velia', 'Neapolis', 'Tarentum', 'Apollonia', 'Sicyon', 'Argos', 'Athens', 'Patrae', 'Amisus', 'Amastris', 'Heraclea Pontica', 'Amaseia', 'Herbita', 'Henna', 'Catina', 'Syracuse', 'Heraclea', 'Phoenice', 'Corcyra', 'Ambracia'], etruscan: ['Rusellae', 'Vulci', 'Graviscae', 'Tarquinii', 'Telamon', 'Populonium', 'Pisae'], oscan: ['Carsioli', 'Cumae', 'Aquinum', 'Fabrateria', 'Fabrateria Vetus', 'Frusino', 'Marruvium', 'Amiternum', 'Volcei', 'Nuceria', 'Capua', 'Consentia', 'Petelia', 'Nerulum', 'Grumentum'], messapic: ['Uria', 'Lupiae'], ligurian: ['Genua'], gallic: ['Clastidium', 'Mutina', 'Tolosa', 'Baeterrae', 'Ruscino', 'Vienna', 'Matisco', 'Genava', 'Bibracte', 'Eburodunum', 'Vesontio', 'Octodurus'], venetic: ['Patavium', 'Opitergium', 'Ateste', 'Tergeste', 'Altinum'], iberian: ['Ilerda', 'Hibera', 'Bocchoris', 'Corduba', 'Tarraco'], punic: ['Gades', 'Malaca', 'Tingis', 'Ebusus', 'Utica', 'Tunes', 'Hippo Diarrhytus', 'Clupea', 'Carales', 'Olbia', 'Bosa'] });

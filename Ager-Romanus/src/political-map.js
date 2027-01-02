@@ -87,7 +87,16 @@ const CAESAR = [roman('Roman Republic', ...PROVINCES, ASIA, GAUL_ALL, CILICIA, C
 
 /** Eras, newest last; an era applies from its `from` year BCE down to the next era's start. */
 export const POLITICAL_ERAS = Object.freeze([
-  { from: Infinity, label: 'The Mediterranean c. 300 BCE', realms: [
+  // Livy 8.14, 8.19–23. A zone of Roman alliances on the coast, with
+  // the disputed valley between it and Samnium left uncoloured. Broad
+  // regional names in the east span Alexander’s death and the Successors.
+  { from: Infinity, label: 'The Mediterranean c. 330 BCE', realms: [
+    P('Rome and its allies', 'rome', [12.78, 41.78], [[11.97, 42.08], [12.45, 42.2], [12.97, 41.97], [13.34, 41.72], [13.36, 41.42], [13.62, 41.36], [14.2, 41.21], [14.38, 41.02], [14.1, 40.92], [13.69, 41.18], [12.94, 41.12], [12.3, 41.57]]),
+    P('Samnites', 'peoples', [14.6, 41.55], SAMNIUM), P('Etruscan cities', 'peoples', [11.3, 43.1], ETRURIA),
+    P('Greek cities & Italic peoples', 'greek', [16.3, 39.6], SOUTH_ITALY), P('Gauls', 'peoples', [10.0, 45.3], CISALPINE), P('Carthage', 'carthage', [9.6, 34.8], AFRICA, SICILY_WEST, SARD_CORS),
+    P('Sicilian cities', 'greek', [14.6, 37.4], SICILY_EAST), P('Macedon', 'macedon', [22.4, 40.9], MACEDON), P('Greek cities', 'greek', [22.2, 37.7], GREECE), P('Epirus', 'greek', [20.4, 39.6], EPIRUS),
+    P('Numidians', 'peoples', [3.0, 34.8], NUMIDIA), P('Moors', 'peoples', [-5.0, 34.3], MAURETANIA)] },
+  { from: 304, label: 'The Mediterranean c. 300 BCE', realms: [
     P('Rome and the Latins', 'rome', [12.9, 41.75], ROME_303), P('Samnites', 'peoples', [14.6, 41.55], SAMNIUM), P('Etruscan cities', 'peoples', [11.3, 43.1], ETRURIA),
     P('Greek cities & Lucanians', 'greek', [16.3, 39.6], SOUTH_ITALY), P('Gauls', 'peoples', [10.0, 45.3], CISALPINE), P('Carthage', 'carthage', [9.6, 34.8], AFRICA, SICILY_WEST, SARD_CORS),
     P('Syracuse', 'greek', [14.6, 37.4], SICILY_EAST), P('Macedon', 'macedon', [22.4, 40.9], MACEDON), P('Greek cities', 'greek', [22.2, 37.7], GREECE), P('Epirus', 'greek', [20.4, 39.6], EPIRUS),

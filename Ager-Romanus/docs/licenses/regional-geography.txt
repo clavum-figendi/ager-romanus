@@ -84,6 +84,10 @@ town, multiplies heights by 1.75 and shifts each sheet by up to nine parcels so
 that its sea lies over the sea of the game's own map. Stored in
 content/geography/landforms.js. Not a map to measure on.
 
+Tarracina uses an additional local and regional pair of Mapzen Terrarium
+windows at the same resolutions and under the same notices. Its landform
+uses the same process as above. See docs/TARRACINA.md for the limitations.
+
 3. Heights between the points of a gazetteer — GeoNames, Creative Commons Attribution 4.0
 
 GeoNames geographical database, https://www.geonames.org/ , dump of 2 October 2014

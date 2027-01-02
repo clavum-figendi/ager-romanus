@@ -35,9 +35,9 @@ const settle0 = () => new Promise(resolve => setImmediate(resolve));
 const running = { paused: false, weather: 'fair', inTown: true, hour: null };
 
 // ── The recordings and the ways to them ──
-test('66 recordings are embedded byte for byte, in one format, and none joins the regional music', () => {
+test('67 recordings are embedded byte for byte, in one format, and none joins the regional music', () => {
   const { clips } = JSON.parse(readFileSync(new URL('../assets/situations/intake.json', import.meta.url), 'utf8'));
-  assert.equal(Object.keys(clips).length, 66); assert.deepEqual(Object.keys(SITUATION_RECORDINGS).sort(), Object.keys(clips).sort());
+  assert.equal(Object.keys(clips).length, 67); assert.deepEqual(Object.keys(SITUATION_RECORDINGS).sort(), Object.keys(clips).sort());
   for (const [key, { file, sha256 }] of Object.entries(clips)) {
     const data = CLIPS[key](); assert.ok(data.startsWith('data:audio/ogg;base64,T2dnUw'), key);
     const bytes = Buffer.from(data.slice(22), 'base64'); assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, key); assert.ok(file.endsWith('.ogg'));
@@ -45,10 +45,10 @@ test('66 recordings are embedded byte for byte, in one format, and none joins th
   }
 });
 
-test('every one of the 66 is reached by a town, a situation, a building near by or a building chosen', () => {
+test('every one of the 67 is reached by a town, a situation, a building near by or a building chosen', () => {
   const reached = new Set();
   const places = new Set(ATLAS_IDS.map(placeOfAtlas).filter(Boolean));
-  assert.equal(places.size, 25); for (const place of places) { assert.equal(townKey(place), 'ar-town-' + place); reached.add(townKey(place)); }
+  assert.equal(places.size, 26); for (const place of places) { assert.equal(townKey(place), 'ar-town-' + place); reached.add(townKey(place)); }
   reached.add(townKey('a colony of no recorded name'));
   for (const name of SCORE.order) { const { sound } = stage(); const leave = sound.enterScene(name); assert.equal(sound.situations.active(name).waits, false); leave(); assert.equal(sound.situations.active(name), null); reached.add('ar-score-' + name); }
   const buildings = getBuildings(startCampaign('colony'));

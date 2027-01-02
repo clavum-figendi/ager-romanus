@@ -77,8 +77,10 @@ export function romanDay(c, short = false, oldNames = false) {
 /** Any date that romanDay writes, as the source of a regular expression. */
 export const ROMAN_DAY = '(?:(?:(?:a\\.d\\.\\s[IVX]+|pridie)\\s)?(?:Kal|Non|Id)\\.|Kalendae|Nonae|Idus)\\s[A-Z][a-z]+\\.?(?:\\s(?:pr\\.|post\\.|priores|posteriores))?';
 
-/** The year BCE whose consuls are in office on a civil date. They entered on 1 May, probably, down to 223, on the Ides of March from 222 to 154, and on 1 January from 153 (see consularEntry in republican-governance.js for the sources). */
+/** The year BCE whose consuls are in office on a civil date. The game uses 1 May as an approximation down to 223, on the Ides of March from 222 to 154, and on 1 January from 153 (see consularEntry in republican-governance.js for the sources). */
 export function consularYear(c) {
+  // Livy 8.20 explicitly gives the Kalends of Quinctilis for the pair of 329.
+  if (c.yearBCE === 329) return c.month >= 4 ? 329 : 330;
   if (civilYear(c) <= 153) return civilYear(c);
   return (c.yearBCE > 222 ? c.month >= 2 : c.month > 0 || c.day >= 15) ? c.yearBCE : c.yearBCE + 1;
 }

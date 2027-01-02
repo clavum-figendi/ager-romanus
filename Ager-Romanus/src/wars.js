@@ -5,7 +5,10 @@ const at = (label, kind, places) => Object.freeze({ label, kind, track: Object.f
 /** The day on which it was beaten, disbanded or shipped away. */
 const gone = (year, day) => [year, year, null, null, day];
 export const ARMIES = Object.freeze([
-  at('Samnite army', 'army', [[298, 297, 14.5, 41.6, 60], [296, 296, 11.9, 42.9], [295, 295, 12.9, 43.4], [294, 294, 15.33, 41.5], [293, 293, 14.3, 41.75], [292, 290, 14.5, 41.6]]),
+  // A few dated reports, with blank years between them. Palaepolis,
+  // Caudium, Fregellae and Lautulae are approximate locations (Livy
+  // 8.22–26, 9.2–6, 9.12, 9.23–25, 9.28). No itinerary is inferred.
+  at('Samnite army', 'army', [[326, 326, 14.24, 40.84, 74], [321, 321, 14.56, 41.04, 104], [320, 320, 13.53, 41.55, 86], [315, 315, 13.29, 41.34, 113], [313, 313, 13.53, 41.55], gone(313, 127), [298, 297, 14.5, 41.6, 60], [296, 296, 11.9, 42.9], [295, 295, 12.9, 43.4], [294, 294, 15.33, 41.5], [293, 293, 14.3, 41.75], [292, 290, 14.5, 41.6]]),
   at('Senones and Boii', 'army', [[284, 284, 11.88, 43.46], [283, 283, 12.3, 42.5]]),
   at('King Pyrrhus', 'army', [[280, 280, 16.7, 40.2, 90], [279, 279, 15.55, 41.2], [278, 278, 15.28, 37.08], [277, 277, 12.45, 37.8], [276, 276, 15.65, 38.1], [275, 275, 14.78, 41.13], gone(275, 180)]),
   at('Carthaginian army', 'army', [[264, 264, 15.55, 38.19], [263, 261, 13.58, 37.3], [260, 256, 13.6, 37.9], [255, 255, 10.17, 36.8], [254, 251, 13.36, 38.1], [250, 248, 12.45, 37.8], [247, 245, 13.3, 38.17], [244, 241, 12.59, 38.03], gone(241, 60)]),

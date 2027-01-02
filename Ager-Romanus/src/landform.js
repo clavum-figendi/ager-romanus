@@ -60,7 +60,7 @@ const TURNS = [[1, 0, 0, 1], [0, -1, 1, 0], [-1, 0, 0, -1], [0, 1, -1, 0], [-1, 
 /** How steep the ground may be, in parcels of height to a parcel: on the forum, in and about the town, on worked land, elsewhere. */
 const STEEP = { forum: .012, built: .12, field: .26, wild: .45 };
 /** Between which distances from its forum the ground of a town passes into open country, in parcels. A village on a rock is soon at the edge. */
-const BROW = [15, 25], BROWS = { muranum: [6, 8] };
+const BROW = [15, 25], BROWS = { muranum: [6, 8], tarracina: [8, 15] };
 /** Parcels beyond the edge of the map over which its land passes into the measured country. */
 const SEAM = 34;
 

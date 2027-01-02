@@ -32,6 +32,9 @@ const WARES = Object.freeze({
   moorish: [['cloth', 'wine', 'tools'], ['timber', 'leather'], 'Table tops cut from a single trunk came from their mountains (Strabo 17.3.4).'],
   sardinian: [['salt', 'tools', 'wine'], ['wool', 'leather'], 'The Sardinians dressed in sheepskins, and the Romans laughed at them for it (Cicero, For Scaurus 45).'],
   corsican: [['salt', 'tools', 'wine'], ['timber', 'leather'], 'The island had paid its tribute to the Etruscans in resin, wax and honey (Diodorus 5.13).'],
+  privernate: [['salt', 'fish', 'tools'], ['wool', 'wine'], 'Later accounts mention the wine of Privernum and pasture on the hills of Latium (Pliny, Natural History 14.65, Strabo 5.3.5).'],
+  fundan: [['tools', 'cloth', 'tiles'], ['wine', 'fish'], 'Fundi has a lake beside the plain. Later writers praise the local vines (Pliny, Natural History 3.59, 14.65, Strabo 5.3.6).'],
+  antiate: [['wine', 'oil', 'tools'], ['timber', 'leather'], 'Antium lost its fleet. The roads inland lead to woods and pasture (Livy 8.14, Strabo 5.3.5).'],
   apennine: [['salt', 'oil', 'tools'], ['wool', 'meat'], 'Salt went up into the mountains, and cheese came down. That of the Vestini had a name (Pliny, Natural History 11.241).'],
   lucanian: [['salt', 'tools', 'oil'], ['meat', 'wool'], 'Soldiers had learned from them to make the sausage that was called Lucanian (Varro, On the Latin Language 5.111).'],
   bruttian: [['salt', 'oil', 'tools'], ['timber', 'leather'], 'The forest of the Sila, well wooded and well watered, gave the best pitch (Strabo 6.1.9).'],
@@ -49,6 +52,7 @@ const KIND = Object.freeze(Object.fromEntries(Object.entries({
   gallic: 'Aedui|Allobroges|Atacini|Helvetii|Ruteni|Segusiavi|Sequani|Volcae Arecomici|Volcae Tectosages', padane: 'Anares|Boii|Cenomani|Insubres', ligurian: 'Apuan Ligurians|Friniate Ligurians|Ligurians', alpine: 'Carni|Raeti|Veragri',
   illyrian: 'Iapydes|Illyrians|Istri', lagoon: 'Veneti of the lagoons', balearic: 'Baliares|Baliares of the hills', ebusitan: 'Ebusitani', iberian: 'Bergistani|Cessetani|Ilergetes|Lacetani|Lusitani', baetic: 'Turdetani', strait: 'Bastuli',
   punic: 'Carthaginians|Libyphoenices', numidian: 'Gaetuli|Numidae|Numidians', moorish: 'Mauri', sardinian: 'Balari|Corsi', corsican: 'Macrini|Old Alerians|Syrbi', apennine: 'Aequi|Hernici|Marsi|Paeligni|Picentini|Samnites|Vestini|Volsci',
+  privernate: 'Privernates', fundan: 'men of Fundi', antiate: 'Antiates',
   lucanian: 'Lucanians', bruttian: 'Bruttians', apulian: 'Messapians|Sallentini', campanian: 'Campanians', etruscan: 'Etruscans of the Albegna|Pisans',
   greek: 'Corcyraeans|Greeks of Emporion|Greeks of Neapolis|Greeks of Poseidonia|Greeks of Thurii|Greeks of the Corinthia|Sicyonians', epirote: 'Chaonians|Greeks of Buthrotum|Thesprotians', pontic: 'Bosporans|Sinopeis', paphlagonian: 'Paphlagones', galatian: 'Galatae'
 }).flatMap(([kind, names]) => names.split('|').map(name => [name, kind]))));

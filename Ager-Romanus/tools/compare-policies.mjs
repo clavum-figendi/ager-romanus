@@ -13,6 +13,7 @@ import { left, openDecrees } from '../src/polity/decrees.js';
 import { waitsForYou } from '../src/polity/government.js';
 import { placesToGo } from '../src/visit.js';
 import { talk } from '../src/polity/regard.js';
+import { watchProvision } from '../src/polity/position.js';
 import { breadAnswers } from '../src/polity/bread.js';
 import { PURPOSES, poorFood } from '../src/polity/purposes.js';
 import { TOWNS } from '../src/towns.js';
@@ -27,6 +28,11 @@ const WORKS = Object.freeze({ water: ['well', 'cistern'], trade: ['granary', 'ma
 /** Does what the steward names, as far as the town lets him: each remedy once it is open, and the store when the poor are short. */
 const heed = w => {
   decide(w, fair); if (w.constitution.gap) for (const a of breadAnswers(w)) if (a.way.self) attempt(w, { type: 'polity.propose', purpose: a.purpose, budget: a.terms.budget, limit: a.terms.limit, fund: 'public' }); else if (a.way.through) attempt(w, { type: 'polity.ask', purpose: a.purpose, budget: a.terms.budget, limit: a.terms.limit, fund: 'public', person: a.way.through.id });
+  // Check the watch's ration at the monthly reckoning. Use the same offer and budget as the player.
+  if (w.day % 30 === 0) {
+    const reserve = watchProvision(w);
+    if (reserve?.command) attempt(w, reserve.command);
+  }
   if (poorFood(w) < 90) propose(w, ['store', 'purchase']); else if (w.treasury < 400) propose(w, ['levy']);
   for (const d of w.constitution.decrees.filter(d => waitsForYou(w, d))) attempt(w, { type: 'polity.carry', decree: d.id, quantity: d.terms.purpose === 'store' ? Math.min(w.grain, left(d).grain, Math.ceil(d.terms.limit / 3)) : 0 });
 };

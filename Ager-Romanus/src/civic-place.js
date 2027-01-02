@@ -4,6 +4,7 @@
 // sanctuary respectively. A named site always takes precedence over a side.
 const EDGES = {
   colony: 'neww', harbor: 'neww', 'wartime-218': 'neww', // Tiber, road to Rome
+  'tarracina-329': 'swen', 'fregellae-328': 'eswn',
   'cosa-218': 'sese', 'fregellae-209': 'nwws', 'alba-fucens-303': 'wees',
   'paestum-273': 'swne', 'sicily-agyrium': 'wsen', 'copia-193': 'nees',
   'placentia-218': 'nene', 'aquileia-181': 'eese', 'brundisium-244': 'eenn',
@@ -48,7 +49,10 @@ export function forumPlan(place, {camp = false, years = 0, phase, startYearBCE, 
     case 'paestum': return year > 260 ? 'agora' : 'comitium';
     case 'cosa': return 'comitium';
     case 'alba-fucens': return year > 250 ? 'benches' : 'comitium';
-    case 'fregellae': return 'comitium';
+    // Practical shelters on the fourth-century lots. The excavated assembly
+    // complex at Fregellae belongs to the reconstruction of the later town.
+    case 'tarracina': return 'balance';
+    case 'fregellae': return startYearBCE === 328 ? 'timber' : 'comitium';
     case 'muranum': return 'roadside';
     case 'carthage': return camp ? 'survey' : 'port';
     case 'carteia': return 'port';

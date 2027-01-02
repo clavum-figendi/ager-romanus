@@ -95,8 +95,8 @@
       "licenseFile": "LICENSE",
       "acquisitionDate": "2026-12-26",
       "originalLocation": "assets/situations; per-file titles and SHA-256 in assets/situations/intake.json",
-      "generator": "tools/build-situation-sounds.mjs and OpenAI Sound (five new town beds, 2026-12-28)",
-      "modifications": "66 Ogg Vorbis recordings, embedded byte for byte: 26 town beds with a baked-in three-second loop overlap, 12 situation cues, 16 close-ups of work, 12 tactile selections. Edited, filtered and levelled before delivery. The town bed of Corinth is a mix of other recordings of the same pack; those of Equestris and Muranum are mixes of the beds of Buthrotum and Aleria with the hoof and the wheels of audio.scene-effects. The lean build re-encodes them as Ogg Vorbis q1. GitHub Pages also serves the 66 matching MP3 encodes on demand. Levels, times and triggers: src/sound-routing.js.",
+      "generator": "tools/build-situation-sounds.mjs and OpenAI Sound (five new town beds, 2026-12-28, and a new Tarracina shoreline, 2027-01-01)",
+      "modifications": "67 Ogg Vorbis recordings, embedded byte for byte: 27 town beds with a baked-in three-second loop overlap, 12 situation cues, 16 close-ups of work, 12 tactile selections. Edited, filtered and levelled before delivery. The town bed of Corinth is a mix of other recordings of the same pack; those of Equestris and Muranum are mixes of the beds of Buthrotum and Aleria with the hoof and the wheels of audio.scene-effects. The lean build re-encodes them as Ogg Vorbis q1. GitHub Pages also serves the 67 matching MP3 encodes on demand. Levels, times and triggers: src/sound-routing.js.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "aiMetadata": {
@@ -750,6 +750,20 @@
       "acquisitionDate": "2026-12-31",
       "originalLocation": "assets/city/art/scene-{cosa-197,equestris-45,muranum-132,aqueduct,bakery,capitolium,cistern,emporium,harbor,macellum,mill,oilpress,temple,theatre,winepress}.webp",
       "modifications": "Independent paintings, individual panels encoded as WebP. Interpretations documented in docs/MEDIA-REVIEW.md.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
+      "id": "art.fourth-century-colonies",
+      "source": "Tarracina above the shore and the survey at Fregellae",
+      "author": "Ager Romanus contributors; AI generated",
+      "generator": "OpenAI image generation",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "acquisitionDate": "2027-01-01",
+      "originalLocation": "assets/city/art/scene-{tarracina-329,fregellae-328}.webp",
+      "modifications": "Two original visual interpretations encoded as WebP. See docs/FOURTH-CENTURY.md.",
       "redistributionPermission": true,
       "attributionRequired": false
     },

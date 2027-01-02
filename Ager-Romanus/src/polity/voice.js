@@ -4,7 +4,7 @@
 import { tally } from '../number-words.js';
 import { sicilian as greek } from '../founding.js';
 import { getBuildings } from '../content.js';
-import { contingent, mannerOf } from '../settlement-world.js';
+import { contingent, lirisMuster, mannerOf } from '../settlement-world.js';
 import { roll, upper } from '../kernel.js';
 import { HOUSE, recordOf, yearNow } from './state.js';
 import { FRESH, note, turn } from './tales.js';
@@ -222,6 +222,11 @@ const CITED = new RegExp(`\\s*\\(((?:[^()]*\\b(?:${AUTHORS})\\b)[^()]*)\\)`, 'g'
 export function sources(text) { const found = [], said = text.replace(CITED, (_, x) => { found.push(x); return ''; }); return [said, upper(found.join('; '))]; }
 /** The petition as a governed town puts it. */
 export function asked(w, kind, title, text, choices) {
+  // The foundation already has its own changing accounts of the call. Keep them on every visit.
+  if (lirisMuster(w, kind)) {
+    note(w, 'asked-contingent');
+    return [title, text, choices];
+  }
   const p = PETITIONS[kind]?.(w, { title, text }), table = kind === 'threat' ? THREAT : p?.[2] ?? {};
   const key = kind === 'threat' ? mannerOf(w, w.settlement.world.threats[0]) : kind, openings = [p?.[1] ?? plain(text), ...OTHERWISE[key] ?? []], k = roll(w, 'first-words-' + key, 0, openings.length); note(w, `asked-${key}`);
   const said = turn(w, `asked-${key}`, [openings[k], ...AGAIN[key] ?? [], ...openings.toSpliced(k, 1)]);

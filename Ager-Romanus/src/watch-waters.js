@@ -6,6 +6,10 @@ const waters={
  ostia:[['Tiberis',69,14,-.38],['Stagnum Ostiense',80,53,0],['Mare Tyrrhenum',7,57,-1.57]],
  agyrium:[['Chrysas',46,79,-.16],['Cyamosorus',78,18,.64]],
  cosa:[['Mare Tyrrhenum',48,80,0],['Coastal lagoon',72,56,0]],
+ tarracina:[['Mare Tyrrhenum',48,78,0],['Pontine marshes',11,28,-.3]],
+ // The older saved sheet has its tributary above the town. The new
+ // foundation survey draws the junction downstream of the plateau.
+ 'fregellae-328':[['Liris',55,75,.68],['Trerus',12,56,.28]],
  fregellae:[['Liris',55,76,.69],['Trerus',14,24,.13]],
  'alba-fucens':[['Lacus Fucinus',81,85,-.37]],
  paestum:[['Silarus',55,9,0],['Salso',42,59,-.13],['Mare Tyrrhenum',6,52,-1.57]],
@@ -36,7 +40,7 @@ export function waterNames(w){
  if(cache.has(map))return cache.get(map);
  const reference=surveyOf(scenario,{}).parcels;
  const matches=map.tiles.every(t=>(t.terrain==='water')===(reference[t.id].terrain==='water'));
- const names=matches?waters[w.geography?.placeId]??[]:[];
+ const names=matches?waters[scenario]??waters[w.geography?.placeId]??[]:[];
  cache.set(map,names);
  return names;
 }

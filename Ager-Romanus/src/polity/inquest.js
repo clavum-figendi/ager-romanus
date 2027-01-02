@@ -45,6 +45,8 @@ function consignment(w, round) {
 function context(w, round) {
   const id = w.constitution.id;
   const consignment = /^(agyrium|generated-greek)/.test(id) ? 'A grower has set aside the Sicilian tithe. Your house bought the rest.'
+    : id === 'fregellae-328' ? 'Two carriers from the Liris crossing have brought a farmer’s grain up to the terrace. He asks you to check the weight.'
+    : id === 'tarracina-329' ? 'The watch above the bay has sent back a short measure. Your people carried the sacks up from the beach.'
     : /^(tarraco|generated-post)/.test(id) ? 'A merchant supplying the Roman camp has asked your household to check a purchase.'
     : /^(ostia|brundisium|aquileia|carteia|puteoli|narbo|carthage|corinth|sinope|palma|generated-guard)/.test(id) ? 'A shipper wants the grain counted before it goes aboard. Your household stands surety.'
     : w.startYearBCE < 60 ? 'A veteran has asked you to check the grain he bought on credit.'

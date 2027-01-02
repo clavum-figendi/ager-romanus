@@ -54,12 +54,12 @@ const CITIES = [['Massilia', 5.37, 43.3, 'above'], ['Gades', -6.29, 36.53, 'left
 export const PLACES = [
   { id: 'cosa', name: 'Cosa', region: 'Etruria · Tyrrhenian coast', at: [11.29, 42.41], icon: 'fish', scenarios: ['cosa-218'], tags: [['shield', 'Walled hilltop'], ['fish', 'Fishing & salt'], ['landing', 'Coastal trade']] },
   { id: 'ostia', name: 'Ostia', region: 'Latium · mouth of the Tiber', at: [12.29, 41.75], icon: 'forum', scenarios: ['colony', 'harbor', 'wartime-218'], tags: [['landing', 'River harbour'], ['grain', 'Grain for Rome'], ['amphora', 'Salt & trade']] },
-  { id: 'fregellae', name: 'Fregellae', region: 'Latium · the Liris crossing', at: [13.53, 41.55], icon: 'road', scenarios: ['fregellae-209'], tags: [['road', 'Inland roads'], ['military', 'Allied levies'], ['farm', 'Grain & beans']], label: 'right' },
+  { id: 'fregellae', name: 'Fregellae', region: 'Latium · the Liris crossing', at: [13.538889, 41.536667], icon: 'road', scenarios: ['fregellae-209', 'fregellae-328'], tags: [['road', 'Inland roads'], ['military', 'Allied levies'], ['farm', 'Grain & beans']], label: 'right' },
   { id: 'agyrium', name: 'Agyrium', region: 'Sicily · the grain interior', at: [14.52, 37.65], icon: 'grain', scenarios: ['sicily-agyrium'], tags: [['grain', 'Grain tithe'], ['council', 'Greek civic life'], ['petition', 'Roman governors']], label: 'right' },
   ...Object.entries(TOWNS).filter(([, t]) => t.title).map(([id, t]) => ({ id: t.place, name: t.town, scenarios: [id], ...t.title })),
 ];
 // Where each town's name stands beside its pin on this map, and a small shift (in drawing units) where two pins would touch.
-const SETTING = { cosa: ['above', [-1, -1]], ostia: ['left', [-1, 2]], fregellae: ['right', [3, 1]], 'alba-fucens': ['right', [2, -4]], agyrium: ['right'], paestum: ['left', [1, 2.2]], puteoli: ['left', [-2, .2]], placentia: ['right', [3.5, 1]], brundisium: ['right'], aquileia: ['right'], tarraco: ['left'], carteia: ['below'], narbo: ['left'], corinth: ['below'], carthage: ['above'], palma: ['below'], sinope: ['above'], lugdunum: ['left'], luna: ['right', [0, -3]], copia: ['below right', [4, -.5]], turris: ['below', [0, 2]], buthrotum: ['right'], aleria: ['left', [-1, -4]], equestris: ['below right', [-4, 2]], muranum: ['left', [-2.6, 3.6]] };
+const SETTING = { tarracina: ['left', [-1.6, 3.9]], cosa: ['above', [-1, -1]], ostia: ['left', [-1, 2]], fregellae: ['right', [3.5, -.5]], 'alba-fucens': ['right', [2, -4]], agyrium: ['right'], paestum: ['left', [1, 3.5]], puteoli: ['right', [0, -1.1]], placentia: ['right', [3.5, 1]], brundisium: ['right'], aquileia: ['right'], tarraco: ['left'], carteia: ['below'], narbo: ['left'], corinth: ['below'], carthage: ['above'], palma: ['below'], sinope: ['above'], lugdunum: ['left'], luna: ['right', [0, -3]], copia: ['below right', [4, -.5]], turris: ['below', [0, 2]], buthrotum: ['right'], aleria: ['left', [-1, -4]], equestris: ['below right', [-4, 2]], muranum: ['left', [-2.6, 3.6]] };
 
 export const PITCH = {
   colony: 'Govern the mouth of the Tiber. Feed the colony, build its streets and win another year in office.',
@@ -67,6 +67,7 @@ export const PITCH = {
   'wartime-218': 'Hannibal crosses the Alps. Keep Ostia fed and loyal through the storm.',
   'sicily-agyrium': 'A Sicilian grain town under a greedy governor. Pay the tithe, protect your farmers.',
   'cosa-218': 'A walled hilltop colony above the Tyrrhenian sea. Fish, salt and coastal trade.',
+  'fregellae-328': 'A Latin colony planted on disputed land. Lay out a town and defend the crossing before war reaches the Liris.',
   'fregellae-209': 'The Liris crossing, loyal while twelve colonies refuse Rome. Roads, levies and harvests.',
   ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.title).map(([id, t]) => [id, t.title.blurb])),
   'generated-colony': 'A town that never was: a new colony or an old one, a post in Spain, a Greek city of Sicily. You choose the kind and the year. The land is drawn from the world seed.',

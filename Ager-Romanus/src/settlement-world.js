@@ -7,6 +7,7 @@ import {encounterFrame,watchStrength,watchResult} from './encounter.js';
 // difficulty and strict information. Everything changes through the monthly step, journaled
 // petitions or settlement commands.
 import { clamp, roll } from './kernel.js';
+import { tally } from './number-words.js';
 import { bump, working } from './settlement-story.js';
 import { resolveLivingDecision, livingDecisionIssue } from './living.js';
 import { publishHealth } from './settlement.js';
@@ -65,6 +66,23 @@ export const mannerOf = (w, t) => t.from === 'sea' ? 'pirates' : raiderOf(w, t)?
 export const sightingOf = (w, t) => t.kind === 'raiders' ? `${{ pirates: 'ships', soldiers: 'a company', raiders: 'a war band' }[mannerOf(w, t)]} of the ${foeOf(w, t)}` : { pirates: 'pirate ships', brigands: 'an armed band', foragers: 'enemy foragers' }[t.kind];
 const tributeOf = t => 100 + t.strength * 3;
 const threat = w => w.settlement.world.threats[0];
+// The later levy and supply arrangements are analogies only for the foundation on the Liris.
+export const lirisMuster = (w, kind) => kind === 'contingent' && w.options.scenario === 'fregellae-328';
+const LIRIS_CALLS = [
+  'Rome asks for men. A settler has left his plough in the furrow and come to ask who will finish his strip.',
+  'The call has come from Rome. At the crossing two brothers are arguing over which of them should stay with the flock.',
+  'Rome wants men. The potter sets down a row of cups for the men who will walk out together.',
+  'A messenger from Rome asks for men. By the gate a father is showing his son how to bind a split spear shaft.',
+];
+const lirisCost = ({ grain, coins }) => (grain ? tally(grain, 'measures of grain') + ' and ' : '') + tally(coins, 'coins');
+function lirisCall(w) {
+  const opening = LIRIS_CALLS[Math.floor(w.day / YEAR) % LIRIS_CALLS.length];
+  return `${opening} The town’s share comes to ${lirisCost(contingent(w))}${w.settlement.world.arrears ? ', twice the usual amount because we fell behind' : ''}.`;
+}
+const LIRIS_ANSWERS = {
+  supply: 'The town meets the cost of sending its men.',
+  defer: 'The next call will cost twice the usual amount.',
+};
 export const WORLD_PETITIONS = Object.freeze({
   threat: { title: w => threatName(threat(w)), text: w => { const t = threat(w); return `Scouts report ${sightingOf(w, t)} ${t.from === 'sea' ? 'at sea' : `near ${w.neighbors[t.from].name}`}, perhaps ${t.strength} strong, making for ${targetOf(w, t)}. They may strike within ${t.arrives - w.day} days.`; }, choices: [
     c('muster', 'Muster the militia · 60 grain', 'Citizens stand guard where the band strikes; at the town towers and barracks stand with them.', { cost: { grain: 60, ledger: 'rations' }, effect: w => { threat(w).prepared = 'muster'; } }),
@@ -82,16 +100,22 @@ export const WORLD_PETITIONS = Object.freeze({
   murrain: { title: () => 'Murrain among the herds', text: () => 'A disease is killing cattle and sheep (Cato, On Agriculture 5, 73, on caring for sick oxen). Herdsmen ask for help to keep the sick apart.', choices: [
     c('isolate', 'Pay herdsmen to isolate the sick · 60 coins', 'The outbreak stops here.', { cost: { coins: 60 } }),
     c('wait', 'Let it run its course', 'More animals will die next month.', { effect: w => { w.settlement.world.murrain = true; } })] },
-  contingent: { title: () => 'Rome calls for the colony’s contingent', text: w => `As a Latin colony we must raise, pay and feed our own soldiers each year under the formula (Livy 27.10). Rome asks for ${contingent(w).grain} grain and ${contingent(w).coins} coins for this year’s men${w.settlement.world.arrears ? ', doubled for the year we fell behind' : ''}.`, choices: [
+  contingent: { title: () => 'Rome calls for the colony’s contingent', text: w => lirisMuster(w, 'contingent') ? lirisCall(w) : `As a Latin colony we must raise, pay and feed our own soldiers each year under the formula (Livy 27.10). Rome asks for ${contingent(w).grain} grain and ${contingent(w).coins} coins for this year’s men${w.settlement.world.arrears ? ', doubled for the year we fell behind' : ''}.`, choices: [
     c('supply', 'Supply the contingent', 'Grain and pay go with our men. Rome is satisfied.', { contingent: true, effect: (w, ctx) => {
       const q = contingent(w); w.grain -= q.grain; w.stats.grainLedger.aid += q.grain; w.stats.grainExported += q.grain; w.treasury -= q.coins; w.settlement.world.arrears = 0;
       if (w.settlement.story) { w.settlement.story.people[0].favour = clamp(w.settlement.story.people[0].favour + 5, 0, 100); w.settlement.story.career.points++; }
-      bump(w, [-1, 2, 0]); ctx.report?.('politics', 'The contingent marches', w.constitution ? `The paymaster has ${q.coins} coins in his box and signs for them.` : `${q.grain} grain and ${q.coins} coins leave with the colony’s soldiers.`, 'info');
+      bump(w, [-1, 2, 0]);
+      const report = lirisMuster(w, 'contingent') ? `The town has spent ${lirisCost(q)} to send its men.` : w.constitution ? `The paymaster has ${q.coins} coins in his box and signs for them.` : `${q.grain} grain and ${q.coins} coins leave with the colony’s soldiers.`;
+      ctx.report?.('politics', 'The contingent marches', report, 'info');
     } }),
     c('defer', 'Plead hardship', 'In 209 BCE twelve colonies refused and were made to pay double in 204 (Livy 27.9; 29.15).', { effect: (w, ctx) => {
       const s = w.settlement.world; s.arrears = Math.min(3, s.arrears + 1);
       if (w.settlement.story) w.settlement.story.people[0].favour = clamp(w.settlement.story.people[0].favour - 8, 0, 100);
-      if (s.arrears >= 2) { bump(w, [0, -4, 0]); ctx.report?.('politics', 'Rome threatens the colony', 'The senate lists the colony among the defaulters. The landed council fears punishment.', 'significant'); }
+      if (s.arrears >= 2) {
+        bump(w, [0, -4, 0]);
+        if (lirisMuster(w, 'contingent')) ctx.report?.('politics', 'Another call goes unanswered', 'The landowners fear what Rome will ask of them next.', 'significant');
+        else ctx.report?.('politics', 'Rome threatens the colony', 'The senate lists the colony among the defaulters. The landed council fears punishment.', 'significant');
+      }
     } })] },
   veterans: { title: () => 'Veterans come home', text: () => 'The war is over and the colony’s soldiers return. They want land, or at least a reward.', choices: [
     c('allot', 'Settle them on the land · 200 coins', 'Forty veterans and their families settle as tenants, if there is housing.', { cost: { coins: 200 }, support: [3, -2, 0], issue: w => livingDecisionIssue(w, { kind: 'colonists' }, 'welcome'), effect: (w, ctx) => resolveLivingDecision(w, { kind: 'colonists' }, 'welcome', ctx) }),
@@ -101,7 +125,7 @@ export const WORLD_PETITIONS = Object.freeze({
     c('discourage', 'Discourage the trade', 'The landowners are annoyed; labourers are relieved.', { support: [2, -3, 0] })] },
 });
 export const WORLD_PETITION_CHOICES = Object.freeze(Object.fromEntries(Object.entries(WORLD_PETITIONS).map(([k, p]) => [k, p.choices.map(x => x.id)])));
-/** What Rome asks of a Latin colony this year, by the lists of the new year and not by who has come since. Under a constitution the town pays its men and Rome feeds them (Polybius 6.21, 6.39). */
+/** What Rome asks of a Latin colony this year, by the lists of the new year and not by who has come since. The constitutional mode models only a cash cost by analogy with Polybius 6.21 and 6.39. */
 export const contingent = w => { const k = w.settlement.world.arrears ? 2 : 1, heads = w.living?.tally.startPopulation ?? w.population; return { grain: w.constitution ? 0 : Math.ceil(heads / 4) * k, coins: Math.ceil(heads / 3) * k }; };
 
 /** Validation of a world petition choice; null when allowed. */
@@ -121,8 +145,8 @@ export function resolveWorldDecision(w, d, choice, ctx) {
   x.effect?.(w, ctx);
 }
 function addPetition(w, kind, ctx) {
-  const p = WORLD_PETITIONS[kind];
-  ctx.addDecision(kind, p.title(w), p.text(w), p.choices.map(({ id, label, description }) => ({ id, label, description })), 30);
+  const p = WORLD_PETITIONS[kind], answers = lirisMuster(w, kind) ? LIRIS_ANSWERS : null;
+  ctx.addDecision(kind, p.title(w), p.text(w), p.choices.map(({ id, label, description }) => ({ id, label, description: answers?.[id] ?? description })), 30);
   return w.decisions.some(d => d.kind === kind);
 }
 

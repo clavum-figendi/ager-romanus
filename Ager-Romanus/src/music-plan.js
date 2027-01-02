@@ -6,6 +6,7 @@ const ITALIC = 'italic', GREEK = 'greek', GALLIC = 'gallic', WEST = 'west';
 const TOWNS = Object.freeze({
   cosa: [ITALIC, 'etruscan-hills', 'salt-road', 'mediterranean', 'juno'],
   ostia: [ITALIC, 'alba-longa', 'lamps-on-the-tiber', 'governor', 'mediterranean'],
+  tarracina: [ITALIC, 'waters-edge', 'salt-road', 'alba-longa', 'mediterranean'],
   fregellae: [ITALIC, 'mountain-idyll', 'ingenuity', 'elysian', 'governor'],
   'alba-fucens': [ITALIC, 'mountain-idyll', 'honor', 'juno', 'elysian'],
   muranum: [ITALIC, 'salt-road', 'mountain-idyll', 'harvest', 'ingenuity'],

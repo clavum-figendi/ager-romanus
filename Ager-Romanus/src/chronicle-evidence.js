@@ -29,6 +29,18 @@ export const CHRONICLE_SOURCES = freeze({
 // editorial research leads, not quotations or a claim that every passage was
 // independently collated against its manuscript tradition.
 const anchors = {
+  'anxur-lots': ['livy', '8.21', 'Anxur on the Pontine coast', 'Livy reports 300 settlers and two iugera each. No plot map or list of names survives.'],
+  'liris-lines': ['livy', '8.22', 'Fregellae and the Liris valley', 'Signian and Volscian tenure belong to the annalistic account. The site of an earlier settlement remains uncertain.'],
+  'liris-protest': ['livy', '8.23', 'Samnium and the Liris', 'The speech reports a contested claim through a Roman historian writing centuries later.'],
+  'war-for-campania': ['livy', '8.22–26', 'Palaepolis and the Liris', 'The conventional opening year follows the annalistic sequence. Neither the causes nor the war aims on either side are certain.'],
+  'poetelian-law': ['livy', '8.28.8–9, compare Varro, Latin Language 7.105', 'Roman debt law', 'Livy gives 326. Varro’s dictatorship points to 313. The precise scope of nexum and the effects beyond Rome are disputed. No automatic local emancipation is assumed.'],
+  'caudine-pass': ['livy', '9.2–6', 'Caudine Forks, Samnium', 'The defeat is better secured than the details of the surrender or the speeches in Livy.'],
+  'anxur-fregellae': ['livy', '9.12', 'Fregellae', 'The capture is placed in 320 by convention. The role of Satricum is a narrative detail. In a played Fregellae the outcome is open.'],
+  'lautulae-pass': ['livy', '9.23, 9.25', 'The pass at Lautulae near Tarracina', 'Livy transmits conflicting reports of the result. The precise battlefield and the day a traveller brought news are uncertain.'],
+  'anxur-return': ['livy', '9.28', 'Fregellae', 'Livy has Rome recover the town and post a garrison. The intervening years of occupation and the local arrangements are uncertain.'],
+  'appia-begun': ['livy', '9.29.6, compare Diodorus 20.36', 'Rome to Campania', 'The censorship gives a starting date. The line of each stage, the paving and the later cut beneath the headland must be distinguished.'],
+  'second-samnite-peace': ['livy', '9.45', 'Rome and Samnium', 'The treaty was renewed. The exact terms for particular towns are unknown.'],
+  'anxur-service': ['livy', '27.38.1–5', 'Rome and the maritime colonies', 'Anxur appears by name. The claims made in 207 cannot establish the wording of a charter of 329.'],
   sardinia: ['polybius', '1.88', 'Sardinia, Rome and Carthage', 'Polybius describes the coercive acquisition of Sardinia and calls it unjust (3.28); he does not mention Corsica.'],
   janus: ['livy', '1.19.2–3', 'Rome, shrine of Janus', 'Livy names T. Manlius as consul after the First Punic War. This clue alone does not establish which consulship he meant. The game follows the usual date of 235 BCE.'],
   'flaminius-land': ['polybius', '2.21', 'Ager Gallicus, Adriatic Italy', 'Polybius is hostile to Flaminius’s popular politics; local settler choices in this game are invented.'],

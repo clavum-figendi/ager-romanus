@@ -7,7 +7,9 @@
 // (0–2 malaria exposure), herds [pigs, goats, poultry], neighbors, start, climate, initial, routes
 // ([type, capacity, travelDays] for routes 4–7), map (an atlas id whose maker is hand-written, or a
 // declarative spec read by siteMap in frontier-maps.js and frontier_maps.rs).
-// No imports: the map, content and rules modules all read this registry, so it must load first.
+// Only import leaf modules: the map, content and rules modules all read this registry, so it must load first.
+import { anxurMap } from './tarracina.js';
+import { lirisMap } from './liris-foundation.js';
 import { charterOf } from './founding.js';
 const deepFreeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach(deepFreeze); Object.freeze(v); } return v; };
 
@@ -763,6 +765,45 @@ export const TOWNS = deepFreeze({
       { name: 'Bruttians', from: 2, where: 'about Consentia', strength: 20, stance: 'friendly', note: 'Lucanians say that the name means runaways, and that these people once kept sheep for them (Strabo 6.1.4).' },
       { name: 'men of Spartacus', from: 1, where: 'in the hills of Thurii', strength: 0, stance: 'friendly', party: true, look: 'rustic', turns: [{ on: 'spartacus-below', to: ['hostile', 80] }, { on: 'spartacus-crushed', to: GONE }], note: 'Herdsmen from every hill between here and Vesuvius are with him.' },
       { name: 'men of Sextus Pompeius', from: 1, where: 'before Thurii and Consentia', strength: 0, stance: 'friendly', party: true, look: 'roman', turns: [{ on: 'sextus-road', to: ['hostile', 40] }, { on: 'brundisium-pact', to: GONE }], note: 'He besieges both towns in 40 (Appian, Civil Wars 5.56, 5.58).' }],
+  },
+  'tarracina-329': {
+    town: 'Tarracina', place: 'tarracina', atlas: 'tarracina-spur', founded: 329, start: 329,
+    map: anxurMap, hazards: ['tempest', 'flood'], harbour: { at: [13.25, 41.28], via: ['tyrrhenian'] },
+    name: 'Tarracina · Two iugera apiece', geography: 'Tarracina, the Volscian Anxur · between the Ausonian heights and the Pontine marshes',
+    office: 'tarracina-magistracy', officeName: 'Colonial magistracy', profile: 'citizen-colony', italy: true, coastal: true, navigation: 'coastal', romeDays: 4, fever: 2,
+    houses: [['Aulus Vibius', 'grain', 'colonist'], ['Lucius Atilius', 'fish', 'colonist'], ['Gaius Plautius', 'wool', 'colonist'], ['Titus Veturius', 'oil', 'colonist'], ['Numerius Statius', 'fish', 'native'], ['Vibius Paccius', 'cloth', 'native']],
+    herds: [36, 55, 130], neighbors: ['Antium', 'Formiae', 'Fundi', 'Privernum'], climate: 'normal',
+    initial: { treasury: 2450, grain: 3200, timber: 420, stone: 300 }, routes: [['road', 360, 3], ['sea', 560, 2], ['road', 380, 2], ['road', 340, 2]],
+    source: 'https://www.treccani.it/enciclopedia/terracina_(Enciclopedia-dell%27-Arte-Antica)/', authority: 'B. Conticello · Enciclopedia dell’Arte Antica',
+    interpretation: 'Livy (8.21) gives the year, three hundred settlers and two iugera of land each, about half a hectare. His Anxur slopes down towards the marshes (4.59). The colony occupies a much older town. The walls draw on surviving polygonal masonry of uncertain date. The lots, paths, beach landing and division of offices are conjectural.',
+    title: { region: 'Latium · Pontine coast', at: [13.24885, 41.29117], icon: 'mountain', label: 'left', tags: [['grain', 'Small lots'], ['fish', 'Beach fishery'], ['mountain', 'Volscian hill town']],
+      blurb: 'Three hundred Roman settlers on the slopes of Anxur. Two iugera of land each, a long climb from the beach and fever in the low fields.' },
+    briefing: [['grain', 'Measure out the lots', 'A yoke of oxen can plough a man’s share in a couple of days. Where will a growing household find the rest of its bread?'], ['fish', 'Keep a path to the beach', 'Families who knew this hill as Anxur still carry nets down to the boats. A boundary stake can close a path.'], ['water', 'Watch the low ground', 'The richest soil lies towards the marshes. In the hot months fever follows the men back up the hill.']],
+    landscape: { scenery: [], name: 'Tarracina · Pontine shore', landform: 'Limestone spur · coastal marsh', waterLabel: 'Tyrrhenian Sea', sanctuary: 'Wayside shrine', clusters: ['Marsh-edge holdings', 'Olive terraces', 'Beach huts', 'Hillside farms'], palette: { land: '#a2a16b', roof: '#a7614a', water: '#418f9b' }, caption: 'The houses of Anxur climb the limestone above the strand. Beyond the reed beds rises the headland of Circeii.' },
+    region: { bounds: [12.55, 41.04, 13.94, 41.78], rivers: [[[13.35, 41.48], [13.19, 41.46], [13.12, 41.4], [13.16, 41.32]]], riverNames: [['Amasenus', 13.16, 41.43]], seas: [['Mare Tyrrhenum', 13.21, 41.13]], lakes: [], peaks: [['Circeii', 13.06, 41.23, 1], ['Montes Ausoni', 13.38, 41.38, 2]] },
+    lessons: { years: 4, goals: [['residents', 510], ['fed', 85], ['works', ['fishery', 'pasture', 'firewatch']], ['reserve', 1900]] },
+    patron: 'Lucius Aemilius Mamercinus', icon: 'fish', folk: 'Volsci of Anxur',
+    peoples: [{ name: 'Privernates', from: 3, where: 'in the valley of the Amasenus', strength: 22, stance: 'friendly', note: 'Rome has just settled the fate of Privernum. Livy makes the defeated envoys speak up for a peace they can live with (8.21).' },
+      { name: 'men of Fundi', from: 2, strength: 18, stance: 'friendly', note: 'The road east climbs into their country. Livy places the grant of citizenship without the vote after the Latin war (8.14).' },
+      { name: 'Antiates', from: 0, strength: 18, stance: 'friendly', note: 'After the Latin war Rome seized the warships of Antium and barred the Antiates from the sea. Some ships’ beaks went to the speakers’ platform at Rome (Livy 8.14).' }],
+  },
+  'fregellae-328': {
+    town: 'Fregellae', place: 'fregellae', atlas: 'liris-bank', founded: 328, start: 328, map: lirisMap,
+    hazards: ['quake', 'flood'], name: 'Fregellae · Whose land?', geography: 'The left bank of the Liris above the Sacco confluence · frontier of Latium',
+    office: 'liris-magistracy', officeName: latin, profile: 'latin-colony', italy: true, coastal: false, navigation: 'inland', romeDays: 5, fever: 1,
+    houses: [['Gaius Sestius', 'grain', 'colonist'], ['Numerius Fabius', 'wool', 'colonist'], ['Lucius Genucius', 'iron', 'colonist'], ['Marcus Plautius', 'cloth', 'colonist'], ['Titus Ovius', 'wool', 'native'], ['Statius Vettius', 'grain', 'native']],
+    herds: [52, 45, 150], neighbors: ['Aquinum', 'Fabrateria', 'Frusino', 'Sora'], climate: 'normal',
+    initial: { treasury: 2500, grain: 3500, timber: 470, stone: 290 }, routes: [['road', 420, 2], ['road', 380, 1], ['road', 460, 2], ['road', 360, 3]],
+    source: 'https://www.sifcultura.it/museo-archeologico-a-maiuri-di-ceprano/', authority: 'Museo Archeologico A. Maiuri · Ceprano',
+    interpretation: 'Livy gives rival accounts of the land (8.22–23). The Latin colony stands above the Liris, upstream of its meeting with the Sacco. Early domestic remains inform the clay walls and tile footings. We borrow the axes of the excavated town. Neither the first lots nor the location of the older Volscian settlement is secure.',
+    briefing: [['road', 'Hold the crossing', 'The Liris runs below the steep bank. Secure the approach before you send grain across.'], ['grain', 'Ask who sowed here', 'The surveyors have a line to follow. The people of the valley remember other boundaries.'], ['shield', 'Set a watch', 'The Samnites say they took this ground by conquest. Rome has sent a Latin colony to hold it.']],
+    landscape: { scenery: [], name: 'Fregellae · Left bank of the Liris', landform: 'River terrace · alluvial plain', waterLabel: 'Liris', sanctuary: 'Field shrine', clusters: ['Farms on the terrace', 'Lower meadow', 'Valley flocks', 'Crossing huts'], palette: { land: '#959e65', roof: '#ab6946', water: '#567f77' }, caption: 'Above the meeting of two rivers, survey lines cut the high ground and new roofs rise east of the track.' },
+    lessons: { years: 4, goals: [['residents', 570], ['fed', 85], ['works', ['market', 'tower']], ['reserve', 2000]] },
+    patron: 'Publius Plautius Proculus', icon: 'road', folk: 'Volsci and Samnites',
+    peoples: [{ name: 'Samnites', from: 0, where: 'beyond Aquinum towards the mountains', strength: 58, stance: 'friendly', note: 'In Livy the envoys say they took and razed Volscian Fregellae. They count the land as theirs by right of conquest (8.23).',
+      turns: [{ year: 326, at: 90, to: ['hostile', 68], title: 'War with the Samnites', text: 'The quarrel has spread from the Liris to Campania. Rome and the Samnites are at war again (Livy 8.23–25).' }, { year: 304, at: 120, to: ['friendly', 32], title: 'A treaty renewed', text: 'After the defeats of the last campaigns Samnite envoys have secured peace at Rome (Livy 9.45).' }] },
+      { name: 'Volsci', from: 1, where: 'at Fabrateria', strength: 24, stance: 'friendly', note: 'Only two years ago men of Fabrateria appealed to Rome for protection against the Samnites (Livy 8.19).' },
+      { name: 'Hernici', from: 2, where: 'towards Frusino', strength: 26, stance: 'friendly', note: 'The Hernican towns have their own interests along the valley.' }],
   },
 });
 /**

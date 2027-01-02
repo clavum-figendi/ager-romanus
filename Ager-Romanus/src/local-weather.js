@@ -8,6 +8,7 @@ export const climates={
  ostia:place('Lower Tiber',[22,7,28,30],2,5,'Sea breezes reach the river mouth. Low fields hold water after autumn rain.'),
  agyrium:place('Sicilian uplands',[20,4,23,29],3,6,'In the Sicilian interior the summer drought comes early. Rain drains away from the ridges above the Chrysas.'),
  cosa:place('Argentario coast',[21,6,29,25],2,5,'A limestone headland rises sharply over the lagoon. The low fields and the slopes dry at different rates.'),
+ tarracina:place('Pontine shore',[23,6,31,32],2,5,'The ridge shelters the strand from the north. Wet ground lies west among the reeds, open to storms off the Tyrrhenian Sea.'),
  fregellae:place('Liris valley',[27,10,31,34],2,5,'The river terraces sit below the Apennines. Rain can linger in hollows beneath the plateau.'),
  'alba-fucens':place('Fucine basin',[30,17,29,34],0,0,'Cold air collects in the basin below Alba. On the high ground, winter precipitation can fall as snow.'),
  paestum:place('Sele plain',[24,7,31,36],2,5,'The coastal plain lies below the Cilento hills. Autumn rain can leave the lower ground sodden.'),

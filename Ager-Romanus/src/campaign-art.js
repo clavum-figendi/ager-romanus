@@ -5,7 +5,7 @@ import {sceneArtURL} from './city-sprites.js';
 
 const OSTIA = new Set(['colony', 'harbor', 'wartime-218']);
 /** Place-only cards can also show the first view of a town without a square plate. */
-const FIRST = Object.freeze({ equestris: 'equestris-45', muranum: 'muranum-132' });
+const FIRST = Object.freeze({ tarracina: 'tarracina-329', equestris: 'equestris-45', muranum: 'muranum-132' });
 
 /** Use the chosen opening before falling back to the place's general view. */
 export function campaignPainting(scenario, place, year) {

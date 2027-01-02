@@ -4,6 +4,7 @@ export const waterNotes={
  ostia:['Tiber delta','A river at the walls did not guarantee sweet water. The low coastal plain also held brackish lagoons and salt pans.'],
  agyrium:['Chrysas valley','The river runs far below the ridge. A short approach across the hilltop can save a long climb from the valley.'],
  cosa:['Limestone headland','The hill above the lagoons lacked a dependable spring. Roof runoff and large masonry cisterns mattered here.'],
+ tarracina:['Anxur heights','Marshes spread below the limestone spur. A well near the upper lanes saves the carriers a steep climb with full jars.'],
  fregellae:['Liris terraces','The plateau rises above the meeting of the Trerus and Liris. A source up on the terrace saves a loaded ascent.'],
  'alba-fucens':['Fucine basin','The colony occupied a high ridge above the ancient lake. The water below lay well beyond a neighbourhood round.'],
  paestum:['Travertine plain','Springs and carbonate-rich water helped form the travertine platform. The low land towards the coast could be marshy.'],

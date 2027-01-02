@@ -13,6 +13,8 @@ export const localBrief=Object.freeze({
  ostia:'The fort stood south of the lower Tiber. Salt workings and shallow lagoons lay behind a shoreline much closer to the town than today.',
  agyrium:'The summit of Agyrium commands the Chrysas valley in the Sicilian interior. The river lies far below the houses.',
  cosa:'The walls follow a limestone headland above the lagoon and Portus Cosanus. The port and the high town occupy very different ground.',
+ tarracina:'Watch the reed beds west of the height. Boats draw up on open sand and the track east climbs the ridge.',
+ 'fregellae-328':'Below the colony the Liris runs south to meet the Trerus. A watch on the high bank can see who comes up from the crossing.',
  fregellae:'A plateau stands in the angle where the Trerus comes into the Liris. The Via Latina crosses the Liris just above it.',
  'alba-fucens':'Alba stands high above the Fucine basin. Before modern drainage the lake filled much of the plain below.',
  paestum:'Poseidonia sits on a travertine shelf between the sea and the mountains. Strabo describes the marshes formed by a nearby stream.',
@@ -44,7 +46,7 @@ export function openWatch(body,w,state,issue,name){
  if(!available.length){body.textContent='No crew can be posted: this campaign was begun without spreading fires, floods or fever.';return;}
  if(!available.includes(state.duty))state.duty=available[0];
  const jobs=crews(w),map=w.map,forum=forumOf(map);
- const brief=localBrief[w.geography?.placeId]??'This settlement follows the ground laid out at its foundation.';
+ const brief=localBrief[w.options.scenario]??localBrief[w.geography?.placeId]??'This settlement follows the ground laid out at its foundation.';
  body.innerHTML=`<section class="fo nw">
  <header style="background-image:linear-gradient(90deg,#0b1826ef,transparent 58%),url(${lamps})">
  <small>${e(dayLabel(w,w.day))} · ${e(w.weather)}</small><b>${e(name)}</b>

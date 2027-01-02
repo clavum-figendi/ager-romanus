@@ -46,9 +46,12 @@ const crossings={
 };
 export function planNote(w,painting=true){
  const site=w.geography?.placeId;
+ if(w.options?.scenario==='fregellae-328')return 'On the high left bank above the confluence, the first builders set mudbrick on tile courses. The axes borrow from the excavated town. The crossing is left open and the house plots are conjectural.'+(painting?' The painting imagines the survey.':'');
+ if(w.options?.scenario==='tarracina-329')return 'The Roman lots lie around an older Volscian hill town. Polygonal walling survives, but its phases and the lines of the first allotments are uncertain. The approach over the heights precedes the Appian Way.'+(painting?' The painting looks west towards Circeii.':'');
  if(w.options?.scenario==='generated-colony')return 'This is an imagined Republican foundation. The survey follows the chosen terrain and charter.';
  if(!Object.hasOwn(plans,site))return '';
  const note=[plans[site],crossings[site]].filter(Boolean).join(' ');
  if(!painting)return note;
+ if(site==='fregellae')return note+' The painting evokes the later colony.';
  return note+' The painting evokes the setting. Distances are compressed and the plan is shared across starting dates.';
 }

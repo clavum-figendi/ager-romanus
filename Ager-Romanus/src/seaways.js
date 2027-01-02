@@ -32,6 +32,18 @@ const yearOf = w => w.startYearBCE - Math.floor(w.day / 360), within = (list, ye
 export const monthOf = day => Math.floor((day % 360) / 30);
 /** Where the town’s ships put to sea, or null inland. Ostia loads by lighter across the bar, Aquileia through the lagoon. */
 export const harbourOf = w => TOWNS[w.options.scenario]?.harbour ?? (w.geography?.placeId === 'ostia' || w.routes.some(r => r.type === 'sea') ? OSTIA : null);
+// A colony's direct connections, distinct from a port's existence or a
+// temporary blockade. Keep command, caller and replay destination IDs stable.
+// The thresholds are modelling choices explained in docs/LIRIS.md.
+const earlyPorts = new Set(['Massalia', 'Carthage', 'Syracuse', 'Tarentum']);
+export function servesPort(w, port, day = w.day) {
+  if (w.options.scenario === 'fregellae-328') return false;
+  if (w.options.scenario !== 'tarracina-329') return true;
+  const year = w.startYearBCE - Math.floor(day / 360);
+  if (port.name === 'Delos') return year <= 166;
+  if (port.name === 'Gades') return year <= 240;
+  return year <= 273 || earlyPorts.has(port.name);
+}
 const near = w => w.settlement?.world?.threats.some(t => t.from === 'sea') ?? false;
 /** The stretches a voyage crosses, with what threatens each today. */
 export function legs(w, port, day = w.day) {
@@ -41,6 +53,7 @@ export function legs(w, port, day = w.day) {
 }
 /** Days one way at this season, or null when some stretch is shut to Romans. */
 export function sailing(w, port, day = w.day) {
+  if (!servesPort(w, port, day)) return null;
   const list = legs(w, port, day); if (!list || list.some(l => l.shut)) return null;
   // With every road to the water watched, nobody weighs anchor.
   const sea = w.routes.filter(r => r.type === 'sea'); if (sea.length && sea.every(r => !r.open || r.closedUntil > day)) return null;

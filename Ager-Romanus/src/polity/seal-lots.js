@@ -3,6 +3,8 @@
 // The historical settings are those of the matching records in content/constitutions.
 // Every speaker, price, incident and line of dialogue is invented.
 export const OPENINGS = {
+  'tarracina-329': ['salt', 'The boat beach at Anxur', 'When the nets come in', '“If the catch comes up all at once the fish will spoil before we can sell them. Help me buy the salt while my brothers are still out.”'],
+  'fregellae-328': ['timber', 'Below the Liris terrace', 'Above the flood mark', '“See the little shells caught in the fork of that willow? That’s how high the water came. I can sell every pole in that load to men lifting their grain off the ground.”'],
   'cosa-197': ['fish', 'The lagoon road', 'A thousand mouths', '“The newcomers have coin but no nets. There’s salt fish below the hill. Buy with me and I’ll have it at their doors by dawn.”'],
   'cosa-218': ['fish', 'The lagoon road', 'A supper for the watch', '“My brother sleeps by the wall with his shield for a pillow. Even he can smell the salt fish they’ve brought up from the lagoon.”'],
   'tarraco-218': ['timber', 'Beside Kese', 'A roof for the winter', '“The soldiers think we can put a roof over them with words. I have the carpenters. I need money for the beams.”'],

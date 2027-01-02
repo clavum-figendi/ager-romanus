@@ -62,6 +62,14 @@ const LANDS = deepFreeze({
   // A limestone headland above a lagoon, in macchia; Monte Argentario stands in the sea to the west.
   cosa: look({ relief: { lift: 1.7, wood: .5, roll: .12, ramps: [['n', 1.6, .2]] }, rock: [.82, .80, .74], arid: .15, altRock: [1.5, 2.6], trees: { pine: .4, cypress: .1, oak: .5, olive: 0 },
     ranges: [{ side: 'w', from: .45, to: .95, height: 7, dist: 22, kind: 'range', tone: WOODED, peaks: 2 }, { side: 'n', from: 0, to: 1, height: 4, dist: 30, kind: 'range', tone: WOODED, peaks: 5 }] }),
+  // Tarracina climbs from the Pontine lowlands onto pale limestone at
+  // the sea. The wooded Ausoni rise to the north and east, open sea south.
+  tarracina: look({ relief: { lift: 1.85, wood: .14, roll: .12, ramps: [['n', 2.1, .30]] },
+    land: [.97, 1.03, .9], rock: [.81, .79, .74], altRock: [1.4, 2.9], earth: [.56, .44, .34],
+    sea: [.87, 1.07, 1.06], fresh: [1.16, 1.03, .74], leaf: [.93, .97, .86], trees: { pine: .22, cypress: 0, oak: .72, olive: .06 },
+    tints: { plaster: [.98, .95, .86], stone: [1.01, 1, .96], roof: [1.06, .96, .86] },
+    ranges: [{ side: 'n', from: .28, to: 1, height: 8, dist: 13, kind: 'range', tone: WOODED, peaks: 5 },
+      { side: 'e', from: 0, to: .39, height: 6, dist: 8, kind: 'range', tone: LIMESTONE, peaks: 3 }] }),
   // A plateau over the Liris among the wooded Apennine valleys.
   fregellae: look({ relief: { lift: 1.5, wood: .9, roll: .2, ramps: [['e', 2.4, .22], ['n', 1.6, .15]] }, land: [.92, 1.05, .9], fresh: [.95, 1.15, .95], silt: [.085, .11, .06, .5], altRock: [2.4, 3.6], trees: { pine: .08, cypress: .12, oak: .8, olive: 0 },
     ranges: [{ side: 'e', from: 0, to: 1, height: 9, dist: 16, kind: 'range', tone: WOODED, snow: 8.2, peaks: 6 }, { side: 'w', from: .2, to: 1, height: 6, dist: 26, kind: 'range', tone: WOODED, peaks: 4 }, { side: 'n', from: 0, to: 1, height: 7, dist: 22, kind: 'range', tone: WOODED, peaks: 5 }] }),

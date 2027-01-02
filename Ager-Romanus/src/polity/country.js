@@ -19,6 +19,8 @@ const SPRING_STORE = 20, AUTUMN_STORE = 40;
 /** What the households of a district are, one and many. */
 export const KINDS = Object.freeze({ voters: ['citizen farm', 'citizen farms'], settlers: ['new farm', 'new farms'], neighbours: ['older inhabitant', 'older inhabitants'], tenants: ['tenant', 'tenants'], estates: ['estate farm', 'estate farms'], waiting: ['family without a plot', 'families without a plot'] });
 const NAMES = Object.freeze({
+  'tarracina-329': [['The limestone foot', 0], ['The boat beach', 0], ['The reed beds', 1], ['The olive terraces', 1], ['The upper pastures', 1], ['The way to Fundi', 2], ['The marsh margin', 2], ['The track towards Privernum', 2]],
+  'fregellae-328': [['The upper terrace', 0], ['The slope to the crossing', 0], ['The lower meadow', 1], ['The bend in the Liris', 1], ['The meeting of the rivers', 1], ['The track to Aquinum', 2], ['The upland pasture', 2], ['The eastern fields', 2]],
   cosa: [['The hill slopes', 0], ['The lagoon shore', 1], ['The near valley', 1], ['Val d’Oro', 1], ['The lower Albegna', 1], ['The road to Vulci', 2], ['The upper Albegna', 2], ['The far allotments', 2]],
   ostia: [['The river fields', 0], ['The salt pans', 0], ['The Laurentum road', 1], ['The pine wood', 1], ['The road to Rome', 1], ['The dune pastures', 1], ['Beyond the lagoon', 2], ['The Lavinium road', 2]],
 });
@@ -27,7 +29,7 @@ const families = g => Math.floor(g.count / PER_HOUSEHOLD);
 const arriving = g => /^New settlers|^New families/.test(g.name);
 export function seedCountry(w) {
   const rec = recordOf(w), out = rec.people.filter(g => g.lives === 'country'), place = w.geography?.placeId, clusters = TOWNS[w.options.scenario]?.landscape?.clusters ?? ['River farms', 'Hill farms', 'Plain farms', 'Road farms'];
-  const names = NAMES[place] ?? clusters.flatMap((n, i) => [[n, i % 2], [`The far ${afterWord(n)}`, 2]]).sort((a, b) => a[1] - b[1]);
+  const names = NAMES[rec.id] ?? NAMES[place] ?? clusters.flatMap((n, i) => [[n, i % 2], [`The far ${afterWord(n)}`, 2]]).sort((a, b) => a[1] - b[1]);
   w.country = names.map(([name, days], id) => ({ id, name, daysFromTown: days, households: { voters: 0, settlers: 0, neighbours: 0, tenants: 0, estates: 0, waiting: 0 }, grain: 0, men: 0, debt: 0, mood: 55, lastSeen: 0 }));
   for (const g of out) {
     if (arriving(g)) { w.constitution.arrivals.country += families(g); continue; }

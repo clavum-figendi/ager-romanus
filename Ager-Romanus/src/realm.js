@@ -12,8 +12,8 @@ import {touchHousing, functioning } from './built.js';
 import { getBuildings } from './content.js';
 import { changePublic, consumeCommodity, produceCommodity, publicStock } from './logistics.js';
 import { daysPlayed, openingDay, peoplesOf, townOf } from './towns.js';
-import { EMPORIA } from './emporia.js';
-import { harbourOf, mishap, sailing } from './seaways.js';
+import { EMPORIA, earlyPortNotes } from './emporia.js';
+import { harbourOf, mishap, sailing, servesPort } from './seaways.js';
 import { isNeighbour } from './neighbourhood.js';
 import { validateGuests } from './border-trade.js';
 import { nameOf, bump, working } from './settlement-story.js';
@@ -200,13 +200,18 @@ export const landing = w => working(w, ['landing', 'harbor', 'fishery']) > 0;
 /** A market by index: the neighbours first, then the distant emporia. */
 export function marketOf(w, m) {
   const n = w.neighbors.length;
-  return m < n ? { name: w.neighbors[m].name, offers: [SPECIALTIES[m % 4]], seeks: [], distant: false } : { ...EMPORIA[m - n], note: portNote(EMPORIA[m - n], yearOf(w)), distant: true };
+  if (m < n) return { name: w.neighbors[m].name, offers: [SPECIALTIES[m % 4]], seeks: [], distant: false };
+  const e = EMPORIA[m - n], year = yearOf(w);
+  const early = w.options.scenario === 'tarracina-329' && year > 273;
+  return { ...e, note: !servesPort(w, e) ? '' : early ? earlyPortNotes[e.name] : portNote(e, year), distant: true };
 }
 export const marketCount = w => w.neighbors.length + EMPORIA.length;
+export const listedMarket = (w, m) => m < w.neighbors.length || servesPort(w, EMPORIA[m - w.neighbors.length]);
 /** Days one way to a market by this kind of route, or null when no carrier can get there now. */
 export function passage(w, m, mode) {
   if (m < w.neighbors.length) return routeTo(w, m, mode)?.travelDays ?? null;
   const e = EMPORIA[m - w.neighbors.length], year = yearOf(w);
+  if (!servesPort(w, e)) return null;
   // Under a constitution a voyage goes water by water, each open or shut and slow or quick by itself; and one city has one record.
   if (w.constitution) return mode !== 'sea' || isNeighbour(w, e.name) || e.closed.some(([from, to]) => year <= from && year >= to) ? null : sailing(w, e);
   return mode === 'sea' && w.routes.some(r => r.type === 'sea' && r.open && r.closedUntil <= w.day) && !e.closed.some(([from, to]) => year <= from && year >= to) ? e.days[w.options.scenario] ?? e.days.default : null;
@@ -626,6 +631,18 @@ export const REALM_PETITIONS = Object.freeze({
     ch('billet', 'Offer to quarter soldiers instead · 200 grain', 'The land stays; the soldiers eat.', { grain: 200, support: [-2, 1, 0] }),
     ch('submit', 'Submit to the surveyors', 'The owners are bitter.', { influence: 3, support: [-1, -4, 0] })] },
   // A first dilemma for each town, a month after the campaign opens, from what the sources say of its founding.
+  'night-liris': { yearBCE: 320, at: 86, places: ['fregellae-328'], people: 0, unanswered: 'risk', title: 'Footsteps before dawn', text: 'Dogs have begun barking at the rear approach. A trader says the Samnites have guides from Satricum. In the dark no one can tell how many men are coming. In Livy’s account the fighting reached the rooftops (9.12).', choices: [
+    ch('watch', 'Double the watch · 45 men', 'Every path up the terrace has eyes on it. Work in the fields must wait.', { men: 45, strength: -9, support: [1, 2, 0] }),
+    ch('families', 'Give the households supplies to stand guard · 140 grain', 'Ladders go up against the roofs. The households stand by one another.', { grain: 140, strength: -4, support: [4, -2, 0] }),
+    ch('risk', 'Wait for daylight', 'The dogs are quiet. In the first light you can see the prints of many feet.', { strength: 12, support: [-4, -3, 0] })] },
+  'open-anxur': { town: 'tarracina-329', day: 30, title: 'Half a field under water', text: 'Two iugera apiece, the commissioners said. After the rain one man can stand on the edge of his lot and see the frogs swimming where he meant to sow. He has brought the measuring cord. Four other men are waiting behind him.', choices: [
+    ch('ditch', 'Cut a ditch for all five holdings · 70 coins', 'The water runs down through the reeds. The men who dug the ditch expect to share the hay.', { coins: 70, support: [3, -1, 0] }),
+    ch('seed', 'Advance seed for a second sowing · 90 grain', 'The men go home with sacks on their backs and the same boundaries.', { grain: 90, support: [2, 1, 0] }),
+    ch('lots', 'Let the lots stand as drawn', 'The cord goes back into its bag. The holders of dry land have kept their ground.', { support: [-3, 3, 0] })] },
+  'open-liris': { town: 'fregellae-328', day: 30, people: 1, title: 'An ox on the other bank', text: 'A man of Fabrateria has brought a yoke down to the water. He lent a red ox to a household here before our arrival. The animal is now pulling a settler’s plough. Both men say they know the nick on its ear.', choices: [
+    ch('witness', 'Bring the old drovers across as witnesses · 45 coins', 'Two drovers know the cut. They also remember a debt for winter fodder.', { coins: 45, strength: -3, support: [2, 0, 0] }),
+    ch('yoke', 'Let the men finish sowing together', 'The yoke fits. There will be another reckoning at harvest.', { strength: -1, support: [2, -2, 0] }),
+    ch('keep', 'Leave the ox where it stands', 'The man turns for home. Next time, he says, he will come with his brothers.', { strength: 5, support: [-2, 3, 0] })] },
   'open-alba': { town: 'alba-fucens-303', day: 30, people: 0, title: 'The Aequi watch the walls go up', text: 'Six thousand colonists are building in Aequian country, and the Aequi “bore it ill that a colony like a fortress had been planted in their land” (Livy 10.1). Their scouts are on the ridge.', choices: [
     ch('guard', 'Keep 40 men under arms for a month', 'The work slows; the Aequi think again.', { men: 40, strength: -6, support: [0, 2, 0] }),
     ch('gifts', 'Send gifts to their chiefs · 80 coins', 'Bought quiet.', { coins: 80, strength: -3 }),
@@ -879,7 +896,16 @@ export function monthlyRealm(w, ctx) {
   if (doy === 0 && w.day) houseYear(w, ctx);
   // An army sends no elders to the forum to ask for money.
   const s = w.settlement.world, hostile = r.peoples.filter(p => p.stance === 'hostile'), envoys = hostile.find(p => !peopleDef(w, p.id).party);
-  if (s && !s.threats.length && hostile.length && daysPlayed(w) >= 60 && roll(w, 'realm-people-raid', w.day, 8) === 0) {
+  // Livy 9.12. Route the night attack through the normal warning,
+  // muster and battle. A peace made in play or a raid already in progress
+  // can change the outcome. The campaign never scripts the town’s fall.
+  const liris = w.options.scenario === 'fregellae-328' && w.historyMode === 'grounded' &&
+    yearOf(w) === 320 && doy === 120 && r.peoples[0].stance === 'hostile';
+  if (liris && s && !s.threats.length) {
+    const p = r.peoples[0];
+    p.raided = w.day;
+    ctx.raid?.('raiders', peopleDef(w, p.id).from, clamp(p.strength + 6, 35, 80));
+  } else if (s && !s.threats.length && hostile.length && daysPlayed(w) >= 60 && roll(w, 'realm-people-raid', w.day, 8) === 0) {
     const p = hostile[roll(w, 'realm-raider', w.day, hostile.length)], d = peopleDef(w, p.id);
     p.raided = w.day; ctx.raid?.('raiders', d.from, Math.min(80, p.strength + roll(w, 'realm-raid-strength', w.day, 16)));
   }

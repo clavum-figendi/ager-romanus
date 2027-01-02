@@ -20,6 +20,8 @@ const CHOSEN = aim('chosen', 'See a man of your house chosen by the voters', w =
 const SERVICE = aim('service', 'Keep the trust of the man who gave you the post', w => w.constitution.service, 60, 360);
 /** The question that no other town asks. */
 const OWN = Object.freeze({
+  'tarracina-329': CHOSEN,
+  'fregellae-328': aim('walls', 'Keep watch over the Liris crossing (60 against an army)', w => holdsAgainst(w, standing), 60),
   'cosa-197': aim('settlers', 'Give 400 new families land they can live on', w => w.country.reduce((n, d) => n + d.households.settlers, 0), 400),
   'cosa-218': aim('store', 'Keep 2,500 measures in the store through two war years', w => w.grain, 2500, 720),
   'placentia-218': aim('walls', 'Make the town fit to be held (70 against an army)', w => holdsAgainst(w, standing), 70),

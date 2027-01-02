@@ -9,7 +9,7 @@ import { daysPlayed } from '../towns.js';
 import { graphPass } from '../logistics.js';
 import { civilYearDays, dayText } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
-import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, titleIn, titleOf, voters, yearNow, you } from './state.js';
+import { YEAR, HOUSE, affairs, bodyDef, colonialRoll, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, titleIn, titleOf, voters, yearNow, you } from './state.js';
 import { ageOf, changeTie, depart, divided, makePerson, tie, joined } from './people.js';
 import { PURPOSES, purposesOf, sumHouseholds, worksOf } from './purposes.js';
 import { harvestDay } from './fields.js';
@@ -70,6 +70,8 @@ export function eligible(w, p, office) {
   // Whoever leads the contingent is with the army, and nobody leads it while he has an office at home.
   if (officesOf(w, p.id).some(o => o !== office && (afield(w, office) ? o !== 'priest' : yearly(w, office) && afield(w, o)))) return false;
   if (p.condition === 'freed' && !(FREED[recordOf(w).id]?.(office))) return false;
+  const roll = colonialRoll(w);
+  if (roll && p.citizenship !== roll) return false;
   if (p.citizenship === 'local' && recordOf(w).status !== 'provincial-city') return false;
   if (p.id.startsWith('h')) { const m = w.settlement.realm.house.members.find(x => `h${x.id}` === p.id); if (!m || m.service || !mayStand(w, m)) return false; }
   // Nobody can have held an office that did not exist before this phase opened.
@@ -134,7 +136,8 @@ export function outlook(w, p) {
 }
 /** The ten groups that vote, with who sways each and how many of its men can come today. */
 export function units(w, day = w.day) {
-  const country = w.country, votersIn = w.society.groups.filter(g => g.legalCondition !== 'enslaved' && ['roman', 'latin'].concat(recordOf(w).status === 'provincial-city' ? 'local' : []).includes(g.citizenship)).reduce((n, g) => n + g.count, 0), doy = day % YEAR, ripe = harvestDay(w), harvest = doy >= ripe - 50 && doy <= ripe;
+  const roll = colonialRoll(w), citizens = roll ? [roll] : ['roman', 'latin'].concat(recordOf(w).status === 'provincial-city' ? 'local' : []);
+  const country = w.country, votersIn = w.society.groups.filter(g => g.legalCondition !== 'enslaved' && citizens.includes(g.citizenship)).reduce((n, g) => n + g.count, 0), doy = day % YEAR, ripe = harvestDay(w), harvest = doy >= ripe - 50 && doy <= ripe;
   return Array.from({ length: 10 }, (_, i) => {
     const d = i < 4 ? null : country[(i - 4) % Math.max(1, country.length)], men = d ? d.households.voters + d.households.settlers : Math.floor(votersIn / 16);
     const serving = d && w.constitution.muster && day - w.constitution.muster.day < 180 ? w.constitution.muster.away[d.id] : 0;

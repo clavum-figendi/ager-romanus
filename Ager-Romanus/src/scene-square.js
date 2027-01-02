@@ -68,7 +68,19 @@ function measuringBench(at, box, salt) {
     for (const y of [.054, .112]) at('solid', 'bronze', x, y, .143, .047, .008, .047);
     at('solid', salt ? 'linen' : 'ochre', x, .128, .143, .04, .01, .04);
   }
-  for (let i = 0; i < 5; i++) at('amphora', 'pot', .29 + (i % 2) * .084, .04, .035 + Math.floor(i / 2) * .081, 1.1, 1.24, 1.1);
+  // The pointed jars stand in a low slatted rack. Leave room between
+  // their shoulders for a pair of side handles and a stopper at the lip.
+  for (const x of [.245, .332, .419]) box('wood', x, .085, .116, .012, .023, .257);
+  for (const z of [-.008, .24]) box('timber', .332, .061, z, .184, .05, .014);
+  for (let i = 0; i < 5; i++) {
+    const x = .29 + (i % 2) * .084, z = .035 + Math.floor(i / 2) * .081, h = 1.13 + i * .027;
+    at('amphora', 'pot', x, .04, z, 1.1, h, 1.1);
+    at('solid', i % 2 ? 'wood' : 'linen', x, .04 + h * .115, z, .012, .008, .012);
+    for (const d of [-1, 1]) {
+      box('pot', x + d * .024, .04 + h * .095, z, .005, h * .026, .006);
+      box('pot', x + d * .018, .04 + h * .107, z, .015, .005, .006);
+    }
+  }
 }
 
 function shelter(at, box, place, plan) {

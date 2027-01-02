@@ -467,6 +467,13 @@
    "seconds": 48,
    "loop": true,
    "sha256": "b8defc5642f7aa728b723c1df2edf3e85a234014ef0caef0758b2d2e7ea4c59b"
+  },
+  "ar-town-tarracina": {
+   "title": "Nets on the Strand",
+   "file": "town/tarracina.ogg",
+   "seconds": 48,
+   "loop": true,
+   "sha256": "a1bbd8940359406927dfe7641dca848cbf840dddf7829211918121a28ce741a6"
   }
  }
 }

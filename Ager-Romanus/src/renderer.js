@@ -661,10 +661,59 @@ function localHouse(ctx,tile,level,r) {
   return true;
 }
 
+// Keep the small shrine and open beach in the painted view too. The plots
+// on the founding survey at Tarracina face south, down to the Tyrrhenian.
+function foundingWorks(ctx,tile,type){
+  const {x,y}=tile, place=tile.geography?.placeId;
+  const at=(u,v,h=0)=>P(x+u,y+v,h);
+  if(type==='temple'&&(place==='tarracina'||place==='fregellae'&&tile.startYearBCE===328)){
+    shadow(ctx,x+.2,y+.12,.6,.7,21);
+    box(ctx,x+.21,y+.12,.58,.64,4);
+    box(ctx,x+.31,y+.76,.38,.08,2);
+    box(ctx,x+.34,y+.84,.32,.08,1);
+    box(ctx,x+.25,y+.13,.5,.4,17,WASHES[0],4);
+    door(ctx,x+.41,y+.53,.18,13,'south','#694b33',4);
+    for(const u of [.34,.61])box(ctx,x+u,y+.66,.05,.05,17,WOOD,4);
+    box(ctx,x+.2,y+.1,.6,.66,2,WOOD,21);
+    roof(ctx,x+.2,y+.1,.6,.66,23,8,1);
+    amphora(ctx,x+.76,y+.85,'#ac6245',.6);
+    return true;
+  }
+  if(place!=='tarracina')return false;
+  if(type==='landing'){
+    for(const v of [.3,.55,.8,.91])line(ctx,[at(.11,v),at(.6,v)],'#896740',1.75);
+    const rim=[at(.36,.12,7),at(.49,.37,5),at(.49,.6,5),at(.36,.8,8),at(.22,.6,5),at(.22,.37,5)];
+    polygon(ctx,rim.map(p=>({...p,y:p.y+3})),'#6a4632');
+    polygon(ctx,rim,'#b5946c','#673c29',1.1);
+    for(const v of [.36,.46,.59])line(ctx,[at(.24,v,4),at(.48,v,4)],'#e4c384',1.2);
+    line(ctx,[at(.36,.79,8),at(.74,.83,4)],'#e3ce99',.8);
+    box(ctx,x+.73,y+.81,.038,.04,5,WOOD);
+    for(const u of [.71,.84])amphora(ctx,x+u,y+.31,'#b86649',.74);
+    return true;
+  }
+  if(type==='fishery'){
+    for(const u of [.13,.87])line(ctx,[at(u,.31),at(u,.31,15)],'#694f38',2);
+    const knot=(i,j)=>at(.13+i*.074,.31+j*.016,14-2.54*j-2*Math.sin(i*Math.PI/10));
+    for(let i=0;i<10;i++){
+      for(const j of [0,4])line(ctx,[knot(i,j),knot(i+1,j)],'#82562c',1);
+      for(let j=0;j<4;j++){
+        const d=(i+j)%2;
+        line(ctx,[knot(i,j+d),knot(i+1,j+1-d)],'#8c6b41',.67);
+      }
+    }
+    line(ctx,[at(.56,.72),at(.56,.72,10),at(.93,.72,10),at(.93,.72)],'#735338',1.5);
+    for(let i=0;i<5;i++){const p=at(.6+i*.071,.72,7);ellipse(ctx,p.x,p.y,1,3,i%2?'#e1e2d4':'#8a9796');}
+    dolium(ctx,x+.23,y+.67);
+    return true;
+  }
+  return false;
+}
+
 function drawBuilding(ctx,tile) {
   const {x,y}=tile,b=tile.building,type=b.type,r=Math.floor(noise(x,y)*9);
   if(b.progress!==undefined&&b.progress<100){scaffolding(ctx,tile);return;}
   if(tile.greek&&b.progress===100){greekTemple(ctx,x,y);return;}
+  if(b.condition!==0&&foundingWorks(ctx,tile,type))return;
   if(type==='forum'&&b.condition!==0&&localSquare(ctx,x,y,tile.plan))return;
   if(b.condition!==0&&drawCivicSprite(ctx,type,P(x+.5,y+.5),WEAR))return;
   if(type==='farm')return; // Crops are illustrated in the terrain pass, even on grass parcels.
