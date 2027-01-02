@@ -1,6 +1,7 @@
 // npm run stage -- [major.minor.patch]
 // Build from the project directory and stage the playable copies. A versioned
 // download belongs in dist/ for release upload, never in the Git checkout root.
+import {writeCheckout} from './checkout.mjs';
 import {readFile,writeFile,copyFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -36,10 +37,11 @@ for (const [file,text] of updates) await writeFile(resolve(root,file),text);
 for (const script of ['tools/build-credits.mjs','tools/build.mjs','tools/hosted.mjs']) {
   execFileSync(process.execPath,[script],{cwd:root,stdio:'inherit'});
 }
+await writeCheckout(root);
 for (const [source,targets] of [
-  ['dist/Ager Romanus.html',['Ager Romanus.html','../Ager-Romanus-server/client/index.html',`dist/Ager-Romanus-${version}.html`]],
+  ['dist/Ager Romanus.html',[`dist/Ager-Romanus-${version}.html`]],
   ['dist/Ager Romanus sounds.js',['Ager Romanus sounds.js','../Ager-Romanus-server/client/Ager Romanus sounds.js']],
-  ['CREDITS.md',['../Ager-Romanus-server/CREDITS.md']],
+  ['CREDITS.md',['../CREDITS.md','../Ager-Romanus-server/CREDITS.md']],
   ['dist/Ager-Romanus-server.mjs',['Ager-Romanus-server.mjs','../Ager-Romanus-server/server.mjs']]
 ]) {
   const bytes = await readFile(resolve(root,source));

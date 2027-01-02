@@ -4,7 +4,7 @@
 
 ## Play offline
 
-Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. Keep **`Ager Romanus sounds.js`** beside it for the full soundscape. The game needs no network.
+Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. In a Git checkout, keep the **`Ager Romanus data`** folder beside it. The standalone download includes these files inside the page. Keep **`Ager Romanus sounds.js`** beside either edition for the full soundscape. The game needs no network.
 
 Campaigns are saved in the browser. **Settings → Download** writes a `.rsave` file that **Load** reads back anywhere. Campaigns begun in 3.3 or later open here.
 

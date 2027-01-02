@@ -45,13 +45,13 @@ On a phone it is the same game, upright or on its side.
 
 ## Play
 
-**[In the browser](https://clavum-figendi.github.io/ager-romanus/),** or offline: open [`Ager-Romanus/Ager Romanus.html`](Ager-Romanus/Ager%20Romanus.html) in a current Chrome, Edge, Firefox or Safari, with `Ager Romanus sounds.js` beside it.
+**[In the browser](https://clavum-figendi.github.io/ager-romanus/),** or offline: open [`Ager-Romanus/Ager Romanus.html`](Ager-Romanus/Ager%20Romanus.html) in a current Chrome, Edge, Firefox or Safari, with the `Ager Romanus data` folder beside it. Keep `Ager Romanus sounds.js` in the same folder for the full soundscape.
 
 1. New here? **The first days** is a short story at Cosa that shows, press by press, how one governs. Otherwise choose a town and press **Begin**. The first days are quiet, and nobody has business with you yet.
 2. Open **The day** each morning. A day has four parts, and going somewhere uses them up.
 3. Then let the days pass. Time stops when somebody needs you. What you have done is found again on the map, in the street and in the annals.
 
-**On a phone,** press **Install** at the foot of the title page, or take *Add to Home screen* from the browser’s menu. The installed game fetches the rest of itself once, about 110 MB, and from then on it opens and plays without a network. In a tab, **Settings → Play without a network** does the same. The Back button closes what is open, one thing at a time.
+**On a phone,** press **Install** at the foot of the title page, or take *Add to Home screen* from the browser’s menu. The installed game fetches the rest of itself once, about 120 MB, and from then on it opens and plays without a network. In a tab, **Settings → Play without a network** does the same. The Back button closes what is open, one thing at a time.
 
 | Key | |
 |---|---|

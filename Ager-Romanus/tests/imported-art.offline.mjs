@@ -4,8 +4,8 @@ import {housingStanding,houseLevel,visualFor} from '../src/scene-model.js';
 import {openOffline} from './helpers/offline.mjs';
 // MIT test. Build only a scratch candidate; never mutate dist/release artifacts.
 import {readFile,writeFile,mkdir} from 'node:fs/promises';import {resolve} from 'node:path';import {pathToFileURL} from 'node:url';import {tmpdir} from 'node:os';import {createHash} from 'node:crypto';import {chromium} from 'playwright';import assert from 'node:assert/strict';import {buildGame} from '../tools/build.mjs';
-const packed=process.argv.includes('--built');
-const output=packed?resolve('dist/Ager Romanus.html'):resolve(process.env.TMPDIR||tmpdir(),'ager-reference-art-offline.html'),out='artifacts/imported-art';await mkdir(out,{recursive:true});
+const checkout=process.argv.includes('--checkout'),packed=checkout||process.argv.includes('--built');
+const output=checkout?resolve('Ager Romanus.html'):packed?resolve('dist/Ager Romanus.html'):resolve(process.env.TMPDIR||tmpdir(),'ager-reference-art-offline.html'),out='artifacts/imported-art';await mkdir(out,{recursive:true});
 const html=packed?await readFile(output,'utf8'):await buildGame({candidateOnly:true});
 if(!packed)await writeFile(output,html);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const errors=[],requests=[];
@@ -25,4 +25,4 @@ for(const tile of w.map.tiles){
 assert.ok(Object.keys(expected).length>0);
 assert.deepEqual(Object.fromEntries(Object.entries(graphics.artCounts).filter(([key])=>key.includes('@'))),expected);
 assert.equal(Object.keys(graphics.artCounts).some(key=>key.startsWith('roman_house_')),false);
-await page.screenshot({path:out+'/offline-file-play.png'});assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);const result={output,sha256:createHash('sha256').update(html).digest('hex'),bytes:Buffer.byteLength(html),graphics,requests,errors,scope:packed?'Built page from dist/':'Scratch candidate assembled with existing build assembler; not a release package or license/signoff substitute.'};await writeFile(out+'/offline.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));}finally{await browser.close();}
+await page.screenshot({path:out+'/offline-file-play.png'});assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);const result={output,sha256:createHash('sha256').update(html).digest('hex'),bytes:Buffer.byteLength(html),graphics,requests,errors,scope:checkout?'Checked-in local page':packed?'Built page from dist/':'Scratch candidate assembled with existing build assembler; not a release package or license/signoff substitute.'};await writeFile(out+'/offline.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));}finally{await browser.close();}
