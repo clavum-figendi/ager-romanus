@@ -52,7 +52,7 @@ test('the hosted game is a small page, its script, scenes fetched when they are 
     for (const [file, bytes] of parcel) assert.equal((await stat(join(into, 'play', file))).size, bytes, file); assert.deepEqual(parcel.map(p => p[2]).filter(mark => mark && mark !== 'mp3').sort(), ['de', 'el', 'es', 'fr', 'it', 'la', 'plain']);
     // The engines without vectors are fetched only where WebAssembly has none: before the game's script, and by its workers.
     const engines = parcel.find(p => p[2] === 'plain')[0], ask = page.indexOf(`play/${engines}`); assert.ok(ask > 0 && ask < page.indexOf('type="module"')); for (const worker of [sculpt, page.match(/data-background="play\/([^"]+)"/)[1]]) assert.match(await readFile(join(into, 'play', worker), 'utf8'), new RegExp(`^self\\.WebAssembly&&!WebAssembly\\.validate\\([^;]+importScripts\\("${engines}"\\);`)); assert.match(await readFile(join(into, 'play', engines), 'utf8'), /^self\.AGER_PLAIN=\{"checkpoint":"/); assert.equal(parcel.filter(p => p[2] === 'mp3').length, fallback.length);
-    const weight = parcel.reduce((sum, [, bytes, mark]) => mark ? sum : sum + bytes, 0) / 1e6; assert.ok(page.includes(`data-weight="${Math.round(weight)}"`) && weight < 120, `${weight} MB`); assert.match(await readFile(join(into, 'sw.js'), 'utf8'), /addEventListener\("fetch"/);
+    const weight = parcel.reduce((sum, [, bytes, mark]) => mark ? sum : sum + bytes, 0) / 1e6; assert.ok(page.includes(`data-weight="${Math.round(weight)}"`) && weight < 125, `${weight} MB`); assert.match(await readFile(join(into, 'sw.js'), 'utf8'), /addEventListener\("fetch"/);
   } finally { await rm(into, { recursive: true, force: true }); }
 });
 

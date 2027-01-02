@@ -4,8 +4,6 @@
 
 ## Fourth-century foundations
 
-To try these campaigns from a source branch, install the dependencies and use `npm start`, or run `npm run build` and open **`dist/Ager Romanus.html`**. The files beside this README are updated when a release is staged.
-
 Choose **By year** and search for **329** to settle at Tarracina or **328** to settle at Fregellae. The first gives you a small Roman citizen allotment above the Pontine shore. The second puts you on a Latin roll in a disputed river valley. [Read the field notes](docs/FOURTH-CENTURY.md) for the evidence, limits of the reconstruction and a guide to the first year.
 
 ## Play offline
