@@ -2,7 +2,7 @@
 // into lazy compact blocks (offline) or content-addressed files (hosted).
 import {readFileSync,writeFileSync} from 'node:fs';
 const media = {};
-for(const file of ['emblems.webp','portraits.webp','cart.mp3','doves.mp3','ceramic.mp3']){
+for(const file of ['emblems.webp','portraits.webp','masonry.webp','frescoes.webp','cart.mp3','doves.mp3','ceramic.mp3']){
   const [key,ext]=file.split('.');
   const data=readFileSync(new URL('../assets/street/'+file,import.meta.url));
   media[key]='data:'+(ext==='webp'?'image/webp':'audio/mpeg')+';base64,'+data.toString('base64');

@@ -6,7 +6,7 @@ import { ahead } from '../civil-calendar.js';
 import { listed, lower, upper } from '../kernel.js';
 import { AFFAIRS, AFFAIR_NAMES, HOUSE, YEAR, actorFor, affairs, bodyDef, dutiesNow, holdersOf, inTown, isOffice, many, nameIn, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, you, yourOffices } from './state.js';
 import { KINDS, debtsOf, feeling, standingWord, tie } from './people.js';
-import { PURPOSES, poorFood, purposesOf } from './purposes.js';
+import { PURPOSES, poorFood, provisioningWatch, purposesOf } from './purposes.js';
 import { alreadyPut, journeyDays, proposalIssue, wayToPut } from './decrees.js';
 import { eligible, nextPoll, prospects, runners, transitions, waitsForYou, yourCandidate } from './government.js';
 import { KNOWN, knownFor } from './renown.js';
@@ -21,7 +21,16 @@ const spanOf = n => n === 1 ? 'a day' : `${tally(n, 'days')}`;
 const me = w => personOf(w, you(w)), termsOf = (w, purpose, fund = 'public') => { const p = PURPOSES[purpose]; return { purpose, budget: p.budget, limit: p.grain, days: p.days, fund }; };
 const asOrder = (type, { days: _days, ...terms }, more = {}) => ({ type, ...terms, ...more });
 /** The order by which you put a purpose, or by which you ask somebody who may, and the words of it. `way` as wayToPut gives it. */
-const offer = (w, id, way) => { const name = lower(PURPOSES[id].name); return way.self ? { command: asOrder('polity.propose', termsOf(w, id)), label: `Bring it: ${name}` } : { command: asOrder('polity.ask', termsOf(w, id), { person: way.through.id }), label: `Ask ${way.through.name}: ${name}` }; };
+const offer = (w, id, way, terms = termsOf(w, id)) => { const name = lower(PURPOSES[id].name); return way.self ? { command: asOrder('polity.propose', terms), label: `Bring it: ${name}` } : { command: asOrder('polity.ask', terms, { person: way.through.id }), label: `Ask ${way.through.name}: ${name}` }; };
+/** A smaller order when the watch is down to half its reserve. Leave two thirds of the chest for other commitments. */
+export function watchProvision(w) {
+  if (!provisioningWatch(w) || w.grain >= w.population * 2 || w.constitution.gap || poorFood(w) < 85 || alreadyPut(w, 'stock')) return null;
+  const terms = termsOf(w, 'stock');
+  terms.budget = Math.min(terms.budget, Math.floor(w.treasury / 3));
+  const way = wayToPut(w, terms);
+  if (terms.budget < 60 || way.issue) return { panel: 'books', label: 'Accounts & stores' };
+  return offer(w, 'stock', way, terms);
+}
 /** Up to three things that the town needs most, each with one button: you bring it, or you ask somebody who may. */
 export const suggested = w => Object.entries(PURPOSES).filter(([id, p]) => affairs(w)[p.affair].decide.length && !alreadyPut(w, id) && p.need(w) > 0).map(([id, p]) => ({ id, own: !!rights(w, you(w), p.affair).propose, need: p.need(w) }))
   .sort((a, b) => b.own - a.own || b.need - a.need || a.id.localeCompare(b.id)).flatMap(({ id }) => { const way = wayToPut(w, termsOf(w, id)); return way.issue ? [] : [offer(w, id, way)]; }).slice(0, 3);
@@ -158,6 +167,8 @@ export function steps(w) {
   const debt = debtsOf(w, you(w)).filter(o => o.debtor === you(w) && o.due !== null && o.due - w.day <= 60).sort((a, b) => a.due - b.due)[0];
   const left = debt && Math.max(0, debt.due - w.day); if (debt) add(84, 'debt', `Keep your word to ${nameOf(w, debt.creditor)}: ${KINDS[debt.kind] ?? debt.kind}. There ${left === 1 ? 'is' : 'are'} ${tally(left, 'days')} left.`, { face: debt.creditor, label: nameOf(w, debt.creditor) });
   if (gap || hungry) { const way = ['store', 'purchase', 'stock'].map(id => ({ id, way: wayToPut(w, termsOf(w, id)) })).find(x => !x.way.issue); add(gap && gap.day - w.day > 120 ? 66 : 88, 'bread', gap ? `Your steward reckons that bread runs short in about ${tally(Math.max(1, gap.day - w.day), 'days')}. Whoever brings the answer is remembered for it.` : 'People are hungry now. Whoever brings the answer is remembered for it.', way ? offer(w, way.id, way.way) : { panel: 'books', label: 'Accounts & stores' }); }
+  const reserve = watchProvision(w);
+  if (reserve) add(85, 'stores', 'The watch eats from the public granary. Buy grain while it is cheap or the men may go home.', reserve);
   if (kind === 'beaten') {
     const by = g.beaten.by.map(id => personOf(w, id)).filter(Boolean)[0], last = g.polls.findLast(r => r.office === g.beaten.office), against = last?.names.filter(x => x.for === you(w) && x.side < 0 || x.for !== you(w) && x.side > 0).map(x => personOf(w, x.person)).find(x => x && inTown(w, x.id));
     add(90, 'mend', against ? `${against.name} brought men to the other side. Go and find out what it would have taken.` : 'Go round among those who did not come. They will tell you why, if you do not ask it as a question.', { face: against?.id ?? brokers[0]?.id, label: against?.name ?? brokers[0]?.name ?? 'Faces', panel: 'faces' });

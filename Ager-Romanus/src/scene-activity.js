@@ -281,13 +281,14 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    for(const p of a.parts.slice(start))p.body=true;return;
   }
   if(detailed){quadruped(a,kind,part,ox,oz);for(const p of a.parts.slice(start))p.body=true;return;}
-  const cow=kind==='cattle'||kind==='ox',mule=kind==='mule',s=cow?1.4:mule?1.25:1,hide=cow?'cattle':mule?'leather':'wool',face=cow?'cattle':mule?'leather':'dark',from=a.parts.length;
+  const cow=kind==='cattle'||kind==='ox',mule=kind==='mule'||kind==='ass',pig=kind==='pig';
+  const s=cow?1.4:mule?1.25:pig?.82:1,hide=cow?'cattle':mule||pig?'leather':'wool',face=hide==='wool'?'dark':hide;
   part(a,'sphere',hide,0,.17*s,0,(mule?.085:.105)*s,.09*s,.16*s);part(a,'sphere',face,0,(mule?.27:.22)*s,.17*s,.05*s,.06*s,.065*s);
   for(const x of [-.06,.06])for(const z of [-.1,.1])hungLeg(a,x*s,.065*s,z*s,.013*s,.13*s,x>0?1:-1);
   for(const side of [-1,1])part(a,'sphere',face,side*.046*s,(mule?.33:.245)*s,.17*s,(mule?.012:.028)*s,(mule?.035:.01)*s,.017*s,0,0,side*.25);
-  part(a,'sphere',cow?'leather':'dark',0,(mule?.25:.205)*s,.213*s,.035*s,.024*s,.031*s);part(a,'sphere',cow?'hairBrown':mule?'hair':'wool',0,.155*s,-.151*s,.02*s,.036*s,.021*s);
+  part(a,'sphere',cow?'leather':pig?'skin':'dark',0,(mule?.25:.205)*s,.213*s,.035*s,.024*s,.031*s);part(a,'sphere',cow||pig?'hairBrown':mule?'hair':'wool',0,.155*s,-.151*s,.02*s,.036*s,.021*s);
   if(cow)for(const sign of [-1,1])part(a,'cone','linen',sign*.05*s,.28*s,.17*s,.013,.07,.013,0,0,-sign*.7);
-  for(const p of a.parts.slice(from)){p.x+=ox;p.z+=oz;p.body=true;}
+  for(const p of a.parts.slice(start)){p.x+=ox;p.z+=oz;p.body=true;}
  };
  const hungLeg=(a,x,y,z,r,len,side)=>{part(a,'capsule','door',x,y,z,r,len,r,0,0,0,side).joint=len/2;};
  const cart=a=>{

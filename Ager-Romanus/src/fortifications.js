@@ -2,7 +2,7 @@
 // coarser, fixed map and keeps its original coordinates and movement rules.
 const NO_RING = new Set(['carthage', 'turris', 'equestris', 'muranum']);
 export const hasCircuit = place => !NO_RING.has(place);
-const POLYGONAL = new Set(['cosa', 'alba-fucens', 'buthrotum']);
+const POLYGONAL = new Set(['cosa', 'alba-fucens', 'buthrotum', 'tarracina']);
 const BANK = new Set(['corinth', 'lugdunum']);
 export const GATE_HALF = .48;
 export const POST_TOP = .82;
@@ -38,7 +38,10 @@ export function defencesOf(world) {
   // Dates are visual conventions, not commissioning dates. In particular
   // the scars of an earlier circuit do not warrant an intact Roman one.
   const bank = BANK.has(place);
-  const timber = place === 'tarraco' && year > 200 || place === 'luna' && year > 167 ||
+  // A rear gate is in Livy's account of the capture of Fregellae
+  // (9.12). The material of that enclosure is conjectural.
+  const timber = place === 'fregellae' && (id === 'fregellae-328' || world?.startYearBCE === 328) ||
+    place === 'tarraco' && year > 200 || place === 'luna' && year > 167 ||
     place === 'placentia' && year > 200 || place === 'aquileia' && year > 169;
   const castrum = place === 'ostia' && year > 63;
   const masonry = timber || bank ? 'rampart' : place === 'tarraco' ? 'cyclopean' :
@@ -48,7 +51,8 @@ export function defencesOf(world) {
   const massive = masonry === 'cyclopean';
   const stuff = masonry === 'polygonal' || massive && year > 150 ? 'polygon' : 'stone';
   const spacing = {cosa: 8, 'alba-fucens': 14, paestum: 10, tarraco: 15, sinope: 10}[place] ?? 12;
-  const towers = visible && !timber && !bank && !castrum && place !== 'aleria';
+  // The wall extending to Monte Sant’Angelo and its round towers are much later.
+  const towers = visible && !timber && !bank && !castrum && place !== 'aleria' && place !== 'tarracina';
   const gate = castrum || timber || bank ? 'timber' : place === 'buthrotum' || place === 'alba-fucens' ? 'corbel' : 'lintel';
   const style = {place, stuff, masonry, timber, bank, castrum, gate, massive};
   return {place, visible, towers, spacing, fitted: true, style};

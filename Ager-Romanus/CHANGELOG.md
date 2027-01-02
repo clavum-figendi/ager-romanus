@@ -1,5 +1,30 @@
 # Ager Romanus · Changelog
 
+## 6.9.0 · Under the stone pines
+
+**Two colonies of the fourth century**
+
+* **Tarracina, 329 BCE.** Three hundred Roman settlers take two iugera each on the slopes of the Volscian Anxur (Livy 8.21). The lots are small, the boats are drawn up on an open beach, the old walls have no towers, and fever waits in the low fields.
+* **Fregellae, 328 BCE.** A Latin colony stands on land that Signia, the Volsci and the Samnites have each called theirs (Livy 8.22–23). It has clay walls on tile footings, a bank with a palisade and a watch over the crossing of the Liris. Whether it falls in 320 is yours to settle.
+* **The years as they were counted.** The consuls run back to 330, with the years of the dictators and a consular year that opens in Quinctilis in 329. Rome is shown without the monuments it did not yet have, and the ports open as the treaties allow.
+* **News of the neighbours.** Each town hears what Livy records nearby: two new tribes, the betrayal of the Ausones, colonies for Pontiae, Interamna, Sora, Minturnae and Sinuessa, the first officers for a fleet, the war of the Hernici and Pyrrhus on the Liris. Every entry names its passage and says what it cannot show.
+* **The map of the powers.** Until 324 the atlas shows Alexander’s conquests in the east, and from 323 the lands his generals held, before the kingdoms of about 300.
+* **In six languages.** Everything the two towns say, from the briefing to the notes on evidence, is translated.
+
+**At walking distance**
+
+* At Ostia, look across the harbour from the warehouse steps. On foot, look up through branches that move in the breeze. Follow the edge of the water to see waves breaking on the shallows.
+* See the faces in the crowd, the folds of wool, horse tack and the metal fittings of a painted shield. The shield devices are artistic reconstructions.
+* Look for goods on the shop counters, carved capitals, worn stone, painted plaster, mosaic floors and light reflected from courtyard pools.
+* Hear sandals change with the ground, rain on a roof and the change from market to quay, evening insects to morning birds.
+* The small map shows relief from the land under the town. Picture mode renders a separate high resolution still, up to 4096 pixels on the long side in Full detail.
+
+**Put right**
+
+* **Painted walls keep to their years.** A wall of the Second Style is painted architecture at first. Pictures are set into it only from about 50 BCE: a shore with a shrine, a grove with deer, fruit on a ledge. A garden on a black ground, a manner of the next generation, is gone, and the peaches of the still life, which Italy did not yet grow, are quinces. Round the basin white tesserae lie in red mortar until about 100 BCE, and black and white ones after.
+* **Tarracina after the Republic.** Its later story names the mole of 179 (Livy 40.51), the storming of 69 CE (Tacitus, Histories 3.76–77) and the cut through the rock under Trajan, in place of a passage of Appian that does not mention the town. The Ufens and the lake of Fundi are on the regional map, and Ostia is on the atlas from 329.
+* **A doubled levy is said in every language.** The call that is twice the usual, after a year in arrears, was left in English.
+
 ## 6.8.0 · To the frontier on foot
 
 **Go and see for yourself**

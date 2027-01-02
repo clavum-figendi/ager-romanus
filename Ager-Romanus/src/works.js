@@ -5,6 +5,89 @@ import { curtain, bastion, gatehouse } from './fort-models.js';
 import { Builder, compactGeometry } from './domus.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
+// The arrises of Doric flutes meet. On Ionic shafts a narrow fillet
+// separates them. The middle ring gives the shaft a slight entasis.
+function shaft(b, x, z, deck, h, r, order, wall) {
+  if (order === 'tuscan') return b.column(x, deck, z, r, h, wall);
+  const R = r * 1.12, doric = order === 'doric', stone = 'hewn';
+  const foot = doric ? 0 : .32, shoulder = h - (doric ? .50 : .42);
+  const base = R * (doric ? 1 : .95), neck = R * (doric ? .8 : .78);
+  const lathe = profile => b.turned(x, deck, z, profile, stone, 'white', b.fine ? 24 : 8);
+  if (!doric) lathe([[R * 1.35, 0], [R * 1.35, .1], [R * 1.1, .16], [R * 1.28, .24], [base, foot]]);
+  if (b.fine) {
+    const count = doric ? 20 : 24;
+    const path = doric ? [[0, 1], [.23, .946], [.5, .926], [.77, .946]] :
+      [[0, 1], [.12, 1], [.32, .95], [.56, .936], [.8, .95]];
+    const points = [];
+    for (let i = 0; i < count; i++) for (const [u, depth] of path) {
+      const a = (i + u) * Math.PI * 2 / count;
+      const point = (y, radius) => new THREE.Vector3(x + Math.sin(a) * radius * depth, deck + y, z + Math.cos(a) * radius * depth);
+      points.push([point(foot, base), point(h * .32, base * .984), point(shoulder, neck)]);
+    }
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i], c = points[(i + 1) % points.length];
+      for (let j = 0; j < 2; j++) b.face([a[j], c[j], c[j + 1], a[j + 1]], stone, 'white');
+    }
+  } else lathe([[base, foot], [neck, shoulder]]);
+  const y = deck + h;
+  if (doric) {
+    lathe([[neck, shoulder], [R * .86, h - .44], [R * 1.35, h - .2], [R * 1.35, h - .18]]);
+    b.box(x, y - .18, z, R * 2.9, .18, R * 2.9, stone, 'white', { under: true });
+    return;
+  }
+  lathe([[neck, shoulder], [R * .95, h - .34], [R, h - .25], [R * 1.18, h - .1]]);
+  b.box(x, y - .1, z, R * 2.8, .1, R * 2.3, 'marble', 'white', { under: true });
+  for (const sign of [-1, 1]) {
+    const cx = x + sign * R * 1.11, cy = y - .1 - R * .49, turns = b.fine ? 16 : 7;
+    const at = (t, radius, v) => new THREE.Vector3(cx + Math.cos(t) * radius * R, cy + Math.sin(t) * radius * R, z + v * R);
+    for (let i = 0; i < turns; i++) {
+      const a = i / turns * Math.PI * 2, c = (i + 1) / turns * Math.PI * 2;
+      b.face([at(a, .5, 1), at(a, .5, -1), at(c, .5, -1), at(c, .5, 1)], 'marble', 'white');
+      b.face([at(a, .5, 1), at(c, .5, 1), at(a, 0, 1)], 'marble', 'cream');
+      b.face([at(c, .5, -1), at(a, .5, -1), at(a, 0, -1)], 'marble', 'cream');
+    }
+    if (!b.fine) continue;
+    const curl = (t, rim) => at(Math.PI / 2 + sign * t * 3.6 * Math.PI, .44 - .37 * t + rim, 1.012);
+    for (let i = 0; i < 30; i++) {
+      const a = i / 30, c = (i + 1) / 30;
+      const strip = [curl(a, 0), curl(a, .061), curl(c, .061), curl(c, 0)];
+      b.face(sign > 0 ? strip : strip.reverse(), 'plaster', 'oxblood');
+    }
+  }
+}
+
+// The projecting raking cornice, with a coloured lower course cut to the
+// same pitch. The central palmette and the half fans are terracotta reliefs.
+function pediment(b, w, z, y, rise, greek) {
+  const paint = greek ? 'blue' : 'red', lip = greek ? 'marble' : 'clay';
+  b.box(0, y - .08, -.1, w + .42, .105, 2 * z + .54, 'hewn', 'cream', {under: true});
+  b.box(0, y - .116, z, w + .22, .04, .17, 'plaster', paint);
+  for (const side of [-1, 1]) {
+    const x = side * (w / 2 + .18), end = y - .18 * rise / (w / 2);
+    const band = (offset, thick, depth, color, surface = lip) => {
+      const z0 = z + depth;
+      const path = [[0, y + rise + offset, z0], [x, end + offset, z0], [x, end + offset + thick, z0], [0, y + rise + offset + thick, z0]];
+      b.quad(...(side > 0 ? path : path.reverse()), surface, color);
+    };
+    if (b.fine) band(-.04, .15, .46, 'cream', 'clay');
+    band(-.2, .16, .46, 'cream');
+    band(-.245, .05, .45, paint);
+  }
+  for (let i = -2; i <= 2; i++) {
+    const x = i * w * .14, height = rise * (.72 - .272 * Math.abs(i));
+    const leaves = b.fine ? 9 : 5, hinge = new THREE.Vector3(x, y + .055, z - .1);
+    for (let j = 0; j < leaves; j++) {
+      const t = 2 * j / (leaves - 1) - 1, length = height * (1 - t * t * .36);
+      const pt = (u, v, depth) => new THREE.Vector3(x + height * .46 * u, y + .055 + length * v, z + depth);
+      const mid = pt(.87 * t, .7, .045), top = pt(t, 1, -.06);
+      const spread = .88 / leaves;
+      const left = pt(.84 * t - spread, .71, -.077), right = pt(.84 * t + spread, .71, -.077);
+      b.face([left, hinge, mid, top], 'clay', 'ochre');
+      b.face([right, top, mid, hinge], 'clay', 'cream');
+    }
+  }
+}
+
 /**
  * A temple on a high base with a deep porch (Vitruvius 4.7) or, in the Greek manner, on steps. `order` is tuscan, doric or
  * ionic; `antis` puts the two columns between the ends of the walls; `gold` gilds the ornaments of the roof.
@@ -15,14 +98,18 @@ function temple(b, { columns = 4, wall = 'cream', roof = 'tile', order = 'tuscan
   else { b.box(0, 0, -.1, W + .5, .26, D + .4, 'hewn', 'tufa'); b.box(0, .26, -.12, W + .1, deck - .5, D, 'stone', 'tufa'); b.box(0, deck - .24, -.12, W + .45, .24, D + .35, 'hewn', 'white'); const broadStep = columns > 4 ? W * .7 : 3.6; for (let i = 0; i < steps; i++) b.box(0, 0, D / 2 + .16 + (steps - i) * .26, broadStep, deck * (i + 1) / steps, .28, 'hewn', 'tufa'); for (const e of [-1, 1]) b.box(e * (broadStep / 2 + .3), 0, D / 2 + .16 + steps * .13, .55, deck, steps * .28 + .3, 'hewn', 'white'); }
   const porch = antis ? 2.4 : D * .4, room = D - porch - .3, zc = -back + room / 2, C = W * (greek ? .74 : .78);
   b.block(0, deck, zc, C, room, h, { front: { gaps: [[C / 2 - .85, .02, 1.7, h * .7, 'door']] } }, { paint: wall, dado, foot: 1.1 }); if (antis) for (const e of [-1, 1]) b.box(e * (C / 2 - .2), deck, zc + room / 2 + porch / 2 - .2, .4, h, porch - .3, 'plaster', wall);
-  const shaft = (x, z, r) => { if (order === 'tuscan') { b.column(x, deck, z, r, h, wall); return; } const R = r * 1.12, n = b.fine ? 20 : 6; b.turned(x, deck, z, order === 'doric' ? [[R, 0], [R * .99, h * .3], [R * .8, h - .5], [R * .86, h - .44], [R * 1.35, h - .2], [R * 1.35, h - .18]] : [[R * 1.35, 0], [R * 1.35, .1], [R * 1.1, .16], [R * 1.28, .24], [R * .95, .32], [R * .92, h * .35], [R * .78, h - .42], [R * .95, h - .34], [R * .95, h - .26]], 'plaster', 'white', n); if (order === 'doric') b.box(x, deck + h - .18, z, R * 2.9, .18, R * 2.9, 'hewn', 'white'); else { b.box(x, deck + h - .1, z, R * 2.7, .1, R * 2.2, 'marble', 'white'); if (b.fine) for (const e of [-1, 1]) b.within(x + e * R * 1.15, deck + h - .28, z, 0, v => { for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, c = (k + 1) / 10 * Math.PI * 2, q = (t, u) => new THREE.Vector3(Math.cos(t) * R * .5, Math.sin(t) * R * .5, u); v.face([q(a, R), q(c, R), q(c, -R), q(a, -R)].reverse(), 'marble', 'white'); v.face([q(a, R), q(c, R), new THREE.Vector3(0, 0, R * 1.06)], 'marble', 'white'); } }); } };
-  if (antis) for (const e of [-1, 1]) shaft(e * C * .19, zc + room / 2 + porch - .55, .3); else { const step = (W - 1.1) / (columns - 1), r = Math.min(.36, step * .17); for (let i = 0; i < columns; i++) for (const z of [back - .5, back - .5 - Math.min(2.2, porch * .55)]) if (z > back - 1 || i === 0 || i === columns - 1) shaft(-(W - 1.1) / 2 + i * step, z, r); }
-  const y = deck + h; b.box(0, y, -.1, W + .1, .34, D, greek ? 'hewn' : 'wood', greek ? 'white' : 'oak'); b.box(0, y + .34, -.1, W + .2, .42, D + .1, 'plaster', greek ? 'white' : 'red');
+  const pillar = (x, z, r) => shaft(b, x, z, deck, h, r, order, wall);
+  if (antis) for (const e of [-1, 1]) pillar(e * C * .19, zc + room / 2 + porch - .55, .3); else { const step = (W - 1.1) / (columns - 1), r = Math.min(.36, step * .17); for (let i = 0; i < columns; i++) for (const z of [back - .5, back - .5 - Math.min(2.2, porch * .55)]) if (z > back - 1 || i === 0 || i === columns - 1) pillar(-(W - 1.1) / 2 + i * step, z, r); }
+  const y = deck + h; b.box(0, y, -.1, W + .1, .34, D, greek ? 'hewn' : 'wood', greek ? 'white' : 'oak', { under: true }); b.box(0, y + .34, -.1, W + .2, .42, D + .1, 'plaster', greek ? 'white' : 'red');
   if (b.fine) { if (order === 'doric') for (let i = 0, n = (columns - 1) * 2 + 1; i < n; i++) { const x = -W / 2 + .35 + i * (W - .7) / (n - 1); for (const u of [-.13, 0, .13]) b.box(x + u, y + .36, back - .03, .09, .38, .07, 'plaster', 'blue'); } else if (order === 'tuscan') for (let i = 0, n = Math.round(W / .49); i < n; i++) b.turned(-W / 2 + .3 + i * (W - .6) / (n - 1), y + .42, back - .04, [[.0, 0], [.17, .08], [.2, .2], [.06, .3]], 'plaster', 'ochre', 8); else for (let i = 0, n = Math.round(W / .24); i < n; i++) b.box(-W / 2 + .1 + i * W / n, y + .62, back - .02, .12, .13, .1, 'marble', 'white'); }
   const e = y + .8, rise = W * .236 * steep, f = back, ends = greek ? 'blue' : 'red'; for (const z of [f - .15, -f - .02]) b.face([[-W / 2, e, z], [W / 2, e, z], [0, e + rise, z]].map(p => new THREE.Vector3(...p))[z > 0 ? 'slice' : 'reverse'](), 'plaster', ends);
-  if (b.fine) for (let i = -2; i <= 2; i++) { const k = 1 - Math.abs(i) * .32; b.turned(i * W * .13, e + .05, f - .12, [[.12, 0], [.2, .15], [.17, rise * .32 * k + .15], [.1, rise * .42 * k + .2], [0, rise * .5 * k + .25]], 'clay', i % 2 ? 'ochre' : 'white', 7); }
+  pediment(b, W, f, e, rise, greek);
   const out = greek ? .3 : .75; b.within(0, e, -.1, Math.PI / 2, w => { const l = -D / 2 - .55, r = D / 2 + .55, k = rise / (W / 2), q = -k * out; w.tiles([l, q, W / 2 + out], [r, q, W / 2 + out], [r, rise, 0], [l, rise, 0], roof); w.tiles([r, q, -W / 2 - out], [l, q, -W / 2 - out], [l, rise, 0], [r, rise, 0], roof); w.ridge([l, rise + .03, 0], [r, rise + .03, 0]); });
-  for (const [x, v] of [[0, e + rise + .1], [-W / 2 - out + .25, e - .2], [W / 2 + out - .25, e - .2]]) b.turned(x, v, f + .35, [[.16, 0], [.2, .15], [.1, .35], [.14, .55], [0, .8]], greek ? 'marble' : 'clay', greek ? 'white' : 'clay', 8);
+  for (const x of [0, -W / 2 - out + .25, W / 2 + out - .25]) {
+    const v = e + rise * (1 - 2 * Math.abs(x) / W);
+    b.box(x, v - .096, f + .31, .45, .205, .36, 'hewn', 'cream', { under: true });
+    b.turned(x, v + .108, f + .32, [[.16, 0], [.2, .15], [.1, .35], [.14, .55], [0, .8]], greek ? 'marble' : 'clay', greek ? 'white' : 'clay', b.fine ? 12 : 7);
+  }
   b.box(W * .4, 0, f + (greek ? 1.1 : 1.7), 1, 1.1, .8, 'hewn', 'tufa'); b.box(W * .4, 1.1, f + (greek ? 1.1 : 1.7), 1.15, .1, .95, 'marble', 'white');
 }
 /** A Punic sanctuary: a walled court, two pillars that carry nothing, and at the back a chapel under an Egyptian cornice (Kerkouane, Thinissut). */
@@ -138,9 +225,69 @@ function barge(b, { towed = true, load = 'sacks' } = {}) {
   spar(b, [0, 1.6, towed ? -5.4 : -6.4], [.5, -.1, towed ? -9.2 : -10], .07); cargo(b, load, 0, towed ? .75 : .3, .2, 2.6, 5);
 }
 /** An open boat with its oars, its net and its baskets. */
-function smack(b, { prow = 'plain', band = 'pale', sheet = null } = {}) {
+function smack(b, { ashore = false, prow = 'plain', band = 'pale', sheet = null } = {}) {
   hull(b, [[-2.9, .12, 1.25, .7, 1], [-2.2, .6, .95, .2, .7], [-.8, .9, .78, 0, .5], [.8, .88, .78, 0, .5], [2.1, .5, 1, .22, .75], [2.8, .08, 1.35, .7, 1]], 'wood', t => t > .8 ? band : '#7d6b57'); for (const z of [-1.3, 0, 1.2]) b.box(0, .55, z, 1.6, .06, .24, 'wood', 'oak', { under: true });
-  for (const e of [-1, 1]) spar(b, [e * .5, .75, -.6], [e * 2.7, -.05, -1.2], .03, 'pale'); pile(b, 0, .5, 1.75, .42, .34, 'linen', 'soot'); b.turned(-.3, .58, .55, [[.18, 0], [.25, .26], [.2, .28]], 'thatch', 'straw', 8); if (prow === 'horse') { spar(b, [0, 1.3, 2.75], [0, 2.05, 2.95], .1, band); b.box(0, 1.9, 3.1, .15, .2, .42, 'wood', band); } if (sheet) { spar(b, [0, .2, .3], [0, 4, .3], .06); sail(b, .4, 1.3, 3.8, 2.6, .5, sheet); }
+  for (const e of [-1, 1]) {
+    if (ashore) {
+      spar(b, [e * .39, .65, -1.68], [e * .39, .65, 1.47], .03, 'pale');
+      b.box(e * .39, .62, -1.57, .15, .05, .54, 'wood', 'pale');
+    } else spar(b, [e * .5, .75, -.6], [e * 2.7, -.05, -1.2], .03, 'pale');
+  }
+  pile(b, 0, .5, 1.75, .42, .34, 'linen', 'soot'); b.turned(-.3, .58, .55, [[.18, 0], [.25, .26], [.2, .28]], 'thatch', 'straw', 8); if (prow === 'horse') { spar(b, [0, 1.3, 2.75], [0, 2.05, 2.95], .1, band); b.box(0, 1.9, 3.1, .15, .2, .42, 'wood', band); } if (sheet) { spar(b, [0, .2, .3], [0, 4, .3], .06); sail(b, .4, 1.3, 3.8, 2.6, .5, sheet); }
+}
+// Tarracina before the port. The working beach is a reconstruction.
+// No quays, hoist or factory vats. +z points seaward, as for waterfront().
+function beach(b, { type }) {
+  const basket = (x, z) => {
+    b.turned(x, 0, z, [[.32, 0], [.47, .54], [.48, .59], [.42, .59], [.32, .09], [0, .09]], 'thatch', 'straw', b.fine ? 14 : 7);
+    if (b.fine) for (const y of [.17, .32, .5]) {
+      const r = .33 + .27 * y;
+      b.turned(x, 0, z, [[r, y], [r + .01, y + .035]], 'wood', 'oak', 14);
+    }
+  };
+  if (type === 'landing') {
+    // The open fishing boat with its oars shipped. Two logs bear the
+    // keel, the next pair are in position for rolling it into the water.
+    for (const z of [-.84, .78, 2.37, 3.93]) spar(b, [-3.3, .11, z], [.76, .11, z], .12);
+    b.within(-1.3, .23, 0, 0, w => smack(w, { ashore: true, band: 'red' }));
+    b.post(1.47, -.2, 2.72, .16, 1, 'bark', 'oak');
+    spar(b, [-1.3, 1.47, 2.65], [1.47, .35, 2.72], .027, 'straw');
+    for (let i = 0; i < 4; i++) b.jar(2.7 + i % 2 * .63, 0, -1.85 + Math.floor(i / 2) * .7, .9, i === 2 ? 'rose' : 'clay');
+    b.sack(2.3, 0, -.48); b.sack(2.8, 0, -.29, 'straw');
+    basket(1.43, -2.4);
+    return;
+  }
+
+  // Drying net with a weighted foot rope. The mesh hangs lower in
+  // the middle, and the lower edge bows out towards the water.
+  for (const x of [-3.45, 3.45]) b.post(x, -.19, -1.5, .102, 2.66, 'bark');
+  const N = b.fine ? 16 : 10, rows = b.fine ? 5 : 3;
+  const knot = (i, j) => {
+    const u = 2 * i / N - 1, v = j / rows;
+    return [3.45 * u, 2.25 - 1.52 * v - .44 * (1 - u * u), -1.5 + .39 * v];
+  };
+  for (let i = 0; i < N; i++) {
+    for (const j of [0, rows]) spar(b, knot(i, j), knot(i + 1, j), .029, 'straw');
+    for (let j = 0; j < rows; j++) {
+      const d = (i + j) % 2;
+      spar(b, knot(i, j + d), knot(i + 1, j + 1 - d), .014, 'pale');
+    }
+    if (i % 2 === 0) {
+      const [x, y, z] = knot(i, rows);
+      b.turned(x, y - .13, z, [[.045, 0], [.09, .08], [.045, .17]], 'clay', 'clay', 6);
+    }
+  }
+  // Split poles for air drying the catch, open creels and a mending stool.
+  for (const x of [.6, 3.9]) b.post(x, -.17, 1.7, .083, 1.98, 'bark');
+  spar(b, [.46, 1.64, 1.7], [4.04, 1.64, 1.7], .061);
+  for (let i = 0; i < 7; i++) {
+    const x = 1 + i * .42, h = .64 + .08 * (i % 3);
+    spar(b, [x, 1.64, 1.7], [x, 1.4, 1.7], .018, 'straw');
+    b.turned(x, 1.41 - h, 1.7, [[.02, 0], [.11, .17], [.085, h * .61], [.025, h * .84], [.08, h]], 'linen', i % 2 ? '#9ca7a3' : '#b9b3a5', 6);
+  }
+  basket(-2.86, 1.5); basket(-1.52, 1.83);
+  b.box(-2, .45, -.32, 1.6, .084, .43, 'wood', 'oak', { under: true });
+  for (const x of [-2.55, -1.45]) b.box(x, 0, -.32, .15, .45, .4, 'wood', 'deep');
 }
 const pile = (b, x, y, z, r, h, stuff, paint) => b.turned(x, y, z, [[r, 0], [r * .9, h * .5], [r * .4, h * .95], [0, h]], stuff, paint, b.fine ? 9 : 5);
 /** What is carried, over a space `w` by `d`: grain in sacks, wine and oil in jars, timber, stone, hides or hay. */
@@ -164,7 +311,7 @@ function cart(b, { solid = true, sides = 'boards', four = false, load = 'sacks',
   if (sides === 'boards') for (const e of [-1, 1]) b.box(e * W / 2, y, 0, .06, high, L, 'wood', 'oak', { grain: 1 }); else if (sides === 'wicker') for (const [x, z, w, d] of [[-W / 2, 0, .07, L], [W / 2, 0, .07, L], [0, -L / 2, W, .07], [0, L / 2, W, .07]]) b.box(x, y, z, w, high * 1.35, d, 'thatch', '#a8926a'); else for (const e of [-1, 1]) for (const z of [-L * .42, 0, L * .42]) b.post(e * W * .47, y, z, .035, high * 1.5, 'wood', 'pale');
   if (solid) { spar(b, [0, y - .05, L / 2 - .1], [0, 1.12, 4.5], .055); spar(b, [-.95, 1.32, 4.3], [.95, 1.32, 4.3], .05); } else for (const e of [-1, 1]) spar(b, [e * .5, y - .05, L / 2 - .1], [e * .42, 1.05, 4.1], .04); cargo(b, load, 0, y, 0, W - .1, L - .3);
 }
-const DESIGNS = { temple, chapel, precinct, hall, curtain, bastion, gatehouse, stack, well, drystone, tent, bridge, merchantman, galley, wagon, coaster, barge, smack, cart };
+const DESIGNS = { beach, temple, chapel, precinct, hall, curtain, bastion, gatehouse, stack, well, drystone, tent, bridge, merchantman, galley, wagon, coaster, barge, smack, cart };
 /** The finished shape of a work, with its plain twin in `userData.plain`. */
 export function workShape(name, style = {}) {
   const [fine, plain] = [true, false].map(detail => { const b = new Builder(detail, style); DESIGNS[name](b, style); return b.geometry(); });

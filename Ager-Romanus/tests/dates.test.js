@@ -4,7 +4,7 @@ import { archonOf, archonYear } from '../src/archons.js';
 import { cityYear, civil, consularYear, dayText, gregorianDate, romanDay } from '../src/civil-calendar.js';
 import { gregorian, julianDay, midsummer } from '../src/day-count.js';
 import { dateAt, dateLines } from '../src/date-lines.js';
-import { FASTI } from '../src/fasti.js';
+import { DICTATOR_YEARS, FASTI, SUFFECTS } from '../src/fasti.js';
 import { translator } from '../src/translator.js';
 import { dateLabel, dayLabel, fullDate } from '../src/view.js';
 
@@ -34,7 +34,28 @@ test('the year of the city and the consuls change on the day the consuls enter o
   assert.deepEqual(on(13, 218), [219, 535]); assert.deepEqual(on(14, 218), [218, 536], 'the Ides of March from 222');
   const turn = Array.from({ length: 720 }, (_, d) => d).filter(d => consularYear(civil(d, 153)) !== consularYear(civil(d + 1, 153))).map(d => romanDay(civil(d + 1, 153)));
   assert.deepEqual([...new Set(turn)], ['Kalendae Ianuariae'], 'and 1 January from 153');
-  for (let year = 303; year > 27; year--) if (year !== 301) assert.ok(FASTI[year]?.length, `consuls of ${year}`);
+  for (let year = 330; year >= 27; year--) {
+    if (DICTATOR_YEARS.includes(year)) assert.equal(FASTI[year], undefined);
+    else assert.equal(FASTI[year]?.length, year === 45 ? 1 : 2, `consuls of ${year}`);
+  }
+});
+
+test('the two foundations use the early fasti and mark gaps and variant accounts', () => {
+  assert.equal(consularYear(civil(119, 329)), 330);
+  assert.equal(consularYear(civil(120, 329)), 329);
+  assert.equal(romanDay(civil(120, 329)), 'Kalendae Quinctiles');
+  assert.deepEqual(FASTI[329], ['Lucius Aemilius Mamercinus II', 'Gaius Plautius Decianus']);
+  assert.deepEqual(FASTI[328], ['Publius Plautius Proculus', 'Publius Cornelius Scapula']);
+  assert.match(dateLines(0, 329).join(' '), /Papirius Crassus II/);
+  assert.match(dateLines(120, 329).join(' '), /Livy 8.20/);
+  assert.match(dateLines(130, 328).join(' '), /Livy 8.22/);
+  for (const year of [324, 309, 301]) assert.match(dateLines(130, year).join(' '), /No consuls.*disputed/);
+  assert.match(dateLines(130, 322).join(' '), /Fabius Maximus Rullianus and Lucius Fulvius Curvus/);
+  assert.match(SUFFECTS[305], /Fulvius Curvus Paetinus/);
+  for (const year of [329, 328, 326, 324, 323, 309, 307, 306, 305]) {
+    const words = dateLines(130, year, false).join(' ');
+    assert.doesNotMatch(words, /consuls|Livy|Paetinus|dictator/i);
+  }
 });
 
 test('the archon’s year begins with the first new moon after midsummer', () => {
@@ -59,7 +80,7 @@ test('a date names its consuls and its archon, and nobody where history goes its
 });
 
 test('a date written on a page is found again under the pointer', () => {
-  for (const start of [303, 218, 197, 154, 91, 47, 46, 44]) for (let day = 0; day < 4320; day += 11) {
+  for (const start of [329, 328, 303, 218, 197, 154, 91, 47, 46, 44]) for (let day = 0; day < 4320; day += 11) {
     const w = { day: Math.max(0, day - 90), startYearBCE: start };
     for (const text of [dayText(w, day), dayLabel(w, day), fullDate(w, day), dateLabel(day, start)]) {
       const found = dateAt(w, `Due ${text}.`, 6); assert.ok(found, `${start} ${day} ${text}`);

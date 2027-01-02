@@ -61,12 +61,12 @@ test('each portrait stays within its own atlas cell and the silhouette is cached
   assert.equal(streetHair('girl',.013),streetHair('girl',.013));
 });
 
-test('all five lazy media entries match their masters and the three effects use the sound bank',()=>{
+test('the lazy media entries match their masters and the three effects use the sound bank',()=>{
   for(const [key,data] of Object.entries(STREET_MEDIA)){
     const ext=data.startsWith('data:image/webp')?'webp':'mp3';
     assert.deepEqual(Buffer.from(data.split(',')[1],'base64'),readFileSync(new URL('../assets/street/'+key+'.'+ext,import.meta.url)));
   }
-  assert.equal(Object.keys(STREET_MEDIA).length,5);
+  assert.deepEqual(Object.keys(STREET_MEDIA).sort(), ['cart','ceramic','doves','emblems','frescoes','masonry','portraits']);
   for(const [clip,key] of [['cart','cart'],['doves','doves'],['clay','ceramic']])assert.equal(CLIPS['street-'+clip](),STREET_MEDIA[key]);
 });
 

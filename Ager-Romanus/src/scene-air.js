@@ -45,10 +45,17 @@ const SKY = .999995;
 const cloudGLSL = `
 uniform float cloudCover, time;
 ${airShader}
+// A billowing base and a finer, faster layer of torn vapour. All three sky passes
+// look through the same layers, so the moon and stars disappear behind a cloud.
+vec2 cloudUV(vec3 d){return (d.xz/(d.y+.12)*1.15-drift*.29)*.125;}
+float condensed(vec2 p){
+ vec2 deck=texture2D(cloudMap,p).rg;
+ float billow=texture2D(cloudMap,mat2(2.8,1.9,-1.9,2.8)*p+deck.r*.068-drift*.017).g;
+ return smoothstep(.965-cloudCover*.78,1.095-cloudCover*.6,deck.g+.18+.36*(billow-.5));
+}
 float cloudAt(vec3 d){
  if(d.y<=.005||cloudCover<=0.)return 0.;
- float n=texture2D(cloudMap,(d.xz/(d.y+.12)*1.15-drift*.29)*.125).g;
- return smoothstep(1.-cloudCover*.78,1.12-cloudCover*.6,n+.18)*smoothstep(.005,.11,d.y);
+ return condensed(cloudUV(d))*smoothstep(.005,.11,d.y);
 }`;
 
 const compositeShader = `
@@ -107,7 +114,10 @@ vec2 measure(vec3 p,vec3 n,float distance){
 // The sky in a direction: a wash from horizon to zenith, the glow round the sun and the moon, the sun's disc, cloud.
 vec3 sky(vec3 d){
  float h=max(d.y,0.);
- vec3 c=mix(horizon,zenith,pow(h,.38));
+ vec3 c=mix(horizon,zenith,pow(h,.46));
+ // The band of pink opposite sunset, just above the rising shadow of the Earth.
+ float dusk=low*(1.-night)*sunlight;
+ c+=vec3(.26,.065,.091)*dusk*max(0.,-dot(d,sunDir))*exp(-380.*(h-.102)*(h-.102));
  float toward=max(dot(normalize(vec3(d.x,0.,d.z)+1e-5),normalize(vec3(sunDir.x,0.,sunDir.z)+1e-5)),0.);
  // A low sun fires the horizon on its own side.
  c=mix(c,glow,low*pow(toward,3.)*pow(1.-h,5.)*.85);
@@ -117,10 +127,21 @@ vec3 sky(vec3 d){
  if(moonGlow>0.){float m=max(dot(d,moonDir),0.);c+=vec3(.5,.6,.85)*(pow(m,900.)*.16+pow(m,120.)*.05)*moonGlow;}
  // The Milky Way: a pale, broken band along the galactic equator, seen only in full dark.
  if(night>.6){float b=dot(d,galaxy);c+=vec3(.55,.62,.8)*exp(-b*b*26.)*(.35+.65*valueNoise(d.xz*7.+d.y*5.))*.03*(night-.6)*2.5*smoothstep(0.,.25,d.y)*(1.-moonGlow*.7);}
+ if(h>.028&&cloudCover>.05&&night<.98){
+  vec2 streak=d.xz/(h+.08)*vec2(.09,.38)-drift*.016;
+  float plume=texture2D(cloudMap,streak).g+.31*texture2D(cloudMap,streak*4.7+.035).g;
+  c=mix(c,cloudLit,smoothstep(.68,.98,plume)*smoothstep(.028,.15,h)*.27*(1.-night));
+ }
  float k=cloudAt(d);
  if(k>0.){
-  float lit=.6+.4*pow(s,6.);
-  vec3 cloud=mix(cloudShade,cloudLit,clamp(lit*(1.-k*.68)+texture2D(cloudMap,d.xz/(d.y+.12)*.375+.5).r*.25,0.,1.));
+  // Probe optical depth toward the sun. Rims facing it are bright, while
+  // a second bank in front of the sun throws a long, cooler shadow.
+  vec2 uv=cloudUV(d), offset=(sunDir.xz-d.xz*sunDir.y)*.014;
+  float shadowDepth=condensed(uv+offset)*.68+condensed(uv+offset*2.9)*.32;
+  float thinEdge=max(0.,k-shadowDepth), light=.78-.36*k+.18*pow(s,6.);
+  float lit=clamp(light+sunlight*(thinEdge*.62-.35*shadowDepth),0.,1.);
+  vec3 cloud=mix(cloudShade,cloudLit,lit);
+  cloud+=cloudLit*thinEdge*.28*sunlight*(1.-night);
   // Sunlit fringes and blue-grey bellies, subdued under a full overcast.
   float edge=k*(1.-k)*4.*pow(s,8.)*sunlight*(1.-night);
   cloud+=glow*edge*.68;
@@ -163,7 +184,7 @@ vec3 through(vec3 c,vec3 p,vec3 ray,float distance){
  if(mist.x>0.){
   // The whole of the mist between the eye and the place, reckoned at once: it thins by half for every so much height.
   float here=exp(-max(0.,eye.y-mist.z)/mist.y),there=exp(-max(-.2,p.y-mist.z)/mist.y),run=abs(ray.y)<.004?distance*here:mist.y*(there-here)/-ray.y;
-  float bank=mist.x*max(0.,run)*(.55+.9*valueNoise(p.xz*.05+time*.01));
+  float bank=mist.x*max(0.,run)*(.49+.89*valueNoise(p.xz*.05-drift)+.25*valueNoise(p.xz*.27-drift*2.8));
   c=mix(c,mix(horizon*1.04,glow,low*.32),1.-exp(-min(bank,3.)));
  }
  return c;
@@ -241,7 +262,8 @@ void main(){
   if(groundClouds>0.)shade=1.-(1.-shade)*(1.-cloudShadow(p)*groundClouds);
   float amber=low*sunlight*warmth;
   c*=mix(vec3(1.12,1.046,.935)+amber*vec3(.2,.01,-.16),mix(vec3(.37,.455,.59),vec3(.36,.457,.59),afoot),shade);
-  c*=lit.x;
+  // In a recess the cool skylight is lost first. Warm bounce remains near a sunlit wall.
+  c*=mix(vec3(lit.x),pow(vec3(lit.x),vec3(.81,1.,1.22)),sunlight*(1.-night));
   c+=vec3(.006,.009,.015)*(1.+shade);
   if(night>0.)c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),night*.32);
   c*=grade*open;
@@ -369,20 +391,20 @@ const CLEAR = .00022, WEATHER = { fair: { cover: .46, grey: 0, haze: CLEAR, sun:
 /** The colours of the sky for an hour (roman-day.js skyAt) and a weather: linear light, before the tone curve. */
 export function skyColours(hour, weather = 'fair') {
   const w = WEATHER[weather] ?? WEATHER.fair, night = hour.night, low = hour.low, moonlight = hour.moonlight ?? 1;
-  let zenith = mix3([.115, .27, .68], [.1, .17, .42], low), horizon = mix3([.56, .7, .9], [.72, .6, .5], low);
+  let zenith = mix3([.074, .211, .553], [.1, .17, .42], low), horizon = mix3([.515, .681, .888], [.72, .6, .5], low);
   const grey = [.5, .54, .58];
   zenith = mix3(zenith, grey.map(v => v * .82), w.grey); horizon = mix3(horizon, grey.map(v => v * 1.12), w.grey);
   const dark = mix(.55, 1, moonlight);
   zenith = mix3(zenith, [.011 * dark, .018 * dark, .046 * dark], night); horizon = mix3(horizon, [.03 * dark, .044 * dark, .085 * dark], night);
   const glow = hour.dawn ? [1.25, .62, .5] : [1.35, .6, .22];
   const cloudLit = mix3(mix3([1.02, 1, .97], hour.dawn ? [1.1, .78, .7] : [1.15, .74, .5], low), [.05, .065, .1].map(v => v * dark), night).map(v => v * mix(1, .62, w.grey));
-  const cloudShade = mix3(mix3([.62, .67, .74], [.4, .36, .42], low), [.014, .02, .034].map(v => v * dark), night).map(v => v * mix(1, .7, w.grey));
+  const cloudShade = mix3(mix3([.445, .525, .638], [.4, .36, .42], low), [.014, .02, .034].map(v => v * dark), night).map(v => v * mix(1, .7, w.grey));
   // Mist rises from water and low ground before sunrise and is gone by the third hour.
   const mist = w.mist + (hour.dawn ? .02 * hour.low * (1 - w.grey) : 0) + .006 * night;
   return { zenith, horizon, glow, cloudLit, cloudShade, cover: w.cover * (w.grey ? 1 : mix(1, .62, night)), haze: w.haze * mix(1, 1.5, night), sunlight: w.sun, mist, discColor: mix3([7, 6.6, 5.6], [5, 2.6, 1], low) };
 }
 /** What water, leaves and distant land need to know of the sky. One set of numbers, shared by every material that asks. */
-export const airLight = { airSun: { value: new THREE.Vector3(0, 1, 0) }, airZenith: { value: new THREE.Vector3(.1, .3, .7) }, airHorizon: { value: new THREE.Vector3(.5, .7, .9) }, airBeam: { value: new THREE.Vector3(1, 1, 1) } };
+export const airLight = { seaWind: { value: new THREE.Vector3(1, 0, 0) }, airSun: { value: new THREE.Vector3(0, 1, 0) }, airZenith: { value: new THREE.Vector3(.1, .3, .7) }, airHorizon: { value: new THREE.Vector3(.5, .7, .9) }, airBeam: { value: new THREE.Vector3(1, 1, 1) } };
 
 const target = (size, options = {}) => new THREE.WebGLRenderTarget(size, size, { ...options, depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) });
 const flat = () => new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
@@ -633,6 +655,8 @@ export function createAir(renderer) {
     uniforms.fires.value.forEach((f, i) => { const s = host.smokes?.[i]; f.set(...(s ?? [0, 0]), s ? 1 - .12 * i : 0); });
     uniforms.rim.value.fromArray(RIM[photoMode ? 4 : Math.floor((world.day % 360 + 360) % 360 / 90)]); uniforms.veil.value.fromArray(VEILS[photoMode ? 'fair' : skyOf(world)] ?? VEILS.fair);
     setWeather(uniforms, camera, host.air, host.drift);
+    const breeze = uniforms.wind.value;
+    airLight.seaWind.value.set(breeze.x,breeze.y,uniforms.wet.value);
   }
   /** What was kept is shown under the light of this moment, until it is drawn anew. */
   function relight(host) {

@@ -25,7 +25,7 @@ const sourceBefore=await hashes(sourceFiles),distFiles=(await tree('dist')).filt
 const html=await buildGame({candidateOnly:true});
 const candidate=resolve(out,'Frontiers-source.html');await writeFile(candidate,html);
 const expected=Object.keys(expandedContent(frontierContent(bundledContent())).scenarios).sort(),results=[],errors=[],network=[];
-assert.equal(expected.length,27);
+assert.equal(expected.length,29);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 let page;
 const closeModal=async()=>{if(await page.locator('#modal').isVisible())await page.keyboard.press('Escape');};
@@ -114,5 +114,5 @@ try{
  assert.equal(results.length,expected.length);assert.ok(results.every(r=>r.reverseFocusContained),'reverse focus stays in every introduction');assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
  const sourceAfter=await hashes(sourceFiles),protectedAfter=await hashes(distFiles);assert.deepEqual(sourceAfter,sourceBefore,'source drift requires a fresh acceptance');assert.deepEqual(protectedAfter,protectedBefore,'distribution is protected');
  await writeFile(resolve(out,'receipt.json'),JSON.stringify({status:'PASS',scope:'source-built offline integrated UI; not packaged dist or full release certification',candidate,htmlSHA256:sha(html),browser:browser.version(),sourceBefore,sourceAfter,protectedBefore,protectedAfter,expected,results,errors,network},null,2));
- console.log('PASS Frontiers integrated: twenty offline campaign journeys, Latin governance, food forms and finite debits, processing/time, exact visible quotes, save/reload/export/replay identity; no HTTP/page errors, no source drift or dist changes.');
+ console.log(`PASS Frontiers integrated, ${results.length} offline campaign journeys with Latin governance, food forms and finite debits, processing and time, exact visible quotes, save, reload, export and replay identity. No external requests, page errors, source drift or distribution changes.`);
 }catch(e){await page?.screenshot({path:resolve(out,'failure.png')}).catch(()=>{});await writeFile(resolve(out,'failure.json'),JSON.stringify({error:e.stack,results,errors,network,sourceBefore,htmlSHA256:sha(html)},null,2));throw e;}finally{await browser.close();}

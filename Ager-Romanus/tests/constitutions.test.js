@@ -10,11 +10,11 @@ import { scenarios } from '../tools/start-campaign.mjs';
 
 const data = JSON.parse(readFileSync(RECORDS, 'utf8')), START = { colony: 240, harbor: 240, 'wartime-218': 218, 'sicily-agyrium': 73, 'generated-colony': 194 };
 
-test('all 42 openings have a constitution of their own', () => {
+test('all 44 openings have a constitution of their own', () => {
   const openings = scenarios.flatMap(s => [START[s] ?? TOWNS[s].start, ...(TOWNS[s]?.eras ?? []).map(e => e.start)].map(year => [s, year]));
-  assert.equal(openings.length, 42);
+  assert.equal(openings.length, 44);
   const ids = openings.map(([scenario, year]) => { const r = recordFor({ scenario }, year); assert.ok(r, `${scenario} in ${year}`); return r.id; });
-  assert.equal(new Set(ids).size, 42);
+  assert.equal(new Set(ids).size, 44);
   assert.equal(recordFor({ scenario: 'generated-colony', founding: { charter: 'latin' } }, 194).status, 'latin-colony', 'an imagined colony keeps the charter it was founded under');
   assert.equal(recordFor({ scenario: 'generated-colony', founding: { charter: 'citizen' } }, 194).status, 'roman-colony');
 });
@@ -46,4 +46,24 @@ const MISTAKES = {
 for (const [rule, spoil] of Object.entries(MISTAKES)) test(`the checker catches a broken record: ${rule}`, () => {
   const d = structuredClone(data), c = d.constitutions.find(x => x.id === 'cosa-197'); spoil(c, d);
   const faults = faultsOf(d); assert.ok(faults.some(f => f.includes(rule)), `${rule} not among: ${faults.slice(0, 4).join(' | ')}`);
+});
+
+test('the early foundations distinguish Roman citizenship and Latin service without a later office ladder', () => {
+  const citizen = recordFor({ scenario: 'tarracina-329' }, 329), latin = recordFor({ scenario: 'fregellae-328' }, 328);
+  assert.equal(citizen.status, 'roman-colony');
+  assert.equal(citizen.people.filter(g => g.votes).reduce((sum, g) => sum + g.count, 0), 300);
+  assert.equal(latin.status, 'latin-colony');
+  for (const c of [citizen, latin]) {
+    assert.equal(c.player.office, null);
+    assert.equal(c.firstPhase, 'founding');
+    assert.equal(c.offices.founders.evidence.label, 'inferred');
+    assert.equal(c.transitions[0].evidence.label, 'invented');
+    assert.deepEqual(c.offices['chief-magistrate'].requires, []);
+    assert.deepEqual([...reachable(c)], ['founding', 'settled']);
+    for (const phase of reachable(c)) assert.deepEqual(affairsIn(c, phase).coin.decide, []);
+  }
+  assert.deepEqual(citizen.affairs.admission.decide, ['roman-senate']);
+  assert.deepEqual(latin.affairs.admission.decide, ['assembly']);
+  assert.deepEqual(citizen.affairs.levy.block, [], 'no automatic exemption in 329');
+  assert.ok(latin.affairs.levy.carryOut.includes('contingent-commander'));
 });

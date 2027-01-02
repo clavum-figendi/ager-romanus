@@ -13,7 +13,7 @@ import { memberOf } from './familia.js';
 import { seenAt } from './renown.js';
 import { changed, keep, maySettle, ruleFor } from './custom.js';
 import { judged } from './regard.js';
-import { contingent } from '../settlement-world.js';
+import { contingent, lirisMuster } from '../settlement-world.js';
 import { monthlyUpkeep } from '../civic-costs.js';
 import { sources } from './voice.js';
 import { vouches } from '../citations.js';
@@ -126,6 +126,7 @@ function holder(w, ids, avoid, keep) {
 }
 /** What there is to be seen in a matter as it stands, and nobody tells: the facts of its own, or the one in sights.js. */
 function toSee(w, c) {
+  if (c.kind === 'petition' && lirisMuster(w, c.data.kind)) return [{ id: `${c.step}.v`, claim: 'A man by the gate is tightening the thong on his shield.' }];
   const own = (c.kind === 'petition' ? [] : stepOf(c)?.facts?.(w, c) ?? []).flatMap((f, i) => f.seen ? [{ id: `${c.step}.${i}`, claim: f.claim }] : []), at = c.data.stage ?? c.step;
   const sight = own.length ? null : c.kind === 'petition' ? PETITION_SIGHTS[c.data.kind] : c.kind === 'street' ? SIGHTS[`street/${c.data.site}`] : SIGHTS[`${c.kind}/${at}`] ?? SIGHTS[c.kind];
   return sight ? [{ id: `${c.step}.v`, claim: sight }] : own;

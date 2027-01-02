@@ -26,6 +26,8 @@ export const mandates = {
   harbor: ['What will the harbour earn?', ['A commercial quay','sold',250,'coins',6000], ['An assured supply','received',3500,'fed',95]],
   'wartime-218': ['A port at war', ['Honour requisitions','aided',600,'grain',1500], ['Protect the porters','distributed',800,'health',65]],
   'cosa-218': ['How much can Cosa spare?', ['Stand by Rome','aided',400,'population',600], ['Keep the farms occupied','homes',3,'fed',93]],
+  'tarracina-329': ['Who can live on two iugera?', ['Keep the smallholders fed','distributed',600,'fed',92], ['Make the beach pay','received',700,'coins',2750]],
+  'fregellae-328': ['What will hold the Liris?', ['Fill the settlement','homes',3,'population',500], ['Provision the watch','grain',3800,'council',60]],
   'fregellae-209': ['Whose crossing is the Liris?', ['Fund the public roads','works',14,'council',65], ['Settle new households','homes',3,'people',65]],
   'sicily-agyrium': ['The tithe and the hungry', ['Keep a reserve','grain',5000,'coins',7500], ['Relieve the poorest','distributed',1200,'people',70]],
   'alba-fucens-303': ['Winter in the mountains', ['Provision the heights','grain',4500,'health',65], ['Expand the settlement','works',12,'population',675]],

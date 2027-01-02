@@ -3,6 +3,7 @@
 // house, whose vertices say what each face is made of. A plain twin with the same outline serves from far away.
 import * as THREE from 'three';
 import { SURFACES, edificeSurface } from './forge.js';
+import { finishCoordinates } from './architectural-finish.js';
 import { noise } from './scene-model.js';
 
 const METRE = .1, skin = name => SURFACES[name].layer;
@@ -113,15 +114,15 @@ export class Builder {
         }
         if (f && kind === 'door') { for (const [py, ph] of [[.12, h * .3], [h * .42, h * .22], [h * .72, h * .22]]) { this.box(c, y + py, -deep + .075, w / 2 - .16, ph, .03, 'wood', 'deep'); } for (const v of [.2, h * .38, h * .68, h - .12]) for (const u of [-.3, 0, .3]) this.turned(c + u * w / 2, y + v, -deep + .06, [[.035, 0], [.0, .03]], 'marble', 'bronze', 6); }
       }
-      this.box(m, y + h, .03, w + .5, kind === 'plank' ? .16 : .24, .2, kind === 'plank' ? 'wood' : 'hewn', kind === 'plank' ? 'oak' : 'tufa', { grain: 1 }); if (f && kind === 'door') this.box(m, y + h + .24, .05, w + .7, .09, .3, 'marble', 'white');
+      this.box(m, y + h, .03, w + .5, kind === 'plank' ? .16 : .24, .2, kind === 'plank' ? 'wood' : 'hewn', kind === 'plank' ? 'oak' : 'tufa', { grain: 1, under: true }); if (f && kind === 'door') this.box(m, y + h + .24, .05, w + .7, .09, .3, 'marble', 'white');
       for (const s of [-1, 1]) this.box(m + s * (w / 2 + .1), 0, .02, .2, y + h, .1, 'hewn', 'tufa'); this.box(m, 0, .16, w + .5, y, .42, 'hewn', 'tufa');
       if (f && kind === 'door') this.turned(m + .16, y + h * .5, -deep + .1, [[.05, 0], [.06, .03], [.05, .06]], 'marble', 'bronze', 8);
       if (f && kind === 'plank') this.box(m + .065, y + h * .5, -deep + .076, .22, .045, .045, 'wood', 'soot');
     } else if (kind === 'shop') {
       this.quad([x, y, -deep], [x + w, y, -deep], [x + w, y + h, -deep], [x, y + h, -deep], 'plaster', 'soot');
-      this.box(m, y + h - .02, .02, w + .3, .2, .16, 'wood', 'oak', { grain: 1 }); this.box(m, 0, .1, w + .1, y, .26, 'hewn', 'tufa');
+      this.box(m, y + h - .02, .02, w + .3, .2, .16, 'wood', 'oak', { grain: 1, under: true }); this.box(m, 0, .1, w + .1, y, .26, 'hewn', 'tufa');
       const run = w * .62; this.box(x + run / 2 + .02, y, -.32, run, .92, .5, 'plaster', 'red'); this.box(x + run / 2 + .02, y + .92, -.32, run + .08, .07, .58, 'marble', 'white');
-      if (f) { for (let i = 0; i < 3; i++) this.turned(x + .25 + i * run * .32, y + .99, -.34, [[.13, 0], [.15, .02], [.12, .03], [.1, .0]], 'clay', 'clay'); for (const v of [1.25, 1.75]) { this.box(m, y + v, -deep + .16, w - .1, .05, .3, 'wood', 'oak', { grain: 1, under: true }); for (let i = 0; i < 6; i++) this.jar(x + .22 + i * (w - .44) / 5, y + v + .05, -deep + .16, .3 + i % 3 * .05); } }
+      if (f || this.compact) this.shopWindow(x, y, w, h, run, deep);
     } else {
       this.quad([x, y, -deep], [x + w, y, -deep], [x + w, y + h, -deep], [x, y + h, -deep], 'plaster', 'dark');
       if (f) {
@@ -138,6 +139,69 @@ export class Builder {
             b.box(s * w / 8, h * v - .018, .07, w / 4, .037, .016, 'marble', 'soot');
           }
         });
+      }
+    }
+  }
+  // A shaded shop bay, described in metres from the left reveal. A single
+  // textile hangs from the lintel over two brackets, above walking height.
+  shopWindow(x, y, w, h, run, deep) {
+    const seed = this.seed * 47 + Math.round(x * 100), draw = k => noise(seed, k);
+    const dye = ['oxblood', 'blue', 'ochre', 'green'][Math.floor(draw(31) * 4)];
+    const lip = .56, head = y + h + .12, hem = head - .29;
+    const folds = this.fine ? 24 : 8;
+    const point = (i, depth, drop) => {
+      const u = i / folds, sag = Math.sin(Math.PI * u);
+      return [x + u * w, head - drop - sag * (.044 + depth * .052) + (i % 2) * .022, depth];
+    };
+    if (draw(16) > .18) {
+      for (let i = 0; i < folds; i++) {
+        const a = point(i, lip, .29), c = point(i + 1, lip, .29);
+        const hue = Math.floor(i * 8 / folds) % 2 ? dye : 'pale';
+        const top = [a, c, point(i + 1, .04, 0), point(i, .04, 0)];
+        this.quad(...top, 'linen', hue);
+        this.quad(...top.reverse(), 'linen', hue);
+        this.quad(point(i, lip, .405), point(i + 1, lip, .405), c, a, 'linen', hue);
+        if (this.fine) this.quad(point(i, lip + .003, .39), point(i + 1, lip + .003, .39),
+          point(i + 1, lip + .003, .373), point(i, lip + .003, .373), 'linen', 'ochre');
+      }
+      for (const end of [x + .04, x + w - .04]) {
+        this.box(end, hem - .036, lip / 2, .056, .062, lip, 'wood', 'deep', { under: true });
+        if (this.fine) this.box(end, hem - .206, .105, .065, .17, .21, 'wood', 'oak', { under: true });
+      }
+    }
+    const trade = Math.floor(draw(7) * 3), counter = y + .99;
+    if (trade === 0) {
+      for (let i = 0; i < 3; i++) {
+        this.turned(x + .05 + (i + .5) * run / 3, counter, -.34,
+          this.fine ? [[.13, 0], [.15, .02], [.12, .045], [.1, 0]] : [[.13, 0], [.15, .04], [.1, 0]],
+          'clay', i ? 'clay' : 'rose', this.fine ? 14 : 6);
+      }
+    } else if (trade === 1) {
+      for (let j = 0; j < 2; j++) {
+        const px = x + (j + .5) * run / 2;
+        for (let i = 0; i < (this.fine ? 4 : 2); i++) {
+          const py = counter + i * .072;
+          this.box(px, py, -.3, run * .42, .072, .37, 'linen', [dye,'cream','red','pale'][(i + j) % 4]);
+          if (this.fine) this.box(px + .026, py + .016, -.11, run * .34, .012, .012, 'linen', 'ochre');
+        }
+      }
+    } else {
+      for (let i = 0; i < 2; i++) {
+        const px = x + (i + .5) * run * .5;
+        const sides = this.fine ? 12 : 6;
+        this.turned(px, counter, -.31, this.fine ? [[.12, 0], [.207, .113], [.22, .14], [.173, .134]] : [[.12, 0], [.22, .14], [.173, .134]], 'wood', 'oak', sides);
+        this.turned(px, counter + .12, -.31, [[.182, 0], [0, .105]], 'gravel', i ? 'straw' : 'cream', sides);
+      }
+    }
+    const shelves = this.fine ? [1.16, 1.67] : [1.32];
+    for (const v of shelves) {
+      this.box(x + w / 2, y + v, -deep + .16, w - .1, .05, .3, 'wood', 'oak', { grain: 1, under: true });
+      const count = this.fine ? 6 : 2;
+      for (let i = 0; i < count; i++) {
+        const n = draw(71 + i + Math.round(v * 10));
+        const size = Math.min(.43, h - v - .07) * (.7 + .3 * n);
+        this.jar(x + .2 + (w - .4) * i / (count - 1), y + v + .05, -deep + .16, size,
+          n < .22 ? 'soot' : n > .68 ? 'pale' : 'clay');
       }
     }
   }
@@ -188,7 +252,7 @@ export class Builder {
       const s = first + (last - first) * i / cols, low = Math.max(from < 0 && s < 0 ? s / from : 0, to > 0 && s > wide ? (s - wide) / to : 0), high = Math.min(from > 0 && s < from ? s / from : 1, to < 0 && s > wide + to ? (s - wide) / to : 1);
       for (let j = 0; j < rows; j++) {
         const v = Math.max(low, j / rows - (j ? .02 : .012)), w = Math.min(high, (j + 1) / rows); if (w - v < .02) continue;
-        const tone = COVER[(i * 7 + j * 3) % 5], foot = arc.map(([x, h]) => at(s + x * 1.12, v, h + step)), head = arc.map(([x, h]) => at(s + x * .9, w, h * .84 + .004));
+        const tone = COVER[Math.floor(noise(this.seed + i, j + 73) * COVER.length)], foot = arc.map(([x, h]) => at(s + x * 1.12, v, h + step)), head = arc.map(([x, h]) => at(s + x * .9, w, h * .84 + .004));
         for (let k = 0; k < 4; k++) this.face([foot[k], foot[k + 1], head[k + 1], head[k]], 'clay', tone, { grain, normals: [arc[k][2], arc[k + 1][2], arc[k + 1][2], arc[k][2]] });
         if (!j) this.face([...foot].reverse(), 'clay', 'deep');
       }
@@ -287,9 +351,14 @@ function atrium(b, s) {
   const W = 8.7, D = 8.7, h = span(s, 1, 3.1, 3.9), hole = span(s, 2, 1.7, 2.9), k = .32, top = h + .25 + k * (W - hole) / 2, open = h + .25; plinth(b, W, D);
   b.block(0, .1, 0, W, D, h, { front: { gaps: [[3.72, .16, 1.26, 2.35, 'door'], ...((s.seed ? s.r(3) < .55 : s.shops) ? [[.6, .16, 2.05, 2.3, 'shop'], [6.05, .16, 2.05, 2.3, 'shop']] : [win(1.4, 1.5), win(6.6, 1.5)])] }, right: { gaps: [slit(2, 2.1), win(5, 1.6)] }, back: { gaps: [slit(1.5, 2.2), slit(4.2, 2.2), slit(6.8, 2.2)] }, left: { gaps: [slit(2.4, 2.1), slit(6, 2.1)] } }, s);
   // The outer walls rise to the ridge that runs round the plot, and the roofs fall inward from it.
-  const H = hole / 2, X = W / 2 + .12, Z = D / 2 + .12, y = h + .1; b.block(0, y, 0, W, D, top - y - .06, {}, { ...s, dado: null });
+  const H = hole / 2, X = W / 2 + .12, Z = D / 2 + .12, y = h + .1; b.block(0, y, 0, W, D, top - y - .01, {}, { ...s, dado: null });
+  // Timber fascia underneath the ridge caps ties all four upper walls together.
+  for (const side of [-1, 1]) {
+    b.box(0, top - .16, side * (Z - .08), X * 2, .19, .18, 'wood', 'oak', { grain: 1, under: true });
+    b.box(side * (X - .08), top - .16, 0, .18, .19, Z * 2 - .34, 'wood', 'oak', { grain: 1, under: true });
+  }
   b.tiles([H, open, H], [-H, open, H], [-X, top, Z], [X, top, Z]); b.tiles([-H, open, -H], [H, open, -H], [X, top, -Z], [-X, top, -Z]); b.tiles([H, open, -H], [H, open, H], [X, top, Z], [X, top, -Z]); b.tiles([-H, open, H], [-H, open, -H], [-X, top, -Z], [-X, top, Z]);
-  for (const [p, q] of [[[-X, Z], [X, Z]], [[X, Z], [X, -Z]], [[X, -Z], [-X, -Z]], [[-X, -Z], [-X, Z]]]) b.ridge([p[0], top + .02, p[1]], [q[0], top + .02, q[1]]);
+  for (const [p, q] of [[[-X, Z], [X, Z]], [[X, Z], [X, -Z]], [[X, -Z], [-X, -Z]], [[-X, -Z], [-X, Z]]]) b.ridge([p[0], top - .035, p[1]], [q[0], top - .035, q[1]]);
   // The court below the opening.
   b.quad([-3.3, .14, 3.3], [3.3, .14, 3.3], [3.3, .14, -3.3], [-3.3, .14, -3.3], 'marble', 'cream'); pool(b, 0, 0, hole - .6, hole - .6);
   for (const [px, pz, a] of [[3.2, 3.2, Math.PI], [3.2, -3.2, -Math.PI / 2], [-3.2, -3.2, 0], [-3.2, 3.2, Math.PI / 2]]) b.within(px, .1, pz, a, w => w.wall(6.4, h, { paint: 'ochre', dado: 'oxblood', gaps: [win(2.7, .1, 1, 2, 'window')] }));
@@ -582,7 +651,13 @@ function strip(b, s) {
   const x = -1.13, z = -3.88 + depth / 2, front = z + depth / 2;
   const h = span(s, 3, 2.8, 3.18), rise = width * .216 * (s.steep ?? 1);
   const wall = own(s), edge = x + width / 2, passage = 4 - edge;
-  b.box(x, -.26, z, width + .13, .55, depth + .13, s.footMaterial ?? 'rubble', 'tufa');
+  if (s.tileSill) {
+    // Three thin tile courses bedded in clay below the mud brick.
+    b.box(x, -.26, z, width + .08, .55, depth + .08, 'earth', 'mud');
+    for (let j = 0; j < 3; j++) {
+      b.box(x, .065 + j * .08, z, width + .13, .055, depth + .13, 'clay', j === 1 ? '#b66043' : '#cb7853');
+    }
+  } else b.box(x, -.26, z, width + .13, .55, depth + .13, s.footMaterial ?? 'rubble', 'tufa');
   b.block(x, .29, z, width, depth, h - .29, {
     front: { gable: rise, gaps: [[.73, .02, 1.28, 2, 'plank'], slit(width - 1.35, 1.46)] },
     back: { gable: rise, gaps: [slit(1, 1.55)] },
@@ -827,7 +902,7 @@ const PLAIN_TINT = Object.fromEntries(Object.entries({
   tilth:'#88684c', signinum:'#d28f73'
 }).map(([name, colour]) => [skin(name), new THREE.Color(colour)]));
 
-/** A single untextured mesh for software. No detailed twin is built.
+/** A single mesh for software. No detailed twin is built.
  * Bake per-face colour here so life() data never acts as a colour multiplier.
  * Static batching expects XYZ normals, not the GPU's padded packed bytes. */
 export function compactHouse({kind, style, seed}) {
@@ -863,6 +938,7 @@ export function compactGeometry(g, style = {}) {
   }
   g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   g.setAttribute('color', new THREE.BufferAttribute(dyes, 3, true));
+  g.setAttribute('workUV', finishCoordinates(position, normals, layers));
   g.deleteAttribute('skin');
   return g;
 }
@@ -870,4 +946,4 @@ export function compactGeometry(g, style = {}) {
 /** A block one parcel each way on its foot, to be stretched: the wall of any work, painted and worn like a house's. */
 export function wallBlock() { const b = new Builder(true); b.box(0, 0, 0, 10, 10, 10, 'plaster', 'white', { role: 1 }); return b.geometry(); }
 export const hasDesign = name => Object.hasOwn(DESIGNS, name);
-export const houseSurface = (forge, colours) => edificeSurface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }), forge, colours);
+export const houseSurface = (forge, colours, finish) => edificeSurface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }), forge, colours, finish);

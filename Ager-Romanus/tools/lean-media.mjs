@@ -16,7 +16,7 @@ import {tmpdir} from 'node:os';
 import {deflateRawSync} from 'node:zlib';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
-export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|street-media|street-pack-data|stage-music|plates|colony-relief|landforms)\.js$/;
+export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|foley-media|situation-recordings|city-media|terrain-media|street-media|street-pack-data|stage-music|plates|colony-relief|landforms)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
  'audio/ogg':{mime:'audio/ogg',ext:'ogg',args:['-c:a','libvorbis','-q:a','1'],settings:'ffmpeg libvorbis -q:a 1'},
  'image/png':{mime:'image/webp',ext:'webp',args:['-c:v','libwebp','-quality','90','-compression_level','6'],settings:'ffmpeg libwebp -quality 90'}
@@ -131,15 +131,20 @@ export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'
   });
   b.onLoad({filter:MEDIA_SOURCES},async({path})=>{
    let text=await readFile(path,'utf8');
+   if(path.endsWith('terrain-media.js')){
+    const {TERRAIN}=await import(pathToFileURL(path));
+    const files=await Promise.all(Object.entries(TERRAIN).map(async([key,file])=>[key,'data:image/webp;base64,'+await readFile(resolve(root,file),'base64')]));
+    text='export const TERRAIN=Object.freeze('+JSON.stringify(Object.fromEntries(files))+');';
+   }
    if(/converted[\\/]pack\.js$/.test(path))text=takeModels(text,(await import(pathToFileURL(path))).models,place('assets/0ad/converted/pack.js'));
-   // The source catalogue still supplies the paintings and licensed tracks.
-   // Remove superseded audio before encoding or adding it to the manifest.
-   const town=path.endsWith('town-recordings.js');
-   if(town||path.endsWith('city-media.js')){
+   // Keep earlier paintings and recordings available to the source catalogues, but only
+   // ship their replacements. The new Tiber view serves the opening and briefing in CSS.
+   const town=path.endsWith('town-recordings.js'),city=path.endsWith('city-media.js');
+   if(town||city||path.endsWith('/plates.js')||path.endsWith('\\plates.js')){
     const parts=[];
     let end=0;
     for(const f of findDataUrls(text)){
-     if(town ? MUSIC.includes(f.key) : !Object.hasOwn(TOWN_RECORDINGS,f.key))continue;
+     if(town ? MUSIC.includes(f.key) : city ? !Object.hasOwn(TOWN_RECORDINGS,f.key)&&!['basalt-setts','ostia-harbour'].includes(f.key) : f.key!=='ostia-dawn')continue;
      parts.push(text.slice(end,f.start),JSON.stringify(f.key)+':null');
      end=f.end;
     }

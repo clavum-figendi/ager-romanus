@@ -14,6 +14,10 @@ const LATIN = new Set(['ostia', 'cosa', 'alba-fucens', 'fregellae', 'brundisium'
  * not the current clock, is deliberate. A new year cannot rebuild a street. */
 export function localPlan(place, start, id, level, rank) {
   const r = noise(id, 954), grand = level >= 3 || rank === 'family' || rank === 'stately';
+  // Long lots beside the crossing and smaller houses turning round the
+  // slope of Anxur. Keep even the most prosperous households low.
+  if (place === 'fregellae' && start === 328) return r < .45 ? 'strip' : grand ? 'hipped' : r < .76 ? 'cottage' : 'angled';
+  if (place === 'tarracina') return r < .38 ? 'angled' : r < .61 ? 'strip' : grand ? 'hipped' : 'cottage';
   if (PIER.has(place)) {
     // The game starts both African colonies after the destruction of 146.
     // Appian's besieged towers belong to the city that was lost. Inherited

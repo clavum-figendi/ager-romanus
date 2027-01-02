@@ -2,7 +2,6 @@
 import { tally } from './number-words.js';
 import { ACTS, actIssue, actWords, arrived, cargoPrice } from './visit.js';
 import { abroadPlan, landOf, sightAt, visitStride } from './abroad.js';
-import { PEOPLE } from './cities.js';
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
 import { StageSound } from './stage/stage-sound.js';
 import { mannersOf } from './local-life.js';
@@ -16,7 +15,7 @@ import { escapeHTML as e } from './view.js';
 const COMING = { rome: 'The Sacred Way comes in under the Palatine', town: 'They have opened the gate for you', port: 'The ship is tied up. Go ashore' };
 export async function runAbroad(w, { issue, settings, sound, onDone }) {
   const v = arrived(w); if (!v) return;
-  const plan = abroadPlan(w, v.to), geography = landOf(w, v.to), layer = openLayer('abroad', plan.name), { ui, held } = layer, noise = new StageSound(sound, 'world'), people = plan.great && PEOPLE[plan.name], acts = [...Object.entries(ACTS).filter(([, a]) => a.in === plan.kind).map(([id, a]) => [id, { ...a, ...actWords(w, id) }]), ['board', { at: plan.kind === 'port' ? 'market' : 'forum', name: 'Play a game with your host', text: 'He has a board, and nobody to sit down with.' }]];
+  const plan = abroadPlan(w, v.to), geography = landOf(w, v.to), layer = openLayer('abroad', plan.name), { ui, held } = layer, noise = new StageSound(sound, 'world'), people = plan.people, acts = [...Object.entries(ACTS).filter(([, a]) => a.in === plan.kind).map(([id, a]) => [id, { ...a, ...actWords(w, id) }]), ['board', { at: plan.kind === 'port' ? 'market' : 'forum', name: 'Play a game with your host', text: 'He has a board, and nobody to sit down with.' }]];
   ui.innerHTML = `<p class="stage-wait">${e(plan.name)}<small>${COMING[plan.kind]}</small></p>`; await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
   let scene = null, music = null; const leave = () => { music?.(); noise.close(); scene?.close(); delete window.__AGER_ABROAD__; layer.close(); onDone?.(); };
   const label = (id, a) => `${e(a.name)}<small>${id === 'cargo' ? cargoPrice(w, v.to) + ' coins' : a.coins ? a.coins + ' coins' : ''}</small>`;

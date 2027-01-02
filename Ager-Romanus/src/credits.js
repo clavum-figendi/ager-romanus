@@ -3,7 +3,7 @@
 import { ATLAS_CREDITS } from './atlas-data.js';
 import { escapeHTML as e } from './view.js';
 
-export const RELEASE = '6.8.0';
+export const RELEASE = '6.9.0';
 const CC_ZERO = ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'];
 const MIT = ['MIT', 'https://opensource.org/license/mit'], BY_SA = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
   OFL = ['SIL OFL 1.1', 'https://openfontlicense.org/'], PUBLIC = ['Public domain', ''], WILDFIRE = 'https://www.wildfiregames.com/', OWN = 'Ager Romanus contributors';
@@ -16,9 +16,10 @@ export const CREDITS = Object.freeze([
     item('Design, rules, program and text; interface icons, 3D models and drawn landscapes', OWN, MIT, '© 2026. Written with AI assistance.'),
   ]],
   ['Illustrations', [
+    item('The Ostia waterfront, limestone, meadow, basalt paving, dressed stone and painted plaster', OWN, MIT, 'Original artwork made with OpenAI image generation.'),
     item('Six street portraits, shop emblems and woven borders', OWN, MIT, 'Original AI-generated artwork made with OpenAI image generation.'),
     item('Ostia at dawn, painted towns, field weather, signal fires, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow', OWN, MIT, 'AI generated for this game, then cut, scaled and encoded for it.'),
-    item('The pictures of the feasts and of the news in the streets, Cosa in 197, Equestris, Muranum and twelve scenes of working and civic life', OWN, MIT, 'New illustrations made with OpenAI image generation. The former pictures based on 0 A.D. remain under CC BY-SA 3.0 in earlier releases.'),
+    item('The pictures of the feasts and of the news in the streets, Cosa in 197, Equestris, Muranum, Tarracina in 329, Fregellae in 328 and twelve scenes of working and civic life', OWN, MIT, 'New illustrations made with OpenAI image generation. The former pictures based on 0 A.D. remain under CC BY-SA 3.0 in earlier releases.'),
     item('Roman, Greek, Punic, Gallic and Iberian civilian buildings and regional ground textures', 'Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.', WILDFIRE),
   ]],
   ['Typefaces', [
@@ -26,6 +27,7 @@ export const CREDITS = Object.freeze([
     item('Cabin, for controls and figures', 'The Cabin Project Authors', OFL, 'Latin subset, unmodified.', 'https://github.com/impallari/Cabin'),
   ]],
   ['Music and sound', [
+    item('Night insects, dawn in the grove, market, quayside, hearth, rain on the roof and sandals on four surfaces', OWN, MIT, 'Original effects made with OpenAI Sound, edited and mixed for the game.'),
     item('Ballots, courtyard, spectators, cheers, racing wheels, hoofbeats, breaking wood, game pieces and shields', OWN, MIT, 'Original effects generated with OpenAI Sound, edited and mixed for the game.'),
     item('Passing cart, courtyard doves and handling pottery', OWN, MIT, 'Original AI-generated sound effects made with OpenAI Sound.'),
     item('“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building', 'Wildfire Games, from 0 A.D.', BY_SA, '© 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate.', WILDFIRE),
@@ -42,7 +44,7 @@ export const CREDITS = Object.freeze([
     item('“The Open Court”, “Stepping Stones”, “The Speaker’s Step”, “Incense”, “Dice and Must”, “Furrow and Fallow” and “The Coasting Ship”', OWN, MIT, 'Original compositions for house, street, forum, temple, tavern, country and sea: lyre, double pipe, frame drum, bronze and horn, synthesised in code.'),
     item('Paean in Fives, Three Pipes, Two Horns, Mist on the Macra and Pelodes at Dusk', OWN, MIT, 'Original instrumental music generated with OpenAI Sound. The Sardinian triple-pipe figure and Polybius 12.4 inspired the instrumentation. All melodies are invented.'),
     item('“Song of Seikilos”', 'The melody cut on the Seikilos stele (Tralles, first or second century CE)', MIT, 'The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.'),
-    item('Twenty-six town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”)', OWN, MIT, 'AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.'),
+    item('Twenty-seven town ambiences including the open strand at Tarracina, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”)', OWN, MIT, 'AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.'),
   ]],
   ['Field recordings and Foley', [
     item('Cloth, locks, doors, coins, paper and tableware', 'OwlishMedia', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/202-more-sound-effects'),

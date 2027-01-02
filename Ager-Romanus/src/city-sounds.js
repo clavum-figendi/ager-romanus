@@ -3,6 +3,7 @@ import {AUDIO_PACK} from './audio-pack-data.js';
 import {CITY_MEDIA} from './city-media.js';
 import {TOWN_RECORDINGS} from './town-recordings.js';
 import {STREET_MEDIA} from './street-media.js';
+import {FOLEY_MEDIA} from './foley-media.js';
 import {FIELD_RECORDINGS} from './field-recordings.js';
 import {SITUATION_CLIPS} from './sound-routing.js';
 import {CALL_CLIPS,fieldCalls} from './street-calls.js';
@@ -18,10 +19,9 @@ const CITY_SCORE={
 /** Every piece by key: {title, bus, url}. */
 export const SOUNDS=Object.freeze({...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus==='music')),...Object.fromEntries(Object.entries(CITY_SCORE).map(([key,title])=>[key,{title,bus:'music',get url(){return recording(key);}}]))});
 export const MUSIC=Object.freeze(Object.keys(SOUNDS));
-// Keep logical cue names stable. Only recorded material is used for effects;
-// the original compositions belong to the separate music player.
+// Each getter opens its own media block only when the mixer requests that sound.
 const civic=['alarm-recorded','assembly-recorded','rain-recorded'];
-const field=Object.fromEntries(Object.keys(FIELD_RECORDINGS).map(key=>[key,()=>FIELD_RECORDINGS[key]]));
+const field=Object.fromEntries([FIELD_RECORDINGS,FOLEY_MEDIA].flatMap(bank=>Object.keys(bank).map(key=>[key,()=>bank[key]])));
 const imported=Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus!=='music').map(([key,v])=>[key,()=>v.url]));
 const stageClips = ['spectators', 'cheer', 'wheels', 'hoof', 'wreck', 'counter', 'clay', 'shield'];
 export const BEDS=Object.freeze(new Set(['colonnade','waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));

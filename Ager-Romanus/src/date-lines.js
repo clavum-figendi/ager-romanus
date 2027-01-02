@@ -3,12 +3,12 @@
 import { archonOf, archonYear } from './archons.js';
 import { cityYear, civil, consularYear, gregorianDate, romanDay, ROMAN_DAY } from './civil-calendar.js';
 import { campaignDay } from './day-count.js';
-import { FASTI, SUFFECTS } from './fasti.js';
+import { CONSULAR_NOTES, DICTATOR_YEARS, FASTI, SUFFECTS } from './fasti.js';
 
 /** The consuls of a year BCE in one line, or an empty string past the end of the Fasti. */
 function consulsLine(year) {
   const pair = FASTI[year];
-  if (!pair) return year === 301 ? 'No consuls at Rome: the Fasti give the year to a dictator' : '';
+  if (!pair) return DICTATOR_YEARS.includes(year) ? 'No consuls at Rome in the traditional count. A separate year for the dictator is disputed.' : '';
   return pair.length > 1 ? `Consuls at Rome: ${pair[0]} and ${pair[1]}` : `Consul at Rome without a colleague: ${pair[0]}`;
 }
 /** From which day of March-to-February, `[month, day]`, a suffect was in office; without one the sources give no day. Livy 23.31, 41.17; Appian, Civil Wars 1.75; Suetonius, Julius 76, 80; Dio 46.45–46. */
@@ -30,7 +30,7 @@ function archonLine(jd) {
 /** One line each. Where history goes its own way (`recorded` false) nobody’s name is given. */
 export function dateLines(day, startYearBCE, recorded = true) {
   const c = civil(day, startYearBCE), consuls = consularYear(c);
-  return [`Year ${cityYear(c)} of the city, by Varro’s count`, ...recorded ? [consulsLine(consuls), suffectLine(c, consuls), archonLine(campaignDay(day, startYearBCE))] : [], `${gregorianDate(day, startYearBCE).text} in the Gregorian calendar`].filter(Boolean);
+  return [`Year ${cityYear(c)} of the city, by Varro’s count`, ...recorded ? [consulsLine(consuls), CONSULAR_NOTES[consuls], suffectLine(c, consuls), archonLine(campaignDay(day, startYearBCE))] : [], `${gregorianDate(day, startYearBCE).text} in the Gregorian calendar`].filter(Boolean);
 }
 /** The lines for a day of a campaign. */
 export const dateLinesOf = (w, day = w.day) => dateLines(day, w.startYearBCE ?? 240, w.historyMode !== 'counterfactual');

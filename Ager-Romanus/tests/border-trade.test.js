@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { KEPT, STAY, atMarket, borderMarket, hasMarket, marketWord, onTerms, soughtHere, toSpare, visitLine, visitsOf, waresOf } from '../src/border-trade.js';
 import { getBuildings } from '../src/content.js';
 import { happenings } from '../src/happenings.js';
-import { commodityBalance, publicStock } from '../src/logistics.js';
+import { changePublic, commodityBalance, publicStock } from '../src/logistics.js';
 import { localDay } from '../src/local-weather.js';
 import { traded } from '../src/private-trade.js';
 import { createActivity } from '../src/scene-activity.js';
@@ -29,6 +29,26 @@ test('every people of every opening and era has something to look for and someth
   }
   assert.ok(peoples > 80);
 });
+test('all three neighbours of Anxur can barter by land with distinct cargoes', () => {
+  const w = open('tarracina-329');
+  const cargo = new Map();
+  for (const k of ['salt', 'tools', 'wine']) {
+    changePublic(w, k, 300);
+    w.logistics.ledger[k].initial = (w.logistics.ledger[k].initial ?? 0) + 300;
+  }
+  for (const visitors of markets(w, 45)) for (const g of visitors) {
+    const def = peoplesOf(w.options)[g.people];
+    assert.notEqual(def.from, 'sea');
+    const { brings, wants } = waresOf(def);
+    assert.ok(wants.includes(g.took.good));
+    assert.ok(g.brought.every(x => brings.includes(x.good)));
+    cargo.set(def.name, brings.join('/'));
+  }
+  assert.deepEqual([...cargo.keys()].sort(), ['Antiates', 'Fundani', 'Privernates']);
+  assert.equal(new Set(cargo.values()).size, 3);
+  for (const [k, b] of Object.entries(commodityBalance(w))) assert.equal(b.error, 0, k);
+});
+
 test('whoever is at least on friendly terms comes by himself on market days, with goods for goods, and the books agree', () => {
   const w = open(); w.inventory.salt += 400; w.logistics.ledger.salt.initial = (w.logistics.ledger.salt.initial ?? 0) + 400; const friends = peoplesIn(w).filter(p => onTerms(w, p)); assert.ok(friends.length >= 2 && hasMarket(w));
   const before = wealth(w), prices = w.logistics.market.prices; let visits = 0;

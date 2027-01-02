@@ -1,10 +1,14 @@
-# Ager Romanus · 6.8.0
+# Ager Romanus · 6.9.0
 
 **A small town of the Roman Republic, and your life in it.** These are the sources. Pictures, controls and the aims of the game are on [its page](https://github.com/clavum-figendi/ager-romanus#readme); you can [play it in the browser](https://clavum-figendi.github.io/ager-romanus/).
 
+## Fourth-century foundations
+
+Choose **By year** and search for **329** to settle at Tarracina or **328** to settle at Fregellae. The first gives you a small Roman citizen allotment above the Pontine shore. The second puts you on a Latin roll in a disputed river valley. [Read the field notes](docs/FOURTH-CENTURY.md) for the evidence, limits of the reconstruction and a guide to the first year.
+
 ## Play offline
 
-Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. Keep **`Ager Romanus sounds.js`** beside it for the full soundscape. The game needs no network.
+Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. In a Git checkout, keep the **`Ager Romanus data`** folder beside it. The standalone download includes these files inside the page. Keep **`Ager Romanus sounds.js`** beside either edition for the full soundscape. The game needs no network.
 
 Campaigns are saved in the browser. **Settings → Download** writes a `.rsave` file that **Load** reads back anywhere. Campaigns begun in 3.3 or later open here.
 

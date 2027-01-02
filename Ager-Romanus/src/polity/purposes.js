@@ -14,6 +14,16 @@ export const sources = w => standing(w, ['well', 'cistern']);
 const NOTICED = 20, REMEMBERED = 240;
 /** How the coming gap in the bread presses on the council, 0 to 25: early if somebody has laid the reckoning before it, and otherwise when everybody can see the bottom of the jars. */
 const pressing = w => { const { gap, shown } = w.constitution; return gap && (gap.day - w.day <= NOTICED || shown !== null && w.day - shown <= REMEMBERED) ? gap.press : 0; };
+const lowReserve = w => w.grain < w.population * 4;
+// The Liris watch draws public rations even when private stores cover all
+// household needs. In war, let officers propose buying local surplus at the
+// usual reserve threshold. They still need a vote, money and willing sellers.
+export const provisioningWatch = w => w.constitution?.id === 'fregellae-328' && w.living?.war && w.price < 160 && lowReserve(w);
+function stockNeed(w) {
+  if (w.price >= 160) return 0;
+  if (provisioningWatch(w)) return 22;
+  return pressing(w) ? 18 : 0;
+}
 /** Another well for so many people who have no water near. */
 const thirst = w => Math.ceil(w.population * (100 - waterOf(w).share) / 100 / WELL_SERVES) * 8;
 const p = (affair, name, text, budget, days, wanted, more = {}) => Object.freeze({ affair, name, text, budget, grain: 0, days, wanted, need: () => 0, works: null, ...more });
@@ -21,7 +31,7 @@ export const PURPOSES = Object.freeze({
   running: p('spend', 'Running costs', 'Repairs, clerks, carriers and messengers for the year.', 300, 360, { landed: 4, traders: 4 }, { need: () => 12 }),
   seed: p('spend', 'Seed on loan', 'Grain from the store to families without a harvest, returned with a tenth after the next one.', 40, 120, { new: 20, smallholders: 16, tenants: 12, landed: -6, old: -8, traders: -4 }, { grain: 300, need: w => w.country.some(d => d.grain < sumHouseholds(d) * 4) ? 15 : 0 }),
   store: p('spend', 'Open the public store', 'A stated amount for those on a list, at the ordinary price, until a set day. What they pay comes back to the chest.', 60, 90, { labourers: 22, tenants: 14, smallholders: 8, freed: 10, landed: -10, traders: -12 }, { grain: 400, need: w => poorFood(w) < 60 ? 25 : poorFood(w) < 80 ? 14 : 0 }),
-  stock: p('spend', 'Lay in part of the harvest', 'Grain bought from the farms and estates while it is cheap, and put under the town’s seal for the winter.', 500, 210, { labourers: 14, tenants: 10, smallholders: 6, women: 8, landed: -6, traders: -12 }, { need: w => pressing(w) && w.price < 160 ? 18 : 0 }),
+  stock: p('spend', 'Lay in part of the harvest', 'Grain bought from the farms and estates while it is cheap, and put under the town’s seal for the winter.', 500, 210, { labourers: 14, tenants: 10, smallholders: 6, women: 8, landed: -6, traders: -12 }, { need: stockNeed }),
   embassy: p('spend', 'Envoys', 'Two councillors, their mules and their lodging.', 90, 90, { landed: 8, veterans: 4 }),
   relief: p('spend', 'Relief for debtors', 'The chest pays part of what poor households owe.', 180, 60, { smallholders: 14, tenants: 14, labourers: 12, landed: -14 }),
   water: p('works', 'Wells and cisterns', 'By contract: drawing, price, sureties, half in advance, sworn inspection.', 260, 240, { new: 14, labourers: 8, women: 12, smallholders: 6, old: -4 }, { works: ['well', 'cistern', 'aqueduct', 'baths'], need: thirst }),
@@ -33,7 +43,7 @@ export const PURPOSES = Object.freeze({
   plots: p('lease', 'Mark out plots', 'Surveyors, stones and a list of names.', 120, 180, { new: 24, veterans: 14, tenants: 10, labourers: 10, old: -18, landed: -12 }, { need: w => w.country.some(d => d.households.waiting > 0) ? 14 : 0 }),
   rents: p('lease', 'Let the public land', 'Pasture and lots at a yearly rent, five years at most.', 20, 360, { landed: 10, old: 6, traders: 6, tenants: -4 }, { need: () => 12 }),
   measures: p('market', 'Stalls and measures', 'One set of measures, a fee for each stall, and somebody to look at the scales.', 60, 360, { labourers: 8, smallholders: 8, traders: -4 }, { need: () => 8 }),
-  purchase: p('market', 'Buy grain abroad', 'A dealer is sent to a neighbour or over the sea with the town’s money.', 380, 120, { labourers: 12, tenants: 8, traders: 8, landed: -8 }, { need: w => pressing(w) || (poorFood(w) < 75 ? 18 : w.grain < w.population * 4 ? 10 : 0) }),
+  purchase: p('market', 'Buy grain abroad', 'A dealer is sent to a neighbour or over the sea with the town’s money.', 380, 120, { labourers: 12, tenants: 8, traders: 8, landed: -8 }, { need: w => pressing(w) || (poorFood(w) < 75 ? 18 : lowReserve(w) ? 10 : 0) }),
   dealers: p('market', 'Free grain ships from dues', 'Whoever brings grain pays nothing at the landing or the gate, and is unloaded first, for a year. Dealers come sooner, and more of them.', 60, 360, { traders: 14, labourers: 12, tenants: 8, freed: 8, women: 6, landed: -14, old: -6 }, { need: w => pressing(w) }),
   levy: p('tax', 'A special levy', 'Once, by property, for a stated purpose.', 0, 60, { labourers: 4, landed: -20, traders: -14, smallholders: -10, old: -8, new: -8 }, { need: w => w.treasury < 150 ? 25 : w.treasury < 500 ? 12 : 0 }),
   strike: p('coin', 'Strike bronze', 'In whose name, and how light?', 80, 120, { traders: 10, landed: 4, veterans: 4 }),

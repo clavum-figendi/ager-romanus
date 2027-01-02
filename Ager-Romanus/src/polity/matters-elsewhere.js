@@ -6,7 +6,8 @@ import { doy, shipIn, mood, o, patron, rome, service, stock } from './kit.js';
 import { tale } from './tales.js';
 import { after, at, before, chest, crowd, during, free, known, owesYou, people, plain, repute, season, seen, starts, trader, warm, widow } from './tale-kit.js';
 
-const FREG = starts('fregellae-'), ALBA = starts('alba-'), PAES = starts('paestum-'), BRUN = starts('brundisium-'), PLAC = starts('placentia-');
+// The Hannibal bridge, sanctuary and immigration stories belong to the later city.
+const FREG = at('fregellae-209', 'fregellae-177'), ALBA = starts('alba-'), PAES = starts('paestum-'), BRUN = starts('brundisium-'), PLAC = starts('placentia-');
 
 export const ELSEWHERE = Object.freeze({
   // ── Fregellae ──

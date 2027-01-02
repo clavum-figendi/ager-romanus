@@ -4,6 +4,8 @@ import { knows } from './played-as.js';
 // it for a later year. A citation supports the setting only. The dispute, witnesses,
 // evidence and terms of settlement are fiction. Keys are stable constitution IDs.
 const openings = {
+  'tarracina-329': ['boundary', 'Each of the three hundred settlers at Anxur receives two iugera. How much of a narrow lot is left once the neighbours have dragged a boat across it?', 'Livy 8.21 on the number of settlers and the size of each allotment. The route to the beach is imagined.'],
+  'fregellae-328': ['cart', 'The road down to the Liris ends in an argument over whose ground the wheels cut. Who helped free the cart when it sank to the axle?', 'Livy 8.22–23 reports successive claims to the land at Fregellae. The crossing and incident are reconstructed.'],
   'ostia-240': ['cart', 'At the Tiber mouth cargo can pass from ship to river boat to cart. Who remembers the state of the cart before the loading began?', 'Strabo 5.3.5 describes the offshore transfer of cargo in a later period.'],
   'ostia-240-harbour': ['measure', 'A deep ship may have to unload offshore. How many times was the grain measured before it reached the buyer?', 'Strabo 5.3.5, a later account of the roadstead and its light craft.'],
   'ostia-218': ['cart', 'Scipio has sixty warships to supply. A carrier who loses the use of his cart can miss the whole sailing.', 'Livy 21.26 on the fleet bound for Massilia. The cartage is imagined.'],
@@ -87,6 +89,7 @@ export function localTestimony(w, kind) {
 // A second matter grows out of the local occupation or pressure of the opening.
 // Later the same people can be involved in other sorts of private business.
 const second = {
+  'tarracina-329': 'water', 'fregellae-328': 'flock',
   'cosa-197': 'water', 'cosa-218': 'cloaks',
   'fregellae-209': 'cloaks', 'fregellae-177': 'offering',
   'alba-303': 'flock', 'alba-209': 'cloaks', 'alba-167': 'tiles', 'alba-91': 'flock',
@@ -103,7 +106,7 @@ const second = {
   'generated-caesarian': 'tiles', 'generated-mature': 'wine',
   'generated-citizen': 'water', 'generated-latin': 'flock',
 };
-const shipping = /^(luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
+const shipping = /^(tarracina|luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
 const votives = /^(luna|copia|buthrotum|aleria|cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
 export const ORIGINAL_HEARINGS = ['boundary', 'measure', 'cart', 'surety'];
 
@@ -118,8 +121,9 @@ export function hearingList(w) {
   const rural = year > 200 ? ['flock', 'water', 'wine', 'tiles'] : ['tiles', 'wine', 'water', 'flock'];
   const first = firstHearing(w);
   const local = [first, second[id] ?? rural[0]];
-  if (shipping.test(id + '-')) local.push('cargo');
-  if (votives.test(id + '-')) local.push('offering');
+  // Anxur has net fishing and beached boats. The cargo hearing assumes a quay with dues.
+  if (id !== 'tarracina-329' && shipping.test(id + '-')) local.push('cargo');
+  if (id !== 'fregellae-328' && votives.test(id + '-')) local.push('offering');
   if (year <= 218 && year >= 190 && !id.startsWith('generated-greek')) local.push('cloaks');
   if (id === 'generated-greek' || id === 'agyrium-73') local.push('tithe');
   // Interleave rural trades with old creditors, neighbours and carriers.

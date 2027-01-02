@@ -168,3 +168,23 @@ test('stepping the real assault with rendered contacts gives the same outcome as
     assert.deepEqual(outcome(f),expected);
   } finally { view.dispose(); }
 });
+
+test('street portraits share battle poses and retire overhead without changing the headcount',()=>{
+  const w=startCampaign('placentia-218',{era:1});
+  const f=createFight(planOf(w,{id:0,kind:'raiders',from:0,strength:28,arrives:w.day+1,prepared:'muster',target:'town',site:0,sally:0}));
+  const view=createBattlefield({scene:new THREE.Scene(),ground,budget:'economy'});
+  const batches=()=>view.group.children.filter(m=>m.isInstancedMesh && m.visible && m.material.map);
+  const count=f.men.filter(m=>m.state!=='gone').length;
+  try{
+    view.setWorld(w);
+    view.play({fight:f,between:1});
+    const eye=view.focus(f,f.men[0]);
+    view.update(.05,eye);
+    const close=batches().reduce((sum,mesh)=>sum+mesh.count,0);
+    assert.ok(close>0 && close<=10);
+    assert.equal(view.counts.drawn,count);
+    view.update(.05,eye,8);
+    assert.equal(batches().length,0);
+    assert.equal(view.counts.drawn,count);
+  } finally { view.dispose(); }
+});

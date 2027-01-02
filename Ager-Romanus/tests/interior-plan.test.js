@@ -74,6 +74,10 @@ test('plaster, jars and mills keep to their dates', () => {
   const at = year => eraOf({ ...early, day: (240 - year) * 360 });
   assert.equal(at(199).walls, 'first'); assert.equal(at(199).mill, 'rotary'); assert.equal(at(141).amphora, 'grecoitalic'); assert.equal(at(140).amphora, 'dressel');
   assert.equal(at(81).walls, 'first'); assert.equal(at(80).walls, 'second'); assert.equal(at(170).hearthInAtrium, false);
+  // A wall of the Second Style is painted architecture at first; pictures are set into it a generation later.
+  assert.deepEqual([at(80).pictures, at(51).pictures, at(50).pictures], [false, false, true]);
+  // White tesserae in red mortar round the basin, then black and white.
+  assert.deepEqual([at(150).border, at(101).border, at(100).border], ['inlaid', 'inlaid', 'tessellated']);
   // Greek and Punic towns had moulded stucco before Italy did.
   assert.equal(eraOf({ startYearBCE: 240, day: 0, geography: { placeId: 'corinth' } }).walls, 'first');
   assert.equal(eraOf({ startYearBCE: 240, day: 0, geography: { placeId: 'carthage' } }).walls, 'first');

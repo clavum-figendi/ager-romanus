@@ -104,6 +104,11 @@ export const townYears = w => foundedYearsBefore(w) + Math.floor((w.day ?? 0) / 
 export function buildingAge(w, t, visual = t.building.type) {
   const b = t.building;
   if (Number.isInteger(b.started)) return Math.max(0, Math.floor((w.day - b.started) / 360));
+  // Anxur was already inhabited. Vary the wear of its roof tiles at the
+  // handover. The visual range does not assign dates to individual houses.
+  if (w.options?.scenario === 'tarracina-329' && (visual === 'housing' || visual === 'temple')) {
+    return Math.floor((w.day ?? 0) / 360 + noise(t.id, 704) * 28);
+  }
   const before = foundedYearsBefore(w);
   return Math.floor((w.day ?? 0) / 360) + (CIVIC.has(visual) ? Math.floor(before * (.8 + .2 * noise(t.id, 701))) : Math.floor(before * (.25 + .75 * noise(t.id, 702))));
 }

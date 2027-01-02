@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { buildHosted, lift } from '../tools/hosted.mjs';
+import { FOLEY_MEDIA } from '../src/foley-media.js';
 
 test('embedded files are lifted out wherever they stand, and small ones stay', () => {
   const big = 'A'.repeat(8000), seen = [], put = (mime, data) => { seen.push([mime, data.length]); return 'play/x.webp'; };
@@ -19,15 +20,23 @@ test('the hosted game is a small page, its script, scenes fetched when they are 
     assert.ok(size.page < 500000 && size.script < 16000000, `${size.page} and ${size.script} bytes`);
     const sculpt = page.match(/data-sculpt="play\/([0-9a-f]{16}\.js)"/)?.[1];
     assert.ok(files.has(sculpt), 'the hosted street has a dedicated sculpting worker');
-    const street = new Set();
-    for (const clip of ['cart','ceramic','doves']) {
-      const bytes = await readFile(new URL('../assets/street/'+clip+'.mp3',import.meta.url));
+    const primary = new Set();
+    function checkMp3(clip, bytes) {
       const file = createHash('sha256').update(bytes).digest('hex').slice(0,16)+'.mp3';
       assert.ok(files.has(file) && script.includes('play/'+file),clip+' is a primary MP3');
-      street.add(file);
+      primary.add(file);
     }
-    const fallback = [...files].filter(f => f.endsWith('.mp3') && !street.has(f) && script.includes('play/' + f));
-    assert.equal(fallback.length, 66, 'each situational recording has a separate MP3 alternative');
+    for (const clip of ['cart','ceramic','doves']) checkMp3(clip, await readFile(new URL('../assets/street/'+clip+'.mp3',import.meta.url)));
+    for (const [clip, url] of Object.entries(FOLEY_MEDIA)) checkMp3(clip, Buffer.from(url.split(',')[1], 'base64'));
+    assert.equal(primary.size, 13, 'three street sounds, six local loops and four banks of footsteps');
+    const fallback = [...files].filter(f => f.endsWith('.mp3') && !primary.has(f) && script.includes('play/' + f));
+    const { clips } = JSON.parse(await readFile(new URL('../assets/situations/intake.json', import.meta.url), 'utf8'));
+    const expected = await Promise.all(Object.values(clips).map(async ({ file }) => {
+      const bytes = await readFile(new URL('../assets/situations/mp3/' + file.replace(/\.ogg$/, '.mp3'), import.meta.url));
+      return createHash('sha256').update(bytes).digest('hex').slice(0, 16) + '.mp3';
+    }));
+    assert.equal(new Set(expected).size, expected.length, 'each recording has a separate MP3 alternative');
+    assert.deepEqual(fallback.sort(), expected.sort(), 'each MP3 is both packaged and referenced');
     const named = [...(page + script).matchAll(/play\/([0-9a-f]{16}\.\w+)/g)].map(m => m[1]); assert.ok(named.length > 300); for (const f of named) assert.ok(files.has(f), f);
     // Everything a part imports is there; what it imports outright is asked for by the page; the scenes and the dictionaries are not.
     const outright = new Set([app]), from = (text, how) => [...text.matchAll(how)].map(m => m[1]); for (const f of outright) for (const g of from(parts.get(f), /(?:from|import)"\.\/(chunk-\w+\.js|[\w-]+\.js)"/g)) outright.add(g); outright.delete(app); assert.deepEqual([...outright].sort(), ahead.sort());
@@ -39,10 +48,11 @@ test('the hosted game is a small page, its script, scenes fetched when they are 
     assert.deepEqual(icons.map(i => [i.sizes, i.purpose]), [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]); for (const { src, sizes } of icons) { const png = await readFile(join(into, src)); assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src); }
     // What a device keeps: the list has every file with its bytes, and says which are for one language or one format of sound.
     const list = page.match(/data-files="play\/([0-9a-f]{16}\.json)"/)[1], parcel = JSON.parse(await readFile(join(into, 'play', list), 'utf8')); assert.deepEqual([...parcel.map(([file]) => file), list, 'version.json', 'CREDITS.md'].sort(), [...files].sort());
+    for (const [file, , mark] of parcel) if (primary.has(file)) assert.ok(!mark, file + ' is kept on all browsers');
     for (const [file, bytes] of parcel) assert.equal((await stat(join(into, 'play', file))).size, bytes, file); assert.deepEqual(parcel.map(p => p[2]).filter(mark => mark && mark !== 'mp3').sort(), ['de', 'el', 'es', 'fr', 'it', 'la', 'plain']);
     // The engines without vectors are fetched only where WebAssembly has none: before the game's script, and by its workers.
     const engines = parcel.find(p => p[2] === 'plain')[0], ask = page.indexOf(`play/${engines}`); assert.ok(ask > 0 && ask < page.indexOf('type="module"')); for (const worker of [sculpt, page.match(/data-background="play\/([^"]+)"/)[1]]) assert.match(await readFile(join(into, 'play', worker), 'utf8'), new RegExp(`^self\\.WebAssembly&&!WebAssembly\\.validate\\([^;]+importScripts\\("${engines}"\\);`)); assert.match(await readFile(join(into, 'play', engines), 'utf8'), /^self\.AGER_PLAIN=\{"checkpoint":"/); assert.equal(parcel.filter(p => p[2] === 'mp3').length, fallback.length);
-    const weight = parcel.reduce((sum, [, bytes, mark]) => mark ? sum : sum + bytes, 0) / 1e6; assert.ok(page.includes(`data-weight="${Math.round(weight)}"`) && weight < 120, `${weight} MB`); assert.match(await readFile(join(into, 'sw.js'), 'utf8'), /addEventListener\("fetch"/);
+    const weight = parcel.reduce((sum, [, bytes, mark]) => mark ? sum : sum + bytes, 0) / 1e6; assert.ok(page.includes(`data-weight="${Math.round(weight)}"`) && weight < 125, `${weight} MB`); assert.match(await readFile(join(into, 'sw.js'), 'utf8'), /addEventListener\("fetch"/);
   } finally { await rm(into, { recursive: true, force: true }); }
 });
 

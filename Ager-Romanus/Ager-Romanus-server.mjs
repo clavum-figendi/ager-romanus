@@ -1,4 +1,4 @@
-// ../../ager-romanus/Ager-Romanus/node_modules/fflate/esm/index.mjs
+// node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -3039,6 +3039,48 @@ var constitutions_default = {
       url: "https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Tul.",
       read: "opened",
       edition: "Perseus Digital Library, English translation and text"
+    },
+    "livy-anxur": {
+      cite: "Livy 8.21, Anxur and the settlement of Privernum",
+      url: "https://www.thelatinlibrary.com/livy/liv.8.shtml#21",
+      read: "opened",
+      edition: "The Latin Library, Latin text"
+    },
+    "livy-liris": {
+      cite: "Livy 8.22\u201323, the colony and the Samnite grievance",
+      url: "https://www.thelatinlibrary.com/livy/liv.8.shtml#22",
+      read: "opened",
+      edition: "The Latin Library, Latin text"
+    },
+    "livy-cales": {
+      cite: "Livy 8.14\u201316, Antium, the praetorship of Publilius and the three commissioners at Cales",
+      url: "https://www.thelatinlibrary.com/livy/liv.8.shtml#16",
+      read: "opened",
+      edition: "The Latin Library, Latin text"
+    },
+    "livy-fregellan-watch": {
+      cite: "Livy 9.12 and 9.28, the assault and the recovery of Fregellae",
+      url: "https://www.thelatinlibrary.com/livy/liv.9.shtml#12",
+      read: "opened",
+      edition: "The Latin Library, Latin text"
+    },
+    "anxur-conticello": {
+      cite: "B. Conticello, \u201CTerracina\u201D, Enciclopedia dell\u2019Arte Antica (1966)",
+      url: "https://www.treccani.it/enciclopedia/terracina_(Enciclopedia-dell%27-Arte-Antica)/",
+      read: "opened",
+      edition: "Treccani, Italian text"
+    },
+    "liris-coarelli": {
+      cite: "F. Coarelli, \u201CFregellae\u201D, Enciclopedia dell\u2019Arte Antica (1994)",
+      url: "https://www.treccani.it/enciclopedia/fregellae_(Enciclopedia-dell%27-Arte-Antica)/",
+      read: "opened",
+      edition: "Treccani, Italian text"
+    },
+    "liris-museum": {
+      cite: "Museo Archeologico di Fregellae A. Maiuri di Ceprano, site and colony",
+      url: "https://www.sifcultura.it/museo-archeologico-a-maiuri-di-ceprano/",
+      read: "opened",
+      edition: "Sistema Integrato Frusinate per la Cultura, Italian text"
     }
   },
   constitutions: [
@@ -55452,6 +55494,1565 @@ var constitutions_default = {
           }
         }
       ]
+    },
+    {
+      id: "tarracina-329",
+      scenario: "tarracina-329",
+      startBCE: 329,
+      status: "roman-colony",
+      summary: "Three hundred settlers at Anxur, two iugera apiece. They keep their Roman citizenship. The old paths to the water still run across the lots.",
+      offices: {
+        "chief-magistrate": {
+          title: {
+            text: null,
+            generic: "Magistrate",
+            candidates: [
+              "praetor"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "invented",
+            note: "A pair of annual magistrates makes local elections possible. Neither the title, the number nor the year of the first election is known here. In Livy even Antium had trouble securing magistrates.",
+            sources: [
+              "livy-9"
+            ]
+          }
+        },
+        founders: {
+          title: {
+            text: null,
+            generic: "Commissioner from Rome",
+            candidates: [
+              "triumvir coloniae deducendae"
+            ]
+          },
+          seats: 3,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-cales"
+            ],
+            from: {
+              basis: "general",
+              town: "Cales",
+              status: "latin-colony",
+              yearBCE: 334,
+              why: "At Cales three men lead the settlers and divide the land. Their number is borrowed here. The Roman senate represents the authorities at Rome."
+            }
+          }
+        }
+      },
+      bodies: {
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-cales"
+            ],
+            from: {
+              basis: "general",
+              town: "Cales",
+              status: "latin-colony",
+              yearBCE: 334,
+              why: "The senate decrees the enrolment of settlers at Cales. Here it also stands for Rome in matters beyond the colony."
+            }
+          }
+        },
+        "roman-magistrates": {
+          name: "The magistrates at Rome",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "invented",
+            note: "Roman officials stand for outside authority over the levy and serious cases. The precise procedures are unknown."
+          }
+        },
+        council: {
+          name: "The settlers\u2019 council",
+          kind: "council",
+          size: 12,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "invented",
+            note: "A few leading settlers advise on common work. Their number and selection are imagined."
+          }
+        },
+        assembly: {
+          name: "The Roman settlers",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "invented",
+            note: "For local elections the game gives a voice to enrolled colonists. It assumes no separate vote or reserved seat by ancestry.",
+            sources: [
+              "livy-cales"
+            ]
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "The game assigns the common store to those directing the work."
+          }
+        },
+        works: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "invented",
+            note: "Keeping the way to the shore open is a local problem. The procedure is imagined."
+          }
+        },
+        lease: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Livy gives no method for dividing this land. The game lets local officers settle its use."
+          }
+        },
+        market: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "invented",
+            note: "Control over measures and stalls is a game convention."
+          }
+        },
+        tax: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Contributions are a way of sharing the burden. No tariff survives."
+          }
+        },
+        coin: {
+          propose: [],
+          decide: [],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No authority to mint is assigned at this date. The game uses money as a unit of account."
+          }
+        },
+        levy: {
+          propose: [
+            "roman-magistrates"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-exemption"
+            ],
+            from: {
+              basis: "general",
+              town: "Anxur",
+              status: "roman-colony",
+              yearBCE: 207,
+              why: "Anxur later pleads exemption from the levy. The game leaves service to Rome and assumes no exemption at foundation."
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Coastal watches are plausible work for settlers on this shore. Their terms are unknown."
+          }
+        },
+        foreign: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "The colony can lay a grievance before Rome. The route of appeal is imagined."
+          }
+        },
+        justice: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "The game allows local settlement of ordinary disputes."
+          }
+        },
+        capital: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "roman-magistrates"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Grave charges are referred to Rome in the game. No local criminal code can be recovered."
+          }
+        },
+        elections: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "The form of the election and the absence of an office ladder are game decisions."
+          }
+        },
+        census: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Keeping a list of households entails no claim for a local board of censors."
+          }
+        },
+        admission: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "The game distinguishes a place to live from a place on the civic roll."
+          },
+          limit: "Only Rome can confer Roman citizenship. Its senate stands for that decision here."
+        },
+        rites: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Who directed sacrifices in the new settlement is unknown."
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The division at Anxur",
+          offices: [
+            "founders"
+          ],
+          bodies: [
+            "roman-senate",
+            "roman-magistrates",
+            "council"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "The game assigns the common store to those directing the work."
+              }
+            },
+            works: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Keeping the way to the shore open is a local problem. The procedure is imagined."
+              }
+            },
+            lease: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "attested",
+                sources: [
+                  "livy-anxur"
+                ],
+                attests: "Livy gives two iugera per settler.",
+                note: "The dispute over access to the beach and the manner of allotment are imagined."
+              },
+              limit: "Two iugera per settler. Leave a way to the boats."
+            },
+            market: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Control over measures and stalls is a game convention."
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Contributions are a way of sharing the burden. No tariff survives."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "No authority to mint is assigned at this date. The game uses money as a unit of account."
+              }
+            },
+            levy: {
+              propose: [
+                "roman-magistrates"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-exemption"
+                ],
+                from: {
+                  basis: "general",
+                  town: "Anxur",
+                  status: "roman-colony",
+                  yearBCE: 207,
+                  why: "Anxur later pleads exemption from the levy. The game leaves service to Rome and assumes no exemption at foundation."
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Coastal watches are plausible work for settlers on this shore. Their terms are unknown."
+              }
+            },
+            foreign: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "The colony can lay a grievance before Rome. The route of appeal is imagined."
+              }
+            },
+            justice: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "The game allows local settlement of ordinary disputes."
+              }
+            },
+            capital: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Grave charges are referred to Rome in the game. No local criminal code can be recovered."
+              }
+            },
+            elections: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "The founders choose the first officers in the game."
+              }
+            },
+            census: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Keeping a list of households entails no claim for a local board of censors."
+              }
+            },
+            admission: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "The game distinguishes a place to live from a place on the civic roll."
+              },
+              limit: "Only Rome can confer Roman citizenship. Its senate stands for that decision here."
+            },
+            rites: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Who directed sacrifices in the new settlement is unknown."
+              }
+            }
+          },
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-anxur",
+              "anxur-conticello",
+              "livy-exemption"
+            ],
+            attests: "Livy gives Anxur three hundred colonists and two iugera each. Conticello identifies a colony of Roman citizens.",
+            note: "Livy writes centuries afterwards. The commissioners, their schedule and the local distribution of authority are reconstructed."
+          }
+        },
+        settled: {
+          name: "The citizen colony",
+          offices: [
+            "chief-magistrate"
+          ],
+          bodies: [
+            "roman-senate",
+            "roman-magistrates",
+            "council",
+            "assembly"
+          ],
+          affairs: {},
+          evidence: {
+            label: "invented",
+            note: "The game lets settlers choose their own officers after the first division. No local charter for this date survives.",
+            sources: [
+              "livy-anxur"
+            ]
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 1
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "The commissioners go home after one year so that the first local term can begin. We do not know how long the work took."
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "Service on the coast",
+          owedTo: "roman-senate",
+          terms: "Keep a watch above the beach. Rome may still call the settlers away.",
+          evidence: {
+            label: "invented",
+            sources: [
+              "livy-exemption",
+              "anxur-conticello"
+            ],
+            note: "Anxur is later counted with the maritime colonies. The watch, its shifts and a concurrent call for service are imagined."
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A Roman settler at Anxur",
+        evidence: {
+          label: "invented",
+          note: "The household of Aelius and its place among the settlers are imagined."
+        }
+      },
+      people: [
+        {
+          name: "Roman settlers on the heights",
+          count: 190,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "Livy gives three hundred settlers in all. Their division between the heights and the fields is invented."
+          }
+        },
+        {
+          name: "Families by the boat beach",
+          count: 90,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "These households left off the roll are fictional. The fate of earlier residents is uncertain."
+          }
+        },
+        {
+          name: "Roman settlers on the land",
+          count: 110,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "Livy gives three hundred settlers in all. Their division between the heights and the fields is invented."
+          }
+        },
+        {
+          name: "Herders and reed cutters",
+          count: 210,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "Occupations, headcount and exclusions are imagined."
+          }
+        }
+      ]
+    },
+    {
+      id: "fregellae-328",
+      scenario: "fregellae-328",
+      startBCE: 328,
+      status: "latin-colony",
+      summary: "A Latin colony on contested ground. Rome sends the settlers. Their roll and their magistrates belong to Fregellae. The Samnites claim the very land beneath the new houses.",
+      offices: {
+        "chief-magistrate": {
+          title: {
+            text: null,
+            generic: "Magistrate",
+            candidates: [
+              "praetor"
+            ]
+          },
+          seats: 2,
+          term: {
+            kind: "years",
+            years: 1
+          },
+          filledBy: "election",
+          chosenBy: [
+            "assembly"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "invented",
+            note: "A pair of annual magistrates makes local elections possible. Neither the title, the number nor the year of the first election is known here. In Livy even Antium had trouble securing magistrates.",
+            sources: [
+              "livy-9"
+            ]
+          }
+        },
+        founders: {
+          title: {
+            text: null,
+            generic: "Commissioner from Rome",
+            candidates: [
+              "triumvir coloniae deducendae"
+            ]
+          },
+          seats: 3,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "roman-senate"
+          ],
+          requires: [],
+          playable: false,
+          decides: true,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-cales"
+            ],
+            from: {
+              basis: "general",
+              town: "Cales",
+              status: "latin-colony",
+              yearBCE: 334,
+              why: "At Cales three men lead the settlers and divide the land. Their number is borrowed here. The Roman senate represents the authorities at Rome."
+            }
+          }
+        },
+        "contingent-commander": {
+          title: {
+            text: null,
+            generic: "Commander of the contingent",
+            candidates: [
+              "praefectus"
+            ]
+          },
+          seats: 1,
+          term: {
+            kind: "task",
+            maxYears: 1
+          },
+          filledBy: "appointment",
+          chosenBy: [
+            "chief-magistrate"
+          ],
+          requires: [],
+          playable: true,
+          decides: true,
+          evidence: {
+            label: "invented",
+            note: "A single field leader for the settlers is a game choice. Livy describes their resistance in the streets but gives no such office.",
+            sources: [
+              "livy-fregellan-watch"
+            ]
+          }
+        }
+      },
+      bodies: {
+        "roman-senate": {
+          name: "The Roman senate",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-cales"
+            ],
+            from: {
+              basis: "general",
+              town: "Cales",
+              status: "latin-colony",
+              yearBCE: 334,
+              why: "The senate decrees the enrolment of settlers at Cales. Here it also stands for Rome in matters beyond the colony."
+            }
+          }
+        },
+        council: {
+          name: "The settlers\u2019 council",
+          kind: "council",
+          size: 18,
+          filledBy: "magistrates",
+          quorum: null,
+          evidence: {
+            label: "invented",
+            note: "A few leading settlers advise on common work. Their number and selection are imagined."
+          }
+        },
+        assembly: {
+          name: "The Latin colonists",
+          kind: "assembly",
+          size: null,
+          filledBy: "citizens",
+          quorum: null,
+          evidence: {
+            label: "invented",
+            note: "For local elections the game gives a voice to enrolled colonists. It assumes no separate vote or reserved seat by ancestry.",
+            sources: [
+              "livy-cales"
+            ]
+          }
+        },
+        consul: {
+          name: "A Roman consul",
+          kind: "outside",
+          size: null,
+          filledBy: "rome",
+          quorum: null,
+          evidence: {
+            label: "invented",
+            note: "Roman officials stand for outside authority over the levy and serious cases. The precise procedures are unknown."
+          }
+        }
+      },
+      affairs: {
+        spend: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "The game assigns the common store to those directing the work."
+          }
+        },
+        works: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "invented",
+            note: "Settlers have to maintain access to the river and the plots. The procedure is imagined."
+          }
+        },
+        lease: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Livy gives no method for dividing this land. The game lets local officers settle its use."
+          }
+        },
+        market: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [
+            "chief-magistrate"
+          ],
+          evidence: {
+            label: "invented",
+            note: "Control over measures and stalls is a game convention."
+          }
+        },
+        tax: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Contributions are a way of sharing the burden. No tariff survives."
+          }
+        },
+        coin: {
+          propose: [],
+          decide: [],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "No authority to mint is assigned at this date. The game uses money as a unit of account."
+          }
+        },
+        levy: {
+          propose: [
+            "consul"
+          ],
+          decide: [
+            "consul"
+          ],
+          carryOut: [
+            "chief-magistrate",
+            "contingent-commander"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27"
+            ],
+            from: {
+              basis: "general",
+              town: "Fregellae",
+              status: "latin-colony",
+              yearBCE: 209,
+              why: "Fregellae later supplies troops to Rome. The arrangements in the founding generation are unknown."
+            }
+          }
+        },
+        alarm: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council",
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-fregellan-watch"
+            ],
+            from: {
+              basis: "general",
+              town: "Fregellae",
+              status: "latin-colony",
+              yearBCE: 320,
+              why: "Livy has townspeople help fight from their roofs. The chain of command is conjecture."
+            }
+          }
+        },
+        foreign: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "roman-senate"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-liris"
+            ],
+            from: {
+              basis: "general",
+              town: "Fregellae",
+              status: "latin-colony",
+              yearBCE: 327,
+              why: "The Samnite grievance is addressed to Rome. The settlers may send word, but cannot settle a war."
+            }
+          }
+        },
+        justice: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "The game allows local settlement of ordinary disputes."
+          }
+        },
+        capital: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "consul"
+          ],
+          carryOut: [],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Grave charges are referred to Rome in the game. No local criminal code can be recovered."
+          }
+        },
+        elections: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "The form of the election and the absence of an office ladder are game decisions."
+          }
+        },
+        census: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "chief-magistrate"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Keeping a list of households entails no claim for a local board of censors."
+          }
+        },
+        admission: {
+          propose: [
+            "council"
+          ],
+          decide: [
+            "assembly"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "The game distinguishes a place to live from a place on the civic roll."
+          },
+          limit: "A place on the Latin roll here confers no vote at Rome."
+        },
+        rites: {
+          propose: [
+            "chief-magistrate"
+          ],
+          decide: [
+            "council"
+          ],
+          carryOut: [
+            "chief-magistrate"
+          ],
+          block: [],
+          evidence: {
+            label: "invented",
+            note: "Who directed sacrifices in the new settlement is unknown."
+          }
+        }
+      },
+      phases: {
+        founding: {
+          name: "The division above the Liris",
+          offices: [
+            "founders"
+          ],
+          bodies: [
+            "roman-senate",
+            "consul",
+            "council"
+          ],
+          affairs: {
+            spend: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "The game assigns the common store to those directing the work."
+              }
+            },
+            works: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Settlers have to maintain access to the river and the plots. The procedure is imagined."
+              }
+            },
+            lease: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                sources: [
+                  "livy-liris"
+                ],
+                note: "Livy reports competing claims to the land. The local hearing over individual plots is imagined."
+              },
+              limit: "Hear older claims before setting out the lots."
+            },
+            market: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Control over measures and stalls is a game convention."
+              }
+            },
+            tax: {
+              propose: [],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Contributions are a way of sharing the burden. No tariff survives."
+              }
+            },
+            coin: {
+              propose: [],
+              decide: [],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "No authority to mint is assigned at this date. The game uses money as a unit of account."
+              }
+            },
+            levy: {
+              propose: [
+                "consul"
+              ],
+              decide: [
+                "consul"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-27"
+                ],
+                from: {
+                  basis: "general",
+                  town: "Fregellae",
+                  status: "latin-colony",
+                  yearBCE: 209,
+                  why: "Fregellae later supplies troops to Rome. The arrangements in the founding generation are unknown."
+                }
+              }
+            },
+            alarm: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-fregellan-watch"
+                ],
+                from: {
+                  basis: "general",
+                  town: "Fregellae",
+                  status: "latin-colony",
+                  yearBCE: 320,
+                  why: "Livy has townspeople help fight from their roofs. The chain of command is conjecture."
+                }
+              }
+            },
+            foreign: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "inferred",
+                sources: [
+                  "livy-liris"
+                ],
+                from: {
+                  basis: "general",
+                  town: "Fregellae",
+                  status: "latin-colony",
+                  yearBCE: 327,
+                  why: "The Samnite grievance is addressed to Rome. The settlers may send word, but cannot settle a war."
+                }
+              }
+            },
+            justice: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "The game allows local settlement of ordinary disputes."
+              }
+            },
+            capital: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "roman-senate"
+              ],
+              carryOut: [],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Grave charges are referred to Rome in the game. No local criminal code can be recovered."
+              }
+            },
+            elections: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "The founders choose the first officers in the game."
+              }
+            },
+            census: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Keeping a list of households entails no claim for a local board of censors."
+              }
+            },
+            admission: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "The game distinguishes a place to live from a place on the civic roll."
+              }
+            },
+            rites: {
+              propose: [
+                "founders"
+              ],
+              decide: [
+                "founders"
+              ],
+              carryOut: [
+                "founders"
+              ],
+              block: [],
+              evidence: {
+                label: "invented",
+                note: "Who directed sacrifices in the new settlement is unknown."
+              }
+            }
+          },
+          evidence: {
+            label: "attested",
+            sources: [
+              "livy-liris",
+              "liris-coarelli",
+              "liris-museum"
+            ],
+            attests: "Livy reports the colony and the Samnite objection. Coarelli and the Ceprano museum identify a Latin colony on the left bank of the Liris.",
+            note: "Livy writes centuries afterwards. The commissioners, their schedule and the local distribution of authority are reconstructed."
+          }
+        },
+        settled: {
+          name: "The Latin community",
+          offices: [
+            "chief-magistrate",
+            "contingent-commander"
+          ],
+          bodies: [
+            "roman-senate",
+            "consul",
+            "council",
+            "assembly"
+          ],
+          affairs: {},
+          evidence: {
+            label: "invented",
+            note: "The game lets settlers choose their own officers after the first division. No local charter for this date survives.",
+            sources: [
+              "livy-liris"
+            ]
+          }
+        }
+      },
+      firstPhase: "founding",
+      transitions: [
+        {
+          from: "founding",
+          to: "settled",
+          when: [
+            {
+              kind: "elapsed",
+              years: 1
+            }
+          ],
+          keepsHolders: false,
+          recordedAroundBCE: null,
+          evidence: {
+            label: "invented",
+            note: "The commissioners go home after one year so that the first local term can begin. We do not know how long the work took."
+          }
+        }
+      ],
+      duties: [
+        {
+          name: "Men for the field",
+          owedTo: "consul",
+          terms: "Answer a Roman call for men. The settlers arrange the muster.",
+          evidence: {
+            label: "inferred",
+            sources: [
+              "livy-27"
+            ],
+            from: {
+              basis: "general",
+              town: "Fregellae",
+              status: "latin-colony",
+              yearBCE: 209,
+              why: "Fregellae later supplies troops to Rome. The arrangements in the founding generation are unknown."
+            }
+          }
+        }
+      ],
+      player: {
+        office: null,
+        role: "A settler on the Latin roll",
+        evidence: {
+          label: "invented",
+          note: "The household of Aelius and its place among the settlers are imagined."
+        }
+      },
+      people: [
+        {
+          name: "Settlers above the Liris",
+          count: 248,
+          lives: "town",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "No founding headcount survives. This is a playable camp."
+          }
+        },
+        {
+          name: "Carriers and dependants at the crossing",
+          count: 72,
+          lives: "town",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "These residents have no place on the imagined colonial roll."
+          }
+        },
+        {
+          name: "Settlers out on their lots",
+          count: 820,
+          lives: "country",
+          votes: true,
+          evidence: {
+            label: "invented",
+            note: "The number and distribution of farmsteads are unknown."
+          }
+        },
+        {
+          name: "Neighbours using the valley pastures",
+          count: 390,
+          lives: "country",
+          votes: false,
+          evidence: {
+            label: "invented",
+            note: "Earlier claims are reported. The survival of these particular grazing rights is invented."
+          }
+        }
+      ]
     }
   ]
 };
@@ -55754,6 +57355,76 @@ function survey(w, m, kind3) {
     return !wet || u < bank.get(v);
   });
 }
+
+// src/tarracina.js
+var anxurMap = { town: [31, 27], ops: [
+  ["sea", "s", 42, 2, 11, -0.12],
+  ["blob", "water", 63, 36, 11, 15, 0.3],
+  ["blob", "water", 5, 18, 6, 3, 0.6],
+  ["blob", "water", 12, 13, 5, 2, 0.5],
+  ["blob", "hill", 46, 15, 12, 21, 0.5],
+  ["blob", "hill", 34, 6, 13, 14, 0.6],
+  ["blob", "forest", 25, 5, 8, 9, 0.8],
+  ["blob", "forest", 8, 11, 9, 11, 0.6],
+  ["rect", "field", 5, 23, 18, 37, 0.9],
+  ["rect", "field", 13, 16, 22, 26, 0.8],
+  ["hilltown", 6, 3, [[24, 26], [39, 25], [32, 33]], [3, 2, 3, 3], 1.2],
+  ["put", 31, 28, "forum"],
+  ["put", 29, 25, "temple", "sacred", "hill"],
+  ["put", 33, 28, "granary"],
+  ["put", 30, 28, "market"],
+  ["put", 31, 26, "well"],
+  ...[
+    [28, 25],
+    [30, 25],
+    [31, 25],
+    [33, 25],
+    [34, 25],
+    [28, 26],
+    [29, 26],
+    [30, 26],
+    [33, 26],
+    [34, 26],
+    [28, 28],
+    [29, 28]
+  ].map(([x, y]) => ["put", x, y, "housing", "private"]),
+  ["lane", 0, 30, 24, 26],
+  ["lane", 39, 25, 49, 13],
+  ["lane", 49, 13, 63, 17],
+  ["lane", 32, 33, 32, 40],
+  ["lane", 28, 40, 32, 40],
+  ["lane", 28, 40, 28, 42],
+  ["put", 32, 41, "landing"],
+  ["put", 28, 43, "fishery"],
+  ["farms", 7, 24, 5, 8],
+  ["estates", 0, 0, 24, 39]
+] };
+
+// src/liris-foundation.js
+var lirisMap = { town: [35, 24], ops: [
+  ["river", "y", 16, 0.12, 2, 7, 2],
+  ["river", "x", 46, 0, 1.7, 5, 2, 0, 22],
+  ["blob", "hill", 24, 23, 2, 12, 0.4],
+  ["blob", "hill", 31, 36, 7, 3, 0.5],
+  ["blob", "hill", 57, 5, 13, 9, 0.6],
+  ["blob", "hill", 4, 59, 10, 8, 0.6],
+  ["blob", "forest", 8, 11, 7, 12, 0.7],
+  ["blob", "forest", 49, 12, 8, 6, 0.8],
+  ["blob", "forest", 33, 55, 10, 6, 0.6],
+  ["rect", "field", 46, 21, 61, 38, 0.8],
+  ["rect", "field", 40, 39, 55, 48, 0.9],
+  ["rect", "field", 27, 5, 38, 11, 0.9],
+  ["grid", [[25, 24], [35, 14], [45, 24], [35, 34]], [4, 4, 4, 4]],
+  ["core", [-2, -2], [-5, -3], [-5, -1], [-2, 1], [1, -1]],
+  ["lane", 0, 14, 19, 24],
+  ["lane", 20, 24, 25, 24],
+  ["lane", 35, 14, 31, 0],
+  ["lane", 45, 24, 63, 27],
+  ["lane", 35, 34, 44, 46],
+  ["lane", 44, 46, 59, 63],
+  ["farms", 49, 22, 4, 8],
+  ["estates", 26, 4, 61, 49]
+] };
 
 // src/founding.js
 var LAND_REVISION = "land-v1";
@@ -57607,6 +59278,102 @@ var TOWNS = deepFreeze({
       { name: "men of Spartacus", from: 1, where: "in the hills of Thurii", strength: 0, stance: "friendly", party: true, look: "rustic", turns: [{ on: "spartacus-below", to: ["hostile", 80] }, { on: "spartacus-crushed", to: GONE }], note: "Herdsmen from every hill between here and Vesuvius are with him." },
       { name: "men of Sextus Pompeius", from: 1, where: "before Thurii and Consentia", strength: 0, stance: "friendly", party: true, look: "roman", turns: [{ on: "sextus-road", to: ["hostile", 40] }, { on: "brundisium-pact", to: GONE }], note: "He besieges both towns in 40 (Appian, Civil Wars 5.56, 5.58)." }
     ]
+  },
+  "tarracina-329": {
+    town: "Tarracina",
+    place: "tarracina",
+    atlas: "tarracina-spur",
+    founded: 329,
+    start: 329,
+    map: anxurMap,
+    hazards: ["tempest", "flood"],
+    harbour: { at: [13.25, 41.28], via: ["tyrrhenian"] },
+    name: "Tarracina \xB7 Two iugera apiece",
+    geography: "Tarracina, the Volscian Anxur \xB7 between the Ausonian heights and the Pontine marshes",
+    office: "tarracina-magistracy",
+    officeName: "Colonial magistracy",
+    profile: "citizen-colony",
+    italy: true,
+    coastal: true,
+    navigation: "coastal",
+    romeDays: 4,
+    fever: 2,
+    houses: [["Aulus Publilius", "grain", "colonist"], ["Lucius Atilius", "fish", "colonist"], ["Gaius Plautius", "wool", "colonist"], ["Titus Veturius", "oil", "colonist"], ["Numerius Statius", "fish", "native"], ["Vibius Paccius", "cloth", "native"]],
+    herds: [36, 55, 130],
+    neighbors: ["Antium", "Formiae", "Fundi", "Privernum"],
+    climate: "normal",
+    initial: { treasury: 2450, grain: 3200, timber: 420, stone: 300 },
+    routes: [["road", 360, 3], ["sea", 560, 2], ["road", 380, 2], ["road", 340, 2]],
+    source: "https://www.treccani.it/enciclopedia/terracina_(Enciclopedia-dell%27-Arte-Antica)/",
+    authority: "B. Conticello \xB7 Enciclopedia dell\u2019Arte Antica",
+    interpretation: "Livy (8.21) gives the year, three hundred settlers and two iugera of land each, about half a hectare. His Anxur slopes down towards the marshes (4.59). The colony occupies a much older town. The walls draw on surviving polygonal masonry of uncertain date. The lots, paths, beach landing and division of offices are conjectural.",
+    title: {
+      region: "Latium \xB7 Pontine coast",
+      at: [13.24885, 41.29117],
+      icon: "mountain",
+      label: "left",
+      tags: [["grain", "Small lots"], ["fish", "Beach fishery"], ["mountain", "Volscian hill town"]],
+      blurb: "Three hundred Roman settlers on the slopes of Anxur. Two iugera of land each, a long climb from the beach and fever in the low fields."
+    },
+    briefing: [["grain", "Measure out the lots", "A yoke of oxen can plough a man\u2019s share in a couple of days. Where will a growing household find the rest of its bread?"], ["fish", "Keep a path to the beach", "Families who knew this hill as Anxur still carry nets down to the boats. A boundary stake can close a path."], ["water", "Watch the low ground", "The richest soil lies towards the marshes. In the hot months fever follows the men back up the hill."]],
+    landscape: { scenery: [], name: "Tarracina \xB7 Pontine shore", landform: "Limestone spur \xB7 coastal marsh", waterLabel: "Tyrrhenian Sea", sanctuary: "Wayside shrine", clusters: ["Marsh-edge holdings", "Olive terraces", "Beach huts", "Hillside farms"], palette: { land: "#a2a16b", roof: "#a7614a", water: "#418f9b" }, caption: "The houses of Anxur climb the limestone above the strand. Beyond the reed beds rises the headland of Circeii." },
+    region: { bounds: [12.55, 41.04, 13.94, 41.78], rivers: [[[13.35, 41.48], [13.19, 41.46], [13.12, 41.4], [13.16, 41.32]], [[13.03, 41.5], [13.09, 41.42], [13.15, 41.34], [13.17, 41.3]]], riverNames: [["Amasenus", 13.16, 41.43], ["Ufens", 13.05, 41.45]], seas: [["Mare Tyrrhenum", 13.21, 41.13]], lakes: [["Lacus Fundanus", 13.34, 41.32, 0.035, 0.013]], peaks: [["Circeii", 13.06, 41.23, 1], ["Montes Ausoni", 13.38, 41.38, 2]] },
+    lessons: { years: 4, goals: [["residents", 510], ["fed", 85], ["works", ["fishery", "pasture", "firewatch"]], ["reserve", 1900]] },
+    patron: "Lucius Aemilius Mamercinus",
+    icon: "fish",
+    folk: "Volsci of Anxur",
+    peoples: [
+      { name: "Privernates", from: 3, where: "in the valley of the Amasenus", strength: 22, stance: "friendly", note: "Rome has just settled the fate of Privernum. Livy makes the defeated envoys speak up for a peace they can live with (8.21)." },
+      { name: "Fundani", from: 2, strength: 18, stance: "friendly", note: "The road east climbs into their country. Livy places the grant of citizenship without the vote after the Latin war (8.14)." },
+      { name: "Antiates", from: 0, strength: 18, stance: "friendly", note: "After the Latin war Rome seized the warships of Antium and barred the Antiates from the sea. Some ships\u2019 beaks went to the speakers\u2019 platform at Rome (Livy 8.14)." }
+    ]
+  },
+  "fregellae-328": {
+    town: "Fregellae",
+    place: "fregellae",
+    atlas: "liris-bank",
+    founded: 328,
+    start: 328,
+    map: lirisMap,
+    hazards: ["quake", "flood"],
+    name: "Fregellae \xB7 Whose land?",
+    geography: "The left bank of the Liris above the Sacco confluence \xB7 frontier of Latium",
+    office: "liris-magistracy",
+    officeName: latin,
+    profile: "latin-colony",
+    italy: true,
+    coastal: false,
+    navigation: "inland",
+    romeDays: 5,
+    fever: 1,
+    houses: [["Gaius Sestius", "grain", "colonist"], ["Numerius Fabius", "wool", "colonist"], ["Lucius Genucius", "iron", "colonist"], ["Marcus Plautius", "cloth", "colonist"], ["Titus Ovius", "wool", "native"], ["Statius Vettius", "grain", "native"]],
+    herds: [52, 45, 150],
+    neighbors: ["Aquinum", "Fabrateria", "Frusino", "Sora"],
+    climate: "normal",
+    initial: { treasury: 2500, grain: 3500, timber: 470, stone: 290 },
+    routes: [["road", 420, 2], ["road", 380, 1], ["road", 460, 2], ["road", 360, 3]],
+    source: "https://www.sifcultura.it/museo-archeologico-a-maiuri-di-ceprano/",
+    authority: "Museo Archeologico A. Maiuri \xB7 Ceprano",
+    interpretation: "Livy gives rival accounts of the land (8.22\u201323). The Latin colony stands above the Liris, upstream of its meeting with the Sacco. Early domestic remains inform the clay walls and tile footings. We borrow the axes of the excavated town. Neither the first lots nor the location of the older Volscian settlement is secure.",
+    briefing: [["road", "Hold the crossing", "The Liris runs below the steep bank. Secure the approach before you send grain across."], ["grain", "Ask who sowed here", "The surveyors have a line to follow. The people of the valley remember other boundaries."], ["shield", "Set a watch", "The Samnites say they took this ground by conquest. Rome has sent a Latin colony to hold it."]],
+    landscape: { scenery: [], name: "Fregellae \xB7 Left bank of the Liris", landform: "River terrace \xB7 alluvial plain", waterLabel: "Liris", sanctuary: "Field shrine", clusters: ["Farms on the terrace", "Lower meadow", "Valley flocks", "Crossing huts"], palette: { land: "#959e65", roof: "#ab6946", water: "#567f77" }, caption: "Above the meeting of two rivers, survey lines cut the high ground and new roofs rise east of the track." },
+    lessons: { years: 4, goals: [["residents", 570], ["fed", 85], ["works", ["market", "tower"]], ["reserve", 2e3]] },
+    patron: "Publius Plautius Proculus",
+    icon: "road",
+    folk: "Volsci and Samnites",
+    peoples: [
+      {
+        name: "Samnites",
+        from: 0,
+        where: "beyond Aquinum towards the mountains",
+        strength: 58,
+        stance: "friendly",
+        note: "In Livy the envoys say they took and razed Volscian Fregellae. They count the land as theirs by right of conquest (8.23).",
+        turns: [{ year: 326, at: 90, to: ["hostile", 68], title: "War with the Samnites", text: "The quarrel has spread from the Liris to Campania. Rome and the Samnites are at war again (Livy 8.23\u201325)." }, { year: 304, at: 120, to: ["friendly", 32], title: "A treaty renewed", text: "After the defeats of the last campaigns Samnite envoys have secured peace at Rome (Livy 9.45)." }]
+      },
+      { name: "Volsci", from: 1, where: "at Fabrateria", strength: 24, stance: "friendly", note: "Only two years ago men of Fabrateria appealed to Rome for protection against the Samnites (Livy 8.19)." },
+      { name: "Hernici", from: 2, where: "towards Frusino", strength: 26, stance: "friendly", note: "The Hernican towns have their own interests along the valley." }
+    ]
   }
 });
 var eraOf = (options2) => options2.era && townOf(options2.scenario)?.eras?.[options2.era - 1] || null;
@@ -57775,22 +59542,22 @@ function cosa(w) {
 }
 function fregellae(w) {
   const m = canvas(w), { paint } = m, cx = 26, cy = 24;
-  const liris = (y) => 48 - Math.round(y * 0.2 + 2 * Math.sin(y / 6));
-  paint((x, y) => x >= liris(y) && x <= liris(y) + 1, "water");
+  const liris2 = (y) => 48 - Math.round(y * 0.2 + 2 * Math.sin(y / 6));
+  paint((x, y) => x >= liris2(y) && x <= liris2(y) + 1, "water");
   const sacco = (x) => 50 + Math.round(2 * Math.sin(x / 9));
-  paint((x, y) => x <= liris(y) && y >= sacco(x) && y <= sacco(x) + 1, "water");
-  paint((x, y) => x > liris(y) + 6 && y < 26 + 3 * Math.sin(x / 6) || y < 6 + Math.sin(x / 4) && x < 20, "forest");
-  paint((x, y) => y > 38 && y < sacco(x) - 1 && x < liris(y) - 1, "field");
-  paint((x, y) => x > liris(y) + 2 && y > 30, "field");
+  paint((x, y) => x <= liris2(y) && y >= sacco(x) && y <= sacco(x) + 1, "water");
+  paint((x, y) => x > liris2(y) + 6 && y < 26 + 3 * Math.sin(x / 6) || y < 6 + Math.sin(x / 4) && x < 20, "forest");
+  paint((x, y) => y > 38 && y < sacco(x) - 1 && x < liris2(y) - 1, "field");
+  paint((x, y) => x > liris2(y) + 2 && y > 30, "field");
   paint((x, y) => x >= 3 && x <= 9 && y >= 30 && y <= 35, "hill");
   const plan = hillTown(m, cx, cy, 9, { gates: [[cx - 12, cy - 8], [cx + 13, cy + 2], [cx - 2, cy + 12]], slope: 4, shape: [4, 3, 4, 4] });
   core(m, plan, { forum: [1, 0], temple: [-1, -4], granary: [-1, 0], market: [1, 4], well: [3, 0] });
   m.lane([0, 8], [cx - 12, cy - 8]);
-  m.lane([cx + 13, cy + 2], [liris(cy + 2) - 1, cy + 2]);
-  m.lane([liris(cy + 2) + 2, cy + 2], [63, cy - 2]);
+  m.lane([cx + 13, cy + 2], [liris2(cy + 2) - 1, cy + 2]);
+  m.lane([liris2(cy + 2) + 2, cy + 2], [63, cy - 2]);
   m.lane([cx - 2, cy + 12], [cx - 2, 47]);
-  m.lane([cx - 2, 44], [liris(44) - 2, 44]);
-  m.put(liris(cy + 2) - 1, cy + 3, "landing");
+  m.lane([cx - 2, 44], [liris2(44) - 2, 44]);
+  m.put(liris2(cy + 2) - 1, cy + 3, "landing");
   for (let i = 0; i < 6; i++) m.put(8 + i % 3 * 8, 41 + Math.floor(i / 3) * 4, "farm", "private");
   m.estates(() => true);
 }
@@ -58712,6 +60479,13 @@ var PLACE_COORDINATES = Object.freeze({
   Tarquinii: [11.791, 42.257],
   "Portus Cosanus": [11.29, 42.405],
   Telamon: [11.155, 42.555],
+  // Pleiades representative points via docs/TARRACINA.md. Privernum is
+  // an approximate bearing towards its territory after the Roman victory.
+  Tarracina: [13.24885, 41.291169],
+  Antium: [12.628995, 41.44795],
+  Fundi: [13.427922, 41.357429],
+  Formiae: [13.6035325, 41.2560395],
+  Privernum: [13.1851343, 41.4907686],
   Fregellae: [13.517, 41.553],
   Aquinum: [13.716, 41.523],
   Fabrateria: [13.333, 41.567],
@@ -58832,7 +60606,7 @@ var HOUSE_GOODS = Object.freeze([null, {}, {}, { salt: 1, oil: 1 }, { salt: 1, o
 var SERVICE_GROUPS = Object.freeze([["well", "cistern"], ["market", "macellum"], ["temple", "shrine"], ["granary", "bakery"], ["baths", "tavern"], ["theatre", "monument"]]);
 var ONCE = Object.freeze(["comitium", "curia", "capitolium"]);
 var COMITIUM_FORUM = Object.freeze(["cosa", "alba-fucens", "fregellae"]);
-var hasOne = (w, building) => w.map.tiles.some((t) => t.building?.type === building) || ["comitium", "curia"].includes(building) && COMITIUM_FORUM.includes(w.geography?.placeId);
+var hasOne = (w, building) => w.map.tiles.some((t) => t.building?.type === building) || ["comitium", "curia"].includes(building) && w.options?.scenario !== "fregellae-328" && COMITIUM_FORUM.includes(w.geography?.placeId);
 var serviceGroup = (role4) => SERVICE_GROUPS.find((g2) => g2.includes(role4));
 var reachOf = (d) => d.reach ?? RADIUS[["well", "cistern"].includes(d.role) ? "water" : d.role] ?? 0;
 var RADIUS = Object.freeze({ water: 4, market: 6, temple: 8, bakery: 6, granary: 8, baths: 6, tavern: 6, theatre: 10, monument: 8, shrine: 4, macellum: 6 });
@@ -60224,6 +61998,7 @@ var climates = {
   ostia: place("Lower Tiber", [22, 7, 28, 30], 2, 5, "Sea breezes reach the river mouth. Low fields hold water after autumn rain."),
   agyrium: place("Sicilian uplands", [20, 4, 23, 29], 3, 6, "In the Sicilian interior the summer drought comes early. Rain drains away from the ridges above the Chrysas."),
   cosa: place("Argentario coast", [21, 6, 29, 25], 2, 5, "A limestone headland rises sharply over the lagoon. The low fields and the slopes dry at different rates."),
+  tarracina: place("Pontine shore", [23, 6, 31, 32], 2, 5, "The ridge shelters the strand from the north. Wet ground lies west among the reeds, open to storms off the Tyrrhenian Sea."),
   fregellae: place("Liris valley", [27, 10, 31, 34], 2, 5, "The river terraces sit below the Apennines. Rain can linger in hollows beneath the plateau."),
   "alba-fucens": place("Fucine basin", [30, 17, 29, 34], 0, 0, "Cold air collects in the basin below Alba. On the high ground, winter precipitation can fall as snow."),
   paestum: place("Sele plain", [24, 7, 31, 36], 2, 5, "The coastal plain lies below the Cilento hills. Autumn rain can leave the lower ground sodden."),
@@ -60371,9 +62146,19 @@ var councillors = (w) => w.people.filter((p2) => p2.roles.includes("council"));
 var councilId = (w) => phaseOf(w).bodies.find((b) => bodyDef(w, b).kind === "council" && bodyDef(w, b).filledBy !== "own-custom") ?? null;
 var voters = (w) => phaseOf(w).bodies.find((b) => ["assembly", "meeting"].includes(bodyDef(w, b).kind)) ?? null;
 var inCouncil = (w) => !w.constitution || !!councilId(w) || !voters(w);
+function colonialRoll(w) {
+  const id2 = w.options?.scenario;
+  if (id2 !== "tarracina-329" && id2 !== "fregellae-328") return null;
+  return BY_ID2.get(id2).status === "latin-colony" && !w.settlement?.realm?.municipium ? "latin" : "roman";
+}
+function inAssembly(w, person2) {
+  const p2 = personOf(w, person2), roll2 = colonialRoll(w);
+  if (!roll2) return p2?.citizenship !== "none";
+  return p2?.citizenship === roll2 && p2.sex === "m" && w.day - p2.born >= 17 * YEAR && p2.condition !== "enslaved" && !p2.roles.includes("roman");
+}
 function rights(w, person2, affair) {
   const a = affairs(w)[affair], held = officesOf(w, person2), has2 = (list4) => list4.some((x) => held.includes(x));
-  const sits = (x) => bodyDef(w, x)?.kind === "council" && bodyDef(w, x).filledBy !== "own-custom" ? !!personOf(w, person2)?.roles.includes("council") : ["assembly", "meeting"].includes(bodyDef(w, x)?.kind) && personOf(w, person2)?.citizenship !== "none";
+  const sits = (x) => bodyDef(w, x)?.kind === "council" && bodyDef(w, x).filledBy !== "own-custom" ? !!personOf(w, person2)?.roles.includes("council") : ["assembly", "meeting"].includes(bodyDef(w, x)?.kind) && inAssembly(w, person2);
   return {
     propose: has2(a.propose) || a.propose.some(sits),
     carry: has2(a.carryOut) || a.carryOut.some((x) => ["meeting", "assembly"].includes(bodyDef(w, x)?.kind) && sits(x)),
@@ -60470,6 +62255,7 @@ var PRAENESTINE = words2("Anicius Aptronius Camelius Cordius Dindius Fabricius M
 var FAMILIES = Object.freeze({
   ostia: [words2("Lucilius Cartilius Acilius Egrilius Nasennius Paetinius Cuperius Livius Caesius"), PRAENESTINE],
   cosa: [words2("Sestius Fulvius Titinius Tongilius Tuccius Domitius Lucretius"), PRAENESTINE],
+  tarracina: [[], PRAENESTINE],
   fregellae: [words2("Papirius Sextilius Numitorius Coponius"), PRAENESTINE],
   "alba-fucens": [words2("Staiedius Salviedius Anaiedius Poppaedius Attiedius Cantovius Vettius Herennius Novius"), PRAENESTINE],
   paestum: [words2("Digitius Numonius Megonius Egnatius Mineius Cocceius Sextilius Ceppius"), CAMPANIAN],
@@ -60536,7 +62322,7 @@ var PORTS = Object.freeze({
   Ephesus: words2("Artemidoros Menodoros Apollodoros Metrodoros Pythion Artemon Hermias Dionysios"),
   Massalia: words2("Pytheas Euthymenes Zenothemis Hegestratos Protis Charmolaos Apollonides Pythokritos")
 });
-var NATIVE = Object.freeze({ cosa: "etruscan", ostia: "oscan", fregellae: "oscan", "alba-fucens": "oscan", paestum: "greek", brundisium: "messapic", placentia: "gallic", aquileia: "venetic", tarraco: "iberian", carteia: "punic", puteoli: "oscan", narbo: "gallic", carthage: "punic", corinth: "greek", sinope: "greek", lugdunum: "gallic", palma: "iberian", agyrium: "greek", luna: "etruscan", copia: "greek", turris: "punic", buthrotum: "greek", aleria: "etruscan", equestris: "gallic", muranum: "oscan" });
+var NATIVE = Object.freeze({ cosa: "etruscan", ostia: "oscan", fregellae: "oscan", tarracina: "oscan", "alba-fucens": "oscan", paestum: "greek", brundisium: "messapic", placentia: "gallic", aquileia: "venetic", tarraco: "iberian", carteia: "punic", puteoli: "oscan", narbo: "gallic", carthage: "punic", corinth: "greek", sinope: "greek", lugdunum: "gallic", palma: "iberian", agyrium: "greek", luna: "etruscan", copia: "greek", turris: "punic", buthrotum: "greek", aleria: "etruscan", equestris: "gallic", muranum: "oscan" });
 var SPOKEN = Object.freeze({ greek: ["Massalia", "Emporiae", "Velia", "Neapolis", "Tarentum", "Apollonia", "Sicyon", "Argos", "Athens", "Patrae", "Amisus", "Amastris", "Heraclea Pontica", "Amaseia", "Herbita", "Henna", "Catina", "Syracuse", "Heraclea", "Phoenice", "Corcyra", "Ambracia"], etruscan: ["Rusellae", "Vulci", "Graviscae", "Tarquinii", "Telamon", "Populonium", "Pisae"], oscan: ["Carsioli", "Cumae", "Aquinum", "Fabrateria", "Fabrateria Vetus", "Frusino", "Marruvium", "Amiternum", "Volcei", "Nuceria", "Capua", "Consentia", "Petelia", "Nerulum", "Grumentum"], messapic: ["Uria", "Lupiae"], ligurian: ["Genua"], gallic: ["Clastidium", "Mutina", "Tolosa", "Baeterrae", "Ruscino", "Vienna", "Matisco", "Genava", "Bibracte", "Eburodunum", "Vesontio", "Octodurus"], venetic: ["Patavium", "Opitergium", "Ateste", "Tergeste", "Altinum"], iberian: ["Ilerda", "Hibera", "Bocchoris", "Corduba", "Tarraco"], punic: ["Gades", "Malaca", "Tingis", "Ebusus", "Utica", "Tunes", "Hippo Diarrhytus", "Clupea", "Carales", "Olbia", "Bosa"] });
 var TONGUE = new Map(Object.entries(SPOKEN).flatMap(([tongue, towns2]) => towns2.map((town2) => [town2, tongue])));
 var LATIN_SINCE = Object.freeze({ Carsioli: 298, Mutina: 183, Cumae: 180 });
@@ -60742,6 +62528,15 @@ var NEAR = 140;
 var within = (list4, year3) => list4?.find(([a, b]) => year3 <= a && year3 >= b) ?? null;
 var monthOf = (day) => Math.floor(day % 360 / 30);
 var harbourOf = (w) => TOWNS[w.options.scenario]?.harbour ?? (w.geography?.placeId === "ostia" || w.routes.some((r) => r.type === "sea") ? OSTIA : null);
+var earlyPorts = /* @__PURE__ */ new Set(["Massalia", "Carthage", "Syracuse", "Tarentum"]);
+function servesPort(w, port, day = w.day) {
+  if (w.options.scenario === "fregellae-328") return false;
+  if (w.options.scenario !== "tarracina-329") return true;
+  const year3 = w.startYearBCE - Math.floor(day / 360);
+  if (port.name === "Delos") return year3 <= 166;
+  if (port.name === "Gades") return year3 <= 240;
+  return year3 <= 273 || earlyPorts.has(port.name);
+}
 var near = (w) => w.settlement?.world?.threats.some((t) => t.from === "sea") ?? false;
 function legs(w, port, day = w.day) {
   const home3 = harbourOf(w);
@@ -60750,6 +62545,7 @@ function legs(w, port, day = w.day) {
   return seaCourse(home3, port).map((id2, i) => ({ id: id2, name: WATERS[id2], shut: !!within(SHUT[id2], year3), weather: WEATHER_RISK[month3], pirates: (within(PIRATES[id2], year3)?.[2] ?? COMMON2) + (i === 0 && near(w) ? NEAR : 0), home: i === 0 }));
 }
 function sailing(w, port, day = w.day) {
+  if (!servesPort(w, port, day)) return null;
   const list4 = legs(w, port, day);
   if (!list4 || list4.some((l) => l.shut)) return null;
   const sea = w.routes.filter((r) => r.type === "sea");
@@ -60780,6 +62576,12 @@ function mishap(w, v, port, escort) {
 }
 
 // src/emporia.js
+var earlyPortNotes = Object.freeze({
+  Massalia: "The Phocaean port lies east of the Rh\xF4ne mouths. Tin changes hands on the long journey south through Gaul.",
+  Carthage: "Rome\u2019s treaty allows a Roman to trade in the city itself. Different terms hold along the African coast (Polybius 3.24).",
+  Syracuse: "Grain comes down from the Sicilian interior to the Great Harbour. Shipwrights need timber and iron.",
+  Tarentum: "The Greek city of Taras lies between two seas. Dyers along the sheltered shore work with wool and purple shellfish."
+});
 var emporium = (name7, at4, via, offers2, seeks, closed, note3) => ({
   name: name7,
   at: at4,
@@ -60816,6 +62618,7 @@ var INSTEAD = Object.freeze({
 });
 var OVERSEA = Object.freeze({ buthrotum: ["Corcyra"], aleria: ["Populonium", "Olbia"], palma: ["Ebusus", "Tarraco"], carteia: ["Tingis"], brundisium: ["Apollonia"] });
 var SIZE2 = Object.freeze({ city: 3600, town: 1600, small: 700, village: 180 });
+var EARLY_CENTRES = { "tarracina-329": "Antium", "fregellae-328": "Sora" };
 var RANK = Object.freeze({ Tarentum: "city", Capua: "city", Neapolis: "city", Massalia: "city", Gades: "city", Athens: "city", Syracuse: "city", Utica: "city", Patavium: "city", Tarraco: "town", Argos: "town", Patrae: "town", Malaca: "town", Corduba: "town", Tingis: "town", Apollonia: "town", Ariminum: "town", Cremona: "town", Nuceria: "town", Cumae: "town", Catina: "town", Henna: "town", Tolosa: "town", Vienna: "town", Bibracte: "town", Vesontio: "town", Octodurus: "village", Nerulum: "village", Copia: "town", Amisus: "town", "Heraclea Pontica": "town", Amaseia: "town", Emporiae: "town", Pisae: "town", Mutina: "town", Heraclea: "town", Consentia: "town", Carales: "town", Olbia: "town", Mariana: "town", Venicium: "village", Corcyra: "city", Ambracia: "town", Vulci: "town", Tarquinii: "town", Opitergium: "town", "Hippo Diarrhytus": "town", Rusellae: "small", Clastidium: "village", Ficana: "village", Telamon: "village", Laurentum: "village", Fregenae: "small", Lavinium: "small", Bocchoris: "small", "Vicus Superior": "village", "Pagus Silvanus": "village" });
 function renameNeighbours(w) {
   const swap = INSTEAD[w.geography?.placeId];
@@ -60828,7 +62631,7 @@ var packTrack = (km) => Math.ceil(km / 25) + 1;
 function layRoutes(w) {
   const over = OVERSEA[w.geography?.placeId] ?? [];
   for (const [i, n2] of w.neighbors.entries()) {
-    const size = SIZE2[RANK[n2.name] ?? "small"], share4 = size / Math.max(1, n2.population);
+    const size = SIZE2[EARLY_CENTRES[w.options.scenario] === n2.name ? "town" : RANK[n2.name] ?? "small"], share4 = size / Math.max(1, n2.population);
     n2.population = size;
     n2.grain = Math.floor(n2.grain * share4);
     n2.wealth = Math.floor(n2.wealth * share4);
@@ -60856,12 +62659,13 @@ var WAY = Object.freeze({
   tarraco: { sea: TOWNS["tarraco-218"].harbour, after: 1, overland: TOWNS["tarraco-218"].romeDays },
   carteia: { sea: TOWNS["carteia-171"].harbour, after: 1, overland: TOWNS["carteia-171"].romeDays },
   narbo: { sea: TOWNS["narbo-118"].harbour, after: 1, overland: TOWNS["narbo-118"].romeDays },
-  ...Object.fromEntries(Object.values(TOWNS).filter((t) => t.italy || ["lugdunum", "equestris"].includes(t.place)).map((t) => [t.place, { land: t.romeDays }]))
+  // The same site may have an earlier, slower approach before improvements to the road.
+  ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.italy || ["lugdunum", "equestris"].includes(t.place)).map(([id2, t]) => [id2, { land: t.romeDays }]))
 });
 var ELSEWHERE = Object.freeze({ land: 3 });
 var placeKey = (w) => w.geography?.placeId ?? (w.options.scenario === "generated-colony" ? abroad(w) ? `generated-${charterOf(w.options).land}` : "generated" : null);
 function wayToRome(w, day = w.day) {
-  const way = WAY[placeKey(w)] ?? (w.content.government ? ELSEWHERE : null);
+  const way = WAY[w.options.scenario] ?? WAY[placeKey(w)] ?? (w.content.government ? ELSEWHERE : null);
   if (!way) throw new Error(`No way to Rome is described from ${placeKey(w) ?? w.options.scenario}`);
   const month3 = monthOf(day), winter2 = month3 >= 8;
   if (way.overland && winter2) return [{ mode: "road", name: "the coast road", days: way.overland }];
@@ -61266,6 +63070,8 @@ var cases = Object.freeze({
   harbor: ["The price of a berth", "Hire a quay steward", "Feed the lighter crews", "A steward sells the first berth twice", "The crews ask for a common pay chest", -180],
   "wartime-218": ["Orders for the coast", "Supply an army transport", "Feed the dock ward", "The transport returns with a second order", "The shipowners claim lost time", 240],
   "cosa-218": ["Empty farms on the hill", "Send provisions to Rome", "Feed the remaining settlers", "The absent farmers leave dependants", "Rome asks why the wagons are empty", 200],
+  "tarracina-329": ["The boats lie high on the shingle", "Hire oxen to haul them down", "Feed the crews ashore", "The drover wants the use of a well", "The crews need hands before dawn", -130],
+  "fregellae-328": ["Clay for the first walls", "Pay for tiles under the brickwork", "Feed the clay diggers", "The potter needs dry wood for the kiln", "The meadow owner wants his turf back", -145],
   "fregellae-209": ["Strangers at the crossing", "Fund a register of land claims", "Feed arriving families", "The old holders challenge the survey", "The newcomers ask for witnesses", -160],
   "sicily-agyrium": ["A disputed measure", "Send the disputed grain to the depot", "Feed the reapers", "A collector contests the weight", "The growers fear a second assessment", 260],
   "alba-fucens-303": ["Snow on the pass", "Hire carriers for the uplands", "Feed the shepherds", "The carriers want an exclusive contract", "A grazing boundary is disputed", -170],
@@ -61299,6 +63105,8 @@ var AIMS = Object.freeze({
   "ostia-218": ["A port for a war in Spain", aim("Load the fleet", "aided", 600, "grain", 1500), aim("Keep the porters on their feet", "distributed", 800, "health", 65)],
   "cosa-218": ["How much can Cosa spare?", aim("Stand by Rome", "aided", 400, "population", 600), aim("Keep the farms occupied", "homes", 3, "fed", 93)],
   "cosa-197": ["Room for a thousand new colonists", aim("Roofs for the newcomers", "homes", 4, "population", 850), aim("Bread for old and new", "grain", 3e3, "fed", 93)],
+  "tarracina-329": ["Who can live on two iugera?", aim("Keep the smallholders fed", "distributed", 600, "fed", 92), aim("Make the beach pay", "received", 700, "coins", 2750)],
+  "fregellae-328": ["What will hold the Liris?", aim("Fill the settlement", "homes", 3, "population", 500), aim("Provision the watch", "grain", 3800, "council", 60)],
   "fregellae-209": ["Whose crossing is the Liris?", aim("Keep the road and the bridge", "works", 10, "council", 60), aim("Hold the farms through the war", "homes", 3, "fed", 93)],
   "fregellae-177": ["Four thousand families from the hills", aim("Houses for those who stay", "homes", 5, "fed", 93), aim("A town worth moving to", "works", 12, "people", 65)],
   "alba-303": ["A wall in the country of the Aequi", aim("Live through the winters", "grain", 3500, "health", 65), aim("Put up a town", "works", 12, "population", 650)],
@@ -61340,8 +63148,41 @@ var ANY_TOWN = Object.freeze(["A town that is still being drawn", aim("Bring in 
 var aimsOf = (id2) => AIMS[id2] ?? ANY_TOWN;
 
 // src/fasti.js
+var DICTATOR_YEARS = Object.freeze([324, 309, 301]);
+var CONSULAR_NOTES = Object.freeze({
+  329: "Livy 8.20 dates their entry to the Kalends of Quinctilis. Aemilius received the name Privernas during his term.",
+  328: "Livy 8.22 gives these names. The Capitol inscription is missing here and the names vary in other accounts.",
+  326: "Livy 8.23 gives Mugillanus for Papirius and reports Cursor in other annals.",
+  323: "Livy 8.37 reports two readings for the second consul, Aemilius and Aulius.",
+  307: "Livy 9.44 reports that Piso omitted both this year and the next.",
+  306: "Livy 9.44 reports that Piso omitted this year and the preceding year."
+});
 var PRAENOMINA2 = { A: "Aulus", Ap: "Appius", C: "Gaius", Cn: "Gnaeus", D: "Decimus", L: "Lucius", M: "Marcus", "M'": "Manius", Mam: "Mamercus", N: "Numerius", P: "Publius", Q: "Quintus", Ser: "Servius", Sex: "Sextus", Sp: "Spurius", T: "Titus", Ti: "Tiberius", Imp: "Imperator" };
-var RAW = `304 P. Sempronius Sophus|P. Sulpicius Saverrio
+var RAW = `330 L. Papirius Crassus II|L. Plautius Venno
+329 L. Aemilius Mamercinus II|C. Plautius Decianus
+328 P. Plautius Proculus|P. Cornelius Scapula
+327 L. Cornelius Lentulus|Q. Publilius Philo II
+326 C. Poetelius Libo Visolus III|L. Papirius Cursor
+325 L. Furius Camillus II|D. Junius Brutus Scaeva
+323 C. Sulpicius Longus II|Q. Aulius Cerretanus
+322 Q. Fabius Maximus Rullianus|L. Fulvius Curvus
+321 T. Veturius Calvinus II|Sp. Postumius Albinus Caudinus II
+320 L. Papirius Cursor II|Q. Publilius Philo III
+319 L. Papirius Cursor III|Q. Aulius Cerretanus II
+318 L. Plautius Venno|M. Foslius Flaccinator
+317 Q. Aemilius Barbula|C. Junius Bubulcus Brutus
+316 Sp. Nautius Rutilus|M. Popillius Laenas
+315 L. Papirius Cursor IV|Q. Publilius Philo IV
+314 M. Poetelius Libo|C. Sulpicius Longus III
+313 L. Papirius Cursor V|C. Junius Bubulcus Brutus II
+312 M. Valerius Maximus|P. Decius Mus
+311 C. Junius Bubulcus Brutus III|Q. Aemilius Barbula II
+310 Q. Fabius Maximus Rullianus II|C. Marcius Rutilus
+308 P. Decius Mus II|Q. Fabius Maximus Rullianus III
+307 Ap. Claudius Caecus|L. Volumnius Flamma Violens
+306 Q. Marcius Tremulus|P. Cornelius Arvina
+305 L. Postumius Megellus|Ti. Minucius Augurinus
+304 P. Sempronius Sophus|P. Sulpicius Saverrio
 303 Ser. Cornelius Lentulus|L. Genucius Aventinensis
 302 M. Livius Denter|M. Aemilius Paullus
 300 M. Valerius Corvus V|Q. Appuleius Pansa
@@ -61624,6 +63465,7 @@ var FASTI = Object.freeze(Object.fromEntries(RAW.split("\n").map((line2) => {
   return [line2.slice(0, at4), Object.freeze(line2.slice(at4 + 1).split("|").map(spelled))];
 })));
 var SUFFECTS = Object.freeze({
+  305: "M. Fulvius Curvus Paetinus for Ti. Minucius Augurinus, who died of wounds in one account (Livy 9.44, Fasti Capitolini)",
   215: "M. Claudius Marcellus for the fallen L. Postumius Albinus; he abdicated on a flaw in the auspices, and Q. Fabius Maximus took his place (Livy 23.31)",
   176: "C. Valerius Laevinus for Cn. Cornelius Scipio Hispallus, who died in office (Livy 41.16\u201317)",
   162: "P. Cornelius Lentulus and Cn. Domitius Ahenobarbus after both consuls abdicated on a flaw in their election (Cicero, Nat. D. 2.11)",
@@ -62302,6 +64144,7 @@ function romanDay(c3, short = false, oldNames = false) {
   return before2(c3.length + 1, "Kal.", following(c3));
 }
 function consularYear(c3) {
+  if (c3.yearBCE === 329) return c3.month >= 4 ? 329 : 330;
   if (civilYear(c3) <= 153) return civilYear(c3);
   return (c3.yearBCE > 222 ? c3.month >= 2 : c3.month > 0 || c3.day >= 15) ? c3.yearBCE : c3.yearBCE + 1;
 }
@@ -62320,8 +64163,8 @@ function dateText(day, startYearBCE = 240, years = false) {
 var dayText = (w, day) => dateText(day, w.startYearBCE, Math.abs(day - w.day) > 300);
 
 // src/polity/register.js
-var ENSLAVED = Object.freeze({ "latin-colony": 6, "roman-colony": 8, "command-post": 6, "provincial-city": 18, "cosa-197": 5, "cosa-218": 6, "alba-303": 2, "placentia-218": 2, "placentia-190": 4, "aquileia-181": 3, "narbo-118": 5, "palma-123": 4, "carthage-122": 3, "puteoli-194": 5, "puteoli-105": 21, "corinth-44": 13, "sinope-45": 15, "narbo-45": 16, "carthage-44": 12, "lugdunum-43": 8, "luna-177": 5, "copia-193": 5, "copia-72": 22, "turris-41": 8, "buthrotum-43": 10, "aleria-81": 9, "equestris-45": 7, "muranum-132": 14, "alba-91": 14, "fregellae-177": 11, "ostia-240": 6, "ostia-218": 9 });
-var FREED = Object.freeze({ "corinth-44": 30, "turris-41": 26, "puteoli-105": 12, "narbo-45": 8, "carthage-44": 8, "latin-colony": 3, default: 4 });
+var ENSLAVED = Object.freeze({ "tarracina-329": 3, "fregellae-328": 2, "latin-colony": 6, "roman-colony": 8, "command-post": 6, "provincial-city": 18, "cosa-197": 5, "cosa-218": 6, "alba-303": 2, "placentia-218": 2, "placentia-190": 4, "aquileia-181": 3, "narbo-118": 5, "palma-123": 4, "carthage-122": 3, "puteoli-194": 5, "puteoli-105": 21, "corinth-44": 13, "sinope-45": 15, "narbo-45": 16, "carthage-44": 12, "lugdunum-43": 8, "luna-177": 5, "copia-193": 5, "copia-72": 22, "turris-41": 8, "buthrotum-43": 10, "aleria-81": 9, "equestris-45": 7, "muranum-132": 14, "alba-91": 14, "fregellae-177": 11, "ostia-240": 6, "ostia-218": 9 });
+var FREED = Object.freeze({ "tarracina-329": 2, "fregellae-328": 2, "corinth-44": 30, "turris-41": 26, "puteoli-105": 12, "narbo-45": 8, "carthage-44": 8, "latin-colony": 3, default: 4 });
 function registerOf(w) {
   const rec2 = w.options.constitutionRevision && recordFor(w.options, w.startYearBCE), [a, , c3, d] = w.cohorts.map((x) => x.count), all3 = w.population;
   if (!rec2) {
@@ -62330,7 +64173,9 @@ function registerOf(w) {
   }
   const town2 = rec2.people.filter((g2) => g2.lives === "town" && !/^New (settlers|families)/.test(g2.name)), out = town2.filter((g2) => !g2.votes).reduce((n2, g2) => n2 + g2.count, 0), whole2 = town2.reduce((n2, g2) => n2 + g2.count, 0) || 1;
   const of = (share4, cap) => Math.max(1, Math.min(cap, Math.floor(all3 * share4 / 100))), enslaved = of(ENSLAVED[rec2.id] ?? ENSLAVED[rec2.status] ?? 7, Math.floor(a / 4)), freed = of(FREED[rec2.id] ?? FREED[rec2.status] ?? FREED.default, Math.floor(a / 4));
-  return { peregrine: Math.max(1, Math.min(a - enslaved - freed - 2, Math.floor(all3 * out / whole2))), enslaved, foreignFreed: Math.max(1, Math.floor(c3 / 5)), freed, richFreed: Math.max(1, Math.floor(d / 8)) };
+  const roll2 = colonialRoll(w), foreignFreed = Math.max(1, Math.floor(c3 / 5));
+  const other = Math.floor(all3 * out / whole2) - (roll2 ? foreignFreed + enslaved : 0);
+  return { roll: roll2, peregrine: Math.max(1, Math.min(a - enslaved - freed - 2, other)), enslaved, foreignFreed, freed, richFreed: Math.max(1, Math.floor(d / 8)) };
 }
 
 // src/legal-population.js
@@ -62349,7 +64194,8 @@ function populationRights(w, g2) {
 function initializeLegalPopulation(w) {
   if (!legalPopulations(w)) return;
   const s = w.society, local = sicilian(w), n2 = registerOf(w);
-  for (const g2 of s.groups) Object.assign(g2, { legalCondition: g2.cohort === 2 ? "freed" : "freeborn", citizenship: local ? "local" : latinCivic(w) ? "latin" : g2.cohort === 1 ? "latin" : "roman", controller: null, hungryMonths: 0 });
+  if (n2.roll) w.cohorts[1].status = "tenant households";
+  for (const g2 of s.groups) Object.assign(g2, { legalCondition: g2.cohort === 2 ? "freed" : "freeborn", citizenship: n2.roll ?? (local ? "local" : latinCivic(w) ? "latin" : g2.cohort === 1 ? "latin" : "roman"), controller: null, hungryMonths: 0 });
   function partition(source2, count5, name7, condition, citizenship, controller = null) {
     const child = { ...structuredClone(source2), id: "g" + s.nextGroup++, name: name7, count: count5, legalCondition: condition, citizenship, controller };
     for (const k of ["wealth", "debt", "inventory"]) {
@@ -62432,7 +64278,6 @@ function governanceOfficeEligible(w, a) {
 }
 var eligibleGroups = (w) => w.society.groups.filter((g2) => g2.legalCondition === "freeborn" && (["italian-ally", "latin-colony"].includes(institutionalProfile(w)) ? ["local", "latin"].includes(g2.citizenship) : g2.citizenship === "roman"));
 var civicDutyLabor = (w) => republicanGovernance(w) && w.governance?.readinessUntil > w.day ? 6 : 0;
-var ROME_DAYS = Object.freeze({ ostia: 1, ...Object.fromEntries(Object.values(TOWNS).map((t) => [t.place, t.romeDays])) });
 var COMITIA_NOTICE = 20;
 var COMITIA_COST = 60;
 var COMITIA_FAVOUR = 120;
@@ -62442,17 +64287,19 @@ var COUNTRY = "country";
 var FARM_CLASSES = Object.freeze({ estates: "prima", voters: "quinta", settlers: "quinta", tenants: "proletarii" });
 var farmClass = Object.fromEntries(Object.entries(FARM_CLASSES).map(([k, id2]) => [k, CENSUS_CLASSES.find((c3) => c3.id === id2)]));
 var countryCitizens = (w) => !w.constitution || institutionalProfile(w) !== "citizen-colony" ? [] : Object.entries(farmClass).map(([kind3, klass]) => ({ kind: kind3, klass, count: w.country.reduce((n2, d) => n2 + (d.households[kind3] ?? 0), 0) })).filter((x) => x.count);
-var romeTravelDays = (w) => w.options.constitutionRevision ? wayDays(w) : ROME_DAYS[w.geography?.placeId] ?? 3;
+var romeTravelDays = (w) => w.options.constitutionRevision ? wayDays(w) : townOf(w.options.scenario)?.romeDays ?? (w.geography?.placeId === "ostia" ? 1 : 3);
 var wayDays = (w) => daysToRome(w, 120);
 var comitiaLabor = (w) => republicanGovernance(w) && w.governance.comitia?.status === "away" ? w.governance.comitia.members.reduce((n2, m) => n2 + (m.group === COUNTRY ? 0 : m.count), 0) : 0;
-var consularEntry = (w, year3) => year3 > 222 ? (w.startYearBCE - year3) * 360 + (w.options.constitutionRevision ? 61 : 1) : year3 > 153 ? (w.startYearBCE - year3) * 360 + 15 : (w.startYearBCE - year3 - 1) * 360 + 301;
+var consularEntry = (w, year3) => year3 === 329 ? (w.startYearBCE - year3) * 360 + 121 : year3 > 222 ? (w.startYearBCE - year3) * 360 + (w.options.constitutionRevision ? 61 : 1) : year3 > 153 ? (w.startYearBCE - year3) * 360 + 15 : (w.startYearBCE - year3 - 1) * 360 + 301;
+var withoutPair = (w, y) => w.startYearBCE >= 328 && w.historyMode !== "counterfactual" && DICTATOR_YEARS.includes(y);
 function consularYearOn(w, day) {
   const g2 = w.startYearBCE - Math.floor(day / 360);
-  return [g2, g2 - 1].find((y) => consularEntry(w, y) === day) ?? null;
+  return [g2, g2 - 1].find((y) => !withoutPair(w, y) && consularEntry(w, y) === day) ?? null;
 }
 function consularYearAt(w, day) {
   let y = w.startYearBCE + 1;
   while (consularEntry(w, y - 1) <= day) y--;
+  if (withoutPair(w, y)) y++;
   return consularEntry(w, y) <= day && consularEntry(w, y) > openingDay(w) ? y : null;
 }
 function consularNews(w, day) {
@@ -62460,12 +64307,13 @@ function consularNews(w, day) {
   if (now === null) return 0;
   let first2 = w.startYearBCE + 1;
   while (consularEntry(w, first2) <= openingDay(w)) first2--;
-  return Math.min(40, first2 - now + 1);
+  const gaps = DICTATOR_YEARS.filter((y) => y <= first2 && y >= now && withoutPair(w, y)).length;
+  return Math.min(40, first2 - now + 1 - gaps);
 }
 function comitiaCalendar(w, day) {
   const travel = romeTravelDays(w);
   let year3 = w.startYearBCE;
-  while (consularEntry(w, year3) <= day + travel + COMITIA_NOTICE) year3--;
+  while (withoutPair(w, year3) || consularEntry(w, year3) <= day + travel + COMITIA_NOTICE) year3--;
   const election2 = consularEntry(w, year3);
   return { year: year3, election: election2, depart: election2 - travel - 2, notice: election2 - travel - 2 - COMITIA_NOTICE, returns: election2 + travel + 1 };
 }
@@ -62832,6 +64680,7 @@ var CHRONICLE_SOURCES = freeze2({
   strabo: { title: "Strabo, Geography", date: "Early first century CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/home.html", limitations: "A geographer writing under Augustus and Tiberius from earlier authors; anecdotes about treasure and trade are colourful and not independently checked." },
   dio: { title: "Cassius Dio, Roman History", date: "Early third century CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/home.html", limitations: "A senator writing two and a half centuries later from earlier histories; motives and speeches are his own." },
   sallust: { title: "Sallust, The War with Jugurtha", date: "c. 41\u201340 BCE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Sallust/home.html", limitations: "A monograph with a moral and political argument, written seventy years after the war; chronology is loose." },
+  florus: { title: "Florus, Epitome of Roman History", date: "Second century CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Florus/Epitome/home.html", limitations: "A rhetorical abridgement that draws mostly on Livy, written four centuries after these wars. Routes, numbers and the order of events are compressed." },
   velleius: { title: "Velleius Paterculus, Roman History", date: "30 CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Velleius_Paterculus/home.html", limitations: "A brief history by an officer of Tiberius; valuable for its list of colonies, partisan on the civil wars." },
   suetonius: { title: "Suetonius, Lives of the Caesars", date: "Early second century CE", url: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/home.html", limitations: "A biographer with access to letters and archives, and a taste for gossip; he reports slanders as slanders." },
   inscriptions: { title: "Latin inscriptions (Corpus Inscriptionum Latinarum)", date: "As dated in each entry", url: "http://www.edr-edr.it/", limitations: "Cut for whoever paid for them, and mostly broken. They say what somebody wished to be known, and nothing about what others thought of it." },
@@ -62839,6 +64688,27 @@ var CHRONICLE_SOURCES = freeze2({
   rrc: { title: "M. H. Crawford, Roman Republican Coinage (1974), chronology of the denarius", date: "Modern numismatic reconstruction", url: "https://numismatics.org/crro/", limitations: "The conventional c. 211 BCE introduction relies on archaeological and numismatic interpretation, including Morgantina; exact chronology remains scholarly reconstruction. CRRO is a type catalogue; the excavation report is the primary record." }
 });
 var anchors = {
+  "anxur-lots": ["livy", "8.21", "Anxur on the Pontine coast", "Livy reports 300 settlers and two iugera each. No plot map or list of names survives."],
+  "liris-lines": ["livy", "8.22", "Fregellae and the Liris valley", "Signian and Volscian tenure belong to the annalistic account. The site of an earlier settlement remains uncertain."],
+  "liris-protest": ["livy", "8.23", "Samnium and the Liris", "The speech reports a contested claim through a Roman historian writing centuries later."],
+  "war-for-campania": ["livy", "8.22\u201326", "Palaepolis and the Liris", "The conventional opening year follows the annalistic sequence. Neither the causes nor the war aims on either side are certain."],
+  "poetelian-law": ["livy", "8.28.8\u20139, compare Varro, Latin Language 7.105", "Roman debt law", "Livy gives 326. Varro\u2019s dictatorship points to 313. The precise scope of nexum and the effects beyond Rome are disputed. No automatic local emancipation is assumed."],
+  "caudine-pass": ["livy", "9.2\u20136", "Caudine Forks, Samnium", "The defeat is better secured than the details of the surrender or the speeches in Livy."],
+  "anxur-fregellae": ["livy", "9.12", "Fregellae", "The capture is placed in 320 by convention. The role of Satricum is a narrative detail. In a played Fregellae the outcome is open."],
+  "lautulae-pass": ["livy", "9.23, 9.25", "The pass at Lautulae near Tarracina", "Livy transmits conflicting reports of the result. The precise battlefield and the day a traveller brought news are uncertain."],
+  "anxur-return": ["livy", "9.28", "Fregellae", "Livy has Rome recover the town and post a garrison. The intervening years of occupation and the local arrangements are uncertain."],
+  "appia-begun": ["livy", "9.29.6, compare Diodorus 20.36", "Rome to Campania", "The censorship gives a starting date. The line of each stage, the paving and the later cut beneath the headland must be distinguished."],
+  "ufentine-tribe": ["livy", "9.20.6, compare Festus on the Oufentina tribe", "The Pontine plain and the Falernian land", "Livy names the two tribes under 318. Festus puts the river Ufens in the land of Privernum, between the sea and Tarracina. That Tarracina itself voted in the Ufentina is known only from later inscriptions."],
+  "ausones-betrayed": ["livy", "9.25", "The Ausonian towns between the Liris and the Volturnus", "Livy is the only account. He says the people was destroyed although its guilt was hardly proved. The sites of Ausona and Vescia are not securely identified."],
+  "pontiae-colony": ["livy", "9.28.7", "Suessa Aurunca and the Pontine islands", "Livy gives both foundations in one sentence and says the islands lay in sight of the Volscian shore. The number of settlers and the crossing are unknown."],
+  "interamna-colony": ["livy", "9.28.8", "Interamna on the lower Liris", "The senate voted the colony in 313 and the consuls of 312 sent it. Its site between the Liris and the Rapido is known from survey and excavation."],
+  "duoviri-navales": ["livy", "9.30.4", "Rome and the Tyrrhenian coast", "Livy records the new office. What it asked of the maritime colonies at this date is unknown. The worry along the coast is invented."],
+  "hernici-war": ["livy", "9.42.11\u20139.43", "The Hernican towns on the Trerus", "Livy has the consul Q. Marcius end the war within days, and Anagnia then receives citizenship without the vote. The closed road is the game\u2019s."],
+  "sora-colony": ["livy", "10.1.1\u20133", "Sora, Arpinum and Frusino", "All three measures stand in one notice. Livy does not say here what kind of citizenship Arpinum received. It had the vote from 188 (38.36)."],
+  "coast-colonies": ["livy", "10.21.7\u201310, compare Velleius 1.14.6", "Minturnae and Sinuessa on the coast road", "Livy records the vote, its purpose and the reluctance to enrol under 296. Velleius dates the two foundations to the following year."],
+  "pyrrhus-liris": ["florus", "1.13.24, compare Plutarch, Pyrrhus 17", "The Liris valley and the road to Praeneste", "Florus alone names the Liris and Fregellae, in a single rhetorical sentence. Plutarch has the king come within three hundred stades of Rome. Nothing is known of what the town itself suffered."],
+  "second-samnite-peace": ["livy", "9.45", "Rome and Samnium", "The treaty was renewed. The exact terms for particular towns are unknown."],
+  "anxur-service": ["livy", "27.38.1\u20135", "Rome and the maritime colonies", "Anxur appears by name. The claims made in 207 cannot establish the wording of a charter of 329."],
   sardinia: ["polybius", "1.88", "Sardinia, Rome and Carthage", "Polybius describes the coercive acquisition of Sardinia and calls it unjust (3.28); he does not mention Corsica."],
   janus: ["livy", "1.19.2\u20133", "Rome, shrine of Janus", "Livy names T. Manlius as consul after the First Punic War. This clue alone does not establish which consulship he meant. The game follows the usual date of 235 BCE."],
   "flaminius-land": ["polybius", "2.21", "Ager Gallicus, Adriatic Italy", "Polybius is hostile to Flaminius\u2019s popular politics; local settler choices in this game are invented."],
@@ -63324,13 +65194,20 @@ var pressing = (w) => {
   const { gap, shown } = w.constitution;
   return gap && (gap.day - w.day <= NOTICED || shown !== null && w.day - shown <= REMEMBERED) ? gap.press : 0;
 };
+var lowReserve = (w) => w.grain < w.population * 4;
+var provisioningWatch = (w) => w.constitution?.id === "fregellae-328" && w.living?.war && w.price < 160 && lowReserve(w);
+function stockNeed(w) {
+  if (w.price >= 160) return 0;
+  if (provisioningWatch(w)) return 22;
+  return pressing(w) ? 18 : 0;
+}
 var thirst = (w) => Math.ceil(w.population * (100 - waterOf(w).share) / 100 / WELL_SERVES) * 8;
 var p = (affair, name7, text6, budget, days2, wanted4, more = {}) => Object.freeze({ affair, name: name7, text: text6, budget, grain: 0, days: days2, wanted: wanted4, need: () => 0, works: null, ...more });
 var PURPOSES = Object.freeze({
   running: p("spend", "Running costs", "Repairs, clerks, carriers and messengers for the year.", 300, 360, { landed: 4, traders: 4 }, { need: () => 12 }),
   seed: p("spend", "Seed on loan", "Grain from the store to families without a harvest, returned with a tenth after the next one.", 40, 120, { new: 20, smallholders: 16, tenants: 12, landed: -6, old: -8, traders: -4 }, { grain: 300, need: (w) => w.country.some((d) => d.grain < sumHouseholds(d) * 4) ? 15 : 0 }),
   store: p("spend", "Open the public store", "A stated amount for those on a list, at the ordinary price, until a set day. What they pay comes back to the chest.", 60, 90, { labourers: 22, tenants: 14, smallholders: 8, freed: 10, landed: -10, traders: -12 }, { grain: 400, need: (w) => poorFood(w) < 60 ? 25 : poorFood(w) < 80 ? 14 : 0 }),
-  stock: p("spend", "Lay in part of the harvest", "Grain bought from the farms and estates while it is cheap, and put under the town\u2019s seal for the winter.", 500, 210, { labourers: 14, tenants: 10, smallholders: 6, women: 8, landed: -6, traders: -12 }, { need: (w) => pressing(w) && w.price < 160 ? 18 : 0 }),
+  stock: p("spend", "Lay in part of the harvest", "Grain bought from the farms and estates while it is cheap, and put under the town\u2019s seal for the winter.", 500, 210, { labourers: 14, tenants: 10, smallholders: 6, women: 8, landed: -6, traders: -12 }, { need: stockNeed }),
   embassy: p("spend", "Envoys", "Two councillors, their mules and their lodging.", 90, 90, { landed: 8, veterans: 4 }),
   relief: p("spend", "Relief for debtors", "The chest pays part of what poor households owe.", 180, 60, { smallholders: 14, tenants: 14, labourers: 12, landed: -14 }),
   water: p("works", "Wells and cisterns", "By contract: drawing, price, sureties, half in advance, sworn inspection.", 260, 240, { new: 14, labourers: 8, women: 12, smallholders: 6, old: -4 }, { works: ["well", "cistern", "aqueduct", "baths"], need: thirst }),
@@ -63342,7 +65219,7 @@ var PURPOSES = Object.freeze({
   plots: p("lease", "Mark out plots", "Surveyors, stones and a list of names.", 120, 180, { new: 24, veterans: 14, tenants: 10, labourers: 10, old: -18, landed: -12 }, { need: (w) => w.country.some((d) => d.households.waiting > 0) ? 14 : 0 }),
   rents: p("lease", "Let the public land", "Pasture and lots at a yearly rent, five years at most.", 20, 360, { landed: 10, old: 6, traders: 6, tenants: -4 }, { need: () => 12 }),
   measures: p("market", "Stalls and measures", "One set of measures, a fee for each stall, and somebody to look at the scales.", 60, 360, { labourers: 8, smallholders: 8, traders: -4 }, { need: () => 8 }),
-  purchase: p("market", "Buy grain abroad", "A dealer is sent to a neighbour or over the sea with the town\u2019s money.", 380, 120, { labourers: 12, tenants: 8, traders: 8, landed: -8 }, { need: (w) => pressing(w) || (poorFood(w) < 75 ? 18 : w.grain < w.population * 4 ? 10 : 0) }),
+  purchase: p("market", "Buy grain abroad", "A dealer is sent to a neighbour or over the sea with the town\u2019s money.", 380, 120, { labourers: 12, tenants: 8, traders: 8, landed: -8 }, { need: (w) => pressing(w) || (poorFood(w) < 75 ? 18 : lowReserve(w) ? 10 : 0) }),
   dealers: p("market", "Free grain ships from dues", "Whoever brings grain pays nothing at the landing or the gate, and is unloaded first, for a year. Dealers come sooner, and more of them.", 60, 360, { traders: 14, labourers: 12, tenants: 8, freed: 8, women: 6, landed: -14, old: -6 }, { need: (w) => pressing(w) }),
   levy: p("tax", "A special levy", "Once, by property, for a stated purpose.", 0, 60, { labourers: 4, landed: -20, traders: -14, smallholders: -10, old: -8, new: -8 }, { need: (w) => w.treasury < 150 ? 25 : w.treasury < 500 ? 12 : 0 }),
   strike: p("coin", "Strike bronze", "In whose name, and how light?", 80, 120, { traders: 10, landed: 4, veterans: 4 }),
@@ -63508,6 +65385,24 @@ var LANDS = deepFreeze3({
     altRock: [1.5, 2.6],
     trees: { pine: 0.4, cypress: 0.1, oak: 0.5, olive: 0 },
     ranges: [{ side: "w", from: 0.45, to: 0.95, height: 7, dist: 22, kind: "range", tone: WOODED, peaks: 2 }, { side: "n", from: 0, to: 1, height: 4, dist: 30, kind: "range", tone: WOODED, peaks: 5 }]
+  }),
+  // Tarracina climbs from the Pontine lowlands onto pale limestone at
+  // the sea. The wooded Ausoni rise to the north and east, open sea south.
+  tarracina: look({
+    relief: { lift: 1.85, wood: 0.14, roll: 0.12, ramps: [["n", 2.1, 0.3]] },
+    land: [0.97, 1.03, 0.9],
+    rock: [0.81, 0.79, 0.74],
+    altRock: [1.4, 2.9],
+    earth: [0.56, 0.44, 0.34],
+    sea: [0.87, 1.07, 1.06],
+    fresh: [1.16, 1.03, 0.74],
+    leaf: [0.93, 0.97, 0.86],
+    trees: { pine: 0.22, cypress: 0, oak: 0.72, olive: 0.06 },
+    tints: { plaster: [0.98, 0.95, 0.86], stone: [1.01, 1, 0.96], roof: [1.06, 0.96, 0.86] },
+    ranges: [
+      { side: "n", from: 0.28, to: 1, height: 8, dist: 13, kind: "range", tone: WOODED, peaks: 5 },
+      { side: "e", from: 0, to: 0.39, height: 6, dist: 8, kind: "range", tone: LIMESTONE, peaks: 3 }
+    ]
   }),
   // A plateau over the Liris among the wooded Apennine valleys.
   fregellae: look({
@@ -64397,7 +66292,7 @@ function straightened(points2, closed) {
   return out;
 }
 function hillCircuit(map, place5, points2, fitted) {
-  if (!["cosa", "alba-fucens"].includes(place5) || points2.length < 3) return points2;
+  if (!["cosa", "alba-fucens", "tarracina"].includes(place5) || points2.length < 3) return points2;
   const xs = points2.map((p2) => p2[0]), ys = points2.map((p2) => p2[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   if (x1 - x0 < 6 || y1 - y0 < 6) return points2;
@@ -64411,7 +66306,7 @@ function hillCircuit(map, place5, points2, fitted) {
     for (const t of map.tiles) {
       const u = (axis ? t.y : t.x) + 0.5, v = (axis ? t.x : t.y) + 0.5, d = (v - edge) * side2;
       if (d < 0.4 || d > (place5 === "cosa" ? 3 : 4) || u < left3 + 1 || u > right - 1 || t.terrain === "water" || t.building || t.road) continue;
-      if (alba && axis && side2 < 0 && STEPS8.some(([dx, dy]) => map.tiles[t.id + dy * map.width + dx]?.road)) continue;
+      if ((alba && axis && side2 < 0 || place5 === "tarracina") && STEPS8.some(([dx, dy]) => map.tiles[t.id + dy * map.width + dx]?.road)) continue;
       const score = (t.elevation ?? 0) + (t.terrain === "hill" ? 6 : 0) + d - Math.abs(u - (left3 + right) / 2) * 0.2;
       if (score > best2) {
         best2 = score;
@@ -64639,7 +66534,7 @@ var FEVERS = Object.freeze({ from: 121, worst: [180, 210], to: 240 });
 var feverish = (doy2) => doy2 >= FEVERS.from && doy2 <= FEVERS.to;
 var floodChance = (weather2, guarded) => weather2 === "storm" ? guarded ? 10 : 40 : weather2 === "rain" ? guarded ? 4 : 15 : 0;
 function feverReview(w, homes2, day, care = protectedSites(w, "fever")) {
-  const marsh = w.map.tiles.filter((t) => t.ground === "marsh"), country2 = FEVER_COUNTRY[w.geography?.placeId] ?? 0;
+  const marsh = w.map.tiles.filter((t) => t.ground === "marsh"), country2 = townOf(w.options?.scenario)?.fever ?? FEVER_COUNTRY[w.geography?.placeId] ?? 0;
   const low = homes2.filter((h) => h.elevation < 5);
   const near7 = low.filter((h) => marsh.some((m) => Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) <= 3));
   const exposed = country2 ? low : near7, sick = near7.length;
@@ -64751,7 +66646,10 @@ function signalIssue(w, t, net = network(w)) {
 var at2 = (label, kind3, places) => Object.freeze({ label, kind: kind3, track: Object.freeze(places.flatMap(([from2, to, lon, lat, day = 0]) => Array.from({ length: from2 - to + 1 }, (_2, i) => Object.freeze([from2 - i, i ? 0 : day, lon, lat])))) });
 var gone = (year3, day) => [year3, year3, null, null, day];
 var ARMIES = Object.freeze([
-  at2("Samnite army", "army", [[298, 297, 14.5, 41.6, 60], [296, 296, 11.9, 42.9], [295, 295, 12.9, 43.4], [294, 294, 15.33, 41.5], [293, 293, 14.3, 41.75], [292, 290, 14.5, 41.6]]),
+  // A few dated reports, with blank years between them. Palaepolis,
+  // Caudium, Fregellae and Lautulae are approximate locations (Livy
+  // 8.22–26, 9.2–6, 9.12, 9.23–25, 9.28). No itinerary is inferred.
+  at2("Samnite army", "army", [[326, 326, 14.24, 40.84, 74], [321, 321, 14.56, 41.04, 104], [320, 320, 13.53, 41.55, 86], [315, 315, 13.29, 41.34, 113], [313, 313, 13.53, 41.55], gone(313, 127), [298, 297, 14.5, 41.6, 60], [296, 296, 11.9, 42.9], [295, 295, 12.9, 43.4], [294, 294, 15.33, 41.5], [293, 293, 14.3, 41.75], [292, 290, 14.5, 41.6]]),
   at2("Senones and Boii", "army", [[284, 284, 11.88, 43.46], [283, 283, 12.3, 42.5]]),
   at2("King Pyrrhus", "army", [[280, 280, 16.7, 40.2, 90], [279, 279, 15.55, 41.2], [278, 278, 15.28, 37.08], [277, 277, 12.45, 37.8], [276, 276, 15.65, 38.1], [275, 275, 14.78, 41.13], gone(275, 180)]),
   at2("Carthaginian army", "army", [[264, 264, 15.55, 38.19], [263, 261, 13.58, 37.3], [260, 256, 13.6, 37.9], [255, 255, 10.17, 36.8], [254, 251, 13.36, 38.1], [250, 248, 12.45, 37.8], [247, 245, 13.3, 38.17], [244, 241, 12.59, 38.03], gone(241, 60)]),
@@ -66316,6 +68214,15 @@ var SAID = Object.freeze({
   "petition/triumviral-land/plead": "He promises to speak to somebody who knows the man. He keeps the cups.",
   "petition/triumviral-land/billet": "They stay in the barns, and leave the land. In the evening they talk about what they would plant.",
   "petition/triumviral-land/submit": "The line goes through the middle of an orchard. The old owner is still watering his half.",
+  "petition/open-anxur/ditch": "A boy puts a reed boat in at the upper end. The men follow it down to see where the water goes.",
+  "petition/open-anxur/seed": "One farmer opens a sack and bites a grain in two. His wife has already gone to fetch the hoe.",
+  "petition/open-anxur/lots": "The man on the lowest ground hangs his measuring cord up to dry beside a net.",
+  "petition/open-liris/witness": "One drover calls out a name. The ox lifts its head before either claimant can answer.",
+  "petition/open-liris/yoke": "One man holds the plough and the other walks at the ox\u2019s head. At the turn they change places.",
+  "petition/open-liris/keep": "From the other bank he whistles once. It takes two men to hold the ox.",
+  "petition/night-liris/watch": "The new watch comes up barefoot, sandals in hand. The dogs turn to look at them.",
+  "petition/night-liris/families": "A mother tests the ladder herself before she sends a child up with a basket of stones.",
+  "petition/night-liris/risk": "The tracks go round the lookout. On the far side of it the grass has been pressed quite flat.",
   "petition/open-alba/guard": "Forty men stand on half a wall. In the hills somebody blows a horn, and nobody comes.",
   "petition/open-alba/gifts": "The chief puts on the cloak at once, inside out.",
   "petition/open-alba/work": "The wall grows by a hand each day. So do the fires on the ridge.",
@@ -67174,13 +69081,13 @@ function send(w, m, to) {
   drop(gov2(w).requests, 16, (r) => r.answer !== null);
 }
 function answer(w, q, m) {
-  const p2 = PURPOSES[m.terms.purpose], rome3 = w.settlement.realm.rome, favour3 = Math.max(...rome3.friends.map((f) => f.favour));
+  const p2 = PURPOSES[m.terms.purpose], rome3 = w.settlement.realm.rome, favour4 = Math.max(...rome3.friends.map((f) => f.favour));
   if (m.terms.purpose === "settlers") {
     const year3 = w.startYearBCE - Math.floor(w.day / YEAR);
     if (recordOf(w).id === "cosa-218") return year3 <= 197;
   }
-  if (m.terms.purpose === "charter") return favour3 >= 60 && rome3.influence >= 40;
-  return p2.need(w) * 2 + rome3.influence + Math.trunc(favour3 / 2) + (gov2(w).service - 50) - (m.budget * 2 > w.treasury ? 25 : 0) + roll(w, "answer", q.id, 41) >= 62;
+  if (m.terms.purpose === "charter") return favour4 >= 60 && rome3.influence >= 40;
+  return p2.need(w) * 2 + rome3.influence + Math.trunc(favour4 / 2) + (gov2(w).service - 50) - (m.budget * 2 > w.treasury ? 25 : 0) + roll(w, "answer", q.id, 41) >= 62;
 }
 function decreesDay(w, ctx) {
   for (const q of gov2(w).requests) if (q.answer === null && w.day >= q.due) {
@@ -67422,7 +69329,7 @@ var mayTreat = (w) => rights(w, you(w), "foreign").alone;
 
 // src/polity/fields.js
 var PLANTED = Object.freeze({ vines: 3, olives: 7 });
-var HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, muranum: 128, sinope: 130, lugdunum: 134, equestris: 138, "alba-fucens": 142 });
+var HARVEST = Object.freeze({ turris: 98, copia: 98, buthrotum: 100, aleria: 110, luna: 118, carthage: 85, corinth: 90, carteia: 92, agyrium: 100, palma: 98, brundisium: 100, paestum: 105, tarracina: 110, tarraco: 108, puteoli: 108, narbo: 112, cosa: 116, ostia: 114, fregellae: 120, placentia: 124, aquileia: 126, muranum: 128, sinope: 130, lugdunum: 134, equestris: 138, "alba-fucens": 142 });
 var harvestDay = (w) => HARVEST[w.geography?.placeId] ?? 115;
 var PLANS = Object.freeze({
   careful: { name: "Sow two parts, rest the third", text: "What a careful steward does by himself.", now: 0, soil: 0, drain: 0, coins: 0 },
@@ -67512,6 +69419,8 @@ var SPRING_STORE = 20;
 var AUTUMN_STORE = 40;
 var KINDS3 = Object.freeze({ voters: ["citizen farm", "citizen farms"], settlers: ["new farm", "new farms"], neighbours: ["older inhabitant", "older inhabitants"], tenants: ["tenant", "tenants"], estates: ["estate farm", "estate farms"], waiting: ["family without a plot", "families without a plot"] });
 var NAMES2 = Object.freeze({
+  "tarracina-329": [["The limestone foot", 0], ["The boat beach", 0], ["The reed beds", 1], ["The olive terraces", 1], ["The upper pastures", 1], ["The way to Fundi", 2], ["The marsh margin", 2], ["The track towards Privernum", 2]],
+  "fregellae-328": [["The upper terrace", 0], ["The slope to the crossing", 0], ["The lower meadow", 1], ["The bend in the Liris", 1], ["The meeting of the rivers", 1], ["The track to Aquinum", 2], ["The upland pasture", 2], ["The eastern fields", 2]],
   cosa: [["The hill slopes", 0], ["The lagoon shore", 1], ["The near valley", 1], ["Val d\u2019Oro", 1], ["The lower Albegna", 1], ["The road to Vulci", 2], ["The upper Albegna", 2], ["The far allotments", 2]],
   ostia: [["The river fields", 0], ["The salt pans", 0], ["The Laurentum road", 1], ["The pine wood", 1], ["The road to Rome", 1], ["The dune pastures", 1], ["Beyond the lagoon", 2], ["The Lavinium road", 2]]
 });
@@ -67519,7 +69428,7 @@ var families2 = (g2) => Math.floor(g2.count / PER_HOUSEHOLD);
 var arriving = (g2) => /^New settlers|^New families/.test(g2.name);
 function seedCountry(w) {
   const rec2 = recordOf(w), out = rec2.people.filter((g2) => g2.lives === "country"), place5 = w.geography?.placeId, clusters = TOWNS[w.options.scenario]?.landscape?.clusters ?? ["River farms", "Hill farms", "Plain farms", "Road farms"];
-  const names2 = NAMES2[place5] ?? clusters.flatMap((n2, i) => [[n2, i % 2], [`The far ${afterWord(n2)}`, 2]]).sort((a, b) => a[1] - b[1]);
+  const names2 = NAMES2[rec2.id] ?? NAMES2[place5] ?? clusters.flatMap((n2, i) => [[n2, i % 2], [`The far ${afterWord(n2)}`, 2]]).sort((a, b) => a[1] - b[1]);
   w.country = names2.map(([name7, days2], id2) => ({ id: id2, name: name7, daysFromTown: days2, households: { voters: 0, settlers: 0, neighbours: 0, tenants: 0, estates: 0, waiting: 0 }, grain: 0, men: 0, debt: 0, mood: 55, lastSeen: 0 }));
   for (const g2 of out) {
     if (arriving(g2)) {
@@ -68798,6 +70707,23 @@ var mannerOf = (w, t) => t.from === "sea" ? "pirates" : raiderOf(w, t)?.party ? 
 var sightingOf = (w, t) => t.kind === "raiders" ? `${{ pirates: "ships", soldiers: "a company", raiders: "a war band" }[mannerOf(w, t)]} of the ${foeOf(w, t)}` : { pirates: "pirate ships", brigands: "an armed band", foragers: "enemy foragers" }[t.kind];
 var tributeOf = (t) => 100 + t.strength * 3;
 var threat = (w) => w.settlement.world.threats[0];
+var lirisMuster = (w, kind3) => kind3 === "contingent" && w.options.scenario === "fregellae-328";
+var LIRIS_CALLS = [
+  "Rome asks for men. A settler has left his plough in the furrow and come to ask who will finish his strip.",
+  "The call has come from Rome. At the crossing two brothers are arguing over which of them should stay with the flock.",
+  "Rome wants men. The potter sets down a row of cups for the men who will walk out together.",
+  "A messenger from Rome asks for men. By the gate a father is showing his son how to bind a split spear shaft."
+];
+var lirisShare = ({ grain: grain3, coins }) => grain3 ? `The town\u2019s share comes to ${grain3} measures of grain and ${coins} coins.` : `The town\u2019s share comes to ${coins} coins.`;
+var lirisSpent = ({ grain: grain3, coins }) => grain3 ? `The town has spent ${grain3} measures of grain and ${coins} coins to send its men.` : `The town has spent ${coins} coins to send its men.`;
+function lirisCall(w) {
+  const opening5 = LIRIS_CALLS[Math.floor(w.day / YEAR3) % LIRIS_CALLS.length];
+  return `${opening5} ${lirisShare(contingent(w))}${w.settlement.world.arrears ? " That is twice the usual amount, because we fell behind." : ""}`;
+}
+var LIRIS_ANSWERS = {
+  supply: "The town meets the cost of sending its men.",
+  defer: "The next call will cost twice the usual amount."
+};
 var WORLD_PETITIONS = Object.freeze({
   threat: { title: (w) => threatName(threat(w)), text: (w) => {
     const t = threat(w);
@@ -68848,7 +70774,7 @@ var WORLD_PETITIONS = Object.freeze({
       w.settlement.world.murrain = true;
     } })
   ] },
-  contingent: { title: () => "Rome calls for the colony\u2019s contingent", text: (w) => `As a Latin colony we must raise, pay and feed our own soldiers each year under the formula (Livy 27.10). Rome asks for ${contingent(w).grain} grain and ${contingent(w).coins} coins for this year\u2019s men${w.settlement.world.arrears ? ", doubled for the year we fell behind" : ""}.`, choices: [
+  contingent: { title: () => "Rome calls for the colony\u2019s contingent", text: (w) => lirisMuster(w, "contingent") ? lirisCall(w) : `As a Latin colony we must raise, pay and feed our own soldiers each year under the formula (Livy 27.10). Rome asks for ${contingent(w).grain} grain and ${contingent(w).coins} coins for this year\u2019s men${w.settlement.world.arrears ? ", doubled for the year we fell behind" : ""}.`, choices: [
     c("supply", "Supply the contingent", "Grain and pay go with our men. Rome is satisfied.", { contingent: true, effect: (w, ctx) => {
       const q = contingent(w);
       w.grain -= q.grain;
@@ -68861,7 +70787,8 @@ var WORLD_PETITIONS = Object.freeze({
         w.settlement.story.career.points++;
       }
       bump(w, [-1, 2, 0]);
-      ctx.report?.("politics", "The contingent marches", w.constitution ? `The paymaster has ${q.coins} coins in his box and signs for them.` : `${q.grain} grain and ${q.coins} coins leave with the colony\u2019s soldiers.`, "info");
+      const report3 = lirisMuster(w, "contingent") ? lirisSpent(q) : w.constitution ? `The paymaster has ${q.coins} coins in his box and signs for them.` : `${q.grain} grain and ${q.coins} coins leave with the colony\u2019s soldiers.`;
+      ctx.report?.("politics", "The contingent marches", report3, "info");
     } }),
     c("defer", "Plead hardship", "In 209 BCE twelve colonies refused and were made to pay double in 204 (Livy 27.9; 29.15).", { effect: (w, ctx) => {
       const s = w.settlement.world;
@@ -68869,7 +70796,8 @@ var WORLD_PETITIONS = Object.freeze({
       if (w.settlement.story) w.settlement.story.people[0].favour = clamp(w.settlement.story.people[0].favour - 8, 0, 100);
       if (s.arrears >= 2) {
         bump(w, [0, -4, 0]);
-        ctx.report?.("politics", "Rome threatens the colony", "The senate lists the colony among the defaulters. The landed council fears punishment.", "significant");
+        if (lirisMuster(w, "contingent")) ctx.report?.("politics", "Another call goes unanswered", "The landowners fear what Rome will ask of them next.", "significant");
+        else ctx.report?.("politics", "Rome threatens the colony", "The senate lists the colony among the defaulters. The landed council fears punishment.", "significant");
       }
     } })
   ] },
@@ -68911,8 +70839,8 @@ function resolveWorldDecision(w, d, choice6, ctx) {
   x.effect?.(w, ctx);
 }
 function addPetition(w, kind3, ctx) {
-  const p2 = WORLD_PETITIONS[kind3];
-  ctx.addDecision(kind3, p2.title(w), p2.text(w), p2.choices.map(({ id: id2, label, description }) => ({ id: id2, label, description })), 30);
+  const p2 = WORLD_PETITIONS[kind3], answers2 = lirisMuster(w, kind3) ? LIRIS_ANSWERS : null;
+  ctx.addDecision(kind3, p2.title(w), p2.text(w), p2.choices.map(({ id: id2, label, description }) => ({ id: id2, label, description: answers2?.[id2] ?? description })), 30);
   return w.decisions.some((d) => d.kind === kind3);
 }
 var PESTILENCES = Object.freeze([{ yearBCE: 208, source: "Livy 27.23" }, { yearBCE: 181, source: "Livy 40.19" }, { yearBCE: 174, source: "Livy 41.21" }]);
@@ -70875,7 +72803,8 @@ var CHRONICLE = Object.freeze([
 var CHRONICLE_REVISION = "local-v1";
 var OSTIA2 = ["colony", "harbor", "wartime-218"];
 var LOYAL_EIGHTEEN = ["cosa-218", "fregellae-209", "paestum-273", "brundisium-244", "placentia-218"];
-var TOWNS3 = ["cosa-218", "fregellae-209", "alba-fucens-303", "paestum-273", "placentia-218", "brundisium-244", "aquileia-181", "tarraco-218", "puteoli-194", "carteia-171", "narbo-118", "corinth-44", "carthage-122", "palma-123", "sinope-45", "lugdunum-43", "luna-177", "copia-193", "turris-41", "buthrotum-43", "aleria-81", "equestris-45", "muranum-132"];
+var FOUNDATIONS = ["tarracina-329", "fregellae-328"];
+var TOWNS3 = [...FOUNDATIONS, "cosa-218", "fregellae-209", "alba-fucens-303", "paestum-273", "placentia-218", "brundisium-244", "aquileia-181", "tarraco-218", "puteoli-194", "carteia-171", "narbo-118", "corinth-44", "carthage-122", "palma-123", "sinope-45", "lugdunum-43", "luna-177", "copia-193", "turris-41", "buthrotum-43", "aleria-81", "equestris-45", "muranum-132"];
 var era = (id2, yearBCE2, at4, kind3, title2, text6, extra = {}) => ({ id: id2, places: TOWNS3, yearBCE: yearBCE2, at: at4, kind: kind3, title: title2, text: text6, ...extra });
 var ERA = [
   era("lex-ogulnia", 300, 90, "politics", "Plebeians enter the priesthoods", "The Ogulnian law adds plebeian seats to the colleges of pontifices and augurs (Livy 10.6\u20139)."),
@@ -70945,6 +72874,27 @@ var ERA = [
   { id: "corinth-graves", places: ["corinth-44"], yearBCE: 44, at: 200, kind: "politics", title: "Bronzes from the graves", text: "Clearing the ruins, the colonists open the old graves and find bronzes and painted pots, which fetch high prices at Rome as \u201CNecrocorinthia\u201D (Strabo 8.6.23).", effects: { support: [1, 2, -2] } }
 ];
 var LOCAL_CHRONICLE = Object.freeze([
+  { id: "anxur-lots", places: ["tarracina-329"], yearBCE: 329, at: 9, kind: "politics", title: "Two iugera by the shore", text: "The list at Anxur has three hundred names. Each settler is to receive two iugera of land. The marsh, the beach and the broken limestone leave little room for the plough." },
+  { id: "liris-lines", places: FOUNDATIONS, yearBCE: 328, at: 21, kind: "politics", title: "A colony on the Liris", text: "Rome has sent out a colony to Fregellae. The men of Signia once held the land, so the story goes. After them came the Volsci." },
+  { id: "liris-protest", places: FOUNDATIONS, yearBCE: 327, at: 134, kind: "politics", title: "A demand from the Samnites", text: "The Roman envoys have their answer. The Samnites say they took Fregellae from the Volsci and pulled it down. They want the new colony off their land.", effects: { support: [-2, -1, 0] } },
+  { id: "war-for-campania", places: FOUNDATIONS, yearBCE: 326, at: 74, kind: "war", war: "Second Samnite War", title: "War in Campania", text: "The quarrel over Fregellae and the fighting round Palaepolis have brought Rome and the Samnites to war. The roads south are full of men going to join their units." },
+  { id: "poetelian-law", places: FOUNDATIONS, yearBCE: 326, at: 214, kind: "politics", title: "A debtor\u2019s person", text: "News comes from Rome of a law against holding men in bonds for a loan. A creditor is to look to the debtor\u2019s goods. How far the change goes is already a matter for argument." },
+  { id: "caudine-pass", places: FOUNDATIONS, yearBCE: 321, at: 104, kind: "war", title: "The army under the yoke", text: "Both consuls have brought their men out of the Caudine passes without their arms. The Samnites made them file beneath a yoke of spears.", effects: { support: [-3, -4, -2] } },
+  { id: "anxur-fregellae", places: ["tarracina-329"], yearBCE: 320, at: 100, kind: "war", title: "News from the Liris", text: "Fregellae has fallen. They say men of Satricum showed the Samnites the way in, and that at daylight whole households fought from the rooftops." },
+  { id: "lautulae-pass", places: FOUNDATIONS, yearBCE: 315, at: 113, kind: "war", title: "Battle at Lautulae", text: "The armies met near the pass above Tarracina. Some say darkness separated the lines, others that the Romans gave way. Even in the towns of Campania men are asking who now holds the road.", effects: { support: [-1, -3, 0] } },
+  { id: "anxur-return", places: ["tarracina-329"], yearBCE: 313, at: 127, kind: "war", title: "A garrison on the Liris", text: "The Samnites slipped out of Fregellae in the night. A Roman force has entered it and left a strong guard behind." },
+  { id: "appia-begun", places: FOUNDATIONS, yearBCE: 312, at: 159, kind: "politics", title: "A road towards Capua", text: "Appius Claudius, the censor, has undertaken a road from Rome to Campania. Men are already giving the road his name." },
+  { id: "ufentine-tribe", places: ["tarracina-329"], yearBCE: 318, at: 150, kind: "politics", title: "Two new tribes", text: "The censors at Rome have added two tribes, the Ufentina and the Falerna. The first takes its name from the river that crosses the plain below Privernum. Roman citizens settled there will vote in it.", effects: { support: [1, 1, 0] } },
+  { id: "ausones-betrayed", places: FOUNDATIONS, yearBCE: 314, at: 96, kind: "war", title: "Three towns in one hour", text: "Twelve young nobles have betrayed Ausona, Minturnae and Vescia to the consuls. Soldiers with swords under their cloaks walked in as the gates opened at dawn, and all three towns fell in the same hour. Few of the Ausones were spared.", effects: { support: [-1, 1, 0] } },
+  { id: "pontiae-colony", places: ["tarracina-329"], yearBCE: 313, at: 170, kind: "politics", title: "Colonists for the islands", text: "Rome has sent colonies to Suessa and to Pontiae. The Volsci held those islands, and on a clear day they can be seen from this shore.", effects: { support: [1, 0, 1] } },
+  { id: "interamna-colony", places: ["fregellae-328"], yearBCE: 312, at: 60, kind: "politics", title: "Four thousand for Interamna", text: "Three commissioners have led four thousand colonists to Interamna, a day\u2019s walk down the valley, where another river joins the Liris. Fregellae is no longer the last Latin town on the river.", effects: { support: [2, 1, 0] } },
+  { id: "duoviri-navales", places: ["tarracina-329"], yearBCE: 311, at: 110, kind: "politics", title: "Two men for the fleet", text: "The people at Rome will now elect two officers to fit out and repair a fleet. Along this coast men wonder whose boats and whose sons they will ask for.", effects: { support: [0, 0, 1] } },
+  { id: "hernici-war", places: ["fregellae-328"], yearBCE: 306, at: 90, kind: "war", title: "The Hernici in arms", text: "Anagnia has drawn most of the Hernican towns into war with Rome. Aletrium, Ferentinum and Verulae have stayed out. Our road to Rome runs through their valley.", effects: { closeRoutes: 25, support: [-2, -1, 0] } },
+  { id: "second-samnite-peace", places: FOUNDATIONS, yearBCE: 304, at: 120, kind: "peace", war: null, title: "Peace with Samnium", text: "Envoys have returned from Rome with the old treaty renewed. The Samnites are at peace with Rome again." },
+  { id: "sora-colony", places: ["fregellae-328"], yearBCE: 303, at: 100, kind: "politics", title: "A colony upriver at Sora", text: "Four thousand colonists have gone to Sora, where the Liris leaves the mountains. Arpinum has been given citizenship, and Frusino has lost a third of its land for stirring up the Hernici.", effects: { support: [2, 1, 0] } },
+  { id: "coast-colonies", places: ["tarracina-329"], yearBCE: 296, at: 200, kind: "politics", title: "Two colonies down the coast", text: "The senate wants colonies at Minturnae, where the Liris meets the sea, and at Sinuessa beyond it, to guard the coast against Samnite raids. Few men give in their names. They say they are being sent to a standing guard post and not to farms.", effects: { support: [0, 1, 0] } },
+  { id: "pyrrhus-liris", places: ["fregellae-328"], yearBCE: 280, at: 240, kind: "war", title: "Pyrrhus on the Liris", text: "After his victory at Heraclea the king of Epirus has marched on Rome by the inland road. His army has laid waste the banks of the Liris and the fields of Fregellae, and his scouts have been seen near Praeneste.", effects: { closeRoutes: 40, support: [-3, -2, -1] } },
+  { id: "anxur-service", places: ["tarracina-329"], yearBCE: 207, at: 84, kind: "politics", title: "The exemption refused", text: "The maritime colonies have laid their claims to exemption before the senate. With an enemy in Italy the senators will allow only Ostia and Antium to keep their young men at home." },
   { id: "cosa-ships", places: ["cosa-218", ...OSTIA2], yearBCE: 217, at: 90, kind: "war", title: "Supply ships taken off Cosa", text: "A Carthaginian fleet captures transports carrying supplies from Ostia to the army in Spain near the harbour of Cosa (Livy 22.11).", effects: { closeRoutes: 40, support: [-2, -1, 0] } },
   { id: "ostia-exempt", places: OSTIA2, yearBCE: 207, at: 60, kind: "politics", title: "Ostia keeps its young men at home", text: "The maritime colonies ask to be spared the dilectus; only Ostia and Antium are excused, on oath that their men of military age stay within the walls (Livy 27.38).", effects: { support: [3, 2, 1] } },
   { id: "loyal-eighteen", places: LOYAL_EIGHTEEN, yearBCE: 209, at: 95, kind: "politics", title: "Among the eighteen loyal colonies", text: "While twelve Latin colonies refuse, eighteen \u2014 Cosa and Fregellae among them \u2014 promise men and money; the senate thanks them publicly (Livy 27.10).", effects: { support: [5, 5, 3] } },
@@ -70958,16 +72908,16 @@ var LOCAL_CHRONICLE = Object.freeze([
   { id: "latins-home", places: ["fregellae-209"], yearBCE: 177, at: 120, kind: "politics", title: "Latins ordered home", text: "A law orders Latin migrants back to their own communities before the Kalends of November (Livy 41.9).", effects: { support: [-3, 1, 0] } },
   { id: "aequi-rise", places: ["alba-fucens-303"], yearBCE: 302, at: 60, kind: "war", title: "The Aequi take up arms", text: "The Aequi rise against the new colony on their land; a dictator, C. Junius Bubulcus, defeats them in a single battle (Livy 10.1).", effects: { closeRoutes: 30, support: [-2, -1, 0] } },
   { id: "carsioli", places: ["alba-fucens-303"], yearBCE: 298, at: 90, kind: "politics", title: "A sister colony at Carsioli", text: "A colony is planted at Carsioli on the road between Alba and Rome. The four thousand enrolled for it four years ago were kept off the land by force (Livy 10.3; 10.13).", effects: { roads: true, support: [1, 1, 0] } },
-  { id: "sentinum", places: ["alba-fucens-303"], yearBCE: 295, at: 150, kind: "war", title: "Victory at Sentinum", text: "Samnites and Gauls are beaten in the greatest battle yet fought in Italy (Livy 10.27\u201329).", effects: { support: [2, 2, 1] } },
-  { id: "samnite-peace", places: ["alba-fucens-303"], yearBCE: 290, at: 120, kind: "peace", war: null, title: "Peace with the Samnites", text: "Curius Dentatus ends the long Samnite war; the Sabines are conquered (Livy, Periochae 11).", effects: { support: [3, 2, 1] } },
+  { id: "sentinum", places: [...FOUNDATIONS, "alba-fucens-303"], yearBCE: 295, at: 150, kind: "war", title: "Victory at Sentinum", text: "Samnites and Gauls are beaten in the greatest battle yet fought in Italy (Livy 10.27\u201329).", effects: { support: [2, 2, 1] } },
+  { id: "samnite-peace", places: [...FOUNDATIONS, "alba-fucens-303"], yearBCE: 290, at: 120, kind: "peace", war: null, title: "Peace with the Samnites", text: "Curius Dentatus ends the long Samnite war; the Sabines are conquered (Livy, Periochae 11).", effects: { support: [3, 2, 1] } },
   { id: "alba-refuses", places: ["alba-fucens-303"], yearBCE: 209, at: 95, kind: "politics", title: "Alba among the twelve", text: "Exhausted by the war, Alba is one of twelve Latin colonies that tell the consuls they have no more men or money (Livy 27.9).", effects: { support: [-3, -2, 0] } },
   { id: "alba-punished", places: ["alba-fucens-303"], yearBCE: 204, at: 60, kind: "politics", title: "Alba must give double", text: "The senate turns to the twelve colonies that refused. Each is to send twice the most foot it has given since Hannibal came, and a hundred and twenty horse; to pay one as in a thousand every year; and to be counted by the Roman censors\u2019 rule (Livy 29.15).", effects: { support: [-4, -3, 0] } },
   { id: "alba-besieged", places: ["alba-fucens-303"], yearBCE: 91, at: 300, kind: "war", title: "The Italians besiege Alba", text: "The Marsi and their allies are in arms all round the lake. Alba and Aesernia, Latin colonies in the midst of the rising, are besieged (Livy, Periochae 72).", effects: { closeRoutes: 90, support: [-4, -3, -2] } },
   { id: "tolenus", places: ["alba-fucens-303"], yearBCE: 90, at: 100, kind: "war", title: "A consul falls on the Tolenus", text: "On the river of Carsioli the consul Rutilius crosses against the Marsi. Vettius Scato, hidden in the ravines, falls on him, and he dies of a missile in the head. Marius, further down, sees the bodies in the current, crosses and takes the Marsic camp (Appian, Civil Wars 1.43; Ovid, Fasti 6, under 11 June, names the river).", effects: { closeRoutes: 30, support: [-3, -2, -2] } },
   { id: "tarentum-falls", places: ["paestum-273"], yearBCE: 272, at: 120, kind: "peace", title: "Tarentum surrenders", text: "With Pyrrhus gone the Tarentines are beaten and granted peace and their freedom. Southern Italy is Roman (Livy, Periochae 15).", effects: { seas: true, support: [2, 2, 1] } },
-  { id: "messana", places: ["alba-fucens-303", "paestum-273"], yearBCE: 264, at: 90, kind: "war", war: "First Punic War", title: "War with Carthage over Messana", text: "Rome crosses to Sicily to help the Mamertines, and war with Carthage begins (Polybius 1.10\u201311).", petition: "requisition" },
-  { id: "fleet-loan", places: ["alba-fucens-303", "paestum-273", "brundisium-244"], yearBCE: 243, at: 120, kind: "war", war: "First Punic War", title: "A fleet built on loans", text: "With the treasury empty, wealthy citizens pay for two hundred warships to be repaid after victory (Polybius 1.59).", petition: "requisition" },
-  { id: "aegates", places: ["alba-fucens-303", "paestum-273", "brundisium-244"], yearBCE: 241, at: 70, kind: "peace", war: null, title: "Victory off the Aegates Islands", text: "Lutatius Catulus destroys the Carthaginian relief fleet; Carthage gives up Sicily and pays an indemnity (Polybius 1.60\u201363).", effects: { seas: true, support: [4, 3, 2] } },
+  { id: "messana", places: [...FOUNDATIONS, "alba-fucens-303", "paestum-273"], yearBCE: 264, at: 90, kind: "war", war: "First Punic War", title: "War with Carthage over Messana", text: "Rome crosses to Sicily to help the Mamertines, and war with Carthage begins (Polybius 1.10\u201311).", petition: "requisition" },
+  { id: "fleet-loan", places: [...FOUNDATIONS, "alba-fucens-303", "paestum-273", "brundisium-244"], yearBCE: 243, at: 120, kind: "war", war: "First Punic War", title: "A fleet built on loans", text: "With the treasury empty, wealthy citizens pay for two hundred warships to be repaid after victory (Polybius 1.59).", petition: "requisition" },
+  { id: "aegates", places: [...FOUNDATIONS, "alba-fucens-303", "paestum-273", "brundisium-244"], yearBCE: 241, at: 70, kind: "peace", war: null, title: "Victory off the Aegates Islands", text: "Lutatius Catulus destroys the Carthaginian relief fleet; Carthage gives up Sicily and pays an indemnity (Polybius 1.60\u201363).", effects: { seas: true, support: [4, 3, 2] } },
   { id: "paestum-paterae", places: ["paestum-273"], yearBCE: 216, at: 60, kind: "politics", title: "Golden bowls from Paestum", text: "In the year of Cannae, before the battle, envoys from Paestum bring golden bowls to the senate. They are thanked, as the Neapolitans were; the gold is not taken (Livy 22.36).", effects: { support: [2, 3, 2] } },
   { id: "tarentum-betrayed", places: ["brundisium-244"], yearBCE: 212, at: 30, kind: "war", title: "Tarentum betrayed to Hannibal", text: "Young Tarentines open the gates to Hannibal; the Roman garrison holds only the citadel (Livy 25.8\u201311).", effects: { closeRoutes: 30, support: [-2, -1, 0] } },
   { id: "paestum-ships", places: ["paestum-273"], yearBCE: 210, at: 120, kind: "war", title: "Ships for the relief of Tarentum", text: "Paestum, Velia and Rhegium send ships to escort supplies from Sicily to the Roman garrison in the citadel of Tarentum (Livy 26.39).", petition: "requisition" },
@@ -71131,6 +73081,12 @@ var DEEDS = Object.freeze([
   { id: "cosa-eighteen", place: "cosa-218", icon: "military", title: "Among the eighteen", text: "Send grain to the legions twice. In 209 BCE Cosa was one of the eighteen colonies that kept faith (Livy 27.10).", points: 3, test: { served: 2 } },
   { id: "cosa-portus", place: "cosa-218", icon: "amphora", title: "Portus Cosanus", text: "Bring 600 grain in by water and keep the landing in repair.", points: 3, test: { imported: 600, working: ["landing", 1] } },
   { id: "cosa-refounded", place: "cosa-218", icon: "people", title: "Refounded", text: "Grow Cosa to 750 residents, as Rome\u2019s thousand new settlers did in 197 BCE (Livy 33.24).", points: 4, test: { population: 750 } },
+  { id: "anxur-catch", place: "tarracina-329", icon: "fish", title: "Both crews at work", text: "Keep two fisheries working on the open shore.", points: 3, test: { working: ["fishery", 2] } },
+  { id: "anxur-boats", place: "tarracina-329", icon: "landing", title: "Cargo over the sand", text: "Bring in 500 grain and keep the landing working.", points: 3, test: { imported: 500, working: ["landing", 1] } },
+  { id: "anxur-households", place: "tarracina-329", icon: "people", title: "A living from the lots", text: "Keep household support at 70 or more at the end of three years.", points: 4, test: { day: 1080, support: [0, 70] } },
+  { id: "liris-lookout", place: "fregellae-328", icon: "tower", title: "Both approaches watched", text: "Keep two watchtowers working above the crossing.", points: 3, test: { working: ["tower", 2] } },
+  { id: "liris-seed", place: "fregellae-328", icon: "grain", title: "Grain behind the lines", text: "Gather 6,000 grain into the public stores.", points: 3, test: { grain: 6e3 } },
+  { id: "liris-settlers", place: "fregellae-328", icon: "people", title: "A foothold in the valley", text: "Reach 650 residents and keep a market open.", points: 4, test: { population: 650, working: ["market", 1] } },
   { id: "freg-sextilius", place: "fregellae-209", icon: "military", title: "Sextilius\u2019 promise", text: "Send grain to the legions twice, as M. Sextilius pledged for the loyal colonies (Livy 27.10).", points: 3, test: { served: 2 } },
   { id: "freg-granary", place: "fregellae-209", icon: "granary", title: "Granary of the Liris", text: "Hold 8,000 grain in the public granary.", points: 3, test: { grain: 8e3 } },
   { id: "freg-magnet", place: "fregellae-209", icon: "people", title: "A magnet for migrants", text: "Reach 900 residents. By 177 BCE four thousand Samnite and Paelignian families had moved to Fregellae (Livy 41.8).", points: 4, test: { population: 900 } },
@@ -73515,6 +75471,8 @@ function eligible(w, p2, office) {
   if (yearly2(w, office) && officesOf(w, p2.id).some((o2) => o2 !== office && yearly2(w, o2) && holdersOf(w, o2).some((h) => h.holder === p2.id && w.day - h.from < 60 && daysPlayed(w) > 60))) return false;
   if (officesOf(w, p2.id).some((o2) => o2 !== office && (afield(w, office) ? o2 !== "priest" : yearly2(w, office) && afield(w, o2)))) return false;
   if (p2.condition === "freed" && !FREED2[recordOf(w).id]?.(office)) return false;
+  const roll2 = colonialRoll(w);
+  if (roll2 && p2.citizenship !== roll2) return false;
   if (p2.citizenship === "local" && recordOf(w).status !== "provincial-city") return false;
   if (p2.id.startsWith("h")) {
     const m = w.settlement.realm.house.members.find((x) => `h${x.id}` === p2.id);
@@ -73560,7 +75518,8 @@ function pairIssue(w, office, person2, no2) {
   return !ours ? no2("NOT_ASKED", "Nobody of your house stands for it.") : gov4(w).pairs[office] ? no2("BLOCKED", "Your man has his partner.") : !p2 || !runners(w, office).includes(p2) || p2.household === HOUSE ? no2("NOT_ASKED", "He is not standing.") : tie(p2, HOUSE) < -10 ? no2("NOT_ASKED", `${p2.name} would rather lose.`) : null;
 }
 function units(w, day = w.day) {
-  const country2 = w.country, votersIn = w.society.groups.filter((g2) => g2.legalCondition !== "enslaved" && ["roman", "latin"].concat(recordOf(w).status === "provincial-city" ? "local" : []).includes(g2.citizenship)).reduce((n2, g2) => n2 + g2.count, 0), doy2 = day % YEAR, ripe = harvestDay(w), harvest2 = doy2 >= ripe - 50 && doy2 <= ripe;
+  const roll2 = colonialRoll(w), citizens2 = roll2 ? [roll2] : ["roman", "latin"].concat(recordOf(w).status === "provincial-city" ? "local" : []);
+  const country2 = w.country, votersIn = w.society.groups.filter((g2) => g2.legalCondition !== "enslaved" && citizens2.includes(g2.citizenship)).reduce((n2, g2) => n2 + g2.count, 0), doy2 = day % YEAR, ripe = harvestDay(w), harvest2 = doy2 >= ripe - 50 && doy2 <= ripe;
   return Array.from({ length: 10 }, (_2, i) => {
     const d = i < 4 ? null : country2[(i - 4) % Math.max(1, country2.length)], men3 = d ? d.households.voters + d.households.settlers : Math.floor(votersIn / 16);
     const serving = d && w.constitution.muster && day - w.constitution.muster.day < 180 ? w.constitution.muster.away[d.id] : 0;
@@ -73573,7 +75532,7 @@ function appeal(w, u, c3, office, swayed, friends, guess = false) {
   const mate = mateOf(w, office), other = !mate ? null : c3.household === HOUSE ? mate.household : c3 === mate ? HOUSE : null, named5 = c3.id === you(w);
   const governs = officesOf(w, c3.id).length > 0;
   for (const b of w.people) if (b.unit % 10 === u.id && b.id !== c3.id && (b.roles.includes("broker") || b.roles.includes("council"))) {
-    const weight = b.roles.includes("broker") ? 3 : 1, favour3 = Math.trunc(tie(b, c3.household) / 4) + (b.interest === c3.interest ? 5 : 0) + (gov4(w).agreements[b.id] === c3.id ? 16 : 0) + (c3.household === HOUSE && friends.has(b.id) ? 16 : 0) + (other ? Math.trunc(tie(b, other) / 8) : 0) + (named5 ? warmth(w, b.interest) : repute2(c3, b.interest)), v = Math.trunc(favour3 * weight / 2);
+    const weight = b.roles.includes("broker") ? 3 : 1, favour4 = Math.trunc(tie(b, c3.household) / 4) + (b.interest === c3.interest ? 5 : 0) + (gov4(w).agreements[b.id] === c3.id ? 16 : 0) + (c3.household === HOUSE && friends.has(b.id) ? 16 : 0) + (other ? Math.trunc(tie(b, other) / 8) : 0) + (named5 ? warmth(w, b.interest) : repute2(c3, b.interest)), v = Math.trunc(favour4 * weight / 2);
     sway += v;
     if (v) swayed.push({ person: b.id, for: c3.id, weight: v });
   }
@@ -74086,6 +76045,8 @@ var COMMON3 = [
 var CHOSEN = aim3("chosen", "See a man of your house chosen by the voters", (w) => w.constitution.polls.filter((p2) => p2.order.slice(0, p2.seats).some((o2) => personOf(w, o2.person)?.household === HOUSE)).length, 1);
 var SERVICE = aim3("service", "Keep the trust of the man who gave you the post", (w) => w.constitution.service, 60, 360);
 var OWN2 = Object.freeze({
+  "tarracina-329": CHOSEN,
+  "fregellae-328": aim3("walls", "Keep watch over the Liris crossing (60 against an army)", (w) => holdsAgainst(w, standing), 60),
   "cosa-197": aim3("settlers", "Give 400 new families land they can live on", (w) => w.country.reduce((n2, d) => n2 + d.households.settlers, 0), 400),
   "cosa-218": aim3("store", "Keep 2,500 measures in the store through two war years", (w) => w.grain, 2500, 720),
   "placentia-218": aim3("walls", "Make the town fit to be held (70 against an army)", (w) => holdsAgainst(w, standing), 70),
@@ -74340,6 +76301,8 @@ var mandates = {
   harbor: ["What will the harbour earn?", ["A commercial quay", "sold", 250, "coins", 6e3], ["An assured supply", "received", 3500, "fed", 95]],
   "wartime-218": ["A port at war", ["Honour requisitions", "aided", 600, "grain", 1500], ["Protect the porters", "distributed", 800, "health", 65]],
   "cosa-218": ["How much can Cosa spare?", ["Stand by Rome", "aided", 400, "population", 600], ["Keep the farms occupied", "homes", 3, "fed", 93]],
+  "tarracina-329": ["Who can live on two iugera?", ["Keep the smallholders fed", "distributed", 600, "fed", 92], ["Make the beach pay", "received", 700, "coins", 2750]],
+  "fregellae-328": ["What will hold the Liris?", ["Fill the settlement", "homes", 3, "population", 500], ["Provision the watch", "grain", 3800, "council", 60]],
   "fregellae-209": ["Whose crossing is the Liris?", ["Fund the public roads", "works", 14, "council", 65], ["Settle new households", "homes", 3, "people", 65]],
   "sicily-agyrium": ["The tithe and the hungry", ["Keep a reserve", "grain", 5e3, "coins", 7500], ["Relieve the poorest", "distributed", 1200, "people", 70]],
   "alba-fucens-303": ["Winter in the mountains", ["Provision the heights", "grain", 4500, "health", 65], ["Expand the settlement", "works", 12, "population", 675]],
@@ -76485,6 +78448,9 @@ var WARES = Object.freeze({
   moorish: [["cloth", "wine", "tools"], ["timber", "leather"], "Table tops cut from a single trunk came from their mountains (Strabo 17.3.4)."],
   sardinian: [["salt", "tools", "wine"], ["wool", "leather"], "The Sardinians dressed in sheepskins, and the Romans laughed at them for it (Cicero, For Scaurus 45)."],
   corsican: [["salt", "tools", "wine"], ["timber", "leather"], "The island had paid its tribute to the Etruscans in resin, wax and honey (Diodorus 5.13)."],
+  privernate: [["salt", "fish", "tools"], ["wool", "wine"], "Later accounts mention the wine of Privernum and pasture on the hills of Latium (Pliny, Natural History 14.65, Strabo 5.3.5)."],
+  fundan: [["tools", "cloth", "tiles"], ["wine", "fish"], "Fundi has a lake beside the plain. Later writers praise the local vines (Pliny, Natural History 3.59, 14.65, Strabo 5.3.6)."],
+  antiate: [["wine", "oil", "tools"], ["timber", "leather"], "Antium lost its fleet. The roads inland lead to woods and pasture (Livy 8.14, Strabo 5.3.5)."],
   apennine: [["salt", "oil", "tools"], ["wool", "meat"], "Salt went up into the mountains, and cheese came down. That of the Vestini had a name (Pliny, Natural History 11.241)."],
   lucanian: [["salt", "tools", "oil"], ["meat", "wool"], "Soldiers had learned from them to make the sausage that was called Lucanian (Varro, On the Latin Language 5.111)."],
   bruttian: [["salt", "oil", "tools"], ["timber", "leather"], "The forest of the Sila, well wooded and well watered, gave the best pitch (Strabo 6.1.9)."],
@@ -76515,6 +78481,9 @@ var KIND2 = Object.freeze(Object.fromEntries(Object.entries({
   sardinian: "Balari|Corsi",
   corsican: "Macrini|Old Alerians|Syrbi",
   apennine: "Aequi|Hernici|Marsi|Paeligni|Picentini|Samnites|Vestini|Volsci",
+  privernate: "Privernates",
+  fundan: "Fundani",
+  antiate: "Antiates",
   lucanian: "Lucanians",
   bruttian: "Bruttians",
   apulian: "Messapians|Sallentini",
@@ -76900,6 +78869,10 @@ function sources3(text6) {
   return [said, upper(found2.join("; "))];
 }
 function asked2(w, kind3, title2, text6, choices) {
+  if (lirisMuster(w, kind3)) {
+    note(w, "asked-contingent");
+    return [title2, text6, choices];
+  }
   const p2 = PETITIONS2[kind3]?.(w, { title: title2, text: text6 }), table2 = kind3 === "threat" ? THREAT : p2?.[2] ?? {};
   const key2 = kind3 === "threat" ? mannerOf(w, w.settlement.world.threats[0]) : kind3, openings3 = [p2?.[1] ?? plain2(text6), ...OTHERWISE[key2] ?? []], k = roll(w, "first-words-" + key2, 0, openings3.length);
   note(w, `asked-${key2}`);
@@ -77110,11 +79083,15 @@ var markets = (w) => working(w, ["market", "macellum"]) + 2 * working(w, ["empor
 var landing = (w) => working(w, ["landing", "harbor", "fishery"]) > 0;
 function marketOf(w, m) {
   const n2 = w.neighbors.length;
-  return m < n2 ? { name: w.neighbors[m].name, offers: [SPECIALTIES[m % 4]], seeks: [], distant: false } : { ...EMPORIA[m - n2], note: portNote(EMPORIA[m - n2], yearOf3(w)), distant: true };
+  if (m < n2) return { name: w.neighbors[m].name, offers: [SPECIALTIES[m % 4]], seeks: [], distant: false };
+  const e2 = EMPORIA[m - n2], year3 = yearOf3(w);
+  const early = w.options.scenario === "tarracina-329" && year3 > 273;
+  return { ...e2, note: !servesPort(w, e2) ? "" : early ? earlyPortNotes[e2.name] : portNote(e2, year3), distant: true };
 }
 function passage2(w, m, mode) {
   if (m < w.neighbors.length) return routeTo(w, m, mode)?.travelDays ?? null;
   const e2 = EMPORIA[m - w.neighbors.length], year3 = yearOf3(w);
+  if (!servesPort(w, e2)) return null;
   if (w.constitution) return mode !== "sea" || isNeighbour(w, e2.name) || e2.closed.some(([from2, to]) => year3 <= from2 && year3 >= to) ? null : sailing(w, e2);
   return mode === "sea" && w.routes.some((r) => r.type === "sea" && r.open && r.closedUntil <= w.day) && !e2.closed.some(([from2, to]) => year3 <= from2 && year3 >= to) ? e2.days[w.options.scenario] ?? e2.days.default : null;
 }
@@ -77749,6 +79726,21 @@ var REALM_PETITIONS = Object.freeze({
     ch("submit", "Submit to the surveyors", "The owners are bitter.", { influence: 3, support: [-1, -4, 0] })
   ] },
   // A first dilemma for each town, a month after the campaign opens, from what the sources say of its founding.
+  "night-liris": { yearBCE: 320, at: 86, places: ["fregellae-328"], people: 0, unanswered: "risk", title: "Footsteps before dawn", text: "Dogs have begun barking at the rear approach. A trader says the Samnites have guides from Satricum. In the dark no one can tell how many men are coming. In Livy\u2019s account the fighting reached the rooftops (9.12).", choices: [
+    ch("watch", "Double the watch \xB7 45 men", "Every path up the terrace has eyes on it. Work in the fields must wait.", { men: 45, strength: -9, support: [1, 2, 0] }),
+    ch("families", "Give the households supplies to stand guard \xB7 140 grain", "Ladders go up against the roofs. The households stand by one another.", { grain: 140, strength: -4, support: [4, -2, 0] }),
+    ch("risk", "Wait for daylight", "The dogs are quiet. In the first light you can see the prints of many feet.", { strength: 12, support: [-4, -3, 0] })
+  ] },
+  "open-anxur": { town: "tarracina-329", day: 30, title: "Half a field under water", text: "Two iugera apiece, the commissioners said. After the rain one man can stand on the edge of his lot and see the frogs swimming where he meant to sow. He has brought the measuring cord. Four other men are waiting behind him.", choices: [
+    ch("ditch", "Cut a ditch for all five holdings \xB7 70 coins", "The water runs down through the reeds. The men who dug the ditch expect to share the hay.", { coins: 70, support: [3, -1, 0] }),
+    ch("seed", "Advance seed for a second sowing \xB7 90 grain", "The men go home with sacks on their backs and the same boundaries.", { grain: 90, support: [2, 1, 0] }),
+    ch("lots", "Let the lots stand as drawn", "The cord goes back into its bag. The holders of dry land have kept their ground.", { support: [-3, 3, 0] })
+  ] },
+  "open-liris": { town: "fregellae-328", day: 30, people: 1, title: "An ox on the other bank", text: "A man of Fabrateria has brought a yoke down to the water. He lent a red ox to a household here before our arrival. The animal is now pulling a settler\u2019s plough. Both men say they know the nick on its ear.", choices: [
+    ch("witness", "Bring the old drovers across as witnesses \xB7 45 coins", "Two drovers know the cut. They also remember a debt for winter fodder.", { coins: 45, strength: -3, support: [2, 0, 0] }),
+    ch("yoke", "Let the men finish sowing together", "The yoke fits. There will be another reckoning at harvest.", { strength: -1, support: [2, -2, 0] }),
+    ch("keep", "Leave the ox where it stands", "The man turns for home. Next time, he says, he will come with his brothers.", { strength: 5, support: [-2, 3, 0] })
+  ] },
   "open-alba": { town: "alba-fucens-303", day: 30, people: 0, title: "The Aequi watch the walls go up", text: "Six thousand colonists are building in Aequian country, and the Aequi \u201Cbore it ill that a colony like a fortress had been planted in their land\u201D (Livy 10.1). Their scouts are on the ridge.", choices: [
     ch("guard", "Keep 40 men under arms for a month", "The work slows; the Aequi think again.", { men: 40, strength: -6, support: [0, 2, 0] }),
     ch("gifts", "Send gifts to their chiefs \xB7 80 coins", "Bought quiet.", { coins: 80, strength: -3 }),
@@ -78141,7 +80133,12 @@ function monthlyRealm(w, ctx) {
   }
   if (doy2 === 0 && w.day) houseYear(w, ctx);
   const s = w.settlement.world, hostile = r.peoples.filter((p2) => p2.stance === "hostile"), envoys = hostile.find((p2) => !peopleDef(w, p2.id).party);
-  if (s && !s.threats.length && hostile.length && daysPlayed(w) >= 60 && roll(w, "realm-people-raid", w.day, 8) === 0) {
+  const liris2 = w.options.scenario === "fregellae-328" && w.historyMode === "grounded" && yearOf3(w) === 320 && doy2 === 120 && r.peoples[0].stance === "hostile";
+  if (liris2 && s && !s.threats.length) {
+    const p2 = r.peoples[0];
+    p2.raided = w.day;
+    ctx.raid?.("raiders", peopleDef(w, p2.id).from, clamp(p2.strength + 6, 35, 80));
+  } else if (s && !s.threats.length && hostile.length && daysPlayed(w) >= 60 && roll(w, "realm-people-raid", w.day, 8) === 0) {
     const p2 = hostile[roll(w, "realm-raider", w.day, hostile.length)], d = peopleDef(w, p2.id);
     p2.raided = w.day;
     ctx.raid?.("raiders", d.from, Math.min(80, p2.strength + roll(w, "realm-raid-strength", w.day, 16)));
@@ -80764,7 +82761,7 @@ var CALLERS = Object.freeze({
 });
 
 // src/polity/matters-elsewhere.js
-var FREG = starts("fregellae-");
+var FREG = at3("fregellae-209", "fregellae-177");
 var ALBA = starts("alba-");
 var PAES = starts("paestum-");
 var BRUN = starts("brundisium-");
@@ -82072,6 +84069,214 @@ var PROVINCES = Object.freeze({
   ] })
 });
 
+// src/polity/matters-fourth.js
+var anxur = at3("tarracina-329");
+var liris = at3("fregellae-328");
+var neighbour = (p2) => p2.interest === "earlier";
+var boatman = (p2) => p2.roles.includes("boatman");
+var favour3 = (n2) => (w, c3) => warm(w, c3, n2);
+var FOURTH_CENTURY = Object.freeze({
+  "anxur-furrow": tale({
+    place: "Below the heights",
+    when: during(anxur, 329, 23, 96),
+    once: true,
+    dated: true,
+    chain: true,
+    source: "Livy 8.21 gives three hundred settlers and two iugera apiece. The path and the exchange are invented.",
+    scenes: [{
+      title: "The width of a boat",
+      text: "You have the end lot. At first light a woman comes up from the strand with a coil of rope. Her family hauls its boat up here in bad weather. She asks you to leave a strip of your two iugera unploughed.",
+      facts: seen("A row of shallow grooves runs through the grass. The last one ends well short of the fig tree."),
+      options: [
+        o("strip", "Leave the whole strip in grass", "She knots the rope to mark its width. The man on the next lot begins to pace his own boundary.", { leans: { earlier: 9, smallholders: -5 } }),
+        o("sow", "Sow the ground you received", "The boat stays low on the shingle. She turns it on its side and props it with stones.", { leans: { earlier: -8, smallholders: 5 } }),
+        o("turn", "Show her where to turn short of the fig tree", "She tries the turn with the rope pulled taut. One more furrow will fit.", { present: true, fair: 1, leans: { earlier: 5, smallholders: 3 } })
+      ]
+    }, {
+      wait: 104,
+      title: "A night of heavy water",
+      text: {
+        strip: "Two boats lie side by side on the grass after the gale. The second crew has slept in your shed. They want leave to mend their hull here.",
+        sow: "The sea has thrown the boat across your furrows. In the morning her sons stand in the mud holding a broken rib.",
+        turn: "The boat rode out the gale under your fig tree. The crew of a second boat tried to follow it and struck a stone."
+      },
+      facts: seen("The boat timbers are still wet. Oak pegs lie ready in a little heap."),
+      options: [
+        o("yard", "Lend them the shed and your adze", "At dusk the little boy sweeps up the shavings and brings them to your hearth.", { leans: { earlier: 7, labourers: 4, landed: -4 } }),
+        o("clear", "Have the ground cleared before dark", "They carry the loose gear down first. The last man walks backwards with the rope.", { leans: { smallholders: 5, earlier: -6 } })
+      ]
+    }]
+  }),
+  "anxur-patron": tale({
+    place: "A courtyard on the heights",
+    when: during(anxur, 329, 172, 288),
+    once: true,
+    dated: true,
+    source: "Livy 8.15 on the opposition to the first plebeian praetor at Rome. This dispute among settlers is invented. No local rule reserving an office is known.",
+    scenes: [{
+      title: "Whose name comes first?",
+      text: "Your neighbours want someone to speak at Rome about the lots. A settler offers his patrician patron\u2019s good offices. A plebeian who helped measure the fields can go himself. \u201CThey heard Publilius when he stood for praetor,\u201D he says. \u201CWill they hear me about a ditch?\u201D",
+      facts: seen("The plebeian has brought a cord with a knot for every bend in the ditch. The patron\u2019s man has come for the names of the households that will back him."),
+      options: [
+        o("patron", "Put the case in the patron\u2019s hands", "His man asks who among you will come to greet the patron when next in Rome.", { leans: { landed: 7, smallholders: -4 }, effect: (w) => rome(w, 3) }),
+        o("witness", "Send the man who measured the plots", "He coils the cord around his wrist. Three farmers offer him lodging on the way.", { fair: 1, leans: { smallholders: 8, landed: -5 } }),
+        o("both", "Have the patron introduce the witness", "The two men go out together, still arguing over who should do the talking.", { present: true, leans: { smallholders: 4, landed: 2 }, effect: (w) => rome(w, 1) })
+      ]
+    }]
+  }),
+  "anxur-privernum": tale({
+    place: "The inland track",
+    when: season2(anxur, 55, 216),
+    who: neighbour,
+    once: true,
+    source: "Livy 8.21 reports a Roman vote on citizenship for Privernum just before the Anxur notice. He gives no equivalent ruling here on earlier residents. The family is invented.",
+    scenes: [{
+      title: "Two brothers, two lists",
+      text: (w, c3, p2) => "A family from Privernum has sent word of the vote at Rome. " + p2.name + " has kin on both sides of the ridge. One brother claims a share here on the strength of the vote there. The other was here to see the lots measured.",
+      facts: seen("The brothers agree on the edge of the field. They disagree over the right to cut reeds below it."),
+      options: [
+        o("share", "Let both cut reeds on your ground this year", "The brothers set off down the track with a single sickle between them.", { leans: { earlier: 7, landed: -4 }, effect: favour3(3) }),
+        o("separate", "Stand witness to the allotment alone", "The brother who came from Privernum leaves the reeds tied in bundles on the path.", { leans: { smallholders: 6, earlier: -4 } }),
+        o("speak", "Offer to take both claims to Rome", "Each gives you a different account of their father\u2019s wishes.", { leans: { earlier: 4, traders: -3 }, effect: (w) => rome(w, -1) })
+      ]
+    }]
+  }),
+  "anxur-beacon": tale({
+    affair: "alarm",
+    place: "The lookout above the beach",
+    when: during(anxur, 328, 42, 195),
+    once: true,
+    dated: true,
+    source: "Livy 27.38 and 36.3 record much later arguments over service by maritime colonists. The watch and the call for men are invented. No founding exemption is assumed.",
+    scenes: [{
+      title: "A gap in the watch",
+      text: "A messenger wants men ready to leave at dawn. Two of the names he reads are keeping the lookout tonight. A father offers his sons in their place if they can keep the catch from the next haul.",
+      facts: seen("From the lower ledge the point hides the boat beach. One man alone cannot see both approaches."),
+      options: [
+        o("kin", "Accept the father\u2019s bargain for one night", "The boys bring their own cloaks. Their father is already untying a net.", { leans: { traders: -4, labourers: 6 } }),
+        o("relief", "Ask Rome for relief and keep the pair here", "The messenger takes the two names down a second time, very slowly.", { leans: { smallholders: 6, veterans: -4 }, effect: (w) => rome(w, -3) }),
+        o("watch", "Take one post yourself and put a neighbour on the other", "The messenger has his men. By morning your cloak is stiff with salt.", { present: true, fair: 1, effect: (w) => rome(w, 2) })
+      ]
+    }]
+  }),
+  "anxur-haul": tale({
+    place: "The net racks",
+    when: season2(anxur, 220, 342),
+    who: boatman,
+    once: true,
+    source: "An invented shore bargain at the coastal site of Anxur. Livy 8.21 gives only the land allotments.",
+    scenes: [{
+      title: "A share for the hands on shore",
+      text: (w, c3, p2) => p2.name + " lets a lead weight swing from a length of broken mesh. \u201CThe men in the boat say we lost half the catch pulling too fast. Ask them how old that net is.\u201D Your household owns a share in the boat.",
+      facts: seen("The broken edge is thick with old knots. A new cord has cut through several of them."),
+      options: [
+        o("boat", "Pay the boat crew before dividing the rest", "The shore gang leaves its end of the net in the wash.", { leans: { traders: 7, labourers: -6 }, effect: favour3(-3) }),
+        o("hands", "Give the shore gang a full share", "A woman tips the little fish into a basket and divides the larger ones by hand.", { leans: { labourers: 7, traders: -4 }, effect: favour3(4) }),
+        o("mesh", "Splice the net together before dividing the catch", "The two gangs face one another along the tear. A child passes the shuttle through.", { present: true, fair: 1, leans: { labourers: 4, traders: 2 } })
+      ]
+    }]
+  }),
+  "freg-ash": tale({
+    place: "At the edge of the terrace",
+    when: during(liris, 328, 26, 118),
+    dated: true,
+    once: true,
+    chain: true,
+    source: "Livy 8.22\u201323 associates this land with Signia, the Volsci and a Samnite claim by conquest. The hearth and claimants are invented. The older town\u2019s location is uncertain.",
+    scenes: [{
+      title: "The hearth beneath your hedge",
+      text: "A plough has lifted a lump of burnt clay. A herdsman says his mother cooked here before the Samnites came. A settler from Signia says his people had this ground before the Volsci. Both ask you to vouch for the boundary.",
+      facts: seen("Ash, a pot rim and a line of post holes. The hedge is much younger than any of them."),
+      options: [
+        o("signia", "Stand by the man from Signia", "He sets his heel against a stone. The herdsman takes the clay away in his cloak.", { leans: { smallholders: 7, earlier: -8 } }),
+        o("pasture", "Leave the edge open to the herd", "A ewe noses the fresh earth. The settler asks who will pay for the trampled shoots.", { leans: { earlier: 9, smallholders: -5 } }),
+        o("trace", "Walk the line of post holes with both men", "The line turns under the hedge and runs on into the next lot. A third man joins you.", { present: true, fair: 1, leans: { earlier: 4, tenants: 4 } })
+      ]
+    }, {
+      wait: 84,
+      title: "The way down to water",
+      text: {
+        signia: "The man from Signia has fenced his ground. At midday the flock stands along the fence, bleating at the smell of the river.",
+        pasture: "The flock goes through freely. Lambs are straying into your beans and the herdsman has sent his daughter to bring them back.",
+        trace: "The line of posts leads to the head of an old track. The three lot holders ask you to lay a gate across it."
+      },
+      facts: seen("There is room beside the bank for a single file of animals if somebody clears the brush."),
+      options: [
+        o("bank", "Clear a passage along your bank", "The herdsman cuts the brush. You drag the branches uphill for winter fuel.", { fair: 1, leans: { earlier: 6, tenants: 3, landed: -4 } }),
+        o("gate", "Give the nearest ploughman charge of a gate", "The flock will have to wait whenever he takes his oxen out.", { leans: { smallholders: 6, earlier: -5 } })
+      ]
+    }]
+  }),
+  "freg-roll": tale({
+    place: "The settlers\u2019 hearths",
+    when: during(liris, 328, 168, 268),
+    dated: true,
+    once: true,
+    source: "Livy 8.15 on a plebeian reaching the Roman praetorship and 27.9\u201310 on the later Latin colony. The family and its dispute are invented.",
+    scenes: [{
+      title: "A name that carries across the river",
+      text: "A settler from a wealthy plebeian family at Rome has lent oxen to four households. His cousin in Rome serves a patrician house. He offers the cousin\u2019s help if you will speak for him when the colonists choose their own officers. A tenant asks whether a patron in Rome gets a voice here too.",
+      facts: seen("Two of the borrowers are waiting by the fire. The other two have sent the yokes back."),
+      options: [
+        o("back", "Pledge the support of your house", "He sends for the two yokes. By evening both are back on the farms.", { leans: { landed: 7, tenants: -6 }, effect: (w) => rome(w, 2) }),
+        o("refuse", "Leave each borrower to speak for himself", "A tenant stays by the hearth until the lender has gone. He has a name of his own to put forward.", { fair: 1, leans: { tenants: 8, landed: -5 } }),
+        o("witness", "Ask the borrowers what they promised", "All four owe days with a sickle at harvest. Nobody remembers promising a vote.", { present: true, leans: { tenants: 4, smallholders: 4, landed: -2 } })
+      ]
+    }]
+  }),
+  "freg-grievance": tale({
+    place: "The Liris bank",
+    when: during(liris, 327, 142, 260),
+    dated: true,
+    once: true,
+    source: "Livy 8.23 puts the objection in the mouths of the Samnites answering Roman envoys. These traders and their warning are invented.",
+    scenes: [{
+      title: "What the drovers heard",
+      text: "Drovers say the Samnites have answered Rome. They say they took Fregellae from the Volsci and destroyed it, and Rome has put a colony on their land. Your men are due to take pack animals across the river tomorrow.",
+      facts: seen("Other traders have unloaded on this bank. A boy speaking for the drovers has been counting the beasts."),
+      options: [
+        o("unload", "Unload here and send word to Rome", "Your men return with the packs. The message travels faster on a light horse.", { leans: { traders: -5, veterans: 6 }, effect: (w) => rome(w, 2) }),
+        o("escort", "Hire the drovers as guides", "Each man puts a hand on a halter. They take the animals down in pairs.", { leans: { traders: 7, veterans: -4 } }),
+        o("meet", "Agree to exchange loads at the water\u2019s edge", "The animals never cross. The boy scratches a mark in the sand for each pack.", { present: true, fair: 1, leans: { traders: 3, earlier: 6 } })
+      ]
+    }]
+  }),
+  "freg-muster": tale({
+    affair: "alarm",
+    place: "The path up from the river",
+    when: season2(liris, 94, 158),
+    once: true,
+    source: "Livy 9.12 describes a later night attack with fighting in the streets. The watch rota and the harvest clash are invented.",
+    scenes: [{
+      title: "Who sleeps in the fields?",
+      text: "At harvest the quickest way to keep the grain dry is to sleep beside it. The men guarding the river want every household within a shout of the path. The reapers say a wet night will cost the town its bread.",
+      facts: seen("From halfway up the slope you can see both the threshing ground and the bend in the path."),
+      options: [
+        o("reap", "Leave the reapers with the grain", "They lay their cloaks over the last unthreshed sheaves and watch the clouds.", { leans: { smallholders: 7, veterans: -5 } }),
+        o("guard", "Call everyone back at dusk", "The young men carry as many sheaves as they can on their backs.", { leans: { veterans: 8, smallholders: -6 } }),
+        o("relay", "Set a second watch on the slope", "The first shout reaches the fields before the man below can draw a second breath.", { present: true, fair: 1, leans: { veterans: 4, labourers: -3, smallholders: 5 } })
+      ]
+    }]
+  }),
+  "freg-crossing": tale({
+    place: "At the water line",
+    when: season2(liris, 242, 349),
+    who: neighbour,
+    once: true,
+    source: "An invented incident at the Liris crossing. The bridge in Livy 26.9 belongs to the war against Hannibal. No built bridge is assumed here.",
+    scenes: [{
+      title: "The lost pole",
+      text: (w, c3, p2) => "A cart has gone over in the shallows. " + p2.name + " saw the driver take the pole that marked a deep hole. He says he needed a lever to free a wheel. Two families are waiting with their grain.",
+      facts: seen("A fresh break shows pale above the mud. The bottom of the pole is still wedged among the stones."),
+      options: [
+        o("driver", "Make the driver cut another pole", "He lays his cloak across the load and goes upstream with an axe.", { leans: { smallholders: 6, traders: -5 } }),
+        o("load", "Have your carriers bring the grain over", "The carriers wade across with sacks on their shoulders. The children follow in their footprints.", { leans: { traders: 6, labourers: -4 }, effect: favour3(3) }),
+        o("pool", "Mark the hole from the bank with two stakes", "The drivers line up the stakes and lead the next team through on the gravel.", { present: true, fair: 1, leans: { earlier: 5, traders: 4 } })
+      ]
+    }]
+  })
+});
+
 // src/polity/matters-colonies.js
 var luna = at3("luna-177");
 var plain4 = at3("copia-193");
@@ -83233,7 +85438,8 @@ var TOWN_MATTERS = Object.freeze({
   ] }),
   ...ELSEWHERE2,
   ...PROVINCES,
-  ...COLONIES
+  ...COLONIES,
+  ...FOURTH_CENTURY
 });
 
 // src/story-acts.js
@@ -84309,7 +86515,54 @@ function judge(w, c3, ctx, help) {
   ctx.report("politics", "Condemned", `The fine is ${tally(fine, "coins")}: ${fine < half ? "what was spent, and not a coin less" : "half of what the house has"}.${w.constitution.convictions > 1 ? " It is the second time." : ""}`, "urgent");
   if (w.constitution.convictions > 1) ctx.fall("house", "condemned", `You were condemned twice, the second time for ${c3.data.cause ?? "theft of public money"}.`);
 }
-var PETITION = Object.freeze({ levy: "levy", debt: "spend", harvest: "spend", festival: "rites", woodland: "lease", crowding: "works", requisition: "spend", tributum: "tax", colonists: "admission", frumentum: "market", threat: "alarm", contingent: "spend", veterans: "lease", pestilence: "works", prodigy: "rites", omen: "rites", portent: "rites", bacchanalia: "rites", "lex-fannia": "rites", earthquake: "works", flood: "works", tempest: "works", censors: "census", "grain-dealers": "market", "foreign-ship": "market", "caravan-arrives": "market", "merchant-offer": "market", "gracchan-133": "lease", "sullan-veterans": "lease", "citizenship-90": "elections", "rival-feast": "house", "rival-suit": "house", "rival-bid": "house", marriage: "house", "army-winter": "levy", "army-march": "levy", sanctuary: "rites", "ritual-dispute": "rites", "store-damage": "works", collegium: "market", players: "rites", schoolmaster: "spend", wreck: "market" });
+var PETITION = Object.freeze({
+  "open-anxur": "works",
+  "open-liris": "justice",
+  "night-liris": "alarm",
+  levy: "levy",
+  debt: "spend",
+  harvest: "spend",
+  festival: "rites",
+  woodland: "lease",
+  crowding: "works",
+  requisition: "spend",
+  tributum: "tax",
+  colonists: "admission",
+  frumentum: "market",
+  threat: "alarm",
+  contingent: "spend",
+  veterans: "lease",
+  pestilence: "works",
+  prodigy: "rites",
+  omen: "rites",
+  portent: "rites",
+  bacchanalia: "rites",
+  "lex-fannia": "rites",
+  earthquake: "works",
+  flood: "works",
+  tempest: "works",
+  censors: "census",
+  "grain-dealers": "market",
+  "foreign-ship": "market",
+  "caravan-arrives": "market",
+  "merchant-offer": "market",
+  "gracchan-133": "lease",
+  "sullan-veterans": "lease",
+  "citizenship-90": "elections",
+  "rival-feast": "house",
+  "rival-suit": "house",
+  "rival-bid": "house",
+  marriage: "house",
+  "army-winter": "levy",
+  "army-march": "levy",
+  sanctuary: "rites",
+  "ritual-dispute": "rites",
+  "store-damage": "works",
+  collegium: "market",
+  players: "rites",
+  schoolmaster: "spend",
+  wreck: "market"
+});
 var affairOfPetition = (w, kind3) => {
   const a = PETITION[kind3] ?? "spend";
   return a === "house" || affairs(w)[a].decide.length ? a : "spend";
@@ -84797,6 +87050,9 @@ var SIGHTS = Object.freeze({
   "ostia-bar/1": "At low water the ribs of both ships show, side by side."
 });
 var PETITION_SIGHTS = Object.freeze({
+  "open-anxur": "The five wet lots drain towards a single gap in the reeds. A bank of new earth has closed it.",
+  "open-liris": "The red ox has a second mark on its horn, hidden by the leather strap.",
+  "night-liris": "The dog by the rear path has dropped its bone. It stands quite still, facing downhill.",
   debt: "One of the lenders is standing among the twenty, and has his cap pulled down.",
   harvest: "You rub an ear between your hands. Eleven grains, and four of them hollow.",
   woodland: "There are young oaks under the bramble, as high as a hand, wherever the goats could not get in.",
@@ -84860,6 +87116,8 @@ var PETITION_SIGHTS = Object.freeze({
 
 // src/polity/local-testimony.js
 var openings2 = {
+  "tarracina-329": ["boundary", "Each of the three hundred settlers at Anxur receives two iugera. How much of a narrow lot is left once the neighbours have dragged a boat across it?", "Livy 8.21 on the number of settlers and the size of each allotment. The route to the beach is imagined."],
+  "fregellae-328": ["cart", "The road down to the Liris ends in an argument over whose ground the wheels cut. Who helped free the cart when it sank to the axle?", "Livy 8.22\u201323 reports successive claims to the land at Fregellae. The crossing and incident are reconstructed."],
   "ostia-240": ["cart", "At the Tiber mouth cargo can pass from ship to river boat to cart. Who remembers the state of the cart before the loading began?", "Strabo 5.3.5 describes the offshore transfer of cargo in a later period."],
   "ostia-240-harbour": ["measure", "A deep ship may have to unload offshore. How many times was the grain measured before it reached the buyer?", "Strabo 5.3.5, a later account of the roadstead and its light craft."],
   "ostia-218": ["cart", "Scipio has sixty warships to supply. A carrier who loses the use of his cart can miss the whole sailing.", "Livy 21.26 on the fleet bound for Massilia. The cartage is imagined."],
@@ -84936,6 +87194,8 @@ function localTestimony(w, kind3) {
   return { text: w.historyMode === "counterfactual" && opening5?.[0] === kind3 ? "Historical background \xB7 " + text6 : text6, source: source2 };
 }
 var second = {
+  "tarracina-329": "water",
+  "fregellae-328": "flock",
   "cosa-197": "water",
   "cosa-218": "cloaks",
   "fregellae-209": "cloaks",
@@ -84985,7 +87245,7 @@ var second = {
   "generated-citizen": "water",
   "generated-latin": "flock"
 };
-var shipping = /^(luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
+var shipping = /^(tarracina|luna|turris|buthrotum|aleria|brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
 var votives = /^(luna|copia|buthrotum|aleria|cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
 var ORIGINAL_HEARINGS = ["boundary", "measure", "cart", "surety"];
 var LATER = { rain: () => true, oxen: () => true, lantern: () => true, letters: (id2, year3) => year3 <= 230, trunk: (id2) => shipping.test(id2 + "-"), snakes: () => true };
@@ -84994,8 +87254,8 @@ function hearingList(w) {
   const rural = year3 > 200 ? ["flock", "water", "wine", "tiles"] : ["tiles", "wine", "water", "flock"];
   const first2 = firstHearing(w);
   const local = [first2, second[id2] ?? rural[0]];
-  if (shipping.test(id2 + "-")) local.push("cargo");
-  if (votives.test(id2 + "-")) local.push("offering");
+  if (id2 !== "tarracina-329" && shipping.test(id2 + "-")) local.push("cargo");
+  if (id2 !== "fregellae-328" && votives.test(id2 + "-")) local.push("offering");
   if (year3 <= 218 && year3 >= 190 && !id2.startsWith("generated-greek")) local.push("cloaks");
   if (id2 === "generated-greek" || id2 === "agyrium-73") local.push("tithe");
   const shift2 = (ORIGINAL_HEARINGS.indexOf(first2) + 1) % ORIGINAL_HEARINGS.length;
@@ -85810,6 +88070,8 @@ function validateHearings(w, must, record7, int10) {
 
 // src/polity/seal-lots.js
 var OPENINGS2 = {
+  "tarracina-329": ["salt", "The boat beach at Anxur", "When the nets come in", "\u201CIf the catch comes up all at once the fish will spoil before we can sell them. Help me buy the salt while my brothers are still out.\u201D"],
+  "fregellae-328": ["timber", "Below the Liris terrace", "Above the flood mark", "\u201CSee the little shells caught in the fork of that willow? That\u2019s how high the water came. I can sell every pole in that load to men lifting their grain off the ground.\u201D"],
   "cosa-197": ["fish", "The lagoon road", "A thousand mouths", "\u201CThe newcomers have coin but no nets. There\u2019s salt fish below the hill. Buy with me and I\u2019ll have it at their doors by dawn.\u201D"],
   "cosa-218": ["fish", "The lagoon road", "A supper for the watch", "\u201CMy brother sleeps by the wall with his shield for a pillow. Even he can smell the salt fish they\u2019ve brought up from the lagoon.\u201D"],
   "tarraco-218": ["timber", "Beside Kese", "A roof for the winter", "\u201CThe soldiers think we can put a roof over them with words. I have the carpenters. I need money for the beams.\u201D"],
@@ -86067,11 +88329,11 @@ function lot(w, id2) {
     ask: pledged2 ? held : paid2
   };
 }
-function neighbour(w, id2) {
+function neighbour2(w, id2) {
   const pool = w.people.filter((p2) => p2.roles.includes("broker") && p2.where === "town" && p2.condition !== "enslaved" && p2.household !== HOUSE && !p2.roles.includes("married") && !w.constitution.merchants.some((m) => m.person === p2.id));
   return pool.length ? pool[draw(w, id2, "partner", pool.length)] : null;
 }
-var contact = (w, x) => x ? personOf(w, x.person) : neighbour(w, cycle(w.day));
+var contact = (w, x) => x ? personOf(w, x.person) : neighbour2(w, cycle(w.day));
 var discovered = (x, l) => !!(x && (x.checked & CHECK.inspect && l.flaw || x.checked & CHECK.ask && l.pledged));
 var inquiry = (act2) => Object.hasOwn(CHECK, act2);
 var close2 = (p2) => p2 && tie(p2, HOUSE) >= 25;
@@ -86135,7 +88397,7 @@ function sealDay(w, ctx) {
   ctx.report("economy", title2, x.name + " \xB7 " + text6 + " " + balance(net), "significant");
 }
 function broughtLot(w) {
-  const phase = sealPhase(w), p2 = phase?.phase === "offer" && !current2(w) ? neighbour(w, phase.id) : null, l = p2 && lot(w, phase.id);
+  const phase = sealPhase(w), p2 = phase?.phase === "offer" && !current2(w) ? neighbour2(w, phase.id) : null, l = p2 && lot(w, phase.id);
   return l && purse(w).wealth >= l.stake ? { id: phase.id, due: phase.due, good: l.good, own: l.own, man: p2.id } : null;
 }
 var bargained = (w) => (book2(w) ?? []).filter((x) => x.act && !waiting2(w, x)).map((x) => {
@@ -86158,7 +88420,7 @@ var SEAL_ORDER = {
     const l = lot(w, c3.id);
     let x = current2(w);
     if (!x) {
-      const p2 = neighbour(w, c3.id), history = w.constitution.seals ??= [];
+      const p2 = neighbour2(w, c3.id), history = w.constitution.seals ??= [];
       x = { id: c3.id, person: p2.id, name: p2.name, checked: 0, act: null, day: w.day };
       history.unshift(x);
       if (history.length > KEEP2) history.pop();
@@ -86666,6 +88928,7 @@ function holder(w, ids2, avoid, keep2) {
   return list4.sort((a, b) => load2(a) - load2(b) || (roll(w, "door", w.day, 2) ? 1 : -1) * a.localeCompare(b))[0] ?? null;
 }
 function toSee(w, c3) {
+  if (c3.kind === "petition" && lirisMuster(w, c3.data.kind)) return [{ id: `${c3.step}.v`, claim: "A man by the gate is tightening the thong on his shield." }];
   const own4 = (c3.kind === "petition" ? [] : stepOf(c3)?.facts?.(w, c3) ?? []).flatMap((f, i) => f.seen ? [{ id: `${c3.step}.${i}`, claim: f.claim }] : []), at4 = c3.data.stage ?? c3.step;
   const sight2 = own4.length ? null : c3.kind === "petition" ? PETITION_SIGHTS[c3.data.kind] : c3.kind === "street" ? SIGHTS[`street/${c3.data.site}`] : SIGHTS[`${c3.kind}/${at4}`] ?? SIGHTS[c3.kind];
   return sight2 ? [{ id: `${c3.step}.v`, claim: sight2 }] : own4;
@@ -87171,7 +89434,7 @@ function consignment(w, round2) {
 }
 function context(w, round2) {
   const id2 = w.constitution.id;
-  const consignment2 = /^(agyrium|generated-greek)/.test(id2) ? "A grower has set aside the Sicilian tithe. Your house bought the rest." : /^(tarraco|generated-post)/.test(id2) ? "A merchant supplying the Roman camp has asked your household to check a purchase." : /^(ostia|brundisium|aquileia|carteia|puteoli|narbo|carthage|corinth|sinope|palma|generated-guard)/.test(id2) ? "A shipper wants the grain counted before it goes aboard. Your household stands surety." : w.startYearBCE < 60 ? "A veteran has asked you to check the grain he bought on credit." : "Two farm households have asked you to check a joint purchase before they divide the grain.";
+  const consignment2 = /^(agyrium|generated-greek)/.test(id2) ? "A grower has set aside the Sicilian tithe. Your house bought the rest." : id2 === "fregellae-328" ? "Two carriers from the Liris crossing have brought a farmer\u2019s grain up to the terrace. He asks you to check the weight." : id2 === "tarracina-329" ? "The watch above the bay has sent back a short measure. Your people carried the sacks up from the beach." : /^(tarraco|generated-post)/.test(id2) ? "A merchant supplying the Roman camp has asked your household to check a purchase." : /^(ostia|brundisium|aquileia|carteia|puteoli|narbo|carthage|corinth|sinope|palma|generated-guard)/.test(id2) ? "A shipper wants the grain counted before it goes aboard. Your household stands surety." : w.startYearBCE < 60 ? "A veteran has asked you to check the grain he bought on credit." : "Two farm households have asked you to check a joint purchase before they divide the grain.";
   return [
     consignment2,
     "A baker has paid in advance. The household that sold the grain asks you to check the shortfall.",
@@ -88508,7 +90771,10 @@ var quiet = Object.freeze({ report() {
 
 // src/polity/ground.js
 var CAMP = ["market", "temple", "foundry", "pottery", "smithy", "weaver", "emporium", "shipyard", "compitum", "dyeworks", "winepress", "oilpress", "wall", "fishery", "garum", "barracks", "cistern", "claypit"];
+var LATER_WORKS = ["basilica", "theatre", "amphitheatre", "baths", "macellum", "aqueduct", "harbor", "warehouse", "curia", "comitium", "capitolium", "porticus", "arch"];
 var ABSENT = Object.freeze({
+  "fregellae-328": [...LATER_WORKS, ...CAMP, "tower"],
+  "tarracina-329": [...LATER_WORKS, ...CAMP.filter((x) => !["market", "temple", "wall", "fishery"].includes(x)), "tower"],
   "cosa-197": ["fishery", "garum", "compitum"],
   "cosa-218": ["fishery", "garum", "compitum"],
   "alba-303": CAMP,
@@ -89532,6 +91798,7 @@ var districts = {
   ostia: ["salt", "Tiber mouth", "Shallow pans behind the Tyrrhenian shore catch brine. A short journey inland brings salt to the river crossing."],
   agyrium: ["cloth", "Sicilian uplands", "Flocks graze the ridges above the Chrysas valley. Wool travels down from the hills to household looms."],
   cosa: ["fish", "Lagoon shore", "The promontory looks over the lagoons of Orbetello. Fish baskets must climb from the shore to the hilltop town."],
+  tarracina: ["fish", "Anxur beach", "Crews draw their boats up on the sand. The morning catch goes uphill in baskets while the nets dry on the beach."],
   fregellae: ["tiles", "Liris crossing", "At the crossing of the Via Latina, river clay and a supply of firewood make heavy kiln loads practical."],
   "alba-fucens": ["cloth", "Fucine basin", "Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk."],
   paestum: ["oil", "Sele plain", "Behind the temples and coastal plain, the better drained foothills give olive trees a foothold above the wet ground."],
@@ -89555,7 +91822,12 @@ var districts = {
   equestris: ["cloth", "Road to Genava", "The Sequani bring salt pork and heavy woollen cloaks over the mountain, and Rome buys both. Here the loads change from mule to boat."],
   muranum: ["oil", "The road from the plain", "Oil comes up from the plain of Thurii and cheese goes down. Both carters say that theirs is the uphill half."]
 };
-var district = (w) => districts[w.geography?.placeId] ?? localSurvey(w)?.district ?? ["tiles", "Local exchange", "Bulky roofing tiles are costly to haul. Look for a short road between kiln and market."];
+var lirisLots = ["tiles", "Liris terrace", "Builders bed flat tiles in clay beneath the mudbrick walls. Each load must climb from the river to the house plots above."];
+function district(w) {
+  const place5 = w.geography?.placeId;
+  if (place5 === "fregellae" && w.startYearBCE === 328) return lirisLots;
+  return districts[place5] ?? localSurvey(w)?.district ?? ["tiles", "Local exchange", "Bulky roofing tiles are costly to haul. Look for a short road between kiln and market."];
+}
 var lots2 = {
   tiles: ["pottery", 16, "timber", 4, "Roof tiles"],
   amphorae: ["pottery", 14, "clay", 14, "Transport jars"],

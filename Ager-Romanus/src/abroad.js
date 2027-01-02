@@ -4,7 +4,7 @@
 import { ROME, kindOf, homeOf } from './visit.js';
 import { EMPORIA } from './realm.js';
 import { noise } from './scene-model.js';
-import { cityPlan, draughtsman } from './cities.js';
+import { cityPlan, draughtsman, PEOPLE } from './cities.js';
 
 const Q = Math.PI / 2;
 /** Whose manner of building and dress a foreign town follows, by the nearest of the places the game knows how to draw. */
@@ -16,28 +16,41 @@ const sight = (id, name, latin, x, z, reach, text) => ({ id, name, latin, x, z, 
 
 function rome(w) {
   const y = year(w), pieces = [], sights = [], before = (n, a, b = null) => y <= n ? a : b, put = (...p) => pieces.push(...p.filter(Boolean));
+  // The round steps and ranks of honorary statues follow later Republican models.
+  const early = y > 273;
   // The south side, on the left hand: Castor, the shops and what was built behind them, Saturn under the hill.
   put({ kind: 'temple', x: -27, z: 33, turn: Q, size: 1.45, style: { columns: 6, broad: 8.4, wall: 'white', h: 5.4 } }, { kind: 'temple', x: -25, z: -37, turn: Q, size: 1.4, style: { columns: 6, broad: 8, wall: 'cream' } });
   put(before(169, { kind: 'portico', x: -23, z: 0, turn: Q, long: 46, storeys: 2 }, { kind: 'portico', x: -23, z: 0, turn: Q, long: 46, storeys: 1 }), { kind: 'house', x: -39, z: 14, turn: Q, level: 3 }, { kind: 'house', x: -39, z: -4, turn: Q, level: 3 }, { kind: 'house', x: -39, z: -18, turn: Q, level: 2 });
   // The north side, on the right: the money-changers' shops, with Fulvius' basilica behind them after 179; the Comitium and the senate house.
-  put({ kind: 'portico', x: 23, z: 10, turn: -Q, long: 40, storeys: y <= 179 ? 2 : 1 }, y <= 179 && { kind: 'hall', x: 37, z: 10, turn: -Q, size: 2 }, y > 52 ? { kind: 'curia', x: 33, z: -29, turn: -Q, size: 1.15 } : { kind: 'column', x: 33, z: -29, turn: -Q }, y <= 184 && { kind: 'hall', x: 33, z: -46, turn: -Q, size: 1.3 }, { kind: 'rostra', x: 17, z: -21, turn: -Q }, { kind: 'comitium', x: 22, z: -29, turn: 0 }, y <= 260 && { kind: 'column', x: 11, z: -16, turn: 0 });
-  // The head of the forum and the hill over it.
-  put({ kind: 'hill', x: -34, z: -94, turn: 0 }, { kind: 'hill', x: 28, z: -98, turn: 0 }, y <= 121 && { kind: 'temple', x: 5, z: -57, turn: 0, size: 1.5, style: { columns: 6, broad: 8.4, wall: 'white' } }, y > 121 && { kind: 'temple', x: 12, z: -54, turn: 0, size: .8, style: { columns: 4 } }, y <= 78 && { kind: 'tabularium', x: 0, z: -75, turn: 0 }, { kind: 'temple', x: -34, z: -86, y: 15.5, turn: 0, size: 2, style: { columns: 6, broad: 8.8, h: 5.4, deck: 1.6 } }, { kind: 'temple', x: 30, z: -90, y: 15.5, turn: 0, size: 1, style: { columns: 4 } });
+  put({ kind: 'portico', x: 23, z: 10, turn: -Q, long: 40, storeys: y <= 179 ? 2 : 1 }, y <= 179 && { kind: 'hall', x: 37, z: 10, turn: -Q, size: 2 }, y > 52 ? { kind: 'curia', x: 33, z: -29, turn: -Q, size: 1.15 } : { kind: 'column', x: 33, z: -29, turn: -Q }, y <= 184 && { kind: 'hall', x: 33, z: -46, turn: -Q, size: 1.3 }, { kind: 'rostra', x: 17, z: -21, turn: -Q }, !early && { kind: 'comitium', x: 22, z: -29, turn: 0 }, y <= 260 && { kind: 'column', x: 11, z: -16, turn: 0 });
+  // Use Flavius’ dedication in the area Volcani (Livy 9.46) for the small shrine of Concord.
+  put({ kind: 'hill', x: -34, z: -94, turn: 0 }, { kind: 'hill', x: 28, z: -98, turn: 0 }, y <= 121 && { kind: 'temple', x: 5, z: -57, turn: 0, size: 1.5, style: { columns: 6, broad: 8.4, wall: 'white' } }, y <= 304 && y > 121 && { kind: 'temple', x: 12, z: -54, turn: 0, size: .8, style: { columns: 4 } }, y <= 78 && { kind: 'tabularium', x: 0, z: -75, turn: 0 }, { kind: 'temple', x: -34, z: -86, y: 15.5, turn: 0, size: 2, style: { columns: 6, broad: 8.8, h: 5.4, deck: 1.6 } }, { kind: 'temple', x: 30, z: -90, y: 15.5, turn: 0, size: 1, style: { columns: 4 } });
   // The lower end, where the Sacred Way comes in: Vesta's round house and the Regia.
   put({ kind: 'vesta', x: -15, z: 50, turn: 0 }, { kind: 'house', x: 11, z: 55, turn: Math.PI, level: 2 }, y <= 121 && { kind: 'arch', x: 0, z: 61, turn: 0 }, { kind: 'house', x: -30, z: 53, turn: 0, level: 3 }, { kind: 'house', x: 26, z: 52, turn: -Q, level: 3 }, { kind: 'altar', x: 1, z: 6, turn: 0 }, { kind: 'puteal', x: 7, z: 24, turn: 0 }, { kind: 'puteal', x: -6, z: -8, turn: 0 });
-  for (let i = 0; i < 6; i++) put({ kind: 'honour', x: i % 2 ? 9 : -10, z: 20 - i * 6.5, turn: i % 2 ? -Q : Q, who: i });
+  for (let i = 0; i < (early ? 2 : 6); i++) put({ kind: 'honour', x: i % 2 ? 9 : -10, z: 20 - i * 6.5, turn: i % 2 ? -Q : Q, who: i });
   for (let i = 0; i < 7; i++) put({ kind: 'booth', x: i % 2 ? 19.6 : -19.6, z: 26 - i * 5.8, turn: i % 2 ? -Q : Q, trade: i % 3 });
   // The Palatine with the great men's houses over the Forum, the Quirinal and Viminal across the valley of the Subura and its tenements, the Caelian behind.
   const hills = [[-128, 26, 82, 96, 33, .5], [196, -96, 104, 130, 27, .4], [226, 90, 90, 84, 24, .35], [-60, 236, 120, 80, 26, .4], [-20, -250, 150, 90, 12, .5]], d = draughtsman(29, hills, null), keep = (x, z) => x > -58 && x < 60 && z > -140 && z < 74;
-  d.quarter(-240, -52, 150, -140, { pitch: 14, level: 3, tall: 4, keep }); d.quarter(48, 330, 190, -300, { pitch: 12.5, every: 3, lane: 3, tall: 46, floors: [3, 5], keep }); d.quarter(-240, 60, 260, 84, { pitch: 13, tall: 26, floors: [3, 4], keep }); d.quarter(-260, 60, -146, -330, { pitch: 14, tall: 20, floors: [3, 4], keep });
-  // On the heights: the Great Mother's temple on the Palatine (191 BCE), Quirinus on his hill, Diana across on the Aventine side.
-  if (y <= 191) d.raised('temple', -112, 74, 0, { size: 1.7, style: { columns: 6, broad: 8.4 }, far: true }); d.raised('temple', 176, -120, -Q, { size: 1.6, style: { columns: 6, broad: 8.4 }, far: true }); d.raised('temple', -60, 226, Math.PI, { size: 1.6, style: { columns: 6 }, far: true }); d.wall([[-250, -330], [-20, -344], [230, -310], [336, -120], [330, 180]]);
-  d.line('honour', 5, 10, 38, 0, -5, -Q); pieces.push(...d.pieces);
+  // Livy 21.62 mentions a third storey in 218. Use low houses for earlier views.
+  const quarter = (x0, x1, z0, z1, options) => d.quarter(x0, x1, z0, z1,
+    { ...options, keep, ...(y > 218 && { tall: 0, thin: early ? .62 : .82 }) });
+  quarter(-240, -52, 150, -140, { pitch: 14, level: 3, tall: 4 });
+  quarter(48, 330, 190, -300, { pitch: 12.5, every: 3, lane: 3, tall: 46, floors: [3, 5] });
+  quarter(-240, 60, 260, 84, { pitch: 13, tall: 26, floors: [3, 4] });
+  quarter(-260, 60, -146, -330, { pitch: 14, tall: 20, floors: [3, 4] });
+  // On the heights: the Great Mother's temple on the Palatine (191 BCE), Quirinus on his hill (293, Livy 10.46), Diana across on the Aventine side.
+  if (y <= 191) d.raised('temple', -112, 74, 0, { size: 1.7, style: { columns: 6, broad: 8.4 }, far: true });
+  if (y <= 293) d.raised('temple', 176, -120, -Q, { size: 1.6, style: { columns: 6, broad: 8.4 }, far: true });
+  d.raised('temple', -60, 226, Math.PI, { size: 1.6, style: { columns: 6 }, far: true }); d.wall([[-250, -330], [-20, -344], [230, -310], [336, -120], [330, 180]]);
+  if (!early) d.line('honour', 5, 10, 38, 0, -5, -Q);
+  pieces.push(...d.pieces);
   sights.push(sight('curia', y > 52 ? 'The senate house' : 'Where the senate house stood', y > 80 ? 'Curia Hostilia' : 'Curia Cornelia', 26, -29, 8, y <= 52 ? `The crowd burned it over the body of Clodius in 52. ${y <= 45 ? 'Caesar has ordered a new one, and there is nothing to see of it yet but a fence.' : 'Sulla’s son was given the rebuilding.'} The senate meets in temples, and in the hall by Pompey’s theatre.` : `${y <= 80 ? 'Sulla has rebuilt it larger for his three hundred new men.' : 'King Tullus Hostilius is said to have built it.'} The doors stand open so that the sons may listen from the step.`),
     sight('forum', 'The speakers’ platform', 'Rostra', 13, -21, 7, 'The bronze beaks of the ships of Antium, taken in 338 BCE, are fixed along its front, and the place is named from them.'),
     sight('temple', 'Below the Capitol', 'Clivus Capitolinus', -12, -46, 9, `The street climbs from Saturn’s temple to Jupiter Best and Greatest. ${y <= 83 && y > 69 ? 'The old temple burned in 83 BCE and the new one is still in its scaffolding.' : 'Its roof can be seen from the whole Forum.'}`),
-    sight(null, 'The temple of Saturn', 'Aedes Saturni', -17, -36, 7, 'The treasury of the Roman people lies in its basement: coin, bronze tablets and the standards of the legions.'), sight(null, 'The temple of Castor', 'Aedes Castoris', -18, 33, 8, 'Vowed by the dictator Postumius at Lake Regillus. The Twins watered their horses at the spring beside it.'),
-    sight(null, y <= 179 ? 'The Aemilian and Fulvian basilica' : 'The butchers’ and bankers’ shops', y <= 179 ? 'Basilica Aemilia et Fulvia' : 'Tabernae novae', 17, 10, 8, y <= 179 ? 'Built by the censors of 179 BCE behind the bankers’ shops. Under its roof a man may do business in the rain.' : 'The butchers have been moved out and the money-changers have moved in. Gilded shields taken from the Samnites hang along the front.'),
+    sight(null, 'The temple of Saturn', 'Aedes Saturni', -17, -36, 7, early ? 'Here Rome keeps its treasury. The men who carry in the bronze stop at the scales.' : 'The treasury of the Roman people lies in its basement: coin, bronze tablets and the standards of the legions.'), sight(null, 'The temple of Castor', 'Aedes Castoris', -18, 33, 8, 'Vowed by the dictator Postumius at Lake Regillus. The Twins watered their horses at the spring beside it.'),
+    y > 309 ? sight(null, 'The stalls beside the square', 'Tabernae', 17, 10, 8, 'A butcher hangs the joints in the shade of his awning. A woman tests the edge of a knife before she buys it.') :
+      y > 179 ? sight(null, 'The butchers’ and bankers’ shops', 'Tabernae novae', 17, 10, 8, 'The butchers have been moved out and the money-changers have moved in. Gilded shields taken from the Samnites hang along the front.') :
+        sight(null, 'The Aemilian and Fulvian basilica', 'Basilica Aemilia et Fulvia', 17, 10, 8, 'Built by the censors of 179 BCE behind the bankers’ shops. Under its roof a man may do business in the rain.'),
     sight(null, y <= 169 ? 'The Sempronian basilica' : 'The old shops', y <= 169 ? 'Basilica Sempronia' : 'Tabernae veteres', -17, 0, 8, y <= 169 ? 'The censor Tiberius Sempronius Gracchus bought the house of Scipio Africanus and the butchers’ stalls to make room for it (Livy 44.16).' : 'Butchers, and a school among them. Verginius took the knife from one of these stalls (Livy 3.48).'),
     sight(null, 'The house of Vesta', 'Aedes Vestae', -11, 45, 7, 'Round, as the first huts were round. The fire inside is lit again every first of March and must never go out.'), y <= 121 && sight(null, 'The temple of Concord', 'Aedes Concordiae', 5, -46, 8, 'Opimius built it in 121 BCE after he had Gaius Gracchus and three thousand others killed. Someone wrote on it by night: Discord built this.'),
     y <= 260 && sight(null, 'The column of Duilius', 'Columna rostrata', 10, -12, 4, 'Set up for the first Roman victory at sea, off Mylae in 260 BCE, with the beaks of the Punic ships on it.'), sight(null, 'The Lacus Curtius', 'Lacus Curtius', -6, -5, 4, 'A dry well where a young man called Curtius rode into the earth in full armour, and it closed over him. That is one of three stories told about it.'));
@@ -68,8 +81,12 @@ function port(w, to) {
   const sights = [sight('quay', 'The quay', 'Crepido', -8, 0, 7, `Crews of six nations sit on the bollards. ${e.note}`), sight('market', 'The market by the harbour', 'Emporium', 13, 8, 9, `What ${name} sells best lies open on the cloths: ${e.offers.join(' and ')}. They will ask you twice what they want.`), sight('temple', 'The temple over the harbour', 'Aedes', 14, -21, 7, 'Every captain who came home has hung something up in it. A few have hung up the plank they came home on.'), sight(null, 'The warehouses', 'Horrea', 22, 4, 6, `They look for ${e.seeks.join(', ')}, and pay well for it.`), ...(name === 'Alexandria' ? [sight(null, 'The Pharos', 'Pharus', -9, -30, 7, 'Built for the second Ptolemy by Sostratos of Knidos, over a hundred metres high. The fire at the top is seen a night’s sail away.')] : [])];
   return { pieces, sights, start: [-4, 34], bounds: [-12, 21, -26, 38], paved: [6, 4, 19, 40], quay: -13 };
 }
-/** `{pieces, sights, start, bounds, paved, quay?, kind, name}` of the place the magistrate is in. */
-export const abroadPlan = (w, to) => ({ ...(to === ROME ? rome(w) : cityPlan(homeOf(w, to), kindOf(to), year(w)) ?? (to < 4 ? town(w, to) : port(w, to))), kind: kindOf(to), name: homeOf(w, to), to });
+/** The estimates for later cities, such as Hiero’s Syracuse or second-century Rome, cannot describe an early visit. */
+export function abroadPlan(w, to) {
+  const name = homeOf(w, to), kind = kindOf(to), y = year(w);
+  const plan = to === ROME ? rome(w) : cityPlan(name, kind, y) ?? (to < 4 ? town(w, to) : port(w, to));
+  return { ...plan, kind, name, to, people: plan.great && y <= 273 ? PEOPLE[name] : null };
+}
 /** Half the ground a piece takes on each axis, for those one cannot walk through. */
 const FOOT = Object.freeze({ temple: [4.6, 6], shrine: [4.6, 6], curia: [6, 5.6], store: [4.8, 3.6], hall: [5, 4.8], house: [5.2, 5.2], portico: [0, 2.6], rostra: [4.4, 2.6], honour: [.9, .9], altar: [1.2, 1], puteal: [1, 1], booth: [1.5, 1.1], vesta: [3.6, 3.6], column: [.9, .9], wares: [1.6, 1.2], crane: [1, 1], council: [6, 5.6], tenement: [5.6, 5.1], giant: [1.6, 1.6], tholos: [3.4, 3.4], vats: [4, 4], pool: [8, 8] });
 /** Those whose ground depends on how they are drawn. */

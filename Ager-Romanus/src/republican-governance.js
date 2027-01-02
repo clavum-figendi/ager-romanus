@@ -1,9 +1,9 @@
 // Opt-in Republican civic administration. No battlefield or weapon simulation.
-import {FASTI} from './fasti.js';
+import {DICTATOR_YEARS,FASTI} from './fasti.js';
 import {keyedRandom} from './kernel.js';
 import {daysToRome} from './neighbourhood.js';
 import {CENSUS_CLASSES,censusClass,romanCitizens} from './census.js';
-import {TOWNS,openingDay,townOf} from './towns.js';
+import {openingDay,townOf} from './towns.js';
 import {charterOf,sicilian} from './founding.js';
 export const GOVERNANCE_REVISION='republican-governance-v1';
 export const republicanGovernance=w=>w?.options?.governanceRevision===GOVERNANCE_REVISION;
@@ -41,7 +41,6 @@ export const civicDutyLabor=w=>republicanGovernance(w)&&w.governance?.readinessU
 // household set out before the consular elections: most of the propertied, few of the poor. Patrons
 // of the first class and the equites take a client with them (the deductio of a great man's escort).
 // Latin colonists, allies and provincials have no vote in these assemblies.
-const ROME_DAYS=Object.freeze({ostia:1,...Object.fromEntries(Object.values(TOWNS).map(t=>[t.place,t.romeDays]))});
 const COMITIA_NOTICE=20;
 export const COMITIA_COST=60,COMITIA_FAVOUR=120;
 /** Under a constitution a town has the citizens the record gives it, so fewer of them make themselves felt. That candidates courted even small towns through their first men: Commentariolum petitionis 30. The figure is a game value. */
@@ -53,26 +52,32 @@ const COUNTRY='country',FARM_CLASSES=Object.freeze({estates:'prima',voters:'quin
 const farmClass=Object.fromEntries(Object.entries(FARM_CLASSES).map(([k,id])=>[k,CENSUS_CLASSES.find(c=>c.id===id)]));
 /** Farm households of citizens, by census class; none outside a citizen colony under a constitution. */
 export const countryCitizens=w=>!w.constitution||institutionalProfile(w)!=='citizen-colony'?[]:Object.entries(farmClass).map(([kind,klass])=>({kind,klass,count:w.country.reduce((n,d)=>n+(d.households[kind]??0),0)})).filter(x=>x.count);
-export const romeTravelDays=w=>w.options.constitutionRevision?wayDays(w):ROME_DAYS[w.geography?.placeId]??3;
+export const romeTravelDays=w=>w.options.constitutionRevision?wayDays(w):townOf(w.options.scenario)?.romeDays??(w.geography?.placeId==='ostia'?1:3);
 /** A letter’s days to Rome in the sailing season. Every place has its own way; one without is an error, never a guess. */
 const wayDays=w=>daysToRome(w,120);
 /** Hands missing from the town while its voters are at Rome. Those from the farms are missed there, not here. */
 export const comitiaLabor=w=>republicanGovernance(w)&&w.governance.comitia?.status==='away'?w.governance.comitia.members.reduce((n,m)=>n+(m.group===COUNTRY?0:m.count),0):0;
 /** Day numbers of the first comitia whose notice falls on or after `day`: notice, departure, election (news day) and return. */
-// The consuls entered office on 1 March until 223, on the Ides of March from 222 to 154, and on 1 January from 153
+// The older rules used 1 March until 223. Governed openings use a May approximation below.
+// Both use the Ides of March from 222 to 154 and 1 January from 153
 // (Livy 22.1.4: Servilius enters office at Rome on the Ides of March 217; Per. 47 for the change of 153). The game
 // year opens on 1 March, so a January entry falls in its
 // eleventh month and names the consuls of the next year. Returns the game day on which the consuls of `year` enter.
 // Before 222 the day was probably 1 May: the triumphs of the period fit it (C. Bennett, Ptolemaic Dynasty; Mommsen put the change between 233 and 217).
-export const consularEntry=(w,year)=>year>222?(w.startYearBCE-year)*360+(w.options.constitutionRevision?61:1):year>153?(w.startYearBCE-year)*360+15:(w.startYearBCE-year-1)*360+301;
+// Livy 8.20 names the Kalends of Quinctilis for the consuls of 329.
+// News follows the completed civil day, 121 counting from 1 March.
+export const consularEntry=(w,year)=>year===329?(w.startYearBCE-year)*360+121:year>222?(w.startYearBCE-year)*360+(w.options.constitutionRevision?61:1):year>153?(w.startYearBCE-year)*360+15:(w.startYearBCE-year-1)*360+301;
+// Conventional Varronian dictator years. Do not summon a Roman
+// electorate for a non-existent pair. Preserve earlier campaigns' journals.
+const withoutPair = (w,y) => w.startYearBCE >= 328 && w.historyMode !== 'counterfactual' && DICTATOR_YEARS.includes(y);
 /** The consular year whose consuls enter on `day`, if any. */
-function consularYearOn(w,day){const g=w.startYearBCE-Math.floor(day/360);return [g,g-1].find(y=>consularEntry(w,y)===day)??null;}
+function consularYearOn(w,day){const g=w.startYearBCE-Math.floor(day/360);return [g,g-1].find(y=>!withoutPair(w,y)&&consularEntry(w,y)===day)??null;}
 /** The consular year in office on `day` (the latest entry on or before it), or null before the first entry of the campaign. */
-function consularYearAt(w,day){let y=w.startYearBCE+1;while(consularEntry(w,y-1)<=day)y--;return consularEntry(w,y)<=day&&consularEntry(w,y)>openingDay(w)?y:null;}
+function consularYearAt(w,day){let y=w.startYearBCE+1;while(consularEntry(w,y-1)<=day)y--;if(withoutPair(w,y))y++;return consularEntry(w,y)<=day&&consularEntry(w,y)>openingDay(w)?y:null;}
 /** How many consular entries the campaign has seen by `day` (at most the forty kept). */
-function consularNews(w,day){const now=consularYearAt(w,day);if(now===null)return 0;let first=w.startYearBCE+1;while(consularEntry(w,first)<=openingDay(w))first--;return Math.min(40,first-now+1);}
+function consularNews(w,day){const now=consularYearAt(w,day);if(now===null)return 0;let first=w.startYearBCE+1;while(consularEntry(w,first)<=openingDay(w))first--;const gaps=DICTATOR_YEARS.filter(y=>y<=first&&y>=now&&withoutPair(w,y)).length;return Math.min(40,first-now+1-gaps);}
 export function comitiaCalendar(w,day){
- const travel=romeTravelDays(w);let year=w.startYearBCE;while(consularEntry(w,year)<=day+travel+COMITIA_NOTICE)year--;
+ const travel=romeTravelDays(w);let year=w.startYearBCE;while(withoutPair(w,year)||consularEntry(w,year)<=day+travel+COMITIA_NOTICE)year--;
  const election=consularEntry(w,year);
  return {year,election,depart:election-travel-2,notice:election-travel-2-COMITIA_NOTICE,returns:election+travel+1};
 }

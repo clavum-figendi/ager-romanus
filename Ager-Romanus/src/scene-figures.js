@@ -32,7 +32,10 @@ export function figureMaterial(){
      float fade=1.-smoothstep(.035,.16,fwidth(fabric.y));
      float trim=1.-smoothstep(.021,.044,selvage);
      c=mix(c,c*.27+vec3(.3,.125,.036),trim*fade);
-     c*=1.+fade*.08*sin(fabric.x*50.265);
+     float pleat=sin(fabric.x*50.265+.49*sin(fabric.y*6.283));
+     float fringe=1.-smoothstep(.004,.013,abs(selvage-.047));
+     c*=1.+fade*(.116*pleat-.23*fringe);
+     c=mix(c,c*vec3(.83,.76,.69),1.-smoothstep(.0,.11,fabric.y));
     #endif
     gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
@@ -61,7 +64,7 @@ export function dressFigure(a,part,k,woman,soldier,hair){
 // Expressive profiles, separated cloven feet and a pivot at the withers.
 // The same proportions apply to a grazing animal and a paired draught team.
 export function quadruped(a,kind,part,ox,oz){
- const cow=kind==='cattle'||kind==='ox',mule=kind==='mule',pig=kind==='pig';
+ const cow=kind==='cattle'||kind==='ox',mule=kind==='mule'||kind==='ass',pig=kind==='pig';
  const hide=cow?'cattle':mule||pig?'leather':'wool',face=cow||mule||pig?hide:'dark';
  const scale=cow?1.36:mule?1.06:pig?.82:1;
  const add=(m,x,y,z,w,h,d,rx=0,rz=0,shape='sphere')=>
@@ -82,7 +85,9 @@ export function quadruped(a,kind,part,ox,oz){
    leg('hair',.014,.015,.015,'sphere');
   }
  }
- if(!cow&&!mule){
+ if(pig){
+  add('hairBrown',.009,.183,-.185,.014,.025,.018,.47);
+ }else if(!cow&&!mule){
   for(let i=0;i<10;i++){
    const angle=i*2.4;
    add('wool',.059*Math.cos(angle),.196+.022*Math.sin(angle),.023*i-.103,.045,.054,.056);
@@ -96,14 +101,14 @@ export function quadruped(a,kind,part,ox,oz){
  const from=a.parts.length;
  add(hide,0,(height+y)/2,.136,.055,mule?.102:.075,.064,.59);
  add(face,0,y,.196,.05,.056,.067,.38);
- add(mule?'hairBrown':cow?'skin':'hair',0,y-.032,.246,.038,.03,.038,.4);
+ add(mule?'hairBrown':cow||pig?'skin':'hair',0,y-.032,.246,.038,.03,.038,.4);
  for(const side of [-1,1]){
   add(face,side*.05,y+.035,.176,.016,mule?.055:.033,.013,0,-side*(mule?.33:1.22));
   add('hair',side*.042,y+.008,.222,.007,.007,.006);
   add('dark',side*.017,y-.029,.278,.005,.004,.005);
   if(cow)add('linen',side*.05,y+.058,.186,.013,.075,.013,0,-side*.74,'cone');
  }
- if(a.kind==='sheep'||a.kind==='cattle')for(const p of a.parts.slice(from)){
+ if(a.kind==='sheep'||a.kind==='cattle'||pig)for(const p of a.parts.slice(from)){
   p.graze={y:height*scale,z:oz+.091*scale};
  }
 }

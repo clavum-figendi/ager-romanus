@@ -3,7 +3,7 @@ import { ATLAS_PLACES as places } from '../content/geography/places.js';
 import { OFFLINE_GEOGRAPHY } from '../content/geography/offline-geometry.js';
 import { NORTHERN_LAND } from '../content/geography/northern-land.js';
 import { FRONTIER_PLACES } from '../content/geography/frontier-places.js';
-// Campaigns run from 273 to 36 BCE: places that endured stay on the map through
+// The atlas begins with the 329 BCE opening. Lasting settlements stay through
 // the late Republic; Carthage and Corinth leave it when Rome destroys them in 146.
 const DESTROYED = { carthago: 146, korinthos: 146 };
 export const ATLAS_PLACES = Object.freeze([...places.map(p => p.period.toBCE === 200 ? Object.freeze({ ...p, period: Object.freeze({ ...p.period, toBCE: DESTROYED[p.id] ?? 30 }) }) : p), ...FRONTIER_PLACES]);

@@ -6,7 +6,7 @@ export const ATLAS_PLACES = [
     "lat": 41.7535758,
     "lon": 12.2893574,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Ostia Antica",
@@ -27,7 +27,7 @@ export const ATLAS_PLACES = [
       "modern",
       "roman"
     ],
-    "notes": "Representative point in modern WGS84; not the position of an ancient shoreline or a surveyed town boundary. Display window is the supported campaign interval, not a foundation date. Castrum exists by the chosen 240 BCE start; dating is discussed separately in OSTIA_CITY_MAP."
+    "notes": "Representative point in modern WGS84; not the position of an ancient shoreline or a surveyed town boundary. Display window is the supported campaign interval, not a foundation date. Castrum exists by the chosen 240 BCE start; dating is discussed separately in OSTIA_CITY_MAP. Shown from 329 BCE: Livy 8.12.2 has the Antiates raid the land of Ostia in 340, and the fort is dated within the fourth century."
   },
   {
     "id": "roma",
@@ -35,7 +35,7 @@ export const ATLAS_PLACES = [
     "lat": 41.889977,
     "lon": 12.4912582,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Rome",
@@ -92,7 +92,7 @@ export const ATLAS_PLACES = [
     "lat": 42.033698,
     "lon": 12.6423486,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "near Mentana",
@@ -121,7 +121,7 @@ export const ATLAS_PLACES = [
     "lat": 41.963602,
     "lon": 12.79818,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Tivoli",
@@ -151,7 +151,7 @@ export const ATLAS_PLACES = [
     "lat": 41.8394835,
     "lon": 12.8923075,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Palestrina",
@@ -181,7 +181,7 @@ export const ATLAS_PLACES = [
     "lat": 41.609389,
     "lon": 12.547028,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Ardea",
@@ -209,7 +209,7 @@ export const ATLAS_PLACES = [
     "lat": 41.44795,
     "lon": 12.628995,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Anzio",
@@ -238,7 +238,7 @@ export const ATLAS_PLACES = [
     "lat": 41.7980767,
     "lon": 12.7072073,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Tuscolo",
@@ -267,7 +267,7 @@ export const ATLAS_PLACES = [
     "lat": 41.664474,
     "lon": 12.4807205,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Pratica di Mare",
@@ -296,7 +296,7 @@ export const ATLAS_PLACES = [
     "lat": 42.002487,
     "lon": 12.1077785,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Cerveteri",
@@ -351,7 +351,7 @@ export const ATLAS_PLACES = [
     "lat": 41.291169,
     "lon": 13.24885,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Terracina",
@@ -380,7 +380,7 @@ export const ATLAS_PLACES = [
     "lat": 41.0860925,
     "lon": 14.250207,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Santa Maria Capua Vetere",
@@ -410,7 +410,7 @@ export const ATLAS_PLACES = [
     "lat": 40.839995,
     "lon": 14.25287,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Naples",
@@ -439,7 +439,7 @@ export const ATLAS_PLACES = [
     "lat": 40.8479497,
     "lon": 14.0563813,
     "period": {
-      "fromBCE": 300,
+      "fromBCE": 329,
       "toBCE": 200
     },
     "modernName": "Cuma",

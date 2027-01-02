@@ -2,6 +2,7 @@
 // turf, gravel, basalt and cloth, each a seamless square of ground truth in metres, with the height of its relief in the
 // fourth channel. One array texture serves every object, so a wall, a roof and a jar differ by a number and share a draw state.
 import * as THREE from 'three';
+import { finishGLSL } from './architectural-finish.js';
 
 /** Layer number, the metres one square of it covers and the depth of its relief in metres. */
 export const SURFACES = Object.freeze(Object.fromEntries([
@@ -253,10 +254,10 @@ export const houseColours = () => ({ wallTint: { value: new THREE.Vector3(1, 1, 
  * across (1) and is the field (2) or the dado (4) of a painted wall. An instance's colour is not a colour but its life:
  * how worn it is, which paints it has, and a number of its own. Worn plaster falls and shows what the wall is made of.
  */
-export function edificeSurface(material, forge, colours = houseColours()) {
+export function edificeSurface(material, forge, colours = houseColours(), finish = null) {
   const table = Object.values(SURFACES), uniforms = { forge, ...colours, forgeScales: { value: table.map(s => 10 / s.metres) }, forgeReliefs: { value: table.map(s => s.depth * 1024 / s.metres) } };
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, uniforms);
+    Object.assign(shader.uniforms, uniforms, finish);
     shader.vertexShader = `attribute vec2 skin;flat varying vec2 fgSkin;flat varying vec3 fgLife;varying vec3 fgPlace,fgFace;flat varying mat3 fgFrame;\n${shader.vertexShader.replace('#include <color_vertex>', `vColor=vec4(color.rgb*color.rgb,1.);fgLife=vec3(.3,.1,.5);
  #ifdef USE_INSTANCING_COLOR
   fgLife=instanceColor;
@@ -266,7 +267,7 @@ export function edificeSurface(material, forge, colours = houseColours()) {
   fgSize=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));fgSpin=mat3(instanceMatrix[0].xyz/fgSize.x,instanceMatrix[1].xyz/fgSize.y,instanceMatrix[2].xyz/fgSize.z);
  #endif
  fgPlace=position*(fgSize.y>2.?vec3(1.):fgSize);fgFace=normalize(normal/fgSize);fgSkin=skin;fgFrame=normalMatrix*fgSpin;`)}`;
-    shader.fragmentShader = `precision highp sampler2DArray;uniform sampler2DArray forge;uniform float forgeScales[${table.length}],forgeReliefs[${table.length}],houseCore,houseDamp,housePainted;uniform vec3 wallTint,roofTint,houseSoil,wallPaints[8],dadoPaints[8];
+    shader.fragmentShader = (finish ? finishGLSL : '') + `precision highp sampler2DArray;uniform sampler2DArray forge;uniform float forgeScales[${table.length}],forgeReliefs[${table.length}],houseCore,houseDamp,housePainted;uniform vec3 wallTint,roofTint,houseSoil,wallPaints[8],dadoPaints[8];float fgRough;
 flat varying vec2 fgSkin;flat varying vec3 fgLife;varying vec3 fgPlace,fgFace;flat varying mat3 fgFrame;vec3 fgNormal;\n${shader.fragmentShader.replace('#include <map_fragment>', `{
  int layer=int(fgSkin.x+.5);bool across=mod(fgSkin.y,2.)>.5;float role=floor(fgSkin.y*.5+.01);vec3 a=abs(fgFace),U,W;
  if(a.y>a.x&&a.y>a.z||a.y>.3&&(layer==2||layer==21)){if(across){U=vec3(0.,0.,1.);W=vec3(1.,0.,0.);}else{U=vec3(1.,0.,0.);W=vec3(0.,0.,-1.);}}
@@ -288,14 +289,22 @@ flat varying vec2 fgSkin;flat varying vec3 fgLife;varying vec3 fgPlace,fgFace;fl
  }
  // Lichen and moss on old tiles where the air is damp, dust where it is dry; here and there a new tile.
  if((clay||layer==12||layer==21)&&high>.18){float up=smoothstep(.2,.75,fgFace.y),moss=(1.-smoothstep(.30,.62,blot+.25*(1.-s.a)-.25*worn))*worn*up;c=mix(c,vec3(.17,.19,.075)*(.6+.8*s.a),moss*houseDamp);c=mix(c,vec3(.52,.47,.36),worn*.34*(1.-houseDamp)*up*smoothstep(.4,.7,blot));
-  if(clay){float own=fract(sin(dot(floor(flatly*vec2(21.,19.)),vec2(12.7,78.2))+fgLife.z*91.)*4375.5);c*=mix(1.,.72+.5*own,.35+.5*worn);c=mix(c,vec3(.62,.27,.15)*stuff*1.5,step(1.-.09*worn,own));}else c=mix(c,vec3(dot(c,vec3(.4,.4,.2)))*vec3(.98,.96,.9),worn*.75);}
+  // A distant roof gets new tiles on its real joints. Near the house each
+  // baked cover already has its own clay, and only broad deposits remain.
+  if(layer==2){float own=fract(sin(dot(floor(at*8.),vec2(12.7,78.2))+fgLife.z*91.)*4375.5);c*=mix(1.,.72+.5*own,.35+.5*worn);c=mix(c,vec3(.62,.27,.15)*stuff*1.5,step(1.-.09*worn,own));}
+  else if(!clay)c=mix(c,vec3(dot(c,vec3(.4,.4,.2)))*vec3(.98,.96,.9),worn*.75);}
  if(layer==4||layer==13)c=mix(c,vec3(dot(c,vec3(.4,.45,.15)))*1.12,.2+.5*worn);
  // Damp rises from the ground, and rain throws the soil of the street against the wall.
  float foot=(1.-smoothstep(.0,.09,high+.03*(s.a-.5))),splash=(1.-smoothstep(.0,.052,high+.05*(blot-.5)));if(built){c*=mix(vec3(1.),vec3(.74,.70,.60),foot*(.5+.6*worn));c=mix(c,houseSoil*houseSoil*(.7+.5*s.a),splash*(.35+.4*worn));}
- diffuseColor.rgb*=c;fgNormal=normalize(fgFrame*(fgFace-bend));
-}`).replace('#include <color_fragment>', '').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=gl_FrontFacing?fgNormal:-fgNormal;')}`;
+ ${finish ? 'c*=finishColour(flatly+fgLife.z*vec2(.37,.67),layer,.44+.33*worn);' : ''}
+ // Polish catches the sun on marble, pots and timber. A height gradient
+ // should bend a sloping roof along its tangent, never through its back.
+ fgRough=clamp((layer==10?.46:clay?.68:layer==4?.75:.87)+.14*worn-.24*(s.a-.45),.35,1.);
+ vec3 axis=normalize(fgFace);
+ diffuseColor.rgb*=c;fgNormal=normalize(fgFrame*(axis-bend+axis*dot(axis,bend)));
+}`).replace('#include <color_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=fgRough;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=gl_FrontFacing?fgNormal:-fgNormal;')}`;
   };
-  material.customProgramCacheKey = () => 'forge/edifice';
+  material.customProgramCacheKey = () => finish ? 'forge/edifice-finish' : 'forge/edifice';
   return material;
 }
 
@@ -317,8 +326,15 @@ void lay(inout Sod under,Sod over,float amount){float k=smoothstep(.36,.64,amoun
   color: `{
  vec2 p=terrainWorld.xz,dx=dFdx(p),dy=dFdy(p);float trod=max(smoothstep(.12,.72,tMix.y),1.-smoothstep(.02,.06,terrainWorld.y));
  Sod g=sod(tMix.w>.5?1:0,p,dx,dy);
- if(trod>.02)lay(g,sod(2,p,dx,dy),trod);if(tMix.z>.02)lay(g,sod(3,p,dx,dy),tMix.z*.86);if(tMix.x>.02)lay(g,sod(tPaving>.5?5:4,p,dx,dy),tMix.x);
- float dry=smoothstep(.0,.03,terrainWorld.y);diffuseColor.rgb*=mix(vec3(1.),g.tone,mix(.4,.92,dry));tSlope=g.slope;
+ if(trod>.02)lay(g,sod(2,p,dx,dy),trod);if(tMix.z>.02)lay(g,sod(3,p,dx,dy),tMix.z*.86);if(tMix.x>.02)lay(g,sod(4,p,dx,dy),tMix.x);
+ // The worn paving has its own pattern of joints. A second set of blocks would cross those grooves.
+ g.tone=mix(g.tone,vec3(1.),tMix.x*tPaving);
+ g.slope*=1.-tMix.x*tPaving;
+ float dry=smoothstep(.0,.03,terrainWorld.y);diffuseColor.rgb*=mix(vec3(1.),g.tone,mix(.4,.92,dry));// Invert the screen derivatives to recover the world gradient of the new surface height.
+ float determinantXZ=dx.x*dy.y-dx.y*dy.x;
+ vec2 bump=vec2(dFdx(tRelief),dFdy(tRelief));
+ vec2 gradient=(vec2(dy.y,-dy.x)*bump.x+vec2(-dx.y,dx.x)*bump.y)/(abs(determinantXZ)+1.e-11)*sign(determinantXZ);
+ tSlope=g.slope+clamp(gradient,vec2(-.56),vec2(.56));
 }`,
   normal: 'normal=normalize(normal-(viewMatrix*vec4(tSlope.x,0.,tSlope.y,0.)).xyz);'
 };

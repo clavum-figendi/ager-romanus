@@ -371,7 +371,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   }
   // Two-wing courtyard houses. A roofed gallery fronts the open work yard.
   if(!ways&&world.civic?.roll&&type==='housing'&&p===100&&level<=2&&noise(t.id,921)<.29){
-   const upland=['alba-fucens','agyrium','cosa','lugdunum','equestris','muranum'].includes(world.geography?.placeId);
+   const upland=['tarracina','alba-fucens','agyrium','cosa','lugdunum','equestris','muranum'].includes(world.geography?.placeId);
    const wall=upland?'stone':t.id%2?'ochre':'plaster',h=level===2?.41:.31;
    box('earth',x,y+.023,z,.88,.045,.86);
    box(wall,x,y+h/2,z-.208,.84,h,.39);
@@ -541,6 +541,11 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   if(['landing','harbor','shipyard','fishery'].includes(type)){
    const wet=neighbors(t,map).find(n=>n.terrain==='water');
    const bearing=wet?Math.atan2(wet.x-t.x,wet.y-t.y):0;
+   if(tradition.place==='tarracina'&&(type==='landing'||type==='fishery')&&(ways||modest&&art.compactWork)){
+    const made={key:'beach:'+type,name:'beach',style:{type}};
+    b.geometries[made.key]??=ways?art.work(made):art.compactWork(made);
+    b.add(made.key,'edifice',x,y+.026,z,1,1,1,0,bearing,0,coat);return;
+   }
    b.framed(x,z,bearing,0,0,()=>waterfront(type,x,y,z,cargo,{b,box,post,beam,roof,economy}));
    return;
   }
@@ -1190,7 +1195,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  forts.clearTrees(trees);
  if(botanical)plantLandscape(group,trees,map,ground,art.materials.flora,cropOf,economy||large,salt);
  else cityArt?.batchTrees(group,trees,ground);
- const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy,salt):null;
+ const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy,salt,art):null;
  // Do not retain the construction matrices and colours through the view callback.
  const tiers=b.tiers;
  b.entries.clear();

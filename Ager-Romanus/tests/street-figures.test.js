@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { streetShape } from '../src/stage/street-shapes.js';
+import { BEASTS, streetShape } from '../src/stage/street-shapes.js';
 import { cuts } from '../src/stage/tailor.js';
 import { HEADS } from '../src/stage/heads.js';
-import { headGeometry } from '../src/stage/face-mesh.js';
+import { blink, expression, headGeometry } from '../src/stage/face-mesh.js';
 import { createCompany } from '../src/street-company.js';
 import { bodyRig, CLIPS } from '../src/stage/creatures.js';
 
@@ -198,4 +198,50 @@ test('a porter retires the map jar and carries the close one on the shoulder',as
   company.update(carrying,new THREE.Vector3(0,.15,.23),1);
   assert.equal(company.counts['baiulus+'],2);
   company.dispose();
+});
+
+test('speech, expression and blinking restore the exact resting portrait',()=>{
+  const g=streetShape('face crop',true), {position,uv}=g.attributes;
+  const resting=position.array.slice(), open=uv.array.slice();
+  expression(g,1,.9); blink(g,1);
+  assert.notDeepEqual(position.array,resting);
+  assert.notDeepEqual(uv.array,open);
+  expression(g,0,0); blink(g,0);
+  assert.deepEqual(position.array,resting);
+  assert.deepEqual(uv.array,open);
+  const version=position.version;
+  expression(g,0,0);
+  assert.equal(position.version,version);
+  g.dispose();
+});
+
+test('paint spans the curved shield and the light infantry disc at both resolutions',()=>{
+  for(const fine of [false,true])for(const kind of ['miles','hastatus','veles']){
+    const g=streetShape(kind+'+',fine), {dye,uv,tie}=g.attributes;
+    const bounds=new THREE.Box2(), point=new THREE.Vector2();
+    for(let i=0;i<dye.count;i++) if(Math.abs(dye.getW(i)-2.48)<.0001){
+      assert.equal(tie.getX(i),4,kind);
+      bounds.expandByPoint(point.fromBufferAttribute(uv,i));
+    }
+    assert.ok(bounds.min.x<-.95 && bounds.min.y<-.95 && bounds.max.x>.95 && bounds.max.y>.95,kind);
+    g.dispose();
+  }
+});
+
+test('each animal has eyes on both sides of its moving head even at coarse resolution',()=>{
+  for(const fine of [false,true])for(const kind of Object.keys(BEASTS)){
+    const g=streetShape(kind,fine), {position,dye,tie,normal}=g.attributes;
+    for(const attr of [position,dye,tie,normal]){
+      assert.equal(attr.count,position.count,kind);
+      assert.ok(attr.array.every(Number.isFinite),kind);
+    }
+    let left=false, right=false;
+    for(let i=0;i<dye.count;i++)if(dye.getW(i)===-3){
+      assert.equal(tie.getX(i),2,kind);
+      left ||= position.getX(i)<-.06;
+      right ||= position.getX(i)>.06;
+    }
+    assert.ok(left && right,kind);
+    g.dispose();
+  }
 });

@@ -2,6 +2,14 @@
 
 The town, its country and the street are one scene, in parcels, seen through one perspective camera. Drawing never changes the simulation or its random draws. The countryside sheet (**Plan**), the regional map and rooms have scenes of their own.
 
+## Details at walking distance
+
+* The source page loads the landscape sheets from disk. Both distribution builds resolve the same WebP files through `lean-media.mjs`. The hosted build extracts the images and audio into its hashed asset cache.
+* Near the camera, `grove.js` batches branches by species. In a street view the distant forest shader omits the same trees by world position. In a close map view, visible patches supply the branches. Seasonal colour comes from the local palette. Landscape changes never advance the simulation clock or the random sequence.
+* The sky, water and ground share the hour of day. Relief shading on the small map interpolates the corners of each parcel from the terrain height grid.
+* The Full setting can draw up to 9.6 million pixels. Saving a picture requests a fresh frame at the screen aspect ratio, capped by texture size, pixel count and a 4096 pixel long edge. Compact devices request at most 2160 pixels along the long edge. The next frame restores the normal playing buffer.
+* The street, room and battle views share the materials for eyes, clothes and equipment. The patterns on shields and walls are interpretations. The sound mixer selects one local ambience at a time, with separate steps for grass, wood, dirt and stone.
+
 ## The land
 
 * `landform.js` lays the measured relief of each real town (`content/geography/landforms.js`, made by `tools/build-landforms.mjs`) round the 96 × 96 parcels of the rules, and gives one height for every point out to the horizon. Bearings are true. Distances are drawn together: near the town a parcel stands for 26 to 110 metres, at `r` parcels for `1 + (r/330)²` times as much. Heights are 1.75 times natural.

@@ -1,3 +1,5 @@
+import { tarracina } from './tarracina.js';
+import { lirisFoundation } from './liris-foundation.js';
 // Surveyed plans (1.64): each campaign town redrawn on its real ground. The earlier maps set a generic block grid in
 // country filled in by chance: hills in the Tiber delta, square woods, a third of a sheet of empty sea. Here every
 // sheet is drawn from the site: which way the coast runs, where the river passes the walls, what stands on the
@@ -488,7 +490,8 @@ const PLANS = Object.freeze({
   colony: ostia, harbor: ostia, 'wartime-218': ostia, 'sicily-agyrium': agyrium, 'cosa-218': cosa, 'fregellae-209': fregellae, 'alba-fucens-303': albaFucens,
   'paestum-273': paestum, 'placentia-218': placentia, 'brundisium-244': brundisium, 'aquileia-181': aquileia, 'tarraco-218': tarraco, 'puteoli-194': puteoli,
   'carteia-171': carteia, 'narbo-118': narbo, 'corinth-44': corinth, 'carthage-122': carthage, 'palma-123': palma, 'sinope-45': sinope, 'lugdunum-43': lugdunum,
-  'luna-177': luna, 'copia-193': copia, 'turris-41': turris, 'buthrotum-43': buthrotum, 'aleria-81': aleria, 'equestris-45': equestris, 'muranum-132': muranum
+  'luna-177': luna, 'copia-193': copia, 'turris-41': turris, 'buthrotum-43': buthrotum, 'aleria-81': aleria, 'equestris-45': equestris, 'muranum-132': muranum,
+  'tarracina-329': tarracina, 'fregellae-328': lirisFoundation
 });
 /** The scenarios that have a surveyed plan. */
 export const SURVEYED = Object.freeze(Object.keys(PLANS));
@@ -511,6 +514,7 @@ const PURSES = {
   'paestum-273': [90, 105, 115, 100], 'palma-123': [85, 85, 100, 80], 'placentia-218': [65, 70, 60, 80], 'puteoli-194': [120, 100, 150, 90],
   'sicily-agyrium': [80, 65, 100, 130], 'sinope-45': [85, 90, 140, 90], 'tarraco-218': [80, 90, 130, 95], 'wartime-218': [60, 75, 80, 90],
   'luna-177': [105, 110, 75, 95], 'copia-193': [95, 110, 85, 115], 'turris-41': [75, 80, 125, 75], 'buthrotum-43': [85, 90, 125, 100], 'aleria-81': [90, 100, 110, 95], 'equestris-45': [95, 105, 85, 105], 'muranum-132': [75, 90, 125, 105],
+  'tarracina-329': [80, 95, 70, 90], 'fregellae-328': [85, 100, 75, 95],
 };
 /** Writes a town's stone, building season, purses and supply rule into a scenario's initial state, unless it sets its own. */
 export function openGround(initial, parcels, id) {
