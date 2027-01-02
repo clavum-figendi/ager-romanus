@@ -121,7 +121,11 @@ test('what the two foundations say is said whole in all six languages', async ()
       for (const text of [e.title, e.text, claim.geography, claim.limitations, claim.citations[0].passage, source.title, source.date, source.limitations]) said.add(text);
     }
   }
-  assert.ok(said.size > 200, String(said.size));
+  // The two civic records: every name, term and note on evidence that is more than an identifier or a Latin title.
+  const { readFileSync } = await import('node:fs'), records = JSON.parse(readFileSync(new URL('../content/constitutions/constitutions.json', import.meta.url), 'utf8')).constitutions;
+  const prose = value => { if (typeof value === 'string') { if (value.includes(' ') && /[a-z]{3}/.test(value) && value !== 'triumvir coloniae deducendae') said.add(value); } else if (value && typeof value === 'object') Object.values(value).forEach(prose); };
+  for (const record of records) if (['tarracina-329', 'fregellae-328'].includes(record.id)) prose(record);
+  assert.ok(said.size > 280, String(said.size));
   for (const code of ['de', 'el', 'es', 'fr', 'it', 'la']) {
     const { default: catalog } = await import(`../src/locales/${code}.js`), fields = new Set(Object.keys(catalog).filter(key => key.includes(' · ')).flatMap(key => key.split(' · ')));
     // A passage is figures alone, and a place of one word may have the same name in every language. The towns have their own.
