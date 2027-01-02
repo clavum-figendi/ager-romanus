@@ -2,11 +2,15 @@
 // the javelins in the air, the ladders on the wall, the leaves of the gates and what is left on the ground for days afterwards.
 // The same field is seen from above and from the street. Presentation only.
 import * as THREE from 'three';
-import { Poses, bodyMaterial, troop } from './stage/sculpt.js';
+import { Poses, bodyMaterial, troop, uploadTroop } from './stage/sculpt.js';
 import { bodyRig, person, choreography } from './stage/creatures.js';
 import { Dust } from './stage/set.js';
 import { ADULT_HEIGHT } from './scene-scale.js';
-import { bodyFor, dressFor, mannersOf } from './local-life.js';
+import { bodyFor, dressFor, mannersOf, headFor, greyOf } from './local-life.js';
+import { hairKey, streetShape } from './stage/street-shapes.js';
+import { complexion, faceDyes, hairDyes, onStreetSheet } from './stage/heads.js';
+import { faceMap, sheetMap } from './portrait-mesh.js';
+import { STREET_MEDIA } from './street-media.js';
 import { defencesOf, gateStatus, RAID_DAYS as SHOWN } from './fortifications.js';
 import { battleGround, between } from './battle-ground.js';
 import { fightOf } from './battle.js';
@@ -19,22 +23,75 @@ const plank = new THREE.BoxGeometry(1, 1, 1), shaft = new THREE.CylinderGeometry
 export function createBattlefield(host) {
   const group = new THREE.Group(); group.name = 'battlefield'; host.scene.add(group);
   const moves = choreography(MOVES), poses = new Poses(bodyRig(), moves.rows); moves.fill(poses);
-  const skin = bodyMaterial(poses); skin.material.allowOverride = false;
+  const skin = bodyMaterial(poses, {street:true});
+  skin.material.allowOverride = false;
+  const economy = host.budget === 'economy', closeLimit = economy ? 10 : 24;
+  const portrait = new Map();
+  let close = 0, drawn = 0;
   const timber = new THREE.MeshStandardMaterial({ color: '#6d5030', roughness: .95 }), char = new THREE.MeshStandardMaterial({ color: '#2b241f', roughness: 1 }), linen = new THREE.MeshStandardMaterial({ color: '#c9b892', roughness: .95, side: THREE.DoubleSide }), gore = new THREE.MeshStandardMaterial({ color: CORPSE, roughness: .55, transparent: true, opacity: .72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const boxes = (material, count, shape = plank) => { const mesh = new THREE.InstancedMesh(shape, material, count); mesh.count = 0; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(mesh); return mesh; };
   const wood = boxes(timber, 900), burnt = boxes(char, 200), darts = boxes(timber, 160, shaft), tents = boxes(linen, 24, new THREE.ConeGeometry(.5, 1, 4, 1, true).rotateY(Math.PI / 4)), stains = boxes(gore, 120, new THREE.CircleGeometry(.5, 14).rotateX(-Math.PI / 2)); stains.castShadow = false;
   const dust = new Dust(260, '#a99572', .07); group.add(dust.mesh);
-  const shapes = new Map(), batches = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
+  const batches = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
   let layout, preview, world = null, manner = null, live = null, cast = [], seen = new WeakMap(), still = '', time = 0, flights = [], camp = null, wasTick = -1;
   const ground = (x, z) => host.ground(x, z), lay = (mesh, x, y, z, turn, sx, sy, sz, pitch = 0, roll = 0) => { if (mesh.count >= mesh.instanceMatrix.count) return; mesh.setMatrixAt(mesh.count++, m.compose(v.set(x, y, z), q.setFromEuler(e.set(pitch, turn, roll, 'YXZ')), s.set(sx, sy, sz))); mesh.instanceMatrix.needsUpdate = true; };
 
-  /** One batch for each kind of body and closeness, made when first needed. */
-  const batchOf = (kind, fine) => { const key = `${kind}/${fine}`; let mesh = batches.get(key); if (!mesh) { const low = host.budget === 'economy', cell = fine ? low ? .06 : .034 : low ? .12 : .085; shapes.set(key, person(kind, cell)); mesh = troop(shapes.get(key), skin, fine ? 36 : 260); mesh.count = 0; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(mesh); batches.set(key, mesh); } return mesh; };
-  const looksOf = a => { let it = seen.get(a); if (!it) { const n = a.id * 13 + 7, warrior = a.side === 'foe', militia = a.arms === 'militia', kind = bodyFor(manner, warrior ? 'warrior' : militia && a.id % 5 < 2 ? 'man' : 'soldier', n, a.culture); seen.set(a, it = { kind, wear: dressFor(manner, kind, n), at: hash(n), size: .95 + .1 * hash(n + 3), turn: Math.atan2(a.fx, a.fy), down: 0 }); } return it; };
-  const show = (a, look, x, y, z, turn, clip, phase, near, size, lie = 0) => {
-    const mesh = batchOf(look.kind, near && batchOf(look.kind, true).count < 36), i = mesh.count; if (i >= mesh.instanceMatrix.count) return;
-    m.compose(v.set(x, y, z), q.setFromEuler(e.set(-lie * 1.52, turn, 0, 'YXZ')), s.setScalar(METRE * look.size * size)); mesh.setMatrixAt(i, m); mesh.userData.rows.setX(i, moves.row(clip, phase)); mesh.userData.dress(i, ...look.wear); mesh.count++;
-  };
+  // At street distance a combatant is drawn like a guard in the town.
+  // Each part follows exactly the same pose row, position and fall.
+  function batchOf(key, count) {
+    let mesh = batches.get(key);
+    if (mesh) return mesh;
+    let material = skin;
+    if (key.startsWith('face ')) {
+      const local = onStreetSheet(key.slice(5));
+      material = portrait.get(local);
+      if (!material) {
+        const ready = () => host.touch?.();
+        const map = local ? sheetMap(STREET_MEDIA.portraits,ready) : faceMap(ready);
+        material = bodyMaterial(poses,{map,roughness:.71,cloth:false,street:true});
+        material.material.allowOverride = false;
+        portrait.set(local,material);
+      }
+    }
+    const shape = key.startsWith('far ') ? person(key.slice(4),economy?.12:.085) :
+      key.startsWith('mid ') ? person(key.slice(4),economy?.06:.034) : streetShape(key,!economy);
+    mesh = troop(shape,material,count);
+    mesh.count = 0; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    group.add(mesh); batches.set(key,mesh);
+    return mesh;
+  }
+  function looksOf(a) {
+    let it = seen.get(a);
+    if (it) return it;
+    const n = a.id * 13 + 7;
+    const role = a.side === 'foe' ? 'warrior' : a.arms === 'militia' && a.id % 5 < 2 ? 'man' : 'soldier';
+    const kind = bodyFor(manner,role,n,a.culture), head = headFor(manner,kind,role,n,greyOf(kind,n));
+    const {wear,faceTone} = complexion(head,dressFor(manner,kind,n));
+    it = { kind, wear, face: 'face '+head, locks: hairKey(kind,head), faceTone: faceDyes(head,wear,faceTone),
+      hair: hairDyes(head,wear), at: hash(n), size: .95 + .1 * hash(n + 3), turn: Math.atan2(a.fx, a.fy), down: 0 };
+    seen.set(a,it);
+    return it;
+  }
+  function place(mesh,row,dyes) {
+    const i = mesh.count++;
+    mesh.setMatrixAt(i,m); mesh.userData.rows.setX(i,row); mesh.userData.dress(i,...dyes);
+  }
+  function show(look,x,y,z,clip,distance,above,size) {
+    const row = moves.row(clip,look.at);
+    m.compose(v.set(x,y,z),q.setFromEuler(e.set(-look.down*1.52,look.turn,0,'YXZ')),s.setScalar(METRE*look.size*size));
+    if (close < closeLimit && above < 3.6 && distance < (above ? 1.38 : 1.12)) {
+      place(batchOf(look.kind+'+',closeLimit),row,look.wear);
+      place(batchOf(look.face,closeLimit),row,look.faceTone);
+      if (look.locks) place(batchOf(look.locks,closeLimit),row,look.hair);
+      close++;
+    } else {
+      let mesh = distance < (above ? 2.2 : 1.7) ? batchOf('mid '+look.kind,36) : null;
+      if (!mesh || mesh.count >= 36) mesh = batchOf('far '+look.kind,260);
+      if (mesh.count >= mesh.instanceMatrix.count) return;
+      place(mesh,row,look.wear);
+    }
+    drawn++;
+  }
   /** The world as it stands between fights: the enemy gathering, his camp, the dead and the broken gates. */
   function setWorld(w) {
     const changed = world?.map !== w?.map;
@@ -104,8 +161,9 @@ export function createBattlefield(host) {
       live.hear?.(ev);
     }
   }
-  function update(dt, eye, above) {
+  function update(dt, eye, above = 0) {
     if (!group.visible || !world?.map) return; time += dt;
+    close = drawn = 0;
     for (const mesh of batches.values()) mesh.count = 0; for (const mesh of [wood, burnt, darts, tents, stains]) mesh.count = 0;
     const f = live?.fight, k = f && !f.over ? live.between : 1, people = f ? f.men : cast;
     const viewScale=above ? Math.min(2.1,Math.max(1,above/7)) : 1;
@@ -131,8 +189,8 @@ export function createBattlefield(host) {
       it.turn+=a.still || climbing ? d : d*Math.min(1,dt*8);
       const fast = it.fast && f, clip = lying ? 'fallen' : climbing ? 'climb' : a.still ? a.state === 'sleep' ? 'sit' : a.state : a.state === 'sleep' ? 'sit' : it.now.waiting ? 'guard' : a.state === 'hack' && it.now.gate ? 'strike' : a.state === 'loot' ? 'haul' : a.hit && !a.moved ? a.rest > 6 ? 'hurl' : 'strike' : a.moved ? fast ? 'run' : 'march' : f?.over && a.side === 'town' && f.rout.foe ? 'cheer' : 'guard';
       it.at += dt * (clip === 'run' ? 1.7 : clip === 'march' ? 1.15 : clip === 'strike' ? 1.5 : clip === 'hurl' ? 1.9 : .42);
-      const near = Math.hypot(x-eye.x,z-eye.z,above?0:p.y-eye.y)<(above?2.2:1.7), y=p.y+(lying?.02*it.down:0);
-      show(a, it, x, y, z, it.turn, clip, it.at, near, size, it.down);
+      const distance = Math.hypot(x-eye.x,z-eye.z,above?0:p.y-eye.y), y=p.y+(lying?.02*it.down:0);
+      show(it,x,y,z,clip,distance,above,size);
       if (it.down > .95 && a.state === 'dead') lay(stains, x, p.y + .006, z, it.turn, .13 * size, 1, .1 * size);
       if (a.load && !lying) lay(a.load[0] === 'captives' ? wood : tents, x - Math.sin(it.turn) * .03, y + .115 * size, z - Math.cos(it.turn) * .03, it.turn, .04 * size, .05 * size, .035 * size);
       if (fast && Math.random() < dt * .4) dust.puff(x, y + .01, z, 0, .015, 0, .04 * size);
@@ -168,9 +226,9 @@ export function createBattlefield(host) {
       lay(darts,x,y+4*p.arc*p.t*(1-p.t),z,p.turn,.0035*p.size,.0035*p.size,.14*p.size,-slope);
     }
     flights = flights.filter(p => p.stuck < 40); dust.update(dt);
-    for (const mesh of batches.values()) { mesh.visible = mesh.count > 0; if (mesh.visible) { mesh.instanceMatrix.needsUpdate = mesh.userData.rows.needsUpdate = true; for (const n of ['wearA', 'wearB', 'wearC', 'wearD']) mesh.geometry.attributes[n].needsUpdate = true; } }
+    for (const mesh of batches.values()) uploadTroop(mesh);
     for (const mesh of [wood, burnt, darts, tents, stains]) mesh.visible = mesh.count > 0;
   }
-  return { group, setWorld, play, update, focus, stand, get live() { return live; }, get counts() { return { men: cast.length, drawn: [...batches.values()].reduce((n, b) => n + b.count, 0) }; },
-    dispose() { host.scene.remove(group); for (const b of batches.values()) { b.geometry.dispose(); b.dispose(); } for (const g of shapes.values()) g.dispose(); for (const mesh of [wood, burnt, darts, tents, stains]) mesh.dispose(); for (const x of [timber, char, linen, gore, skin.material, skin.depth, dust.mesh.material]) x.dispose(); dust.mesh.geometry.dispose(); poses.texture.dispose(); } };
+  return { group, setWorld, play, update, focus, stand, get live() { return live; }, get counts() { return { men: cast.length, drawn }; },
+    dispose() { host.scene.remove(group); for (const b of batches.values()) { b.geometry.dispose(); b.dispose(); } for (const {material,depth} of portrait.values()) { material.map.dispose(); material.dispose(); depth.dispose(); } for (const mesh of [wood, burnt, darts, tents, stains]) mesh.dispose(); for (const x of [timber, char, linen, gore, skin.material, skin.depth, dust.mesh.material]) x.dispose(); dust.mesh.geometry.dispose(); poses.texture.dispose(); } };
 }

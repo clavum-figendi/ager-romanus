@@ -145,7 +145,7 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
   const matrix = new THREE.Matrix4();
 
   // ── The teams ──
-  const strides = new Poses(horseRig(), 16), hides = bodyMaterial(strides, { roughness: .6, cloth: false }), horses = troop(horseShape(quality ? .036 : .052), hides, 16);
+  const strides = new Poses(horseRig(), 16), hides = bodyMaterial(strides, { roughness: .6, cloth: false, animal: true }), horses = troop(horseShape(quality ? .036 : .052), hides, 16);
   const carPoses = new Poses(new Rig(CAR), 4), carSkin = bodyMaterial(carPoses, { roughness: .7, cloth: false }), carts = troop(carShape(), carSkin, 4);
   const hands = new Poses(bodyRig(), 4), manSkin = bodyMaterial(hands), men = troop(person('auriga', quality ? .026 : .036), manSkin, 4);
   // The model's own livery comes first: the player wears the colour he chose.

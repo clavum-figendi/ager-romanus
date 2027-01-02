@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {livingGrove} from './grove.js';
 import {growFlora} from './landscape-engine.js';
 
 /** How high the corn stands by the day of the year, as a share of a full crop: sown in November, green in spring, gold for the June harvest, stubble till the plough. */
@@ -96,7 +97,8 @@ export function plantLandscape(group,trees,map,ground,material,crops,compact,sal
 
 // Keep only the visible patches resident on provincial maps. The overview
 // uses the painted atlas, while close views can orbit real branches.
-export function streamFlora(group,trees,map,ground,material,crops,compact,salt){
+export function streamFlora(group,trees,map,ground,material,crops,compact,salt,art){
+ const grove=trees.length&&art&&typeof document!=='undefined'?livingGrove(group,trees,ground,art,compact):null;
  const frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),patches=neighbourhoods(trees,map);
  for(const p of patches){
   const top=p.tiles.reduce((y,t)=>Math.max(y,ground(t.x+.5,t.y+.5)+3),2);
@@ -104,22 +106,33 @@ export function streamFlora(group,trees,map,ground,material,crops,compact,salt){
  }
  const distant=group.children.filter(c=>['painted grove','grove shade','cone/crop'].includes(c.name));
  const clear=p=>{if(p.mesh){group.remove(p.mesh);p.mesh.geometry.dispose();}p.mesh=undefined;};
- // On foot (`walker` is {x,z,reach}) the painted groves stand to the horizon and only the crops and grasses of the
- // patches round the walker are planted, so a tree is never drawn twice and a wood is never missing far off.
+ // A patch contains the small plants as well as the trees. Draw trees separately when their branches are visible.
  const update=(camera,walker=null)=>{
+  let changed=false;
   const close=!walker&&camera.top<11 && camera.right<23;
+  const branches=!!grove&&close&&camera.top<(compact?5:7),bare=!!walker||branches;
   for(const mesh of distant)mesh.visible=walker?mesh.name!=='cone/crop':!close;
   if(!walker)frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   for(const p of patches){
    const wanted=walker?Math.hypot((p.bounds.min.x+p.bounds.max.x)/2-walker.x,(p.bounds.min.z+p.bounds.max.z)/2-walker.z)<walker.reach:close&&frustum.intersectsBox(p.bounds);
-   if(p.mesh!==undefined&&(!wanted||p.afoot!==!!walker))clear(p);
+   if(p.mesh!==undefined&&(!wanted||p.bare!==bare)){clear(p);changed=true;}
    if(wanted&&p.mesh===undefined){
-    p.mesh=plant(p,ground,material,crops,compact,salt,!!walker);p.afoot=!!walker;
+    changed=true;
+    p.mesh=plant(p,ground,material,crops,compact,salt,bare);p.bare=bare;
     if(p.mesh)group.add(p.mesh);
    }
   }
+  grove?.(walker,branches,patches,changed);
  };
  /** Shows the painted groves everywhere for a picture of the whole country, and puts them back as they were. */
- let shown=null;update.overview=on=>{if(on)shown=distant.map(m=>m.visible);distant.forEach((m,i)=>{m.visible=on||shown[i];});};
+ const shown=[];
+ update.overview=on=>{
+  grove?.overview(on);
+  for(let i=0;i<distant.length;i++){
+   if(on)shown[i]=distant[i].visible;
+   distant[i].visible=on||shown[i];
+  }
+  for(const p of patches)if(p.mesh)p.mesh.visible=!on;
+ };
  return update;
 }

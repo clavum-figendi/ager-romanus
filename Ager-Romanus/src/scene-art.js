@@ -5,10 +5,12 @@ import * as THREE from 'three';
 import {models,numbers,textures as encodedTextures} from './art-models.js';
 import {sampleMap} from './portrait-mesh.js';
 import {weathered} from './art-palette.js';
+import {TERRAIN} from './terrain-media.js';
 import {CITY_MEDIA} from './city-media.js';
 import {createCityArt,townGroundMap} from './city-art.js';
 import {forgeGround,houseColours,setBedrock} from './forge.js';
 import {hasDesign,houseShape,houseOf,compactHouse,houseSurface,madeOf,wallBlock} from './domus.js';
+import {STREET_MEDIA} from './street-media.js';
 import {workShape,compactWork} from './works.js';
 import {waysideDraw} from './wayside.js';
 import {thingShape,plainWork} from './scene-happenings.js';
@@ -103,7 +105,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
     };
     const start=()=>{
      if(disposed){finish(null,true);return;}
-     try{imageLoader.load(CITY_MEDIA[key]??encodedTextures[key],image=>finish(image,false),undefined,()=>finish(null,true),key);}
+     try{imageLoader.load(TERRAIN[key]??CITY_MEDIA[key]??STREET_MEDIA[key]??encodedTextures[key],image=>finish(image,false),undefined,()=>finish(null,true),key);}
      catch{finish(null,true);}
     };
     if(imageLoader===quietLoader)starts.push(start);else start();
@@ -117,7 +119,9 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const localModels=Object.values(REGIONAL_MODELS[culture]??{}).flat();
  const availableModels=Object.keys(models).filter(name=>!models[name].atlas||localModels.includes(name));
  // Forged houses share one surface; their shapes are made when a parcel first asks for one.
- const colours=forge?.value?houseColours():null;if(colours){materials.edifice=houseSurface(forge,colours);geometries.wallblock=wallBlock();}else materials.edifice=plainWork();
+ const colours=forge?.value?houseColours():null;
+ const finish=loadTextures?{finishSheet:{value:load('masonry',THREE.SRGBColorSpace)}}:null;
+ if(colours){materials.edifice=houseSurface(forge,colours,finish);geometries.wallblock=wallBlock();}else materials.edifice=plainWork(finish);
  for(const name of availableModels){
   if(colours&&hasDesign(name)){geometries[name]=houseShape(name);materials[name]=materials.edifice;continue;}
   const data=models[name],g=new THREE.BufferGeometry();for(const [key,text]of Object.entries(data.attributes))g.setAttribute(key,new THREE.BufferAttribute(numbers(text,Float32Array),key==='position'||key==='normal'?3:2));g.setIndex(new THREE.BufferAttribute(numbers(data.index,Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geometries[name]=g;
@@ -130,11 +134,14 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
    // A place's building stone and roof clay: fired tile is picked out by its redness, the rest is wall.
    if(quality!=='economy'){materials[key].onBeforeCompile=shader=>{Object.assign(shader.uniforms,houseTints);shader.fragmentShader=relief+'uniform vec3 wallTint;uniform vec3 roofTint;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float tile=smoothstep(.2,.4,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.001));diffuseColor.rgb=patina(diffuseColor.rgb,vMapUv)*mix(wallTint,roofTint,tile);}');};materials[key].customProgramCacheKey=()=>'ager-house';}}
  }
- const dirt=load('dirt',THREE.SRGBColorSpace,true),grass=load('common-land',THREE.SRGBColorSpace,true),farmland=load('farmland',THREE.SRGBColorSpace,true),gravel=load('glarea',THREE.SRGBColorSpace,true),setts=load('basalt-setts',THREE.SRGBColorSpace,true);
+ const dirt=load('dirt',THREE.SRGBColorSpace,true),grass=load('common-land',THREE.SRGBColorSpace,true),farmland=load('farmland',THREE.SRGBColorSpace,true),gravel=load('glarea',THREE.SRGBColorSpace,true),setts=load('paving',THREE.SRGBColorSpace,true);
+ const meadow=load('meadow',THREE.SRGBColorSpace,true),limestone=load('limestone',THREE.SRGBColorSpace,true);
+ // Mirroring keeps out unrelated edge pixels in the mip chain. The sample locations are warped below.
+ for(const t of [meadow,limestone,setts])t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;
  const regionalGrass=ground?load(ground,THREE.SRGBColorSpace,true):grass;
  // Ground map (city-art townGroundMap): red = building shade, green = trampled earth; redrawn per landscape.
  const shadeCanvas=typeof document!=='undefined'?document.createElement('canvas'):null,groundShade=new THREE.Texture(shadeCanvas);if(shadeCanvas){shadeCanvas.width=shadeCanvas.height=1;}groundShade.flipY=false;maps.groundShade=groundShade;
- const groundUniforms={chance:{value:chanceMap()},roadMap:{value:setts},gravelMap:{value:gravel},paved:{value:0},sunDirection,townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)},heightOf:{value:new THREE.Vector4(48,48,28,0)},snowline:{value:9000}};let latitude=42;
+ const groundUniforms={meadow:{value:meadow},limestone:{value:limestone},chance:{value:chanceMap()},roadMap:{value:setts},gravelMap:{value:gravel},paved:{value:0},sunDirection,townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)},heightOf:{value:new THREE.Vector4(48,48,28,0)},snowline:{value:9000}};let latitude=42;
  // Terrain transitions use semantic neighbour boundaries, never random parcel
  // colours. The source bitmap is sampled in world space across tile edges.
  const terrainVertex=vertex.replace('attribute vec2 uv1;','attribute vec2 uv1;attribute vec4 edges;varying vec4 edgeMask;varying float slope;').replace('atlasUV=uv;','slope=1.-normal.y;edgeMask=edges;atlasUV=uv;');
@@ -155,8 +162,8 @@ float yearDay_=0.;
 #define yearDay_ yearDay
 #endif
 uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;uniform vec4 heightOf;uniform float snowline;
-uniform sampler2D roadMap,gravelMap;uniform float paved;float tPaving=0.;
-float tAlt=0.,tHollow=0.;
+uniform sampler2D roadMap,gravelMap,meadow,limestone;uniform float paved;float tPaving=0.;
+float tAlt=0.,tHollow=0.,tRelief=0.;
 float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 // One look into a square of chance numbers does the work of four; the ground asks some forty times for every dot.
 uniform sampler2D chance;
@@ -203,9 +210,26 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  ground=mix(ground,rockTone*flank,stone*.94);
  ground*=.96+.09*tNoise(p*28.);
  vec2 cell=floor(p*9.);float fl=tHash(cell);
+ // Fine blades retain the colour of the local pasture, with individual straw and chlorophyll variation.
+ // One parcel is about ten metres here. Fade on screen footprint to avoid a repeated pattern from a roof.
+ float footprint=length(fwidth(p))*9.;
+ float fineCover=1.-smoothstep(.001,.024,footprint/9.);
+ vec2 warp=vec2(micro,macro)-.5;
+ vec3 turfGrain=texture2D(meadow,p*3.97+.33*warp).rgb;
+ float fibre=clamp(dot(turfGrain,vec3(.3,.6,.1))/.16,.16,2.7);
+ float green=fineCover*(1.-stone)*(1.-local.g)*(1.-arid*.76);
+ ground*=mix(vec3(1.),vec3(.66+.32*fibre)+.33*(turfGrain-vec3(.17,.165,.057)),green);
+ // Expose rock on steep ground. Sample along the strata, including height so cliffs never stretch vertically.
+ // At distance broader outcrops give the survey relief the same sedimentary structure.
+ vec2 bed=vec2(dot(p,vec2(.784,-.62)),tAlt+dot(p,vec2(.19,.23)));
+ vec3 chipsOfRock=texture2D(limestone,bed*1.8+warp*.2).rgb;
+ vec3 ledges=texture2D(limestone,bed*.088+warp*.06).rgb;
+ float strataLight=dot(mix(ledges,chipsOfRock,fineCover*.85),vec3(.88,1.58,.52));
+ float rockGrain=clamp(strataLight,.28,1.65);
+ ground*=mix(1.,.4+.6*rockGrain,stone);
+ tRelief=(fibre-1.)*.00034*green+(rockGrain-1.)*.0025*stone;
  // Spring flowers cluster on undisturbed ground. A distant bloom is a dab of
  // colour, close up it has scalloped petals, a dark heart and a cast shadow.
- float footprint=length(fwidth(p))*9.;
  if(season<.5 && fl>.963 && footprint<.58){
   vec2 bud=fract(p*9.)-.5+.29*(vec2(tHash(cell+7.),tHash(cell+11.))-.5);
   // Near the eye a flower has its true size; the painted meadow shows it larger.
@@ -250,7 +274,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
   // and sown in October and November, and show thin green over dark earth in winter (Varro 1.29-34; Columella 2.8).
   // Neighbouring strips run a few days apart, as different hands and soils did.
   float d=mod(yearDay_+13.*(tNoise(floor(p*.5)*1.7+2.3)-.5)+360.,360.);
-  vec3 shoots=vec3(.64,.83,.47),green=vec3(.60,.84,.46),ripe=vec3(1.,.89,.64),stubble=vec3(1.03,.96,.78),plough=vec3(.61,.585,.52);
+  vec3 shoots=vec3(.57,.695,.44),green=vec3(.56,.74,.44),ripe=vec3(.97,.865,.66),stubble=vec3(1.03,.96,.78),plough=vec3(.61,.585,.52);
   vec3 tone=mix(shoots,green,smoothstep(0.,34.,d));
   tone=mix(tone,ripe,smoothstep(72.,108.,d));
   tone=mix(tone,stubble,smoothstep(122.,146.,d));
@@ -258,7 +282,10 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
   tone=mix(tone,shoots,smoothstep(268.,330.,d));
   // Furrows read strongly on ploughed and stubble ground and are hidden under a standing crop.
   float standing=smoothstep(10.,40.,d)*(1.-smoothstep(118.,132.,d));
-  c*=tone*(1.-mix(.3,.1,standing)*furrow*(1.-smoothstep(.12,.48,fwidth(row))));
+  // Each strip takes up moisture differently. Soil shows through where the shoots are thin.
+  float seedbed=smoothstep(.18,.82,.36*macro+.64*micro);
+  vec3 roots=mix(earthTone*vec3(.74,.72,.65),c*tone,.48+.49*seedbed);
+  c=mix(roots,c*tone,standing*.71)*(1.-mix(.25,.085,standing)*furrow*(1.-smoothstep(.12,.48,fwidth(row))));
  }
  // palettes are authored as display colours; convert to linear light
  base=pow(mix(ground,c,min(field,1.)*a),vec3(2.1));
@@ -287,7 +314,11 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
   road=mix(road,chip,amount*(1.-smoothstep(radius-.04,radius+.04+footprint,length(pebble))));
  }
  if(paved>.5){
-  vec3 slabs=GRAIN<.5?vec3(.215,.205,.19):texture2D(roadMap,p*1.35).rgb;
+  // Fitted blocks darken between the crowns. Keep the ruts and local stone tint.
+  vec3 blocks=texture2D(roadMap,p*3.04+.135*warp).rgb;
+  vec3 slabs=blocks*vec3(1.44,1.67,2.02);
+  float joint=smoothstep(.016,.096,dot(blocks,vec3(.3,.59,.11)));
+  tRelief=mix(tRelief,.0024*joint+.00085*blocks.r,lane*tPaving);
   float dust=.06+.25*smoothstep(.31,.78,dist+.16*(micro-.5));
   slabs*=mix(vec3(1.),rockTone*1.28,.38)*(.85+.16*micro+.11*gravel-.085*tracks);
   road=mix(road,mix(slabs,earthTone*earthTone,dust),tPaving);
@@ -302,6 +333,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float worn=max(lane,smoothstep(.38,.75,local.g)*.85);
  float hollow=.8*micro+.13*gravel+.07*grit+.13*tracks;
  tHollow=worn*(.27+.73*smoothstep(.32,.68,hollow))*(1.-smoothstep(.003,.03,slope));
+ tRelief*=(1.-snow)*(1.-lane*(1.-tPaving));
  tMix=vec4(lane,local.g,stone,min(field,1.)*a*step(field,1.5));
  vec3 whole=mix(mix(bare,base,smoothstep(.016,.067,waterline)),road,lane);
 #ifndef LAND

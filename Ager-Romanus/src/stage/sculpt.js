@@ -3,6 +3,7 @@
 // came from and shaded where masses meet. A few straight-edged parts (straps, wheels, poles) are added as they are.
 import * as THREE from 'three';
 import { streetCore } from '../street-core.js';
+import { grain, hideSurface, portraitSurface, skinSurface, hammered, shieldPaint, locks } from './figure-surfaces.js';
 
 /** A limb: from a to b, thick ra to rb. `dye` is [colour, slot]; slots 1 to 4 take the colours of the person wearing them, 5 is metal where armour is drawn. */
 export const limb = (a, b, ra, rb, bone, dye, more) => ({ a, b: [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ra, rb, bone, dye, k: .05, ...more });
@@ -53,6 +54,21 @@ export function part(shape, bone, dye, matrix) {
   for (let i = 0; i < n; i++) { dyes.set(one, i * 4); ties[i * 3] = ties[i * 3 + 1] = bone; }
   return geometry(position.array, normal.array, dyes, ties, shape.index?.clone() ?? indexed({ length: n, [Symbol.iterator]: () => Array(n).keys() }, n));
 }
+/** A curved shaft with the end drawn to a point, in the same rig as the body. */
+export function tapered(points,radius,steps,sides,power) {
+  const curve = new THREE.CatmullRomCurve3(points);
+  const g = new THREE.TubeGeometry(curve,steps,radius,sides);
+  const v = new THREE.Vector3(), p = g.attributes.position;
+  for (let j = 0; j <= steps; j++) {
+    const centre = curve.getPointAt(j/steps), k = 1-.995*(j/steps)**power;
+    for (let i = j*(sides+1); i < (j+1)*(sides+1); i++) {
+      v.fromBufferAttribute(p,i).sub(centre).multiplyScalar(k).add(centre);
+      p.setXYZ(i,v.x,v.y,v.z);
+    }
+  }
+  return g;
+}
+
 export function weld(...pieces) {
   const join = (name, size) => {
     const out = new Float32Array(pieces.reduce((n, g) => n + g.attributes[name].count, 0) * size); let at = 0;
@@ -63,6 +79,16 @@ export function weld(...pieces) {
   let base = 0, at = 0;
   for (const g of pieces) { for (const i of g.index.array) index[at++] = i + base; base += g.attributes.position.count; }
   const g = geometry(join('position', 3), join('normal', 3), join('dye', 4), join('tie', 3), new THREE.BufferAttribute(index, 1));
+  // Only shield bearers need the local coordinates of a painted blank.
+  if (pieces.some(p => p.attributes.uv)) {
+    const uv = new Float32Array(vertices * 2);
+    let offset = 0;
+    for (const { attributes } of pieces) {
+      if (attributes.uv) uv.set(attributes.uv.array,offset);
+      offset += attributes.position.count * 2;
+    }
+    g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  }
   for (const p of pieces) p.dispose();
   return g;
 }
@@ -129,7 +155,7 @@ mat4 posed(){
 }
 `;
 /** A standard material whose vertices follow the poses, and its twin for shadows. */
-export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true, street = false, armour = false } = {}) {
+export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true, street = false, armour = false, animal = false, hand = false } = {}) {
   const uniforms = { poses: { value: poses.texture } };
   const portrait=street&&!!map;
   const extra=portrait ? 'varying vec3 vThroat, vScalp;\n' : street && cloth ? 'varying float vStyle;\n' : '';
@@ -137,8 +163,8 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
   // dye, 2.4 marks a checked cloak and 2.48 a painted shield (no weave).
   const fittings = street && cloth && !portrait;
   // Whether a tunic has stripes, and how broad, follows from the wearer's colours: the same for one person wherever he is met.
-  const detail=portrait ? 'vThroat=wearA;vScalp=wearB;' : street && cloth ?
-    'vStyle=floor(4.*fract(dot(wearA,vec3(3.,7.,13.))+dot(wearB,vec3(11.,5.,17.))));' : '';
+  const detail=portrait ? 'vThroat=wearA*dye.rgb;vScalp=wearB;' : street && cloth ?
+    'if(dye.a>2.45&&dye.a<2.5)vRest=vec3(uv,0.);vStyle=floor(4.*fract(dot(wearA,vec3(3.,7.,13.))+dot(wearB,vec3(11.,5.,17.))));' : '';
   const pose = (shader, limbs) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = extra + skinning + shader.vertexShader
@@ -149,7 +175,7 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
   const material = new THREE.MeshStandardMaterial({ map, roughness, metalness: 0 });
   material.onBeforeCompile = shader => {
     pose(shader, 'limbs');
-    shader.fragmentShader = extra + 'varying vec4 vDye; varying vec3 vRest;\n' + shader.fragmentShader
+    shader.fragmentShader = extra + 'varying vec4 vDye; varying vec3 vRest;\n' + shader.fragmentShader.replace('void main() {',grain+'\nvoid main() {')
       .replace('#include <map_fragment>', `#include <map_fragment>
        diffuseColor.rgb*=vDye.rgb;
        ${portrait ? `
@@ -169,7 +195,7 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
       .replace('#include <normal_fragment_maps>', cloth ? `#include <normal_fragment_maps>
        if(vDye.a>.5&&vDye.a<2.44){
         // Folds hang from the shoulder and the belt; near the eye the weave shows.
-        float near=1.-smoothstep(9.,30.,length(vViewPosition)),turn=atan(vRest.x,vRest.z);
+        float near=1.-smoothstep(.019,.059,length(fwidth(vRest))),turn=atan(vRest.x,vRest.z);
         float hang=cos(turn*17.+sin(vRest.y*5.)*1.3)*.5+cos(turn*29.+vRest.y*7.)*.3;
         normal=normalize(normal+normalize(cross(normal,vec3(0.,1.,0.))+1e-4)*hang*${street ? .19 : .34}*near);
         diffuseColor.rgb*=1.-.13*near*(.5-.5*hang);
@@ -198,7 +224,15 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
         }
         float weave=sin(y*920.)*sin(turn*153.)+.42*sin(turn*250.+.4*sin(y*13.));
         float thread=max(dy,.18*fwidth(turn));
-        diffuseColor.rgb*=1.+.072*weave*(1.-smoothstep(.0014,.006,thread));
+        float closeUp=1.-smoothstep(.0014,.006,thread);
+        vec2 warp=vec2(turn*.16,y);
+        float flax=mottling(warp*vec2(391.,53.))+mottling(warp*vec2(55.,362.));
+        float fibres=(.126*weave+.275*flax)*closeUp;
+        float dyeBath=mottling(warp*vec2(23.,12.));
+        float dust=1.-smoothstep(.1,.45,y+.074*dyeBath);
+        diffuseColor.rgb*=.98+fibres+.22*dyeBath*near;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.148,.07),.23*dust);
+        normal=relief(normal,fibres,.27);
         ` : `float weave=sin(vRest.y*900.)*sin(turn*420.);diffuseColor.rgb*=1.+.035*weave*(1.-smoothstep(1.5,5.,length(vViewPosition)));`}
        }
        ${street ? `else if(vDye.a<-.5&&vDye.a>-1.5){
@@ -208,15 +242,28 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
          vec2 cell=fract(link)-.5;
          float ring=1.-smoothstep(.06,.17,abs(length(cell)-.35));
          float detail=mix(.47,1.13+.84*cell.y,ring);
-         diffuseColor.rgb*=mix(detail,1.,smoothstep(.1,.75,fwidth(row)));
-       }else if(vDye.a>2.65&&vDye.a<3.35){
-         float strand=atan(vRest.x,vRest.z+.008)*75.+22.*vRest.y+sin(vRest.y*145.)*.55;
-         float curl=sin(strand)*.16+sin(strand*2.7)*.095;
-         diffuseColor.rgb*=.79+curl*(1.-smoothstep(.25,2.,fwidth(strand)));
-       }` : ''}` : '#include <normal_fragment_maps>');
+         float read=1.-smoothstep(.11,.68,fwidth(row));
+         diffuseColor.rgb*=mix(.92,detail,read);
+         normal=relief(normal,.59*ring*read,.35);
+         roughnessFactor=.42-.11*ring*read;
+       }else if(vDye.a>2.45&&vDye.a<2.5){
+         ${shieldPaint}
+       }` : ''}
+       else if(vDye.a>2.65&&vDye.a<3.35){
+         ${locks}
+       }else if(vDye.a>3.5&&vDye.a<4.5){
+         ${skinSurface}
+       }else if(${armour ? 'vDye.a>4.5' : 'vDye.a < -1.5'}){
+         ${hammered}
+       }else if(abs(vDye.a)<.01){
+         vec2 q=grainAt(vRest);
+         float pores=mottling(q*213.)*(1.-smoothstep(.002,.01,length(fwidth(vRest))));
+         diffuseColor.rgb*=.96+.19*mottling(q*25.)+.28*pores;
+         normal=relief(normal,.33*pores,.24);
+       }` : '#include <normal_fragment_maps>\n' + (portrait ? portraitSurface : animal ? hideSurface : hand ? skinSurface : ''));
   };
   // Skins with and without cloth differ only by what this function closes over: tell their programs apart.
-  material.customProgramCacheKey = () => `body/${cloth}/${street}/${armour}`;
+  material.customProgramCacheKey = () => `body/${cloth}/${street}/${armour}/${animal}/${hand}`;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = shader => pose(shader, 'posed()');
   return { material, depth };
@@ -230,6 +277,17 @@ export function troop(shape, skin, count, { shadow = true } = {}) {
   mesh.customDepthMaterial = skin.depth; mesh.castShadow = shadow; mesh.receiveShadow = true; mesh.frustumCulled = false;
   mesh.userData = { rows, wardrobe:colours, dress: (i, ...hues) => hues.forEach((hue, k) => { if (Array.isArray(hue)) colour.fromArray(hue); else colour.set(hue); colours[k].setXYZ(i, colour.r, colour.g, colour.b); }) };
   return mesh;
+}
+
+/** Send only live rows from the pool. The vertex buffers are shared across frames. */
+export function uploadTroop(mesh) {
+  mesh.visible = mesh.count > 0;
+  if (!mesh.visible) return;
+  for (const a of [mesh.instanceMatrix,mesh.userData.rows,...mesh.userData.wardrobe]) {
+    a.clearUpdateRanges();
+    a.addUpdateRange(0,mesh.count*a.itemSize);
+    a.needsUpdate = true;
+  }
 }
 
 /** A body fixed in one pose and one set of clothes: an ordinary coloured shape for statues, distant crowds and small pictures. */

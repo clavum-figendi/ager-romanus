@@ -50,10 +50,13 @@ export function createCityArt(materials,geometries,load,budget,season,yearDay,fo
  pediment.setAttribute('uv',new THREE.Float32BufferAttribute(triangles.flatMap(([x,y])=>[x+.5,y]),2));
  pediment.computeVertexNormals();geometries.pediment=pediment;
  // Billboard trees are batched; their feet stay on the terrain as the camera turns.
- materials.paintedTrees=underHour(new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season,leafTone:{value:new THREE.Vector3(1,1,1)}},side:THREE.DoubleSide,
+ materials.paintedTrees=underHour(new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},clearing:{value:new THREE.Vector3()},time,season,leafTone:{value:new THREE.Vector3(1,1,1)}},side:THREE.DoubleSide,
   vertexShader:`attribute vec2 offset;attribute vec2 variation;varying vec2 treeUV;varying float shade;uniform float time;
-void main(){vec4 p=modelViewMatrix*vec4(position,1.);float sway=sin(time*1.1+variation.x*17.)*.009*offset.y*offset.y;
-p.xy+=vec2(offset.x*variation.y+sway,offset.y);treeUV=uv;shade=.89+.17*variation.x;gl_Position=projectionMatrix*p;}`,
+uniform vec3 clearing;
+void main(){
+ if(abs(variation.y)>1.5&&distance(position.xz,clearing.xy)<clearing.z){gl_Position=vec4(2.,2.,2.,1.);return;}
+ vec4 p=modelViewMatrix*vec4(position,1.);float sway=sin(time*1.1+variation.x*17.)*.009*offset.y*offset.y;
+p.xy+=vec2(offset.x*sign(variation.y)+sway,offset.y);treeUV=uv;shade=.89+.17*variation.x;gl_Position=projectionMatrix*p;}`,
   fragmentShader:`uniform sampler2D grove;uniform float season;uniform vec3 leafTone;varying vec2 treeUV;varying float shade;
 void main(){vec4 leaf=texture2D(grove,treeUV);// Minification loses narrow trunks before the crown. Keep a tapered
 // stem on centre at distance even on low density phone displays.
@@ -81,7 +84,7 @@ vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.
  const waters={time,tone:{value:new THREE.Vector3(1,1,1)},freshTone:{value:new THREE.Vector3(1,1,1)},silt:{value:new THREE.Vector4()},hourTint,...airLight};
  for(const kind of ['water','sea'])materials[kind]=new THREE.ShaderMaterial({uniforms:waters,
   vertexShader:'attribute float shore,bankHeight,salt;varying float depth,bed,sea;varying vec3 place;void main(){depth=shore;bed=bankHeight;sea=salt;place=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying float depth,bed,sea;varying vec3 place;uniform float time;uniform vec3 tone,freshTone,hourTint,airSun,airZenith,airHorizon,airBeam;uniform vec4 silt;
+  fragmentShader:`varying float depth,bed,sea;varying vec3 place;uniform float time;uniform vec3 tone,freshTone,hourTint,seaWind,airSun,airZenith,airHorizon,airBeam;uniform vec4 silt;
 float hash(vec2 v){v=fract(v*vec2(.1031,.1030));v+=dot(v,v.yx+33.33);return fract((v.x+v.y)*v.x);}
 float flowNoise(vec2 p){vec2 c=floor(p),v=fract(p);v=v*v*(3.-2.*v);return mix(mix(hash(c),hash(c+vec2(1.,0.)),v.x),mix(hash(c+vec2(0.,1.)),hash(c+1.),v.x),v.y);}
 // Height and slope of the ripples: noise and its gradient, so that the mirror breaks where the light does.
@@ -98,6 +101,22 @@ void main(){
  // Rivers are smoother than the open sea; the wind roughens both in patches.
  float rough=mix(.35,1.,sea)*(.55+.9*wide)*smoothstep(-.1,1.2,depth+.4);
  vec2 slope=(s1.yz*.05*middle+s2.yz*.045*lod+s3.yz*vec2(.055,.05)*large+s4.yz*vec2(.05,.045))*rough;
+ // Oblique swells arrive in trains. Their gradients bend both the sun path and the reflected sky.
+ float breeze=length(seaWind.xy);
+ vec2 wind=seaWind.xy/max(.01,breeze),across=vec2(-wind.y,wind.x);
+ vec2 seaAt=vec2(dot(p,wind),dot(p,across));
+ float travel=t*(.72+.42*breeze);
+ vec3 phase=vec3(3.1*seaAt.x,6.2*seaAt.x+1.7*seaAt.y,11.3*seaAt.x-3.6*seaAt.y)
+            -travel*vec3(2.8,4.05,5.6)+pool*1.5;
+ vec3 waves=cos(phase)*vec3(.046*large,.035*middle,.024*middle);
+ slope+=rough*breeze*(wind*dot(waves,vec3(1.))+across*(waves.y*.27-waves.z*.32));
+ if(seaWind.z>.0&&lod>0.){
+  vec2 drops=p*9.,cell=floor(drops);
+  float age=fract(hash(cell)+time*1.7);
+  vec2 at=fract(drops)-.5;
+  float radius=length(at),ring=radius-.46*age;
+  slope+=seaWind.z*lod*.15*at/max(.01,radius)*sin(ring*74.)*exp(-180.*ring*ring)*(1.-age);
+ }
  vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
  float light=.52*mix(.5,s3.x,large)+.31*chop+.17*ripple;
  float shore=depth+.16*(gust-.5)+.07*(chop-.5);
@@ -105,6 +124,14 @@ void main(){
  vec3 edge=mix(vec3(.076,.203,.184),vec3(.085,.36,.34),sea);
  vec3 deep=mix(mix(vec3(.017,.102,.137),vec3(.012,.1,.165),sea),vec3(.006,.036,.094),abyss);
  vec3 c=mix(edge,deep,channel)*mix(freshTone,tone,sea)*(.76+.3*pool+.2*light);c=mix(c,silt.rgb*mix(1.25,.8,channel)*(.7+.42*pool+.3*light),silt.a*.7*(1.-sea));
+ // Refracted patches of shingle and dark seagrass in the shallows, hidden by river sediment.
+ float clearBed=(1.-channel)*mix(1.-silt.a,1.,sea)*middle;
+ if(clearBed>.01){
+  vec2 bedAt=p+slope*(.16+.21*channel);
+  float grass=smoothstep(.48,.72,flowNoise(bedAt*4.4)*.72+flowNoise(bedAt*19.)*.28);
+  float gravel=flowNoise(bedAt*98.);
+  c=mix(c,mix(vec3(.14,.32,.25)*(.62+.82*gravel),vec3(.028,.14,.115),grass)*mix(freshTone,tone,sea),clearBed*.53);
+ }
  // Intersect refracted ridges on the bed. Fade in deep water and at distance.
  vec2 rays=q*19.+vec2(chop,ripple)*1.9;
  float lens=abs(sin(rays.x+t*.7)+cos(rays.y-.4*t)+sin(dot(rays,vec2(.61,.76))-t));
@@ -116,6 +143,11 @@ void main(){
  c=mix(c*hourTint,sky,clamp(fresnel,0.,.94));
  float beam=max(dot(normalize(r),airSun),0.),sparkle=pow(beam,mix(420.,90.,smoothstep(5.,220.,distance)))*smoothstep(.0,.08,airSun.y+.05);
  c+=airBeam*(sparkle*mix(2.6,1.15,smoothstep(5.,220.,distance))+.05*pow(beam,14.))*smoothstep(-.05,.35,shore);
+ // Long ribbons of foam break only over shoals, then subside in the troughs.
+ float shoal=sea*middle*(1.-smoothstep(.04,.85,shore))*smoothstep(-.07,.035,shore);
+ float runup=sin(shore*19.+travel*3.6+pool*3.+gust*.58);
+ float froth=shoal*smoothstep(.46,.93,runup+.36*(ripple-.5))*smoothstep(.21,.88,chop+.25*gust);
+ c=mix(c,vec3(.62,.75,.72)*hourTint,froth*.67);
  float crest=smoothstep(.66,.84,s2.x)*smoothstep(.6,.8,s1.x)*lod*smoothstep(.5,.8,wide+.3*gust);
  c+=vec3(.3,.32,.29)*crest*mix(.25,1.,sea)*airBeam.g*.6;
  float wash=shore+.037*sin(3.*t+pool*14.)+.051*(ripple-.5);
@@ -135,7 +167,7 @@ void main(){
    const y=ground(x,z),size=height*(species===TREE.cypress?.25:.49);
    for(const [u,v]of corners){
     const root=species>=TREE.palm?.062:.033;
-    points.push(x,y-.008-height*root,z);offsets.push((u-.5)*height,v*height*(1+root));variation.push(seed,seed>.5?-1:1);
+    points.push(x,y-.008-height*root,z);offsets.push((u-.5)*height,v*height*(1+root));variation.push(seed,seed>.5?-2:2);
     uvs.push(((species%TREE_ATLAS_COLUMNS)+u)/TREE_ATLAS_COLUMNS,1-(Math.floor(species/TREE_ATLAS_COLUMNS)+1-v)/2);
     const sx=x+(u-.5)*size*2+.18*height,sz=z+(v-.5)*size*1.35+.14*height;shadows.push(sx,ground(sx,sz)+.016,sz);shadowUV.push(u,v);
    }

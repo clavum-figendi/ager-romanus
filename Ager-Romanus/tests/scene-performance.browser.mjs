@@ -45,7 +45,7 @@ try{
  // Cold Vulkan pipeline JIT is recorded separately, not mistaken for steady
  // frame latency. The reproducible regression gates are readback + screenshot.
  await writeFile(`${out}/scene-performance-${mode}.json`,JSON.stringify({...stats,sourceHashes,errors},null,2));
- assert.equal(stats.stats.artReady,true);assert.equal(stats.stats.art.loaded,16);assert.equal(stats.stats.art.pending,0);assert.equal(stats.worldUnchanged,true);assert.deepEqual(stats.textureVersions,stats.versionsAfter);
+ assert.equal(stats.stats.artReady,true);assert.equal(stats.stats.art.loaded,19);assert.equal(stats.stats.art.pending,0);assert.equal(stats.worldUnchanged,true);assert.deepEqual(stats.textureVersions,stats.versionsAfter);
  assert.ok(stats.loadMs<30000,'art loading must settle within 30s');
  assert.ok(stats.stats.drawCalls<160);
  // The country to the horizon is some 45,000 of them, the goods and plants in the streets some 10,000.

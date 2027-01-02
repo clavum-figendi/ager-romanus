@@ -15,10 +15,10 @@ import test from 'node:test';
 
 test('late images after disposal cannot mutate owned textures or dirty a renderer',async()=>{
  const {createArtResources}=await import('../src/scene-art.js');const callbacks=[];let dirty=0;const art=createArtResources('economy',{loader:{load(_url,ok,_progress,error){callbacks.push({ok,error});}},onChange:()=>dirty++});
- assert.equal(art.diagnostics().pending,16);const texture=art.maps.atlas,initialVersion=texture.version;art.dispose();for(const c of callbacks)c.ok({width:1024,height:1024});assert.equal(await art.ready,false);assert.equal(dirty,0);assert.equal(texture.version,initialVersion);assert.equal(art.diagnostics().loaded,0);
+ assert.equal(art.diagnostics().pending,19);const texture=art.maps.atlas,initialVersion=texture.version;art.dispose();for(const c of callbacks)c.ok({width:1024,height:1024});assert.equal(await art.ready,false);assert.equal(dirty,0);assert.equal(texture.version,initialVersion);assert.equal(art.diagnostics().loaded,0);
 });
 test('failed image loads settle readiness honestly and leave other resources owned',async()=>{
- const {createArtResources}=await import('../src/scene-art.js');let dirty=0;const art=createArtResources('economy',{loader:{load(_url,_ok,_progress,error){error();}},onChange:()=>dirty++});assert.equal(await art.ready,false);assert.equal(art.diagnostics().errors.length,16);assert.equal(art.diagnostics().pending,0);assert.equal(dirty,16);art.dispose();
+ const {createArtResources}=await import('../src/scene-art.js');let dirty=0;const art=createArtResources('economy',{loader:{load(_url,_ok,_progress,error){error();}},onChange:()=>dirty++});assert.equal(await art.ready,false);assert.equal(art.diagnostics().errors.length,19);assert.equal(art.diagnostics().pending,0);assert.equal(dirty,19);art.dispose();
 });
 import assert from 'node:assert/strict';
 import {Renderer as CanvasRenderer} from '../src/renderer.js';

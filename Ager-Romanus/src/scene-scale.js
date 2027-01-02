@@ -36,7 +36,15 @@ export function solarDirection(world){
 export function pixelDensity(width,height,dpr,mode,maxSize=8192){
  const [minimum,maximum,pixels]={
   poor:[.5,1,560000],spare:[.6,1,800000],lean:[.75,1.25,1300000],plain:[1,1.5,2100000],near:[1.25,2,2900000],
-  high:[1.45,2.5,6000000],ultra:[1.8,3,9600000],map:[1.5,3,9000000]
+  high:[1.6,2.5,8300000],ultra:[2,3,9600000],map:[1.5,3,9000000]
  }[mode];
  return Math.min(Math.max(minimum,dpr||1),maximum,Math.sqrt(pixels/(width*height)),maxSize/Math.max(width,height));
+}
+
+// Keep the aspect ratio when taking a photograph. Rendering it once at print resolution
+// avoids the cost of more framebuffer storage on every moving view.
+export function printSize(width,height,maxSize,compact) {
+ const long=compact?2160:4096,area=compact?3200000:9600000;
+ const scale=Math.min(Math.min(long,maxSize)/Math.max(width,height),Math.sqrt(area/(width*height)));
+ return {w:Math.max(1,Math.round(width*scale)),h:Math.max(1,Math.round(height*scale))};
 }

@@ -4,6 +4,8 @@
 /index.html binary linguist-generated=true
 "/Ager-Romanus/Ager Romanus.html" binary linguist-generated=true
 /Ager-Romanus-server/client/index.html binary linguist-generated=true
+"/Ager-Romanus/Ager Romanus data/*.js" binary linguist-generated=true
+"/Ager-Romanus-server/client/Ager Romanus data/*.js" binary linguist-generated=true
 # Built by npm run stage: the game, its workers and its languages. Review the modules and regenerate the bundles together.
 /play/*.js -diff -merge linguist-generated=true
 /sw.js -diff -merge linguist-generated=true

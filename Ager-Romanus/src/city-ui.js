@@ -1,3 +1,4 @@
+import {paintRelief} from './relief-map.js';
 import {townSupply} from './town-supply.js';
 import {getBuildings} from './content.js';
 import {SETTLEMENT_VISUALS} from './settlement-catalog.js';
@@ -69,7 +70,7 @@ export function cityDiagnostics(world){
 export function minimapTile(map,x,y){return Math.min(map.height-1,Math.max(0,Math.floor(y*map.height)))*map.width+Math.min(map.width-1,Math.max(0,Math.floor(x*map.width)));}
 export class CityMinimap{
  // A press goes to the parcel and selects it; dragging on carries the camera along without changing the selection.
- constructor(canvas,{getWorld,focus,pan=focus}){this.canvas=canvas;this.getWorld=getWorld;this.focus=focus;this.cursor=0;
+ constructor(canvas,{getWorld,focus,pan=focus,relief=()=>null}){this.relief=relief;this.canvas=canvas;this.getWorld=getWorld;this.focus=focus;this.cursor=0;
   const at=event=>{const r=canvas.getBoundingClientRect();return minimapTile(getWorld().map,(event.clientX-r.left)/r.width,(event.clientY-r.top)/r.height);};
   canvas.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();canvas.setPointerCapture?.(event.pointerId);this.cursor=at(event);focus(this.cursor);canvas.focus({preventScroll:true});});
   canvas.addEventListener('pointermove',event=>{if(!canvas.hasPointerCapture?.(event.pointerId))return;const tile=at(event);if(tile!==this.cursor){this.cursor=tile;pan(tile);}});canvas.addEventListener('keydown',event=>{const m=getWorld().map,steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-m.width,ArrowDown:m.width};if(event.key in steps){event.preventDefault();this.cursor=Math.max(0,Math.min(m.tiles.length-1,this.cursor+steps[event.key]));focus(this.cursor);}else if(event.key==='Enter'||event.code==='Space'){event.preventDefault();focus(this.cursor);}});}
@@ -77,11 +78,27 @@ export class CityMinimap{
  draw(view,selected){
   const c=this.canvas;if(!c.getClientRects().length)return;
   const ctx=c.getContext('2d'),m=this.getWorld().map,sx=c.width/m.width,sy=c.height/m.height;let key=m.width;
-  for(const t of m.tiles)key=(Math.imul(key,31)+(t.building?1:t.road?2:t.terrain?.length??0)+(t.terrain?.charCodeAt(0)??0))|0;
-  if(this.ground?.key!==key||this.ground.width!==c.width){
-   const ground=this.ground=Object.assign(document.createElement('canvas'),{width:c.width,height:c.height,key}),g=ground.getContext('2d');
-   for(const t of m.tiles){g.fillStyle=t.building?'#b46a43':t.road?'#e0c99a':({water:'#4e8795',forest:'#445b36',hill:'#9b9274',field:'#af9c5e'}[t.terrain]||'#7c8857');g.fillRect(t.x*sx,t.y*sy,Math.ceil(sx),Math.ceil(sy));}
+  for(const t of m.tiles)key=(Math.imul(key,31)+(t.road?2:t.building?1:t.terrain?.length??0)+(t.terrain?.charCodeAt(0)??0))|0;
+  const heights=this.relief();
+  if(this.ground?.key!==key||this.ground.width!==c.width||this.ground.height!==c.height||this.reliefGrid!==heights){
+   const ground=this.ground=Object.assign(document.createElement('canvas'),{width:c.width,height:c.height,key});
+   this.reliefGrid=heights;
+   paintRelief(ground.getContext('2d'),m,heights);
   }
-  ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(this.ground,0,0);
-  if(view){ctx.strokeStyle='#fff0bc';ctx.lineWidth=2;const width=view.span??20;ctx.strokeRect((view.center.x-width/2)*sx,(view.center.z-width/2)*sy,width*sx,width*sy);}if(selected!==null&&m.tiles[selected]){const t=m.tiles[selected];ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(t.x*sx-2,t.y*sy-2,sx+4,sy+4);}}
+  ctx.drawImage(this.ground,0,0);
+  const line=c.width/140;
+  if(view){
+   const w=(view.span??20)*sx,h=(view.span??20)*sy;
+   ctx.save();ctx.translate(view.center.x*sx,view.center.z*sy);
+   if(view.right)ctx.rotate(Math.atan2(view.right.z,view.right.x));
+   ctx.strokeStyle='#251908bb';ctx.lineWidth=line*2;ctx.strokeRect(-w/2,-h/2,w,h);
+   ctx.strokeStyle='#ffe5a3';ctx.lineWidth=line;ctx.strokeRect(-w/2,-h/2,w,h);
+   ctx.fillStyle='#fff0bd';ctx.beginPath();
+   ctx.moveTo(0,-h/2-3*line);ctx.lineTo(-2*line,-h/2);ctx.lineTo(2*line,-h/2);ctx.fill();ctx.restore();
+  }
+  if(selected!==null&&m.tiles[selected]){
+   const t=m.tiles[selected];ctx.strokeStyle='#fff';ctx.lineWidth=line;
+   ctx.strokeRect(t.x*sx-line,t.y*sy-line,sx+2*line,sy+2*line);
+  }
+ }
 }

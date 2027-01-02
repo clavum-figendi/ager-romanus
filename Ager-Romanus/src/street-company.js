@@ -2,7 +2,7 @@
 // walker, and under the eye when the map is close, the same actors, at the same places and about the same business, are
 // shown as sculpted bodies (stage/creatures.js). Presentation only.
 import * as THREE from 'three';
-import { Poses, bodyMaterial, troop } from './stage/sculpt.js';
+import { Poses, bodyMaterial, troop, uploadTroop } from './stage/sculpt.js';
 import { complexion, faceDyes, hairDyes, onStreetSheet } from './stage/heads.js';
 import { bodyRig, horseRig, choreography, amble } from './stage/creatures.js';
 import { streetShape, hairKey, COVERED, BEASTS } from './stage/street-shapes.js';
@@ -33,7 +33,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   const moves = choreography(GRACES), poses = new Poses(bodyRig(), moves.rows); moves.fill(poses);
   const cloth = bodyMaterial(poses, { street: true }), face = bodyMaterial(poses, { map: faceMap(redraw), roughness: .71, cloth: false, street: true }), localFace = bodyMaterial(poses, { map: sheetMap(STREET_MEDIA.portraits, redraw), roughness: .71, cloth: false, street: true }),
     group = new THREE.Group(), pools = {}, HERD = 48;
-  const gait = new Poses(horseRig(), HERD), hide = bodyMaterial(gait, { roughness: .78, cloth: false });
+  const gait = new Poses(horseRig(), HERD), hide = bodyMaterial(gait, { roughness: .78, cloth: false, animal: true });
   // The street's own pass draws the shadows from depth alone: the bodies keep their poses in it.
   for (const skin of [cloth, face, localFace, hide]) skin.material.allowOverride = false;
   const pending = shapeQueue(fine, pools);
@@ -152,10 +152,8 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
     if (contact.visible) contact.instanceMatrix.needsUpdate = true;
     for (const mesh of fleet.values()) { mesh.visible = mesh.count > 0; if (mesh.visible) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; } }
     for (const [key, mesh] of Object.entries(pools)) {
-      mesh.count = counts[key] ?? 0; mesh.visible = mesh.count > 0;
-      if (mesh.visible) { for(const a of [mesh.instanceMatrix,mesh.userData.rows,...mesh.userData.wardrobe]) {
-        a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true;
-      } }
+      mesh.count = counts[key] ?? 0;
+      uploadTroop(mesh);
     }
   }
   return {

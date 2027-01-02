@@ -12,7 +12,7 @@ const PIVOT = V(-.352, 1.227, 0), HANG = new THREE.Matrix4().makeTranslation(PIV
 
 /** `looks` is who sits opposite, as interior-figures.js wants him; `dark` plays at night. */
 export function createMicareScene(canvas, { quality = 1, place = {}, seed = 240, looks, faces, world, dark = false, reduced = false }) {
-  const poses = new Poses(handRig(), 2), skin = bodyMaterial(poses, { cloth: false, roughness: .62 }), shape = handShape(quality ? .0032 : .0046), arm = (row, tone) => { const m = troop(shape, skin, 1); m.userData.rows.setX(0, row); m.userData.dress(0, '#ffffff', '#ffffff', '#ffffff', tone); return m; };
+  const poses = new Poses(handRig(), 2), skin = bodyMaterial(poses, { cloth: false, hand: true, roughness: .62 }), shape = handShape(quality ? .0032 : .0046), arm = (row, tone) => { const m = troop(shape, skin, 1); m.userData.rows.setX(0, row); m.userData.dress(0, '#ffffff', '#ffffff', '#ffffff', tone); return m; };
   // How far each hand is through its swing, and how its fingers stand.
   const his = { up: 0, open: [...FIST] }, mine = { up: 0, open: [...FIST] };
   const sitter = {

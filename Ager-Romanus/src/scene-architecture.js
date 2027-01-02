@@ -1195,7 +1195,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  forts.clearTrees(trees);
  if(botanical)plantLandscape(group,trees,map,ground,art.materials.flora,cropOf,economy||large,salt);
  else cityArt?.batchTrees(group,trees,ground);
- const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy,salt):null;
+ const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy,salt,art):null;
  // Do not retain the construction matrices and colours through the view callback.
  const tiers=b.tiers;
  b.entries.clear();

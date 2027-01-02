@@ -1,5 +1,13 @@
 # Ager Romanus · Changelog
 
+## 6.9.0 · Under the stone pines
+
+* At Ostia, look across the harbour from the warehouse steps. On foot, look up through branches that move in the breeze. Follow the edge of the water to see waves breaking on the shallows.
+* See the faces in the crowd, the folds of wool, horse tack and the metal fittings of a painted shield. The shield devices are artistic reconstructions.
+* Look for goods on the shop counters, carved capitals, worn stone, painted plaster, mosaic floors and light reflected from courtyard pools.
+* Hear sandals change with the ground, rain on a roof and the change from market to quay, evening insects to morning birds.
+* The small map shows relief from the land under the town. Picture mode renders a separate high resolution still, up to 4096 pixels on the long side in Full detail.
+
 ## 6.8.0 · To the frontier on foot
 
 **Go and see for yourself**

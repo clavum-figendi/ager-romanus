@@ -46,6 +46,15 @@ function checkMesh(mesh,compact=false){
   if(compact){
     assert.ok(mesh.attributes.normal.array instanceof Float32Array);
     assert.ok(mesh.attributes.color.normalized);
+    const {position,workUV}=mesh.attributes;
+    assert.ok(workUV.array instanceof Int16Array);
+    assert.equal(workUV.count,position.count);
+    const layers=new Set(Object.values(SURFACES).map(surface=>surface.layer+1));
+    for(let i=0;i<workUV.count;i+=3){
+      assert.ok(layers.has(workUV.getZ(i)));
+      assert.equal(workUV.getZ(i),workUV.getZ(i+1));
+      assert.equal(workUV.getZ(i),workUV.getZ(i+2));
+    }
     assert.ok(!mesh.attributes.skin&&!mesh.userData.plain);
     assert.ok(mesh.attributes.position.count/3<2200);
   }
@@ -62,6 +71,44 @@ test('new lots have a detailed, distant and software form within the parcel',()=
     checkMesh(compactHouse(made),true);
     assert.ok(fine.attributes.position.count>fine.userData.plain.attributes.position.count);
   }
+});
+
+test('shopfronts keep their shade and stock on the software walk',()=>{
+  const style={shops:true},kind='atrium',seed=6;
+  const compact=compactHouse({kind,style,seed}),fine=houseOf(kind,style,seed);
+  checkMesh(compact,true);
+  const count=(g,surface)=>{
+    const {skin,workUV}=g.attributes;
+    let n=0;
+    for(let i=0;i<g.attributes.position.count;i+=3){
+      const layer=skin?skin.getX(i):workUV.getZ(i)-1;
+      if(layer===SURFACES[surface].layer)n++;
+    }
+    return n;
+  };
+  assert.ok(count(compact,'linen')>0);
+  assert.ok(count(fine,'linen')>count(compact,'linen'));
+  assert.ok(count(compact,'gravel')>0);
+  assert.equal(count(fine.userData.plain,'gravel'),0);
+});
+
+test('temple orders keep their distinct profiles across detail levels',()=>{
+  const profiles=new Set();
+  for(const order of ['ionic','doric','tuscan']){
+    const style={order},fine=workShape('temple',style);
+    const plain=fine.userData.plain,compact=compactWork({name:'temple',style});
+    for(const shape of [fine,plain,compact]){
+      const {position,normal}=shape.attributes;
+      assert.equal(position.count,normal.count);
+      assert.ok(position.array.every(Number.isFinite));
+      assert.ok(normal.array.every(Number.isFinite));
+    }
+    profiles.add(compact.attributes.position.count);
+    assert.ok(compact.attributes.position.count/3<2200);
+    assert.ok(fine.attributes.position.count>compact.attributes.position.count);
+    assert.ok(compact.attributes.position.count>plain.attributes.position.count);
+  }
+  assert.equal(profiles.size,3);
 });
 
 test('Gallic precincts have timber screens and a low cell, grain bins stand clear of the ground',()=>{
@@ -98,6 +145,7 @@ test('software walk batches reuse lots and preserve dyes and rotated normals',()
   mesh.setMatrixAt(0,matrix);group.add(mesh);
   const owned=bakeStaticBatches(group),baked=group.children[0].geometry;
   assert.deepEqual(baked.attributes.color.array,shape.attributes.color.array);
+  assert.deepEqual(baked.attributes.workUV.array,shape.attributes.workUV.array);
   for(let i=0;i<shape.attributes.normal.count;i+=3){
     const expected=new THREE.Vector3().fromBufferAttribute(shape.attributes.normal,i).applyNormalMatrix(normalMatrix);
     const actual=new THREE.Vector3().fromBufferAttribute(baked.attributes.normal,i);

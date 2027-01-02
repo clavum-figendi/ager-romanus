@@ -2,7 +2,7 @@
 // place and only what stands out from it is modelled: a beard, a knot of hair, a plait, a cloth. Nothing about a head says
 // who was free and who was not. Which customs these are, and how sure they are, is set out in PERIOD-AUDIT.md.
 import { Matrix4, Vector3 } from 'three';
-import { cutaway, folds, limb, mass, part, ripple, sculpt } from './sculpt.js';
+import { cutaway, folds, limb, mass, part, ripple, sculpt, tapered, weld } from './sculpt.js';
 import { headGeometry } from './face-mesh.js';
 
 const SKIN = ['#c58f68', 4], HAIR = ['#ffffff', 3], CLOTH = ['#ffffff', 2], EYE = ['#4c3226', 0], BAND = ['#a33d2a', 0];
@@ -56,12 +56,44 @@ export function faceShape(name, fine) {
   const { look, build, size = 1 } = HEADS[name], street = onStreetSheet(name), g = headGeometry(NEIGHBOURS[name] ?? look, fine, { ...build, street, walker: true });
   const head = part(g, 2, ['#ffffff', 4], new Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new Vector3(size, size, size))), { dye } = head.attributes;
   head.setAttribute('uv', g.attributes.uv); for (let i = 0; i < dye.count; i++) dye.setW(i, 4 + g.userData.skin[i]);
+  // Ambient occlusion of the eight ear rings in street/head.rs.
+  const steps = fine ? 18 : 10, rings = [.42,.57,.89,.72,1,.94,.73,.55];
+  for (let i = dye.count-16*steps; i < dye.count; i++) {
+    const k = rings[Math.floor((i-dye.count+16*steps)/steps)%8];
+    dye.setXYZ(i,k,k*k,k*k);
+  }
+  head.userData.size = size;
   head.userData.lids = g.userData.lids; return head;
 }
 /** The curly head is painted in a deeper tone than the rest, and neck and hands go with it. Answers the dress and the tone of the face. */
 export const complexion = (head, wear) => ({ faceTone: wear[3], wear: head === 'curls' ? [...wear.slice(0, 3), wear[3].map((n, i) => n * [.55, .47, .42][i])] : wear });
 /** The dyes of a near head and of the hair that stands round it. */
 export const faceDyes = (head, wear, faceTone) => [wear[3], PAINTED_HAIR[HEADS[head].look], '#ffffff', faceTone], hairDyes = (head, wear) => [wear[0], wear[1], PAINTED_HAIR[HEADS[head].look], wear[3]];
+
+// Curved, tapering locks break up the silhouette above the temples and
+// sweep into the hairline. Keep their roots below the sculpted crown.
+function forelocks(name, h) {
+  const scale = h.size ?? 1, width = h.build.wide ?? 1;
+  const partedHair = h.hair === parted;
+  const pieces = [];
+  for (let i = -7; i <= 7; i++) {
+    const t = i/7, side = i < 0 ? -1 : 1, turn = Math.abs(t);
+    const x = t*.062, y = 1.717-.026*turn*turn+.005*Math.sin(i*1.7);
+    const z = .087-.036*turn*turn;
+    const sweep = partedHair ? .014*side : .009+.004*Math.cos(i*2.7);
+    const ringlet = name==='curls' || name==='beard' || name==='youth';
+    const path = [
+      [x*.69,1.75,.026],
+      [x*.91,1.743-.02*turn,z-.015],
+      [x,y+.018,z+.002],
+      [x+sweep,y,z+.004],
+      [x+sweep+(ringlet?-.009:.003),y+(ringlet?.003:-.007),z-.008]
+    ].map(([u,v,w])=>new Vector3(u*scale*width,1.53+(v-1.53)*scale,w*scale));
+    const tube = tapered(path,.0036*scale,9,5,1.86);
+    pieces.push(part(tube,2,[i%3?'#dfd3c9':'#fffdf7',3]));
+  }
+  return pieces;
+}
 
 // A painted face alone has no silhouette behind the temples. Keep the hair
 // clear of the brow and carry the same ears and locks through a turn.
@@ -86,7 +118,8 @@ export function streetHair(name, cell, covered = false) {
         ...both(s=>limb([s*.066,1.629,.024],[s*.049,1.553,.067],.009,.022,2,HAIR,{k:.013,fold})),
         ...both(s=>limb([s*.004,1.595,.102],[s*.032,1.582,.092],.007,.008,2,HAIR,{k:.006,fold}))];
     }
-    TRESSES.set(key, sculpt(grown(covered ? stands : [...hair,...stands], h.size ?? 1), cell));
+    const cap = sculpt(grown(covered ? stands : [...hair,...stands], h.size ?? 1), cell);
+    TRESSES.set(key, covered || cell > .01 || name === 'kerchief' || name === 'lean' ? cap : weld(cap,...forelocks(name,h)));
   }
   return TRESSES.get(key);
 }

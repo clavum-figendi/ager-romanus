@@ -7,7 +7,7 @@ const root=await realpath(resolve(process.argv[2]||'.'));
 // A worker cannot see the document's import map. Bundle only our own sources,
 // never a directory passed in for static file serving.
 const source=!process.argv[2]&&root===resolve(fileURLToPath(new URL('../',import.meta.url)));
-const types={'.wasm':'application/wasm','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const types={'.webp':'image/webp','.wasm':'application/wasm','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{
  try{
   const raw=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
